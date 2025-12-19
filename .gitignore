@@ -1,0 +1,119 @@
+# Laravel
+/.phpunit.cache
+/.phpunit.result.cache
+/app/Providers/TelescopeServiceProvider.php
+/auth.json
+/bootstrap/ssr
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/*.key
+/storage/pail
+/storage/app/*
+!/storage/app/.gitignore
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/vendor
+
+# Environment files
+.env
+.env.backup
+.env.production
+.env.local
+.env.*.local
+
+# Inertia & Vue build artifacts
+/public/build
+/public/hot
+/public/storage
+/public/mix-manifest.json
+/public/.htaccess
+
+# Node.js
+/node_modules
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+lerna-debug.log
+.pnpm-store
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Vue & Vite
+dist/
+dist-ssr/
+*.local
+.vite
+.cache
+
+# TypeScript
+*.tsbuildinfo
+*.log
+
+# Inertia generated files
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+
+# Testing
+/coverage
+/.phpunit.cache
+/phpunit.xml.bak
+
+# IDE & Editor
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Homestead
+Homestead.json
+Homestead.yaml
+/.vagrant
+
+# Composer
+composer.phar
+
+# PHP
+*.php~
+*.phps
+.phpactor.json
+
+# Miscellaneous
+*.cache
+.cache/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*.swo
