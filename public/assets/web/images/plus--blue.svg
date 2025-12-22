@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16">
+<g id="plus (1) 1" clip-path="url(#clip0_225_9800)">
+<g id="Group">
+<path id="Vector" fill-rule="evenodd" clip-rule="evenodd" d="M7 7H1.5C0.948 7 0.5 7.448 0.5 8C0.5 8.552 0.948 9 1.5 9H7V14.5C7 15.052 7.448 15.5 8 15.5C8.552 15.5 9 15.052 9 14.5V9H14.5C15.052 9 15.5 8.552 15.5 8C15.5 7.448 15.052 7 14.5 7H9V1.5C9 0.948 8.552 0.5 8 0.5C7.448 0.5 7 0.948 7 1.5V7Z" fill="#01579B"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_225_9800">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

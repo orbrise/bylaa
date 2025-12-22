@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54">
+  <g id="ad_views" data-name="ad views" transform="translate(-784 -464)">
+    <rect id="Rectangle_3" data-name="Rectangle 3" width="54" height="54" rx="18" transform="translate(784 464)" fill="#409090"/>
+    <g id="view_1_" data-name="view (1)" transform="translate(799.194 479.194)">
+      <circle id="Ellipse_8" data-name="Ellipse 8" cx="0.89" cy="0.89" r="0.89" transform="translate(10.897 10.897)" fill="#fff"/>
+      <path id="Path_122" data-name="Path 122" d="M15.953,14c-2.916,0-4.448,2.514-4.843,3.269.394.767,1.9,3.269,4.843,3.269,2.916,0,4.448-2.514,4.843-3.269C20.4,16.5,18.892,14,15.953,14Zm0,5.448a2.179,2.179,0,1,1,2.179-2.179A2.179,2.179,0,0,1,15.953,19.448Z" transform="translate(-4.147 -5.463)" fill="#fff"/>
+      <path id="Path_123" data-name="Path 123" d="M11.806,2a9.806,9.806,0,1,0,9.806,9.806A9.806,9.806,0,0,0,11.806,2Zm5.948,10.021c-.072.167-1.823,4.144-5.948,4.144S5.93,12.187,5.858,12.021a.545.545,0,0,1,0-.429c.072-.167,1.823-4.144,5.948-4.144s5.876,3.977,5.948,4.144a.545.545,0,0,1,0,.429Z" fill="#fff"/>
+    </g>
+  </g>
+</svg>
