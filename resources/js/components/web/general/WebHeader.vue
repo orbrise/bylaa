@@ -288,7 +288,7 @@ const seeAllCategories = {
                         <!-- Post Free Ad Button -->
                         <Link
                             href="/post"
-                            class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 font-medium transition-colors flex items-center space-x-2"
+                            class="bg-[#ed9612] text-white px-4 py-2 rounded-md hover:bg-[#ed9612]/80 font-medium transition-colors flex items-center space-x-2"
                         >
                             <svg
                                 class="w-5 h-5"

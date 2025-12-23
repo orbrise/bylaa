@@ -118,3 +118,4 @@ temp/
 *.swp
 *.swo
 /resources/views/samples/*
+/docs/*
