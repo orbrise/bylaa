@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { ref, computed, onMounted, onUnmounted, Transition } from 'vue';
 import { asset } from '@/lib/utils';
-import WebSearch from './WebSearch.vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import LoginModal from './LoginModal.vue';
 import RegisterModal from './RegisterModal.vue';
+import WebSearch from './WebSearch.vue';
+import WebNavigationBar from './WebNavigationBar.vue';
 
 const page = usePage();
 const isLoggedIn = computed(() => !!page.props.auth?.user);
@@ -17,7 +18,9 @@ const isRegisterModalOpen = ref(false);
 const isMenuOpen = ref(false);
 const isCountryMenuOpen = ref(false);
 const isUserMenuOpen = ref(false);
-const isSeeAllMenuOpen = ref(false);
+const isSearchBarVisible = ref(true);
+const isNavBarHidden = ref(false);
+
 
 const openLoginModal = () => {
     isLoginModalOpen.value = true;
@@ -49,7 +52,9 @@ const location = ref('+0 km');
 const selectedCountry = ref('Pakistan');
 const countryMenuRef = ref<HTMLElement | null>(null);
 const userMenuRef = ref<HTMLElement | null>(null);
-const seeAllMenuRef = ref<HTMLElement | null>(null);
+
+// Scroll detection for search bar
+
 
 const categories = [
     'See all',
@@ -78,23 +83,69 @@ const countries = [
 
 // Close dropdown when clicking outside
 const handleClickOutside = (event: MouseEvent) => {
-    if (countryMenuRef.value && !countryMenuRef.value.contains(event.target as Node)) {
+    if (
+        countryMenuRef.value &&
+        !countryMenuRef.value.contains(event.target as Node)
+    ) {
         isCountryMenuOpen.value = false;
     }
-    if (userMenuRef.value && !userMenuRef.value.contains(event.target as Node)) {
+    if (
+        userMenuRef.value &&
+        !userMenuRef.value.contains(event.target as Node)
+    ) {
         isUserMenuOpen.value = false;
-    }
-    if (seeAllMenuRef.value && !seeAllMenuRef.value.contains(event.target as Node)) {
-        isSeeAllMenuOpen.value = false;
     }
 };
 
+// Handle scroll for search bar visibility with debounce
+const lastScrollY = ref(0);
+
+const SEARCH_HIDE_AT = 250;
+const SEARCH_SHOW_AT = 20;
+
+const NAV_HIDE_AT = 500;
+const NAV_SHOW_AT = 100;
+
+const handleScroll = () => {
+    const y = window.scrollY;
+
+    /* ---------------- SEARCH BAR ---------------- */
+
+    // Hide only AFTER passing 20px
+    if (y > SEARCH_HIDE_AT && isSearchBarVisible.value) {
+        isSearchBarVisible.value = false;
+    }
+
+    // Show only when REALLY near top
+    if (y < SEARCH_SHOW_AT && !isSearchBarVisible.value) {
+        isSearchBarVisible.value = true;
+    }
+
+    /* ---------------- NAVBAR ---------------- */
+
+    if (y > NAV_HIDE_AT && !isNavBarHidden.value) {
+        isNavBarHidden.value = true;
+    }
+
+    if (y < NAV_SHOW_AT && isNavBarHidden.value) {
+        isNavBarHidden.value = false;
+    }
+
+    lastScrollY.value = y;
+};
+
+
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 });
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
+    window.removeEventListener('scroll', handleScroll);
+    if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+    }
 });
 
 const selectCountry = (country: string) => {
@@ -170,63 +221,116 @@ const seeAllCategories = {
 </script>
 
 <template>
-    <header class="bg-white sticky top-0 z-[100] shadow-sm">
+    <header class="sticky top-0 z-[1000] bg-white shadow-sm">
         <!-- Top Header Bar -->
-        <div class="border-b border-gray-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between h-14">
+            <div class="   container mx-auto px-4 sm:px-6 lg:px-10">
+                <!-- Small/Medium simplified header (logo centered + login on right) -->
+                <div class="flex h-14 items-center justify-between xl:hidden">
+                    <div class="w-1/3"></div>
+
+                    <!-- Centered Logo -->
+                    <div class="flex w-1/3 justify-center">
+                        <Link href="/" class="flex items-center">
+                            <div class="relative inline-flex items-center overflow-hidden">
+                                <img
+                                    :src="
+                                        asset('web/images/logo/Bylaa_logo.png')
+                                    "
+                                    alt="Bylaa"
+                                    class="h-11 w-auto object-contain lg:h-12"
+                                />
+
+                                <div
+                                    class="absolute top-0 -right-4 flex h-5 items-center justify-center rounded-full bg-white shadow-sm"
+                                >
+                                    <img
+                                        :src="asset('web/images/PK.svg')"
+                                        alt="Pakistan"
+                                        class="h-full w-full object-contain"
+                                    />
+                                </div>
+                            </div>
+                        </Link>
+                    </div>
+
+                    <!-- Right: Login / User (small) -->
+                    <div class="flex w-1/3 items-center justify-end">
+                        <div v-if="isLoggedIn" class="relative">
+                            <button
+                                @click.stop="isUserMenuOpen = !isUserMenuOpen"
+                                class="flex items-center space-x-2"
+                            >
+                                <div
+                                    class="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-300"
+                                >
+                                    <svg
+                                        class="h-4 w-4 text-gray-700"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                                        />
+                                    </svg>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div v-else class="flex items-center">
+                            <button
+                                @click="openLoginModal"
+                                class="mt-3 border border-gray-500/40 bg-gray-100 px-2 py-1 text-xs lg:mt-3 text-gray-900 transition-colors hover:bg-gray-200 "
+                            >
+                                Login
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Large header (unchanged) -->
+                <div class="hidden h-14 items-center justify-between xl:flex">
                     <!-- Logo Section -->
                     <div class="flex items-center space-x-2">
                         <Link href="/" class="flex items-center space-x-2">
                             <!-- Bylaa Logo with Country Flag -->
-                            <div class="flex items-center space-x-2">
+                            <div class="relative inline-flex items-center overflow-hidden">
+                                <!-- Company Logo -->
                                 <img
-                                    :src="asset('web/images/logo/Bylaa_logo.png')"
+                                    :src="
+                                        asset('web/images/logo/Bylaa_logo.png')
+                                    "
                                     alt="Bylaa"
-                                    class="h-8 w-auto object-contain"
+                                    class="h-20 w-auto object-contain"
                                 />
-                                <!-- Pakistan Flag Icon positioned to the right of logo -->
-                                <div class="w-5 h-5 bg-transparent rounded-full flex items-center justify-center p-1 shadow-sm">
+
+                                <!-- Pakistan Flag (Top Right of Logo) -->
+                                <div
+                                    class="absolute top-1 -right-5 flex h-5 items-center justify-center rounded-full bg-white shadow-sm"
+                                >
                                     <img
                                         :src="asset('web/images/PK.svg')"
                                         alt="Pakistan"
-                                        class="w-full h-full object-contain"
+                                        class="h-full w-full object-contain"
                                     />
                                 </div>
                             </div>
-                            <span class="text-sm text-gray-700 ml-2">Free classifieds Pakistan</span>
+
+                            <span class="mt-7 ml-2 text-xl font-bold text-black"
+                                >Free classifieds Pakistan</span
+                            >
                         </Link>
                     </div>
 
                     <!-- Right Side Actions -->
-                    <div class="flex items-center space-x-4">
-                        <!-- Shopping Cart -->
-                        <Link href="/cart" class="relative">
-                            <svg
-                                class="w-6 h-6 text-gray-700 hover:text-blue-600 transition-colors"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                                />
-                            </svg>
-                            <span
-                                v-if="cartCount > 0"
-                                class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center"
-                            >
-                                {{ cartCount }}
-                            </span>
-                        </Link>
-
+                    <div class="flex items-center gap-6">
                         <!-- Help Centre -->
                         <Link
                             href="/help"
-                            class="text-gray-700 hover:text-blue-600 font-medium transition-colors text-sm"
+                            class="text-md font-medium text-blue-800/90 transition duration-200 hover:underline"
                         >
                             Help Centre
                         </Link>
@@ -234,16 +338,18 @@ const seeAllCategories = {
                         <!-- Country/Language Selector -->
                         <div class="relative" ref="countryMenuRef">
                             <button
-                                @click.stop="isCountryMenuOpen = !isCountryMenuOpen"
-                                class="flex items-center space-x-1 text-gray-700 hover:text-blue-600 transition-colors"
+                                @click.stop="
+                                    isCountryMenuOpen = !isCountryMenuOpen
+                                "
+                                class="flex items-center space-x-1 px-2 py-1 text-gray-700 transition-colors hover:bg-gray-200"
                             >
                                 <img
                                     :src="asset('web/images/PK.svg')"
                                     alt="Pakistan"
-                                    class="w-5 h-5"
+                                    class="h-6"
                                 />
                                 <svg
-                                    class="w-4 h-4 transition-transform"
+                                    class="h-4 w-4 transition-transform"
                                     :class="{ 'rotate-180': isCountryMenuOpen }"
                                     fill="none"
                                     stroke="currentColor"
@@ -260,24 +366,27 @@ const seeAllCategories = {
                             <!-- Country Dropdown Menu -->
                             <div
                                 v-if="isCountryMenuOpen"
-                                class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-[1000] overflow-hidden"
+                                class="absolute right-0 z-[1000] mt-2 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg"
                             >
                                 <div class="py-1">
                                     <button
                                         v-for="country in countries"
                                         :key="country"
                                         @click.stop="selectCountry(country)"
-                                        class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="w-full px-4 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                         :class="{
-                                            'bg-blue-50 text-blue-600': selectedCountry === country,
+                                            'bg-blue-50 text-blue-600':
+                                                selectedCountry === country,
                                         }"
                                     >
                                         {{ country }}
                                     </button>
-                                    <div class="border-t border-gray-200 mt-1"></div>
+                                    <div
+                                        class="mt-1 border-t border-gray-200"
+                                    ></div>
                                     <button
                                         @click.stop="isCountryMenuOpen = false"
-                                        class="w-full text-left px-4 py-2 text-sm text-blue-600 hover:bg-gray-100 transition-colors font-medium"
+                                        class="w-full px-4 py-2 text-left text-sm font-medium text-blue-600 transition-colors hover:bg-gray-100"
                                     >
                                         Show all
                                     </button>
@@ -288,10 +397,10 @@ const seeAllCategories = {
                         <!-- Post Free Ad Button -->
                         <Link
                             href="/post"
-                            class="bg-[#ed9612] text-white px-4 py-2 rounded-md hover:bg-[#ed9612]/80 font-medium transition-colors flex items-center space-x-2"
+                            class="text-md flex items-center space-x-2 rounded-full bgc-dark px-4 py-1 text-white transition-colors hover:bgc-darkest"
                         >
                             <svg
-                                class="w-5 h-5"
+                                class="h-5 w-5 rounded-full border bg-white text-gray-500 hover:bg-white"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -307,14 +416,20 @@ const seeAllCategories = {
                         </Link>
 
                         <!-- User Profile (when logged in) -->
-                        <div v-if="isLoggedIn" class="relative" ref="userMenuRef">
+                        <div
+                            v-if="isLoggedIn"
+                            class="relative"
+                            ref="userMenuRef"
+                        >
                             <button
                                 @click.stop="isUserMenuOpen = !isUserMenuOpen"
                                 class="flex items-center space-x-2"
                             >
-                                <div class="w-8 h-8 bg-yellow-300 rounded-full flex items-center justify-center">
+                                <div
+                                    class="flex h-8 w-8 items-center justify-center rounded-full bg-yellow-300"
+                                >
                                     <svg
-                                        class="w-5 h-5 text-gray-700"
+                                        class="h-5 w-5 text-gray-700"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -327,11 +442,12 @@ const seeAllCategories = {
                                         />
                                     </svg>
                                 </div>
-                                <span class="text-sm font-medium text-gray-700 hidden md:block"
+                                <span
+                                    class="hidden text-sm font-medium text-gray-700 md:block"
                                     >{{ userName }}</span
                                 >
                                 <svg
-                                    class="w-4 h-4 text-gray-700 transition-transform"
+                                    class="h-4 w-4 text-gray-700 transition-transform"
                                     :class="{ 'rotate-180': isUserMenuOpen }"
                                     fill="none"
                                     stroke="currentColor"
@@ -348,22 +464,26 @@ const seeAllCategories = {
                             <!-- User Dropdown Menu -->
                             <div
                                 v-if="isUserMenuOpen"
-                                class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-200 z-[1000] overflow-hidden max-h-[80vh] overflow-y-auto"
+                                class="absolute right-0 z-[1000] mt-2 max-h-[80vh] w-64 overflow-hidden overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-xl"
                             >
                                 <!-- User Info -->
-                                <div class="px-4 py-3 border-b border-gray-200">
-                                    <div class="font-semibold text-gray-900">{{ userName }}</div>
-                                    <div class="text-sm text-gray-500">{{ userEmail }}</div>
+                                <div class="border-b border-gray-200 px-4 py-3">
+                                    <div class="font-semibold text-gray-900">
+                                        {{ userName }}
+                                    </div>
+                                    <div class="text-sm text-gray-500">
+                                        {{ userEmail }}
+                                    </div>
                                 </div>
 
                                 <!-- Upgrade to Premium -->
                                 <Link
                                     href="/premium"
                                     @click.stop="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-3 bg-blue-50 hover:bg-blue-100 transition-colors"
+                                    class="flex items-center space-x-3 bg-blue-50 px-4 py-3 transition-colors hover:bg-blue-100"
                                 >
                                     <svg
-                                        class="w-5 h-5 text-blue-600"
+                                        class="h-5 w-5 text-blue-600"
                                         fill="currentColor"
                                         viewBox="0 0 20 20"
                                     >
@@ -371,7 +491,8 @@ const seeAllCategories = {
                                             d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
                                         />
                                     </svg>
-                                    <span class="text-sm font-medium text-blue-600"
+                                    <span
+                                        class="text-sm font-medium text-blue-600"
                                         >Upgrade to Premium</span
                                     >
                                 </Link>
@@ -379,12 +500,12 @@ const seeAllCategories = {
                                 <!-- Menu Items -->
                                 <div class="py-1">
                                     <Link
-                                        href="/my-locanto"
+                                        href="/my-account"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -396,16 +517,16 @@ const seeAllCategories = {
                                                 d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
                                             />
                                         </svg>
-                                        <span>My Locanto</span>
+                                        <span>My Account</span>
                                     </Link>
 
                                     <Link
                                         href="/my-ads"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -423,10 +544,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/my-wallet"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -444,10 +565,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/messages"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -465,10 +586,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/favourite-ads"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -486,10 +607,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/reviews"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -507,10 +628,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/followers"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -528,10 +649,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/my-updates"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -549,10 +670,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/notifications"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -570,10 +691,10 @@ const seeAllCategories = {
                                     <Link
                                         href="/settings"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -594,17 +715,19 @@ const seeAllCategories = {
                                         <span>Settings</span>
                                     </Link>
 
-                                    <div class="border-t border-gray-200 my-1"></div>
+                                    <div
+                                        class="my-1 border-t border-gray-200"
+                                    ></div>
 
                                     <Link
                                         href="/logout"
                                         method="post"
                                         as="button"
                                         @click.stop="isUserMenuOpen = false"
-                                        class="flex items-center space-x-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors w-full text-left"
+                                        class="flex w-full items-center space-x-3 px-4 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50"
                                     >
                                         <svg
-                                            class="w-5 h-5"
+                                            class="h-5 w-5"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -626,19 +749,19 @@ const seeAllCategories = {
                         <div v-else class="flex items-center">
                             <button
                                 @click="openLoginModal"
-                                class="bg-blue-700 text-white px-4 py-2 rounded-md hover:bg-blue-800 font-medium transition-colors"
+                                class="border border-gray-500/40 bg-gray-100 px-2 py-1 text-xs text-gray-900 transition-colors hover:bg-gray-200"
                             >
-                                Log in
+                                Login
                             </button>
                         </div>
 
                         <!-- Mobile Menu Button -->
                         <button
                             @click="isMenuOpen = !isMenuOpen"
-                            class="lg:hidden p-2 text-gray-700 hover:text-blue-600"
+                            class="p-2 text-gray-700 hover:text-blue-600 lg:hidden"
                         >
                             <svg
-                                class="w-6 h-6"
+                                class="h-6 w-6"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -662,166 +785,58 @@ const seeAllCategories = {
                     </div>
                 </div>
             </div>
-        </div>
 
         <!-- Navigation Bar -->
-        <nav class="relative z-[100]" style="background-color: var(--primary-color, #256678);">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center space-x-6 overflow-x-auto py-3">
-                    <!-- See All Category with Dropdown -->
-                    <div class="relative shrink-0" ref="seeAllMenuRef">
-                        <button
-                            @click.stop="isSeeAllMenuOpen = !isSeeAllMenuOpen"
-                            class="text-white hover:text-gray-200 font-medium whitespace-nowrap transition-colors text-sm flex items-center"
-                        >
-                            See all
-                            <svg
-                                class="w-4 h-4 ml-1 transition-transform"
-                                :class="{ 'rotate-180': isSeeAllMenuOpen }"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M19 9l-7 7-7-7"
-                                />
-                            </svg>
-                        </button>
-
-                        
-                    </div>
-
-                    <!-- Other Categories -->
-                    <Link
-                        v-for="category in categories.filter((c) => c !== 'See all')"
-                        :key="category"
-                        :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`"
-                        class="text-white hover:text-gray-200 font-medium whitespace-nowrap transition-colors text-sm flex items-center"
-                    >
-                        {{ category }}
-                    </Link>
-                </div>
-            </div>
-        </nav>
+       <div
+  class="overflow-hidden transition-all duration-300 ease-in-out"
+  :class="!isNavBarHidden
+    ? 'max-h-[120px] opacity-100'
+    : 'max-h-0 opacity-0'"
+>
+  <WebNavigationBar
+    :categories="categories"
+    :see-all-categories="seeAllCategories"
+  />
+</div>
 
         <!-- Search Bar Section -->
-        <div class="border-b border-gray-200 py-2" style="background-color: var(--primary-color, #256678);">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <WebSearch />
-            </div>
-        </div>
-
-        <!-- See All Dropdown Menu -->
         <Transition
-        enter-active-class="transition ease-out duration-200"
-        enter-from-class="opacity-0 translate-y-1"
-        enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition ease-in duration-150"
-        leave-from-class="opacity-100 translate-y-0"
-        leave-to-class="opacity-0 translate-y-1"
-    >
-        <div
-            v-if="isSeeAllMenuOpen"
-            class="absolute top-full left-0 mt-2 w-[800px] bg-white shadow-2xl border border-gray-200 z-[1000] rounded-lg overflow-y-auto max-h-[600px]"
+            enter-active-class="transition-all duration-200 ease-out"
+            enter-from-class="opacity-0 -translate-y-full"
+            enter-to-class="opacity-100 translate-y-0"
+            leave-active-class="transition-all duration-200 ease-in"
+            leave-from-class="opacity-100 translate-y-0"
+            leave-to-class="opacity-0 -translate-y-full"
         >
-        <div class="p-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">Free Classifieds</h3>
-            <div class="grid grid-cols-2 gap-6">
-                <!-- Left Column -->
-                <div class="space-y-6">
+            <div
+                v-show="isSearchBarVisible"
+                class="lg:border-t border-0 xl:border-0 border-gray-100/30"
+                style="background-color: var(--primary-color, #256678)"
+            >
+                <div class="container mx-auto px-4 pb-5 sm:px-6 lg:px-18">
                     <div
-                        v-for="cat in seeAllCategories.left"
-                        :key="cat.name"
-                        class="space-y-2"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <span class="text-2xl">{{ cat.icon }}</span>
-                            <Link
-                                :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                @click.stop="isSeeAllMenuOpen = false"
-                                class="font-semibold text-gray-900 hover:text-teal-700 transition-colors"
-                            >
-                                {{ cat.name }}
-                            </Link>
-                        </div>
-                        <ul class="space-y-1 ml-8">
-                            <li
-                                v-for="subcat in cat.subcategories"
-                                :key="subcat"
-                            >
-                                <Link
-                                    :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}/${subcat.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                    @click.stop="isSeeAllMenuOpen = false"
-                                    class="text-sm text-gray-600 hover:text-teal-700 transition-colors"
-                                >
-                                    {{ subcat }}
-                                </Link>
-                            </li>
-                            <li v-if="cat.moreLink">
-                                <Link
-                                    :href="cat.moreLink"
-                                    @click.stop="isSeeAllMenuOpen = false"
-                                    class="text-sm text-teal-700 font-medium hover:text-teal-800 transition-colors"
-                                >
-                                    More {{ cat.name }} »
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+  class="overflow-hidden transition-all duration-300 ease-in-out"
+  :class="isSearchBarVisible
+    ? 'max-h-[120px] opacity-100 '
+    : 'max-h-0 opacity-0 mt-0'"
+>
+  <WebSearch />
+</div>
 
-                <!-- Right Column -->
-                <div class="space-y-6">
-                    <div
-                        v-for="cat in seeAllCategories.right"
-                        :key="cat.name"
-                        class="space-y-2"
-                    >
-                        <div class="flex items-center space-x-2">
-                            <span class="text-2xl">{{ cat.icon }}</span>
-                            <Link
-                                :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                @click.stop="isSeeAllMenuOpen = false"
-                                class="font-semibold text-gray-900 hover:text-teal-700 transition-colors"
-                            >
-                                {{ cat.name }}
-                            </Link>
-                        </div>
-                        <ul class="space-y-1 ml-8">
-                            <li
-                                v-for="subcat in cat.subcategories"
-                                :key="subcat"
-                            >
-                                <Link
-                                    :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}/${subcat.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                    @click.stop="isSeeAllMenuOpen = false"
-                                    class="text-sm text-gray-600 hover:text-teal-700 transition-colors"
-                                >
-                                    {{ subcat }}
-                                </Link>
-                            </li>
-                            <li v-if="cat.moreLink">
-                                <Link
-                                    :href="cat.moreLink"
-                                    @click.stop="isSeeAllMenuOpen = false"
-                                    class="text-sm text-teal-700 font-medium hover:text-teal-800 transition-colors"
-                                >
-                                    More {{ cat.name }} »
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-    </Transition>
+        </Transition>
     </header>
 
     <!-- Login Modal -->
-    <LoginModal :show="isLoginModalOpen" @close="closeLoginModal" @switch-to-register="switchToRegister" />
-    <RegisterModal :show="isRegisterModalOpen" @close="closeRegisterModal" @switch-to-login="switchToLogin" />
+    <LoginModal
+        :show="isLoginModalOpen"
+        @close="closeLoginModal"
+        @switch-to-register="switchToRegister"
+    />
+    <RegisterModal
+        :show="isRegisterModalOpen"
+        @close="closeRegisterModal"
+        @switch-to-login="switchToLogin"
+    />
 </template>

@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import WebLayout from '@/layouts/WebLayout.vue';
+import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
+import AccountOverview from '@/components/web/pages/account/AccountOverview.vue';
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+const page = usePage();
+const user = computed(() => page.props.auth?.user);
+</script>
+
+<template>
+    <WebLayout>
+        <div class="flex min-h-screen">
+            <!-- Left Sidebar -->
+            <aside class="hidden lg:block w-100 mb-2 shrink-0 bg-white  border-gray-200">
+                    <AccountSidebar />
+            </aside>
+
+            <!-- Main Content - Right Side -->
+            <div class="flex-1 min-w-0 bg-white ">
+                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-4 py-8">
+                    <!-- Page Header -->
+                    <div class="mb-6">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                            My Account
+                        </h1>
+                        <p class="text-gray-600">
+                            Manage your account settings and preferences
+                        </p>
+                    </div>
+
+                    
+
+                    <!-- Account Content -->
+                    <AccountOverview :user="user" />
+                </div>
+            </div>
+        </div>
+    </WebLayout>
+</template>
+

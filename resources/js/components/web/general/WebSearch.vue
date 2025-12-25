@@ -1,95 +1,88 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { ref } from 'vue'
+import { router } from '@inertiajs/vue3'
 
-const searchQuery = ref('');
-const locationText = ref('+0 km');
-const isLocationOpen = ref(false);
+const searchQuery = ref('')
+const locationText = ref('+0 km')
+const isLocationOpen = ref(false)
 
 const handleSearch = () => {
-    if (searchQuery.value.trim()) {
-        router.get('/search', {
-            q: searchQuery.value,
-            location: locationText.value,
-        });
-    }
-};
+    if (!searchQuery.value.trim()) return
+
+    router.get('/search', {
+        q: searchQuery.value,
+        location: locationText.value,
+    })
+}
 </script>
 
 <template>
-    <div class="w-full">
-        <form @submit.prevent="handleSearch" class="flex bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div class="w-full  ">
+        <form
+            @submit.prevent="handleSearch"
+           class="flex items-center h-12  bg-white rounded-md shadow-sm overflow-hidden
+       w-full
+        md:max-w-3xl lg:max-w-full"
+
+        >
             <!-- Search Input -->
-            <div class="flex-1 relative">
-                <input
-                    v-model="searchQuery"
-                    type="text"
-                    placeholder="I am looking for..."
-                    class="w-full px-4 py-3 focus:outline-none text-gray-700"
-                />
+            <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="I am looking for..."
+                class=" flex-1 px-4 lg:text-lg text-md text-gray-700 focus:outline-none"
+            />
+
+            <!-- Divider -->
+                <hr class=" sm:block w-px h-full bg-gray-300 " />
+            <!-- Location -->
+            <button
+                type="button"
+                @click="isLocationOpen = !isLocationOpen"
+                class="hidden md:flex items-center gap-2 w-40  px-4 text-gray-600 hover:bg-gray-50"
+            >
+                <svg
+                    class=" h-6 lg:h-7 text-gray-400"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                >
+                    <path
+                        fill-rule="evenodd"
+                        d="M5.05 3.05a7 7 0 119.9 9.9L10 17.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                        clip-rule="evenodd"
+                    />
+                </svg>
+
+                <span class="lg:text-lg text-md text-gray-500">Location</span>
+            </button>
+
+            <!-- Divider -->
+            <hr class="hidden md:block w-px h-10 bg-gray-300 border-0 " />
+
+            <!-- Distance -->
+            <div class="hidden md:flex items-center justify-start px-4 w-25  lg:text-lg text-md text-gray-500">
+                {{ locationText }}
             </div>
 
-            <!-- Location Selector -->
-            <div class="relative border-l border-gray-200">
-                <button
-                    type="button"
-                    @click="isLocationOpen = !isLocationOpen"
-                    class="flex items-center space-x-2 px-4 py-3 hover:bg-gray-50 transition-colors"
-                >
-                    <svg
-                        class="w-5 h-5 text-gray-500"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        />
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                    </svg>
-                    <span class="text-gray-700 font-medium">Location</span>
-                    <span class="text-gray-500">{{ locationText }}</span>
-                    <svg
-                        class="w-4 h-4 text-gray-500"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M19 9l-7 7-7-7"
-                        />
-                    </svg>
-                </button>
-                <!-- Location Dropdown (can be implemented later) -->
-            </div>
+            <!-- Divider -->
+            <hr class="hidden md:block w-px h-full bg-gray-300 border-0" />
 
             <!-- Search Button -->
             <button
                 type="submit"
-                class=" text-black px-6 py-3 cursor-pointer hover:bg-gray-200 transition-colors flex items-center justify-center"
+                class="flex items-center justify-center w-13  hover:bg-gray-100"
             >
                 <svg
-                    class="w-5 h-5"
+                    class="  h-7 lg:h-8  text-teal-600"
                     fill="none"
                     stroke="currentColor"
+                    stroke-width="2"
                     viewBox="0 0 24 24"
                 >
                     <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z"
                     />
                 </svg>
             </button>

@@ -2,6 +2,9 @@
 import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
+const showPassword = ref(false);
+const showPasswordConfirmation = ref(false);
+
 const form = useForm({
     name: '',
     email: '',
@@ -38,22 +41,10 @@ const handleGoogleLogin = () => {
         <!-- Google Sign-in Button -->
         <button
             @click="handleGoogleLogin"
-            class="w-full bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 transition-colors flex items-center justify-center space-x-2 mb-6"
+            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors flex items-center justify-center space-x-2 mb-6"
         >
             <svg
                 class="w-5 h-5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-            >
-                <path
-                    fill-rule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                    clip-rule="evenodd"
-                />
-            </svg>
-            <span>Continue as iamdeveloper5490@gmail.com</span>
-            <svg
-                class="w-5 h-5 ml-auto"
                 viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -75,6 +66,7 @@ const handleGoogleLogin = () => {
                     fill="#EA4335"
                 />
             </svg>
+            <span>Continue as iamdeveloper5490@gmail.com</span>
         </button>
 
         <!-- Separator -->
@@ -93,13 +85,13 @@ const handleGoogleLogin = () => {
                 id="register-name"
                 v-model="form.name"
                 type="text"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-purple-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer text-gray-700"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.name }"
                 placeholder=" "
             />
             <label
                 for="register-name"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.name }"
             >
                 Name
@@ -115,13 +107,13 @@ const handleGoogleLogin = () => {
                 id="register-email"
                 v-model="form.email"
                 type="email"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-purple-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer text-gray-700"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }"
                 placeholder=" "
             />
             <label
                 for="register-email"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.email }"
             >
                 Email
@@ -136,18 +128,58 @@ const handleGoogleLogin = () => {
             <input
                 id="register-password"
                 v-model="form.password"
-                type="password"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-purple-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                :type="showPassword ? 'text' : 'password'"
+                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer pr-12 text-gray-700"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }"
                 placeholder=" "
             />
             <label
                 for="register-password"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.password }"
             >
                 Password
             </label>
+            <button
+                @click="showPassword = !showPassword"
+                type="button"
+                class="absolute right-4 top-4 text-gray-500 hover:text-gray-700 transition-colors"
+            >
+                <svg
+                    v-if="!showPassword"
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    />
+                </svg>
+                <svg
+                    v-else
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                    />
+                </svg>
+            </button>
             <p v-if="form.errors.password" class="mt-1 text-sm text-red-600">
                 {{ form.errors.password }}
             </p>
@@ -158,23 +190,63 @@ const handleGoogleLogin = () => {
             <input
                 id="register-password-confirmation"
                 v-model="form.password_confirmation"
-                type="password"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-purple-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                :type="showPasswordConfirmation ? 'text' : 'password'"
+                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer pr-12 text-gray-700"
                 placeholder=" "
             />
             <label
                 for="register-password-confirmation"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
             >
                 Confirm Password
             </label>
+            <button
+                @click="showPasswordConfirmation = !showPasswordConfirmation"
+                type="button"
+                class="absolute right-4 top-4 text-gray-500 hover:text-gray-700 transition-colors"
+            >
+                <svg
+                    v-if="!showPasswordConfirmation"
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    />
+                </svg>
+                <svg
+                    v-else
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                    />
+                </svg>
+            </button>
         </div>
 
         <!-- Register Button -->
         <button
             @click="handleRegister"
             :disabled="form.processing"
-            class="w-full bg-blue-700 text-white py-3 rounded-lg font-medium hover:bg-blue-800 transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed"
         >
             <span v-if="form.processing">Registering...</span>
             <span v-else>Register now</span>
@@ -186,7 +258,7 @@ const handleGoogleLogin = () => {
                 Already have an account?
                 <button
                     @click="emit('switch-to-login')"
-                    class="text-blue-700 font-medium hover:text-blue-800"
+                    class="text-blue-600 font-semibold hover:text-blue-700"
                 >
                     Log in here
                 </button>
@@ -194,4 +266,3 @@ const handleGoogleLogin = () => {
         </div>
     </div>
 </template>
-

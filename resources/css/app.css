@@ -5,8 +5,6 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
     --font-sans:
         Instrument Sans, ui-sans-serif, system-ui, sans-serif,
@@ -61,14 +59,7 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+/* Tailwind v4 border compatibility */
 @layer base {
 
     *,
@@ -88,82 +79,154 @@
             'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
             'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
             'Noto Color Emoji';
+    
     }
+
+    .bgc-dark {
+        background-color: #257985;
+    }
+
+    .bgc-darkest {
+        background-color: #0a4650;
+    }
+
+    .hover\:bgc-darkest:hover {
+        background-color: #0a4650;
+    }
+
+    .text-bgc-dark {
+    color: #257985;
 }
+
+.border-bgc-dark {
+    border-color: #257985;
+}
+text-bgc-darkest {
+    color: #0a4650;
+}
+
+.border-bgc-darkest {
+    border-color: #0a4650;
+}
+
+.hover\:bgc-darkest:hover {
+    background-color: #0a4650;
+}
+
+.hover\:text-bgc-darkest:hover {
+    color: #0a4650;
+}
+
+.bgc-light {
+    background-color: #e6f1f4;
+}
+
+.text-bgc-light {
+    color: #e6f1f4;
+}
+
+.hover\:bgc-light:hover {
+    background-color: #e6f1f4;
+}
+.bgc-surface {
+    background-color: #f8fafb;
+}
+
+.bgc-border {
+    background-color: #e5e7eb;
+}
+
+.text-muted {
+    color: #6b7280;
+}
+
+.hover\:bgc-surface:hover {
+    background-color: #f8fafb;
+}
+.bgc-accent {
+    background-color: #f4b400;
+}
+
+.bgc-accent-dark {
+    background-color: #d99e00;
+}
+
+.text-bgc-accent {
+    color: #f4b400;
+}
+
+.hover\:bgc-accent-dark:hover {
+    background-color: #d99e00;
+}
+
+
+    
+}
+
+/* ============================================================
+   BRAND COLOR PALETTE — PRIMARY: #256678
+   ============================================================ */
 
 :root {
+    /* Base */
+    --background: #256678;
+    --foreground: 215 25% 12%;
 
-    --primary-color: #256678;
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(0 0% 3.9%);
-    --card: hsl(0 0% 100%);
-    --card-foreground: hsl(0 0% 3.9%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(0 0% 3.9%);
-    --primary: hsl(0 0% 9%);
-    --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(0 0% 92.1%);
-    --secondary-foreground: hsl(0 0% 9%);
-    --muted: hsl(0 0% 96.1%);
-    --muted-foreground: hsl(0 0% 45.1%);
-    --accent: hsl(0 0% 96.1%);
-    --accent-foreground: hsl(0 0% 9%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 92.8%);
-    --input: hsl(0 0% 89.8%);
-    --ring: hsl(0 0% 3.9%);
-    --chart-1: hsl(12 76% 61%);
-    --chart-2: hsl(173 58% 39%);
-    --chart-3: hsl(197 37% 24%);
-    --chart-4: hsl(43 74% 66%);
-    --chart-5: hsl(27 87% 67%);
+    /* Header heights */
+    --topbar-height: 56px;
+    --nav-height: 48px;
+    --search-height: 64px;
+
+    /* Cards / Popovers */
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 12%;
+
+    /* BRAND PRIMARY */
+    --primary: 202 52% 30%;
+    /* #256678 */
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary */
+    --secondary: 199 45% 40%;
+    --secondary-foreground: 0 0% 100%;
+
+    /* Accent */
+    --accent: 43 90% 55%;
+    --accent-foreground: 0 0% 10%;
+
+    /* Muted */
+    --muted: 202 30% 95%;
+    --muted-foreground: 202 20% 40%;
+
+    /* Destructive */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    /* Borders / Inputs / Ring */
+    --border: 202 25% 90%;
+    --input: 202 25% 88%;
+    --ring: 202 52% 30%;
+
+    /* Charts */
+    --chart-1: 202 52% 30%;
+    --chart-2: 199 45% 40%;
+    --chart-3: 43 90% 55%;
+    --chart-4: 173 58% 39%;
+    --chart-5: 27 87% 67%;
+
+    /* Sidebar */
+    --sidebar-background: 202 30% 96%;
+    --sidebar-foreground: 215 25% 20%;
+    --sidebar-primary: 202 52% 30%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 202 30% 90%;
+    --sidebar-accent-foreground: 215 25% 20%;
+    --sidebar-border: 202 25% 85%;
+    --sidebar-ring: 202 52% 30%;
+
     --radius: 0.5rem;
-    --sidebar-background: hsl(0 0% 98%);
-    --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(0 0% 10%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(0 0% 94%);
-    --sidebar-accent-foreground: hsl(0 0% 30%);
-    --sidebar-border: hsl(0 0% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(0 0% 98%);
-}
-
-.dark {
-    --background: hsl(0 0% 3.9%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
-    --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
-    --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(0 0% 98%);
-    --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(0 0% 14.9%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 84% 60%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
-    --chart-1: hsl(220 70% 50%);
-    --chart-2: hsl(160 60% 45%);
-    --chart-3: hsl(30 80% 55%);
-    --chart-4: hsl(280 65% 60%);
-    --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
-    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
 }
 
 @layer base {
@@ -171,7 +234,5 @@
         @apply border-border outline-ring/50;
     }
 
-    body {
-        @apply bg-background text-foreground;
-    }
+   
 }

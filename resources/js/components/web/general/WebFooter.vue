@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted } from 'vue';
-import { asset } from '@/lib/utils';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 const isCountryMenuOpen = ref(false);
 const countryMenuRef = ref<HTMLElement | null>(null);
@@ -34,7 +33,10 @@ const countries = [
 ];
 
 const handleClickOutside = (event: MouseEvent) => {
-    if (countryMenuRef.value && !countryMenuRef.value.contains(event.target as Node)) {
+    if (
+        countryMenuRef.value &&
+        !countryMenuRef.value.contains(event.target as Node)
+    ) {
         isCountryMenuOpen.value = false;
     }
 };
@@ -47,25 +49,22 @@ onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
 });
 
-const selectCountry = (country: string) => {
-    selectedCountry.value = country;
-    isCountryMenuOpen.value = false;
-};
+
 </script>
 
 <template>
-    <footer class="bg-gray-50 border-t border-gray-200 mt-auto">
+    <footer class="mt-auto border-t border-gray-200 bg-gray-50">
         <!-- Mobile Post Ad Button -->
-        <div class="lg:hidden bg-white border-b border-gray-200">
-            <div class="max-w-7xl mx-auto px-4 py-4">
+        <div class="bgc-dark hover:bgc-darkest">
+            <div class="container mx-auto px-8">
                 <Link
                     href="/post"
-                    class="flex items-center justify-between w-full bg-red-600 text-white px-4 py-3 rounded-md hover:bg-red-700 font-medium transition-colors"
+                    class="flex w-full items-center justify-between rounded-md bg-inherit px-4 py-3 font-medium text-white transition-colors "
                 >
                     <span>Post free ad</span>
                     <svg
-                        class="w-4 h-4"
-                        fill="none"
+                        class="h-5 w-5"
+                        fill="white"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                     >
@@ -73,257 +72,201 @@ const selectCountry = (country: string) => {
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             stroke-width="2"
-                            d="M9 5l7 7-7 7"
+                            d="M8 5l10 7-10 7V5z"
                         />
                     </svg>
                 </Link>
             </div>
         </div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <nav class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <!-- Information Section -->
-                <div>
-                    <div class="text-gray-900 font-semibold mb-4">Information</div>
-                    <ul class="space-y-2 text-sm">
-                        <li>
-                            <a
-                                href="https://www.yalwa.info/en/about/"
-                                target="_blank"
-                                rel="nofollow noopener"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                About Us
-                            </a>
-                        </li>
-                        <li>
-                            <Link
-                                href="/info/terms"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Terms of Use
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/info/privacy"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Privacy Policy
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/info/safer-trading"
-                                rel="noopener"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Safety Tips
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/run/faq"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Help Centre
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/run/faq_contact"
-                                rel="nofollow"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Contact
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/info/accessibility"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Simple Language and Accessibility
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Features Section -->
-                <div>
-                    <div class="text-gray-900 font-semibold mb-4">Features</div>
-                    <ul class="space-y-2 text-sm">
-                        <li>
-                            <Link
-                                href="/info/premium"
-                                target="_blank"
-                                rel="nofollow noopener"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Promote your ad
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/info/account-upgrade"
-                                rel="nofollow"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Premium Account
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/info/international"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                International
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href="/run/word"
-                                target="_blank"
-                                class="text-gray-600 hover:text-gray-900 transition-colors"
-                            >
-                                Promote us on your website!
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
-
-            <!-- Social Media Links -->
-            <nav class="mb-8">
-                <ul class="flex space-x-4">
-                    <li>
-                        <a
-                            href="https://www.facebook.com/locanto"
-                            target="_blank"
-                            rel="nofollow noopener"
-                            class="text-gray-600 hover:text-gray-900 transition-colors"
-                            title="Locanto on Facebook"
-                            aria-label="Locanto on Facebook"
-                        >
-                            <svg
-                                class="w-8 h-8"
-                                fill="currentColor"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <path
-                                    fill-rule="evenodd"
-                                    d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
-                                    clip-rule="evenodd"
-                                />
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a
-                            href="https://twitter.com/locanto"
-                            target="_blank"
-                            rel="nofollow noopener"
-                            class="text-gray-600 hover:text-gray-900 transition-colors"
-                            title="Locanto on Twitter"
-                            aria-label="Locanto on Twitter"
-                        >
-                            <svg
-                                class="w-8 h-8"
-                                fill="currentColor"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <path
-                                    d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"
-                                />
-                            </svg>
-                        </a>
-                    </li>
-                    <li>
-                        <a
-                            href="http://www.pinterest.com/locantoad/"
-                            target="_blank"
-                            rel="nofollow noopener"
-                            class="text-gray-600 hover:text-gray-900 transition-colors"
-                            title="Locanto on Pinterest"
-                            aria-label="Locanto on Pinterest"
-                        >
-                            <svg
-                                class="w-8 h-8"
-                                fill="currentColor"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <path
-                                    d="M12 0C5.373 0 0 5.372 0 12s5.373 12 12 12c5.302 0 9.917-3.158 11.827-7.68-.09-.791-.167-2.003.035-2.868.181-.78 1.172-5.06 1.172-5.06s-.299-.599-.299-1.483c0-1.388.805-2.426 1.808-2.426.853 0 1.264.64 1.264 1.406 0 .857-.546 2.139-.827 3.326-.235.995.499 1.807 1.481 1.807 1.778 0 3.144-1.874 3.144-4.579 0-2.393-1.72-4.068-4.176-4.068-2.845 0-4.515 2.135-4.515 4.34 0 .859.331 1.781.745 2.281a.3.3 0 01.069.288l.278 1.133c.044.183.145.223.334.134 1.249-.581 2.03-2.407 2.03-3.874 0-3.154-2.292-6.052-6.608-6.052-4.51 0-7.152 3.35-7.152 6.816 0 3.754 2.338 6.084 5.705 6.084 1.112 0 2.157-.583 2.514-1.382l.683-2.789c.249-.96 1.507-2.061 2.751-1.672.749.202 1.495.789 1.995 1.435 1.098 1.687 2.576 3.128 4.625 3.128 6.075 0 10.127-5.38 10.127-10.575C23.966 5.523 18.506.477 12 0z"
-                                />
-                            </svg>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-
-            <!-- Copyright and Country Selector -->
-            <div class="flex flex-col md:flex-row justify-between items-center pt-6 border-t border-gray-200">
-                <p id="copyright" class="text-sm text-gray-600 mb-4 md:mb-0">
-                    Copyright © 2006-{{ new Date().getFullYear() }} Locanto<sup>™</sup>
-                </p>
-
-                <!-- Country Selector -->
-                <div class="relative" ref="countryMenuRef">
-                    <button
-                        @click.stop="isCountryMenuOpen = !isCountryMenuOpen"
-                        class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors"
-                    >
-                        <img
-                            :src="asset('web/images/PK.svg')"
-                            :alt="selectedCountry"
-                            class="w-5 h-5"
-                        />
-                        <span class="text-sm">{{ selectedCountry }}</span>
-                        <svg
-                            class="w-4 h-4 transition-transform"
-                            :class="{ 'rotate-180': isCountryMenuOpen }"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 9l-7 7-7-7"
-                            />
-                        </svg>
-                    </button>
-                    <!-- Country Dropdown Menu -->
-                    <div
-                        v-if="isCountryMenuOpen"
-                        class="absolute bottom-full right-0 mb-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50 overflow-hidden"
-                    >
-                        <div class="py-1 max-h-64 overflow-y-auto">
-                            <button
-                                v-for="country in countries"
-                                :key="country"
-                                @click.stop="selectCountry(country)"
-                                class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors"
-                                :class="{ 'bg-blue-50 text-blue-600': selectedCountry === country }"
-                            >
-                                {{ country }}
-                            </button>
-                            <div class="border-t border-gray-200 my-1"></div>
-                            <Link
-                                href="/countries"
-                                @click.stop="isCountryMenuOpen = false"
-                                class="block px-4 py-2 text-sm text-teal-700 hover:bg-gray-100 transition-colors"
-                            >
-                                show all
-                            </Link>
+        <div className=" bg-neutral-600 ">
+            <div class="container mx-auto lg:pl-13 px-6 sm:px-6 lg:px-8">
+                <nav class="mb-8 grid grid-cols-2 justify-between ">
+                    <!-- Information Section -->
+                    <div>
+                        <div class="py-3 font-semibold text-white">
+                            Information
                         </div>
+                        <ul class="space-y-2 text-sm pb-4">
+                            <li>
+                                <a
+                                    href="https://www.yalwa.info/en/about/"
+                                    target="_blank"
+                                    rel="nofollow noopener"
+                                    class="text-white hover:underline"
+                                >
+                                    About Us
+                                </a>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/info/terms"
+                                    class="text-white transition-colors hover:underline"
+                                >
+                                    Terms of Use
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/info/privacy"
+                                    class="text-white hover:underline"
+                                >
+                                    Privacy Policy
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/info/safer-trading"
+                                    rel="noopener"
+                                    class="text-white hover:underline"
+                                >
+                                    Safety Tips
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/run/faq"
+                                    class="text-white hover:underline"
+                                >
+                                    Help Centre
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/run/faq_contact"
+                                    rel="nofollow"
+                                    class="text-white hover:underline"
+                                >
+                                    Contact
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/info/accessibility"
+                                    class="text-white hover:underline "
+                                >
+                                    Simple Language and Accessibility
+                                </Link>
+                            </li>
+                        </ul>
                     </div>
-                </div>
+
+                    <!-- Features Section -->
+                    <div>
+                        <div class="py-3 font-semibold text-white">
+                            Features
+                        </div>
+                        <ul class="space-y-2 text-sm">
+                            <li>
+                                <Link
+                                    href="/info/premium"
+                                    target="_blank"
+                                    rel="nofollow noopener"
+                                    class="text-white hover:underline"
+                                >
+                                    Promote your ad
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/info/account-upgrade"
+                                    rel="nofollow"
+                                    class="text-white hover:underline"
+                                >
+                                    Premium Account
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/info/international"
+                                    class="text-white hover:underline"
+                                >
+                                    International
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    href="/run/word"
+                                    target="_blank"
+                                    class="text-white hover:underline "
+                                >
+                                    Promote us on your website!
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
             </div>
         </div>
+        <!-- Social Media Links -->
+        <nav class="mb-8">
+            <ul class="flex justify-center gap-1">
+                <li>
+                    <a
+                        href="https://www.facebook.com/locanto"
+                        target="_blank"
+                        rel="nofollow noopener"
+                        class="text-blue-900"
+                        title="Locanto on Facebook"
+                        aria-label="Locanto on Facebook"
+                    >
+                        <svg
+                            class="h-8 w-8"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                fill-rule="evenodd"
+                                clip-rule="evenodd"
+                                d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
+                            />
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="https://twitter.com/locanto"
+                        target="_blank"
+                        rel="nofollow noopener"
+                        class="text-blue-400"
+                        title="Locanto on Twitter"
+                        aria-label="Locanto on Twitter"
+                    >
+                        <svg
+                            class="h-8 w-8"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"
+                            />
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="http://www.pinterest.com/locantoad/"
+                        target="_blank"
+                        rel="nofollow noopener"
+                        class="text-red-600"
+                        title="Locanto on Pinterest"
+                        aria-label="Locanto on Pinterest"
+                    >
+                        <svg
+                            class="h-9 w-9"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M5.69373 17.3488C5.58145 16.327 5.66114 15.3484 5.8857 14.4022L6.7912 10.5237C6.6427 10.0524 6.53042 9.51268 6.53042 8.97302C6.53042 7.71376 7.14253 6.81431 8.10236 6.81431C8.76878 6.81431 9.25776 7.27483 9.25776 8.16349C9.25776 8.44414 9.1998 8.76074 9.08752 9.12053L8.69274 10.4121C8.61305 10.6604 8.58046 10.8943 8.58046 11.0993C8.58046 11.9988 9.27225 12.5061 10.1524 12.5061C11.7243 12.5061 12.8471 10.8871 12.8471 8.78593C12.8471 6.44733 11.3078 4.95063 9.0332 4.95063C6.49781 4.95063 4.88966 6.59124 4.88966 8.87587C4.88966 9.79693 5.17218 10.6532 5.72635 11.236C5.54524 11.5383 5.35327 11.5958 5.0599 11.5958C4.15441 11.5958 3.29237 10.3258 3.29237 8.59525C3.29237 5.60545 5.7046 3.22007 9.08752 3.22007C12.6407 3.22007 14.8718 5.681 14.8718 8.71758C14.8718 11.7757 12.6986 14.0712 10.3552 14.0712C9.42799 14.0712 8.61305 13.679 8.0444 12.9702L7.58079 14.8375C7.33088 15.8053 6.9578 16.7156 6.35656 17.5934C7.20411 17.8525 8.0444 18 9.05131 18C14.0532 18 18.1062 13.974 18.1062 9.0054C18.1062 4.03677 14.0569 0 9.05493 0C4.05299 0 0 4.02599 0 8.9946C0 12.7616 2.33256 16.0104 5.69373 17.3488Z"
+                            />
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+            <p className="text-center text-[8px] text-gray-600 pt-5 ">Copyright © 2006-2025 bylaa</p>
+        </nav>
     </footer>
 </template>

@@ -42,18 +42,18 @@ const handleGoogleLogin = () => {
 <template>
     <div>
         <!-- Email/Username Field -->
-        <div class="mb-6 relative">
+        <div class=" relative">
             <input
                 id="email"
                 v-model="form.email"
                 type="text"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-purple-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer text-gray-700"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }"
                 placeholder=" "
             />
             <label
                 for="email"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.email }"
             >
                 Email/Username
@@ -64,18 +64,18 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Password Field -->
-        <div class="mb-6 relative">
+        <div class="relative">
             <input
                 id="password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-purple-600 outline-none transition-colors bg-transparent peer pr-12 text-gray-700"
+                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer pr-12 text-gray-700"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }"
                 placeholder=" "
             />
             <label
                 for="password"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-purple-600"
+                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.password }"
             >
                 Password
@@ -142,7 +142,7 @@ const handleGoogleLogin = () => {
         <button
             @click="handleLogin"
             :disabled="form.processing"
-            class="w-full bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
         >
             <span v-if="form.processing">Logging in...</span>
             <span v-else>Log in</span>
@@ -182,7 +182,7 @@ const handleGoogleLogin = () => {
         <!-- Google Login Button -->
         <button
             @click="handleGoogleLogin"
-            class="w-full bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 transition-colors flex items-center justify-center space-x-2"
+            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors flex items-center justify-center space-x-2"
         >
             <svg
                 class="w-5 h-5"
@@ -236,4 +236,3 @@ const handleGoogleLogin = () => {
         </div>
     </div>
 </template>
-
