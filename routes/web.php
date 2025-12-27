@@ -10,6 +10,7 @@ Route::get('/', [WebController::class, 'home'])->name('home');
 Route::get('category/{slug?}', [WebController::class, 'category'])->name('category');
 Route::get('ad/{id}', [WebController::class, 'adDetails'])->name('ad.details');
 Route::get('my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
+Route::get('post', [WebController::class, 'postAd'])->name('post');
 
 
 

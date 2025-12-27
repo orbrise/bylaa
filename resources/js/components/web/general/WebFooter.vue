@@ -33,6 +33,13 @@ const countries = [
 ];
 
 const handleClickOutside = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    
+    // Don't interfere with Inertia Link clicks - check if clicked element is a link or inside a link
+    if (target.closest('a[href]')) {
+        return;
+    }
+    
     if (
         countryMenuRef.value &&
         !countryMenuRef.value.contains(event.target as Node)

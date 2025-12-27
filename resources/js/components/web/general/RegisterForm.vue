@@ -41,7 +41,7 @@ const handleGoogleLogin = () => {
         <!-- Google Sign-in Button -->
         <button
             @click="handleGoogleLogin"
-            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors flex items-center justify-center space-x-2 mb-6"
+            class=" w-[90%] mx-auto bgc-dark mb-2 text-white py-3 px-2 rounded-lg font-medium text-xs md:text-sm hover:bgc-darkest transition-colors flex items-center justify-center gap-2  "
         >
             <svg
                 class="w-5 h-5"
@@ -69,29 +69,30 @@ const handleGoogleLogin = () => {
             <span>Continue as iamdeveloper5490@gmail.com</span>
         </button>
 
-        <!-- Separator -->
-        <div class="relative mb-6">
-            <div class="absolute inset-0 flex items-center">
-                <div class="w-full border-t border-gray-300"></div>
-            </div>
-            <div class="relative flex justify-center text-sm">
-                <span class="px-2 bg-white text-gray-500">or</span>
-            </div>
+      <!-- Separator -->
+        <div class="py-3 flex items-center px-4 sm:px-6">
+            <div class="flex-1 border-t border-gray-300"></div>
+
+            <span class="mx-3 text-sm text-gray-700 bg-white">
+                or
+            </span>
+
+            <div class="flex-1 border-t border-gray-300"></div>
         </div>
 
         <!-- Name Input Field -->
-        <div class="mb-6 relative">
+        <div class="mb-2 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-name"
                 v-model="form.name"
                 type="text"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                class="block w-full text-left pl-0 pr-0 pt-6 sm:pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-500 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.name }"
                 placeholder=" "
             />
             <label
                 for="register-name"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
+                class="absolute left-0  text-sm text-gray-900 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-0 peer-focus:text-sm"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.name }"
             >
                 Name
@@ -102,18 +103,18 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Email Input Field -->
-        <div class="mb-6 relative">
+        <div class="py-3 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-email"
                 v-model="form.email"
                 type="email"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-600 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }"
                 placeholder=" "
             />
             <label
                 for="register-email"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
+                class="absolute left-0 top-0 text-sm text-gray-900 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.email }"
             >
                 Email
@@ -124,18 +125,18 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Password Input Field -->
-        <div class="mb-6 relative">
+        <div class="pb-3 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer pr-12 text-gray-700"
+                class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-600 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }"
                 placeholder=" "
             />
             <label
                 for="register-password"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
+                class="absolute left-0 top-0 text-sm text-gray-900 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.password }"
             >
                 Password
@@ -143,7 +144,7 @@ const handleGoogleLogin = () => {
             <button
                 @click="showPassword = !showPassword"
                 type="button"
-                class="absolute right-4 top-4 text-gray-500 hover:text-gray-700 transition-colors"
+                class="absolute right-0 top-5 text-gray-500 hover:text-gray-700 transition-colors"
             >
                 <svg
                     v-if="!showPassword"
@@ -186,25 +187,25 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Password Confirmation Input Field -->
-        <div class="mb-6 relative">
+        <div class="mb-6 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-password-confirmation"
                 v-model="form.password_confirmation"
                 :type="showPasswordConfirmation ? 'text' : 'password'"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer pr-12 text-gray-700"
+                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-600 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
                 placeholder=" "
             />
             <label
                 for="register-password-confirmation"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
+                class="absolute left-0 top-0 text-sm text-gray-900 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm "
             >
                 Confirm Password
             </label>
             <button
                 @click="showPasswordConfirmation = !showPasswordConfirmation"
                 type="button"
-                class="absolute right-4 top-4 text-gray-500 hover:text-gray-700 transition-colors"
-            >
+                class="absolute right-0 top-5 text-gray-500 hover:text-gray-700 transition-colors">
+            
                 <svg
                     v-if="!showPasswordConfirmation"
                     class="w-5 h-5"
@@ -246,7 +247,7 @@ const handleGoogleLogin = () => {
         <button
             @click="handleRegister"
             :disabled="form.processing"
-            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full sm:w-[88%] mx-auto bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed"
         >
             <span v-if="form.processing">Registering...</span>
             <span v-else>Register now</span>
@@ -258,7 +259,7 @@ const handleGoogleLogin = () => {
                 Already have an account?
                 <button
                     @click="emit('switch-to-login')"
-                    class="text-blue-600 font-semibold hover:text-blue-700"
+                    class="text-teal-600 font-semibold hover:text-teal-700"
                 >
                     Log in here
                 </button>

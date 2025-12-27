@@ -64,5 +64,13 @@ class WebController extends Controller
     {
         return Inertia::render('web/MyProfile');
     }
+
+    /**
+     * Display the post ad page.
+     */
+    public function postAd(): Response
+    {
+        return Inertia::render('web/PostAd');
+    }
 }
 

@@ -41,7 +41,7 @@ const resultsCount = 3359; // This would come from backend
                     <nav class="mb-4 flex items-center space-x-2 text-sm">
                         <Link href="/" class="text-gray-600 hover:text-gray-900">
                             <svg
-                                class="w-5 h-5"
+                                class="w-5 h-5 text-teal-600"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -55,7 +55,7 @@ const resultsCount = 3359; // This would come from backend
                             </svg>
                         </Link>
                         <span class="text-gray-400">></span>
-                        <span class="text-gray-900 font-medium">{{ categoryName }}</span>
+                        <span class="text-gray-900 font-bold  ">{{ categoryName }}</span>
                     </nav>
 
                     <!-- Page Header -->

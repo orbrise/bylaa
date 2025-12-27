@@ -42,18 +42,18 @@ const handleGoogleLogin = () => {
 <template>
     <div>
         <!-- Email/Username Field -->
-        <div class=" relative">
+        <div class="relative w-full sm:w-[75%] mx-auto">
             <input
                 id="email"
                 v-model="form.email"
                 type="text"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer text-gray-700"
+                class="block w-full text-left pl-0 pr-0 pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-500 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }"
                 placeholder=" "
             />
             <label
                 for="email"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
+                class="absolute left-0 top-1 text-sm text-gray-900  transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.email }"
             >
                 Email/Username
@@ -64,18 +64,18 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Password Field -->
-        <div class="relative">
+        <div class="relative w-full sm:w-[75%] mx-auto">
             <input
                 id="password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
-                class="w-full px-4 pt-6 pb-2 border-b-2 border-gray-300 focus:border-blue-600 outline-none transition-colors bg-transparent peer pr-12 text-gray-700"
+                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-500 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }"
                 placeholder=" "
             />
             <label
                 for="password"
-                class="absolute left-4 top-2 text-sm text-gray-500 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-600"
+                class="absolute left-0 top-1 text-sm text-gray-900 transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.password }"
             >
                 Password
@@ -83,7 +83,7 @@ const handleGoogleLogin = () => {
             <button
                 @click="showPassword = !showPassword"
                 type="button"
-                class="absolute right-4 top-4 text-gray-500 hover:text-gray-700 transition-colors"
+                class="absolute right-0 top-5 text-gray-500 hover:text-gray-700 transition-colors"
             >
                 <svg
                     v-if="!showPassword"
@@ -126,14 +126,14 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Stay Logged In Checkbox -->
-        <div class="mb-6 flex items-center">
+        <div class="mb-6 pt-2 flex items-center mx-auto w-full sm:w-[75%]">
             <input
                 id="stayLoggedIn"
                 v-model="form.remember"
                 type="checkbox"
-                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                class="h-4 w-4 accent-teal-600 focus:ring-teal-600"
             />
-            <label for="stayLoggedIn" class="ml-2 text-sm text-gray-700">
+            <label for="stayLoggedIn" class="ml-2 text-sm text-gray-500">
                 stay logged in
             </label>
         </div>
@@ -142,7 +142,7 @@ const handleGoogleLogin = () => {
         <button
             @click="handleLogin"
             :disabled="form.processing"
-            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full sm:w-80 mx-auto flex justify-center bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
         >
             <span v-if="form.processing">Logging in...</span>
             <span v-else>Log in</span>
@@ -151,7 +151,7 @@ const handleGoogleLogin = () => {
         <!-- Login Without Password Button -->
         <button
             @click="handleLoginWithoutPassword"
-            class="w-full bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition-colors mb-6 flex items-center justify-center space-x-2"
+            class="w-full sm:w-80 mx-auto  bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition-colors mb-2 flex items-center justify-center space-x-2"
         >
             <svg
                 class="w-5 h-5 text-green-600"
@@ -170,19 +170,21 @@ const handleGoogleLogin = () => {
         </button>
 
         <!-- Separator -->
-        <div class="relative mb-6">
-            <div class="absolute inset-0 flex items-center">
-                <div class="w-full border-t border-gray-300"></div>
-            </div>
-            <div class="relative flex justify-center text-sm">
-                <span class="px-2 bg-white text-gray-500">or</span>
-            </div>
+        <div class="py-2 flex items-center px-4 sm:px-6">
+            <div class="flex-1 border-t border-gray-300"></div>
+
+            <span class="mx-3 text-sm text-gray-700 bg-white">
+                or
+            </span>
+
+            <div class="flex-1 border-t border-gray-300"></div>
         </div>
+
 
         <!-- Google Login Button -->
         <button
             @click="handleGoogleLogin"
-            class="w-full bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors flex items-center justify-center space-x-2"
+            class="w-full sm:w-[80%] mx-auto   bgc-dark text-white py-3 rounded-md font-sm text-xs md:text-sm hover:bgc-darkest transition-colors flex items-center justify-center space-x-1"
         >
             <svg
                 class="w-5 h-5"
@@ -207,29 +209,29 @@ const handleGoogleLogin = () => {
                     fill="#EA4335"
                 />
             </svg>
-            <span>Continue as iamdeveloper5490@gmail.com</span>
+            <span >Continue as iamdeveloper5490@gmail.com</span>
         </button>
 
         <!-- Links -->
-        <div class="mt-6 space-y-2 text-center">
+        <div class=" pt-6  text-center">
             <Link
                 href="/forgot-password"
-                class="block text-sm text-blue-600 hover:text-blue-700"
+                class="block text-sm text-teal-600 hover:text-teal-700 underline" "
             >
                 Can't access your account?
             </Link>
-            <div class="text-sm text-gray-700">
+            <div class=" pt-4 text-sm text-gray-700">
                 Not registered yet?
                 <button
                     @click="emit('switch-to-register')"
-                    class="font-semibold text-blue-600 hover:text-blue-700"
+                    class="font-semibold text-teal-600 hover:text-teal-700"
                 >
                     Join for free!
                 </button>
             </div>
             <button
                 @click="emit('switch-to-register')"
-                class="block text-sm text-blue-600 hover:text-blue-700 mx-auto"
+                class=" block text-sm text-teal-600 hover:text-teal-700 mx-auto"
             >
                 Register now
             </button>

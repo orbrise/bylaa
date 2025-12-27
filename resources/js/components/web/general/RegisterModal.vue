@@ -59,7 +59,7 @@ const switchToLogin = () => {
                     >
                         <div
                             v-if="show"
-                            class="bg-white rounded-lg shadow-2xl w-full max-w-md relative max-h-[90vh] overflow-y-auto pointer-events-auto"
+                            class="bg-white rounded-3xl shadow-2xl w-full max-w-md relative max-h-[90vh] overflow-y-auto  pointer-events-auto"
                             @click.stop
                         >
                             <!-- Close Button -->
@@ -83,22 +83,22 @@ const switchToLogin = () => {
                             </button>
 
                             <!-- Modal Content -->
-                            <div class="p-8 py-6">
+                            <div class=" text-center p-8 py-6">
                                 <!-- Header -->
                                 <div class="mb-6">
-                                    <h2 class="text-2xl font-bold text-blue-700 mb-2">
-                                        Welcome to Locanto!
+                                    <h2 class="text-2xl font-bold text-teal-700 mb-2">
+                                        Welcome to Bylaa!
                                     </h2>
-                                    <p class="text-gray-600">
+                                    <p class="font-bold text-lg text-teal-700">
                                         Register for free
                                     </p>
                                 </div>
 
                                 <!-- Tabs -->
-                                <div class="flex border-b border-gray-200 mb-6">
+                                <div class="flex px-6 mb-6">
                                     <button
                                         @click="switchToLogin"
-                                        class="flex-1 pb-3 text-sm font-medium transition-colors relative"
+                                        class="flex-1 pb-3 text-lg font-medium transition-colors relative"
                                         :class="
                                             activeTab === 'login'
                                                 ? 'text-gray-900'
@@ -111,19 +111,24 @@ const switchToLogin = () => {
                                             class="absolute bottom-0 left-0 right-0 h-0.5 bgc-dark"
                                         ></span>
                                     </button>
+
+                                    <!-- Vertical divider -->
+                                    <div class="w-px h-10 bg-black mx-3"></div>
+
+                                
                                     <button
                                         @click="activeTab = 'register'"
-                                        class="flex-1 pb-3 text-sm font-medium transition-colors relative"
+                                        class="flex-1 pb-3 text-lg font-medium transition-colors relative"
                                         :class="
                                             activeTab === 'register'
-                                                ? 'text-gray-900'
+                                                ? 'text-teal-700'
                                                 : 'text-gray-500 hover:text-gray-700'
                                         "
                                     >
                                         Register
                                         <span
                                             v-if="activeTab === 'register'"
-                                            class="absolute bottom-0 left-0 right-0 h-0.5 bgc-dark"
+                                            class="absolute bottom-0 left-0  right-0 w-24 h-1 mx-auto bgc-dark"
                                         ></span>
                                     </button>
                                 </div>

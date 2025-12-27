@@ -24,6 +24,13 @@ const isSeeAllMenuOpen = ref(false);
 const seeAllMenuRef = ref<HTMLElement | null>(null);
 
 const handleClickOutside = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    
+    // Don't interfere with Inertia Link clicks - check if clicked element is a link or inside a link
+    if (target.closest('a[href]')) {
+        return;
+    }
+    
     if (
         seeAllMenuRef.value &&
         !seeAllMenuRef.value.contains(event.target as Node)
@@ -139,7 +146,7 @@ onUnmounted(() => {
                                     <span class="text-2xl">{{ cat.icon }}</span>
                                     <Link
                                         :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                        @click.stop="isSeeAllMenuOpen = false"
+                                        @click="isSeeAllMenuOpen = false"
                                         class="font-semibold text-gray-900 hover:text-teal-700"
                                     >
                                         {{ cat.name }}
@@ -159,7 +166,7 @@ onUnmounted(() => {
                                     <span class="text-2xl">{{ cat.icon }}</span>
                                     <Link
                                         :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                        @click.stop="isSeeAllMenuOpen = false"
+                                        @click="isSeeAllMenuOpen = false"
                                         class="font-semibold text-gray-900 hover:text-teal-700"
                                     >
                                         {{ cat.name }}

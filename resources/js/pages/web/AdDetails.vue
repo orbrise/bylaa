@@ -58,10 +58,11 @@ const ad = props.ad || {
 
 <template>
     <WebLayout>
+        
         <div class="container mx-auto px-4 py-6">
             <!-- Breadcrumbs -->
             <nav class="mb-4">
-                <div class="flex items-center space-x-2 text-sm text-gray-600">
+                <div class="flex items-center space-x-2 text-sm   text-gray-600">
                     <Link href="/" class="hover:text-gray-900">
                         <svg
                             class="w-4 h-4"
@@ -88,29 +89,54 @@ const ad = props.ad || {
                     <span>></span>
                     <span class="text-gray-900">{{ ad.location }}</span>
                 </div>
-            </nav>
 
-            <!-- Back Button -->
-            <div class="mb-4">
-                <Link
-                    href="/my-account/my-ads"
-                    class="inline-flex items-center text-blue-600 hover:text-blue-700"
-                >
-                    <svg
-                        class="w-4 h-4 mr-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+            </nav>
+            <div class="flex items-center justify-between mb-4 lg:w-[74%] w-full ">
+                <!-- Left Back Button -->
+                <div>
+                    <Link
+                        href="/my-account/my-ads"
+                        class="inline-flex items-center gap-2 text-gray-700 bg-gray-200   px-3 py-1.5 rounded-md   text-sm"
                     >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M15 19l-7-7 7-7"
-                        />
-                    </svg>
-                    <span>Back</span>
-                </Link>
+                        <svg
+                            class="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M15 19l-7-7 7-7"
+                            />
+                        </svg>
+                        <span>Back</span>
+                    </Link>
+                </div>
+
+                <!-- Right Next Button -->
+                <div>
+                    <Link
+                        href="#"
+                        class="inline-flex items-center gap-2 text-gray-700 bg-gray-200   px-3 py-1.5 rounded-md    text-sm"
+                    >
+                        <span>Next ad</span>
+                        <svg
+                            class="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M9 5l7 7-7 7"
+                            />
+                        </svg>
+                    </Link>
+                </div>
             </div>
 
             <!-- Main Content -->
