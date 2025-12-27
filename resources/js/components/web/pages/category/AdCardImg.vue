@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/vue3';
 interface AdCardImgProps {
     ad: {
         id: number;
+        slug?: string;
         title: string;
         description: string;
         location: string;
@@ -24,7 +25,7 @@ defineProps<AdCardImgProps>();
 
 <template>
     <Link
-        :href="`/ad/${ad.id}`"
+        :href="`/ad/${ad.slug || ad.id}`"
         class="flex gap-0 bg-white rounded-lg overflow-hidden hover:shadow-lg transition-shadow border border-gray-200"
     >
         <!-- Left Section - Visual Advertisement -->

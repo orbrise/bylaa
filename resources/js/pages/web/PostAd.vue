@@ -376,7 +376,7 @@ const submitForm = async () => {
 
         if (response.data.success) {
             // Redirect to ad details or success page
-            router.visit(route('ad.details', response.data.ad_id));
+            router.visit(route('ad.details', response.data.ad_slug));
         }
     } catch (error: any) {
         console.error('Failed to submit ad:', error);

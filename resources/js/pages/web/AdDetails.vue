@@ -4,19 +4,20 @@ import AdImageGallery from '@/components/web/pages/ad/AdImageGallery.vue';
 import AdInfo from '@/components/web/pages/ad/AdInfo.vue';
 import AdSellerSidebar from '@/components/web/pages/ad/AdSellerSidebar.vue';
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 interface Props {
     ad?: {
         id: number;
         title: string;
-        price: string;
+        price: string | null;
         location: string;
         description: string;
         images: string[];
         category: string;
         condition: string;
         adId: string;
-        shipping: string;
+        shipping: string | null;
         postedAt: string;
         seller: {
             id: string;
@@ -24,36 +25,42 @@ interface Props {
             rating: number;
             followers: number;
             isOnline: boolean;
-            phone: string;
+            phone: string | null;
         };
     };
 }
 
 const props = defineProps<Props>();
 
-// Sample data if not provided
-const ad = props.ad || {
-    id: 1,
-    title: 'Iphone Airpod pro',
-    price: '₹300',
-    location: 'Boma 56989, India',
-    description:
-        'Powered by the Apple-designed H2 chip, AirPods Pro 3 feature a completely redesigned acoustic architecture that brings breathtaking, all-around-you audio to everything you listen to — from your pump-up playlist to your weekly FaceTime call with family.',
-    images: ['/images/airpods.jpg', '/images/airpods-2.jpg'],
-    category: 'Audio & Headphones',
-    condition: 'Used',
-    adId: '8117206522',
-    shipping: '₹100',
-    postedAt: 'just now',
-    seller: {
-        id: '15559619',
-        registeredDate: '19/12/25',
-        rating: 0.0,
-        followers: 0,
-        isOnline: true,
-        phone: '+923***',
-    },
-};
+// Use props.ad if available, otherwise use sample data
+const ad = computed(() => {
+    if (props.ad) {
+        return props.ad;
+    }
+    // Fallback sample data (should not be used in production)
+    return {
+        id: 1,
+        title: 'Iphone Airpod pro',
+        price: '₹300',
+        location: 'Boma 56989, India',
+        description:
+            'Powered by the Apple-designed H2 chip, AirPods Pro 3 feature a completely redesigned acoustic architecture that brings breathtaking, all-around-you audio to everything you listen to — from your pump-up playlist to your weekly FaceTime call with family.',
+        images: ['/images/airpods.jpg', '/images/airpods-2.jpg'],
+        category: 'Audio & Headphones',
+        condition: 'Used',
+        adId: '8117206522',
+        shipping: '₹100',
+        postedAt: 'just now',
+        seller: {
+            id: '15559619',
+            registeredDate: '19/12/25',
+            rating: 0.0,
+            followers: 0,
+            isOnline: true,
+            phone: '+923***',
+        },
+    };
+});
 </script>
 
 <template>
@@ -143,7 +150,7 @@ const ad = props.ad || {
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 <!-- Left Column - Image Gallery -->
                 <div class="lg:col-span-3">
-                    <AdImageGallery :images="ad.images" />
+                    <AdImageGallery :images="ad.images || []" />
                     <AdInfo :ad="ad" />
                 </div>
 

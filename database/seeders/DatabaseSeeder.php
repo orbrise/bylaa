@@ -30,7 +30,6 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
         ]);
 
-        Seed categories
         $this->call([
             CategorySeeder::class,
             CategoryAttributeSeeder::class,

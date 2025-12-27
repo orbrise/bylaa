@@ -17,105 +17,20 @@ class WebController extends Controller
     }
 
     /**
-     * Display the category page.
-     */
-    public function category(?string $slug = null): Response
-    {
-        $category = null;
-        $ads = collect([]);
-        $resultsCount = 0;
-
-        if ($slug) {
-            $category = \App\Models\Category::where('slug', $slug)
-                ->where('is_active', true)
-                ->first();
-
-            if ($category) {
-                // Get all ads for this category and its subcategories
-                $categoryIds = \App\Models\Category::where('id', $category->id)
-                    ->orWhere('parent_id', $category->id)
-                    ->pluck('id');
-
-                $ads = \App\Models\Ad::with(['images' => function ($query) {
-                    $query->orderBy('is_primary', 'desc')->orderBy('sort_order');
-                }, 'category', 'user'])
-                    ->whereIn('category_id', $categoryIds)
-                    ->where('status', 'active')
-                    ->orderBy('created_at', 'desc')
-                    ->paginate(20);
-
-                $resultsCount = $ads->total();
-            }
-        } else {
-            // Load all active ads if no category specified
-            $ads = \App\Models\Ad::with(['images' => function ($query) {
-                $query->orderBy('is_primary', 'desc')->orderBy('sort_order');
-            }, 'category', 'user'])
-                ->where('status', 'active')
-                ->orderBy('created_at', 'desc')
-                ->paginate(20);
-
-            $resultsCount = $ads->total();
-        }
-
-        // Format ads for frontend
-        $formattedAds = $ads->map(function ($ad) {
-            return [
-                'id' => $ad->id,
-                'title' => $ad->title,
-                'description' => $ad->description,
-                'price' => $ad->price,
-                'city' => $ad->city,
-                'address' => $ad->address,
-                'category' => $ad->category ? [
-                    'id' => $ad->category->id,
-                    'name' => $ad->category->name,
-                    'slug' => $ad->category->slug,
-                ] : null,
-                'images' => $ad->images->map(function ($image) {
-                    return [
-                        'id' => $image->id,
-                        'image_url' => $image->image_url,
-                        'image_path' => $image->image_path,
-                        'is_primary' => $image->is_primary,
-                    ];
-                })->toArray(),
-                'created_at' => $ad->created_at->toISOString(),
-            ];
-        });
-
-        return Inertia::render('web/Category', [
-            'slug' => $slug,
-            'category' => $category ? [
-                'id' => $category->id,
-                'name' => $category->name,
-                'slug' => $category->slug,
-            ] : null,
-            'ads' => $formattedAds->toArray(),
-            'pagination' => [
-                'current_page' => $ads->currentPage(),
-                'last_page' => $ads->lastPage(),
-                'per_page' => $ads->perPage(),
-                'total' => $ads->total(),
-            ],
-            'resultsCount' => $resultsCount,
-        ]);
-    }
-
-    /**
      * Display the ad details page.
      */
-    public function adDetails(int $id): Response
+    public function adDetails(string $slug): Response
     {
         $ad = \App\Models\Ad::with([
             'images' => function ($query) {
-                $query->orderBy('sort_order')->orderBy('is_primary', 'desc');
+                $query->orderBy('is_primary', 'desc')
+                      ->orderBy('sort_order', 'asc');
             },
             'category',
             'category.parent',
             'user',
             'attributes.categoryAttribute',
-        ])->findOrFail($id);
+        ])->where('slug', $slug)->firstOrFail();
 
         // Increment view count
         $ad->incrementViews();
@@ -128,8 +43,9 @@ class WebController extends Controller
             'location' => trim(($ad->address ?? '') . ', ' . ($ad->city ?? '')),
             'description' => $ad->description,
             'images' => $ad->images->map(function ($image) {
-                return $image->image_url ?? \Illuminate\Support\Facades\Storage::url($image->image_path);
-            })->toArray(),
+                // Use image_url accessor which handles URL generation
+                return $image->image_url ?: \Illuminate\Support\Facades\Storage::url($image->image_path);
+            })->filter()->values()->toArray(), // Filter out null/empty values and re-index
             'category' => $ad->category->name,
             'categoryPath' => $this->getCategoryPath($ad->category),
             'condition' => ucfirst($ad->condition ?? ''),

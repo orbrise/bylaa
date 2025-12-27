@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 
 interface Ad {
     id: number;
+    slug?: string;
     title: string;
     description: string;
     location: string;
@@ -22,7 +23,7 @@ defineProps<Props>();
 
 <template>
     <Link
-        :href="`/ad/${ad.id}`"
+        :href="`/ad/${ad.slug || ad.id}`"
         class="flex gap-4 bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors border border-gray-200"
     >
         <!-- Image Section -->
@@ -32,6 +33,7 @@ defineProps<Props>();
                     :src="ad.image"
                     :alt="ad.title"
                     class="w-full h-full object-cover"
+                    @error="$event.target.src='https://via.placeholder.com/150x150?text=No+Image'"
                 />
             </div>
             <!-- Image Count Badge -->

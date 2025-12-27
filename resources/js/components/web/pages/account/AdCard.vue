@@ -64,7 +64,7 @@ const showDetails = ref(false);
             <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between mb-2">
                     <Link
-                        :href="`/ad/${ad.id}`"
+                        :href="`/ad/${ad.slug || ad.id}`"
                         class="text-xl font-bold text-gray-900 hover:text-blue-600 transition-colors"
                     >
                         {{ ad.title }}

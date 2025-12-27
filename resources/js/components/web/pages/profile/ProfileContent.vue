@@ -116,7 +116,7 @@ const ads = ref([
                     <Link
                         v-for="ad in ads"
                         :key="ad.id"
-                        :href="`/ad/${ad.id}`"
+                        :href="`/ad/${ad.slug || ad.id}`"
                         class="flex gap-4 bg-white rounded-lg p-4 hover:shadow-md transition-shadow border border-gray-200"
                     >
                         <!-- Image Section -->
@@ -188,7 +188,7 @@ const ads = ref([
                     <Link
                         v-for="ad in ads"
                         :key="ad.id"
-                        :href="`/ad/${ad.id}`"
+                        :href="`/ad/${ad.slug || ad.id}`"
                         class="flex gap-4 bg-white rounded-lg p-4 hover:shadow-md transition-shadow border border-gray-200"
                     >
                         <!-- Image Section -->
@@ -260,7 +260,7 @@ const ads = ref([
                     <Link
                         v-for="ad in ads"
                         :key="ad.id"
-                        :href="`/ad/${ad.id}`"
+                        :href="`/ad/${ad.slug || ad.id}`"
                         class="flex gap-4 bg-white rounded-lg p-4 hover:shadow-md transition-shadow border border-gray-200"
                     >
                         <!-- Image Section -->

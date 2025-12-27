@@ -10,7 +10,7 @@ import { computed } from 'vue'
  * 
  * @example With parameters
  * const { route } = useRoute()
- * const userUrl = route('ad.details', { id: 1 })
+ * const adUrl = route('ad.details', { slug: 'my-ad-title' })
  * const categoryUrl = route('category', { slug: 'electronics' })
  */
 export function useRoute() {

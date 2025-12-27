@@ -46,11 +46,22 @@ const props = withDefaults(defineProps<Props>(), {
 // Format ads for display
 const formattedAds = computed(() => {
     return props.ads.map((ad) => {
+        // Get primary image or first image
         const primaryImage = ad.images?.find(img => img.is_primary) || ad.images?.[0];
-        const imageUrl = primaryImage?.image_url || primaryImage?.image_path || 'https://via.placeholder.com/150x150?text=No+Image';
+        // Use image_url if available, otherwise generate from image_path, or use placeholder
+        let imageUrl = 'https://via.placeholder.com/150x150?text=No+Image';
+        if (primaryImage) {
+            if (primaryImage.image_url) {
+                imageUrl = primaryImage.image_url;
+            } else if (primaryImage.image_path) {
+                // If image_path exists but no URL, construct it
+                imageUrl = `/storage/${primaryImage.image_path}`;
+            }
+        }
         
         return {
             id: ad.id,
+            slug: ad.slug,
             title: ad.title,
             description: ad.description || '',
             location: ad.city || ad.address || 'Location not specified',

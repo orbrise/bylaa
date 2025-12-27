@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class WebAdController extends Controller
+class AdController extends Controller
 {
     /**
      * Initialize ad creation session.
@@ -253,6 +253,7 @@ class WebAdController extends Controller
             return response()->json([
                 'success' => true,
                 'ad_id' => $ad->id,
+                'ad_slug' => $ad->slug,
                 'message' => 'Ad created successfully',
             ]);
         } catch (\Exception $e) {
