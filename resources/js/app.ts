@@ -1,5 +1,10 @@
 import '../css/app.css';
 
+// Conditionally load admin CSS for admin pages
+if (window.location.pathname.startsWith('/admin')) {
+    import('../css/admin_main.css');
+}
+
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
