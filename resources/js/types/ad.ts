@@ -1,0 +1,120 @@
+/**
+ * Ad-related TypeScript types
+ * Centralized type definitions for ads across the application
+ */
+
+/**
+ * Category information
+ */
+export interface AdCategory {
+    id: number;
+    name: string;
+    slug: string;
+}
+
+/**
+ * Ad Image information
+ */
+export interface AdImage {
+    id: number;
+    image_url: string;
+    image_path: string;
+    is_primary: boolean;
+}
+
+/**
+ * Seller information
+ */
+export interface AdSeller {
+    id: string;
+    name: string;
+    email?: string;
+    registeredDate: string;
+    rating: number;
+    followers: number;
+    isOnline: boolean;
+    phone: string | null;
+}
+
+/**
+ * Base Ad type - matches backend response
+ */
+export interface Ad {
+    id: number;
+    slug: string;
+    title: string;
+    description: string;
+    price?: number | null;
+    city?: string | null;
+    address?: string | null;
+    status: string;
+    views: number;
+    featured: boolean;
+    category?: AdCategory | null;
+    images?: AdImage[];
+    created_at: string;
+    updated_at?: string;
+}
+
+/**
+ * Ad Details type - for AdDetails page with full information
+ */
+export interface AdDetails {
+    id: number;
+    slug: string;
+    title: string;
+    description: string;
+    price: string | null; // Formatted price
+    location: string;
+    category: string; // Category name as string
+    categoryPath: string;
+    condition: string;
+    adId: string;
+    shipping: string | null; // Formatted shipping cost
+    canShip: boolean;
+    postedAt: string;
+    phoneNumber?: string | null;
+    website?: string | null;
+    postalCode?: string | null;
+    status: string;
+    views: number;
+    featured: boolean;
+    images: string[]; // Array of image URLs for gallery
+    attributes?: Record<string, string | number | boolean | null>;
+    seller: AdSeller;
+    created_at?: string;
+    updated_at?: string;
+    is_wishlisted?: boolean;
+}
+
+/**
+ * Formatted Ad type - for listing pages (simplified)
+ */
+export interface FormattedAd {
+    id: number;
+    slug?: string;
+    title: string;
+    description: string;
+    location: string;
+    image: string;
+    imageCount: number;
+    category: string;
+    price?: string | null;
+    postedDate?: string;
+    visibility?: string;
+    status?: string;
+    views?: number;
+    messages?: number;
+    favorites?: number;
+}
+
+/**
+ * Pagination information
+ */
+export interface Pagination {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+}
+

@@ -1,22 +1,15 @@
 <script setup lang="ts">
-interface Ad {
-    id: number;
-    title: string;
-    price: string;
-    location: string;
-    description: string;
-    category: string;
-    condition: string;
-    adId: string;
-    shipping: string;
-    postedAt: string;
-}
+import type { AdDetails } from '@/types';
+import WishlistButton from '@/components/web/WishlistButton.vue';
 
 interface Props {
-    ad: Ad;
+    ad: AdDetails;
+    isWishlisted?: boolean;
 }
 
-defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    isWishlisted: false,
+});
 
 function scrollToTop() {
     window.scrollTo({
@@ -59,13 +52,10 @@ function scrollToTop() {
                 <span>Posted: {{ ad.postedAt }}</span>
 
                 <div class="flex items-center gap-4">
-                    <button class="flex items-center gap-1 hover:text-black">
-                        <img
-                            src="/assets/web/images/starrate2.svg"
-                            class="h-4 w-4 object-contain"
-                        />
-                        <span>Save</span>
-                    </button>
+                    <div class="flex items-center gap-1">
+                        <WishlistButton :ad-id="ad.id" :is-wishlisted="isWishlisted" size="sm" />
+                        <span class="text-sm">Save</span>
+                    </div>
 
                     <button class="flex items-center gap-1 hover:text-black">
                         <img

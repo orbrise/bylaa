@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\CategoryAttribute;
 
 class Ad extends Model
@@ -176,5 +177,25 @@ class Ad extends Model
     public function incrementViews(): void
     {
         $this->increment('views');
+    }
+
+    /**
+     * Get all users who wishlisted this ad.
+     */
+    public function wishlistedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'wishlists')
+            ->withTimestamps();
+    }
+
+    /**
+     * Check if a specific user has wishlisted this ad.
+     */
+    public function isWishlistedBy(?int $userId): bool
+    {
+        if (!$userId) {
+            return false;
+        }
+        return $this->wishlistedBy()->where('user_id', $userId)->exists();
     }
 }

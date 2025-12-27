@@ -5,41 +5,26 @@ import AdInfo from '@/components/web/pages/ad/AdInfo.vue';
 import AdSellerSidebar from '@/components/web/pages/ad/AdSellerSidebar.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import type { AdDetails } from '@/types';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 interface Props {
-    ad?: {
-        id: number;
-        title: string;
-        price: string | null;
-        location: string;
-        description: string;
-        images: string[];
-        category: string;
-        condition: string;
-        adId: string;
-        shipping: string | null;
-        postedAt: string;
-        seller: {
-            id: string;
-            registeredDate: string;
-            rating: number;
-            followers: number;
-            isOnline: boolean;
-            phone: string | null;
-        };
-    };
+    ad?: AdDetails;
 }
 
 const props = defineProps<Props>();
 
 // Use props.ad if available, otherwise use sample data
-const ad = computed(() => {
+const ad = computed((): AdDetails => {
     if (props.ad) {
         return props.ad;
     }
     // Fallback sample data (should not be used in production)
     return {
         id: 1,
+        slug: 'iphone-airpod-pro',
         title: 'Iphone Airpod pro',
         price: '₹300',
         location: 'Boma 56989, India',
@@ -47,12 +32,24 @@ const ad = computed(() => {
             'Powered by the Apple-designed H2 chip, AirPods Pro 3 feature a completely redesigned acoustic architecture that brings breathtaking, all-around-you audio to everything you listen to — from your pump-up playlist to your weekly FaceTime call with family.',
         images: ['/images/airpods.jpg', '/images/airpods-2.jpg'],
         category: 'Audio & Headphones',
+        categoryPath: 'Multimedia & Electronics > Audio & Headphones',
         condition: 'Used',
         adId: '8117206522',
         shipping: '₹100',
+        canShip: true,
         postedAt: 'just now',
+        phoneNumber: '+9234567890',
+        website: null,
+        postalCode: null,
+        status: 'active',
+        views: 0,
+        featured: false,
+        attributes: {},
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
         seller: {
             id: '15559619',
+            name: 'Sample Seller',
             registeredDate: '19/12/25',
             rating: 0.0,
             followers: 0,
@@ -70,7 +67,7 @@ const ad = computed(() => {
             <!-- Breadcrumbs -->
             <nav class="mb-4">
                 <div class="flex items-center space-x-2 text-sm   text-gray-600">
-                    <Link href="/" class="hover:text-gray-900">
+                    <Link :href="route('home')" class="hover:text-gray-900">
                         <svg
                             class="w-4 h-4"
                             fill="none"
@@ -86,11 +83,11 @@ const ad = computed(() => {
                         </svg>
                     </Link>
                     <span>></span>
-                    <Link href="/category" class="hover:text-gray-900">
+                    <Link :href="route('category')" class="hover:text-gray-900">
                         Multimedia & Electronics
                     </Link>
                     <span>></span>
-                    <Link href="/category/audio-headphones" class="hover:text-gray-900">
+                    <Link :href="route('category', { slug: 'audio-headphones' })" class="hover:text-gray-900">
                         Audio & Headphones
                     </Link>
                     <span>></span>
@@ -102,7 +99,7 @@ const ad = computed(() => {
                 <!-- Left Back Button -->
                 <div>
                     <Link
-                        href="/my-account/my-ads"
+                        :href="route('my-account.my-ads')"
                         class="inline-flex items-center gap-2 text-gray-700 bg-gray-200   px-3 py-1.5 rounded-md   text-sm"
                     >
                         <svg
@@ -151,7 +148,7 @@ const ad = computed(() => {
                 <!-- Left Column - Image Gallery -->
                 <div class="lg:col-span-3">
                     <AdImageGallery :images="ad.images || []" />
-                    <AdInfo :ad="ad" />
+                    <AdInfo :ad="ad" :is-wishlisted="ad.is_wishlisted || false" />
                 </div>
 
                

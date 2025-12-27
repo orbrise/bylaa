@@ -1,18 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
-
-interface Seller {
-    id: string;
-    registeredDate: string;
-    rating: number;
-    followers: number;
-    isOnline: boolean;
-    phone: string;
-}
+import type { AdSeller } from '@/types';
 
 interface Props {
-    seller: Seller;
+    seller: AdSeller;
     adId: number;
 }
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\WebController;
 use App\Http\Controllers\Web\MyAccountController;
 use App\Http\Controllers\Web\AdController;
 use App\Http\Controllers\Web\AdListingController;
+use App\Http\Controllers\Web\WishlistController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -40,6 +41,15 @@ Route::prefix('ads')->middleware(['auth'])->group(function () {
 
 Route::get('my-account', [MyAccountController::class, 'myAccount'])->middleware(['auth'])->name('my-account');
 Route::get('my-account/my-ads', [MyAccountController::class, 'myAds'])->middleware(['auth'])->name('my-account.my-ads');
+Route::get('my-account/wishlist', [WishlistController::class, 'index'])->middleware(['auth'])->name('my-account.wishlist');
+Route::get('my-account/favorites', [WishlistController::class, 'favorites'])->middleware(['auth'])->name('my-account.favorites');
+
+// Wishlist routes
+Route::prefix('wishlist')->middleware(['auth'])->group(function () {
+    Route::post('toggle/{ad}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::post('status', [WishlistController::class, 'getStatus'])->name('wishlist.status');
+    Route::delete('{ad}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+});
 
 
 require __DIR__ . '/settings.php';

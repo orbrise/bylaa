@@ -2,10 +2,13 @@
 import { asset } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useRoute } from '@/composables/useRoute';
 import LoginModal from './LoginModal.vue';
 import RegisterModal from './RegisterModal.vue';
 import WebNavigationBar from './WebNavigationBar.vue';
 import WebSearch from './WebSearch.vue';
+
+const { route } = useRoute();
 
 const page = usePage();
 const isLoggedIn = computed(() => !!page.props.auth?.user);
@@ -232,7 +235,7 @@ const seeAllCategories = {
 
                 <!-- Centered Logo -->
                 <div class="flex w-1/3 justify-center">
-                    <Link href="/" class="flex items-center">
+                    <Link :href="route('home')" class="flex items-center">
                         <div
                             class="relative inline-flex items-center overflow-visible"
                         >
@@ -297,7 +300,7 @@ const seeAllCategories = {
             <div class="hidden h-14 items-center justify-between xl:flex">
                 <!-- Logo Section -->
                 <div class="flex items-center space-x-2">
-                    <Link href="/" class="flex items-center space-x-2">
+                    <Link :href="route('home')" class="flex items-center space-x-2">
                         <!-- Bylaa Logo with Country Flag -->
                         <div
                             class="relative inline-flex items-center overflow-visible"
@@ -331,7 +334,7 @@ const seeAllCategories = {
                 <div class="flex items-center gap-5">
                     <!-- Help Centre -->
                     <Link
-                        href="/help"
+                        :href="route('home')"
                         class="text-md font-medium text-blue-800/90 transition duration-200 hover:underline"
                     >
                         Help Centre
@@ -396,7 +399,7 @@ const seeAllCategories = {
 
                     <!-- Post Free Ad Button -->
                     <Link
-                        href="/post"
+                        :href="route('post')"
                         class="text-md bgc-dark hover:bgc-darkest flex items-center space-x-2 rounded-full px-3  text-white transition-colors"
                     >
                         <svg
@@ -482,7 +485,7 @@ const seeAllCategories = {
 
                             <!-- Upgrade to Premium -->
                             <Link
-                                href="/premium"
+                                :href="route('home')"
                                 @click="isUserMenuOpen = false"
                                 class="flex items-center space-x-3 bg-teal-50 px-4 py-3 transition-colors "
                             >
@@ -503,7 +506,7 @@ const seeAllCategories = {
                             <!-- Menu Items -->
                             <div class="py-1">
                                 <Link
-                                    href="/my-account"
+                                    :href="route('my-account')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -524,7 +527,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/my-ads"
+                                    :href="route('my-account.my-ads')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -545,7 +548,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/my-wallet"
+                                    :href="route('home')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -566,7 +569,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/messages"
+                                    :href="route('home')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -587,7 +590,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/favourite-ads"
+                                    :href="route('my-account.favorites')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -608,7 +611,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/reviews"
+                                    :href="route('home')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -629,7 +632,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/followers"
+                                    :href="route('home')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm hover:underline  text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -650,7 +653,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/my-updates"
+                                    :href="route('home')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -671,7 +674,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/notifications"
+                                    :href="route('home')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -692,7 +695,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    href="/settings"
+                                    :href="route('home')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -723,7 +726,7 @@ const seeAllCategories = {
                                 ></div>
 
                                 <Link
-                                    href="/logout"
+                                    :href="route('logout')"
                                     method="post"
                                     as="button"
                                     @click="isUserMenuOpen = false"

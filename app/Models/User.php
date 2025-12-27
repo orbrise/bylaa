@@ -58,4 +58,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Ad::class);
     }
+
+    /**
+     * Get all wishlisted ads.
+     */
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    /**
+     * Check if user has wishlisted a specific ad.
+     */
+    public function hasWishlisted(int $adId): bool
+    {
+        return $this->wishlists()->where('ad_id', $adId)->exists();
+    }
 }

@@ -134,11 +134,13 @@ class HandleInertiaRequests extends Middleware
             // Web routes
             'home' => '/',
             'category' => '/category/{slug?}',
-            'ad.details' => '/ad/{id}',
+            'ad.details' => '/ad/{slug}',
             'my-profile' => '/my-profile',
             'post' => '/post',
             'my-account' => '/my-account',
             'my-account.my-ads' => '/my-account/my-ads',
+            'my-account.wishlist' => '/my-account/wishlist',
+            'my-account.favorites' => '/my-account/favorites',
             
             // Ad creation routes
             'ads.init' => '/ads/init',
@@ -148,6 +150,11 @@ class HandleInertiaRequests extends Middleware
             'ads.upload-images' => '/ads/upload-images',
             'ads.remove-image' => '/ads/remove-image',
             'ads.store' => '/ads/store',
+            
+            // Wishlist routes
+            'wishlist.toggle' => '/wishlist/toggle/{ad}',
+            'wishlist.status' => '/wishlist/status',
+            'wishlist.destroy' => '/wishlist/{ad}',
             
             // Auth routes
             'login' => '/login',

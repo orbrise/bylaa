@@ -38,3 +38,6 @@ export interface User {
 }
 
 export type BreadcrumbItemType = BreadcrumbItem;
+
+// Export ad types
+export * from './ad';

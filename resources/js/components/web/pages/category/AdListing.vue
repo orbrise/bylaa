@@ -3,34 +3,7 @@ import { ref, computed } from 'vue';
 import AdCard from './AdCard.vue';
 import AdCardImg from './AdCardImg.vue';
 import AdCardDetails from './AdCardDetails.vue';
-
-interface Ad {
-    id: number;
-    title: string;
-    description: string;
-    price?: number;
-    city?: string;
-    address?: string;
-    category?: {
-        id: number;
-        name: string;
-        slug: string;
-    };
-    images?: Array<{
-        id: number;
-        image_url: string;
-        image_path: string;
-        is_primary: boolean;
-    }>;
-    created_at: string;
-}
-
-interface Pagination {
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-}
+import type { Ad, Pagination, FormattedAd } from '@/types';
 
 interface Props {
     categorySlug?: string;
@@ -44,8 +17,8 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 // Format ads for display
-const formattedAds = computed(() => {
-    return props.ads.map((ad) => {
+const formattedAds = computed((): FormattedAd[] => {
+    return props.ads.map((ad): FormattedAd => {
         // Get primary image or first image
         const primaryImage = ad.images?.find(img => img.is_primary) || ad.images?.[0];
         // Use image_url if available, otherwise generate from image_path, or use placeholder
@@ -206,6 +179,7 @@ const detailedPromoAd = ref({
                 v-for="ad in formattedAds"
                 :key="ad.id"
                 :ad="ad"
+                :is-wishlisted="(ad as any).is_wishlisted || false"
             />
 
             <!-- Promotional Ad Card with Image -->

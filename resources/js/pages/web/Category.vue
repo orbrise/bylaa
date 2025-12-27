@@ -5,44 +5,13 @@ import AdListing from '@/components/web/pages/category/AdListing.vue';
 import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-
-interface Ad {
-    id: number;
-    title: string;
-    description: string;
-    price?: number;
-    city?: string;
-    address?: string;
-    category?: {
-        id: number;
-        name: string;
-        slug: string;
-    };
-    images?: Array<{
-        id: number;
-        image_url: string;
-        image_path: string;
-        is_primary: boolean;
-    }>;
-    created_at: string;
-}
-
-interface Category {
-    id: number;
-    name: string;
-    slug: string;
-}
+import type { Ad, AdCategory, Pagination } from '@/types';
 
 interface Props {
     slug?: string;
-    category?: Category;
+    category?: AdCategory;
     ads?: Ad[];
-    pagination?: {
-        current_page: number;
-        last_page: number;
-        per_page: number;
-        total: number;
-    };
+    pagination?: Pagination;
     resultsCount?: number;
 }
 

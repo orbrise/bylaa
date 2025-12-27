@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Http\Controllers\Controller;
+use App\Services\AdService;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Http\Controllers\Controller;
 
 class MyAccountController extends Controller
 {
+    public function __construct(
+        protected AdService $adService
+    ) {}
+
     /**
      * Display the my account page.
      */
@@ -21,7 +27,16 @@ class MyAccountController extends Controller
      */
     public function myAds(): Response
     {
-        return Inertia::render('web/MyAds');
+        $user = Auth::user();
+        
+        $ads = $this->adService->loadAdsWithRelations([
+            'user_id' => $user->id,
+        ]);
+
+        return Inertia::render('web/MyAds', [
+            'ads' => $this->adService->formatAds($ads),
+            'pagination' => $this->adService->formatPagination($ads),
+        ]);
     }
 }
 

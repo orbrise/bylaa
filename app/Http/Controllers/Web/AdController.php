@@ -6,16 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Models\Category;
 use App\Models\CategoryAttribute;
+use App\Services\AdService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AdController extends Controller
 {
+    public function __construct(
+        protected AdService $adService
+    ) {}
     /**
      * Initialize ad creation session.
      */
@@ -165,7 +168,7 @@ class AdController extends Controller
 
         // Map condition before validation
         $conditionInput = $request->input('condition', $data['condition'] ?? null);
-        $mappedCondition = $this->mapCondition($conditionInput);
+        $mappedCondition = $this->adService->mapCondition($conditionInput);
         
         // Replace condition in request data for validation
         $requestData = $request->all();
@@ -196,7 +199,7 @@ class AdController extends Controller
                 'user_id' => Auth::id(),
                 'category_id' => $request->input('category_id', $data['category_id'] ?? null),
                 'title' => $request->input('title', $data['title'] ?? ''),
-                'slug' => $this->generateUniqueSlug($request->input('title', $data['title'] ?? '')),
+                'slug' => $this->adService->generateUniqueSlug($request->input('title', $data['title'] ?? '')),
                 'description' => $request->input('description', $data['description'] ?? ''),
                 'price' => $request->input('price', $data['price'] ?? null),
                 'condition' => $mappedCondition,
@@ -263,52 +266,5 @@ class AdController extends Controller
                 'message' => 'Failed to create ad: ' . $e->getMessage(),
             ], 500);
         }
-    }
-
-    /**
-     * Generate unique slug for ad.
-     */
-    private function generateUniqueSlug(string $title): string
-    {
-        $slug = Str::slug($title);
-        $originalSlug = $slug;
-        $counter = 1;
-
-        while (Ad::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter;
-            $counter++;
-        }
-
-        return $slug;
-    }
-
-    /**
-     * Map condition from form to database enum.
-     */
-    private function mapCondition(?string $condition): ?string
-    {
-        if (!$condition || trim($condition) === '') {
-            return null;
-        }
-
-        $conditionLower = strtolower(trim($condition));
-
-        // Handle exact matches
-        if ($conditionLower === 'new') {
-            return 'new';
-        }
-        
-        if ($conditionLower === 'used') {
-            return 'used';
-        }
-        
-        // Handle "for parts" variations
-        if (str_contains($conditionLower, 'for parts') || 
-            str_contains($conditionLower, 'not working') || 
-            $conditionLower === 'for_parts') {
-            return 'for_parts';
-        }
-
-        return null; // Return null for invalid values, validation will handle it
     }
 }

@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import AdCard from './AdCard.vue';
 import PremiumFeatures from './PremiumFeatures.vue';
+import type { Ad, Pagination, FormattedAd } from '@/types';
+
+interface Props {
+    ads?: Ad[];
+    pagination?: Pagination;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    ads: () => [],
+    pagination: undefined,
+});
 
 const activeTab = ref('all');
 const searchQuery = ref('');
@@ -15,26 +26,65 @@ const tabs = [
     { id: 'inactive', label: 'Inactive' },
 ];
 
-// Sample ad data - in real app, this would come from props/API
-const ads = [
-    {
-        id: 1,
-        title: 'Iphone Airpod pro',
-        description:
-            'Powered by the Apple-designed H2 chip, AirPods Pro 3 feature a completely redesigned acoustic architecture that brings breathtaking, all-around-you audio to everything you listen to — from your pump-up playlist to your weekly FaceTime c...',
-        category: 'Audio & Headphones',
-        location: 'Boma',
-        image: '/images/airpods.jpg',
-        imageCount: 2,
-        visibility: 'High',
-        status: 'Active',
-        views: 0,
-        messages: 0,
-        favorites: 42,
-    },
-];
+// Format ads for display
+const formattedAds = computed((): FormattedAd[] => {
+    return props.ads.map((ad): FormattedAd => {
+        // Get primary image or first image
+        const primaryImage = ad.images?.find(img => img.is_primary) || ad.images?.[0];
+        let imageUrl = 'https://via.placeholder.com/200x200?text=No+Image';
+        if (primaryImage) {
+            if (primaryImage.image_url) {
+                imageUrl = primaryImage.image_url;
+            } else if (primaryImage.image_path) {
+                imageUrl = `/storage/${primaryImage.image_path}`;
+            }
+        }
 
-const totalAds = ads.length;
+        return {
+            id: ad.id,
+            slug: ad.slug,
+            title: ad.title,
+            description: ad.description || '',
+            category: ad.category?.name || 'Uncategorized',
+            location: ad.city || ad.address || 'Location not specified',
+            image: imageUrl,
+            imageCount: ad.images?.length || 0,
+            visibility: ad.featured ? 'High' : 'Normal',
+            status: ad.status === 'active' ? 'Active' : ad.status === 'draft' ? 'Draft' : 'Inactive',
+            views: ad.views || 0,
+            messages: 0, // TODO: Add messages count
+            favorites: 0, // TODO: Add favorites count
+            price: ad.price ? `₹${ad.price.toLocaleString()}` : null,
+        };
+    });
+});
+
+// Filter ads based on active tab
+const filteredAds = computed(() => {
+    let filtered = formattedAds.value;
+
+    // Filter by tab
+    if (activeTab.value === 'active') {
+        filtered = filtered.filter(ad => ad.status === 'Active');
+    } else if (activeTab.value === 'inactive') {
+        filtered = filtered.filter(ad => ad.status !== 'Active');
+    }
+    // TODO: Add expiring and expired filters
+
+    // Filter by search query
+    if (searchQuery.value) {
+        const query = searchQuery.value.toLowerCase();
+        filtered = filtered.filter(ad => 
+            ad.title.toLowerCase().includes(query) ||
+            ad.description.toLowerCase().includes(query) ||
+            ad.category.toLowerCase().includes(query)
+        );
+    }
+
+    return filtered;
+});
+
+const totalAds = computed(() => props.pagination?.total || formattedAds.value.length);
 </script>
 
 <template>
@@ -136,12 +186,15 @@ const totalAds = ads.length;
         </div>
 
         <!-- Ad Listing -->
-        <div class="space-y-4">
+        <div v-if="filteredAds.length > 0" class="space-y-4">
             <AdCard
-                v-for="ad in ads"
+                v-for="ad in filteredAds"
                 :key="ad.id"
                 :ad="ad"
             />
+        </div>
+        <div v-else class="text-center py-12">
+            <p class="text-gray-500 text-lg">No ads found.</p>
         </div>
 
         <!-- Premium Features Section -->

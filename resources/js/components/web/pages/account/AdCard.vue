@@ -1,24 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
-
-interface Ad {
-    id: number;
-    title: string;
-    description: string;
-    category: string;
-    location: string;
-    image: string;
-    imageCount: number;
-    visibility: string;
-    status: string;
-    views: number;
-    messages: number;
-    favorites: number;
-}
+import type { FormattedAd } from '@/types';
 
 interface Props {
-    ad: Ad;
+    ad: FormattedAd;
 }
 
 defineProps<Props>();

@@ -2,34 +2,41 @@
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { useRoute } from '@/composables/useRoute';
 
 const page = usePage();
+const { route } = useRoute();
 const currentPath = computed(() => page.url);
 
 const menuItems = [
     {
         title: 'My Account',
-        href: '/my-account',
+        href: route('my-account'),
         icon: 'grid',
     },
     {
         title: 'My Ads',
-        href: '/my-account/my-ads',
+        href: route('my-account.my-ads'),
         icon: 'megaphone',
     },
     {
         title: 'My Wallet',
-        href: '/my-account/my-wallet',
+        href: route('home'), // TODO: Add route when implemented
         icon: 'wallet',
     },
     {
         title: 'Messages',
-        href: '/my-account/messages',
+        href: route('home'), // TODO: Add route when implemented
         icon: 'messages',
     },
     {
+        title: 'Wishlist',
+        href: route('my-account.wishlist'),
+        icon: 'star',
+    },
+    {
         title: 'Favourite Ads',
-        href: '/my-account/favorites',
+        href: route('my-account.favorites'),
         icon: 'star',
     },
     {
@@ -56,10 +63,29 @@ const menuItems = [
 ];
 
 const isActive = (href: string) => {
-    if (href === '/my-account') {
-        return currentPath.value === '/my-account';
+    const path = currentPath.value;
+    
+    // Normalize paths (remove trailing slashes for comparison)
+    const normalizedPath = path.replace(/\/$/, '') || '/';
+    const normalizedHref = href.replace(/\/$/, '') || '/';
+    
+    // Exact match for root my-account page - only match exactly
+    if (normalizedHref === '/my-account') {
+        return normalizedPath === '/my-account';
     }
-    return currentPath.value.startsWith(href);
+    
+    // For all other paths, check exact match
+    if (normalizedPath === normalizedHref) {
+        return true;
+    }
+    
+    // For child paths (e.g., /my-account/wishlist), check if current path starts with href + '/'
+    // This ensures /my-account doesn't match /my-account/wishlist
+    if (normalizedPath.startsWith(normalizedHref + '/')) {
+        return true;
+    }
+    
+    return false;
 };
 </script>
 
