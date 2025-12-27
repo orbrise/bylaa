@@ -77,6 +77,50 @@ const categoryAttributes = ref<Array<{
     help_text?: string;
 }>>([]);
 
+// Default attributes to show when category has no attributes
+const defaultAttributes = [
+    {
+        id: 0,
+        name: 'Brand',
+        slug: 'brand',
+        type: 'text',
+        is_required: false,
+        help_text: 'Enter the brand name of the item',
+    },
+    {
+        id: 0,
+        name: 'Model',
+        slug: 'model',
+        type: 'text',
+        is_required: false,
+        help_text: 'Enter the model number or name',
+    },
+    {
+        id: 0,
+        name: 'Year',
+        slug: 'year',
+        type: 'number',
+        is_required: false,
+        help_text: 'Enter the year of manufacture or purchase',
+    },
+    {
+        id: 0,
+        name: 'Color',
+        slug: 'color',
+        type: 'text',
+        is_required: false,
+        help_text: 'Enter the color of the item',
+    },
+    {
+        id: 0,
+        name: 'Size',
+        slug: 'size',
+        type: 'text',
+        is_required: false,
+        help_text: 'Enter the size (e.g., Small, Medium, Large, or specific dimensions)',
+    },
+];
+
 const loading = ref(false);
 const categoryId = ref<number | null>(null);
 
@@ -375,8 +419,8 @@ const submitForm = async () => {
         });
 
         if (response.data.success) {
-            // Redirect to ad details or success page
-            router.visit(route('ad.details', response.data.ad_slug));
+            // Redirect to ad details page
+            router.visit(route('ad.details', { slug: response.data.ad_slug }));
         }
     } catch (error: any) {
         console.error('Failed to submit ad:', error);
@@ -589,14 +633,16 @@ onMounted(async () => {
                                 @click="selectMainCategory(category)"
                                 class="flex flex-col items-center gap-2 rounded-lg border-2 border-gray-300 bg-white p-4 transition-colors hover:border-blue-500 hover:bg-blue-50"
                             >
-                                <div
-                                    v-if="category.icon"
-                                    class="text-3xl"
-                                    v-html="category.icon"
-                                ></div>
-                                <span class="text-sm font-medium text-gray-900 text-center">
+                                
+                                <span class="text-3xl font-medium text-gray-900 text-center">
                                     {{ category.name }}
                                 </span>
+
+                                <div
+                                    v-if="category.icon"
+                                    class="text-sm"
+                                    v-html="category.icon"
+                                ></div>
                             </button>
                         </div>
                     </div>

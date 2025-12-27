@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import type { AdSeller } from '@/types';
+import { asset } from '@/lib/utils';
 
 interface Props {
     seller: AdSeller;
@@ -99,7 +100,7 @@ const revealPhone = () => {
                 <!-- Avatar -->
                 <div>
                     <img
-                        src="/assets/web/images/no_avatar_mobile.png"
+                        :src="asset('web/images/no_avatar_mobile.png')"
                         class="h-20 w-20 rounded-full border-4 border-white object-contain shadow-md"
                     />
                 </div>
@@ -293,7 +294,7 @@ const revealPhone = () => {
                 <!-- Avatar -->
                 <div>
                     <img
-                        src="/assets/web/images/no_avatar_mobile.png"
+                        :src="asset('web/images/no_avatar_mobile.png')"
                         class="h-20 w-20 rounded-full border-4 border-white object-contain shadow-md"
                     />
                 </div>

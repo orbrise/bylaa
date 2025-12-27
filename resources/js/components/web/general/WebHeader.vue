@@ -428,7 +428,7 @@ const seeAllCategories = {
                                 class="flex h-8 w-8 items-center justify-center"
                             >
                                 <img
-                                    src="assets/web/images/no_avatar_mobile.png"
+                                    :src="asset('web/images/no_avatar_mobile.png')"
                                     alt=""
                                     className="h-8 w-8 rounded-full object-cover"
                                 />
@@ -462,7 +462,7 @@ const seeAllCategories = {
                                 <div class="flex items-center space-x-3">
                                     <!-- Avatar -->
                                     <img
-                                        src="assets/web/images/no_avatar_mobile.png"
+                                        :src="asset('web/images/no_avatar_mobile.png')"
                                         alt=""
                                         class="h-7 w-7 rounded-full object-cover"
                                     />
