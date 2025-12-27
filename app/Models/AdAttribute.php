@@ -44,11 +44,35 @@ class AdAttribute extends Model
      */
     public function getDisplayValueAttribute(): mixed
     {
+        if (!$this->categoryAttribute) {
+            return $this->value_text ?? $this->value;
+        }
+
         return match ($this->categoryAttribute->type) {
             'number' => $this->value_number,
             'date' => $this->value_date,
             'boolean' => $this->value_boolean,
             default => $this->value_text ?? $this->value,
         };
+    }
+
+    /**
+     * Scope to filter by category attribute slug.
+     */
+    public function scopeForSlug($query, string $slug)
+    {
+        return $query->whereHas('categoryAttribute', function ($q) use ($slug) {
+            $q->where('slug', $slug);
+        });
+    }
+
+    /**
+     * Scope to filter by category attribute type.
+     */
+    public function scopeForType($query, string $type)
+    {
+        return $query->whereHas('categoryAttribute', function ($q) use ($type) {
+            $q->where('type', $type);
+        });
     }
 }

@@ -31,4 +31,20 @@ class AdImage extends Model
     {
         return $this->belongsTo(Ad::class);
     }
+
+    /**
+     * Get the image URL, generating it from path if not set.
+     */
+    public function getImageUrlAttribute($value)
+    {
+        if ($value) {
+            return $value;
+        }
+
+        if ($this->image_path) {
+            return \Illuminate\Support\Facades\Storage::url($this->image_path);
+        }
+
+        return null;
+    }
 }

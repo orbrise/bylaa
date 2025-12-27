@@ -1,17 +1,82 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import AdCard from './AdCard.vue';
 import AdCardImg from './AdCardImg.vue';
 import AdCardDetails from './AdCardDetails.vue';
 
-interface Props {
-    categorySlug?: string;
+interface Ad {
+    id: number;
+    title: string;
+    description: string;
+    price?: number;
+    city?: string;
+    address?: string;
+    category?: {
+        id: number;
+        name: string;
+        slug: string;
+    };
+    images?: Array<{
+        id: number;
+        image_url: string;
+        image_path: string;
+        is_primary: boolean;
+    }>;
+    created_at: string;
 }
 
-const props = defineProps<Props>();
+interface Pagination {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+}
 
-// Sample ads data - in real app, this would come from backend/API
-const ads = ref([
+interface Props {
+    categorySlug?: string;
+    ads?: Ad[];
+    pagination?: Pagination;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    ads: () => [],
+    pagination: undefined,
+});
+
+// Format ads for display
+const formattedAds = computed(() => {
+    return props.ads.map((ad) => {
+        const primaryImage = ad.images?.find(img => img.is_primary) || ad.images?.[0];
+        const imageUrl = primaryImage?.image_url || primaryImage?.image_path || 'https://via.placeholder.com/150x150?text=No+Image';
+        
+        return {
+            id: ad.id,
+            title: ad.title,
+            description: ad.description || '',
+            location: ad.city || ad.address || 'Location not specified',
+            image: imageUrl,
+            imageCount: ad.images?.length || 0,
+            category: ad.category?.name || 'Uncategorized',
+            postedDate: formatDate(ad.created_at),
+            price: ad.price ? `₹${ad.price.toLocaleString()}` : null,
+        };
+    });
+});
+
+const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    if (diffInSeconds < 60) return 'just now';
+    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+    if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`;
+    return `${Math.floor(diffInSeconds / 604800)} weeks ago`;
+};
+
+// Sample ads data - fallback if no ads provided (for promotional ads)
+const sampleAds = ref([
     {
         id: 1,
         title: 'b.arch coaching 2026 in mumbai',
@@ -125,9 +190,9 @@ const detailedPromoAd = ref({
 <template>
     <div>
         <!-- Ads List -->
-        <div class="space-y-4">
+        <div v-if="formattedAds.length > 0" class="space-y-4">
             <AdCard
-                v-for="ad in ads"
+                v-for="ad in formattedAds"
                 :key="ad.id"
                 :ad="ad"
             />
@@ -138,9 +203,12 @@ const detailedPromoAd = ref({
             <!-- Detailed Promotional Ad Card -->
             <AdCardDetails :ad="detailedPromoAd" />
         </div>
+        <div v-else class="text-center py-12">
+            <p class="text-gray-500 text-lg">No ads found in this category.</p>
+        </div>
 
         <!-- Pagination -->
-        <div class="mt-8 flex justify-center">
+        <div v-if="pagination && pagination.last_page > 1" class="mt-8 flex justify-center">
             <nav class="flex items-center space-x-2">
                 <button
                     class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"

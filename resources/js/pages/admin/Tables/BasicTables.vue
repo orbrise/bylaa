@@ -12,7 +12,7 @@
 <script setup>
 import { ref } from "vue";
 import PageBreadcrumb from "@/components/admin/common/PageBreadcrumb.vue";
-import AdminLayout from "@/components/admin/layout/AdminLayout.vue";
+import AdminLayout from "@/layouts/AdminLayout.vue";
 import ComponentCard from "@/components/admin/common/ComponentCard.vue";
 import BasicTableOne from "@/components/admin/tables/basic-tables/BasicTableOne.vue";
 const currentPageTitle = ref("Basic Tables");

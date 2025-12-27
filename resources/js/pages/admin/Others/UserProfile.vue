@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import AdminLayout from '@/components/admin/layout/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import PageBreadcrumb from '@/components/admin/common/PageBreadcrumb.vue'
 import { ref } from 'vue'
 import ProfileCard from '@/components/admin/profile/ProfileCard.vue'

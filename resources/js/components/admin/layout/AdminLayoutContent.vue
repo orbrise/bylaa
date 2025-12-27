@@ -15,9 +15,11 @@
 </template>
 
 <script setup>
-import AppSidebar from './AppSidebar.vue'
-import AppHeader from './AppHeader.vue'
+import AppSidebar from '@/components/admin/layout/AppSidebar.vue'
+import AppHeader from '@/components/admin/layout/AppHeader.vue'
 import { useSidebar } from '@/composables/admin/useSidebar'
-import Backdrop from './Backdrop.vue'
+import Backdrop from '@/components/admin/layout/Backdrop.vue'
+
 const { isExpanded, isHovered } = useSidebar()
 </script>
+

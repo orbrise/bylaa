@@ -9,6 +9,8 @@ interface Ad {
     image: string;
     imageCount: number;
     category: string;
+    price?: string | null;
+    postedDate?: string;
 }
 
 interface Props {
@@ -90,12 +92,27 @@ defineProps<Props>();
                 {{ ad.description }}
             </p>
 
+            <!-- Price and Category -->
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3">
+                    <span v-if="ad.price" class="text-lg font-bold text-gray-900">
+                        {{ ad.price }}
+                    </span>
+                    <span
+                        class="inline-block px-2 py-1 text-xs font-medium text-gray-700 bg-gray-200 rounded"
+                    >
+                        {{ ad.category }}
+                    </span>
+                </div>
+            </div>
+
             <!-- Category Tag and Favorite -->
             <div class="flex items-center justify-between">
-                <span
-                    class="inline-block px-2 py-1 text-xs font-medium text-gray-700 bg-gray-200 rounded"
-                >
-                    {{ ad.category }} {{ ad.location }}
+                <span v-if="ad.postedDate" class="text-xs text-gray-500">
+                    {{ ad.postedDate }}
+                </span>
+                <span v-else class="text-xs text-gray-500">
+                    {{ ad.location }}
                 </span>
                 <button
                     @click.prevent

@@ -64,7 +64,7 @@
 import { ref } from 'vue'
 import Badge from '@/components/admin/ui/Badge.vue'
 import PageBreadcrumb from '@/components/admin/common/PageBreadcrumb.vue'
-import AdminLayout from '@/components/admin/layout/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import ComponentCard from '@/components/admin/common/ComponentCard.vue'
 import { PlusIcon } from '@/icons'
 const currentPageTitle = ref('Badge')

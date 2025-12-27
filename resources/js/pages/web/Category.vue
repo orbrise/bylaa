@@ -6,16 +6,58 @@ import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
+interface Ad {
+    id: number;
+    title: string;
+    description: string;
+    price?: number;
+    city?: string;
+    address?: string;
+    category?: {
+        id: number;
+        name: string;
+        slug: string;
+    };
+    images?: Array<{
+        id: number;
+        image_url: string;
+        image_path: string;
+        is_primary: boolean;
+    }>;
+    created_at: string;
+}
+
+interface Category {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 interface Props {
     slug?: string;
+    category?: Category;
+    ads?: Ad[];
+    pagination?: {
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+    };
+    resultsCount?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     slug: undefined,
+    category: undefined,
+    ads: () => [],
+    pagination: undefined,
+    resultsCount: 0,
 });
 
-// Sample category data - in real app, this would come from backend
 const categoryName = computed(() => {
+    if (props.category) {
+        return props.category.name;
+    }
     if (!props.slug) return 'All Categories';
     return props.slug
         .split('-')
@@ -23,7 +65,7 @@ const categoryName = computed(() => {
         .join(' ');
 });
 
-const resultsCount = 3359; // This would come from backend
+const resultsCount = computed(() => props.resultsCount || 0);
 </script>
 
 <template>
@@ -72,7 +114,11 @@ const resultsCount = 3359; // This would come from backend
                     </div>
 
                     <!-- Ad Listing Content -->
-                    <AdListing :category-slug="slug" />
+                    <AdListing 
+                        :category-slug="slug" 
+                        :ads="ads"
+                        :pagination="pagination"
+                    />
                 </div>
             </div>
         </div>

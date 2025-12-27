@@ -31,6 +31,16 @@ class AdminLoginController extends Controller
         $remember = $request->boolean('remember');
 
         if (Auth::guard('admin')->attempt($credentials, $remember)) {
+            $admin = Auth::guard('admin')->user();
+
+            // Check if admin is active
+            if (!$admin->is_active) {
+                Auth::guard('admin')->logout();
+                return back()->withErrors([
+                    'email' => 'Your account has been deactivated. Please contact administrator.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
             return redirect()->intended(route('admin.dashboard'));
@@ -41,6 +51,15 @@ class AdminLoginController extends Controller
         ])->onlyInput('email');
     }
 
+    /**
+     * Show the admin signup form.
+     */
+    public function showSignupForm(): Response
+    {
+        return Inertia::render('admin/Auth/Signup');
+    }
+
+ 
     /**
      * Handle admin logout request.
      */

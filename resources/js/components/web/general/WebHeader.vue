@@ -139,43 +139,6 @@ const handleScroll = () => {
     lastScrollY.value = y;
 };
 
-// Handle scroll for search bar visibility with debounce
-const lastScrollY = ref(0);
-
-const SEARCH_HIDE_AT = 250;
-const SEARCH_SHOW_AT = 20;
-
-const NAV_HIDE_AT = 500;
-const NAV_SHOW_AT = 100;
-
-const handleScroll = () => {
-    const y = window.scrollY;
-
-    /* ---------------- SEARCH BAR ---------------- */
-
-    // Hide only AFTER passing 20px
-    if (y > SEARCH_HIDE_AT && isSearchBarVisible.value) {
-        isSearchBarVisible.value = false;
-    }
-
-    // Show only when REALLY near top
-    if (y < SEARCH_SHOW_AT && !isSearchBarVisible.value) {
-        isSearchBarVisible.value = true;
-    }
-
-    /* ---------------- NAVBAR ---------------- */
-
-    if (y > NAV_HIDE_AT && !isNavBarHidden.value) {
-        isNavBarHidden.value = true;
-    }
-
-    if (y < NAV_SHOW_AT && isNavBarHidden.value) {
-        isNavBarHidden.value = false;
-    }
-
-    lastScrollY.value = y;
-};
-
 
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);

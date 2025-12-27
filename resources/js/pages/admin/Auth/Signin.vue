@@ -7,7 +7,7 @@
         <div class="flex flex-col flex-1 w-full lg:w-1/2">
           <div class="w-full max-w-md pt-10 mx-auto">
             <Link
-              href="/admin/dashboard"
+              :href="route('admin.dashboard')"
               class="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
             >
               <svg
@@ -199,7 +199,7 @@
                             />
                             <div
                               :class="
-                                keepLoggedIn
+                                form.remember
                                   ? 'border-brand-500 bg-brand-500'
                                   : 'bg-transparent border-gray-300 dark:border-gray-700'
                               "
@@ -228,7 +228,7 @@
                         </label>
                       </div>
                       <Link
-                        href="/forgot-password"
+                        href="#"
                         class="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
                         >Forgot password?</Link
                       >
@@ -252,7 +252,7 @@
                   >
                     Don't have an account?
                     <Link
-                      href="/admin/login"
+                      :href="route('admin.signup')"
                       class="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                       >Sign Up</Link
                     >
@@ -265,10 +265,10 @@
         <div
           class="relative items-center hidden w-full h-full lg:w-1/2 bg-brand-950 dark:bg-white/5 lg:grid"
         >
-          <div class="flex items-center justify-center z-1">
+            <div class="flex items-center justify-center z-1">
             <common-grid-shape />
             <div class="flex flex-col items-center max-w-xs">
-              <Link href="/admin/dashboard" class="block mb-4">
+              <Link :href="route('admin.dashboard')" class="block mb-4">
                 <img width="231" height="48" src="/assets/admin/images/logo/auth-logo.svg" alt="Logo" />
               </Link>
               <p class="text-center text-gray-400 dark:text-white/60">
@@ -288,6 +288,9 @@ import { ref } from 'vue'
 import { Form, Head, Link, useForm } from '@inertiajs/vue3'
 import CommonGridShape from '@/components/admin/common/CommonGridShape.vue'
 import FullScreenLayout from '@/components/admin/layout/FullScreenLayout.vue'
+import { useRoute } from '@/composables/useRoute'
+
+const { route } = useRoute()
 
 const form = useForm({
   email: '',
@@ -302,7 +305,7 @@ const togglePasswordVisibility = () => {
 }
 
 const handleSubmit = () => {
-  form.post('/admin/login', {
+  form.post(route('admin.login.store'), {
     onFinish: () => {
       form.reset('password')
     },

@@ -22,7 +22,7 @@
 
 <script setup>
 import { ref } from "vue";
-import AdminLayout from "@/components/admin/layout/AdminLayout.vue";
+import AdminLayout from "@/layouts/AdminLayout.vue";
 import PageBreadcrumb from "@/components/admin/common/PageBreadcrumb.vue";
 
 const currentPageTitle = ref("Blank Page");

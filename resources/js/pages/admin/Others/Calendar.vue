@@ -226,7 +226,7 @@
 </template>
 
 <script setup>
-import AdminLayout from '@/components/admin/layout/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import PageBreadcrumb from '@/components/admin/common/PageBreadcrumb.vue'
 import Modal from '@/components/admin/profile/Modal.vue'
 import { ref, reactive, onMounted } from 'vue'

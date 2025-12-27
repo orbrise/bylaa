@@ -25,7 +25,7 @@
 </template>
 
 <script setup>
-import AdminLayout from '@/components/admin/layout/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import EcommerceMetrics from '@/components/admin/ecommerce/EcommerceMetrics.vue'
 import MonthlyTarget from '@/components/admin/ecommerce/MonthlyTarget.vue'
 import MonthlySale from '@/components/admin/ecommerce/MonthlySale.vue'

@@ -15,12 +15,22 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // User::factory()->create([
+        //     'name' => 'Test User',
+        //     'email' => 'test@example.com',
+        // ]);
+
+        // Seed roles and permissions first
+        $this->call([
+            RolePermissionSeeder::class,
         ]);
 
-        // Seed categories
+        // Seed admin users
+        $this->call([
+            AdminSeeder::class,
+        ]);
+
+        Seed categories
         $this->call([
             CategorySeeder::class,
             CategoryAttributeSeeder::class,

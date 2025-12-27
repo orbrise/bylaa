@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import PageBreadcrumb from '@/components/admin/common/PageBreadcrumb.vue'
-import AdminLayout from '@/components/admin/layout/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import ComponentCard from '@/components/admin/common/ComponentCard.vue'
 import Avatar from '@/components/admin/ui/Avatar.vue'
 const currentPageTitle = ref('Avatars')

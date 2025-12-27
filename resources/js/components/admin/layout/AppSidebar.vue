@@ -108,19 +108,19 @@
                   />
                 </button>
                 <Link
-                  v-else-if="item.path"
-                  :href="getAdminPath(item.path)"
+                  v-else-if="item.route"
+                  :href="route(item.route)"
                   :class="[
                     'menu-item group',
                     {
-                      'menu-item-active': isActive(item.path),
-                      'menu-item-inactive': !isActive(item.path),
+                      'menu-item-active': isActive(item.route),
+                      'menu-item-inactive': !isActive(item.route),
                     },
                   ]"
                 >
                   <span
                     :class="[
-                      isActive(item.path)
+                      isActive(item.route)
                         ? 'menu-item-icon-active'
                         : 'menu-item-icon-inactive',
                     ]"
@@ -148,15 +148,15 @@
                     <ul class="mt-2 space-y-1 ml-9">
                       <li v-for="subItem in item.subItems" :key="subItem.name">
                         <Link
-                          :href="getAdminPath(subItem.path)"
+                          :href="route(subItem.route)"
                           :class="[
                             'menu-dropdown-item',
                             {
                               'menu-dropdown-item-active': isActive(
-                                subItem.path
+                                subItem.route
                               ),
                               'menu-dropdown-item-inactive': !isActive(
-                                subItem.path
+                                subItem.route
                               ),
                             },
                           ]"
@@ -169,10 +169,10 @@
                                 'menu-dropdown-badge',
                                 {
                                   'menu-dropdown-badge-active': isActive(
-                                    subItem.path
+                                    subItem.route
                                   ),
                                   'menu-dropdown-badge-inactive': !isActive(
-                                    subItem.path
+                                    subItem.route
                                   ),
                                 },
                               ]"
@@ -185,10 +185,10 @@
                                 'menu-dropdown-badge',
                                 {
                                   'menu-dropdown-badge-active': isActive(
-                                    subItem.path
+                                    subItem.route
                                   ),
                                   'menu-dropdown-badge-inactive': !isActive(
-                                    subItem.path
+                                    subItem.route
                                   ),
                                 },
                               ]"
@@ -232,122 +232,61 @@ import {
 import SidebarWidget from "./SidebarWidget.vue";
 import BoxCubeIcon from "@/icons/BoxCubeIcon.vue";
 import { useSidebar } from "@/composables/admin/useSidebar";
+import { useRoute } from "@/composables/useRoute";
 
 const page = usePage();
 
 const { isExpanded, isMobileOpen, isHovered, openSubmenu } = useSidebar();
+const { route } = useRoute();
 
-const getAdminPath = (path) => {
-  // Convert theme paths to admin paths
-  const pathMap = {
-    '/': '/admin/dashboard',
-    '/calendar': '/admin/others/calendar',
-    '/profile': '/admin/others/user-profile',
-    '/form-elements': '/admin/forms/form-elements',
-    '/basic-tables': '/admin/tables/basic-tables',
-    '/blank': '/admin/pages/blank-page',
-    '/error-404': '/admin/errors/four-zero-four',
-    '/line-chart': '/admin/chart/line-chart',
-    '/bar-chart': '/admin/chart/bar-chart',
-    '/alerts': '/admin/ui-elements/alerts',
-    '/avatars': '/admin/ui-elements/avatars',
-    '/badge': '/admin/ui-elements/badges',
-    '/buttons': '/admin/ui-elements/buttons',
-    '/images': '/admin/ui-elements/images',
-    '/videos': '/admin/ui-elements/videos',
-    '/signin': '/admin/login',
-    '/signup': '/admin/auth/signup',
-  };
-  return pathMap[path] || `/admin${path}`;
-};
+// Removed getAdminPath - using route() directly in template
 
-const isActive = (path) => {
+const isActive = (routeName) => {
   const currentPath = page.url;
-  const adminPath = getAdminPath(path);
-  return currentPath === adminPath || currentPath.startsWith(adminPath + '/');
-};
-
-const route = (name) => {
-  const routes = {
-    'admin.dashboard': '/admin/dashboard',
-  };
-  return routes[name] || '#';
+  const routePath = route(routeName);
+  return currentPath === routePath || currentPath.startsWith(routePath + '/');
 };
 
 const menuGroups = [
   {
-    title: "Menu",
+    title: "Main",
     items: [
       {
         icon: GridIcon,
         name: "Dashboard",
-        subItems: [{ name: "Ecommerce", path: "/", pro: false }],
-      },
-      {
-        icon: CalenderIcon,
-        name: "Calendar",
-        path: "/calendar",
+        route: "admin.dashboard",
       },
       {
         icon: UserCircleIcon,
-        name: "User Profile",
-        path: "/profile",
+        name: "Users",
+        subItems: [
+          { name: "Users", route: "admin.users.index", pro: false },
+          { name: "Roles", route: "admin.users.roles", pro: false },
+        ],
       },
-
       {
-        name: "Forms",
+        icon: UserCircleIcon,
+        name: "Customers",
+        route: "admin.customers.index",
+      },
+      {
         icon: ListIcon,
+        name: "Category",
         subItems: [
-          { name: "Form Elements", path: "/form-elements", pro: false },
+          { name: "Categories", route: "admin.categories.index", pro: false },
+          { name: "Attributes", route: "admin.attributes.index", pro: false },
         ],
       },
       {
-        name: "Tables",
         icon: TableIcon,
-        subItems: [{ name: "Basic Tables", path: "/basic-tables", pro: false }],
-      },
-      {
-        name: "Pages",
-        icon: PageIcon,
-        subItems: [
-          { name: "Black Page", path: "/blank", pro: false },
-          { name: "404 Page", path: "/error-404", pro: false },
-        ],
-      },
-    ],
-  },
-  {
-    title: "Others",
-    items: [
-      {
-        icon: PieChartIcon,
-        name: "Charts",
-        subItems: [
-          { name: "Line Chart", path: "/line-chart", pro: false },
-          { name: "Bar Chart", path: "/bar-chart", pro: false },
-        ],
-      },
-      {
-        icon: BoxCubeIcon,
-        name: "Ui Elements",
-        subItems: [
-          { name: "Alerts", path: "/alerts", pro: false },
-          { name: "Avatars", path: "/avatars", pro: false },
-          { name: "Badge", path: "/badge", pro: false },
-          { name: "Buttons", path: "/buttons", pro: false },
-          { name: "Images", path: "/images", pro: false },
-          { name: "Videos", path: "/videos", pro: false },
-        ],
+        name: "Ads",
+        route: "admin.ads.index",
       },
       {
         icon: PlugInIcon,
-        name: "Authentication",
-        subItems: [
-          { name: "Signin", path: "/signin", pro: false },
-          { name: "Signup", path: "/signup", pro: false },
-        ],
+        name: "Settings",
+        route: "admin.settings.index",
       },
-      // ... Add other menu items here
     ],
   },
 ];
@@ -361,7 +300,7 @@ const isAnySubmenuRouteActive = computed(() => {
   return menuGroups.some((group) =>
     group.items.some(
       (item) =>
-        item.subItems && item.subItems.some((subItem) => isActive(subItem.path))
+        item.subItems && item.subItems.some((subItem) => isActive(subItem.route))
     )
   );
 });
@@ -372,7 +311,7 @@ const isSubmenuOpen = (groupIndex, itemIndex) => {
     openSubmenu.value === key ||
     (isAnySubmenuRouteActive.value &&
       menuGroups[groupIndex].items[itemIndex].subItems?.some((subItem) =>
-        isActive(subItem.path)
+        isActive(subItem.route)
       ))
   );
 };

@@ -18,7 +18,7 @@
 <script setup>
 import { ref } from 'vue'
 import PageBreadcrumb from '@/components/admin/common/PageBreadcrumb.vue'
-import AdminLayout from '@/components/admin/layout/AdminLayout.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
 import ComponentCard from '@/components/admin/common/ComponentCard.vue'
 import ResponsiveImage from '@/components/admin/ui/images/ResponsiveImage.vue'
 import TwoColumnImageGrid from '@/components/admin/ui/images/TwoColumnImageGrid.vue'

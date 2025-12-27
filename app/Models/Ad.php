@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\CategoryAttribute;
 
 class Ad extends Model
 {
@@ -97,7 +98,7 @@ class Ad extends Model
     /**
      * Get attribute value by category attribute slug.
      */
-    public function getAttributeValue(string $slug): mixed
+    public function getAttributeValueBySlug(string $slug): mixed
     {
         $adAttribute = $this->attributes()
             ->whereHas('categoryAttribute', function ($query) use ($slug) {
@@ -106,6 +107,67 @@ class Ad extends Model
             ->first();
 
         return $adAttribute?->display_value;
+    }
+
+    /**
+     * Set or update an attribute value by category attribute slug.
+     *
+     * @param string $slug Category attribute slug
+     * @param mixed $value The value to set
+     * @return AdAttribute
+     */
+    public function setAttributeValue(string $slug, mixed $value): AdAttribute
+    {
+        $categoryAttribute = CategoryAttribute::where('slug', $slug)
+            ->where('category_id', $this->category_id)
+            ->firstOrFail();
+
+        $data = [
+            'category_attribute_id' => $categoryAttribute->id,
+            'value' => is_array($value) ? json_encode($value) : (string) $value,
+        ];
+
+        // Set typed value based on attribute type
+        match ($categoryAttribute->type) {
+            'number' => $data['value_number'] = is_numeric($value) ? (float) $value : null,
+            'date' => $data['value_date'] = $value ? \Carbon\Carbon::parse($value)->format('Y-m-d') : null,
+            'boolean' => $data['value_boolean'] = filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            default => $data['value_text'] = (string) $value,
+        };
+
+        return $this->attributes()->updateOrCreate(
+            ['category_attribute_id' => $categoryAttribute->id],
+            $data
+        );
+    }
+
+    /**
+     * Set multiple attribute values at once.
+     *
+     * @param array $attributes Array of [slug => value] pairs
+     * @return void
+     */
+    public function setAttributeValues(array $attributes): void
+    {
+        foreach ($attributes as $slug => $value) {
+            $this->setAttributeValue($slug, $value);
+        }
+    }
+
+    /**
+     * Get all attribute values as key-value pairs (slug => value).
+     *
+     * @return array
+     */
+    public function getAttributeValues(): array
+    {
+        return $this->attributes()
+            ->with('categoryAttribute')
+            ->get()
+            ->mapWithKeys(function ($adAttribute) {
+                return [$adAttribute->categoryAttribute->slug => $adAttribute->display_value];
+            })
+            ->toArray();
     }
 
     /**

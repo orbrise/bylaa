@@ -1,6 +1,12 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AdminAdController;
+use App\Http\Controllers\Admin\AdminAttributeController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminCustomerController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +32,39 @@ Route::prefix('admin')->name('admin.')->group(function () {
 // Admin Protected Routes
 Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     // Admin Dashboard
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [AdminDashboardController::class, 'dashboard'])->name('dashboard');
+    
+    // Users Management (Admin Users)
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::get('/', [AdminUserController::class, 'index'])->name('index');
+        Route::get('/roles', [AdminUserController::class, 'roles'])->name('roles');
+    });
+    
+    // Customers (Website Users)
+    Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    
+    // Categories
+    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::get('/categories/{category}', [AdminCategoryController::class, 'show'])->name('categories.show');
+        
+    // Subcategories
+    Route::post('/categories/{category}/subcategories', [AdminCategoryController::class, 'storeSubcategory'])->name('categories.subcategories.store');
+    Route::put('/categories/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'updateSubcategory'])->name('categories.subcategories.update');
+    Route::delete('/categories/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'destroySubcategory'])->name('categories.subcategories.destroy');
+    
+    // Category Attributes
+    Route::get('/categories/{category}/attributes', [AdminAttributeController::class, 'categoryAttributes'])->name('categories.attributes');
+    Route::post('/categories/{category}/attributes', [AdminAttributeController::class, 'store'])->name('categories.attributes.store');
+    Route::put('/categories/{category}/attributes/{attribute}', [AdminAttributeController::class, 'update'])->name('categories.attributes.update');
+    Route::delete('/categories/{category}/attributes/{attribute}', [AdminAttributeController::class, 'destroy'])->name('categories.attributes.destroy');
+    
+    // Attributes (All)
+    Route::get('/attributes', [AdminAttributeController::class, 'index'])->name('attributes.index');
+    
+    // Ads
+    Route::get('/ads', [AdminAdController::class, 'index'])->name('ads.index');
+    
+    // Settings
+    Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
 });
 

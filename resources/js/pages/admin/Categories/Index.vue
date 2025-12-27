@@ -1,0 +1,167 @@
+<template>
+  <AdminLayout>
+    <Head title="Categories" />
+    
+    <div class="space-y-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Categories</h1>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Manage product categories
+          </p>
+        </div>
+        <button class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600">
+          Add Category
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="flex items-center gap-4">
+        <div class="flex-1">
+          <input
+            v-model="search"
+            type="text"
+            placeholder="Search categories..."
+            class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+            @input="handleSearch"
+          />
+        </div>
+      </div>
+
+      <!-- Categories Table -->
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50 dark:bg-gray-800/50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Slug</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Subcategories</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+              <tr v-for="category in categories.data" :key="category.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Link :href="route('admin.categories.show', { category: category.id })" class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
+                    {{ category.name }}
+                  </Link>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ category.slug }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
+                      {{ category.children_count || 0 }} subcategories
+                    </span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span :class="category.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
+                    {{ category.is_active ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ formatDate(category.created_at) }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <Link :href="route('admin.categories.show', { category: category.id })" class="text-brand-500 hover:text-brand-600 dark:text-brand-400 mr-4">
+                    View Details
+                  </Link>
+                  <Link :href="route('admin.categories.attributes', { category: category.id })" class="text-purple-500 hover:text-purple-600 dark:text-purple-400 mr-4">
+                    Attributes
+                  </Link>
+                  <button class="text-red-500 hover:text-red-600">Delete</button>
+                </td>
+              </tr>
+              <tr v-if="categories.data.length === 0">
+                <td colspan="6" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                  No categories found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div v-if="categories.links && categories.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              Showing {{ categories.from }} to {{ categories.to }} of {{ categories.total }} categories
+            </div>
+            <div class="flex gap-2">
+              <Link
+                v-for="link in categories.links"
+                :key="link.label"
+                :href="link.url || '#'"
+                :class="[
+                  'px-3 py-2 text-sm rounded-lg',
+                  link.active
+                    ? 'bg-brand-500 text-white'
+                    : 'bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700',
+                  !link.url && 'opacity-50 cursor-not-allowed'
+                ]"
+                v-html="link.label"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </AdminLayout>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useRoute } from '@/composables/useRoute'
+import { useDebounceFn } from '@vueuse/core'
+
+const { route } = useRoute()
+
+interface Category {
+  id: number
+  name: string
+  slug: string
+  is_active: boolean
+  created_at: string
+  children_count?: number
+}
+
+interface Props {
+  categories: {
+    data: Category[]
+    links: Array<{ label: string; url: string | null; active: boolean }>
+    from: number
+    to: number
+    total: number
+  }
+  filters: {
+    search?: string
+    parent_id?: number
+  }
+}
+
+const props = defineProps<Props>()
+
+const search = ref(props.filters.search || '')
+
+const handleSearch = useDebounceFn(() => {
+  router.get(route('admin.categories.index'), { search: search.value }, {
+    preserveState: true,
+    preserveScroll: true,
+  })
+}, 300)
+
+const formatDate = (date: string) => {
+  if (!date) return ''
+  const d = new Date(date)
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+</script>
+

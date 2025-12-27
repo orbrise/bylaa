@@ -1,0 +1,313 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\CategoryAttribute;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class WebAdController extends Controller
+{
+    /**
+     * Initialize ad creation session.
+     */
+    public function init(Request $request)
+    {
+        $request->session()->put('ad_draft', [
+            'step' => 1,
+            'data' => [],
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Save step data to session.
+     */
+    public function saveStep(Request $request)
+    {
+        $step = $request->input('step');
+        $data = $request->input('data', []);
+
+        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+        $draft['step'] = $step;
+        $draft['data'] = array_merge($draft['data'], $data);
+
+        $request->session()->put('ad_draft', $draft);
+
+        return response()->json([
+            'success' => true,
+            'step' => $step,
+        ]);
+    }
+
+    /**
+     * Get current draft data from session.
+     */
+    public function getDraft(Request $request)
+    {
+        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+
+        return response()->json($draft);
+    }
+
+    /**
+     * Get category attributes for the details step.
+     */
+    public function getCategoryAttributes(Request $request)
+    {
+        $categoryId = $request->input('category_id');
+
+        if (!$categoryId) {
+            return response()->json(['attributes' => []]);
+        }
+
+        $category = Category::with(['activeAttributes' => function ($query) {
+            $query->orderBy('sort_order');
+        }])->find($categoryId);
+
+        if (!$category) {
+            return response()->json(['attributes' => []]);
+        }
+
+        $attributes = $category->activeAttributes->map(function ($attr) {
+            return [
+                'id' => $attr->id,
+                'name' => $attr->name,
+                'slug' => $attr->slug,
+                'type' => $attr->type,
+                'options' => $attr->options,
+                'is_required' => $attr->is_required,
+                'help_text' => $attr->help_text,
+                'validation_rules' => $attr->validation_rules,
+            ];
+        });
+
+        return response()->json(['attributes' => $attributes]);
+    }
+
+    /**
+     * Upload images for the ad.
+     */
+    public function uploadImages(Request $request)
+    {
+        $request->validate([
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:5120', // 5MB max
+        ]);
+
+        $uploadedImages = [];
+        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $path = $image->store('ad-drafts', 'public');
+                $uploadedImages[] = [
+                    'path' => $path,
+                    'url' => Storage::url($path),
+                    'name' => $image->getClientOriginalName(),
+                    'size' => $image->getSize(),
+                    'mime_type' => $image->getMimeType(),
+                ];
+            }
+        }
+
+        // Merge with existing images
+        $existingImages = $draft['data']['images'] ?? [];
+        $allImages = array_merge($existingImages, $uploadedImages);
+
+        $draft['data']['images'] = $allImages;
+        $request->session()->put('ad_draft', $draft);
+
+        return response()->json([
+            'success' => true,
+            'images' => $allImages,
+        ]);
+    }
+
+    /**
+     * Remove an image from draft.
+     */
+    public function removeImage(Request $request)
+    {
+        $index = $request->input('index');
+        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+
+        $images = $draft['data']['images'] ?? [];
+        if (isset($images[$index])) {
+            // Delete file if exists
+            if (isset($images[$index]['path'])) {
+                Storage::disk('public')->delete($images[$index]['path']);
+            }
+            unset($images[$index]);
+            $draft['data']['images'] = array_values($images); // Re-index array
+        }
+
+        $request->session()->put('ad_draft', $draft);
+
+        return response()->json(['success' => true, 'images' => $draft['data']['images']]);
+    }
+
+    /**
+     * Store the final ad.
+     */
+    public function store(Request $request)
+    {
+        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+        $data = $draft['data'] ?? [];
+
+        // Map condition before validation
+        $conditionInput = $request->input('condition', $data['condition'] ?? null);
+        $mappedCondition = $this->mapCondition($conditionInput);
+        
+        // Replace condition in request data for validation
+        $requestData = $request->all();
+        $requestData['condition'] = $mappedCondition;
+        $request->replace($requestData);
+
+        // Validate required fields
+        $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'nullable|numeric|min:0',
+            'phone_number' => 'nullable|string|max:20',
+            'website' => 'nullable|url|max:255',
+            'condition' => 'nullable|in:new,used,for_parts',
+            'address' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:100',
+            'postal_code' => 'nullable|string|max:20',
+            'can_ship' => 'boolean',
+            'shipping_cost' => 'nullable|numeric|min:0',
+            'attributes' => 'nullable|array',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            // Create the ad
+            $ad = Ad::create([
+                'user_id' => Auth::id(),
+                'category_id' => $request->input('category_id', $data['category_id'] ?? null),
+                'title' => $request->input('title', $data['title'] ?? ''),
+                'slug' => $this->generateUniqueSlug($request->input('title', $data['title'] ?? '')),
+                'description' => $request->input('description', $data['description'] ?? ''),
+                'price' => $request->input('price', $data['price'] ?? null),
+                'condition' => $mappedCondition,
+                'phone_number' => $request->input('phone_number', $data['phoneNumber'] ?? null),
+                'website' => $request->input('website', $data['website'] ?? null),
+                'address' => $request->input('address', $data['address'] ?? null),
+                'city' => $request->input('city', $data['city'] ?? null),
+                'postal_code' => $request->input('postal_code', $data['postalCode'] ?? null),
+                'can_ship' => $request->input('can_ship', $data['canShip'] ?? false),
+                'shipping_cost' => $request->input('shipping_cost', $data['shippingCost'] ?? null),
+                'status' => 'active', // Set to active when submitted
+            ]);
+
+            // Save category-specific attributes
+            $attributes = $request->input('attributes', $data['attributes'] ?? []);
+            if (!empty($attributes)) {
+                foreach ($attributes as $slug => $value) {
+                    if ($value !== null && $value !== '') {
+                        $ad->setAttributeValue($slug, $value);
+                    }
+                }
+            }
+
+            // Move and save images
+            $images = $data['images'] ?? [];
+            if (!empty($images)) {
+                foreach ($images as $index => $imageData) {
+                    if (isset($imageData['path'])) {
+                        // Move from draft to permanent location
+                        $oldPath = $imageData['path'];
+                        $newPath = 'ads/' . $ad->id . '/' . basename($oldPath);
+
+                        if (Storage::disk('public')->exists($oldPath)) {
+                            Storage::disk('public')->move($oldPath, $newPath);
+
+                            $ad->images()->create([
+                                'image_path' => $newPath,
+                                'image_url' => Storage::url($newPath),
+                                'is_primary' => $index === 0,
+                                'sort_order' => $index,
+                                'file_size' => $imageData['size'] ?? null,
+                                'mime_type' => $imageData['mime_type'] ?? mime_content_type(Storage::disk('public')->path($newPath)),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            DB::commit();
+
+            // Clear draft session
+            $request->session()->forget('ad_draft');
+
+            return response()->json([
+                'success' => true,
+                'ad_id' => $ad->id,
+                'message' => 'Ad created successfully',
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create ad: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Generate unique slug for ad.
+     */
+    private function generateUniqueSlug(string $title): string
+    {
+        $slug = Str::slug($title);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        while (Ad::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Map condition from form to database enum.
+     */
+    private function mapCondition(?string $condition): ?string
+    {
+        if (!$condition || trim($condition) === '') {
+            return null;
+        }
+
+        $conditionLower = strtolower(trim($condition));
+
+        // Handle exact matches
+        if ($conditionLower === 'new') {
+            return 'new';
+        }
+        
+        if ($conditionLower === 'used') {
+            return 'used';
+        }
+        
+        // Handle "for parts" variations
+        if (str_contains($conditionLower, 'for parts') || 
+            str_contains($conditionLower, 'not working') || 
+            $conditionLower === 'for_parts') {
+            return 'for_parts';
+        }
+
+        return null; // Return null for invalid values, validation will handle it
+    }
+}
