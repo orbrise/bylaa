@@ -2,9 +2,8 @@
 import { Link } from '@inertiajs/vue3'
 </script>
 
-<template>
+<!-- <template>
     <div class="relative overflow-hidden rounded-lg bg-white p-6 shadow-md">
-        <!-- NEW Ribbon -->
         <div class="absolute -right-1 top-1">
            <img
     src="assets/web/images/new_label.svg"
@@ -14,7 +13,6 @@ import { Link } from '@inertiajs/vue3'
 
         </div>
 
-        <!-- Content -->
         <h2 class="mb-2 text-lg font-bold text-red-600">
             Stay Updated With Locanto Blog
         </h2>
@@ -31,4 +29,4 @@ import { Link } from '@inertiajs/vue3'
             Visit Blog
         </Link>
     </div>
-</template>
+</template> -->

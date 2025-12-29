@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import BlogSection from '@/components/web/pages/home/BlogSection.vue';
 import RecentAdsSection from '@/components/web/pages/home/RecentAdsSection.vue';
+import SellRentHomeSection from '@/components/web/pages/home/SellRentHomeSection.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import { asset } from '@/lib/utils'
 
 /* -------------------- STATE -------------------- */
 const showAlphabetSection = ref(false);
@@ -245,7 +247,11 @@ const scrollToTop = () => {
 </script>
 
 <template>
+    <Head title="bylaa" />
     <WebLayout>
+        <!-- Sell/Rent Home Section - Right after search bar -->
+        <SellRentHomeSection />
+
         <div class="container mx-auto px-8 py-8">
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <!-- LEFT PANEL -->
@@ -256,8 +262,8 @@ const scrollToTop = () => {
                             class="mb-4 flex items-center gap-2 text-lg font-semibold"
                         >
                             <!-- Star Icon -->
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
+                            <!-- <svg
+                                xmlns="http://www
                                 viewBox="0 0 24 24"
                                 fill="currentColor"
                                 class="w- h-5 rounded-full border border-teal-600 text-teal-600"
@@ -265,7 +271,8 @@ const scrollToTop = () => {
                                 <path
                                     d="M12 2.25l2.91 6.63 7.09.61-5.36 4.73 1.61 6.78L12 17.77l-6.25 3.23 1.61-6.78L2 9.49l7.09-.61L12 2.25z"
                                 />
-                            </svg>
+                            </svg> -->
+                            <img :src="asset('web/images/Star.png')"></img>
 
                             Top Locations
                         </h2>
@@ -489,6 +496,7 @@ const scrollToTop = () => {
                     <RecentAdsSection />
                 </div>
             </div>
+
             <!-- INFO SECTION -->
             <div class="mt-4 rounded-lg bg-white p-8 shadow-md">
                 <p class="mb-6 text-sm text-gray-600">

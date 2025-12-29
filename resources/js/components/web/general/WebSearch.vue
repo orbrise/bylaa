@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
+import { asset } from '@/lib/utils'
 
 const searchQuery = ref('')
 const locationText = ref('+0 km')
@@ -17,63 +18,62 @@ const handleSearch = () => {
 </script>
 
 <template>
-    <div class="w-full  ">
+    <div class="w-full flex justify-center">
         <form
             @submit.prevent="handleSearch"
-           class="flex items-center h-12  bg-white rounded-md shadow-sm overflow-hidden
-       w-full
-        md:max-w-3xl lg:max-w-full"
-
+            class="flex items-center h-14 bg-white rounded-lg shadow-sm overflow-hidden w-full max-w-5xl"
         >
             <!-- Search Input -->
             <input
                 v-model="searchQuery"
                 type="text"
                 placeholder="I am looking for..."
-                class=" flex-1 px-4 lg:text-lg text-md text-gray-700 focus:outline-none"
+                class="flex-1 px-5 text-base text-gray-400 focus:outline-none placeholder:text-gray-400"
             />
 
             <!-- Divider -->
-                <hr class=" sm:block w-px h-full bg-gray-300 " />
+            <div class="hidden md:block w-px h-8 bg-gray-300"></div>
+
             <!-- Location -->
             <button
                 type="button"
                 @click="isLocationOpen = !isLocationOpen"
-                class="hidden md:flex items-center gap-2 w-40  px-4 text-gray-600 hover:bg-gray-50"
+                class="hidden md:flex items-center gap-2 px-5 text-gray-400 hover:bg-gray-50 transition-colors"
             >
-                <svg
-                    class=" h-6 lg:h-7 text-gray-400"
+                <!-- Location Pin Icon -->
+                <!-- <svg
+                    class="h-5 w-5 text-gray-400"
                     fill="currentColor"
                     viewBox="0 0 20 20"
                 >
                     <path
                         fill-rule="evenodd"
-                        d="M5.05 3.05a7 7 0 119.9 9.9L10 17.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                        d="M5.05 4.05a7 7 0 119.9 9.9L10 18l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
                         clip-rule="evenodd"
                     />
-                </svg>
-
-                <span class="lg:text-lg text-md text-gray-500">Location</span>
+                </svg> -->
+                <img :src="asset('web/images/Location.png')">
+                <span class="text-base text-gray-400">Location</span>
             </button>
 
             <!-- Divider -->
-            <hr class="hidden md:block w-px h-10 bg-gray-300 border-0 " />
+            <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Distance -->
-            <div class="hidden md:flex items-center justify-start px-4 w-25  lg:text-lg text-md text-gray-500">
+            <div class="hidden md:flex items-center justify-center px-5 text-base text-gray-400 min-w-[80px]">
                 {{ locationText }}
             </div>
 
             <!-- Divider -->
-            <hr class="hidden md:block w-px h-full bg-gray-300 border-0" />
+            <div class="hidden md:block w-px h-8 mx-4 bg-gray-300"></div>
 
             <!-- Search Button -->
             <button
                 type="submit"
-                class="flex items-center justify-center w-13  hover:bg-gray-100"
+                class="flex items-center justify-center gap-3 px-4 md:px-6 py-3 bg-purple-600 hover:bg-purple-700 transition-colors rounded-lg"
             >
                 <svg
-                    class="  h-7 lg:h-8  text-teal-600"
+                    class="h-6 w-6 md:h-8 md:w-8 text-white"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="2"
@@ -85,6 +85,7 @@ const handleSearch = () => {
                         d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z"
                     />
                 </svg>
+                <span class="hidden md:inline text-base text-white font-medium">Search</span>
             </button>
         </form>
     </div>

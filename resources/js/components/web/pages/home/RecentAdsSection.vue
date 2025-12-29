@@ -17,7 +17,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
 
 <template>
   <div class="bg-white rounded-lg shadow-md p-6">
-    <h2 class="text-lg font-bold text-gray-900 mb-4">
+    <h2 class=" text-4xl  text-gray-900 pb-4">
       WHAT'S CURRENTLY HAPPENING AT LOCANTO?
     </h2>
 
@@ -32,7 +32,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
         >
           <Link
             href="#"
-            class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            class="flex items-start space-x-3 p-3 bg-gray-100 rounded-xl hover:bg-gray-100 transition-colors"
           >
             <!-- icon -->
             <div
@@ -47,7 +47,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
             <!-- text -->
             <div class="flex-1 min-w-0">
               <div class="text-xs text-gray-500 mb-1">New ad:</div>
-              <div class="text-sm font-medium text-gray-900 truncate">
+              <div class="text-sm font-medium text-gray-900  truncate">
                 {{ ad.title }}
               </div>
             </div>
@@ -70,7 +70,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
 
 /* marquee container */
 .marquee {
-  animation: marquee-up 5s linear infinite;
+  animation: marquee-up 6s linear infinite;
   will-change: transform;
 }
 </style>
