@@ -80,7 +80,7 @@ export interface AdDetails {
     views: number;
     featured: boolean;
     images: string[]; // Array of image URLs for gallery
-    attributes?: Record<string, string | number | boolean | null>;
+    attributes?: Record<string, string | number | boolean | null | { value: any; type: string }>;
     seller: AdSeller;
     created_at?: string;
     updated_at?: string;

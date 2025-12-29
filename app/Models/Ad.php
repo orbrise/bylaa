@@ -119,9 +119,23 @@ class Ad extends Model
      */
     public function setAttributeValue(string $slug, mixed $value): AdAttribute
     {
+        // Get category IDs to check (current category and parent category)
+        $categoryIds = [$this->category_id];
+        if ($this->category && $this->category->parent_id) {
+            $categoryIds[] = $this->category->parent_id;
+        }
+
+        // Try to find the attribute in current category first, then parent category
         $categoryAttribute = CategoryAttribute::where('slug', $slug)
-            ->where('category_id', $this->category_id)
-            ->firstOrFail();
+            ->whereIn('category_id', $categoryIds)
+            ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$this->category_id])
+            ->first();
+
+        if (!$categoryAttribute) {
+            throw new \Illuminate\Database\Eloquent\ModelNotFoundException(
+                "CategoryAttribute with slug '{$slug}' not found for category ID {$this->category_id}"
+            );
+        }
 
         $data = [
             'category_attribute_id' => $categoryAttribute->id,
@@ -132,7 +146,7 @@ class Ad extends Model
         match ($categoryAttribute->type) {
             'number' => $data['value_number'] = is_numeric($value) ? (float) $value : null,
             'date' => $data['value_date'] = $value ? \Carbon\Carbon::parse($value)->format('Y-m-d') : null,
-            'boolean' => $data['value_boolean'] = filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            'boolean', 'checkbox' => $data['value_boolean'] = filter_var($value, FILTER_VALIDATE_BOOLEAN),
             default => $data['value_text'] = (string) $value,
         };
 

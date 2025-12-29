@@ -77,49 +77,6 @@ const categoryAttributes = ref<Array<{
     help_text?: string;
 }>>([]);
 
-// Default attributes to show when category has no attributes
-const defaultAttributes = [
-    {
-        id: 0,
-        name: 'Brand',
-        slug: 'brand',
-        type: 'text',
-        is_required: false,
-        help_text: 'Enter the brand name of the item',
-    },
-    {
-        id: 0,
-        name: 'Model',
-        slug: 'model',
-        type: 'text',
-        is_required: false,
-        help_text: 'Enter the model number or name',
-    },
-    {
-        id: 0,
-        name: 'Year',
-        slug: 'year',
-        type: 'number',
-        is_required: false,
-        help_text: 'Enter the year of manufacture or purchase',
-    },
-    {
-        id: 0,
-        name: 'Color',
-        slug: 'color',
-        type: 'text',
-        is_required: false,
-        help_text: 'Enter the color of the item',
-    },
-    {
-        id: 0,
-        name: 'Size',
-        slug: 'size',
-        type: 'text',
-        is_required: false,
-        help_text: 'Enter the size (e.g., Small, Medium, Large, or specific dimensions)',
-    },
-];
 
 const loading = ref(false);
 const categoryId = ref<number | null>(null);
@@ -150,8 +107,7 @@ const isStepValid = (step: number): boolean => {
         case 5:
             const baseValid = (
                 formData.value.price.length > 0 &&
-                formData.value.phoneNumber.length > 0 &&
-                formData.value.condition.length > 0
+                formData.value.phoneNumber.length > 0
             );
             // Check required category attributes
             const requiredAttributesValid = categoryAttributes.value
@@ -200,7 +156,7 @@ const completedStepsSummary = computed(() => {
                     value = `${formData.value.uploadedImages.length} image(s)`;
                     break;
                 case 'details':
-                    value = `Price: ${formData.value.price}, Condition: ${formData.value.condition}`;
+                    value = `Price: ${formData.value.price}`;
                     break;
                 case 'address':
                     value = `${formData.value.address}, ${formData.value.city}`;
@@ -211,6 +167,85 @@ const completedStepsSummary = computed(() => {
     });
     return summary;
 });
+
+// Load draft data from session
+const loadDraftData = async () => {
+    try {
+        const response = await axios.get(route('ads.draft'));
+        const draft = response.data;
+
+        if (draft && draft.data && Object.keys(draft.data).length > 0) {
+            // Restore step
+            if (draft.step) {
+                currentStep.value = draft.step;
+            }
+
+            const data = draft.data;
+
+            // Restore form data
+            if (data.title) formData.value.title = data.title;
+            if (data.category) formData.value.category = data.category;
+            if (data.categoryId) formData.value.categoryId = data.categoryId;
+            if (data.categoryPath) formData.value.categoryPath = data.categoryPath;
+            if (data.description) formData.value.description = data.description;
+            if (data.price) formData.value.price = data.price;
+            if (data.phoneNumber) formData.value.phoneNumber = data.phoneNumber;
+            if (data.website) formData.value.website = data.website;
+            if (data.condition) formData.value.condition = data.condition;
+            if (data.canShip !== undefined) formData.value.canShip = data.canShip;
+            if (data.shippingCost) formData.value.shippingCost = data.shippingCost;
+            if (data.address) formData.value.address = data.address;
+            if (data.city) formData.value.city = data.city;
+            if (data.postalCode) formData.value.postalCode = data.postalCode;
+            if (data.attributes) formData.value.attributes = data.attributes;
+
+            // Restore images
+            if (data.images && Array.isArray(data.images) && data.images.length > 0) {
+                formData.value.uploadedImages = data.images;
+                formData.value.imagePreviews = data.images.map((img: any) => img.url);
+            }
+
+            // Restore category selection
+            if (data.categoryId && props.categories) {
+                // Find the category in the categories tree
+                let found = false;
+                for (const mainCat of props.categories) {
+                    // Check if it's a main category
+                    if (mainCat.id === data.categoryId) {
+                        selectedCategory.value = mainCat;
+                        selectedSubcategory.value = mainCat;
+                        found = true;
+                        break;
+                    }
+                    // Check if it's a subcategory
+                    if (mainCat.children && mainCat.children.length > 0) {
+                        for (const subCat of mainCat.children) {
+                            if (subCat.id === data.categoryId) {
+                                selectedCategory.value = mainCat;
+                                selectedSubcategory.value = subCat;
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (found) break;
+                    }
+                }
+            }
+
+            // Load category attributes if on step 5
+            if (currentStep.value === 5 && formData.value.categoryId) {
+                await loadCategoryAttributes();
+            }
+        } else {
+            // No draft data, initialize session
+            await initAdSession();
+        }
+    } catch (error) {
+        console.error('Failed to load draft data:', error);
+        // Initialize session if loading fails
+        await initAdSession();
+    }
+};
 
 // Initialize ad creation session
 const initAdSession = async () => {
@@ -278,6 +313,9 @@ const loadCategoryAttributes = async () => {
             params: { category_id: formData.value.categoryId },
         });
         categoryAttributes.value = response.data.attributes || [];
+        
+        // If no category attributes exist, default attributes will be shown in template
+        // No need to set defaultAttributes here as they're already defined
     } catch (error) {
         console.error('Failed to load category attributes:', error);
         categoryAttributes.value = [];
@@ -436,7 +474,8 @@ const submitForm = async () => {
 
 // Initialize on mount
 onMounted(async () => {
-    await initAdSession();
+    // Load existing draft data first, then initialize if needed
+    await loadDraftData();
 });
 </script>
 
@@ -862,7 +901,7 @@ onMounted(async () => {
                             <input
                                 v-model="formData.price"
                                 type="text"
-                                placeholder="e.g., ₹300"
+                                placeholder="e.g., PKR 300"
                                 class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                             />
                         </div>
@@ -891,46 +930,6 @@ onMounted(async () => {
                                 class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
                             />
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700"
-                                >Condition</label
-                            >
-                            <select
-                                v-model="formData.condition"
-                                class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                            >
-                                <option value="">Select condition</option>
-                                <option
-                                    v-for="condition in conditions"
-                                    :key="condition"
-                                    :value="condition"
-                                >
-                                    {{ condition }}
-                                </option>
-                            </select>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input
-                                v-model="formData.canShip"
-                                type="checkbox"
-                                id="canShip"
-                                class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                            />
-                            <label for="canShip" class="text-sm text-gray-700"
-                                >I can ship this item</label
-                            >
-                        </div>
-                        <div v-if="formData.canShip">
-                            <label class="block text-sm font-medium text-gray-700"
-                                >Shipping Cost</label
-                            >
-                            <input
-                                v-model="formData.shippingCost"
-                                type="text"
-                                placeholder="e.g., ₹100"
-                                class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                            />
-                        </div>
 
                         <!-- Category-specific Attributes -->
                         <div v-if="categoryAttributes.length > 0" class="mt-6 pt-6 border-t border-gray-200">
@@ -938,6 +937,7 @@ onMounted(async () => {
                                 Additional Details
                             </h3>
                             <div class="space-y-4">
+                                <!-- Category-specific attributes -->
                                 <div
                                     v-for="attr in categoryAttributes"
                                     :key="attr.id"
@@ -994,7 +994,7 @@ onMounted(async () => {
                                     </select>
                                     
                                     <!-- Boolean/Checkbox -->
-                                    <div v-else-if="attr.type === 'boolean'" class="mt-2">
+                                    <div v-else-if="attr.type === 'boolean' || attr.type === 'checkbox'" class="mt-2">
                                         <input
                                             v-model="formData.attributes[attr.slug]"
                                             type="checkbox"
@@ -1007,7 +1007,7 @@ onMounted(async () => {
                                     </div>
                                     
                                     <!-- Help Text -->
-                                    <p v-if="attr.help_text && attr.type !== 'boolean'" class="mt-1 text-xs text-gray-500">
+                                    <p v-if="attr.help_text && attr.type !== 'boolean' && attr.type !== 'checkbox'" class="mt-1 text-xs text-gray-500">
                                         {{ attr.help_text }}
                                     </p>
                                 </div>

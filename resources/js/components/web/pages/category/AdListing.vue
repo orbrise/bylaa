@@ -42,7 +42,7 @@ const formattedAds = computed((): FormattedAd[] => {
             imageCount: ad.images?.length || 0,
             category: ad.category?.name || 'Uncategorized',
             postedDate: formatDate(ad.created_at),
-            price: ad.price ? `₹${ad.price.toLocaleString()}` : null,
+            price: ad.price ? `PKR ${ad.price.toLocaleString()}` : null,
         };
     });
 });

@@ -155,7 +155,11 @@ const ad = computed((): AdDetails => {
 
                 <!-- Right Column - Seller Sidebar -->
                 <div class="lg:col-span-1">
-                    <AdSellerSidebar :seller="ad.seller" :ad-id="ad.id" />
+                    <AdSellerSidebar 
+                        :seller="ad.seller" 
+                        :ad-id="ad.id" 
+                        :phone-number="ad.phoneNumber"
+                    />
                 </div>
             </div>
         </div>

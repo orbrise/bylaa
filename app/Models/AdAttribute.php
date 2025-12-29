@@ -51,7 +51,7 @@ class AdAttribute extends Model
         return match ($this->categoryAttribute->type) {
             'number' => $this->value_number,
             'date' => $this->value_date,
-            'boolean' => $this->value_boolean,
+            'boolean', 'checkbox' => $this->value_boolean,
             default => $this->value_text ?? $this->value,
         };
     }

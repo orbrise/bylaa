@@ -39,7 +39,7 @@ class AdService
 
         if ($includeDetails) {
             // Override price with formatted version for details view
-            $formatted['price'] = $ad->price ? '₹' . number_format((float) $ad->price, 0) : null;
+            $formatted['price'] = $ad->price ? 'PKR ' . number_format((float) $ad->price, 0) : null;
             
             $formatted = array_merge($formatted, [
                 'location' => trim(($ad->address ?? '') . ', ' . ($ad->city ?? '')),
@@ -64,6 +64,7 @@ class AdService
                     'followers' => 0, // TODO: Add followers system
                     'isOnline' => false, // TODO: Add online status tracking
                     'phone' => $ad->phone_number ? substr($ad->phone_number, 0, 4) . '***' : null,
+                    'phoneFull' => $ad->phone_number, // Full phone number for display
                 ] : null,
             ]);
         }
@@ -131,7 +132,10 @@ class AdService
         $attributes = [];
         foreach ($ad->attributes as $attr) {
             if ($attr->categoryAttribute) {
-                $attributes[$attr->categoryAttribute->slug] = $attr->display_value;
+                $attributes[$attr->categoryAttribute->slug] = [
+                    'value' => $attr->display_value,
+                    'type' => $attr->categoryAttribute->type,
+                ];
             }
         }
         return $attributes;

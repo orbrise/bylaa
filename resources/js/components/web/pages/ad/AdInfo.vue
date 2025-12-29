@@ -18,6 +18,51 @@ function scrollToTop() {
     });
 }
 
+function formatAttributeName(key: string): string {
+    // Convert snake_case to Title Case
+    return key
+        .split('_')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+}
+
+function formatAttributeValue(value: any, attributeType?: string): string {
+    if (value === null || value === undefined || value === '') {
+        return 'Not specified';
+    }
+    
+    // Handle checkbox/radio/boolean attributes
+    // Check if it's a boolean type or checkbox/radio type
+    if (attributeType === 'checkbox' || attributeType === 'radio' || attributeType === 'boolean') {
+        // Handle boolean values
+        if (typeof value === 'boolean') {
+            return value ? 'Yes' : 'No';
+        }
+        // Handle string/number values that represent true/false
+        if (value === '1' || value === 1 || value === 'true' || value === true) {
+            return 'Yes';
+        }
+        if (value === '0' || value === 0 || value === 'false' || value === false) {
+            return 'No';
+        }
+        // For any other value, treat as "No"
+        return 'No';
+    }
+    
+    // Handle boolean values (for non-checkbox/radio attributes)
+    if (typeof value === 'boolean') {
+        return value ? 'Yes' : 'No';
+    }
+    
+    // Handle date values
+    if (value instanceof Date) {
+        return value.toLocaleDateString();
+    }
+    
+    // Return as string
+    return String(value);
+}
+
 </script>
 
 <template>
@@ -65,6 +110,13 @@ function scrollToTop() {
                         <span>Share</span>
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Price -->
+        <div v-if="ad.price" class="mb-4">
+            <div class="text-3xl font-bold text-gray-900">
+                {{ ad.price }}
             </div>
         </div>
 
@@ -125,19 +177,73 @@ function scrollToTop() {
                 <div class="border-l-3 border-gray-200 pl-4">
                     <div class="text-medium text-gray-600">Address</div>
                     <div class="text-md mt-1 font-medium text-gray-700">
-                        ameerpet<br />
-                        Hyderabad 500016
+                        {{ ad.location || 'Not specified' }}
+                    </div>
+                </div>
+
+                <div v-if="ad.phoneNumber" class="border-l-3 border-gray-200 pl-4">
+                    <div class="text-medium text-gray-600">Phone Number</div>
+                    <div class="text-md mt-1 font-medium text-gray-700">
+                        <a :href="`tel:${ad.phoneNumber}`" class="text-blue-600 hover:underline">
+                            {{ ad.phoneNumber }}
+                        </a>
+                    </div>
+                </div>
+
+                <div v-if="ad.website" class="border-l-3 border-gray-200 pl-4">
+                    <div class="font-medium text-gray-600">Website</div>
+                    <div class="text-md mt-1">
+                        <a :href="ad.website" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
+                            {{ ad.website }}
+                        </a>
                     </div>
                 </div>
 
                 <div class="border-l-3 border-gray-200 pl-4">
-                    <div class="font-medium text-gray-600">Website</div>
-                    <div class="rounded p-2">
-                        <img
-                            src="/assets/web/images/1437.svg"
-                            alt="From date"
-                            class="h-5 w-5"
-                        />
+                    <div class="text-medium text-gray-600">Ad ID</div>
+                    <div class="text-md mt-1 font-medium text-gray-700">
+                        {{ ad.adId }}
+                    </div>
+                </div>
+
+                <div v-if="ad.category" class="border-l-3 border-gray-200 pl-4">
+                    <div class="text-medium text-gray-600">Category</div>
+                    <div class="text-md mt-1 font-medium text-gray-700">
+                        {{ ad.category }}
+                    </div>
+                </div>
+
+                <div v-if="ad.condition" class="border-l-3 border-gray-200 pl-4">
+                    <div class="font-medium text-gray-600">Condition</div>
+                    <div class="text-md mt-1 font-medium text-gray-700">
+                        {{ ad.condition }}
+                    </div>
+                </div>
+            </div>
+            <div class="border-b py-3 text-gray-300"></div>
+        </div>
+
+        <!-- Category Attributes -->
+        <div v-if="ad.attributes && Object.keys(ad.attributes).length > 0">
+            <h2 class="mb-4 text-lg font-bold">Attributes</h2>
+            <div class="grid grid-cols-2 gap-10 text-sm">
+                <div
+                    v-for="(attrData, key) in ad.attributes"
+                    :key="key"
+                    class="border-l-3 border-gray-200 pl-4"
+                >
+                    <div class="text-medium text-gray-600">
+                        {{ formatAttributeName(key) }}
+                    </div>
+                    <div class="text-md mt-1 font-medium text-gray-700">
+                        {{ formatAttributeValue(
+                            typeof attrData === 'object' && attrData !== null && 'value' in attrData 
+                                ? attrData.value 
+                                : attrData,
+                            typeof attrData === 'object' && attrData !== null && 'type' in attrData 
+                                ? attrData.type 
+                                : undefined
+                        ) }}
                     </div>
                 </div>
             </div>

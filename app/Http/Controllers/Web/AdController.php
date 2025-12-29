@@ -24,10 +24,25 @@ class AdController extends Controller
      */
     public function init(Request $request)
     {
-        $request->session()->put('ad_draft', [
+        $draft = $request->session()->get('ad_draft', [
+            'user_id' => Auth::id(),
             'step' => 1,
             'data' => [],
         ]);
+
+        // If session exists but user_id doesn't match, reset it
+        if (isset($draft['user_id']) && $draft['user_id'] !== Auth::id()) {
+            $draft = [
+                'user_id' => Auth::id(),
+                'step' => 1,
+                'data' => [],
+            ];
+        } else {
+            // Ensure user_id is set
+            $draft['user_id'] = Auth::id();
+        }
+
+        $request->session()->put('ad_draft', $draft);
 
         return response()->json(['success' => true]);
     }
@@ -40,9 +55,24 @@ class AdController extends Controller
         $step = $request->input('step');
         $data = $request->input('data', []);
 
-        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+        $draft = $request->session()->get('ad_draft', [
+            'user_id' => Auth::id(),
+            'step' => 1,
+            'data' => [],
+        ]);
+
+        // Ensure user_id matches
+        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+            $draft = [
+                'user_id' => Auth::id(),
+                'step' => 1,
+                'data' => [],
+            ];
+        }
+
         $draft['step'] = $step;
         $draft['data'] = array_merge($draft['data'], $data);
+        $draft['user_id'] = Auth::id(); // Always update user_id
 
         $request->session()->put('ad_draft', $draft);
 
@@ -57,13 +87,30 @@ class AdController extends Controller
      */
     public function getDraft(Request $request)
     {
-        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+        $draft = $request->session()->get('ad_draft', [
+            'user_id' => Auth::id(),
+            'step' => 1,
+            'data' => [],
+        ]);
+
+        // Only return draft if it belongs to the current user
+        if (isset($draft['user_id']) && $draft['user_id'] !== Auth::id()) {
+            return response()->json([
+                'user_id' => Auth::id(),
+                'step' => 1,
+                'data' => [],
+            ]);
+        }
+
+        // Ensure user_id is set
+        $draft['user_id'] = Auth::id();
 
         return response()->json($draft);
     }
 
     /**
      * Get category attributes for the details step.
+     * Loads attributes from both main category and subcategory.
      */
     public function getCategoryAttributes(Request $request)
     {
@@ -75,26 +122,56 @@ class AdController extends Controller
 
         $category = Category::with(['activeAttributes' => function ($query) {
             $query->orderBy('sort_order');
+        }, 'parent.activeAttributes' => function ($query) {
+            $query->orderBy('sort_order');
         }])->find($categoryId);
 
         if (!$category) {
             return response()->json(['attributes' => []]);
         }
 
-        $attributes = $category->activeAttributes->map(function ($attr) {
-            return [
-                'id' => $attr->id,
-                'name' => $attr->name,
-                'slug' => $attr->slug,
-                'type' => $attr->type,
-                'options' => $attr->options,
-                'is_required' => $attr->is_required,
-                'help_text' => $attr->help_text,
-                'validation_rules' => $attr->validation_rules,
-            ];
-        });
+        $allAttributes = collect();
 
-        return response()->json(['attributes' => $attributes]);
+        // Load attributes from parent category (main category) if exists
+        if ($category->parent && $category->parent->activeAttributes) {
+            $parentAttributes = $category->parent->activeAttributes->map(function ($attr) {
+                return [
+                    'id' => $attr->id,
+                    'name' => $attr->name,
+                    'slug' => $attr->slug,
+                    'type' => $attr->type,
+                    'options' => $attr->options,
+                    'is_required' => $attr->is_required,
+                    'help_text' => $attr->help_text,
+                    'validation_rules' => $attr->validation_rules,
+                    'category_level' => 'parent', // Mark as from parent category
+                ];
+            });
+            $allAttributes = $allAttributes->merge($parentAttributes);
+        }
+
+        // Load attributes from current category (subcategory)
+        if ($category->activeAttributes) {
+            $categoryAttributes = $category->activeAttributes->map(function ($attr) {
+                return [
+                    'id' => $attr->id,
+                    'name' => $attr->name,
+                    'slug' => $attr->slug,
+                    'type' => $attr->type,
+                    'options' => $attr->options,
+                    'is_required' => $attr->is_required,
+                    'help_text' => $attr->help_text,
+                    'validation_rules' => $attr->validation_rules,
+                    'category_level' => 'current', // Mark as from current category
+                ];
+            });
+            $allAttributes = $allAttributes->merge($categoryAttributes);
+        }
+
+        // Remove duplicates by slug (subcategory attributes override parent attributes)
+        $uniqueAttributes = $allAttributes->unique('slug')->values();
+
+        return response()->json(['attributes' => $uniqueAttributes]);
     }
 
     /**
@@ -107,7 +184,20 @@ class AdController extends Controller
         ]);
 
         $uploadedImages = [];
-        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+        $draft = $request->session()->get('ad_draft', [
+            'user_id' => Auth::id(),
+            'step' => 1,
+            'data' => [],
+        ]);
+
+        // Ensure user_id matches
+        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+            $draft = [
+                'user_id' => Auth::id(),
+                'step' => 1,
+                'data' => [],
+            ];
+        }
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
@@ -141,7 +231,20 @@ class AdController extends Controller
     public function removeImage(Request $request)
     {
         $index = $request->input('index');
-        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+        $draft = $request->session()->get('ad_draft', [
+            'user_id' => Auth::id(),
+            'step' => 1,
+            'data' => [],
+        ]);
+
+        // Ensure user_id matches
+        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+            $draft = [
+                'user_id' => Auth::id(),
+                'step' => 1,
+                'data' => [],
+            ];
+        }
 
         $images = $draft['data']['images'] ?? [];
         if (isset($images[$index])) {
@@ -163,7 +266,20 @@ class AdController extends Controller
      */
     public function store(Request $request)
     {
-        $draft = $request->session()->get('ad_draft', ['step' => 1, 'data' => []]);
+        $draft = $request->session()->get('ad_draft', [
+            'user_id' => Auth::id(),
+            'step' => 1,
+            'data' => [],
+        ]);
+
+        // Ensure user_id matches
+        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Session expired. Please start over.',
+            ], 403);
+        }
+
         $data = $draft['data'] ?? [];
 
         // Map condition before validation
@@ -216,9 +332,19 @@ class AdController extends Controller
             // Save category-specific attributes
             $attributes = $request->input('attributes', $data['attributes'] ?? []);
             if (!empty($attributes)) {
+                // Load category relationship to access parent category
+                $ad->load('category');
+                
                 foreach ($attributes as $slug => $value) {
                     if ($value !== null && $value !== '') {
-                        $ad->setAttributeValue($slug, $value);
+                        try {
+                            $ad->setAttributeValue($slug, $value);
+                        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+                            // Log the error but continue with other attributes
+                            logger()->warning("Attribute '{$slug}' not found for ad {$ad->id}: " . $e->getMessage());
+                            // Skip this attribute instead of failing the entire ad creation
+                            continue;
+                        }
                     }
                 }
             }
@@ -261,6 +387,7 @@ class AdController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
+            logger( 'error', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create ad: ' . $e->getMessage(),
