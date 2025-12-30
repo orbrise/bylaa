@@ -1,279 +1,246 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { onMounted, onUnmounted, ref } from 'vue';
 
-const isCountryMenuOpen = ref(false);
-const countryMenuRef = ref<HTMLElement | null>(null);
-const selectedCountry = ref('Pakistan');
+interface FooterLink {
+    label: string;
+    href: string;
+}
 
-const countries = [
-    'Australia',
-    'Bangladesh',
-    'Canada',
-    'Ghana',
-    'Hong Kong',
-    'Indonesia',
-    'Ireland',
-    'Japan',
-    'Kenya',
-    'Malaysia',
-    'New Zealand',
-    'Nigeria',
-    'Pakistan',
-    'Philippines',
-    'Qatar',
-    'Saudi Arabia',
-    'Singapore',
-    'South Africa',
-    'Thailand',
-    'United Arab Emirates',
-    'United Kingdom',
-    'United States',
-    'Vietnam',
-];
+interface SocialMedia {
+    name: string;
+    url: string;
+    icon: string;
+}
 
-const handleClickOutside = (event: MouseEvent) => {
-    const target = event.target as HTMLElement;
-    
-    // Don't interfere with Inertia Link clicks - check if clicked element is a link or inside a link
-    if (target.closest('a[href]')) {
-        return;
-    }
-    
-    if (
-        countryMenuRef.value &&
-        !countryMenuRef.value.contains(event.target as Node)
-    ) {
-        isCountryMenuOpen.value = false;
-    }
+interface FooterData {
+    aboutUs: {
+        title: string;
+        description: string;
+    };
+    quickLinks: FooterLink[];
+    locations: FooterLink[];
+    contact: {
+        title: string;
+        address: string;
+        phone: string;
+        email: string;
+        socialMedia: SocialMedia[];
+    };
+    copyright: string;
+}
+
+interface Props {
+    footerData?: Partial<FooterData>;
+}
+
+const defaultFooterData: FooterData = {
+    aboutUs: {
+        title: 'ABOUT US',
+        description: 'Welcome to Bylaa.com - UAE Best Classified Website! We are introducing an extremely transparent and purposeful Website where we will help you buy, rent, sell or even rent out your property, a place where you can sit back relax and let us market your business and listings.',
+    },
+    quickLinks: [
+        { label: 'Contact Us', href: '/contact' },
+        { label: 'Site map', href: '/sitemap' },
+        { label: 'Anti Scam', href: '/anti-scam' },
+        { label: 'Terms', href: '/terms' },
+        { label: 'Privacy', href: '/privacy' },
+        { label: 'Pricing', href: '/pricing' },
+    ],
+    locations: [
+        { label: 'All Cities in UAE', href: '/location/all-cities' },
+        { label: 'Dubai', href: '/location/dubai' },
+        { label: 'Abu Dhabi', href: '/location/abu-dhabi' },
+        { label: 'Ajman', href: '/location/ajman' },
+        { label: 'Al Ain', href: '/location/al-ain' },
+        { label: 'Sharjah', href: '/location/sharjah' },
+    ],
+    contact: {
+        title: 'CONTACT US',
+        address: 'X23W+CPP - Jabal Ali Industrial Second - Dubai - United Arab Emirates',
+        phone: '+987-654-3210',
+        email: 'info@bylaa',
+        socialMedia: [
+            { name: 'Facebook', url: 'https://www.facebook.com', icon: 'facebook' },
+            { name: 'Twitter', url: 'https://www.twitter.com', icon: 'twitter' },
+            { name: 'Instagram', url: 'https://www.instagram.com', icon: 'instagram' },
+            { name: 'LinkedIn', url: 'https://www.linkedin.com', icon: 'linkedin' },
+        ],
+    },
+    copyright: 'Copyright © 2025 Bylaa™',
 };
 
-onMounted(() => {
-    document.addEventListener('click', handleClickOutside);
+const props = withDefaults(defineProps<Props>(), {
+    footerData: () => ({}),
 });
 
-onUnmounted(() => {
-    document.removeEventListener('click', handleClickOutside);
+const footer = computed((): FooterData => {
+    const data = props.footerData || {};
+    return {
+        aboutUs: {
+            ...defaultFooterData.aboutUs,
+            ...(data.aboutUs || {}),
+        },
+        quickLinks: data.quickLinks || defaultFooterData.quickLinks,
+        locations: data.locations || defaultFooterData.locations,
+        contact: {
+            ...defaultFooterData.contact,
+            ...(data.contact || {}),
+            socialMedia: data.contact?.socialMedia || defaultFooterData.contact.socialMedia,
+        },
+        copyright: data.copyright || defaultFooterData.copyright,
+    };
 });
 
-
+const getSocialIconBg = (iconName: string): string => {
+    switch (iconName.toLowerCase()) {
+        case 'facebook':
+            return 'bg-[#1877F2]';
+        case 'twitter':
+            return 'bg-black';
+        case 'instagram':
+            return 'bg-gradient-to-br from-[#F56040] via-[#E1306C] to-[#C13584]';
+        case 'linkedin':
+            return 'bg-[#0A66C2]';
+        default:
+            return 'bg-gray-600';
+    }
+};
 </script>
 
 <template>
-    <footer class="mt-auto border-t border-gray-200 bg-gray-50">
-        <!-- Mobile Post Ad Button -->
-        <div class="bgc-dark hover:bgc-darkest">
-            <div class="container mx-auto px-8">
-                <Link
-                    href="/post"
-                    class="flex w-full items-center justify-between rounded-md bg-inherit px-4 py-3 font-medium text-white transition-colors "
-                >
-                    <span>Post free ad</span>
-                    <svg
-                        class="h-5 w-5"
-                        fill="white"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M8 5l10 7-10 7V5z"
-                        />
-                    </svg>
-                </Link>
-            </div>
-        </div>
-        <div className=" bg-neutral-600 ">
-            <div class="container mx-auto lg:pl-13 px-6 sm:px-6 lg:px-8">
-                <nav class="mb-8 grid grid-cols-2 justify-between ">
-                    <!-- Information Section -->
-                    <div>
-                        <div class="py-3 font-semibold text-white">
-                            Information
-                        </div>
-                        <ul class="space-y-2 text-sm pb-4">
-                            <li>
-                                <a
-                                    href="https://www.yalwa.info/en/about/"
-                                    target="_blank"
-                                    rel="nofollow noopener"
-                                    class="text-white hover:underline"
-                                >
-                                    About Us
-                                </a>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/info/terms"
-                                    class="text-white transition-colors hover:underline"
-                                >
-                                    Terms of Use
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/info/privacy"
-                                    class="text-white hover:underline"
-                                >
-                                    Privacy Policy
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/info/safer-trading"
-                                    rel="noopener"
-                                    class="text-white hover:underline"
-                                >
-                                    Safety Tips
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/run/faq"
-                                    class="text-white hover:underline"
-                                >
-                                    Help Centre
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/run/faq_contact"
-                                    rel="nofollow"
-                                    class="text-white hover:underline"
-                                >
-                                    Contact
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/info/accessibility"
-                                    class="text-white hover:underline "
-                                >
-                                    Simple Language and Accessibility
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
+    <footer class="mt-auto bg-white">
+        <div class="container mx-auto px-6 sm:px-6 lg:px-9 py-8 sm:py-10 lg:py-14">
+            <!-- Main Footer Content -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-12">
+                <!-- ABOUT US Section -->
+                <div class="lg:space-y-4.5 md:space-y-4 sm:space-y-4">
+                    <h3 class="sm:text-base uppercase lg:text-xl font-semibold tracking-wide">
+                        {{ footer.aboutUs.title }}
+                    </h3>
+                    <p class="text-base sm:text-sm font-medium text-muted  leading-relaxed">
+                        {{ footer.aboutUs.description }}
+                    </p>
+                </div>
 
-                    <!-- Features Section -->
-                    <div>
-                        <div class="py-3 font-semibold text-white">
-                            Features
+                <!-- QUICK LINKS Section -->
+                <div class="space-y-3 sm:space-y-4">
+                    <h3 class="lg:text-xl sm:text-base font-semibold uppercase tracking-wide">
+                        QUICK LINKS
+                    </h3>
+                    <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
+                        <li v-for="link in footer.quickLinks" :key="link.href">
+                            <Link :href="link.href" class="text-base font-medium sm:text-sm text-muted hover:text-[#ff7262] hover:underline transition-colors">
+                                {{ link.label }}
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- LOCATION Section -->
+                <div class="space-y-3 sm:space-y-4">
+                    <h3 class="lg:text-xl sm:text-base font-semibold uppercase  tracking-wide">
+                        LOCATION
+                    </h3>
+                    <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
+                        <li v-for="location in footer.locations" :key="location.href">
+                            <Link :href="location.href" class="text-base font-medium sm:text-sm text-muted hover:text-[#ff7262] hover:underline transition-colors">
+                                {{ location.label }}
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- CONTACT US Section -->
+                <div class="space-y-3 sm:space-y-4">
+                    <h3 class="lg:text-xl sm:text-base font-semibold uppercase tracking-wide">
+                        {{ footer.contact.title }}
+                    </h3>
+                    <div class="lg:space-y-6 md:space-y-6 sm:space-y-3">
+                        <p class="text-base font-medium sm:text-sm text-muted leading-relaxed w-52">
+                            {{ footer.contact.address }}
+                        </p>
+                        <p class="text-base font-medium sm:text-sm text-muted">
+                            Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.phone }}</a>
+                        </p>
+                        <p class="text-base font-medium sm:text-sm text-muted">
+                            E-mail: <a :href="`mailto:${footer.contact.email}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.email }}</a>
+                        </p>
+
+                        <!-- Social Media Icons -->
+                        <div class="flex items-center gap-2 sm:gap-3 pt-2">
+                            <template v-for="social in footer.contact.socialMedia" :key="social.name">
+                                <!-- Facebook -->
+                                <a
+                                    v-if="social.icon.toLowerCase() === 'facebook'"
+                                    :href="social.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :class="`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
+                                    :aria-label="social.name"
+                                >
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/>
+                                    </svg>
+                                </a>
+
+                                <!-- Twitter/X -->
+                                <a
+                                    v-else-if="social.icon.toLowerCase() === 'twitter'"
+                                    :href="social.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :class="` w-9 h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
+                                    :aria-label="social.name"
+                                >
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    </svg>
+                                </a>
+
+                                <!-- Instagram -->
+                                <a
+                                    v-else-if="social.icon.toLowerCase() === 'instagram'"
+                                    :href="social.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :class="` w-9 h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
+                                    :aria-label="social.name"
+                                >
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                                    </svg>
+                                </a>
+
+                                <!-- LinkedIn -->
+                                <a
+                                    v-else-if="social.icon.toLowerCase() === 'linkedin'"
+                                    :href="social.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :class="`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
+                                    :aria-label="social.name"
+                                >
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="white" viewBox="0 0 24 24">
+                                        <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.482 0h-4.938v16h4.938v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.939v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/>
+                                    </svg>
+                                </a>
+                            </template>
                         </div>
-                        <ul class="space-y-2 text-sm">
-                            <li>
-                                <Link
-                                    href="/info/premium"
-                                    target="_blank"
-                                    rel="nofollow noopener"
-                                    class="text-white hover:underline"
-                                >
-                                    Promote your ad
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/info/account-upgrade"
-                                    rel="nofollow"
-                                    class="text-white hover:underline"
-                                >
-                                    Premium Account
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/info/international"
-                                    class="text-white hover:underline"
-                                >
-                                    International
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/run/word"
-                                    target="_blank"
-                                    class="text-white hover:underline "
-                                >
-                                    Promote us on your website!
-                                </Link>
-                            </li>
-                        </ul>
                     </div>
-                </nav>
+                </div>
             </div>
         </div>
-        <!-- Social Media Links -->
-        <nav class="mb-8">
-            <ul class="flex justify-center gap-1">
-                <li>
-                    <a
-                        href="https://www.facebook.com/locanto"
-                        target="_blank"
-                        rel="nofollow noopener"
-                        class="text-blue-900"
-                        title="Locanto on Facebook"
-                        aria-label="Locanto on Facebook"
-                    >
-                        <svg
-                            class="h-8 w-8"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <path
-                                fill-rule="evenodd"
-                                clip-rule="evenodd"
-                                d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
-                            />
-                        </svg>
-                    </a>
-                </li>
-                <li>
-                    <a
-                        href="https://twitter.com/locanto"
-                        target="_blank"
-                        rel="nofollow noopener"
-                        class="text-blue-400"
-                        title="Locanto on Twitter"
-                        aria-label="Locanto on Twitter"
-                    >
-                        <svg
-                            class="h-8 w-8"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <path
-                                d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"
-                            />
-                        </svg>
-                    </a>
-                </li>
-                <li>
-                    <a
-                        href="http://www.pinterest.com/locantoad/"
-                        target="_blank"
-                        rel="nofollow noopener"
-                        class="text-red-600"
-                        title="Locanto on Pinterest"
-                        aria-label="Locanto on Pinterest"
-                    >
-                        <svg
-                            class="h-9 w-9"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <path
-                                d="M5.69373 17.3488C5.58145 16.327 5.66114 15.3484 5.8857 14.4022L6.7912 10.5237C6.6427 10.0524 6.53042 9.51268 6.53042 8.97302C6.53042 7.71376 7.14253 6.81431 8.10236 6.81431C8.76878 6.81431 9.25776 7.27483 9.25776 8.16349C9.25776 8.44414 9.1998 8.76074 9.08752 9.12053L8.69274 10.4121C8.61305 10.6604 8.58046 10.8943 8.58046 11.0993C8.58046 11.9988 9.27225 12.5061 10.1524 12.5061C11.7243 12.5061 12.8471 10.8871 12.8471 8.78593C12.8471 6.44733 11.3078 4.95063 9.0332 4.95063C6.49781 4.95063 4.88966 6.59124 4.88966 8.87587C4.88966 9.79693 5.17218 10.6532 5.72635 11.236C5.54524 11.5383 5.35327 11.5958 5.0599 11.5958C4.15441 11.5958 3.29237 10.3258 3.29237 8.59525C3.29237 5.60545 5.7046 3.22007 9.08752 3.22007C12.6407 3.22007 14.8718 5.681 14.8718 8.71758C14.8718 11.7757 12.6986 14.0712 10.3552 14.0712C9.42799 14.0712 8.61305 13.679 8.0444 12.9702L7.58079 14.8375C7.33088 15.8053 6.9578 16.7156 6.35656 17.5934C7.20411 17.8525 8.0444 18 9.05131 18C14.0532 18 18.1062 13.974 18.1062 9.0054C18.1062 4.03677 14.0569 0 9.05493 0C4.05299 0 0 4.02599 0 8.9946C0 12.7616 2.33256 16.0104 5.69373 17.3488Z"
-                            />
-                        </svg>
-                    </a>
-                </li>
-            </ul>
-            <p className="text-center text-[8px] text-gray-600 pt-5 ">Copyright © 2006-2025 bylaa</p>
-        </nav>
+
+        <!-- Copyright Section -->
+        <div class="border-t border-gray-200">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5">
+                <p class="text-center font-semibold lg:text-xl sm:text-sm tracking-wider">
+                    {{ footer.copyright }}
+                </p>
+            </div>
+        </div>
     </footer>
 </template>

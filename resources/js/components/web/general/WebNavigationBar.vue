@@ -25,12 +25,12 @@ const seeAllMenuRef = ref<HTMLElement | null>(null);
 
 const handleClickOutside = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
-    
+
     // Don't interfere with Inertia Link clicks - check if clicked element is a link or inside a link
     if (target.closest('a[href]')) {
         return;
     }
-    
+
     if (
         seeAllMenuRef.value &&
         !seeAllMenuRef.value.contains(event.target as Node)
@@ -49,67 +49,50 @@ onUnmounted(() => {
 </script>
 <template>
     <!-- Navigation Bar -->
-    <nav
-        class="relative z-[100]"
-        style="background-color: var(--background)"
+    <nav class="relative z-[100] border-t border-gray-500/10 px-5"
+        style="background-color: white"
     >
-        <div class="container mx-auto px-6">
+        <div class="container mx-auto px-4 ">
             <!-- CATEGORY ROW -->
             <div
-                class="scrollbar-hide flex flex-nowrap py-2
-                       overflow-x-auto overflow-y-hidden
-                       cursor-grab active:cursor-grabbing
-                       justify-start
-                       lg:justify-between lg:gap-4
-                       lg:cursor-default lg:active:cursor-default"
-            >
-                <!-- See All -->
-                <div class="relative shrink-0" ref="seeAllMenuRef">
-                    <button
-                        @click.stop="isSeeAllMenuOpen = !isSeeAllMenuOpen"
-                        class="text-md flex items-center rounded-lg p-2
-                               text-white transition-colors
-                               hover:bgc-darkest"
-                    >
-                        See all
-                        <svg
-                            class="ml-1 h-4 w-4 transition-transform"
-                            :class="{ 'rotate-180': isSeeAllMenuOpen }"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 9l-7 7-7-7"
-                            />
-                        </svg>
-                    </button>
-                </div>
-
+  class="scrollbar-hide flex flex-nowrap pt-2 pb-1
+         overflow-x-auto overflow-visible
+         cursor-grab active:cursor-grabbing
+         justify-start text-xl font-medium lg:justify-between"
+>
                 <!-- Categories -->
                 <Link
-                    v-for="category in categories.filter(c => c !== 'See all')"
-                    :key="category"
-                    :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`"
-                    class="text-md flex shrink-0 items-center
-                           rounded-lg p-2 font-medium
-                           text-white transition-colors
-                           hover:bgc-darkest"
-                >
-                    {{ category }}
-                </Link>
+  v-for="category in categories.filter(c => c !== 'See all')"
+  :key="category"
+  :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`"
+  class="relative text-md flex shrink-0 items-center
+         px-3 py-1  pb-2 font-medium rounded-xl
+         transition-colors hover:text-[#ff7262]
+
+         before:absolute
+         before:-top-2
+         before:left-1/2
+         before:-translate-x-1/2
+         before:h-[2px]
+         before:w-0
+         before:bg-[#ff7262]
+         before:z-[20]
+         before:transition-all
+         hover:before:w-[80%]"
+>
+  {{ category }}
+</Link>
+
+
             </div>
         </div>
 
         <!-- Mobile Footer Text -->
-        <div class="lg:border-t border-gray-100/30 pb-4 xl:hidden">
-            <p class="text-center text-white font-bold tracking-wide">
+        <!-- <div class="lg:border-t border-gray-100/30 pb-4 xl:hidden">
+            <p class="text-center font-bold tracking-wide">
                 Free Classified Pakistan
             </p>
-        </div>
+        </div> -->
 
         <!-- SEE ALL DROPDOWN -->
         <Transition
@@ -180,3 +163,5 @@ onUnmounted(() => {
         </Transition>
     </nav>
 </template>
+
+

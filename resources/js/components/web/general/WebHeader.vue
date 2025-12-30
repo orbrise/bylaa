@@ -58,18 +58,18 @@ const userMenuRef = ref<HTMLElement | null>(null);
 // Scroll detection for search bar
 
 const categories = [
-    'See all',
-    'Classes',
-    'Community',
-    'Events',
-    'For Sale',
-    'Industrial',
-    'Jobs',
-    'Personals',
-    '#Dating',
-    'Real Estate',
-    'Services',
+    // 'See all',
     'Vehicles',
+    'Real Estate',
+    'For Sale',
+    'Classified',
+    'Community',
+    'Classes',
+    'Jobs',
+    'Industrial',
+    'Services',
+    'Personal',
+    // 'Vehicles',
 ];
 
 const countries = [
@@ -85,12 +85,12 @@ const countries = [
 // Close dropdown when clicking outside
 const handleClickOutside = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
-    
+
     // Don't interfere with Inertia Link clicks - check if clicked element is a link or inside a link
     if (target.closest('a[href]')) {
         return;
     }
-    
+
     if (
         countryMenuRef.value &&
         !countryMenuRef.value.contains(event.target as Node)
@@ -228,7 +228,7 @@ const seeAllCategories = {
 <template>
     <header class="sticky top-0 z-[1000] bg-white shadow-sm">
         <!-- Top Header Bar -->
-        <div class="container mx-auto px-4 pt-4 pb-1 sm:px-6 lg:px-10">
+        <div class="container mx-auto px-8 py-2 sm:px-6 lg:px-11">
             <!-- Small/Medium simplified header (logo centered + login on right) -->
             <div class="flex h-14 items-center justify-between xl:hidden">
                 <div class="w-1/3"></div>
@@ -240,12 +240,12 @@ const seeAllCategories = {
                             class="relative inline-flex items-center overflow-visible"
                         >
                             <img
-                                :src="asset('web/images/logo/Bylaa_logo.png')"
+                                :src="asset('web/images/logo/logo.svg')"
                                 alt="Bylaa"
-                                class="h-11 w-auto object-contain lg:h-12"
+                                class="h-9 w-auto object-contain lg:h-10"
                             />
 
-                            <div
+                            <!-- <div
                                 class="absolute top-0 -right-2 z-10 flex h-5 items-center justify-center rounded-full bg-white shadow-sm"
                             >
                                 <img
@@ -253,7 +253,7 @@ const seeAllCategories = {
                                     alt="Pakistan"
                                     class="h-full w-full object-contain"
                                 />
-                            </div>
+                            </div> -->
                         </div>
                     </Link>
                 </div>
@@ -263,7 +263,7 @@ const seeAllCategories = {
                     <div v-if="isLoggedIn" class="relative">
                         <button
                             @click.stop="isUserMenuOpen = !isUserMenuOpen"
-                            class="flex items-center space-x-2"
+                            class="flex items-center space-x-2 "
                         >
                             <div
                                 class="flex h-7 w-7 items-center justify-center rounded-full bg-yellow-300"
@@ -288,9 +288,14 @@ const seeAllCategories = {
                     <div v-else class="flex items-center">
                         <button
                             @click="openLoginModal"
-                            class="mt-3 border border-gray-500/40 bg-gray-100 px-2 py-1 text-xs text-gray-900 transition-colors hover:bg-gray-200 lg:mt-3"
+                            class="flex items-center space-x-2 rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
                         >
-                            Login
+                            <img
+                                :src="asset('web/images/login-icon.png')"
+                                alt="Login"
+                                class="h-5 w-5 shrink-0"
+                            />
+                            <span>Login</span>
                         </button>
                     </div>
                 </div>
@@ -302,18 +307,18 @@ const seeAllCategories = {
                 <div class="flex items-center space-x-2">
                     <Link :href="route('home')" class="flex items-center space-x-2">
                         <!-- Bylaa Logo with Country Flag -->
-                        <div
+                        <!-- <div
                             class="relative inline-flex items-center overflow-visible"
-                        >
+                        > -->
                             <!-- Company Logo -->
                             <img
-                                :src="asset('web/images/logo/Bylaa_logo.png')"
+                                :src="asset('web/images/logo/logo.svg')"
                                 alt="Bylaa"
-                                class="h-15 w-auto object-contain"
+                                class=" w-auto items-center overflow-visible object-contain"
                             />
 
                             <!-- Pakistan Flag (Top Right of Logo) -->
-                            <div
+                            <!-- <div
                                 class="absolute top-0 -right-4 z-10 flex h-5 items-center justify-center rounded-full bg-white shadow-sm"
                             >
                                 <img
@@ -321,27 +326,27 @@ const seeAllCategories = {
                                     alt="Pakistan"
                                     class="h-full w-full object-contain"
                                 />
-                            </div>
-                        </div>
+                            </div> -->
+                        <!-- </div> -->
 
-                        <span class="mt-7 ml-2 text-xl font-bold text-black"
+                        <!-- <span class="mt-7 ml-2 text-xl font-bold text-black"
                             >Free classifieds Pakistan</span
-                        >
+                        > -->
                     </Link>
                 </div>
 
                 <!-- Right Side Actions -->
                 <div class="flex items-center gap-5">
                     <!-- Help Centre -->
-                    <Link
+                    <!-- <Link
                         :href="route('home')"
                         class="text-md font-medium text-blue-800/90 transition duration-200 hover:underline"
                     >
                         Help Centre
-                    </Link>
+                    </Link> -->
 
                     <!-- Country/Language Selector -->
-                    <div class="relative" ref="countryMenuRef">
+                    <!-- <div class="relative" ref="countryMenuRef">
                         <button
                             @click.stop="isCountryMenuOpen = !isCountryMenuOpen"
                             class="flex items-center space-x-1 px-2 py-1 text-gray-700 transition-colors hover:bg-gray-200"
@@ -365,9 +370,9 @@ const seeAllCategories = {
                                     d="M19 9l-7 7-7-7"
                                 />
                             </svg>
-                        </button>
+                        </button> -->
                         <!-- Country Dropdown Menu -->
-                        <div
+                        <!-- <div
                             v-if="isCountryMenuOpen"
                             class="absolute right-0 z-[1000] mt-2 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg"
                         >
@@ -393,30 +398,12 @@ const seeAllCategories = {
                                 >
                                     Show all
                                 </button>
-                            </div>
-                        </div>
-                    </div>
+                            </div> -->
+                        <!-- </div> -->
+                    <!-- </div> -->
 
                     <!-- Post Free Ad Button -->
-                    <Link
-                        :href="route('post')"
-                        class="text-md bgc-dark hover:bgc-darkest flex items-center space-x-2 rounded-full px-3  text-white transition-colors"
-                    >
-                        <svg
-                            class="h-5 w-5 rounded-full border bg-white text-gray-500 hover:bg-white"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M12 4v16m8-8H4"
-                            />
-                        </svg>
-                        <span>Post free ad</span>
-                    </Link>
+
 
                     <!-- User Profile (when logged in) -->
                     <div v-if="isLoggedIn" class="relative" ref="userMenuRef">
@@ -755,11 +742,46 @@ const seeAllCategories = {
                     <div v-else class="flex items-center">
                         <button
                             @click="openLoginModal"
-                            class="border border-gray-500/40 bg-gray-100 px-2 py-1 text-xs text-gray-900 transition-colors hover:bg-gray-200"
+                            class="flex items-center space-x-2 rounded-sm border border-gray-300 bg-white px-3 py-2 text-lg font-medium text-gray-700 transition-colors hover:bg-gray-50"
                         >
-                            Login
+                            <img
+                                :src="asset('web/images/login-icon.png')"
+                                alt="Login"
+                                class="h-5 w-5 shrink-0"
+                            />
+                            <span>Login</span>
                         </button>
                     </div>
+
+                    <Link
+                        :href="route('post')"
+                        class="group text-lg font-medium bgc-header-btn hover:bgc-header-btn flex items-center space-x-2 py-2 px-3 text-white transition-colors rounded-sm "
+                    >
+                        <svg
+                            class="h-5 w-5 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                        >
+                            <defs>
+                                <mask id="plus-mask-header">
+                                    <rect width="24" height="24" fill="white"/>
+                                    <!-- Plus shape in black (will be transparent/cut out) -->
+                                    <rect x="11" y="4" width="2" height="16" fill="black"/>
+                                    <rect x="4" y="11" width="16" height="2" fill="black"/>
+                                </mask>
+                            </defs>
+                            <!-- White circle background with mask applied - plus area will be transparent -->
+                            <circle
+                                cx="12"
+                                cy="12"
+                                r="12"
+                                fill="white"
+                                mask="url(#plus-mask-header)"
+                            />
+                        </svg>
+                        <!-- <img :src="asset('web/images/Group 1.png')"> -->
+                        <span class="text-lg">Post free ad</span>
+                    </Link>
 
                     <!-- Mobile Menu Button -->
                     <button
@@ -818,10 +840,9 @@ const seeAllCategories = {
         >
             <div
                 v-show="isSearchBarVisible"
-                class="border-0 border-gray-100/30 lg:border-t xl:border-0"
-                style="background-color: var(--primary-color, #256678)"
+                class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] p-8"
             >
-                <div class="container mx-auto px-4 pb-5 sm:px-6 lg:px-18">
+                <div class="container mx-auto px-4 sm:px-6 md:px-6 lg:px-18">
                     <div
                         class="overflow-hidden transition-all duration-300 ease-in-out"
                         :class="

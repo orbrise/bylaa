@@ -7,9 +7,11 @@
 
 @theme inline {
     --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        Inter, ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+
+    --radius: 0.5rem;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -73,26 +75,37 @@
 
 @layer utilities {
 
-    body,
-    html {
-        --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
-    
+    body {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
-    .bgc-dark {
-        background-color: #257985;
+    .bgc-header-btn {
+        background-color: #FF7262;
     }
 
-    .bgc-darkest {
-        background-color: #0a4650;
+
+    .hover\:bgc-header-btn:hover {
+        background-color: #ff6157;
     }
 
-    .hover\:bgc-darkest:hover {
-        background-color: #0a4650;
+    .bgc-search-btn {
+        background-color: #9810fa;
     }
+
+
+    .hover\:bgc-search-btn:hover {
+        background-color:  #8f00f5;
+    }
+
+    .bgc-post-ad-btn {
+        background-color: #1ABCFE;
+    }
+
+
+    .hover\:bgc-post-ad-btn:hover {
+        background-color:  #0eb2f3;
+    }
+
 
     .text-bgc-dark {
     color: #257985;
@@ -109,12 +122,10 @@ text-bgc-darkest {
     border-color: #0a4650;
 }
 
-.hover\:bgc-darkest:hover {
-    background-color: #0a4650;
-}
+
 
 .hover\:text-bgc-darkest:hover {
-    color: #0a4650;
+    color: #ff8262;
 }
 
 .bgc-light {
@@ -159,80 +170,29 @@ text-bgc-darkest {
     background-color: #d99e00;
 }
 
+/* Hide scrollbar but keep scroll functionality */
+.scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
 
-    
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari, Opera */
+}
+
+
 }
 
 /* ============================================================
    BRAND COLOR PALETTE — PRIMARY: #256678
    ============================================================ */
 
-:root {
-    /* Base */
-    --background: #256678;
-    --foreground: 215 25% 12%;
 
-    /* Header heights */
-    --topbar-height: 56px;
-    --nav-height: 48px;
-    --search-height: 64px;
-
-    /* Cards / Popovers */
-    --card: 0 0% 100%;
-    --card-foreground: 215 25% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 215 25% 12%;
-
-    /* BRAND PRIMARY */
-    --primary: 202 52% 30%;
-    /* #256678 */
-    --primary-foreground: 0 0% 100%;
-
-    /* Secondary */
-    --secondary: 199 45% 40%;
-    --secondary-foreground: 0 0% 100%;
-
-    /* Accent */
-    --accent: 43 90% 55%;
-    --accent-foreground: 0 0% 10%;
-
-    /* Muted */
-    --muted: 202 30% 95%;
-    --muted-foreground: 202 20% 40%;
-
-    /* Destructive */
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    /* Borders / Inputs / Ring */
-    --border: 202 25% 90%;
-    --input: 202 25% 88%;
-    --ring: 202 52% 30%;
-
-    /* Charts */
-    --chart-1: 202 52% 30%;
-    --chart-2: 199 45% 40%;
-    --chart-3: 43 90% 55%;
-    --chart-4: 173 58% 39%;
-    --chart-5: 27 87% 67%;
-
-    /* Sidebar */
-    --sidebar-background: 202 30% 96%;
-    --sidebar-foreground: 215 25% 20%;
-    --sidebar-primary: 202 52% 30%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 202 30% 90%;
-    --sidebar-accent-foreground: 215 25% 20%;
-    --sidebar-border: 202 25% 85%;
-    --sidebar-ring: 202 52% 30%;
-
-    --radius: 0.5rem;
-}
 
 @layer base {
     * {
         @apply border-border outline-ring/50;
     }
 
-   
+
 }
