@@ -742,7 +742,7 @@ const seeAllCategories = {
                     <div v-else class="flex items-center">
                         <button
                             @click="openLoginModal"
-                            class="flex items-center space-x-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+                            class="flex items-center space-x-2 rounded-sm border border-gray-300 bg-white px-3 py-2 text-lg font-medium text-gray-700 transition-colors hover:bg-gray-50"
                         >
                             <img
                                 :src="asset('web/images/login-icon.png')"
@@ -755,7 +755,7 @@ const seeAllCategories = {
 
                     <Link
                         :href="route('post')"
-                        class="group text-md bgc-header-button  hover:bgc-darkest flex items-center space-x-2 py-2 px-3 text-white transition-colors rounded-md "
+                        class="group text-lg font-medium bgc-header-btn hover:bgc-header-btn flex items-center space-x-2 py-2 px-3 text-white transition-colors rounded-sm "
                     >
                         <svg
                             class="h-5 w-5 shrink-0"
@@ -842,7 +842,7 @@ const seeAllCategories = {
                 v-show="isSearchBarVisible"
                 class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] p-8"
             >
-                <div class="container mx-auto px-4 sm:px-6 lg:px-18">
+                <div class="container mx-auto px-4 sm:px-6 md:px-6 lg:px-18">
                     <div
                         class="overflow-hidden transition-all duration-300 ease-in-out"
                         :class="

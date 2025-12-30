@@ -7,7 +7,7 @@
 
 @theme inline {
     --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        Inter, ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -75,30 +75,37 @@
 
 @layer utilities {
 
-    body,
-    html {
-        --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
-
+    body {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
-    .bgc-header-button{
+    .bgc-header-btn {
         background-color: #FF7262;
     }
 
-    .bgc-dark {
-        background-color: #257985;
+
+    .hover\:bgc-header-btn:hover {
+        background-color: #ff6157;
     }
 
-    .bgc-darkest {
-        background-color: #0a4650;
+    .bgc-search-btn {
+        background-color: #9810fa;
     }
 
-    .hover\:bgc-darkest:hover {
-        background-color: #0a4650;
+
+    .hover\:bgc-search-btn:hover {
+        background-color:  #8f00f5;
     }
+
+    .bgc-post-ad-btn {
+        background-color: #1ABCFE;
+    }
+
+
+    .hover\:bgc-post-ad-btn:hover {
+        background-color:  #0eb2f3;
+    }
+
 
     .text-bgc-dark {
     color: #257985;
@@ -115,12 +122,10 @@ text-bgc-darkest {
     border-color: #0a4650;
 }
 
-.hover\:bgc-darkest:hover {
-    background-color: #0a4650;
-}
+
 
 .hover\:text-bgc-darkest:hover {
-    color: #0a4650;
+    color: #ff8262;
 }
 
 .bgc-light {

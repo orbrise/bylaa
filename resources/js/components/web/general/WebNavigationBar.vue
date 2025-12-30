@@ -58,7 +58,7 @@ onUnmounted(() => {
   class="scrollbar-hide flex flex-nowrap pt-2 pb-1
          overflow-x-auto overflow-visible
          cursor-grab active:cursor-grabbing
-         justify-start lg:justify-between"
+         justify-start text-xl font-medium lg:justify-between"
 >
                 <!-- Categories -->
                 <Link
@@ -66,11 +66,11 @@ onUnmounted(() => {
   :key="category"
   :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`"
   class="relative text-md flex shrink-0 items-center
-         px-2 pt-1 pb-2 font-medium rounded-xl
+         px-3 py-1  pb-2 font-medium rounded-xl
          transition-colors hover:text-[#ff7262]
 
          before:absolute
-         before:-top-[3px]
+         before:-top-2
          before:left-1/2
          before:-translate-x-1/2
          before:h-[2px]
@@ -78,7 +78,7 @@ onUnmounted(() => {
          before:bg-[#ff7262]
          before:z-[20]
          before:transition-all
-         hover:before:w-full"
+         hover:before:w-[80%]"
 >
   {{ category }}
 </Link>

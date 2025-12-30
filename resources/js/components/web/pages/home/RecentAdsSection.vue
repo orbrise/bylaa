@@ -16,8 +16,8 @@ const marqueeAds = computed(() => [...ads, ...ads])
 </script>
 
 <template>
-  <div class="bg-white rounded-lg shadow-md p-6">
-    <h2 class=" text-4xl  text-gray-900 pb-4">
+  <div class="bg-white rounded-lg shadow-md p-6 pb-10">
+    <h2 class=" text-2xl font-medium sm:w-full md:w-full lg:w-72 leading-8  text-gray-900 pb-6">
       WHAT'S CURRENTLY HAPPENING AT LOCANTO?
     </h2>
 
@@ -45,7 +45,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
             </div>
 
             <!-- text -->
-            <div class="flex-1 min-w-0">
+            <div class="flex-1 min-w-0 ">
               <div class="text-xs text-gray-500 mb-1">New ad:</div>
               <div class="text-sm font-medium text-gray-900  truncate">
                 {{ ad.title }}

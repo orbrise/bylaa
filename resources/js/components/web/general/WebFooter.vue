@@ -110,27 +110,27 @@ const getSocialIconBg = (iconName: string): string => {
 
 <template>
     <footer class="mt-auto bg-white">
-        <div class="container mx-auto px-6 sm:px-6 lg:px-9 py-8 sm:py-10 lg:py-12">
+        <div class="container mx-auto px-6 sm:px-6 lg:px-9 py-8 sm:py-10 lg:py-14">
             <!-- Main Footer Content -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-12">
                 <!-- ABOUT US Section -->
-                <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-sm sm:text-base font-bold uppercase text-gray-800 tracking-wide">
+                <div class="lg:space-y-4.5 md:space-y-4 sm:space-y-4">
+                    <h3 class="sm:text-base uppercase lg:text-xl font-semibold tracking-wide">
                         {{ footer.aboutUs.title }}
                     </h3>
-                    <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                    <p class="text-base sm:text-sm font-medium text-muted  leading-relaxed">
                         {{ footer.aboutUs.description }}
                     </p>
                 </div>
 
                 <!-- QUICK LINKS Section -->
                 <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-sm sm:text-base font-bold uppercase text-gray-800 tracking-wide">
+                    <h3 class="lg:text-xl sm:text-base font-semibold uppercase tracking-wide">
                         QUICK LINKS
                     </h3>
-                    <ul class="space-y-2 sm:space-y-3">
+                    <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
                         <li v-for="link in footer.quickLinks" :key="link.href">
-                            <Link :href="link.href" class="text-xs sm:text-sm text-gray-700 hover:text-[#ff7262] hover:underline transition-colors">
+                            <Link :href="link.href" class="text-base font-medium sm:text-sm text-muted hover:text-[#ff7262] hover:underline transition-colors">
                                 {{ link.label }}
                             </Link>
                         </li>
@@ -139,12 +139,12 @@ const getSocialIconBg = (iconName: string): string => {
 
                 <!-- LOCATION Section -->
                 <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-sm sm:text-base font-bold uppercase text-gray-800 tracking-wide">
+                    <h3 class="lg:text-xl sm:text-base font-semibold uppercase  tracking-wide">
                         LOCATION
                     </h3>
-                    <ul class="space-y-2 sm:space-y-3">
+                    <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
                         <li v-for="location in footer.locations" :key="location.href">
-                            <Link :href="location.href" class="text-xs sm:text-sm text-gray-700 hover:text-[#ff7262] hover:underline transition-colors">
+                            <Link :href="location.href" class="text-base font-medium sm:text-sm text-muted hover:text-[#ff7262] hover:underline transition-colors">
                                 {{ location.label }}
                             </Link>
                         </li>
@@ -153,17 +153,17 @@ const getSocialIconBg = (iconName: string): string => {
 
                 <!-- CONTACT US Section -->
                 <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-sm sm:text-base font-bold uppercase text-gray-800 tracking-wide">
+                    <h3 class="lg:text-xl sm:text-base font-semibold uppercase tracking-wide">
                         {{ footer.contact.title }}
                     </h3>
-                    <div class="space-y-2 sm:space-y-3">
-                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                    <div class="lg:space-y-6 md:space-y-6 sm:space-y-3">
+                        <p class="text-base font-medium sm:text-sm text-muted leading-relaxed w-52">
                             {{ footer.contact.address }}
                         </p>
-                        <p class="text-xs sm:text-sm text-gray-700">
+                        <p class="text-base font-medium sm:text-sm text-muted">
                             Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.phone }}</a>
                         </p>
-                        <p class="text-xs sm:text-sm text-gray-700">
+                        <p class="text-base font-medium sm:text-sm text-muted">
                             E-mail: <a :href="`mailto:${footer.contact.email}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.email }}</a>
                         </p>
 
@@ -180,7 +180,7 @@ const getSocialIconBg = (iconName: string): string => {
                                     :aria-label="social.name"
                                 >
                                     <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                                        <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/>
                                     </svg>
                                 </a>
 
@@ -190,7 +190,7 @@ const getSocialIconBg = (iconName: string): string => {
                                     :href="social.url"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    :class="`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
+                                    :class="` w-9 h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
                                     :aria-label="social.name"
                                 >
                                     <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -204,7 +204,7 @@ const getSocialIconBg = (iconName: string): string => {
                                     :href="social.url"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    :class="`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
+                                    :class="` w-9 h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
                                     :aria-label="social.name"
                                 >
                                     <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -223,8 +223,8 @@ const getSocialIconBg = (iconName: string): string => {
                                     :class="`w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center ${getSocialIconBg(social.icon)} rounded hover:opacity-90 transition-opacity`"
                                     :aria-label="social.name"
                                 >
-                                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="white" viewBox="0 0 24 24">
+                                        <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.482 0h-4.938v16h4.938v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.939v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/>
                                     </svg>
                                 </a>
                             </template>
@@ -236,8 +236,8 @@ const getSocialIconBg = (iconName: string): string => {
 
         <!-- Copyright Section -->
         <div class="border-t border-gray-200">
-            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-                <p class="text-center font-bold text-xs sm:text-sm text-gray-700">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5">
+                <p class="text-center font-semibold lg:text-xl sm:text-sm tracking-wider">
                     {{ footer.copyright }}
                 </p>
             </div>
