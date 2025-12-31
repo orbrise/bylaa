@@ -2,6 +2,8 @@
 import { Link } from '@inertiajs/vue3';
 import { ref, computed, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
+
 
 interface Category {
     id: number;
@@ -31,7 +33,7 @@ const expandedSubcategories = ref<Set<number>>(new Set());
 // Auto-expand category if current slug matches
 watch(() => props.currentSlug, (newSlug) => {
     if (!newSlug) return;
-    
+
     props.categories.forEach((category) => {
         // Check if current slug matches category or any child
         if (category.slug === newSlug) {
@@ -138,13 +140,7 @@ const getCategoryColor = (category: Category) => {
                                 v-if="category.icon"
                                 class="w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0 bg-gray-100"
                             >
-                                <!-- {{ category.icon }} -->
-                            </div>
-                            <div
-                                v-else
-                                class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 shrink-0"
-                            >
-                                <svg
+                                                 <svg
                                     class="w-5 h-5"
                                     fill="none"
                                     stroke="currentColor"
@@ -157,26 +153,19 @@ const getCategoryColor = (category: Category) => {
                                         d="M4 6h16M4 12h16M4 18h16"
                                     />
                                 </svg>
+                                <!-- {{ category.icon }} -->
                             </div>
-                            
+
+
                             <!-- Category Name with Faded Overlay Effect -->
                             <div class="relative flex-1">
                                 <span class="font-medium text-gray-900 relative z-10">
                                     {{ category.name }}
                                 </span>
-                                <!-- Faded overlapping text effect -->
-                                <span
-                                    v-if="category.id !== 0"
-                                    class="absolute left-0 top-0 font-medium opacity-30 z-0"
-                                    :style="{
-                                        color: getCategoryColor(category),
-                                    }"
-                                >
-                                    {{ category.name.toLowerCase() }}
-                                </span>
+
                             </div>
                         </Link>
-                        
+
                         <!-- Chevron Icon -->
                         <svg
                             class="w-5 h-5 text-gray-500 transition-transform shrink-0"
@@ -196,7 +185,7 @@ const getCategoryColor = (category: Category) => {
                         </svg>
                     </div>
                 </div>
-                
+
                 <!-- Main Category without Children -->
                 <Link
                     v-else
@@ -208,7 +197,19 @@ const getCategoryColor = (category: Category) => {
                         v-if="category.icon"
                         class="w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0 bg-gray-100"
                     >
-                        {{ category.icon }}
+                        <svg
+                            class="w-5 h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"
+                            />
+                        </svg>
                     </div>
                     <div
                         v-else
@@ -228,7 +229,7 @@ const getCategoryColor = (category: Category) => {
                             />
                         </svg>
                     </div>
-                    
+
                     <!-- Category Name -->
                     <span class="font-medium text-gray-900">
                         {{ category.name }}
@@ -254,8 +255,10 @@ const getCategoryColor = (category: Category) => {
                         <Link
                             v-if="isSubcategoryActive(subcat.slug)"
                             :href="route('categoryListing', { slug: subcat.slug })"
-                            class="block px-4 py-1 text-sm text-[#FF7262] hover:text-red-700 hover:bg-red-50 transition-colors font-medium"
+                            class="block px-4 py-1 text-sm text-red-400 hover:text-red-700 hover:bg-red-50 transition-colors font-medium"
                         >
+                           <!-- Icon -->
+
                             >> {{ subcat.name }}
                         </Link>
                         <!-- Regular subcategory -->
@@ -264,6 +267,8 @@ const getCategoryColor = (category: Category) => {
                             :href="route('categoryListing', { slug: subcat.slug })"
                             class="block px-4 py-1 text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-100 transition-colors"
                         >
+                           <!-- Icon -->
+
                             {{ subcat.name }}
                         </Link>
                     </div>

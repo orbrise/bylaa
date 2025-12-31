@@ -62,12 +62,45 @@ const ad = computed((): AdDetails => {
 
 <template>
     <WebLayout>
-        
-        <div class="container mx-auto px-4 py-6">
-            <!-- Breadcrumbs -->
-            <nav class="mb-4">
-                <div class="flex items-center space-x-2 text-sm   text-gray-600">
-                    <Link :href="route('home')" class="hover:text-gray-900">
+        <!-- Breadcrumb and Navigation -->
+        <div class="container mx-auto px-8 py-2 sm:px-6 lg:px-11">
+            <!-- Breadcrumb -->
+            <nav class="mb-4 flex items-center space-x-2 text-sm">
+                <Link href="/" class="text-gray-600 hover:text-gray-900">
+                    <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                        />
+                    </svg>
+                </Link>
+                <span>></span>
+                <Link href="#" class="text-gray-600 hover:text-gray-900">
+                    Multimedia & Electronics
+                </Link>
+                <span>></span>
+                <Link href="#" class="text-gray-600 hover:text-gray-900">
+                    Audio & Headphones
+                </Link>
+                <span>></span>
+                <span class="text-gray-900 font-bold">{{ ad.title }}</span>
+            </nav>
+
+            <!-- Navigation -->
+            <div class="flex items-center justify-between py-4">
+                <!-- Left Next Button -->
+                <div>
+                    <Link
+                        href="#"
+                        class="inline-flex items-center gap-2 text-gray-700 bg-gray-200 px-3 py-1.5 rounded-md text-sm"
+                    >
                         <svg
                             class="w-4 h-4"
                             fill="none"
@@ -78,29 +111,18 @@ const ad = computed((): AdDetails => {
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                                 stroke-width="2"
-                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                                d="M9 5l7 7-7 7"
                             />
                         </svg>
+                        <span>Next ad</span>
                     </Link>
-                    <span>></span>
-                    <Link :href="route('category')" class="hover:text-gray-900">
-                        Multimedia & Electronics
-                    </Link>
-                    <span>></span>
-                    <Link :href="route('category', { slug: 'audio-headphones' })" class="hover:text-gray-900">
-                        Audio & Headphones
-                    </Link>
-                    <span>></span>
-                    <span class="text-gray-900">{{ ad.location }}</span>
                 </div>
 
-            </nav>
-            <div class="flex items-center justify-between mb-4 lg:w-[74%] w-full ">
-                <!-- Left Back Button -->
+                <!-- Right Back Button -->
                 <div>
                     <Link
-                        :href="route('my-account.my-ads')"
-                        class="inline-flex items-center gap-2 text-gray-700 bg-gray-200   px-3 py-1.5 rounded-md   text-sm"
+                        href="#"
+                        class="inline-flex items-center gap-2 text-gray-700 bg-gray-200 px-3 py-1.5 rounded-md text-sm"
                     >
                         <svg
                             class="w-4 h-4"
@@ -118,46 +140,28 @@ const ad = computed((): AdDetails => {
                         <span>Back</span>
                     </Link>
                 </div>
-
-                <!-- Right Next Button -->
-                <div>
-                    <Link
-                        href="#"
-                        class="inline-flex items-center gap-2 text-gray-700 bg-gray-200   px-3 py-1.5 rounded-md    text-sm"
-                    >
-                        <span>Next ad</span>
-                        <svg
-                            class="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M9 5l7 7-7 7"
-                            />
-                        </svg>
-                    </Link>
-                </div>
             </div>
+        </div>
 
-            <!-- Main Content - Card Style Layout -->
-            <div class="max-w-4xl mx-auto">
-                <div class="bg-white rounded-lg shadow-md overflow-hidden">
-                    <!-- Image Gallery Section -->
-                    <AdImageGallery :images="ad.images || []" />
-                    
-                    <!-- Details Section -->
-                    <AdInfo :ad="ad" :is-wishlisted="ad.is_wishlisted || false" />
+        <!-- Main Content - Card Style Layout -->
+        <div class="container mx-auto px-8 py-2 sm:px-6 lg:px-11">
+            <div class="lg:flex lg:gap-8">
+                <!-- Left Content - Main Ad Card -->
+                <div class="flex-1">
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <!-- Image Gallery Section -->
+                        <AdImageGallery :images="ad.images || []" />
+
+                        <!-- Details Section -->
+                        <AdInfo :ad="ad" :is-wishlisted="ad.is_wishlisted || false" />
+                    </div>
                 </div>
 
-                <!-- Seller Sidebar - Below card on mobile, right side on desktop -->
-                <div class="mt-6 lg:mt-0 lg:absolute lg:right-4 lg:top-20 lg:w-80">
-                    <AdSellerSidebar 
-                        :seller="ad.seller" 
-                        :ad-id="ad.id" 
+                <!-- Right Sidebar - Seller Info -->
+                <div class="mt-6 lg:mt-0 lg:w-80 lg:shrink-0">
+                    <AdSellerSidebar
+                        :seller="ad.seller"
+                        :ad-id="ad.id"
                         :phone-number="ad.phoneNumber"
                     />
                 </div>
@@ -165,4 +169,3 @@ const ad = computed((): AdDetails => {
         </div>
     </WebLayout>
 </template>
-
