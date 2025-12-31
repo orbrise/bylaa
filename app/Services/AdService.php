@@ -33,6 +33,7 @@ class AdService
                 'slug' => $ad->category->slug,
             ] : null,
             'images' => $this->formatImages($ad->images),
+            'attributes' => $this->formatAttributes($ad),
             'created_at' => $ad->created_at->toISOString(),
             'updated_at' => $ad->updated_at->toISOString(),
         ];
@@ -172,6 +173,7 @@ class AdService
             },
             'category',
             'user',
+            'attributes.categoryAttribute',
         ]);
 
         // Apply filters

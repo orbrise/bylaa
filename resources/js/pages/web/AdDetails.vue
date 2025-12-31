@@ -143,18 +143,18 @@ const ad = computed((): AdDetails => {
                 </div>
             </div>
 
-            <!-- Main Content -->
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                <!-- Left Column - Image Gallery -->
-                <div class="lg:col-span-3">
+            <!-- Main Content - Card Style Layout -->
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <!-- Image Gallery Section -->
                     <AdImageGallery :images="ad.images || []" />
+                    
+                    <!-- Details Section -->
                     <AdInfo :ad="ad" :is-wishlisted="ad.is_wishlisted || false" />
                 </div>
 
-               
-
-                <!-- Right Column - Seller Sidebar -->
-                <div class="lg:col-span-1">
+                <!-- Seller Sidebar - Below card on mobile, right side on desktop -->
+                <div class="mt-6 lg:mt-0 lg:absolute lg:right-4 lg:top-20 lg:w-80">
                     <AdSellerSidebar 
                         :seller="ad.seller" 
                         :ad-id="ad.id" 

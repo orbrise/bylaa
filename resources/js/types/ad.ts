@@ -98,6 +98,12 @@ export interface FormattedAd {
     location: string;
     image: string;
     imageCount: number;
+    images?: Array<{
+        id: number;
+        image_url: string;
+        image_path: string;
+        is_primary: boolean;
+    }>;
     category: string;
     price?: string | null;
     postedDate?: string;
@@ -106,6 +112,7 @@ export interface FormattedAd {
     views?: number;
     messages?: number;
     favorites?: number;
+    attributes?: Record<string, { value: string | number | boolean | null; type: string }>;
 }
 
 /**

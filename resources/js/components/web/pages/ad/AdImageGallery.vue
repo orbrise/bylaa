@@ -196,9 +196,9 @@ onUnmounted(() => {
 
 <template>
     <div class="relative">
-        <!-- Main Image -->
-        <div class="relative bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <div class="aspect-square bg-gray-100 relative overflow-hidden">
+        <!-- Main Image - Card Style with Rounded Top Corners -->
+        <div class="relative bg-white">
+            <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden rounded-t-lg">
                 <div
                     ref="imageContainerRef"
                     class="w-full h-full relative"
@@ -220,14 +220,14 @@ onUnmounted(() => {
                     />
                 </div>
 
-                <!-- Navigation Arrows -->
+                <!-- Navigation Arrows - Circular Black Buttons -->
                 <button
                     v-if="images.length > 1"
                     @click="prevImage"
-                    class="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-full transition-opacity"
+                    class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 hover:bg-opacity-90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-opacity z-10"
                 >
                     <svg
-                        class="w-6 h-6"
+                        class="w-5 h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -244,10 +244,10 @@ onUnmounted(() => {
                 <button
                     v-if="images.length > 1"
                     @click="nextImage"
-                    class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-full transition-opacity"
+                    class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 hover:bg-opacity-90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-opacity z-10"
                 >
                     <svg
-                        class="w-6 h-6"
+                        class="w-5 h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -261,16 +261,16 @@ onUnmounted(() => {
                     </svg>
                 </button>
 
-                <!-- Zoom Controls -->
-                <div class="absolute top-2 right-2 flex flex-col gap-2">
+                <!-- Zoom Controls - Hidden by default, shown on hover or when needed -->
+                <div class="absolute top-3 right-3 flex flex-col gap-2 opacity-0 hover:opacity-100 transition-opacity">
                     <button
                         @click.stop="zoomIn"
                         :disabled="zoomLevel >= MAX_ZOOM"
-                        class="bg-black bg-opacity-50 hover:bg-opacity-70 disabled:opacity-30 disabled:cursor-not-allowed text-white p-2 rounded transition-opacity"
+                        class="bg-black bg-opacity-60 hover:bg-opacity-80 disabled:opacity-30 disabled:cursor-not-allowed text-white p-2 rounded transition-opacity"
                         title="Zoom In"
                     >
                         <svg
-                            class="w-5 h-5"
+                            class="w-4 h-4"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -284,52 +284,12 @@ onUnmounted(() => {
                         </svg>
                     </button>
                     <button
-                        @click.stop="zoomOut"
-                        :disabled="zoomLevel <= MIN_ZOOM"
-                        class="bg-black bg-opacity-50 hover:bg-opacity-70 disabled:opacity-30 disabled:cursor-not-allowed text-white p-2 rounded transition-opacity"
-                        title="Zoom Out"
-                    >
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"
-                            />
-                        </svg>
-                    </button>
-                    <button
-                        v-if="zoomLevel > MIN_ZOOM"
-                        @click.stop="resetZoom"
-                        class="bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded transition-opacity"
-                        title="Reset Zoom"
-                    >
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                            />
-                        </svg>
-                    </button>
-                    <button
                         @click.stop="toggleFullscreen"
-                        class="bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded transition-opacity"
+                        class="bg-black bg-opacity-60 hover:bg-opacity-80 text-white p-2 rounded transition-opacity"
                         title="Fullscreen"
                     >
                         <svg
-                            class="w-5 h-5"
+                            class="w-4 h-4"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -344,10 +304,10 @@ onUnmounted(() => {
                     </button>
                 </div>
 
-                <!-- Image Counter -->
+                <!-- Image Counter - Bottom Right Corner -->
                 <div
                     v-if="images.length > 1"
-                    class="absolute bottom-2 right-2 bg-black bg-opacity-75 text-white text-sm px-3 py-1 rounded-full"
+                    class="absolute bottom-3 right-3 bg-black bg-opacity-80 text-white text-sm px-3 py-1.5 rounded-md font-medium"
                 >
                     {{ currentImageIndex + 1 }}/{{ images.length }}
                 </div>

@@ -14,8 +14,8 @@
 
         <title inertia>{{ config('app.name', 'bylaa') }}</title>
 
-        <link rel="icon" href="/assets/web/images/logo/logo.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/assets/web/images/logo/logo.svg">
+        <link rel="icon" href="/assets/web/images/logo/fav_icon.png" type="image/png">
+        <link rel="apple-touch-icon" href="/assets/web/images/logo/fav_icon.png">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

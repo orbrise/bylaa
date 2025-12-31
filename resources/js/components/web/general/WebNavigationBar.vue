@@ -128,7 +128,7 @@ onUnmounted(() => {
                                 <div class="flex items-center space-x-2">
                                     <span class="text-2xl">{{ cat.icon }}</span>
                                     <Link
-                                        :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
+                                        :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
                                         @click="isSeeAllMenuOpen = false"
                                         class="font-semibold text-gray-900 hover:text-teal-700"
                                     >
@@ -148,7 +148,7 @@ onUnmounted(() => {
                                 <div class="flex items-center space-x-2">
                                     <span class="text-2xl">{{ cat.icon }}</span>
                                     <Link
-                                        :href="`/category/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
+                                        :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
                                         @click="isSeeAllMenuOpen = false"
                                         class="font-semibold text-gray-900 hover:text-teal-700"
                                     >

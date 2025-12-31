@@ -4,13 +4,15 @@ use App\Http\Controllers\Web\WebController;
 use App\Http\Controllers\Web\MyAccountController;
 use App\Http\Controllers\Web\AdController;
 use App\Http\Controllers\Web\AdListingController;
+    use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\WishlistController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [WebController::class, 'home'])->name('home');
 
-Route::get('category/{slug?}', [AdListingController::class, 'index'])->name('category');
+Route::get('category/{slug}', [CategoryController::class, 'index'])->name('category');
+Route::get('categoryListing/{slug?}', [AdListingController::class, 'index'])->name('categoryListing');
 Route::get('ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details');
 Route::get('my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');

@@ -57,7 +57,34 @@ class AdListingController extends Controller
             }, $formattedAds);
         }
 
-        return Inertia::render('web/Category', [
+        // Load all categories with their children for sidebar
+        $categories = Category::whereNull('parent_id')
+            ->where('is_active', true)
+            ->with(['activeChildren' => function ($query) {
+                $query->orderBy('sort_order');
+            }])
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function ($category) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'slug' => $category->slug,
+                    'icon' => $category->icon,
+                    'color' => $category->color,
+                    'children' => $category->activeChildren->map(function ($child) {
+                        return [
+                            'id' => $child->id,
+                            'name' => $child->name,
+                            'slug' => $child->slug,
+                            'icon' => $child->icon,
+                            'color' => $child->color,
+                        ];
+                    }),
+                ];
+            });
+
+        return Inertia::render('web/AdsList', [
             'slug' => $slug,
             'category' => $category ? [
                 'id' => $category->id,
@@ -67,6 +94,7 @@ class AdListingController extends Controller
             'ads' => $formattedAds,
             'pagination' => $this->adService->formatPagination($ads),
             'resultsCount' => $resultsCount,
+            'categories' => $categories,
         ]);
     }
 }

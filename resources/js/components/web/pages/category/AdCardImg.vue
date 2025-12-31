@@ -1,66 +1,44 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import type { FormattedAd } from '@/types';
+import { useRoute } from '@/composables/useRoute';
+import { computed } from 'vue';
 
 interface AdCardImgProps {
-    ad: {
-        id: number;
-        slug?: string;
-        title: string;
-        description: string;
-        location: string;
-        category: string;
-        image?: string;
-        logo?: string;
-        headline?: string;
-        subheadline?: string;
-        batch?: string;
-        features?: string[];
-        phone?: string;
-        website?: string;
-    };
+    ad: FormattedAd;
 }
 
-defineProps<AdCardImgProps>();
+const props = defineProps<AdCardImgProps>();
+const { route } = useRoute();
+
+// Get location (city) from location string
+const locationCity = computed(() => {
+    if (!props.ad.location) return '';
+    const parts = props.ad.location.split(',');
+    return parts[parts.length - 1].trim();
+});
 </script>
 
 <template>
     <Link
-        :href="`/ad/${ad.slug || ad.id}`"
-        class="flex gap-0 bg-white rounded-lg overflow-hidden hover:shadow-lg transition-shadow border border-gray-200"
+        :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
+        class="flex gap-0 bg-[#F5F8FC] rounded-lg overflow-hidden hover:shadow-lg transition-shadow border border-gray-200"
     >
-        <!-- Left Section - Visual Advertisement -->
-        <div
-            class="relative w-80 shrink-0 bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 p-6 flex flex-col justify-between"
-        >
-            <!-- Logo -->
-            <div v-if="ad.logo" class="mb-4">
-                <div class="flex items-center gap-2 text-white font-bold text-lg">
-                    <div class="w-8 h-8 bg-blue-500 rounded flex items-center justify-center">
-                        <span class="text-white font-bold">A</span>
-                    </div>
-                    <span>{{ ad.logo }}</span>
-                </div>
-            </div>
-
-            <!-- Headlines -->
-            <div class="mb-4">
-                <div class="text-white text-sm mb-2">{{ ad.headline || 'Admission Open' }}</div>
-                <div class="text-yellow-400 text-3xl font-bold mb-1">
-                    {{ ad.subheadline || 'PGDM Advantage' }}
-                </div>
-                <div class="text-white text-lg font-semibold">
-                    {{ ad.batch || 'BATCH 2025' }}
-                </div>
-            </div>
-
-            <!-- Call to Action Button -->
-            <button
-                @click.prevent
-                class="inline-flex items-center gap-2 px-4 py-2 bg-white text-blue-900 rounded text-sm font-semibold hover:bg-gray-100 transition-colors mb-4 w-fit"
+        <!-- Left Section - Car Image (40% width) -->
+        <div class="relative w-2/5 shrink-0 bg-gray-200 overflow-hidden">
+            <img
+                v-if="ad.image"
+                :src="ad.image"
+                :alt="ad.title"
+                class="w-full h-full object-cover"
+                @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = 'https://via.placeholder.com/400x300?text=No+Image'; }"
+            />
+            <div
+                v-else
+                class="w-full h-full bg-gray-300 flex items-center justify-center"
             >
-                <span>APPLY NOW</span>
                 <svg
-                    class="w-4 h-4"
+                    class="w-24 h-24 text-gray-500"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -69,106 +47,62 @@ defineProps<AdCardImgProps>();
                         stroke-linecap="round"
                         stroke-linejoin="round"
                         stroke-width="2"
-                        d="M9 5l7 7-7 7"
-                    />
-                </svg>
-            </button>
-
-            <!-- Features List -->
-            <div v-if="ad.features && ad.features.length > 0" class="mb-4">
-                <ul class="space-y-1 text-white text-xs">
-                    <li v-for="(feature, index) in ad.features" :key="index">
-                        • {{ feature }}
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Contact Information -->
-            <div v-if="ad.phone || ad.website" class="text-white text-xs">
-                <div v-if="ad.phone" class="mb-1">{{ ad.phone }}</div>
-                <div v-if="ad.website">{{ ad.website }}</div>
-            </div>
-
-            <!-- Decorative Image (Graduate) -->
-            <div class="absolute bottom-0 right-0 w-32 h-40 opacity-20">
-                <svg
-                    class="w-full h-full"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="1"
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                     />
                 </svg>
             </div>
         </div>
 
-        <!-- Right Section - Descriptive Text -->
-        <div class="flex-1 min-w-0 p-6 flex flex-col justify-between">
+        <!-- Right Section - Text Content (60% width) -->
+        <div class="flex-1 min-w-0 p-6 flex flex-col justify-between bg-[#F5F8FC]">
             <!-- Title and Location -->
-            <div class="mb-3">
-                <div class="flex items-start justify-between gap-4 mb-2">
-                    <h3 class="text-xl font-bold text-gray-900 flex-1">
-                        {{ ad.title }}
-                    </h3>
-                    <button
-                        @click.prevent
-                        class="p-2 text-gray-400 hover:text-yellow-500 transition-colors shrink-0"
-                    >
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
-                            />
-                        </svg>
-                    </button>
-                </div>
-                <div class="flex items-center gap-2 text-sm text-gray-600">
+            <div class="mb-4">
+                <!-- Title -->
+                <h3 class="text-lg font-bold text-gray-900 mb-2">
+                    {{ ad.title }}
+                </h3>
+
+                <!-- Location with Pink Icon -->
+                <div class="flex items-center gap-2 mb-3">
                     <svg
-                        class="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-pink-500"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
                     >
                         <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        />
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                            fill-rule="evenodd"
+                            d="M5.05 2.636a7 7 0 119.9 9.9L10 17.485l-4.95-4.95a7 7 0 010-9.9zM10 9a2 2 0 100-4 2 2 0 000 4z"
+                            clip-rule="evenodd"
                         />
                     </svg>
-                    <span>{{ ad.location }}</span>
+                    <span class="text-gray-600">{{ locationCity || ad.location }}</span>
+                </div>
+
+                <!-- Price - Large Blue Bold -->
+                <div v-if="ad.price" class="mb-4">
+                    <div class="text-3xl font-bold text-[#3771C8]">
+                        {{ ad.price }}
+                    </div>
                 </div>
             </div>
 
             <!-- Description -->
-            <p class="text-sm text-gray-600 mb-4 line-clamp-3 flex-1">
-                {{ ad.description }}
-            </p>
+            <div class="mb-4 flex-1">
+                <p class="text-sm text-gray-700 leading-relaxed line-clamp-4">
+                    {{ ad.description }}
+                </p>
+            </div>
 
-            <!-- Category Tag -->
-            <div class="flex items-center justify-between">
+            <!-- Category Tag and Posted Date -->
+            <div class="flex items-center justify-between pt-4 border-t border-gray-200">
                 <span
-                    class="inline-block px-3 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded"
+                    v-if="ad.category"
+                    class="inline-block px-3 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded-full"
                 >
-                    {{ ad.category }} {{ ad.location }}
+                    {{ ad.category }}
+                </span>
+                <span v-if="ad.postedDate" class="text-xs text-gray-500">
+                    {{ ad.postedDate }}
                 </span>
             </div>
         </div>
@@ -176,12 +110,11 @@ defineProps<AdCardImgProps>();
 </template>
 
 <style scoped>
-.line-clamp-3 {
+.line-clamp-4 {
     display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 </style>
-

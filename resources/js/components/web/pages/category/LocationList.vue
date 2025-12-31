@@ -1,36 +1,27 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 
+// Emirates/Locations list
 const locations = [
-    'Ahmedabad',
-    'Bangalore',
-    'Bhubaneswar',
-    'Chandigarh',
-    'Chennai',
-    'Chhindwara',
-    'Coimbatore',
-    'Dehradun',
-    'Delhi',
-    'Gurgaon',
-    'Hyderabad',
-    'Indore',
-    'Jaipur',
-    'Kolkata',
-    'Lucknow',
-    'Mumbai',
-    'Nagpur',
-    'Pune',
-    'Surat',
-    'Thane',
+    'Dubai',
+    'Abu Dhabi',
+    'Ajman',
+    'Al Ain',
+    'Sharjah',
+    'Ras al Qhaimah',
+    'Fujairah',
+    'Umm al Quwain',
 ];
 </script>
 
 <template>
-    <div class="bg-white rounded-lg shadow-md">
-        <div class="p-4 bgc-dark">
+    <div class="bg-white border border-gray-200 rounded-[5px]">
+        <!-- Header -->
+        <div class="p-4 border-b border-gray-200">
             <div class="flex items-center space-x-2">
+                <!-- Map Pin Icon -->
                 <svg
-                    class="w-5 h-5 text-white"
+                    class="w-5 h-5 text-gray-700"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -48,20 +39,20 @@ const locations = [
                         d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                 </svg>
-                <h2 class="text-lg font-bold text-white">Choose location</h2>
+                <h2 class="text-lg font-medium text-gray-900">Choose Location</h2>
             </div>
         </div>
-        <div class="">
+        
+        <!-- Location List -->
+        <div class="divide-y divide-gray-200">
             <Link
-                v-for="(location, index) in locations"
+                v-for="location in locations"
                 :key="location"
-                :href="`/category?location=${location.toLowerCase().replace(/\s+/g, '-')}`"
-                class="block px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+                :href="`/categoryListing?location=${encodeURIComponent(location.toLowerCase().replace(/\s+/g, '-'))}`"
+                class="block px-4 py-3 text-sm text-gray-900 hover:bg-gray-50 transition-colors"
             >
                 {{ location }}
             </Link>
         </div>
     </div>
 </template>
-
