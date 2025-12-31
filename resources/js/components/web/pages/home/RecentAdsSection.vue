@@ -16,9 +16,9 @@ const marqueeAds = computed(() => [...ads, ...ads])
 </script>
 
 <template>
-  <div class="bg-white rounded-lg shadow-md p-6 pb-10">
+  <div class="bg-white rounded-lg  p-6 pb-10">
     <h2 class=" text-2xl font-medium sm:w-full md:w-full lg:w-72 leading-8  text-gray-900 pb-6">
-      WHAT'S CURRENTLY HAPPENING AT LOCANTO?
+      WHAT'S CURRENTLY HAPPENING AT BYLAA?
     </h2>
 
     <!-- viewport -->

@@ -19,17 +19,17 @@ const infoContent = {
 <template>
  <div class="relative pt-20 pb-20">
      <!-- Centered button on top of the border  -->
-  <div class="flex justify-center">
+  <!-- <div class="flex justify-center">
     <button
       class="flex items-center gap-2 bgc-post-ad-btn  px-20 py-2 text-white font-semibold text-xl hover:bgc-post-ad-btn rounded-t transition-colors"
     >
     <img :src="asset('web/images/post-btn.png')" />
       <span>{{ infoContent.buttonText }}</span>
     </button>
-  </div>
+  </div> -->
 
     <!-- Main content box with light grey background and top border -->
-    <div class="bg-white  shadow-md border-t-4 border-t-[#1ABCFE] rounded-lg p-8  ">
+    <div class="bg-white   rounded-lg p-8  ">
 
       <!-- Content inside the box -->
       <div class="">

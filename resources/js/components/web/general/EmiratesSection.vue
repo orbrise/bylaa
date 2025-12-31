@@ -31,7 +31,7 @@ const visibleEmirates = computed(() =>
 </script>
 
 <template>
-    <div class=" mt-5 rounded-lg bg-white py-10 shadow-md">
+    <div class=" mt-5 rounded-lg bg-white py-10 ">
         <h2 class="pb-6 text-xl px-8 font-medium">Emirates</h2>
         <hr class="mb-6 text-gray-200" />
 

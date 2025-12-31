@@ -79,6 +79,10 @@
         font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
+    main {
+        background-color: #f5f5f5;
+    }
+
     .bgc-header-btn {
         background-color: #FF7262;
     }
@@ -89,12 +93,12 @@
     }
 
     .bgc-search-btn {
-        background-color: #9810fa;
+        background-color: #7B7BFF;
     }
 
 
     .hover\:bgc-search-btn:hover {
-        background-color:  #8f00f5;
+        background-color: #7B7BFF;
     }
 
     .bgc-post-ad-btn {
@@ -103,82 +107,88 @@
 
 
     .hover\:bgc-post-ad-btn:hover {
-        background-color:  #0eb2f3;
+        background-color: #0eb2f3;
     }
 
 
     .text-bgc-dark {
-    color: #257985;
-}
+        color: #257985;
+    }
 
-.border-bgc-dark {
-    border-color: #257985;
-}
-text-bgc-darkest {
-    color: #0a4650;
-}
+    .border-bgc-dark {
+        border-color: #257985;
+    }
 
-.border-bgc-darkest {
-    border-color: #0a4650;
-}
+    text-bgc-darkest {
+        color: #0a4650;
+    }
+
+    .border-bgc-darkest {
+        border-color: #0a4650;
+    }
 
 
 
-.hover\:text-bgc-darkest:hover {
-    color: #ff8262;
-}
+    .hover\:text-bgc-darkest:hover {
+        color: #ff8262;
+    }
 
-.bgc-light {
-    background-color: #e6f1f4;
-}
+    .bgc-light {
+        background-color: #e6f1f4;
+    }
 
-.text-bgc-light {
-    color: #e6f1f4;
-}
+    .text-bgc-light {
+        color: #e6f1f4;
+    }
 
-.hover\:bgc-light:hover {
-    background-color: #e6f1f4;
-}
-.bgc-surface {
-    background-color: #f8fafb;
-}
+    .hover\:bgc-light:hover {
+        background-color: #e6f1f4;
+    }
 
-.bgc-border {
-    background-color: #e5e7eb;
-}
+    .bgc-surface {
+        background-color: #f8fafb;
+    }
 
-.text-muted {
-    color: #6b7280;
-}
+    .bgc-border {
+        background-color: #e5e7eb;
+    }
 
-.hover\:bgc-surface:hover {
-    background-color: #f8fafb;
-}
-.bgc-accent {
-    background-color: #f4b400;
-}
+    .text-muted {
+        color: #6b7280;
+    }
 
-.bgc-accent-dark {
-    background-color: #d99e00;
-}
+    .hover\:bgc-surface:hover {
+        background-color: #f8fafb;
+    }
 
-.text-bgc-accent {
-    color: #f4b400;
-}
+    .bgc-accent {
+        background-color: #f4b400;
+    }
 
-.hover\:bgc-accent-dark:hover {
-    background-color: #d99e00;
-}
+    .bgc-accent-dark {
+        background-color: #d99e00;
+    }
 
-/* Hide scrollbar but keep scroll functionality */
-.scrollbar-hide {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
-}
+    .text-bgc-accent {
+        color: #f4b400;
+    }
 
-.scrollbar-hide::-webkit-scrollbar {
-    display: none;  /* Chrome, Safari, Opera */
-}
+    .hover\:bgc-accent-dark:hover {
+        background-color: #d99e00;
+    }
+
+    /* Hide scrollbar but keep scroll functionality */
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+        /* Chrome, Safari, Opera */
+    }
 
 
 }
