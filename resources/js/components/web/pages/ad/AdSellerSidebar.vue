@@ -55,36 +55,34 @@ const prevTip = () => {
 const revealPhone = () => {
     showPhone.value = true;
 };
+
+const showMoreQuestions = ref(false);
+
+const quickQuestions = [
+    'Is this still available?',
+    'What condition is it in?',
+];
+
+const sendQuestion = (question: string) => {
+    // Handle sending question
+    console.log('Sending question:', question);
+};
 </script>
 
 <template>
     <div class="space-y-4 ">
         <!-- Action Buttons -->
-        <div class="space-y-3 rounded-lg border border-gray-300 px-4 py-3">
-            <Link
-                :href="`/my-account/my-ads/${adId}/edit`"
-                class="flex w-full items-center justify-center space-x-2 rounded-lg bgc-dark px-4 py-3 font-bold text-white transition-colors hover:bg-teal-700"
+        <div class="space-y-3 rounded-lg border border-gray-300 bg-white px-4 py-4">
+            <!-- AED Offer Button -->
+            <button
+                class="flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-700"
             >
-                <svg
-                    class="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                    />
-                </svg>
-                <span>Edit ad</span>
-            </Link>
+                AED Offer
+            </button>
 
-            <Link
-                href="/premium"
-                class="flex w-full items-center justify-center space-x-2 rounded-lg px-4 py-3 font-bold text-white transition-opacity hover:opacity-90"
-                style="background: linear-gradient(to right, #0d9488, #1e40af)"
+            <!-- Contact Button -->
+            <button
+                class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-700"
             >
                 <svg
                     class="h-5 w-5"
@@ -96,11 +94,62 @@ const revealPhone = () => {
                         stroke-linecap="round"
                         stroke-linejoin="round"
                         stroke-width="2"
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                     />
                 </svg>
-                <span>Get more views</span>
-            </Link>
+                Contact
+            </button>
+
+            <!-- Quick Questions -->
+            <div class="space-y-2 pt-2">
+                <div
+                    v-for="(question, index) in quickQuestions"
+                    :key="index"
+                    class="flex w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-3"
+                >
+                    <span class="text-sm text-gray-700">{{ question }}</span>
+                    <button
+                        @click="sendQuestion(question)"
+                        class="text-gray-500 hover:text-gray-700"
+                    >
+                        <svg
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Show More Button -->
+            <button
+                @click="showMoreQuestions = !showMoreQuestions"
+                class="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+            >
+                <span>Show more</span>
+                <svg
+                    class="h-4 w-4 transition-transform"
+                    :class="{ 'rotate-180': showMoreQuestions }"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 9l-7 7-7-7"
+                    />
+                </svg>
+            </button>
         </div>
 
         <!-- Seller Profile Card -->

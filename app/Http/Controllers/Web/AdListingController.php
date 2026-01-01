@@ -84,6 +84,40 @@ class AdListingController extends Controller
                 ];
             });
 
+        // Build breadcrumb from category hierarchy
+        $breadcrumbs = [
+            [
+                'title' => 'Home',
+                'href' => route('home'),
+            ],
+        ];
+
+        if ($category) {
+            // Load category with parent hierarchy
+            $category->load('parent');
+            
+            // Build category path by traversing up the parent chain
+            $categoryPath = [];
+            $currentCategory = $category;
+            
+            while ($currentCategory) {
+                array_unshift($categoryPath, $currentCategory);
+                // Load parent if not already loaded
+                if (!$currentCategory->relationLoaded('parent')) {
+                    $currentCategory->load('parent');
+                }
+                $currentCategory = $currentCategory->parent;
+            }
+
+            // Add each category level to breadcrumb
+            foreach ($categoryPath as $cat) {
+                $breadcrumbs[] = [
+                    'title' => $cat->name,
+                    'href' => route('categoryListing', ['slug' => $cat->slug]),
+                ];
+            }
+        }
+
         return Inertia::render('web/AdsList', [
             'slug' => $slug,
             'category' => $category ? [
@@ -95,6 +129,7 @@ class AdListingController extends Controller
             'pagination' => $this->adService->formatPagination($ads),
             'resultsCount' => $resultsCount,
             'categories' => $categories,
+            'breadcrumbs' => $breadcrumbs,
         ]);
     }
 }

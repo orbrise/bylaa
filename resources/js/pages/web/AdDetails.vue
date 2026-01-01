@@ -3,15 +3,21 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import AdImageGallery from '@/components/web/pages/ad/AdImageGallery.vue';
 import AdInfo from '@/components/web/pages/ad/AdInfo.vue';
 import AdSellerSidebar from '@/components/web/pages/ad/AdSellerSidebar.vue';
+import AdListSection from '@/components/web/pages/ad/AdListSection.vue';
+import LastViewedAds from '@/components/web/pages/ad/LastViewedAds.vue';
+import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import type { AdDetails } from '@/types';
+import type { AdDetails, FormattedAd } from '@/types';
 import { useRoute } from '@/composables/useRoute';
 
 const { route } = useRoute();
 
 interface Props {
     ad?: AdDetails;
+    similarAds?: FormattedAd[];
+    lastViewedAds?: FormattedAd[];
+    breadcrumbs?: BreadcrumbItem[];
 }
 
 const props = defineProps<Props>();
@@ -26,7 +32,7 @@ const ad = computed((): AdDetails => {
         id: 1,
         slug: 'iphone-airpod-pro',
         title: 'Iphone Airpod pro',
-        price: '₹300',
+        price: 'PKR300',
         location: 'Boma 56989, India',
         description:
             'Powered by the Apple-designed H2 chip, AirPods Pro 3 feature a completely redesigned acoustic architecture that brings breathtaking, all-around-you audio to everything you listen to — from your pump-up playlist to your weekly FaceTime call with family.',
@@ -65,33 +71,10 @@ const ad = computed((): AdDetails => {
         <!-- Breadcrumb and Navigation -->
         <div class="container mx-auto px-8 py-2 sm:px-6 lg:px-11">
             <!-- Breadcrumb -->
-            <nav class="mb-4 flex items-center space-x-2 text-sm">
-                <Link href="/" class="text-gray-600 hover:text-gray-900">
-                    <svg
-                        class="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                        />
-                    </svg>
-                </Link>
-                <span>></span>
-                <Link href="#" class="text-gray-600 hover:text-gray-900">
-                    Multimedia & Electronics
-                </Link>
-                <span>></span>
-                <Link href="#" class="text-gray-600 hover:text-gray-900">
-                    Audio & Headphones
-                </Link>
-                <span>></span>
-                <span class="text-gray-900 font-bold">{{ ad.title }}</span>
-            </nav>
+            <WebBreadcrumb
+                v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
+                :items="props.breadcrumbs"
+            />
 
             <!-- Navigation -->
             <div class="flex items-center justify-between py-4">
@@ -155,6 +138,21 @@ const ad = computed((): AdDetails => {
                         <!-- Details Section -->
                         <AdInfo :ad="ad" :is-wishlisted="ad.is_wishlisted || false" />
                     </div>
+
+                    <!-- Similar Ads Section -->
+                    <AdListSection
+                        v-if="props.similarAds && props.similarAds.length > 0"
+                        :ads="props.similarAds"
+                        title="Similar Ads"
+                    />
+
+                    <!-- Last Viewed Items Section -->
+                    <LastViewedAds
+                        v-if="props.lastViewedAds && props.lastViewedAds.length > 0"
+                        :ads="props.lastViewedAds"
+                        title="Last Viewed Items"
+                        :limit="4"
+                    />
                 </div>
 
                 <!-- Right Sidebar - Seller Info -->
@@ -165,7 +163,14 @@ const ad = computed((): AdDetails => {
                         :phone-number="ad.phoneNumber"
                     />
                 </div>
+
+
+
+
+
             </div>
+
+
         </div>
     </WebLayout>
 </template>

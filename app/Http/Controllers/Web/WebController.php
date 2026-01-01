@@ -51,9 +51,113 @@ class WebController extends Controller
             ? $this->wishlistService->isWishlisted($ad->id)
             : false;
 
+        // Fetch similar ads from the same category (excluding current ad)
+        $similarAds = [];
+        if ($ad->category_id) {
+            $similarAdsQuery = $this->adService->loadAdsWithRelations([
+                'category_id' => $ad->category_id,
+                'status' => 'active',
+            ], 10); // Get up to 10 similar ads
+
+            // Filter out the current ad and format them
+            $similarAds = collect($similarAdsQuery->items())
+                ->filter(function ($similarAd) use ($ad) {
+                    return $similarAd->id !== $ad->id;
+                })
+                ->take(10) // Limit to 10 ads
+                ->map(function ($similarAd) {
+                    return $this->formatAdForList($similarAd);
+                })
+                ->values()
+                ->toArray();
+        }
+
+        // Build breadcrumb from category hierarchy
+        $breadcrumbs = [
+            [
+                'title' => 'Home',
+                'href' => route('home'),
+            ],
+        ];
+
+        if ($ad->category) {
+            // Build category path by traversing up the parent chain
+            $categoryPath = [];
+            $currentCategory = $ad->category;
+            
+            // Traverse up the parent chain
+            while ($currentCategory) {
+                array_unshift($categoryPath, $currentCategory);
+                // Load parent if not already loaded
+                if (!$currentCategory->relationLoaded('parent')) {
+                    $currentCategory->load('parent');
+                }
+                $currentCategory = $currentCategory->parent;
+            }
+
+            // Add each category level to breadcrumb
+            foreach ($categoryPath as $cat) {
+                $breadcrumbs[] = [
+                    'title' => $cat->name,
+                    'href' => route('categoryListing', ['slug' => $cat->slug]),
+                ];
+            }
+        }
+
+        // Add current ad title (no link)
+        $breadcrumbs[] = [
+            'title' => $ad->title,
+        ];
+
         return Inertia::render('web/AdDetails', [
             'ad' => $adData,
+            'similarAds' => $similarAds,
+            'lastViewedAds' => $similarAds, // Use same data for now as requested
+            'breadcrumbs' => $breadcrumbs,
         ]);
+    }
+
+    /**
+     * Format an ad for list display (similar to formatAd but for listing view).
+     */
+    private function formatAdForList($ad): array
+    {
+        $formatted = $this->adService->formatAd($ad, false);
+        
+        // Get primary image or first image from formatted images
+        $primaryImage = null;
+        if (!empty($formatted['images']) && is_array($formatted['images'])) {
+            // Find primary image or use first image
+            $primaryImageObj = collect($formatted['images'])->firstWhere('is_primary', true);
+            if (!$primaryImageObj && !empty($formatted['images'])) {
+                $primaryImageObj = $formatted['images'][0];
+            }
+            if ($primaryImageObj && isset($primaryImageObj['image_url'])) {
+                $primaryImage = $primaryImageObj['image_url'];
+            }
+        }
+
+        // Format location
+        $location = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
+
+        // Format price
+        $price = $ad->price ? 'PKR ' . number_format((float) $ad->price, 0) : null;
+
+        // Format category name
+        $categoryName = $ad->category ? $ad->category->name : null;
+
+        return [
+            'id' => $formatted['id'],
+            'slug' => $formatted['slug'],
+            'title' => $formatted['title'],
+            'description' => $formatted['description'],
+            'location' => $location,
+            'image' => $primaryImage ?? 'https://via.placeholder.com/400x300?text=No+Image',
+            'category' => $categoryName,
+            'price' => $price,
+            'postedDate' => $ad->created_at->diffForHumans(),
+            'attributes' => $formatted['attributes'],
+        ];
     }
 
     /**
