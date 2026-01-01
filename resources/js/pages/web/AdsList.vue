@@ -52,11 +52,17 @@ const viewType = ref<ViewType>('no-image');
 const handleViewChange = (type: ViewType) => {
     viewType.value = type;
 };
+
+const buttons = [
+    { text: 'SUVs' },
+    { text: 'AWD/4WD' },
+    { text: 'Premium Cars' }
+];
 </script>
 
 <template>
     <WebLayout>
-        <div class="flex min-h-screen">
+        <div class="flex px-8 sm:px-6 lg:px-11">
             <!-- Sidebar - Full Left Side -->
             <aside class="hidden lg:block w-100 shrink-0  bg-white">
                     <CategorySidebar :categories="categories" :current-slug="slug" />
@@ -89,19 +95,23 @@ const handleViewChange = (type: ViewType) => {
                     <!-- Page Header -->
                     <div class="mb-6">
                         <h1 class="text-3xl font-bold text-gray-900 mb-2">
-                            {{ categoryName }} India
+                            {{ categoryName }} United Arab Emirates
                         </h1>
-                        <div class="flex items-center justify-between">
-                            <p class="text-gray-600">
-                                <span class="font-semibold">{{ resultsCount }}</span> Results
-                            </p>
-                            <CategoryFilters @view-change="handleViewChange" />
+                        <div class="flex gap-2 mb-4 mt-4">
+                            <button
+                                v-for="button in buttons"
+                                :key="button.text"
+                                class="text-base font-medium bg-gray-50 px-6 py-2 text-center rounded-3xl hover:bg-gray-200 transition-colors"
+                            >
+                                {{ button.text }}
+                            </button>
                         </div>
+                                <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
                     </div>
 
                     <!-- Ad Listing Content -->
-                    <AdListing 
-                        :category-slug="slug" 
+                    <AdListing
+                        :category-slug="slug"
                         :ads="ads"
                         :pagination="pagination"
                         :view-type="viewType"

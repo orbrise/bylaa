@@ -4,7 +4,7 @@ import WebFooter from '@/components/web/general/WebFooter.vue';
 </script>
 
 <template>
-    <div class=" container mx-auto min-h-screen flex flex-col bg-gray-50">
+    <div class=" container mx-auto min-h-screen flex flex-col bg-white">
         <WebHeader />
         <div class="flex-1 flex">
             <main class="flex-1 min-w-0">

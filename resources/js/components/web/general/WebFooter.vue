@@ -110,7 +110,7 @@ const getSocialIconBg = (iconName: string): string => {
 
 <template>
     <footer class="mt-auto bg-white">
-        <div class="container mx-auto px-6 sm:px-6 lg:px-9 py-8 sm:py-10 lg:py-14">
+        <div class="container mx-auto px-8 sm:px-6 lg:px-11 py-8 sm:py-10 lg:py-14">
             <!-- Main Footer Content -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-12">
                 <!-- ABOUT US Section -->
@@ -236,7 +236,7 @@ const getSocialIconBg = (iconName: string): string => {
 
         <!-- Copyright Section -->
         <div class="border-t border-gray-200">
-            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5">
+            <div class="container mx-auto px-8 sm:px-6 lg:px-11 py-3 sm:py-5">
                 <p class="text-center font-semibold lg:text-xl sm:text-sm tracking-wider">
                     {{ footer.copyright }}
                 </p>

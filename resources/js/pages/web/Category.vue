@@ -48,23 +48,23 @@ const categoryName = computed(() => {
         <!-- Sell/Rent Home Section - Right after search bar -->
 
         <div class="container mx-auto px-8 py-8">
-           
+
             <!-- Page Header -->
-          
-            <div class="grid grid-cols-12 lg:grid-cols-1 gap-8">
+
+            <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
                 <!-- LEFT PANEL -->
                     <!-- Subcategories Section -->
                     <SubcategorySection
                         :subcategories="subcategories"
                         :category-name="categoryName"
                     />
+
                     <LocationsSection />
 
-              
+
             </div>
 
-            <!-- INFO SECTION -->
-            <InfoSection />
+
         </div>
     </WebLayout>
 </template>
