@@ -193,7 +193,8 @@ const tags = computed(() => {
         </div>
 
         <!-- Content Section (Bottom) -->
-        <div class="p-8 bg-[#F5F8FC]">
+
+        <div class="p-6 bg-[#F5F8FC]">
             <div class="flex gap-6 items-center m-auto">
                 <!-- Title -->
                 <h3 class="text-xl font-semibold text-slate-600 mb-2">
@@ -216,7 +217,7 @@ const tags = computed(() => {
 
             <!-- Description -->
             <div class="mb-4">
-                <p class="text-lg font-medium w-5xl text-slate-600 leading-relaxed line-clamp-4">
+                <p class="text-lg font-medium text-slate-600 leading-relaxed line-clamp-4">
                     {{ ad.description }}
                 </p>
             </div>
@@ -293,7 +294,8 @@ const tags = computed(() => {
                 <span
                     v-for="(tag, index) in tags"
                     :key="index"
-                    class="px-6 py-2 bg-white text-gray-700 text-md font-medium rounded-full"
+
+                    class="px-3 py-1 bg-gray-100 text-gray-700 text-md font-medium rounded-full"
                 >
                     {{ tag }}
                 </span>
