@@ -2,6 +2,7 @@
 import type { AdDetails } from '@/types';
 import WishlistButton from '@/components/web/WishlistButton.vue';
 import { computed } from 'vue';
+import { asset } from '@/lib/utils';
 
 interface Props {
     ad: AdDetails;
@@ -24,7 +25,7 @@ function formatAttributeValue(value: any, attributeType?: string): string {
     if (value === null || value === undefined || value === '') {
         return 'Not specified';
     }
-    
+
     // Handle checkbox/radio/boolean attributes
     if (attributeType === 'checkbox' || attributeType === 'radio' || attributeType === 'boolean') {
         if (typeof value === 'boolean') {
@@ -38,16 +39,47 @@ function formatAttributeValue(value: any, attributeType?: string): string {
         }
         return 'No';
     }
-    
+
     if (typeof value === 'boolean') {
         return value ? 'Yes' : 'No';
     }
-    
+
     if (value instanceof Date) {
         return value.toLocaleDateString();
     }
-    
+
     return String(value);
+}
+
+// Format date for Posted button
+function formatDate(dateString: string): string {
+    if (!dateString) return '';
+
+    try {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffTime = Math.abs(now.getTime() - date.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) {
+            return 'Today';
+        } else if (diffDays === 1) {
+            return 'Yesterday';
+        } else if (diffDays < 7) {
+            return `${diffDays} days ago`;
+        } else if (diffDays < 30) {
+            const weeks = Math.floor(diffDays / 7);
+            return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+        } else if (diffDays < 365) {
+            const months = Math.floor(diffDays / 30);
+            return `${months} month${months > 1 ? 's' : ''} ago`;
+        } else {
+            const years = Math.floor(diffDays / 365);
+            return `${years} year${years > 1 ? 's' : ''} ago`;
+        }
+    } catch (error) {
+        return dateString;
+    }
 }
 
 // Get icon for attribute type
@@ -92,50 +124,209 @@ const tags = computed(() => {
     }
     return tagList;
 });
+
+// Related searches data
+const relatedSearches = computed(() => {
+    return [
+        'Premium Cars Dubai',
+        'AWD/4WD Dubai',
+        'SUVs'
+    ];
+});
+
+// Separate attributes into Highlights and More details
+const getHighlightAttributes = () => {
+    if (!props.ad.attributes) return {};
+
+    const highlightKeys = ['color', 'make', 'mileage', 'transmission', 'fuel', 'year', 'model'];
+    const highlights: Record<string, any> = {};
+
+    Object.entries(props.ad.attributes).forEach(([key, value]) => {
+        const lowerKey = key.toLowerCase();
+        if (highlightKeys.some(highlightKey => lowerKey.includes(highlightKey))) {
+            highlights[key] = value;
+        }
+    });
+
+    return highlights;
+};
+
+const getMoreDetailsAttributes = () => {
+    if (!props.ad.attributes) return {};
+
+    const highlightKeys = ['color', 'make', 'mileage', 'transmission', 'fuel', 'year', 'model'];
+    const moreDetails: Record<string, any> = {};
+
+    Object.entries(props.ad.attributes).forEach(([key, value]) => {
+        const lowerKey = key.toLowerCase();
+        if (!highlightKeys.some(highlightKey => lowerKey.includes(highlightKey))) {
+            moreDetails[key] = value;
+        }
+    });
+
+    return moreDetails;
+};
 </script>
 
 <template>
-    <div class="px-6 py-6 bg-white">
+    <div class=" py-6 bg-white">
         <!-- Title -->
-        <h1 class="text-2xl font-bold text-gray-900 mb-3">
+        <h1 class="text-xlarge font-semibold text-slate-700 mb-3">
             {{ ad.title }}
         </h1>
-
-        <!-- Location with Pink Icon -->
-        <div class="flex items-center gap-2 mb-4">
-            <svg
-                class="w-5 h-5 text-pink-500"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-            >
-                <path
-                    fill-rule="evenodd"
-                    d="M5.05 2.636a7 7 0 119.9 9.9L10 17.485l-4.95-4.95a7 7 0 010-9.9zM10 9a2 2 0 100-4 2 2 0 000 4z"
-                    clip-rule="evenodd"
-                />
-            </svg>
-            <span class="text-gray-600">{{ locationCity || ad.location }}</span>
-        </div>
-
         <!-- Price - Large Blue Bold -->
-        <div v-if="ad.price" class="mb-6">
-            <div class="text-4xl font-bold text-blue-600">
+        <div v-if="ad.price" class="mb-3">
+            <div class="text-2xlarge font-bold text-[#3771C8]">
                 {{ ad.price }}
             </div>
         </div>
+        <!-- Location with Pink Icon -->
+        <div class="flex flex-col md:flex-row md:justify-between   items-center  mb-4 " >
+            <!-- Left side - Location -->
+            <div class="flex items-center gap-3">
+                <img :src="asset('web/images/location.png')"/>
+                <span class=" font-medium text-large text-slate-600">{{ locationCity || ad.location }}</span>
+                 <button class="px-7 md:px-4  py-1  text-slate-600 text-normal font-medium">
+                    Posted: {{ formatDate(ad.created_at) }}
+                </button>
+            </div>
 
-        <!-- Description -->
-        <div class="mb-6">
-            <p class="text-gray-700 leading-relaxed whitespace-pre-line">
-                {{ ad.description }}
-            </p>
+            <!-- Right side - Posted, Save, Share buttons -->
+            <div class="flex items-center mr-12 md:mr-0 ">
+
+                <button class="px-2 text-gray-700 flex items-center gap-2">
+                    <!-- Save icon (bookmark) -->
+                    <img :src="asset('web/images/star.png')"/>
+                    <p class="font-medium text-normal text-slate-600 ">Save</p>
+                </button>
+                <button class="px-20  md:px-6   text-gray-700 flex items-center gap-2">
+                    <img :src="asset('web/images/share.png')"/>
+                    <p class="font-medium text-normal text-slate-600 ">Share</p>
+                </button>
+            </div>
         </div>
 
-        <!-- Key Attributes Grid with Icons -->
-        <div v-if="ad.attributes && Object.keys(ad.attributes).length > 0" class="mb-6">
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <!-- Divider -->
+        <div class="border-t border-gray-200 mb-6"></div>
+
+
+
+        <!-- Description Section -->
+        <div class="mb-6">
+            <h3 class="text-xlarge font-semibold text-slate-700 mb-8">Description</h3>
+            <p class="text-gray-700 font-medium text-large leading-relaxed whitespace-pre-line mb-4">
+                {{ ad.description }}
+            </p>
+            <div v-if="ad.attributes && ad.attributes.mileage" class="text-gray-700 mb-2">
+                Mileage: {{ formatAttributeValue(ad.attributes.mileage) }} kms
+            </div>
+            <div class="text-gray-700 mb-2">
+                GCC Specs
+            </div>
+            <div class="mt-4">
+                <p class="text-slate-600">Call / Whatsapp us:</p>
+                <p class="text-slate-600">+971528542444</p>
+                <p class="text-slate-600">+971529340555</p>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="border-t border-gray-200 mb-6"></div>
+
+
+        <!-- Highlights Section -->
+        <div v-if="ad.attributes && Object.keys(ad.attributes).length > 0" class="mb-8">
+            <h3 class="text-xlarge font-semibold text-slate-700 mb-8">Highlights</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-8">
                 <div
-                    v-for="(attrData, key) in ad.attributes"
+                    v-for="(attrData, key) in getHighlightAttributes()"
+                    :key="key"
+                    class="flex items-center gap-3"
+                >
+                    <!-- Icon -->
+                    <div class="flex-shrink-0">
+                        <img
+                            v-if="getAttributeIcon(key) === 'fuel'"
+                            class="w-6 h-6 text-gray-700"
+                            :src="asset('web/images/fuel.png')"
+                        />
+                        <img
+                            v-else-if="getAttributeIcon(key) === 'calendar'"
+                            class="w-6 h-6 text-gray-700"
+                            :src="asset('web/images/calender.png')"
+                        />
+                        <img
+                            v-else-if="getAttributeIcon(key) === 'gear'"
+                            class="w-6 h-6 text-gray-700"
+                            :src="asset('web/images/transmission.png')"
+                        />
+                        <!-- Car/Minivan Icon -->
+                        <svg
+                            v-else-if="getAttributeIcon(key) === 'car'"
+                            class="w-6 h-6 text-gray-700"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"
+                            />
+                        </svg>
+                        <svg
+                            v-else-if="getAttributeIcon(key) === 'palette'"
+                            class="w-6 h-6 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"
+                            />
+                        </svg>
+                        <img
+                            v-else-if="getAttributeIcon(key) === 'gauge'"
+                            class="w-5 h-5 text-gray-700"
+                            :src="asset('web/images/milage.png')"
+                        />
+                        <img
+                            v-else
+                            class="w-6 h-6 text-gray-700"
+                            :src="asset('web/images/CAR.png')"
+                            />
+                    </div>
+
+                    <!-- Value -->
+                    <div class="flex-1">
+                        <div class="text-normal font-medium text-slate-400">
+                            {{ formatAttributeName(key) }}
+                        </div>
+                        <div class="text-normal font-medium text-slate-600">
+                            {{ formatAttributeValue(
+                                typeof attrData === 'object' && attrData !== null && 'value' in attrData
+                                    ? attrData.value
+                                    : attrData,
+                                typeof attrData === 'object' && attrData !== null && 'type' in attrData
+                                    ? attrData.type
+                                    : undefined
+                            ) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Divider -->
+        <div class="border-t border-gray-200 mb-6"></div>
+
+        <!-- More details Section -->
+        <div v-if="ad.attributes && Object.keys(getMoreDetailsAttributes()).length > 0" class="mb-10">
+            <h3 class="text-xlarge font-semibold text-slate-700 mb-8">More details</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
+                <div
+                    v-for="(attrData, key) in getMoreDetailsAttributes()"
                     :key="key"
                     class="flex items-center gap-3"
                 >
@@ -246,16 +437,16 @@ const tags = computed(() => {
 
                     <!-- Value -->
                     <div class="flex-1">
-                        <div class="text-sm text-gray-600">
+                        <div class="text-normal font-medium text-slate-400">
                             {{ formatAttributeName(key) }}
                         </div>
-                        <div class="text-base font-medium text-gray-900">
+                        <div class="text-large font-medium text-slate-600">
                             {{ formatAttributeValue(
-                                typeof attrData === 'object' && attrData !== null && 'value' in attrData 
-                                    ? attrData.value 
+                                typeof attrData === 'object' && attrData !== null && 'value' in attrData
+                                    ? attrData.value
                                     : attrData,
-                                typeof attrData === 'object' && attrData !== null && 'type' in attrData 
-                                    ? attrData.type 
+                                typeof attrData === 'object' && attrData !== null && 'type' in attrData
+                                    ? attrData.type
                                     : undefined
                             ) }}
                         </div>
@@ -264,15 +455,42 @@ const tags = computed(() => {
             </div>
         </div>
 
-        <!-- Tags/Buttons at Bottom -->
-        <div v-if="tags.length > 0" class="flex flex-wrap gap-2 pt-4 border-t border-gray-200">
-            <span
-                v-for="(tag, index) in tags"
-                :key="index"
-                class="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-full"
-            >
-                {{ tag }}
-            </span>
+        <!-- Ad ID and Actions -->
+        <div class="flex items-center justify-between pt-4">
+            <div class="text-large font-medium text-slate-600">
+                Ad ID: {{ ad.id || 'N/A' }}
+            </div>
+            <div class="flex items-center gap-20">
+                <button class="text-large font-medium text-slate-600 flex items-center gap-1">
+                    <img class="h-5" :src="asset('assets/web/images/flag.png')" />
+                    Flag
+                </button>
+                <button class="text-normal font-medium text-slate-600  flex items-center gap-1">
+                    <img class="h-5" :src="asset('assets/web/images/block.png')" />
+                    Block ad
+                </button>
+            </div>
         </div>
+        <!-- Divider -->
+        <div class="border-t border-gray-200 mt-4"></div>
+
+        <!-- Related Searches Section -->
+        <div class="mt-6 mb-8">
+            <h3 class="text-xlarge font-semibold text-slate-700 mb-6">Related Searches</h3>
+            <div class="flex flex-wrap gap-3">
+                <button
+                    v-for="search in relatedSearches"
+                    :key="search"
+                    class="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded-4xl text-normal font-medium text-slate-600 hover:bg-gray-50 hover:border-gray-400 transition-colors"
+                >
+                    <img class="w-4 h-4" :src="asset('assets/web/images/Search.png')" />
+                    {{ search }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="border-t border-gray-200 mt-4"></div>
+
     </div>
 </template>
