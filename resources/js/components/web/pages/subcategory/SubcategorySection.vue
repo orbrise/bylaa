@@ -45,7 +45,7 @@ const { route } = useRoute();
                <div
     class="relative h-50 md:h-52 lg:h-50 xl:h-64 overflow-hidden bg-cover bg-no-repeat"
     :style="{
-        backgroundImage: `url(${asset('assets/web/images/Cycle.png')})`,
+        backgroundImage: `url(${asset('assets/web/images/sample.png')})`,
         backgroundSize: '100%',
         backgroundPosition: 'center 10%',
     }"

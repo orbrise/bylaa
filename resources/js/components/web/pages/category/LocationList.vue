@@ -39,17 +39,17 @@ const locations = [
                         d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                 </svg>
-                <h2 class="text-lg font-medium text-gray-900">Choose Location</h2>
+                <h2 class="text-lg font-medium text-slate-600">Choose Location</h2>
             </div>
         </div>
-        
+
         <!-- Location List -->
         <div class="divide-y divide-gray-200">
             <Link
                 v-for="location in locations"
                 :key="location"
                 :href="`/categoryListing?location=${encodeURIComponent(location.toLowerCase().replace(/\s+/g, '-'))}`"
-                class="block px-4 py-3 text-sm text-gray-900 hover:bg-gray-50 transition-colors"
+                class="block px-4 py-3 text-lg font-medium text-slate-600 hover:bg-gray-50 transition-colors"
             >
                 {{ location }}
             </Link>

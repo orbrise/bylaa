@@ -159,7 +159,7 @@ const getCategoryColor = (category: Category) => {
 
                             <!-- Category Name with Faded Overlay Effect -->
                             <div class="relative flex-1">
-                                <span class="font-medium text-gray-900 relative z-10">
+                                <span class="font-medium text-lg text-slate-600 relative z-10">
                                     {{ category.name }}
                                 </span>
 
@@ -231,7 +231,7 @@ const getCategoryColor = (category: Category) => {
                     </div>
 
                     <!-- Category Name -->
-                    <span class="font-medium text-gray-900">
+                    <span class="font-medium text-lg text-slate-600">
                         {{ category.name }}
                     </span>
                 </Link>
@@ -255,17 +255,17 @@ const getCategoryColor = (category: Category) => {
                         <Link
                             v-if="isSubcategoryActive(subcat.slug)"
                             :href="route('categoryListing', { slug: subcat.slug })"
-                            class="block px-4 py-1 text-sm text-red-400 hover:text-red-700 hover:bg-red-50 transition-colors font-medium"
+                            class="flex items-center gap-2 px-4 py-1 text-lg text-red-400 transition-colors font-semibold"
                         >
                            <!-- Icon -->
-
-                            >> {{ subcat.name }}
+                             <img :src="asset('web/images/rightarrows.png')" >
+                             {{ subcat.name }}
                         </Link>
                         <!-- Regular subcategory -->
                         <Link
                             v-else
                             :href="route('categoryListing', { slug: subcat.slug })"
-                            class="block px-4 py-1 text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-100 transition-colors"
+                            class="block px-4 py-1 text-lg font-medium text-slate-600 hover:bg-gray-50 transition-colors"
                         >
                            <!-- Icon -->
 

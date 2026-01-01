@@ -18,8 +18,8 @@ import { Head } from '@inertiajs/vue3';
         <!-- Sell/Rent Home Section - Right after search bar -->
         <SellRentHomeSection />
 
-        <div class="container mx-auto px-8 py-8">
-            <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div class="container mx-auto px-8 py-8 bgc-main">
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 ">
                 <!-- LEFT PANEL -->
                 <div class="lg:col-span-8 ">
                     <LocationsSection />

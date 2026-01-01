@@ -226,7 +226,7 @@ const seeAllCategories = {
 </script>
 
 <template>
-    <header class="sticky top-0 z-[1000] bg-white shadow-sm">
+    <header class="sticky top-0 z-[1000] bg-white">
         <!-- Top Header Bar -->
         <div class="container mx-auto px-8 py-2 sm:px-6 lg:px-11">
             <!-- Small/Medium simplified header (logo centered + login on right) -->
