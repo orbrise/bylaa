@@ -4,6 +4,9 @@ import type { FormattedAd } from '@/types';
 import { useRoute } from '@/composables/useRoute';
 import { ref, computed } from 'vue';
 import { asset } from '@/lib/utils';
+import PostAdBanner from '../../PostAdBanner.vue';
+import CategoryDescription from '../../CategoryDescription.vue';
+import LastViewedAds from '../ad/LastViewedAds.vue';
 
 interface AdCardDetailsProps {
     ad: FormattedAd;
@@ -288,7 +291,6 @@ const tags = computed(() => {
                     </div>
                 </div>
             </div>
-
             <!-- Tags at Bottom -->
             <div v-if="tags.length > 0" class="flex flex-wrap gap-4 pt-4 ">
                 <span
@@ -302,6 +304,21 @@ const tags = computed(() => {
             </div>
         </div>
     </Link>
+    <PostAdBanner/>
+
+    <!-- Divider -->
+        <div class="border-t border-gray-200 "></div>
+
+    <!-- Post Free Ad Button -->
+         <div class="justify-center items-center pt-6 w-60 mx-auto mb-15">
+             <Link
+                 :href="route('post')"
+                 class=" bg-gray-100 border rounded-md border-gray-600/50 text-slate-600 font-semibold text-xlarge items-center gap-2 px-6 flex justify-center py-3"
+             >
+                  <img class="h-5" :src="asset('web/images/post.png')" >
+                 Post Free Ad
+             </Link>
+         </div>
 </template>
 
 <style scoped>

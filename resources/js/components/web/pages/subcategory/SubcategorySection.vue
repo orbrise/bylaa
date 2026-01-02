@@ -2,6 +2,8 @@
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
+import UserProfile from '@/components/web/UserProfile.vue';
+import PostAdBanner from '../../PostAdBanner.vue';
 
 interface Subcategory {
     id: number;

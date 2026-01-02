@@ -146,21 +146,21 @@ const sendQuestion = (question: string) => {
                     />
                 </div>
 
-                <!-- Username + Follow -->
-                <div class="flex items-center justify-between px-1 py-4">
-                    <a
-                        href="#"
-                        class="font-semibold text-normal text-blue-700 "
-                    >
-                        {{ seller?.name || 'Unknown User' }}
-                    </a>
+                    <!-- Username + Follow -->
+                    <div class="flex items-center justify-between px-1 py-4">
+                        <a
+                            href="#"
+                            class="font-semibold text-normal text-blue-700 "
+                        >
+                            {{ seller?.name || 'Unknown User' }}
+                        </a>
 
-                    <button
-                        class="rounded-md border border-blue-700 px-4 py-1.5 text-normal font-medium text-blue-600 hover:bg-blue-50"
-                    >
-                        Follow
-                    </button>
-                </div>
+                        <button
+                            class="rounded-md border border-blue-700 px-4 py-1.5 text-normal font-medium text-blue-600 hover:bg-blue-50"
+                        >
+                            Follow
+                        </button>
+                    </div>
 
                 <!-- Stats -->
                 <div class="mb-4 flex justify-between">

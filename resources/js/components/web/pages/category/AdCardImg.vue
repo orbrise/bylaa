@@ -4,6 +4,7 @@ import type { FormattedAd } from '@/types';
 import { useRoute } from '@/composables/useRoute';
 import { computed } from 'vue';
 import { asset } from '@/lib/utils';
+import PostAdBanner from '../../PostAdBanner.vue';
 
 interface AdCardImgProps {
     ad: FormattedAd;

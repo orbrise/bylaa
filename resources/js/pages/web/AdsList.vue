@@ -7,6 +7,8 @@ import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/Web
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
 import { computed, ref } from 'vue';
 import type { Ad, AdCategory, Pagination } from '@/types';
+import CategoryDescription from '@/components/web/CategoryDescription.vue';
+import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
 
 interface Category {
     id: number;
@@ -105,6 +107,8 @@ const buttons = [
                 </div>
             </div>
         </div>
+        <CategoryDescription/>
+        <FloatingActionButtons/>
     </WebLayout>
 </template>
 
