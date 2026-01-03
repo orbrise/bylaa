@@ -1,5 +1,5 @@
 <template>
-    
+
     <div class="bg-gray-100/30 min-h-screen p-4 md:p-6">
 
         <div class="flex flex-col lg:flex-row gap-4 md:gap-6 max-w-7xl mx-auto">
@@ -25,17 +25,17 @@
                                 <img :src="asset('assets/web/images/user.png')" class="" />
                             </div>
                             <div class="bgc-aed-btn rounded-full p-1.5 flex items-center justify-center mt-6">
-                                <img :src="asset('assets/web/images/calender1.png')" class="" />
+                                <img :src="asset('assets/web/images/calender1.png')" class=" " />
                             </div>
                             <div
                                 class="bgc-aed-btn rounded-full p-1.5 flex items-center justify-center mt-6 ">
-                                <img :src="asset('assets/web/images/userid.png')" class="w-7 h-4 " />
+                                <img :src="asset('assets/web/images/userid.png')" class=" " />
                             </div>
                         </div>
                         <div>
                             <!-- Followers/Following -->
                             <div class=" text-slate-600 mb-6 ">
-                                <span class="text-normal font-medium text-sm md:text-base">Followers: {{
+                                <span class=" text-normal font-medium ">Followers: {{
                                     userData.followers }} |
                                     Following: {{ userData.following }}</span>
                             </div>
@@ -106,10 +106,10 @@
                 </div>
             </div>
         </div>
-    <div class="pt-15 pb-5 ">
+    <div class="pt-15  ">
     <FloatingActionButtons />
 </div>
-<WebFooter />
+
     </div>
 
 </template>

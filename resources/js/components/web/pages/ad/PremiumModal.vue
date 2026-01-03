@@ -5,6 +5,7 @@ import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 import DialogHeader from '@/components/ui/dialog/DialogHeader.vue';
 import DialogTitle from '@/components/ui/dialog/DialogTitle.vue';
 import DialogDescription from '@/components/ui/dialog/DialogDescription.vue';
+import { asset } from '@/lib/utils'
 
 interface Props {
     open?: boolean;
@@ -65,172 +66,140 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
 
 <template>
     <Dialog v-model:open="isOpen">
-        <DialogContent class="max-w-4xl max-h-[90vh] overflow-y-auto bg-white">
+        <DialogContent class=" max-h-[90vh] w-[500%] overflow-y-auto bg-white">
             <DialogHeader>
-                <DialogTitle class="text-2xl font-bold text-gray-900">
+                <DialogTitle class="font-semibold text-[40px] text-neutral-700  text-center">
                     Instant Notifications
                 </DialogTitle>
-                <DialogDescription class="text-base text-gray-600">
+                <DialogDescription class="text-2xlarge font-semibold text-slate-600 text-center">
                     Upgrade to a premium Account to see new ads before others!
                 </DialogDescription>
             </DialogHeader>
 
             <!-- Duration Selection -->
-            <div class="flex gap-3 mb-6">
-                <button
-                    v-for="(duration, key) in durationPrices"
-                    :key="key"
-                    @click="selectedDuration = key as '1' | '3' | '6'"
-                    :class="[
-                        'px-6 py-2 rounded-full font-medium transition-colors',
-                        selectedDuration === key
-                            ? 'bg-green-600 text-white'
-                            : 'bg-gray-200 text-gray-700 hover:bg-gray-300',
-                    ]"
-                >
-                    {{ duration.label }}
-                </button>
+            <div class="flex gap-3 mb-6 text-center justify-center py-1">
+                <div class="border rounded-full border-gray-200 py-2">
+                    <button v-for="(duration, key) in durationPrices" :key="key"
+                        @click="selectedDuration = key as '1' | '3' | '6'" :class="[
+                            'px-6 py-2 rounded-full font-semibold text-2xlarge text-center transition-colors',
+                            selectedDuration === key
+                                ? 'bgc-active-btn text-white'
+                                : ' text-slate-600',
+                        ]">
+                        {{ duration.label }}
+                    </button>
+                </div>
             </div>
 
             <!-- Account Comparison -->
-            <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <div class="grid md:grid-cols-2 gap-6 mb-8 w-2xl mx-auto">
                 <!-- Free Account -->
-                <div class="border border-gray-200 rounded-lg p-6 bg-white">
-                    <h3 class="text-xl font-bold text-gray-900 mb-1">Free Account</h3>
-                    <p class="text-sm text-gray-600 mb-4">Explore basic features</p>
-                    <div class="text-2xl font-bold text-gray-900 mb-4">
-                        AED 0.00 <span class="text-sm font-normal text-gray-600">Forever</span>
+                <div class="border border-gray-200 rounded-lg p-6 bg-white ">
+                    <h3 class="text-2xlarge font-semibold text-slate-600 mb-1">Free Account</h3>
+                    <p class="text-xlarge font-medium text-slate-400 mb-4">Explore basic features</p>
+                    <div class="text-4xlarge font-bold text-slate-600 mb-4">
+                        AED 0.00 <span class="text-normal font-medium text-slate-400">Forever</span>
                     </div>
                     <button
-                        class="w-full py-2.5 px-4 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors mb-4"
-                    >
+                        class="w-full py-2.5 px-4 border-2 border-gray-300 rounded-lg text-2xlarge text-slate-600 font-semibold hover:bg-gray-50 transition-colors mb-4">
                         Get Started
                     </button>
                     <div class="space-y-2 mb-4">
-                        <p class="text-sm font-semibold text-gray-900 mb-2">What you get:</p>
-                        <div
-                            v-for="(feature, index) in freeAccountFeatures"
-                            :key="index"
-                            class="flex items-center gap-2 text-sm text-gray-700"
-                        >
-                            <svg
-                                class="w-5 h-5 text-green-600 shrink-0"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M5 13l4 4L19 7"
-                                />
-                            </svg>
+                        <p class="text-2xlarge font-medium text-slate-600 mb-2">What you get:</p>
+                        <div v-for="(feature, index) in freeAccountFeatures" :key="index"
+                            class="flex items-center gap-2 text-xlarge font-medium text-slate-400">
+                            <img :src="asset('assets/web/images/tick.png')" class="" />
                             <span>{{ feature }}</span>
                         </div>
                     </div>
-                    <a href="#" class="text-sm text-blue-600 hover:underline">View all benefit</a>
+                    <a href="#" class="text-large font-medium text-sky-400 hover:underline ">View all benefit</a>
                 </div>
 
                 <!-- Premium Account -->
-                <div class="border-2 border-blue-600 rounded-lg p-6 bg-blue-50">
-                    <h3 class="text-xl font-bold text-gray-900 mb-1">Premium</h3>
-                    <p class="text-sm text-gray-600 mb-4">Best for getting noticed</p>
-                    <div class="text-2xl font-bold text-gray-900 mb-4">
-                        AED {{ currentPrice.toFixed(2) }} <span class="text-sm font-normal text-gray-600">/month</span>
+                <div class="border border-gray-200 rounded-lg p-6">
+                    <h3 class="text-2xlarge font-semibold text-slate-600 mb-1">Premium</h3>
+                    <p class="text-xlarge font-medium text-slate-400 mb-4">Best for getting noticed</p>
+                    <div class="text-4xlarge font-bold text-slate-600 mb-4">
+                        AED {{ currentPrice.toFixed(2) }} <span class="text-normal font-medium text-slate-400">/month</span>
                     </div>
                     <button
-                        class="w-full py-2.5 px-4 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors mb-4"
-                    >
+                        class="w-full py-2.5 px-4  rounded-lg text-2xlarge text-white font-semibold bgc-aed-btn transition-colors mb-4">
                         Get Started
                     </button>
                     <div class="space-y-2 mb-4">
-                        <p class="text-sm font-semibold text-gray-900 mb-2">All free benefits, plus:</p>
-                        <div
-                            v-for="(feature, index) in premiumFeatures"
-                            :key="index"
-                            class="flex items-center gap-2 text-sm text-gray-700"
-                        >
-                            <svg
-                                class="w-5 h-5 text-green-600 shrink-0"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M5 13l4 4L19 7"
-                                />
-                            </svg>
+                        <p class="text-2xlarge font-medium text-slate-600 mb-2">All free benefits, plus:</p>
+                        <div v-for="(feature, index) in premiumFeatures" :key="index"
+                            class="flex items-center gap-2 text-xlarge font-medium text-slate-400">
+                            <img :src="asset('assets/web/images/tick.png')" class="" />
                             <span>{{ feature }}</span>
                         </div>
                     </div>
-                    <a href="#" class="text-sm text-blue-600 hover:underline">View all benefit</a>
+                    <a href="#" class="text-large font-medium text-sky-400 hover:underline">View all benefit</a>
                 </div>
             </div>
 
             <!-- Detailed Comparison Table -->
-            <div class="border-t border-gray-200 pt-8 mt-8">
+            <div class=" pt-5 py-10">
                 <div class="text-center mb-8">
-                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Compare Premium Benefits</h3>
-                    <p class="text-base text-gray-600">Pick the account that's right for you!</p>
+                    <h3 class="font-semibold text-[40px] text-neutral-700  text-center mb-2">Compare Premium Benefits</h3>
+                    <p class="text-2xlarge font-semibold text-slate-600 text-center">Pick the account that's right for you!</p>
                 </div>
-                
+
                 <div class="overflow-x-auto">
                     <table class="w-full border-collapse">
                         <thead>
                             <tr class="border-b-2 border-gray-300">
-                                <th class="text-left py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">Feature</th>
-                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">Free Account</th>
-                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-blue-50">Premium</th>
+                                <th class="text-left py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50 items-end">What you get:</th>
+                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">
+                                    <div class="text-2xlarge font-semibold text-slate-600 mb-1">Free Account</div>
+                                    <div class="text-xlarge font-medium text-slate-400 mb-2">Explore basic features</div>
+                                    <div class="text-4xlarge font-bold text-slate-600 mb-2">
+                                        AED 0.00 <span class="text-normal font-medium text-slate-400">Forever</span>
+                                    </div>
+                                    <button class="w-full py-2.5 px-4 border-2 border-gray-300 rounded-lg text-2xlarge text-slate-600 font-semibold hover:bg-gray-50 transition-colors">
+                                        Get Started
+                                    </button>
+                                </th>
+                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-blue-50">
+                                    <div class="text-2xlarge font-semibold text-slate-600 mb-1">Premium</div>
+                                    <div class="text-xlarge font-medium text-slate-400 mb-2">Best for getting noticed</div>
+                                    <div class="text-4xlarge font-bold text-slate-600 mb-2">
+                                        AED {{ currentPrice.toFixed(2) }} <span class="text-normal font-medium text-slate-400">/month</span>
+                                    </div>
+                                    <button class="w-full py-2.5 px-4 rounded-lg text-2xlarge text-white font-semibold bgc-aed-btn transition-colors">
+                                        Get Started
+                                    </button>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr
-                                v-for="(feature, index) in comparisonFeatures"
-                                :key="index"
-                                class="border-b border-gray-200 hover:bg-gray-50 transition-colors"
-                            >
+                            <tr v-for="(feature, index) in comparisonFeatures" :key="index"
+                                class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
+
                                 <td class="py-4 px-6 text-base font-medium text-gray-900">{{ feature.name }}</td>
                                 <td class="py-4 px-6 text-center">
                                     <span v-if="feature.free === false" class="text-gray-400 text-xl">—</span>
-                                    <span v-else-if="feature.free === true" class="text-green-600 inline-flex items-center justify-center">
-                                        <svg
-                                            class="w-6 h-6"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                stroke-width="2.5"
-                                                d="M5 13l4 4L19 7"
-                                            />
+                                    <span v-else-if="feature.free === true"
+                                        class="text-green-600 inline-flex items-center justify-center">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                d="M5 13l4 4L19 7" />
                                         </svg>
                                     </span>
                                     <span v-else class="text-base text-gray-700 font-medium">{{ feature.free }}</span>
                                 </td>
+
                                 <td class="py-4 px-6 text-center bg-blue-50/30">
                                     <span v-if="feature.premium === false" class="text-gray-400 text-xl">—</span>
-                                    <span v-else-if="feature.premium === true" class="text-green-600 inline-flex items-center justify-center">
-                                        <svg
-                                            class="w-6 h-6"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                stroke-width="2.5"
-                                                d="M5 13l4 4L19 7"
-                                            />
+                                    <span v-else-if="feature.premium === true"
+                                        class="text-green-600 inline-flex items-center justify-center">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                d="M5 13l4 4L19 7" />
                                         </svg>
                                     </span>
-                                    <span v-else class="text-base text-gray-700 font-medium">{{ feature.premium }}</span>
+                                    <span v-else class="text-base text-gray-700 font-medium">{{ feature.premium
+                                        }}</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -240,4 +209,3 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
         </DialogContent>
     </Dialog>
 </template>
-
