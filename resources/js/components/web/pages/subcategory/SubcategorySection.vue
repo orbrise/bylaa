@@ -100,7 +100,7 @@ const { route } = useRoute();
             />
         </div>
 
-        <h3 class="flex-1 text-xl font-semibold text-gray-900 group-hover:text-red-400">
+        <h3 class="flex-1 text-xlarge font-semibold text-gray-900 group-hover:text-red-400">
             {{ subcategory.name }}
         </h3>
     </div>
@@ -117,6 +117,9 @@ const { route } = useRoute();
             <p class="text-gray-500">No subcategories available.</p>
         </div>
     </div>
+
+
+
 </template>
 
 <style scoped>

@@ -1,5 +1,7 @@
 <template>
+    
     <div class="bg-gray-100/30 min-h-screen p-4 md:p-6">
+
         <div class="flex flex-col lg:flex-row gap-4 md:gap-6 max-w-7xl mx-auto">
             <!-- Left Card - 35% width -->
             <div class="w-full lg:w-[30%] bg-white rounded-lg shadow-sm p-4 md:p-6">
@@ -104,7 +106,12 @@
                 </div>
             </div>
         </div>
+    <div class="pt-15 pb-5 ">
+    <FloatingActionButtons />
+</div>
+<WebFooter />
     </div>
+
 </template>
 
 <script setup lang="ts">
@@ -118,6 +125,9 @@ import {
     UserPlus,
     ChevronDown
 } from 'lucide-vue-next'
+import FloatingActionButtons from './pages/ad/FloatingActionButtons.vue'
+import WebFooter from './general/WebFooter.vue'
+import WebHeader from './general/WebHeader.vue'
 
 interface Props {
     userData?: {
