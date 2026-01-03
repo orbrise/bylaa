@@ -204,5 +204,38 @@ class WebController extends Controller
             'categories' => $categories,
         ]);
     }
+
+    /**
+     * Display the seller profile page.
+     */
+    public function sellerProfile(string $id): Response
+    {
+        // Find seller by ID (assuming seller is a User model)
+        $seller = \App\Models\User::find($id);
+
+        if (!$seller) {
+            abort(404);
+        }
+
+        // Format seller data for the profile page
+        $sellerData = [
+            'id' => $seller->id,
+            'name' => $seller->name,
+            'location' => $seller->city ?? $seller->address ?? 'Unknown',
+            'profilePicture' => $seller->avatar ?? 'https://picsum.photos/seed/' . $seller->id . '/200/200.jpg',
+            'followers' => $seller->followers_count ?? 0,
+            'following' => $seller->following_count ?? 0,
+            'registered' => $seller->created_at ? $seller->created_at->diffForHumans() : 'Unknown',
+            'description' => $seller->bio ?? '',
+            'company' => $seller->company ?? '',
+            'contactPerson' => $seller->name,
+            'address' => $seller->address ?? '',
+            'fullDescription' => $seller->bio ?? '',
+        ];
+
+        return Inertia::render('web/SellerProfile', [
+            'seller' => $sellerData,
+        ]);
+    }
 }
 

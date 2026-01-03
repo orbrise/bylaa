@@ -98,7 +98,7 @@
                             <p class="text-slate-600 text-normal font-medium">{{ userData.contactPerson }}</p>
                             <p class="text-slate-600 text-normal font-medium mt-4">{{ userData.address }}</p>
                             <p class="text-slate-600 text-normal font-medium ">{{ userData.location }}</p>
-                            <p class="text-slate-600 mt-2 text-normal font-medium mt-10">{{ userData.fullDescription }}</p>
+                            <p class="text-slate-600 text-normal font-medium mt-10">{{ userData.fullDescription }}</p>
                         </div>
                     </div>
                 </div>
@@ -108,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { asset } from '@/lib/utils'
 import {
     MapPin,
@@ -119,23 +119,44 @@ import {
     ChevronDown
 } from 'lucide-vue-next'
 
+interface Props {
+    userData?: {
+        id?: string | number;
+        name?: string;
+        location?: string;
+        profilePicture?: string;
+        followers?: number;
+        following?: number;
+        registered?: string;
+        description?: string;
+        company?: string;
+        contactPerson?: string;
+        address?: string;
+        fullDescription?: string;
+    };
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    userData: () => ({
+        name: 'Omer Khalid',
+        location: 'Dubai',
+        profilePicture: 'https://picsum.photos/seed/omer-khalid/200/200.jpg',
+        followers: 4,
+        following: 0,
+        registered: '8+ years ago',
+        description: 'SELL AND PURCHASE ALL KIND OF LUXURY CAR IN U.A.E',
+        company: 'Royal Motors',
+        contactPerson: 'Raja Ammar',
+        address: 'ras alkhor industrial area 2 showroom 11 building 2',
+        fullDescription: 'SELL AND PURCHASE ALL KIND OF LUXURY CAR IN ALL OUR THE U.A.E'
+    })
+})
+
 // Reactive data
 const activeNav = ref('imprint')
 
-// User data
-const userData = ref({
-    name: 'Omer Khalid',
-    location: 'Dubai',
-    profilePicture: 'https://picsum.photos/seed/omer-khalid/200/200.jpg',
-    followers: 4,
-    following: 0,
-    registered: '8+ years ago',
-    description: 'SELL AND PURCHASE ALL KIND OF LUXURY CAR IN U.A.E',
-    company: 'Royal Motors',
-    contactPerson: 'Raja Ammar',
-    address: 'ras alkhor industrial area 2 showroom 11 building 2',
-    fullDescription: 'SELL AND PURCHASE ALL KIND OF LUXURY CAR IN ALL OUR THE U.A.E'
-})
+// Use props data or fallback to defaults
+const userData = computed(() => props.userData)
 
 // Navigation items
 const navItems = ref([

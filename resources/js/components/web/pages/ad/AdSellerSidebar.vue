@@ -58,6 +58,10 @@ const revealPhone = () => {
 
 const showMoreQuestions = ref(false);
 
+const emits = defineEmits<{
+    'show-premium': [];
+}>();
+
 const quickQuestions = [
     'Is this still available?',
     'What condition is it in?',
@@ -148,12 +152,12 @@ const sendQuestion = (question: string) => {
 
                     <!-- Username + Follow -->
                     <div class="flex items-center justify-between px-1 py-4">
-                        <a
-                            href="#"
-                            class="font-semibold text-normal text-blue-700 "
+                        <Link
+                            :href="seller?.id ? `/seller/${seller.id}` : '#'"
+                            class="font-semibold text-normal text-blue-700 hover:underline"
                         >
                             {{ seller?.name || 'Unknown User' }}
-                        </a>
+                        </Link>
 
                         <button
                             class="rounded-md border border-blue-700 px-4 py-1.5 text-normal font-medium text-blue-600 hover:bg-blue-50"
@@ -215,7 +219,8 @@ const sendQuestion = (question: string) => {
 
                 <!-- Imprint -->
                 <button
-                    class="text-normal  mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600 py-2.5 font-medium text-slate-600 "
+                    @click="emits('show-premium')"
+                    class="text-normal  mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600 py-2.5 font-medium text-slate-600 hover:bg-blue-50 transition-colors"
                 >
                     <svg
                         class="h-4 w-4"
@@ -319,12 +324,19 @@ const sendQuestion = (question: string) => {
 
                 <!-- Username + Follow -->
                 <div class="flex items-center justify-between px-1 py-4">
-                    <a
-                        href="#"
-                        class="font-semibold text-normal text-blue-700 "
+                    <Link
+                        v-if="seller?.id"
+                        :href="`/seller/${seller.id}`"
+                        class="font-semibold text-normal text-blue-700 hover:underline"
                     >
                         {{ seller?.name || 'Unknown User' }}
-                    </a>
+                    </Link>
+                    <span
+                        v-else
+                        class="font-semibold text-normal text-blue-700"
+                    >
+                        {{ seller?.name || 'Unknown User' }}
+                    </span>
 
                     <button
                         class="rounded-md border border-blue-700 px-4 py-1.5 text-normal font-medium text-blue-600 hover:bg-blue-50"

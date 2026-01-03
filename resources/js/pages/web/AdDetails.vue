@@ -7,8 +7,9 @@ import AdListSection from '@/components/web/pages/ad/AdListSection.vue';
 import LastViewedAds from '@/components/web/pages/ad/LastViewedAds.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
 import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
+import PremiumModal from '@/components/web/pages/ad/PremiumModal.vue';
 import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { AdDetails, FormattedAd } from '@/types';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
@@ -67,7 +68,8 @@ const ad = computed((): AdDetails => {
     };
 });
 
-const siteName = 'Bylaa'
+const siteName = 'Bylaa';
+const showPremiumModal = ref(false);
 
 const Ad = {
     title: 'Mercedes G63',
@@ -94,6 +96,10 @@ const Ad = {
         </div>
             <!-- Full-width horizontal line -->
             <hr class="w-full border-gray-200 pb-2 " />
+
+        <!-- Premium Modal - Overlay -->
+        <PremiumModal v-model:open="showPremiumModal" />
+
         <!-- Main Content with Navigation and Sidebar -->
         <div class="container mx-auto px-8 py-5 sm:px-6 lg:px-11">
             <div class="lg:flex lg:gap-8">
@@ -156,6 +162,7 @@ const Ad = {
                         :seller="ad.seller"
                         :ad-id="ad.id"
                         :phone-number="ad.phoneNumber"
+                        @show-premium="showPremiumModal = true"
                     />
                 </div>
             </div>

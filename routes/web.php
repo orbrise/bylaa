@@ -14,6 +14,7 @@ Route::get('/', [WebController::class, 'home'])->name('home');
 Route::get('category/{slug}', [CategoryController::class, 'index'])->name('category');
 Route::get('categoryListing/{slug?}', [AdListingController::class, 'index'])->name('categoryListing');
 Route::get('ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details');
+Route::get('seller/{id}', [WebController::class, 'sellerProfile'])->name('seller.profile');
 Route::get('my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');
 
