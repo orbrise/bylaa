@@ -114,7 +114,7 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                             class="flex items-center gap-2 text-sm text-gray-700"
                         >
                             <svg
-                                class="w-5 h-5 text-green-600 flex-shrink-0"
+                                class="w-5 h-5 text-green-600 shrink-0"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -152,7 +152,7 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                             class="flex items-center gap-2 text-sm text-gray-700"
                         >
                             <svg
-                                class="w-5 h-5 text-green-600 flex-shrink-0"
+                                class="w-5 h-5 text-green-600 shrink-0"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -172,30 +172,33 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
             </div>
 
             <!-- Detailed Comparison Table -->
-            <div class="border-t border-gray-200 pt-6">
-                <h3 class="text-xl font-bold text-gray-900 mb-1">Compare Premium Benefits</h3>
-                <p class="text-sm text-gray-600 mb-6">Pick the account that's right for you!</p>
+            <div class="border-t border-gray-200 pt-8 mt-8">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Compare Premium Benefits</h3>
+                    <p class="text-base text-gray-600">Pick the account that's right for you!</p>
+                </div>
+                
                 <div class="overflow-x-auto">
-                    <table class="w-full">
+                    <table class="w-full border-collapse">
                         <thead>
-                            <tr class="border-b border-gray-200">
-                                <th class="text-left py-3 px-4 font-semibold text-gray-900">Feature</th>
-                                <th class="text-center py-3 px-4 font-semibold text-gray-900">Free Account</th>
-                                <th class="text-center py-3 px-4 font-semibold text-gray-900">Premium</th>
+                            <tr class="border-b-2 border-gray-300">
+                                <th class="text-left py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">Feature</th>
+                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">Free Account</th>
+                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-blue-50">Premium</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr
                                 v-for="(feature, index) in comparisonFeatures"
                                 :key="index"
-                                class="border-b border-gray-100"
+                                class="border-b border-gray-200 hover:bg-gray-50 transition-colors"
                             >
-                                <td class="py-3 px-4 text-sm text-gray-700">{{ feature.name }}</td>
-                                <td class="py-3 px-4 text-center">
-                                    <span v-if="feature.free === false" class="text-gray-400">—</span>
-                                    <span v-else-if="feature.free === true" class="text-green-600">
+                                <td class="py-4 px-6 text-base font-medium text-gray-900">{{ feature.name }}</td>
+                                <td class="py-4 px-6 text-center">
+                                    <span v-if="feature.free === false" class="text-gray-400 text-xl">—</span>
+                                    <span v-else-if="feature.free === true" class="text-green-600 inline-flex items-center justify-center">
                                         <svg
-                                            class="w-5 h-5 inline-block"
+                                            class="w-6 h-6"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -203,18 +206,18 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
-                                                stroke-width="2"
+                                                stroke-width="2.5"
                                                 d="M5 13l4 4L19 7"
                                             />
                                         </svg>
                                     </span>
-                                    <span v-else class="text-sm text-gray-700">{{ feature.free }}</span>
+                                    <span v-else class="text-base text-gray-700 font-medium">{{ feature.free }}</span>
                                 </td>
-                                <td class="py-3 px-4 text-center">
-                                    <span v-if="feature.premium === false" class="text-gray-400">—</span>
-                                    <span v-else-if="feature.premium === true" class="text-green-600">
+                                <td class="py-4 px-6 text-center bg-blue-50/30">
+                                    <span v-if="feature.premium === false" class="text-gray-400 text-xl">—</span>
+                                    <span v-else-if="feature.premium === true" class="text-green-600 inline-flex items-center justify-center">
                                         <svg
-                                            class="w-5 h-5 inline-block"
+                                            class="w-6 h-6"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -222,12 +225,12 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
-                                                stroke-width="2"
+                                                stroke-width="2.5"
                                                 d="M5 13l4 4L19 7"
                                             />
                                         </svg>
                                     </span>
-                                    <span v-else class="text-sm text-gray-700">{{ feature.premium }}</span>
+                                    <span v-else class="text-base text-gray-700 font-medium">{{ feature.premium }}</span>
                                 </td>
                             </tr>
                         </tbody>
