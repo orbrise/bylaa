@@ -197,7 +197,7 @@ const handleGoogleLogin = () => {
         <div class=" pt-6  text-center">
             <Link
                 href="/forgot-password"
-                class="block text-normal font-medium text-blue-600 hover:text-teal-700 underline" "
+                class="block text-normal font-medium text-blue-600 hover:text-teal-700 underline"
             >
                 Can't access your account?
             </Link>

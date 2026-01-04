@@ -14,9 +14,7 @@ class CategoryController extends Controller
      */
     public function index(string $slug): Response
     {
-        try {
-        // For debugging
-        dump("Loading category via Inertia");
+
         $category = Category::where('slug', $slug)
             ->where('is_active', true)
             ->with(['activeChildren' => function ($query) {
@@ -40,22 +38,15 @@ class CategoryController extends Controller
             ];
         });
 
-        // return 
-        dump("load catregory via inertia ");
-        $view = Inertia::render('web/Category', [
-           'test' => 'INERTIA WORKS',
+        return Inertia::render('web/Category', [
+            'category' => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'description' => $category->description,
+            ],
+            'subcategories' => $subcategories,
         ]);
-        dd($view);
-              // return $view;  // uncomment to actually return
-    } catch (Throwable $e) {
-        // Catch any error and dump
-        dd([
-            'error_message' => $e->getMessage(),
-            'file' => $e->getFile(),
-            'line' => $e->getLine(),
-            'trace' => $e->getTraceAsString(),
-        ]);
-    }
     }
 }
 
