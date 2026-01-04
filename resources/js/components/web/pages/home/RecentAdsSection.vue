@@ -17,7 +17,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
 
 <template>
   <div class="bg-white rounded-lg  p-6 pb-10">
-    <h2 class=" text-2xl font-medium sm:w-full md:w-full lg:w-72 leading-8  text-gray-900 pb-6">
+    <h2 class=" text-xlarge font-medium sm:w-full md:w-full lg:w-52 leading-8  text-bgc-nav pb-6">
       WHAT'S CURRENTLY HAPPENING AT BYLAA?
     </h2>
 
@@ -46,8 +46,8 @@ const marqueeAds = computed(() => [...ads, ...ads])
 
             <!-- text -->
             <div class="flex-1 min-w-0 ">
-              <div class="text-xs text-gray-500 mb-1">New ad:</div>
-              <div class="text-sm font-medium text-gray-900  truncate">
+              <div class="text-xsmall font-medium text-bgc-dark mb-1">New ad:</div>
+              <div class="text-xsmall font-medium text-bgc-darkest                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            truncate">
                 {{ ad.title }}
               </div>
             </div>

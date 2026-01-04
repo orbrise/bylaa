@@ -18,8 +18,8 @@ const props = withDefaults(
 
 <template>
     <section class=" pt-6 bgc-main ">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-10">
-            <div class="bg-gradient-to-r from-[#e0eff5] to-[#f3e5e1] rounded-lg px-2">
+        <div class="container mx-auto  px-8 ">
+            <div class="bg-linear-to-r from-[#e0eff5] to-[#f3e5e1] rounded-lg px-2">
                 <div class="flex flex-col lg:flex-row items-center gap-4 sm:gap-5 md:gap-6 lg:gap-8 lg:pb-0 pb-3">
                     <!-- Left Side - House Image -->
                     <div class=" lg:w-auto flex justify-center lg:justify-start" v-if="props.houseImagePath">
@@ -37,22 +37,22 @@ const props = withDefaults(
                     </div>
 
                     <!-- Center - Text Content -->
-                    <div class="flex-1 flex flex-col justify-center items-center  ">
-                        <h2 class="text-2xl font-medium sm:text-sm md:text-md lg:text-2xl tracking-wider leading-relaxed  text-gray-800 text-center px-2">
+                    <div class="flex-1 flex flex-col justify-center items-center   ">
+                        <h2 class="text-nlarge font-medium sm:text-sm md:text-md  tracking-wider   text-bgc-nav text-center px-2">
                             Looking to sell or rent your home?
                         </h2>
-                        <p class="text-lg sm:text-base md:text-xl  leading-loose text-gray-600 text-center px-2">
+                        <p class="text-large sm:text-normal md:text-large pt-1.5  text-bgc-nav text-center px-2">
                             Reach more buyers or renters
                         </p>
                     </div>
 
                     <!-- Right Side - Button -->
-                    <div class="w-full lg:w-auto flex justify-center lg:justify-end">
+                    <div class="w-full lg:w-auto flex  justify-center lg:justify-end">
                         <Link
                             :href="route('post')"
-                            class="inline-flex items-center justify-center rounded-md gap-2 w-full lg:w-auto lg:mr-6 sm:w-auto px-4 py-2.5 sm:py-3 bg-white border border-gray-300 text-sm sm:text-base text-gray-800 font-medium hover:bg-gray-50 transition-colors"
+                            class="inline-flex items-center justify-center rounded-md gap-2 w-full lg:w-auto lg:mr-6 sm:w-auto px-4 py-2.5 sm:py-3 bg-white border border-gray-300  sm:text-normal  font-medium hover:bg-gray-50 transition-colors"
                         >
-                            <span class="text-lg font-medium">Get Started Now</span>
+                            <span class="text-large font-medium text-bgc-nav">Get Started Now</span>
                             <svg
                                 class="h-4 w-4 sm:h-5 sm:w-5"
                                 fill="none"

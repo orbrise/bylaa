@@ -121,41 +121,41 @@ const toggleAccordion = (letter: string) => {
 <template>
     <div class="rounded-lg bg-white py-6  ">
         <!-- Top Locations -->
-        <h2 class="mb-4 py-3 flex items-center px-5 gap-2 text-xl font-medium">
+        <h2 class="mb-4 py-3 flex items-center px-4 md:px-10 lg:px-6  gap-2 text-xlarge font-medium text-bgc-nav ">
             <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="11.5" cy="11.5" r="11.5" fill="#237CCA"/>
                 <path d="M12.5469 9.88965L12.6641 10.1768L12.9727 10.1992L15.7412 10.4043L13.6191 12.1973L13.3818 12.3975L13.4561 12.6992L14.1191 15.3877L11.7637 13.9277L11.5 13.7646L11.2363 13.9277L8.87988 15.3877L9.54395 12.6992L9.61816 12.3975L9.38086 12.1973L7.25781 10.4043L10.0273 10.1992L10.3359 10.1768L10.4531 9.88965L11.5 7.32324L12.5469 9.88965Z" fill="white" stroke="white"/>
                 <path d="M11.5 6L9.99007 9.70093L6 9.9965L9.05841 12.5794L8.10105 16.4603L11.5 14.3528M11.5 6L13.0099 9.70093L17 9.9965L13.9416 12.5794L14.8989 16.4603L11.5 14.3528" fill="white"/>
                 <path d="M11.5 6L9.99007 9.70093L6 9.9965L9.05841 12.5794L8.10105 16.4603L11.5 14.3528L14.8989 16.4603L13.9416 12.5794L17 9.9965L13.0099 9.70093L11.5 6Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                
-                
+
+
             <!-- <img :src="asset('web/images/Star.png')" alt="Star icon" /> -->
             Top Locations
         </h2>
 
         <hr class="mb-4 text-gray-200" />
-        <div class="mb-8 px-8 pt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        <div class="  mb-8 px-11 md:px-17 lg:px-13 pt-2 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 md:gap-y-12 lg:gap-x-16 sm:grid-cols-3 lg:grid-cols-4  ">
             <Link
                 v-for="location in topLocations"
                 :key="location"
                 :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
-                class="text-lg font-semibold hover:underline"
+                class="text-xlarge text-city font-semibold hover:underline"
             >
                 {{ location }}
             </Link>
         </div>
 
         <!-- Other Popular Locations -->
-        <h2 class=" px-8 mb-4 pt-5 text-xl font-medium">
+        <h2 class="  px-11  md:px-17 lg:px-13 mb-4 pt-5 text-xlarge font-medium text-bgc-nav ">
             Other Popular Locations
         </h2>
         <hr class="mb-6 text-gray-200 w-full" />
-        <div class=" px-8 pb-8 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+        <div class=" px-11 md:px-17 lg:px-13 pb-8 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 lg:gap-x-16 lg:gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
             <Link
                 v-for="location in otherPopularLocations"
                 :key="location"
-                class="text-lg font-medium text-muted hover:underline"
+                class="text-large text-pcity font-medium  hover:underline"
                 :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
             >
                 {{ location }}

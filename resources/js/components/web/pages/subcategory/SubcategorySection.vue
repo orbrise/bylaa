@@ -41,7 +41,7 @@ const { route } = useRoute();
                 v-for="subcategory in subcategories"
                 :key="subcategory.id"
                 :href="route('categoryListing', { slug: subcategory.slug })"
-                class="group overflow-hidden rounded-lg bg-white shadow-sm transition-all hover:shadow-lg"
+                class="group overflow-hidden rounded-md bg-white shadow-sm transition-all hover:shadow-lg"
             >
 
                <div

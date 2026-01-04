@@ -47,7 +47,7 @@ const categoryName = computed(() => {
     <WebLayout>
         <!-- Sell/Rent Home Section - Right after search bar -->
 
-        <div class="container mx-auto px-8 py-8">
+        <div class="container mx-auto  py-8">
 
             <!-- Page Header -->
 

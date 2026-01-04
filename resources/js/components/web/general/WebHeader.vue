@@ -228,7 +228,7 @@ const seeAllCategories = {
 <template>
     <header class="sticky top-0 z-[1000] bg-white">
         <!-- Top Header Bar -->
-        <div class="container mx-auto px-8 py-2 sm:px-6 lg:px-11">
+        <div class="container mx-auto px-6 py-2">
             <!-- Small/Medium simplified header (logo centered + login on right) -->
             <div class="flex h-14 items-center justify-between xl:hidden">
                 <div class="w-1/3"></div>
@@ -627,7 +627,7 @@ const seeAllCategories = {
                                     method="post"
                                     as="button"
                                     @click="isUserMenuOpen = false"
-                                    class="flex w-full items-center space-x-2 px-6 py-2 text-left text-[15px]  font-medium text-red-400 transition-colors hover:bg-red-50"
+                                    class="flex w-full items-center space-x-2 px-6 py-2 text-left text-nsmall  font-medium text-bgc-bright transition-colors hover:bg-red-50"
                                 >
                                   <img
                                     :src="asset('web/images/logout.png')"
@@ -643,7 +643,7 @@ const seeAllCategories = {
                     <div v-else class="flex items-center">
                         <button
                             @click="openLoginModal"
-                            class="flex items-center space-x-2 rounded-sm border border-gray-300 bg-white px-3 py-2 text-lg font-medium text-slate-600 transition-colors hover:bg-gray-50"
+                            class="flex items-center space-x-2 rounded-md border border-gray-300 bgc-border-login px-5 py-2 text-large font-medium text-bgc-nav transition-colors hover:bg-gray-50"
                         >
                             <img
                                 :src="asset('web/images/login-icon.png')"
@@ -656,7 +656,7 @@ const seeAllCategories = {
 
                     <Link
                         :href="route('post')"
-                        class="group text-lg font-medium bgc-header-btn hover:bgc-header-btn flex items-center space-x-2 py-2 px-3 text-white transition-colors rounded-sm "
+                        class="group text-large font-medium bgc-header-btn hover:bgc-header-btn flex items-center space-x-2 py-2 px-2 text-white transition-colors rounded-sm "
                     >
                         <svg
                             class="h-5 w-5 shrink-0"
@@ -681,7 +681,7 @@ const seeAllCategories = {
                             />
                         </svg>
                         <!-- <img :src="asset('web/images/Group 1.png')"> -->
-                        <span class="text-lg">Post free ad</span>
+                        <span>Post free ad</span>
                     </Link>
 
                     <!-- Mobile Menu Button -->

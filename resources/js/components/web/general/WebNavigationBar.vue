@@ -49,25 +49,18 @@ onUnmounted(() => {
 </script>
 <template>
     <!-- Navigation Bar -->
-    <nav class="relative z-[100] border-t border-gray-500/10 px-5"
-        style="background-color: white"
-    >
-        <div class="container mx-auto px-4 ">
+    <nav class="relative z-[100] border-t border-gray-500/10 px-5" style="background-color: white">
+        <div class="container mx-auto  ">
             <!-- CATEGORY ROW -->
-            <div
-  class="scrollbar-hide flex flex-nowrap pt-2 pb-1
+            <div class="scrollbar-hide flex flex-nowrap pt-2 pb-1
          overflow-x-auto overflow-visible
          cursor-grab active:cursor-grabbing
-         justify-start text-xl font-medium lg:justify-between"
->
+         justify-start text-xl font-medium lg:justify-between">
                 <!-- Categories -->
-                <Link
-  v-for="category in categories.filter(c => c !== 'See all')"
-  :key="category"
-  :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`"
-  class="relative text-md flex shrink-0 items-center
-         px-3 py-1  pb-2 font-medium rounded-xl
-         transition-colors hover:text-[#ff7262]
+                <Link v-for="category in categories.filter(c => c !== 'See all')" :key="category"
+                    :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`" class="relative text-large  text-bgc-nav flex shrink-0 items-center
+         px-2.5 py-1  pb-2 font-medium
+         transition-colors hover:text-bgc-nav
 
          before:absolute
          before:-top-2
@@ -78,10 +71,9 @@ onUnmounted(() => {
          before:bg-[#ff7262]
          before:z-[20]
          before:transition-all
-         hover:before:w-[80%]"
->
-  {{ category }}
-</Link>
+         hover:before:w-[80%]">
+                    {{ category }}
+                </Link>
 
 
             </div>
@@ -95,23 +87,15 @@ onUnmounted(() => {
         </div> -->
 
         <!-- SEE ALL DROPDOWN -->
-        <Transition
-            enter-active-class="transition ease-out duration-200"
-            enter-from-class="opacity-0 translate-y-1"
-            enter-to-class="opacity-100 translate-y-0"
-            leave-active-class="transition ease-in duration-150"
-            leave-from-class="opacity-100 translate-y-0"
-            leave-to-class="opacity-0 translate-y-1"
-        >
-            <div
-                v-if="isSeeAllMenuOpen"
-                class="absolute top-full left-1/2 -translate-x-1/2
+        <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 translate-y-1"
+            enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+            leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-1">
+            <div v-if="isSeeAllMenuOpen" class="absolute top-full left-1/2 -translate-x-1/2
                        z-[1000] mt-2
                        w-[95vw] max-w-[800px]
                        max-h-[600px] overflow-y-auto
                        rounded-lg border border-gray-200
-                       bg-white shadow-2xl"
-            >
+                       bg-white shadow-2xl">
                 <div class="p-6">
                     <h3 class="mb-4 text-lg font-bold text-gray-900">
                         Free Classifieds
@@ -120,18 +104,12 @@ onUnmounted(() => {
                     <div class="grid grid-cols-2 gap-6">
                         <!-- Left -->
                         <div class="space-y-6">
-                            <div
-                                v-for="cat in seeAllCategories.left"
-                                :key="cat.name"
-                                class="space-y-2"
-                            >
+                            <div v-for="cat in seeAllCategories.left" :key="cat.name" class="space-y-2">
                                 <div class="flex items-center space-x-2">
                                     <span class="text-2xl">{{ cat.icon }}</span>
-                                    <Link
-                                        :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
+                                    <Link :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
                                         @click="isSeeAllMenuOpen = false"
-                                        class="font-semibold text-gray-900 hover:text-teal-700"
-                                    >
+                                        class="font-semibold text-gray-900 hover:text-teal-700">
                                         {{ cat.name }}
                                     </Link>
                                 </div>
@@ -140,18 +118,12 @@ onUnmounted(() => {
 
                         <!-- Right -->
                         <div class="space-y-6">
-                            <div
-                                v-for="cat in seeAllCategories.right"
-                                :key="cat.name"
-                                class="space-y-2"
-                            >
+                            <div v-for="cat in seeAllCategories.right" :key="cat.name" class="space-y-2">
                                 <div class="flex items-center space-x-2">
                                     <span class="text-2xl">{{ cat.icon }}</span>
-                                    <Link
-                                        :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
+                                    <Link :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
                                         @click="isSeeAllMenuOpen = false"
-                                        class="font-semibold text-gray-900 hover:text-teal-700"
-                                    >
+                                        class="font-semibold text-gray-900 hover:text-teal-700">
                                         {{ cat.name }}
                                     </Link>
                                 </div>
@@ -163,5 +135,3 @@ onUnmounted(() => {
         </Transition>
     </nav>
 </template>
-
-
