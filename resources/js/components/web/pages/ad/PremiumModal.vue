@@ -66,7 +66,7 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
 
 <template>
     <Dialog v-model:open="isOpen">
-        <DialogContent class=" max-h-[90vh] w-[500%] overflow-y-auto bg-white">
+        <DialogContent   class="max-h-[90vh] w-full max-w-[1200px] overflow-y-auto p-0 bg-white">
             <DialogHeader>
                 <DialogTitle class="font-semibold text-[40px] text-neutral-700  text-center">
                     Instant Notifications
@@ -149,8 +149,8 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                     <table class="w-full border-collapse">
                         <thead>
                             <tr class="border-b-2 border-gray-300">
-                                <th class="text-left py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50 items-end">What you get:</th>
-                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">
+                                <th class="text-left py-4 px-6 font-medium text-2xlarge text-slate-600 bg-gray-50">What you get:</th>
+                                <th class="text-start py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">
                                     <div class="text-2xlarge font-semibold text-slate-600 mb-1">Free Account</div>
                                     <div class="text-xlarge font-medium text-slate-400 mb-2">Explore basic features</div>
                                     <div class="text-4xlarge font-bold text-slate-600 mb-2">
@@ -176,7 +176,7 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                             <tr v-for="(feature, index) in comparisonFeatures" :key="index"
                                 class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
 
-                                <td class="py-4 px-6 text-base font-medium text-gray-900">{{ feature.name }}</td>
+                                <td class="py-4 px-6 text-xlarge font-medium text-slate-600">{{ feature.name }}</td>
                                 <td class="py-4 px-6 text-center">
                                     <span v-if="feature.free === false" class="text-gray-400 text-xl">—</span>
                                     <span v-else-if="feature.free === true"
@@ -186,11 +186,12 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                                                 d="M5 13l4 4L19 7" />
                                         </svg>
                                     </span>
-                                    <span v-else class="text-base text-gray-700 font-medium">{{ feature.free }}</span>
+                                    <span v-else class="text-xlarge text-slate-600 font-medium">{{ feature.free }}</span>
                                 </td>
 
                                 <td class="py-4 px-6 text-center bg-blue-50/30">
-                                    <span v-if="feature.premium === false" class="text-gray-400 text-xl">—</span>
+                                    <img v-if="feature.premium === false" class="text-gray-400 text-xl"
+                                        src="assets/web/images/dash.png" alt="">
                                     <span v-else-if="feature.premium === true"
                                         class="text-green-600 inline-flex items-center justify-center">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -198,7 +199,7 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
                                                 d="M5 13l4 4L19 7" />
                                         </svg>
                                     </span>
-                                    <span v-else class="text-base text-gray-700 font-medium">{{ feature.premium
+                                    <span v-else class="text-xlarge text-slate-600 font-medium">{{ feature.premium
                                         }}</span>
                                 </td>
                             </tr>

@@ -4,6 +4,7 @@ import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import AccountOverview from '@/components/web/pages/account/AccountOverview.vue';
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { asset } from '@/lib/utils';
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
@@ -19,18 +20,23 @@ const user = computed(() => page.props.auth?.user);
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white ">
-                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-4 py-8">
+                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-3 py-5">
                     <!-- Page Header -->
-                    <div class="mb-6">
-                        <h1 class="text-3xl font-bold text-gray-900 mb-2">
-                            My Account
-                        </h1>
-                        <p class="text-gray-600">
-                            Manage your account settings and preferences
-                        </p>
+                    <div class="mb-6 flex bg-gray-50 py-3 px-1 rounded-md  items-center space-x-3">
+                        <div class="bgc-aed-btn p-2 rounded-full">
+                        <img :src="asset('assets/web/images/world.png')" class="h-5   " alt="World" />
+                        </div>
+                        <div>
+                            <h1 class="text-large font-semibold text-slate-600 ">
+                                My Account
+                            </h1>
+                            <p class=" font-medium text-normal  text-slate-400">
+                                Manage your account settings and preferences
+                            </p>
+                        </div>
                     </div>
 
-                    
+
 
                     <!-- Account Content -->
                     <AccountOverview :user="user" />

@@ -1,50 +1,27 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { asset } from '@/lib/utils';
 </script>
 
 <template>
-    <div class="bg-gray-50 rounded-lg p-4 space-y-3">
+    <div class=" border border-gray-200 rounded-lg p-4 space-y-3">
         <!-- Post a free ad Button -->
         <Link
             href="/post"
-            class="flex items-center justify-between px-4 py-3 rounded-lg text-white font-medium transition-all hover:shadow-md group"
-            style="background: linear-gradient(to right, #2563eb, #3b82f6);"
+            class=" border  border-gray-700  flex items-center justify-between px-4 py-2 rounded-md font-medium transition-all hover:shadow-md group"
+
         >
-            <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
-                    <svg
-                        class="w-5 h-5 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 4v16m8-8H4"
-                        />
-                    </svg>
+            <div class="flex items-center space-x-1 mx-auto ">
+                <div class="w-8 h-8  flex items-center justify-center">
+                    <img :src="asset('assets/web/images/ad.png')"  />
                 </div>
-                <span>Post a free ad</span>
+                <span class="font-medium text-normal text-slate-600 ">Post a free ad</span>
             </div>
-            <svg
-                class="w-5 h-5 transition-transform group-hover:translate-x-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-            >
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 5l7 7-7 7"
-                />
-            </svg>
+           <img :src="asset('assets/web/images/play-btn.png')" class=" transition-transform group-hover:translate-x-1" />
         </Link>
 
         <!-- Dating Button -->
-        <Link
+        <!-- <Link
             href="/category/dating"
             class="flex items-center justify-between px-4 py-3 rounded-lg text-white font-medium transition-all hover:shadow-md group"
             style="background: linear-gradient(to right, #ec4899, #f97316);"
@@ -80,7 +57,7 @@ import { Link } from '@inertiajs/vue3';
                     d="M9 5l7 7-7 7"
                 />
             </svg>
-        </Link>
+        </Link> -->
     </div>
 </template>
 

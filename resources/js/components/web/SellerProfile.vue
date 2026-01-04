@@ -1,6 +1,6 @@
 <template>
 
-    <div class="bg-gray-100/30 min-h-screen p-4 md:p-6">
+    <div class="bg-gray-100/30  p-4 md:p-6">
 
         <div class="flex flex-col lg:flex-row gap-4 md:gap-6 max-w-7xl mx-auto">
             <!-- Left Card - 35% width -->
@@ -106,10 +106,10 @@
                 </div>
             </div>
         </div>
-    <div class="pt-15  ">
-    <FloatingActionButtons />
-</div>
+    <div class="pt-8  ">
 
+</div>
+    <FloatingActionButtons />
     </div>
 
 </template>

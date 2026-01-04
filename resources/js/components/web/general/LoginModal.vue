@@ -91,10 +91,10 @@ const switchToRegister = () => {
                             <div class=" px-6 py-6">
                                 <!-- Header -->
                                 <div class=" text-center mb-6  ">
-                                    <h2 class="text-2xl font-bold text-teal-700 mb-2">
+                                    <h2 class="text-2xlarge font-semibold text-slate-600">
                                         Welcome back!
                                     </h2>
-                                    <p class="font-bold py-2 text-teal-700">
+                                    <p class=" text-2xlarge font-semibold  text-slate-600">
                                         Log in to your account
                                     </p>
                                 </div>
@@ -103,10 +103,10 @@ const switchToRegister = () => {
                                 <div class="flex px-6 mb-6 items-center">
                                     <button
                                         @click="activeTab = 'login'"
-                                        class="flex-1 pb-3 text-lg font-medium transition-colors relative text-center"
+                                        class="flex-1 pb-3 text-2xlarge  font-medium transition-colors relative text-center"
                                         :class="
                                             activeTab === 'login'
-                                                ? 'text-teal-700'
+                                                ? 'text-blue-600'
                                                 : 'text-gray-500 hover:text-gray-700'
                                         "
                                     >
@@ -118,7 +118,7 @@ const switchToRegister = () => {
                                     </button>
 
                                     <!-- Vertical divider -->
-                                    <div class="w-px h-10 bg-black mx-3"></div>
+                                    <div class="w-px h-7 bg-black mx-6 mb-3"></div>
 
                                     <button
                                         @click="switchToRegister"

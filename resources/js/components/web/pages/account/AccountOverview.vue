@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import AccountCard from './AccountCard.vue';
+import { asset } from '@/lib/utils';
 
 interface Props {
     user?: {
@@ -14,11 +15,10 @@ defineProps<Props>();
 </script>
 
 <template>
-    <div class="space-y-6">
+    <div class="space-y-6  ">
         <!-- My Locanto Overview Section -->
-        <div class="bg-blue-50 rounded-lg p-6 border border-gray-200">
+        <!-- <div class="bg-blue-50 rounded-lg p-6 border border-gray-200">
             <div class="flex items-start space-x-4">
-                <!-- Grid Icon -->
                 <div class="w-12 h-12 bgc-dark rounded-lg flex items-center justify-center shrink-0">
                     <svg
                         class="w-7 h-7 text-white"
@@ -44,50 +44,38 @@ defineProps<Props>();
                     </p>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- Locanto Updates Section -->
-        <div class="space-y-4">
-            <h3 class="text-lg font-bold text-gray-900">Locanto Updates</h3>
+        <div class=" border border-gray-200 rounded-sm space-y-4">
+            <h3 class="text-large font-medium text-slate-600 pt-6 px-6 ">Bylaa Updates</h3>
 
             <!-- Two-Factor Authentication Card -->
             <div
-                class="bg-purple-50 rounded-lg p-5 border border-purple-200 relative"
+                class=" ms-6 w-5xl bg-red-50 rounded-sm p-3 border border-red-400 relative px-5"
             >
                 <!-- New Badge -->
                 <div
-                    class="absolute top-3 left-3 bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded"
+                    class="absolute top-4 left-12 bg-red-500 text-white text-[9px] font-medium px-1  rounded"
                 >
                     new
                 </div>
 
-                <div class="flex items-start space-x-4 pt-2">
+                <div class="flex items-center space-x-2 pt-2">
                     <!-- Shield Icon -->
                     <div
-                        class="w-14 h-14 bg-purple-500 rounded-lg flex items-center justify-center shrink-0"
+                        class="h-10 w-10 bg-red-400 rounded-full flex items-center justify-center shrink-0"
                     >
-                        <svg
-                            class="w-8 h-8 text-white"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                            />
-                        </svg>
+                        <img :src="asset('assets/web/images/shield.png')" class="h-6 w-6" alt="World" />
                     </div>
 
-                    <div class="flex-1">
-                        <p class="text-gray-700 mb-1">
+                    <div class="flex items-center ">
+                        <p class="font-medium text-normal text-slate-600 ">
                             Make your account even more secure!
                         </p>
                         <Link
                             href="/settings/security"
-                            class="text-purple-700 font-medium hover:text-purple-800 inline-flex items-center"
+                            class="text-blue-400 font-medium text-normal  inline-flex items-center"
                         >
                             Set up two-factor authentication now
                             <span class="ml-1">»</span>
