@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { asset } from '@/lib/utils'
 
 const showPassword = ref(false);
 
@@ -47,7 +48,7 @@ const handleGoogleLogin = () => {
                 id="email"
                 v-model="form.email"
                 type="text"
-                class="block w-full text-left pl-0 pr-0 pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-500 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-500 outline-none transition-colors bg-transparent peer text-gray-700 placeholder-red-500 appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }"
                 placeholder=" "
             />
@@ -69,9 +70,10 @@ const handleGoogleLogin = () => {
                 id="password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
-                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-500 outline-none transition-colors bg-transparent peer text-gray-700 appearance-none"
+                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-300 focus:border-teal-500 outline-none transition-colors bg-transparent peer text-gray-100 placeholder-slate-300 appearance-none"
+
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }"
-                placeholder=" "
+                placeholder=""
             />
             <label
                 for="password"
@@ -131,7 +133,7 @@ const handleGoogleLogin = () => {
                 id="stayLoggedIn"
                 v-model="form.remember"
                 type="checkbox"
-                class="h-4 w-4 accent-teal-600 focus:ring-teal-600"
+                class="h-4 w-4 blue-600 focus:ring-teal-600"
             />
             <label for="stayLoggedIn" class="ml-2 text-sm text-gray-500">
                 stay logged in
@@ -142,7 +144,7 @@ const handleGoogleLogin = () => {
         <button
             @click="handleLogin"
             :disabled="form.processing"
-            class="w-full sm:w-80 mx-auto flex justify-center bgc-dark text-white py-3 rounded-lg font-medium hover:bgc-darkest transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full sm:w-80 mx-auto flex justify-center bgc-aed-btn text-white py-3 rounded-lg font-semibold text-large hover:bgc-aed-btn transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed"
         >
             <span v-if="form.processing">Logging in...</span>
             <span v-else>Log in</span>
@@ -151,10 +153,10 @@ const handleGoogleLogin = () => {
         <!-- Login Without Password Button -->
         <button
             @click="handleLoginWithoutPassword"
-            class="w-full sm:w-80 mx-auto  bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200 transition-colors mb-2 flex items-center justify-center space-x-2"
+            class="w-full sm:w-80 mx-auto  bg-gray-100 text-gray-700 py-3 rounded-lg text-large font-medium hover:bg-gray-200 transition-colors mb-2 flex items-center justify-center space-x-2"
         >
             <svg
-                class="w-5 h-5 text-green-600"
+                class="w-5 h-5 text-blue-600"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -184,54 +186,33 @@ const handleGoogleLogin = () => {
         <!-- Google Login Button -->
         <button
             @click="handleGoogleLogin"
-            class="w-full sm:w-[80%] mx-auto   bgc-dark text-white py-3 rounded-md font-sm text-xs md:text-sm hover:bgc-darkest transition-colors flex items-center justify-center space-x-1"
+            class="w-full sm:w-[80%] mx-auto  bg-[#0BC47D] text-white py-0.5 rounded-md font-semibold text-large transition-colors flex items-center justify-between space-x-1"
         >
-            <svg
-                class="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-            >
-                <path
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    fill="#4285F4"
-                />
-                <path
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    fill="#34A853"
-                />
-                <path
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                    fill="#FBBC05"
-                />
-                <path
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                    fill="#EA4335"
-                />
-            </svg>
-            <span >Continue as iamdeveloper5490@gmail.com</span>
+            <img :src="asset('assets/web/images/Google.png')" class=" bg-white ms-0.5 p-1.5 rounded-md " alt="Google" />
+            <span class="flex-1 text-center">Continue with Google</span>
+            <div class="w-5 h-5"></div>
         </button>
 
         <!-- Links -->
         <div class=" pt-6  text-center">
             <Link
                 href="/forgot-password"
-                class="block text-sm text-teal-600 hover:text-teal-700 underline" "
+                class="block text-normal font-medium text-blue-600 hover:text-teal-700 underline" "
             >
                 Can't access your account?
             </Link>
-            <div class=" pt-4 text-sm text-gray-700">
+            <div class=" pt-4 text-normal text-gray-400">
                 Not registered yet?
                 <button
                     @click="emit('switch-to-register')"
-                    class="font-semibold text-teal-600 hover:text-teal-700"
+                    class=" text-normal font-semibold text-blue-600"
                 >
                     Join for free!
                 </button>
             </div>
             <button
                 @click="emit('switch-to-register')"
-                class=" block text-sm text-teal-600 hover:text-teal-700 mx-auto"
+                class=" block text-normal text-blue-600 font-medium mx-auto"
             >
                 Register now
             </button>

@@ -201,6 +201,10 @@
         background-color: #d99e00;
     }
 
+    .bgc-active-btn {
+        background-color: #0BC47D;
+    }
+
     .text-bgc-accent {
         color: #f4b400;
     }

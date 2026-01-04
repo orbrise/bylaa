@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import RegisterForm from './RegisterForm.vue';
 import { ref } from 'vue';
+import { asset } from '@/utils';
 
 const props = defineProps<{
     show: boolean;
@@ -86,10 +87,10 @@ const switchToLogin = () => {
                             <div class=" text-center p-8 py-6">
                                 <!-- Header -->
                                 <div class="mb-6">
-                                    <h2 class="text-2xl font-bold text-teal-700 mb-2">
+                                    <h2 class="text-2xlarge font-semibold text-slate-600">
                                         Welcome to Bylaa!
                                     </h2>
-                                    <p class="font-bold text-lg text-teal-700">
+                                    <p class="text-2xlarge font-semibold  text-slate-600">
                                         Register for free
                                     </p>
                                 </div>
@@ -113,15 +114,15 @@ const switchToLogin = () => {
                                     </button>
 
                                     <!-- Vertical divider -->
-                                    <div class="w-px h-10 bg-black mx-3"></div>
+                                    <div class="w-px h-7 bg-black mx-3 mb-3"></div>
 
-                                
+
                                     <button
                                         @click="activeTab = 'register'"
-                                        class="flex-1 pb-3 text-lg font-medium transition-colors relative"
+                                        class="flex-1 pb-3 text-2xlarge font-semibold transition-colors relative"
                                         :class="
                                             activeTab === 'register'
-                                                ? 'text-teal-700'
+                                                ? 'text-blue-600'
                                                 : 'text-gray-500 hover:text-gray-700'
                                         "
                                     >

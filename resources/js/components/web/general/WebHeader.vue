@@ -457,7 +457,7 @@ const seeAllCategories = {
                                     <!-- Name + Email -->
                                     <div class="flex flex-col justify-center">
                                         <p
-                                            class="leading-tight font-semibold text-gray-900"
+                                            class="leading-tight font-semibold text-slate-600"
                                         >
                                             {{ userName }}
                                         </p>
@@ -491,12 +491,12 @@ const seeAllCategories = {
                                 <Link
                                     :href="route('my-account')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
                                 <img
                                         :src="asset('web/images/World.png')"
                                         alt=""
-                                        class="h-7 w-7 rounded-full object-cover"
+
                                     />
 
                                     <span>My Account</span>
@@ -505,195 +505,116 @@ const seeAllCategories = {
                                 <Link
                                     :href="route('my-account.my-ads')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-5 w-5 text-gray-900"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/myadds.png')"
+                                    alt=""
+
+                                />
                                     <span>My Ads</span>
                                 </Link>
 
                                 <Link
                                     :href="route('home')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-gray-900 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-5 w-5 text-gray-900"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/mywallet.png')"
+                                    alt=""
+
+                                />
                                     <span>My Wallet</span>
                                 </Link>
 
                                 <Link
                                     :href="route('home')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-5 w-5  text-white"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/messages.png')"
+                                    alt=""
+
+                                />
                                     <span>Messages</span>
                                 </Link>
 
                                 <Link
                                     :href="route('my-account.favorites')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-5 w-5 text-gray-900"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/favourite.png')"
+                                    alt=""
+
+                                />
                                     <span>Favourite Ads</span>
                                 </Link>
 
                                 <Link
                                     :href="route('home')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px]  font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-6 w-5 text-white"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/reviews.png')"
+                                    alt=""
+
+                                />
                                     <span>Reviews</span>
                                 </Link>
 
                                 <Link
                                     :href="route('home')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm hover:underline  text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium  text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-5 w-5 text-gray-900"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/followers.png')"
+                                    alt=""
+
+                                />
                                     <span>Followers</span>
                                 </Link>
 
                                 <Link
                                     :href="route('home')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-5 w-5 text-gray-900"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                        />
-                                    </svg>
+                                    <img
+                                    :src="asset('web/images/update.png')"
+                                    alt=""
+
+                                />
                                     <span>My Updates</span>
                                 </Link>
 
                                 <Link
                                     :href="route('home')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-5 w-5 text-gray-900"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/notification.png')"
+                                    alt=""
+
+                                />
                                     <span>Notification Centre</span>
                                 </Link>
 
                                 <Link
                                     :href="route('home')"
                                     @click="isUserMenuOpen = false"
-                                    class="flex items-center space-x-3 px-4 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-200"
+                                    class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
-                                    <svg
-                                        class="h-6 w-6 text-white"
-                                        fill="true"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                                        />
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                        />
-                                    </svg>
+                                     <img
+                                    :src="asset('web/images/setting.png')"
+                                    alt=""
+                                />
                                     <span>Settings</span>
                                 </Link>
 
@@ -706,21 +627,12 @@ const seeAllCategories = {
                                     method="post"
                                     as="button"
                                     @click="isUserMenuOpen = false"
-                                    class="flex w-full items-center space-x-3 px-4 py-2 text-left text-sm text-gray-900 transition-colors hover:bg-red-50"
+                                    class="flex w-full items-center space-x-2 px-6 py-2 text-left text-[15px]  font-medium text-red-400 transition-colors hover:bg-red-50"
                                 >
-                                    <svg
-                                        class="h-5 w-5 text-black"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                                        />
-                                    </svg>
+                                  <img
+                                    :src="asset('web/images/logout.png')"
+                                    alt=""
+                                />
                                     <span>Log out</span>
                                 </Link>
                             </div>
@@ -731,7 +643,7 @@ const seeAllCategories = {
                     <div v-else class="flex items-center">
                         <button
                             @click="openLoginModal"
-                            class="flex items-center space-x-2 rounded-sm border border-gray-300 bg-white px-3 py-2 text-lg font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                            class="flex items-center space-x-2 rounded-sm border border-gray-300 bg-white px-3 py-2 text-lg font-medium text-slate-600 transition-colors hover:bg-gray-50"
                         >
                             <img
                                 :src="asset('web/images/login-icon.png')"
