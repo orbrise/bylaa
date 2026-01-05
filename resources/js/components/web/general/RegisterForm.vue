@@ -61,7 +61,7 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Name Input Field -->
-        <!-- <div class="mb-2 relative w-full sm:w-[88%] mx-auto">
+        <div class="mb-2 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-name"
                 v-model="form.name"
@@ -80,10 +80,10 @@ const handleGoogleLogin = () => {
             <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">
                 {{ form.errors.name }}
             </p>
-        </div> -->
+        </div>
 
         <!-- Email Input Field -->
-        <div class="pt-3 pb-10 relative w-full sm:w-[88%] mx-auto">
+        <div class="pt-3 pb-3 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-email"
                 v-model="form.email"
@@ -104,8 +104,8 @@ const handleGoogleLogin = () => {
             </p>
         </div>
 
-        <!-- Password Input Field -->
-        <!-- <div class="pb-3 relative w-full sm:w-[88%] mx-auto">
+        <!-- Password Input Field --> 
+        <div class="pb-3 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-password"
                 v-model="form.password"
@@ -164,10 +164,10 @@ const handleGoogleLogin = () => {
             <p v-if="form.errors.password" class="mt-1 text-sm text-red-600">
                 {{ form.errors.password }}
             </p>
-        </div> -->
+        </div>
 
         <!-- Password Confirmation Input Field -->
-        <!-- <div class="mb-6 relative w-full sm:w-[88%] mx-auto">
+         <div class="mb-6 relative w-full sm:w-[88%] mx-auto">
             <input
                 id="register-password-confirmation"
                 v-model="form.password_confirmation"
@@ -221,7 +221,7 @@ const handleGoogleLogin = () => {
                     />
                 </svg>
             </button>
-        </div> -->
+        </div>
 
         <!-- Register Button -->
         <button
