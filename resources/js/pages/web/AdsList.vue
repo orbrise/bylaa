@@ -65,7 +65,7 @@ const buttons = [
 
 <template>
     <WebLayout>
-        <div class="flex px-8 sm:px-6 lg:px-11">
+        <div class="flex ">
             <!-- Sidebar - Full Left Side -->
             <aside class="hidden lg:block w-100 shrink-0  bg-white">
                     <CategorySidebar :categories="categories" :current-slug="slug" />
@@ -73,7 +73,7 @@ const buttons = [
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto px-4 py-8">
+                <div class="container mx-auto pl-4 py-8">
                     <!-- Breadcrumb -->
                     <WebBreadcrumb
                         v-if="props.breadcrumbs && props.breadcrumbs.length > 0"

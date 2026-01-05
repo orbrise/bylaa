@@ -5,7 +5,7 @@ import PostAdButtons from './PostAdButtons.vue';
 </script>
 
 <template>
-    <div class="p-4 space-y-6">
+    <div class="py-4 pr-4 space-y-6">
         <!-- Section 1: User Info Card -->
         <UserInfoCard />
 

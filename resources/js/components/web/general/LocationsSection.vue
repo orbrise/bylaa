@@ -121,7 +121,7 @@ const toggleAccordion = (letter: string) => {
 <template>
     <div class="rounded-lg bg-white py-6  ">
         <!-- Top Locations -->
-        <h2 class="mb-4 py-3 flex items-center px-4 md:px-10 lg:px-6  gap-2 text-xlarge font-medium text-bgc-nav ">
+        <h2 class="mb-4 py-3 flex items-center   gap-2 text-xlarge font-medium text-bgc-nav ">
             <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="11.5" cy="11.5" r="11.5" fill="#237CCA"/>
                 <path d="M12.5469 9.88965L12.6641 10.1768L12.9727 10.1992L15.7412 10.4043L13.6191 12.1973L13.3818 12.3975L13.4561 12.6992L14.1191 15.3877L11.7637 13.9277L11.5 13.7646L11.2363 13.9277L8.87988 15.3877L9.54395 12.6992L9.61816 12.3975L9.38086 12.1973L7.25781 10.4043L10.0273 10.1992L10.3359 10.1768L10.4531 9.88965L11.5 7.32324L12.5469 9.88965Z" fill="white" stroke="white"/>
@@ -135,7 +135,7 @@ const toggleAccordion = (letter: string) => {
         </h2>
 
         <hr class="mb-4 text-gray-200" />
-        <div class="  mb-8 px-11 md:px-17 lg:px-13 pt-2 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 md:gap-y-12 lg:gap-x-16 sm:grid-cols-3 lg:grid-cols-4  ">
+        <div class="  mb-8 pt-2 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 md:gap-y-12 lg:gap-x-16 sm:grid-cols-3 lg:grid-cols-4  ">
             <Link
                 v-for="location in topLocations"
                 :key="location"
@@ -147,11 +147,11 @@ const toggleAccordion = (letter: string) => {
         </div>
 
         <!-- Other Popular Locations -->
-        <h2 class="  px-11  md:px-17 lg:px-13 mb-4 pt-5 text-xlarge font-medium text-bgc-nav ">
+        <h2 class="  mb-4 pt-5 text-xlarge font-medium text-bgc-nav ">
             Other Popular Locations
         </h2>
         <hr class="mb-6 text-gray-200 w-full" />
-        <div class=" px-11 md:px-17 lg:px-13 pb-8 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 lg:gap-x-16 lg:gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+        <div class=" pb-8 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 lg:gap-x-16 lg:gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
             <Link
                 v-for="location in otherPopularLocations"
                 :key="location"

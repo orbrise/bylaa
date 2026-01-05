@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-    <div class="space-y-6 p-4">
+    <div class="space-y-6 py-4">
         <!-- Section 1: Categories List -->
         <CategoryList :categories="categories" :current-slug="currentSlug" />
 

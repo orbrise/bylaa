@@ -481,7 +481,7 @@ onMounted(async () => {
 
 <template>
     <WebLayout>
-        <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <div class="container mx-auto px-4 py-8">
             <!-- Header -->
             <div class="mb-6 flex items-center justify-between">
                 <h1 class="text-3xl font-bold text-gray-900">Post ad</h1>

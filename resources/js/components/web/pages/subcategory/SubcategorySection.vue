@@ -35,7 +35,7 @@ const { route } = useRoute();
         <!-- Subcategories Grid - 3 items per row -->
         <div
             v-if="subcategories.length > 0"
-            class="mb-8 grid grid-cols-1 gap-3 px-8 pt-2 sm:grid-cols-2 lg:grid-cols-3 "
+            class="mb-8 grid grid-cols-1 gap-3  pt-2 sm:grid-cols-2 lg:grid-cols-3 "
         >
             <Link
                 v-for="subcategory in subcategories"

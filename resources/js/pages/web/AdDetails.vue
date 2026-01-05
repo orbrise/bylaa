@@ -88,7 +88,7 @@ const Ad = {
     <WebLayout>
 
         <!-- Breadcrumb -->
-        <div class="container mx-auto px-8 py-2 sm:px-6 lg:px-11">
+        <div class="container mx-auto py-2 ">
             <WebBreadcrumb
                 v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
                 :items="props.breadcrumbs"
@@ -101,7 +101,7 @@ const Ad = {
         <PremiumModal v-model:open="showPremiumModal" />
 
         <!-- Main Content with Navigation and Sidebar -->
-        <div class="container mx-auto px-8 py-5 sm:px-6 lg:px-11">
+        <div class="container mx-auto  py-5 ">
             <div class="lg:flex lg:gap-8">
                 <!-- Left Content - Main Ad Card -->
                 <div class="flex-1">

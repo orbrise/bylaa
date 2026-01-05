@@ -52,7 +52,7 @@ defineProps<Props>();
 
             <!-- Two-Factor Authentication Card -->
             <div
-                class=" ms-6 w-5xl bg-red-50 rounded-sm p-3 border border-red-400 relative px-5"
+                class=" ms-6 mr-2 bg-red-50 rounded-sm p-3 border border-red-400 relative px-5"
             >
                 <!-- New Badge -->
                 <div
