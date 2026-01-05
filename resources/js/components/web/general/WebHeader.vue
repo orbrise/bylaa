@@ -741,7 +741,7 @@ const seeAllCategories = {
         >
             <div
                 v-show="isSearchBarVisible"
-                class="border-0 "
+                class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-8"
             >
                 <div class="container mx-auto px-4 sm:px-6 md:px-6 lg:px-18">
                     <div

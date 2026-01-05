@@ -31,15 +31,15 @@ const visibleEmirates = computed(() =>
 </script>
 
 <template>
-    <div class=" mt-5 rounded-lg bg-white py-10 ">
-        <h2 class="pb-6 text-xlarge px-11 md:px-15 lg:px-11 font-medium text-bgc-nav ">Emirates</h2>
+    <div class=" mt-5 rounded-lg bg-white py-10 px-4 ">
+        <h2 class="pb-6 text-xlarge  font-medium text-bgc-nav ">Emirates</h2>
         <hr class="mb-6 text-gray-200" />
 
         <div class="grid grid-cols-2  gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
             <Link
                 v-for="emirate in emirates"
                 :key="emirate"
-                class="text-large pb-4 font-medium text-pcity px-11 md:px-15 lg:px-11 hover:underline"
+                class="text-large pb-4 font-medium text-pcity hover:underline"
                 :href="`/emirate/${emirate
                     .toLowerCase()
                     .replace(/\s+/g, '-')}`"
