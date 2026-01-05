@@ -4,7 +4,7 @@ use App\Http\Controllers\Web\WebController;
 use App\Http\Controllers\Web\MyAccountController;
 use App\Http\Controllers\Web\AdController;
 use App\Http\Controllers\Web\AdListingController;
-    use App\Http\Controllers\Web\CategoryController;
+use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\WishlistController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -44,6 +44,12 @@ Route::prefix('ads')->middleware(['auth'])->group(function () {
 
 Route::get('my-account', [MyAccountController::class, 'myAccount'])->middleware(['auth'])->name('my-account');
 Route::get('my-account/my-ads', [MyAccountController::class, 'myAds'])->middleware(['auth'])->name('my-account.my-ads');
+Route::get('my-account/upgrade', [MyAccountController::class, 'upgradeAccount'])->middleware(['auth'])->name('my-account.upgrade');
+Route::get('my-account/notifications', [MyAccountController::class, 'notificationCentre'])->middleware(['auth'])->name('my-account.notifications');
+Route::get('my-account/messages', [MyAccountController::class, 'messages'])->middleware(['auth'])->name('my-account.messages');
+Route::get('my-account/wallet', [MyAccountController::class, 'myWallet'])->middleware(['auth'])->name('my-account.wallet');
+Route::get('my-account/reviews', [MyAccountController::class, 'myReviews'])->middleware(['auth'])->name('my-account.reviews');
+Route::get('my-account/settings', [MyAccountController::class, 'settings'])->middleware(['auth'])->name('my-account.settings');
 Route::get('my-account/wishlist', [WishlistController::class, 'index'])->middleware(['auth'])->name('my-account.wishlist');
 Route::get('my-account/favorites', [WishlistController::class, 'favorites'])->middleware(['auth'])->name('my-account.favorites');
 

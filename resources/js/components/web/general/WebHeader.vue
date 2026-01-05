@@ -472,7 +472,7 @@ const seeAllCategories = {
 
                             <!-- Upgrade to Premium -->
                             <Link
-                                :href="route('home')"
+                                :href="route('upgrade-account')"
                                 @click="isUserMenuOpen = false"
                                 class="flex items-center space-x-1 px-4 py-3 transition-colors "
                             >
@@ -516,7 +516,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    :href="route('home')"
+                                    :href="route('my-account.wallet')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-gray-900 transition-colors hover:bg-gray-200"
                                 >
@@ -529,7 +529,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    :href="route('home')"
+                                    :href="route('my-account.messages')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
@@ -555,7 +555,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    :href="route('home')"
+                                    :href="route('my-account.reviews')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-2.5 px-5 py-2 text-[15px]  font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
@@ -594,7 +594,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    :href="route('home')"
+                                    :href="route('my-account.notifications')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
@@ -607,7 +607,7 @@ const seeAllCategories = {
                                 </Link>
 
                                 <Link
-                                    :href="route('home')"
+                                    :href="route('my-account.settings')"
                                     @click="isUserMenuOpen = false"
                                     class="flex items-center space-x-2.5 px-5 py-2 text-[15px] font-medium text-slate-600 transition-colors hover:bg-gray-200"
                                 >
