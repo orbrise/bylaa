@@ -21,12 +21,12 @@ const menuItems = [
     },
     {
         title: 'My Wallet',
-        href: route('home'), // TODO: Add route when implemented
+        href: route('my-account.wallet'),
         icon: 'wallet',
     },
     {
         title: 'Messages',
-        href: route('home'), // TODO: Add route when implemented
+        href: route('my-account.messages'),
         icon: 'messages',
     },
     {
@@ -41,7 +41,7 @@ const menuItems = [
     },
     {
         title: 'Reviews',
-        href: '/my-account/reviews',
+        href: route('my-account.reviews'),
         icon: 'reviews',
     },
     {
@@ -52,12 +52,12 @@ const menuItems = [
     },
     {
         title: 'Notification Centre',
-        href: '/my-account/notifications',
+        href: route('my-account.notifications'),
         icon: 'bell',
     },
     {
         title: 'Settings',
-        href: '/settings/profile',
+        href: route('my-account.settings'),
         icon: 'settings',
     },
 ];

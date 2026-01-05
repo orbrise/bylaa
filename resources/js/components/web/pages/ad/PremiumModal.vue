@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 import DialogHeader from '@/components/ui/dialog/DialogHeader.vue';
 import DialogTitle from '@/components/ui/dialog/DialogTitle.vue';
 import DialogDescription from '@/components/ui/dialog/DialogDescription.vue';
-import { asset } from '@/lib/utils'
+import DurationSelector from '@/components/web/pages/premium/DurationSelector.vue';
+import AccountComparisonCards from '@/components/web/pages/premium/AccountComparisonCards.vue';
+import ComparisonTable from '@/components/web/pages/premium/ComparisonTable.vue';
+import { usePremiumAccount } from '@/composables/usePremiumAccount';
+import { ref } from 'vue';
 
 interface Props {
     open?: boolean;
@@ -19,56 +23,20 @@ const emits = defineEmits<{
     'update:open': [value: boolean];
 }>();
 
-const selectedDuration = ref<'1' | '3' | '6'>('3');
-
 const isOpen = computed({
     get: () => props.open,
     set: (value) => emits('update:open', value),
 });
 
-const freeAccountFeatures = [
-    '1 New chats per day',
-    '1 SneakPic(s)',
-    '5 Image per ad',
-    '1 Post ad',
-];
-
-const premiumFeatures = [
-    'Unlimited new chats per day',
-    'Unlimited SneakPic(s)',
-    '15 Image per ad',
-    'Verify account',
-    'Unlimited chats',
-    'Instant notification',
-];
-
-const comparisonFeatures = [
-    { name: 'Instant notification', free: false, premium: true },
-    { name: 'Respond to reviews', free: false, premium: true },
-    { name: 'Know who follow you', free: false, premium: true },
-    { name: "See who's online now", free: false, premium: true },
-    { name: 'Verify your account', free: false, premium: true },
-    { name: 'Premium account label', free: false, premium: true },
-    { name: 'Send disappearing photos', free: '1 SneakPic(s)', premium: 'Unlimited SneakPic(s)' },
-    { name: 'Unlimited chat history', free: false, premium: true },
-    { name: 'New chats per day', free: '5 New chats per day', premium: 'Unlimited new chats per day' },
-    { name: 'Image upload per ad', free: '5 Image per ad', premium: '15 Image per ad' },
-];
-
-const durationPrices = {
-    '1': { price: 6.95, label: '1 month' },
-    '3': { price: 6.95, label: '3 month' },
-    '6': { price: 6.95, label: '6 month' },
-};
-
-const currentPrice = computed(() => durationPrices[selectedDuration.value].price);
+const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, comparisonFeatures, durationPrices } =
+    usePremiumAccount();
 </script>
 
 <template>
     <Dialog v-model:open="isOpen">
         <DialogContent   class="max-h-[90vh] w-full max-w-[1200px] overflow-y-auto p-0 bg-white">
             <DialogHeader>
-                <DialogTitle class="font-semibold text-[40px] text-neutral-700  text-center">
+                <DialogTitle class="font-semibold text-[40px] text-neutral-700 text-center">
                     Instant Notifications
                 </DialogTitle>
                 <DialogDescription class="text-2xlarge font-semibold text-slate-600 text-center">
@@ -77,136 +45,20 @@ const currentPrice = computed(() => durationPrices[selectedDuration.value].price
             </DialogHeader>
 
             <!-- Duration Selection -->
-            <div class="flex gap-3 mb-6 text-center justify-center py-1">
-                <div class="border rounded-full border-gray-200 py-2">
-                    <button v-for="(duration, key) in durationPrices" :key="key"
-                        @click="selectedDuration = key as '1' | '3' | '6'" :class="[
-                            'px-6 py-2 rounded-full font-semibold text-2xlarge text-center transition-colors',
-                            selectedDuration === key
-                                ? 'bgc-active-btn text-white'
-                                : ' text-slate-600',
-                        ]">
-                        {{ duration.label }}
-                    </button>
-                </div>
-            </div>
+            <DurationSelector
+                v-model="selectedDuration"
+                :duration-prices="durationPrices" />
 
-            <!-- Account Comparison -->
-            <div class="grid md:grid-cols-2 gap-6 mb-8 w-2xl mx-auto">
-                <!-- Free Account -->
-                <div class="border border-gray-200 rounded-lg p-6 bg-white ">
-                    <h3 class="text-2xlarge font-semibold text-slate-600 mb-1">Free Account</h3>
-                    <p class="text-xlarge font-medium text-slate-400 mb-4">Explore basic features</p>
-                    <div class="text-4xlarge font-bold text-slate-600 mb-4">
-                        AED 0.00 <span class="text-normal font-medium text-slate-400">Forever</span>
-                    </div>
-                    <button
-                        class="w-full py-2.5 px-4 border-2 border-gray-300 rounded-lg text-2xlarge text-slate-600 font-semibold hover:bg-gray-50 transition-colors mb-4">
-                        Get Started
-                    </button>
-                    <div class="space-y-2 mb-4">
-                        <p class="text-2xlarge font-medium text-slate-600 mb-2">What you get:</p>
-                        <div v-for="(feature, index) in freeAccountFeatures" :key="index"
-                            class="flex items-center gap-2 text-xlarge font-medium text-slate-400">
-                            <img :src="asset('assets/web/images/tick.png')" class="" />
-                            <span>{{ feature }}</span>
-                        </div>
-                    </div>
-                    <a href="#" class="text-large font-medium text-sky-400 hover:underline ">View all benefit</a>
-                </div>
-
-                <!-- Premium Account -->
-                <div class="border border-gray-200 rounded-lg p-6">
-                    <h3 class="text-2xlarge font-semibold text-slate-600 mb-1">Premium</h3>
-                    <p class="text-xlarge font-medium text-slate-400 mb-4">Best for getting noticed</p>
-                    <div class="text-4xlarge font-bold text-slate-600 mb-4">
-                        AED {{ currentPrice.toFixed(2) }} <span class="text-normal font-medium text-slate-400">/month</span>
-                    </div>
-                    <button
-                        class="w-full py-2.5 px-4  rounded-lg text-2xlarge text-white font-semibold bgc-aed-btn transition-colors mb-4">
-                        Get Started
-                    </button>
-                    <div class="space-y-2 mb-4">
-                        <p class="text-2xlarge font-medium text-slate-600 mb-2">All free benefits, plus:</p>
-                        <div v-for="(feature, index) in premiumFeatures" :key="index"
-                            class="flex items-center gap-2 text-xlarge font-medium text-slate-400">
-                            <img :src="asset('assets/web/images/tick.png')" class="" />
-                            <span>{{ feature }}</span>
-                        </div>
-                    </div>
-                    <a href="#" class="text-large font-medium text-sky-400 hover:underline">View all benefit</a>
-                </div>
-            </div>
+            <!-- Account Comparison Cards -->
+            <AccountComparisonCards
+                :free-account-features="freeAccountFeatures"
+                :premium-features="premiumFeatures"
+                :current-price="currentPrice" />
 
             <!-- Detailed Comparison Table -->
-            <div class=" pt-5 py-10">
-                <div class="text-center mb-8">
-                    <h3 class="font-semibold text-[40px] text-neutral-700  text-center mb-2">Compare Premium Benefits</h3>
-                    <p class="text-2xlarge font-semibold text-slate-600 text-center">Pick the account that's right for you!</p>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full border-collapse">
-                        <thead>
-                            <tr class="border-b-2 border-gray-300">
-                                <th class="text-left py-4 px-6 font-medium text-2xlarge text-slate-600 bg-gray-50">What you get:</th>
-                                <th class="text-start py-4 px-6 font-bold text-lg text-gray-900 bg-gray-50">
-                                    <div class="text-2xlarge font-semibold text-slate-600 mb-1">Free Account</div>
-                                    <div class="text-xlarge font-medium text-slate-400 mb-2">Explore basic features</div>
-                                    <div class="text-4xlarge font-bold text-slate-600 mb-2">
-                                        AED 0.00 <span class="text-normal font-medium text-slate-400">Forever</span>
-                                    </div>
-                                    <button class="w-full py-2.5 px-4 border-2 border-gray-300 rounded-lg text-2xlarge text-slate-600 font-semibold hover:bg-gray-50 transition-colors">
-                                        Get Started
-                                    </button>
-                                </th>
-                                <th class="text-center py-4 px-6 font-bold text-lg text-gray-900 bg-blue-50">
-                                    <div class="text-2xlarge font-semibold text-slate-600 mb-1">Premium</div>
-                                    <div class="text-xlarge font-medium text-slate-400 mb-2">Best for getting noticed</div>
-                                    <div class="text-4xlarge font-bold text-slate-600 mb-2">
-                                        AED {{ currentPrice.toFixed(2) }} <span class="text-normal font-medium text-slate-400">/month</span>
-                                    </div>
-                                    <button class="w-full py-2.5 px-4 rounded-lg text-2xlarge text-white font-semibold bgc-aed-btn transition-colors">
-                                        Get Started
-                                    </button>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(feature, index) in comparisonFeatures" :key="index"
-                                class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-
-                                <td class="py-4 px-6 text-xlarge font-medium text-slate-600">{{ feature.name }}</td>
-                                <td class="py-4 px-6 text-center">
-                                    <span v-if="feature.free === false" class="text-gray-400 text-xl">—</span>
-                                    <span v-else-if="feature.free === true"
-                                        class="text-green-600 inline-flex items-center justify-center">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                                d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </span>
-                                    <span v-else class="text-xlarge text-slate-600 font-medium">{{ feature.free }}</span>
-                                </td>
-
-                                <td class="py-4 px-6 text-center bg-blue-50/30">
-                                    <img v-if="feature.premium === false" class="text-gray-400 text-xl"
-                                        src="assets/web/images/dash.png" alt="">
-                                    <span v-else-if="feature.premium === true"
-                                        class="text-green-600 inline-flex items-center justify-center">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                                d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    </span>
-                                    <span v-else class="text-xlarge text-slate-600 font-medium">{{ feature.premium
-                                        }}</span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <ComparisonTable
+                :comparison-features="comparisonFeatures"
+                :current-price="currentPrice" />
         </DialogContent>
     </Dialog>
 </template>

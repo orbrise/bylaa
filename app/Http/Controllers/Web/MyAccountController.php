@@ -38,5 +38,53 @@ class MyAccountController extends Controller
             'pagination' => $this->adService->formatPagination($ads),
         ]);
     }
+
+    /**
+     * Display the upgrade account page.
+     */
+    public function upgradeAccount(): Response
+    {
+        return Inertia::render('web/UpgradeAccount');
+    }
+
+    /**
+     * Display the notification centre page.
+     */
+    public function notificationCentre(): Response
+    {
+        return Inertia::render('web/NotificationCentre');
+    }
+
+    /**
+     * Display the messages page.
+     */
+    public function messages(): Response
+    {
+        return Inertia::render('web/Messages');
+    }
+
+    /**
+     * Display the my wallet page.
+     */
+    public function myWallet(): Response
+    {
+        return Inertia::render('web/MyWallet');
+    }
+
+    /**
+     * Display the my reviews page.
+     */
+    public function myReviews(): Response
+    {
+        return Inertia::render('web/MyReviews');
+    }
+
+    /**
+     * Display the settings page.
+     */
+    public function settings(): Response
+    {
+        return Inertia::render('web/Settings');
+    }
 }
 
