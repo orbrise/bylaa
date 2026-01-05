@@ -109,17 +109,17 @@ const getSocialIconBg = (iconName: string): string => {
 </script>
 
 <template>
-    <footer class="mt-auto bg-white border-t  border-gray-500/20">
+    <footer class="mt-auto bg-white border-t pt-6  border-gray-500/20">
         <div class="container mx-auto myboxpd py-8 sm:py-10 lg:py-14 mb-4 ">
             <!-- Main Footer Content -->
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 justify-between gap-y-10">
                 <!-- ABOUT US Section -->
                 <div class="lg:space-y-4.5 md:space-y-4 sm:space-y-4 pr-10">
-                    <h3 class=" uppercase text-footer-links text-large font-semibold tracking-wide">
+                    <h3 class=" uppercase text-footer-links font-medium tracking-wide">
                         {{ footer.aboutUs.title }}
                     </h3>
-                    <p class="text-normal font-medium text-bgc-light w-45  leading-relaxed">
+                    <p class="text-normal  text-bgc-light w-45  leading-relaxed">
 
                         {{ footer.aboutUs.description }}
                     </p>
@@ -127,7 +127,7 @@ const getSocialIconBg = (iconName: string): string => {
 
                 <!-- QUICK LINKS Section -->
                 <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-footer-links text-large font-medium  uppercase tracking-wide">
+                    <h3 class="text-footer-links font-medium  uppercase tracking-wide">
                         QUICK LINKS
                     </h3>
                     <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">

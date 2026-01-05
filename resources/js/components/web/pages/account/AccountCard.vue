@@ -76,7 +76,7 @@ defineProps<Props>();
         <div class="mt-auto flex justify-center pb-6">
             <Link
                 :href="buttonHref"
-                class="rounded-sm border-2 border-gray-100 px-10  py-2 text-nsmall font-medium text-bgc-darkest "
+                class="rounded-sm border-2 mybordercolor px-10  py-2 text-nsmall font-medium text-bgc-darkest "
             >
                 {{ buttonText }}
             </Link>

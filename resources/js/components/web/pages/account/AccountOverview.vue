@@ -106,7 +106,7 @@ defineProps<Props>();
                 content=""
                 button-text="Go to My Wallet"
                 button-href="/my-account/my-wallet"
-                balance="₹0"
+                balance="AED 0"
                 status="Active"
             />
 

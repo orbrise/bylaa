@@ -240,25 +240,33 @@
     .text-bgc-darker {
         color: #727677;
     }
-    .text-bgc-dark{
-        color:#4F4F4F
 
+    .text-bgc-dark {
+        color: #4F4F4F
     }
 
     .text-bgc-darkest {
         color: #237CCA;
     }
-    .text-light-blue{
-        color:#1ABCFE
+
+    .text-light-blue {
+        color: #1ABCFE
     }
-    .text-bgc-lighter{
-        color:#889AAA
+
+    .text-bgc-lighter {
+        color: #889AAA
     }
-    .text-lightest{
-        color:#DBE6F0
+
+    .text-lightest {
+        color: #DBE6F0
     }
-    .text-blue-darker{
-        color:#3771C8
+
+    .text-blue-darker {
+        color: #3771C8
+    }
+
+    .mybordercolor {
+        border-color: #889AAA
     }
 
 
