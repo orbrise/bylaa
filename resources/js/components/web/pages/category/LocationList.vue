@@ -20,37 +20,34 @@ const locations = [
         <div class="p-4 border-b border-gray-200">
             <div class="flex items-center space-x-2">
                 <!-- Map Pin Icon -->
-                <svg
-                    class="w-5 h-5 text-gray-700"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
+                <svg width="34" height="35" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Background circle -->
+                    <circle cx="12.5" cy="12.5" r="12.5" fill="#237CCA" />
+
+                    <!-- Centered location pin -->
+                    <g transform="translate(6.15 5.25)">
+                        <path
+                            d="M6.35 8.45C7.5098 8.45 8.45 7.5098 8.45 6.35C8.45 5.1902 7.5098 4.25 6.35 4.25C5.1902 4.25 4.25 5.1902 4.25 6.35C4.25 7.5098 5.1902 8.45 6.35 8.45Z"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                        <path
+                            d="M6.35 0.75C4.86479 0.75 3.44041 1.34 2.3902 2.3902C1.34 3.44041 0.75 4.86479 0.75 6.35C0.75 7.6744 1.0314 8.541 1.8 9.5L6.35 14.75L10.9 9.5C11.6686 8.541 11.95 7.6744 11.95 6.35C11.95 4.86479 11.36 3.44041 10.3098 2.3902C9.25959 1.34 7.83521 0.75 6.35 0.75Z"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
                 </svg>
-                <h2 class="text-lg font-medium text-slate-600">Choose Location</h2>
+
+
+
+
+                <h2 class="text-lg  text-slate-600">Choose Location</h2>
             </div>
         </div>
 
         <!-- Location List -->
-        <div class="divide-y divide-gray-200">
-            <Link
-                v-for="location in locations"
-                :key="location"
+        <div class="">
+            <Link v-for="location in locations" :key="location"
                 :href="`/categoryListing?location=${encodeURIComponent(location.toLowerCase().replace(/\s+/g, '-'))}`"
-                class="block px-4 py-3 text-lg font-medium text-slate-600 hover:bg-gray-50 transition-colors"
-            >
+                class="block px-11 py-3 text-lg  text-slate-600  transition-colors">
                 {{ location }}
             </Link>
         </div>

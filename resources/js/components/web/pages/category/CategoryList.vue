@@ -116,42 +116,20 @@ const getCategoryColor = (category: Category) => {
             <h2 class="text-lg font-bold text-gray-900">Categories</h2>
         </div>
         <nav class="divide-y divide-gray-200">
-            <div
-                v-for="category in formattedCategories"
-                :key="category.id"
-                class="transition-colors"
-            >
+            <div v-for="category in formattedCategories" :key="category.id" class="transition-colors">
                 <!-- Main Category with Children -->
-                <div
-                    v-if="category.children && category.children.length > 0"
-                    class="relative"
-                >
-                    <div
-                        class="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors"
-                        @click="toggleCategory(category.id, $event)"
-                    >
+                <div v-if="category.children && category.children.length > 0" class="relative">
+                    <div class="flex items-center justify-between p-4 cursor-pointer  transition-colors"
+                        @click="toggleCategory(category.id, $event)">
                         <Link
                             :href="category.slug ? route('categoryListing', { slug: category.slug }) : '/categoryListing'"
-                            class="flex items-center space-x-3 flex-1"
-                            @click.stop
-                        >
+                            class="flex items-center space-x-3 flex-1" @click.stop>
                             <!-- Icon -->
-                            <div
-                                v-if="category.icon"
-                                class="w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0 bg-gray-100"
-                            >
-                                                 <svg
-                                    class="w-5 h-5"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
+                            <div v-if="category.icon"
+                                class="w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0 bg-gray-100">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
                                 <!-- {{ category.icon }} -->
                             </div>
@@ -159,7 +137,7 @@ const getCategoryColor = (category: Category) => {
 
                             <!-- Category Name with Faded Overlay Effect -->
                             <div class="relative flex-1">
-                                <span class="font-medium text-lg text-slate-600 relative z-10">
+                                <span class="text-large text-slate-600 relative z-10">
                                     {{ category.name }}
                                 </span>
 
@@ -167,107 +145,69 @@ const getCategoryColor = (category: Category) => {
                         </Link>
 
                         <!-- Chevron Icon -->
-                        <svg
-                            class="w-5 h-5 text-gray-500 transition-transform shrink-0"
-                            :class="{
-                                'rotate-180': expandedCategories.has(category.id),
-                            }"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 9l-7 7-7-7"
-                            />
+                        <svg class="w-5 h-5 text-gray-500 transition-transform shrink-0" :class="{
+                            'rotate-180': expandedCategories.has(category.id),
+                        }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </div>
                 </div>
 
                 <!-- Main Category without Children -->
-                <Link
-                    v-else
+                <Link v-else
                     :href="category.slug ? route('categoryListing', { slug: category.slug }) : '/categoryListing'"
-                    class="flex items-center space-x-3 p-4 hover:bg-gray-50 transition-colors"
-                >
+                    class="flex items-center space-x-3 p-4  transition-colors">
                     <!-- Icon -->
-                    <div
-                        v-if="category.icon"
-                        class="w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0 bg-gray-100"
-                    >
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
+                    <div v-if="category.icon"
+                        class="flex items-center justify-center text-lg shrink-0">
+                        <svg width="35" height="35" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12.5" cy="12.5" r="12.5" fill="#237CCA" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M9 9H11.5V11.5H9V9ZM8 12.5V8H12.5V12.5H8ZM9 14.5H11.5V17H9V14.5ZM8 18V13.5H12.5V18H8ZM17 9H14.5V11.5H17V9ZM13.5 8V12.5H18V8H13.5ZM14.5 14.5H17V17H14.5V14.5ZM13.5 18V13.5H18V18H13.5Z"
+                                fill="white" />
                         </svg>
+
                     </div>
-                    <div
-                        v-else
-                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 shrink-0"
-                    >
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
+                    <div v-else
+                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </div>
 
                     <!-- Category Name -->
-                    <span class="font-medium text-lg text-slate-600">
+                    <span class=" text-lg text-slate-600">
                         {{ category.name }}
                     </span>
                 </Link>
 
                 <!-- Subcategories -->
-                <div
-                    v-if="
-                        category.children &&
-                        category.children.length > 0 &&
-                        expandedCategories.has(category.id)
-                    "
-                    class="bg-white"
-                >
-                    <div
-                        v-for="(subcat, subIndex) in category.children"
-                        :key="subcat.id"
-                        class="pl-12 py-2"
-                        :class="subIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
-                    >
+                <div v-if="
+                    category.children &&
+                    category.children.length > 0 &&
+                    expandedCategories.has(category.id)
+                " class="bg-white">
+                    <div v-for="(subcat, subIndex) in category.children" :key="subcat.id" class="pl-12 py-2"
+                        :class="subIndex % 2 === 0 ? 'bg-white' : ''">
                         <!-- Active subcategory indicator -->
-                        <Link
-                            v-if="isSubcategoryActive(subcat.slug)"
+                        <Link v-if="isSubcategoryActive(subcat.slug)"
                             :href="route('categoryListing', { slug: subcat.slug })"
-                            class="flex items-center gap-2 px-4 py-1 text-lg text-red-400 transition-colors font-semibold"
-                        >
-                           <!-- Icon -->
-                             <img :src="asset('web/images/rightarrows.png')" >
-                             {{ subcat.name }}
+                            class="flex items-center gap-2 px-4 py-1 text-lg text-red-400 transition-colors font-medium  ">
+                            <!-- Icon -->
+                            <svg width="11" height="12" viewBox="0 0 11 12" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z"
+                                    fill="#FF7262" />
+                            </svg>
+
+                            {{ subcat.name }}
                         </Link>
                         <!-- Regular subcategory -->
-                        <Link
-                            v-else
-                            :href="route('categoryListing', { slug: subcat.slug })"
-                            class="block px-4 py-1 text-lg font-medium text-slate-600 hover:bg-gray-50 transition-colors"
-                        >
-                           <!-- Icon -->
+                        <Link v-else :href="route('categoryListing', { slug: subcat.slug })"
+                            class="block px-4 py-1 text-lg  text-slate-600  transition-colors">
+                            <!-- Icon -->
 
                             {{ subcat.name }}
                         </Link>

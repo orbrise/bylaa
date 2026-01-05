@@ -58,9 +58,9 @@ onUnmounted(() => {
          justify-start text-xl font-medium lg:justify-between">
                 <!-- Categories -->
                 <Link v-for="(category, index) in categories.filter(c => c !== 'See all')" :key="category"
-                    :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`" 
+                    :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`"
                     :class="[
-                        'relative text-large text-bgc-nav flex shrink-0 items-center px-2.5 py-1 pb-2 font-medium transition-colors hover:text-bgc-nav',
+                        'relative text-large text-bgc-nav flex shrink-0 items-center px-2.5 py-1 pb-2 transition-colors hover:text-bgc-nav',
                         index === 0 ? ' pl-0'  : '',
                         'before:absolute before:-top-2 before:left-1/2 before:-translate-x-1/2 before:h-[2px] before:w-0 before:bg-[#ff7262] before:z-[20] before:transition-all hover:before:w-[80%]'
                     ]">
@@ -89,7 +89,7 @@ onUnmounted(() => {
                        rounded-lg border border-gray-200
                        bg-white shadow-2xl">
                 <div class="p-6">
-                    <h3 class="mb-4 text-lg font-bold text-gray-900">
+                    <h3 class="mb-4 text-lg font-semibold text-gray-900">
                         Free Classifieds
                     </h3>
 
@@ -101,7 +101,7 @@ onUnmounted(() => {
                                     <span class="text-2xl">{{ cat.icon }}</span>
                                     <Link :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
                                         @click="isSeeAllMenuOpen = false"
-                                        class="font-semibold text-gray-900 hover:text-teal-700">
+                                        class="font-medium text-gray-900 hover:text-teal-700">
                                         {{ cat.name }}
                                     </Link>
                                 </div>
@@ -115,7 +115,7 @@ onUnmounted(() => {
                                     <span class="text-2xl">{{ cat.icon }}</span>
                                     <Link :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
                                         @click="isSeeAllMenuOpen = false"
-                                        class="font-semibold text-gray-900 hover:text-teal-700">
+                                        class="font-medium text-gray-900 hover:text-teal-700">
                                         {{ cat.name }}
                                     </Link>
                                 </div>

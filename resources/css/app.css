@@ -270,6 +270,41 @@
     }
 
 
+
+
+
+.border-gray-light{
+    border-color: #DDDDDD;
+}
+
+
+
+.text-black-light{
+    color:#445F77
+}
+.text-black-dark{
+    color:#434343
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     /* Hide scrollbar but keep scroll functionality */
     .scrollbar-hide {
         -ms-overflow-style: none;

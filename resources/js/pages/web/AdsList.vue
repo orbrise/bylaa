@@ -82,14 +82,14 @@ const buttons = [
 
                     <!-- Page Header -->
                     <div class="mb-6">
-                        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                        <h1 class="text-3xlarge font-semibold text-gray-900 mb-2">
                             {{ categoryName }} United Arab Emirates
                         </h1>
                         <div class="flex gap-2 mb-4 mt-4">
                             <button
                                 v-for="button in buttons"
                                 :key="button.text"
-                                class="text-base font-medium bg-gray-50 px-6 py-2 text-center rounded-3xl hover:bg-gray-200 transition-colors"
+                                class="text-base  bg-gray-50 px-6 py-2 text-center rounded-3xl hover:bg-gray-200 transition-colors"
                             >
                                 {{ button.text }}
                             </button>
