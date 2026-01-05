@@ -7,7 +7,7 @@
 
 @theme inline {
     --font-sans:
-        Inter ;
+        Inter;
 
     --radius: 0.5rem;
 
@@ -74,7 +74,7 @@
 @layer utilities {
 
     body {
-        font-family: 'Inter' ;
+        font-family: 'Inter';
     }
 
     .bgc-main {
@@ -212,29 +212,35 @@
     .text-bgc-nav {
         color: #434343;
     }
+
     .hover\:text-bgc-nav:hover {
         color: #FF7262;
     }
-    .text-bgc-bright{
-        color:FF7262
+
+    .text-bgc-bright {
+        color: FF7262
     }
 
     .text-city {
-        color:#1A1A1A
+        color: #1A1A1A
     }
+
     .text-pcity {
-        color:#737373
+        color: #737373
     }
-    .text-footer-links{
-        color:#32495D
+
+    .text-footer-links {
+        color: #32495D
     }
 
     .text-bgc-light {
         color: #445F77;
     }
-    .text-bgc-dark{
-        color:#4F4F4F
+
+    .text-bgc-dark {
+        color: #4F4F4F
     }
+
     .text-bgc-darkest {
         color: #237CCA;
     }
@@ -253,6 +259,9 @@
         /* Chrome, Safari, Opera */
     }
 
+    .myboxpd {
+        padding: 0px 5.3125rem;
+    }
 
 }
 
@@ -262,17 +271,72 @@
    Text Sizes
    ============================================================ */
 
-   .text-xsmall { font-size: 0.75rem; line-height: 1rem; } /* 12px */
-   .text-small { font-size: 0.875rem; line-height: 1.25rem; } /* 14px */
-   .text-nsmall { font-size: 0.9375rem; line-height: 1.5rem; } /* 15px */
-   .text-normal { font-size: 1rem; line-height: 1.5rem; } /* 16px */
-   .text-large { font-size: 1.125rem; line-height: 1.75rem; } /* 18px */
-   .text-xlarge { font-size: 1.25rem; line-height: 1.75rem; } /* 20px */
-   .text-nlarge { font-size: 1.375rem; line-height: 1.75rem; } /* 22px */
-   .text-2xlarge { font-size: 1.5rem; line-height: 2rem; } /* 24px */
-   .text-3xlarge { font-size: 1.875rem; line-height: 2.25rem; } /* 30px */
-   .text-4xlarge { font-size: 2.25rem; line-height: 2.5rem; } /* 36px */
-   .text-5xlarge { font-size: 3rem; line-height: 1; } /* 48px */
+.text-xsmall {
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+/* 12px */
+.text-small {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+/* 14px */
+.text-nsmall {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+}
+
+/* 15px */
+.text-normal {
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+/* 16px */
+.text-large {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+}
+
+/* 18px */
+.text-xlarge {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+/* 20px */
+.text-nlarge {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+}
+
+/* 22px */
+.text-2xlarge {
+    font-size: 1.5rem;
+    line-height: 2rem;
+}
+
+/* 24px */
+.text-3xlarge {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+}
+
+/* 30px */
+.text-4xlarge {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+}
+
+/* 36px */
+.text-5xlarge {
+    font-size: 3rem;
+    line-height: 1;
+}
+
+/* 48px */
 
 
 @layer base {

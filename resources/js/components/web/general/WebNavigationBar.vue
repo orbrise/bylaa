@@ -49,7 +49,7 @@ onUnmounted(() => {
 </script>
 <template>
     <!-- Navigation Bar -->
-    <nav class="relative z-[100] border-t border-gray-500/10 px-6 lg:px-12" style="background-color: white">
+    <nav class="relative z-[100] myboxpd" style="background-color: white">
         <div class="container mx-auto  ">
             <!-- CATEGORY ROW -->
             <div class="scrollbar-hide flex flex-nowrap pt-2 pb-1

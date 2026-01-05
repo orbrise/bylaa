@@ -17,7 +17,7 @@ const mainClasses = computed(() => props.mainClass);
     <div class=" container mx-auto min-h-screen flex flex-col bg-white">
         <WebHeader />
         <div class="flex-1 flex">
-            <main class="flex-1 min-w-0  px-6 lg:px-12" :class="mainClasses">
+            <main class="flex-1 min-w-0  myboxpd" :class="mainClasses">
                 <slot />
             </main>
         </div>

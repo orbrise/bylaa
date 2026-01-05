@@ -57,7 +57,7 @@ const defaultFooterData: FooterData = {
     ],
     contact: {
         title: 'CONTACT US',
-        address: 'X23W+CPP - Jabal Ali Industrial Second - Dubai - United Arab Emirates',
+        address: 'X23W+CPP - Jabal Ali Industrial Second - Dubai United Arab Emirates',
         phone: '+987-654-3210',
         email: 'info@bylaa',
         socialMedia: [
@@ -67,7 +67,7 @@ const defaultFooterData: FooterData = {
             { name: 'LinkedIn', url: 'https://www.linkedin.com', icon: 'linkedin' },
         ],
     },
-    copyright: 'Copyright © 2025 Bylaa™',
+    copyright: '© 2026 Bylaa.com. All Rights Reserved.™',
 };
 
 const props = withDefaults(defineProps<Props>(), {
@@ -110,27 +110,27 @@ const getSocialIconBg = (iconName: string): string => {
 
 <template>
     <footer class="mt-auto bg-white">
-        <div class="container mx-auto px-6 lg:px-12 py-8 sm:py-10 lg:py-14">
+        <div class="container mx-auto myboxpd py-8 sm:py-10 lg:py-14 ">
             <!-- Main Footer Content -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-30">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-15 pt-10 border-t border-gray-500/20">
                 <!-- ABOUT US Section -->
                 <div class="lg:space-y-4.5 md:space-y-4 sm:space-y-4">
-                    <h3 class=" uppercase text-footer-links text-large font-semibold tracking-wide">
+                    <h3 class=" uppercase text-footer-linksfont-medium  tracking-wide">
                         {{ footer.aboutUs.title }}
                     </h3>
-                    <p class="text-normal font-medium text-bgc-light  leading-relaxed">
+                    <p class="text-normal text-bgc-light  leading-relaxed">
                         {{ footer.aboutUs.description }}
                     </p>
                 </div>
 
                 <!-- QUICK LINKS Section -->
                 <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-footer-links text-large font-semibold uppercase tracking-wide">
+                    <h3 class="text-footer-links text-large font-medium  uppercase tracking-wide">
                         QUICK LINKS
                     </h3>
                     <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
                         <li v-for="link in footer.quickLinks" :key="link.href">
-                            <Link :href="link.href" class="text-normal font-medium text-bgc-light hover:text-bgc-nav hover:underline transition-colors">
+                            <Link :href="link.href" class="text-normal  text-bgc-light hover:text-bgc-nav hover:underline transition-colors">
                                 {{ link.label }}
                             </Link>
                         </li>
@@ -139,12 +139,12 @@ const getSocialIconBg = (iconName: string): string => {
 
                 <!-- LOCATION Section -->
                 <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-footer-links text-large font-semibold uppercase  tracking-wide">
+                    <h3 class="text-footer-links font-medium   uppercase  tracking-wide">
                         LOCATION
                     </h3>
                     <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
                         <li v-for="location in footer.locations" :key="location.href">
-                            <Link :href="location.href" class="text-normal font-medium text-bgc-light hover:text-bgc-nav  hover:underline transition-colors">
+                            <Link :href="location.href" class="text-normal  text-bgc-light hover:text-bgc-nav  hover:underline transition-colors">
                                 {{ location.label }}
                             </Link>
                         </li>
@@ -153,17 +153,17 @@ const getSocialIconBg = (iconName: string): string => {
 
                 <!-- CONTACT US Section -->
                 <div class="space-y-3 sm:space-y-4">
-                    <h3 class="text-footer-links text-large font-semibold uppercase tracking-wide">
+                    <h3 class="text-footer-links font-medium  uppercase tracking-wide">
                         {{ footer.contact.title }}
                     </h3>
                     <div class="lg:space-y-6 md:space-y-6 sm:space-y-3">
-                        <p class="text-normal font-medium text-bgc-light leading-relaxed w-52">
+                        <p class="text-normal text-bgc-light leading-relaxed w-52">
                             {{ footer.contact.address }}
                         </p>
-                        <p class="text-normal font-medium text-bgc-light">
+                        <p class="text-normal  text-bgc-light">
                             Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.phone }}</a>
                         </p>
-                        <p class="text-normal font-medium text-bgc-light">
+                        <p class="text-normal  text-bgc-light">
                             E-mail: <a :href="`mailto:${footer.contact.email}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.email }}</a>
                         </p>
 
@@ -237,7 +237,7 @@ const getSocialIconBg = (iconName: string): string => {
         <!-- Copyright Section -->
         <div class="border-t border-gray-200">
             <div class="container mx-auto px-8 sm:px-6 lg:px-11 py-3 sm:py-5">
-                <p class="text-center font-semibold text-bgc-nav lg:text-large sm:text-small tracking-wider">
+                <p class="text-center  text-bgc-nav  text-xsmall  tracking-wider">
                     {{ footer.copyright }}
                 </p>
             </div>
