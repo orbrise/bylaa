@@ -27,10 +27,10 @@ const user = computed(() => page.props.auth?.user);
                         <img :src="asset('assets/web/images/world.png')" class="h-5   " alt="World" />
                         </div>
                         <div>
-                            <h1 class="text-large font-semibold text-slate-600 ">
+                            <h1 class="text-large font-semibold text-bgc-light ">
                                 My Account
                             </h1>
-                            <p class=" font-medium text-normal  text-slate-400">
+                            <p class=" font-medium text-normal  text-bgc-darker">
                                 Manage your account settings and preferences
                             </p>
                         </div>

@@ -20,7 +20,7 @@ const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
                 <Link href="/premium"
                     class="relative flex items-center justify-center  p-3 text-white  transition-colors">
                     <img :src="asset('assets/web/images/1398.svg')" class="h-8" />
-                    <span class="font-medium  pt-1 text-large text-blue-700">Upgrade to Premium Account!</span>
+                    <span class="font-medium  pt-1 text-large text-bgc-darkest">Upgrade to Premium Account!</span>
                 </Link>
 
 
@@ -37,18 +37,18 @@ const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
             </div>
 
             <!-- Username -->
-            <h3 class="text-large font-semibold text-gray-900 mb-1">
+            <h3 class="text-normal font-semibold text-bgc-darkest mb-1">
                 {{ userName }}
             </h3>
 
             <!-- Email -->
-            <p class="text-normal font-medium text-slate-600 mb-6">
+            <p class="text-normal font-medium text-bgc-light mb-6">
                 {{ userEmail }}
             </p>
 
             <!-- View Profile Button -->
             <Link href="/my-profile"
-                class="inline-block text-normal w-80 py-2 border-2 border-blue-400 text-blue-400 rounded-md font-semibold transition-colors">
+                class="inline-block text-nsmall w-80 py-2 border-2 border-text-light-blue text-light-blue rounded-md font-semibold transition-colors">
                 View my profile
             </Link>
         </div>

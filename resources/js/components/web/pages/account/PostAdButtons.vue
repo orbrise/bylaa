@@ -8,14 +8,14 @@ import { asset } from '@/lib/utils';
         <!-- Post a free ad Button -->
         <Link
             href="/post"
-            class=" border  border-gray-700  flex items-center justify-between px-4 py-2 rounded-md font-medium transition-all hover:shadow-md group"
+            class=" border  border-text-bgc-light  flex items-center justify-between px-4 py-2 rounded-md font-medium transition-all hover:shadow-md group"
 
         >
             <div class="flex items-center space-x-1 mx-auto ">
                 <div class="w-8 h-8  flex items-center justify-center">
                     <img :src="asset('assets/web/images/ad.png')"  />
                 </div>
-                <span class="font-medium text-normal text-slate-600 ">Post a free ad</span>
+                <span class="font-medium text-nsmall text-bgc-light ">Post a free ad</span>
             </div>
            <img :src="asset('assets/web/images/play-btn.png')" class=" transition-transform group-hover:translate-x-1" />
         </Link>

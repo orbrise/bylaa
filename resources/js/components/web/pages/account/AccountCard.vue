@@ -21,7 +21,7 @@ defineProps<Props>();
     >
         <!-- Status -->
         <div v-if="status" class="absolute right-6 top-6">
-            <p class="text-sm text-gray-600">{{ status }}</p>
+            <p class="text-nsmall font-medium text-bgc-light">{{ status }}</p>
         </div>
 
         <!-- HEADER -->
@@ -55,13 +55,13 @@ defineProps<Props>();
             </div>
 
             <div>
-                <h3 class="text-normal font-semibold text-gray-900">
+                <h3 class="text-normal font-semibold text-bgc-light">
                     {{ title }}
                 </h3>
 
                 <template v-if="balance">
-                    <p class="mt-1 text-small font-medium text-gray-600">My Balance</p>
-                    <p class="mt-1 text-2xl font-bold text-blue-600">
+                    <p class="mt-1 text-small font-medium text-bgc-lighter">My Balance</p>
+                    <p class="mt-1 text-nlarge font-bold text-blue-darker">
                         {{ balance }}
                     </p>
                 </template>
@@ -76,7 +76,7 @@ defineProps<Props>();
         <div class="mt-auto flex justify-center pb-6">
             <Link
                 :href="buttonHref"
-                class="rounded-sm border border-gray-200 px-10  py-2 text-normal font-medium text-blue-400 "
+                class="rounded-sm border-2 border-gray-100 px-10  py-2 text-nsmall font-medium text-bgc-darkest "
             >
                 {{ buttonText }}
             </Link>

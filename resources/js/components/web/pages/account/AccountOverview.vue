@@ -47,8 +47,8 @@ defineProps<Props>();
         </div> -->
 
         <!-- Locanto Updates Section -->
-        <div class=" border border-gray-200 rounded-sm space-y-4">
-            <h3 class="text-large font-medium text-slate-600 pt-6 px-6 ">Bylaa Updates</h3>
+        <div class=" border border-gray-200 rounded-sm space-y-4 pb-5">
+            <h3 class="text-large font-medium text-bgc-light pt-6 px-6 ">Bylaa Updates</h3>
 
             <!-- Two-Factor Authentication Card -->
             <div
@@ -70,22 +70,21 @@ defineProps<Props>();
                     </div>
 
                     <div class="flex items-center ">
-                        <p class="font-medium text-normal text-slate-600 ">
+                        <p class="font-medium text-large text-bgc-light ">
                             Make your account even more secure!
                         </p>
                         <Link
                             href="/settings/security"
-                            class="text-blue-400 font-medium text-normal  inline-flex items-center"
+                            class="text-light-blue font-medium text-large  inline-flex items-center"
                         >
                             Set up two-factor authentication now
-                            <span class="ml-1">»</span>
                         </Link>
                     </div>
                 </div>
             </div>
 
             <!-- Pagination Dots -->
-            <div class="flex items-center justify-center space-x-2 pt-2">
+            <!-- <div class="flex items-center justify-center space-x-2 pt-2">
                 <div
                     v-for="i in 5"
                     :key="i"
@@ -96,7 +95,7 @@ defineProps<Props>();
                             : 'bg-purple-300'
                     "
                 ></div>
-            </div>
+            </div> -->
         </div>
 
         <!-- Account Cards Section -->

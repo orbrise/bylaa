@@ -112,13 +112,15 @@ const getSocialIconBg = (iconName: string): string => {
     <footer class="mt-auto bg-white border-t  border-gray-500/20">
         <div class="container mx-auto myboxpd py-8 sm:py-10 lg:py-14 mb-4 ">
             <!-- Main Footer Content -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-15 pt-10 ">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 justify-between gap-y-10">
                 <!-- ABOUT US Section -->
-                <div class="lg:space-y-4.5 md:space-y-4 sm:space-y-4">
-                    <h3 class=" uppercase font-medium text-footer-links  tracking-wide">
+                <div class="lg:space-y-4.5 md:space-y-4 sm:space-y-4 pr-10">
+                    <h3 class=" uppercase text-footer-links text-large font-semibold tracking-wide">
                         {{ footer.aboutUs.title }}
                     </h3>
-                    <p class="text-normal text-bgc-light  leading-relaxed">
+                    <p class="text-normal font-medium text-bgc-light w-45  leading-relaxed">
+
                         {{ footer.aboutUs.description }}
                     </p>
                 </div>
