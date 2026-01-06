@@ -10,6 +10,14 @@ import WebSearch from './WebSearch.vue';
 
 const { route } = useRoute();
 
+const props = withDefaults(defineProps<{
+    showNavbar?: boolean;
+    showSearch?: boolean;
+}>(), {
+    showNavbar: true,
+    showSearch: true,
+});
+
 const page = usePage();
 const isLoggedIn = computed(() => !!page.props.auth?.user);
 const user = computed(() => page.props.auth?.user);
@@ -21,7 +29,7 @@ const isRegisterModalOpen = ref(false);
 const isMenuOpen = ref(false);
 const isCountryMenuOpen = ref(false);
 const isUserMenuOpen = ref(false);
-const isSearchBarVisible = ref(true);
+const isSearchBarVisible = ref(props.showSearch);
 const isNavBarHidden = ref(false);
 
 const openLoginModal = () => {
@@ -118,25 +126,27 @@ const handleScroll = () => {
     const y = window.scrollY;
 
     /* ---------------- SEARCH BAR ---------------- */
+    if (props.showSearch) {
+        // Hide only AFTER passing 20px
+        if (y > SEARCH_HIDE_AT && isSearchBarVisible.value) {
+            isSearchBarVisible.value = false;
+        }
 
-    // Hide only AFTER passing 20px
-    if (y > SEARCH_HIDE_AT && isSearchBarVisible.value) {
-        isSearchBarVisible.value = false;
-    }
-
-    // Show only when REALLY near top
-    if (y < SEARCH_SHOW_AT && !isSearchBarVisible.value) {
-        isSearchBarVisible.value = true;
+        // Show only when REALLY near top
+        if (y < SEARCH_SHOW_AT && !isSearchBarVisible.value) {
+            isSearchBarVisible.value = true;
+        }
     }
 
     /* ---------------- NAVBAR ---------------- */
+    if (props.showNavbar) {
+        if (y > NAV_HIDE_AT && !isNavBarHidden.value) {
+            isNavBarHidden.value = true;
+        }
 
-    if (y > NAV_HIDE_AT && !isNavBarHidden.value) {
-        isNavBarHidden.value = true;
-    }
-
-    if (y < NAV_SHOW_AT && isNavBarHidden.value) {
-        isNavBarHidden.value = false;
+        if (y < NAV_SHOW_AT && isNavBarHidden.value) {
+            isNavBarHidden.value = false;
+        }
     }
 
     lastScrollY.value = y;
@@ -145,7 +155,9 @@ const handleScroll = () => {
 
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    if (props.showNavbar || props.showSearch) {
+        window.addEventListener('scroll', handleScroll, { passive: true });
+    }
 });
 
 onUnmounted(() => {
@@ -158,71 +170,7 @@ const selectCountry = (country: string) => {
     isCountryMenuOpen.value = false;
 };
 
-// Categories dropdown data
-const seeAllCategories = {
-    left: [
-        {
-            name: 'Fashion & Beauty',
-            icon: '👗',
-            iconColor: 'text-pink-600',
-            subcategories: [
-                'Accessories & Jewellery',
-                'Health & Beauty Products',
-                "Men's Clothes",
-                "Women's Clothes",
-            ],
-        },
-        {
-            name: 'Baby & Kids',
-            icon: '🧸',
-            iconColor: 'text-teal-600',
-            subcategories: [
-                'Baby & Kids Clothes',
-                'Buggies & Pushchairs',
-                'Carriers & Child Seats',
-                "Children's Furniture",
-            ],
-            moreLink: '/category/baby-kids',
-        },
-        {
-            name: 'Personals',
-            icon: '❤️',
-            iconColor: 'text-red-600',
-            subcategories: ['Dating', 'Friendship', 'Romance'],
-        },
-        {
-            name: 'Events',
-            icon: '🏛️',
-            iconColor: 'text-purple-600',
-            subcategories: ['Concerts', 'Festivals', 'Workshops', 'Meetups'],
-        },
-    ],
-    right: [
-        {
-            name: 'Music, Movies & Books',
-            icon: '🎧',
-            iconColor: 'text-blue-600',
-            subcategories: [
-                'Books',
-                'CDs & Records',
-                'Movies, Blu-rays & DVDs',
-                'Office Supplies & Stationery',
-            ],
-        },
-        {
-            name: 'Vehicles',
-            icon: '🚗',
-            iconColor: 'text-purple-600',
-            subcategories: [
-                'Cars',
-                'Auto Rickshaws',
-                'Cycles',
-                'Motorcycles & Motorbikes',
-            ],
-            moreLink: '/category/vehicles',
-        },
-    ],
-};
+
 </script>
 
 <template>
@@ -245,15 +193,7 @@ const seeAllCategories = {
                                 class="h-9 w-auto object-contain lg:h-10"
                             />
 
-                            <!-- <div
-                                class="absolute top-0 -right-2 z-10 flex h-5 items-center justify-center rounded-full bg-white shadow-sm"
-                            >
-                                <img
-                                    :src="asset('web/images/PK.svg')"
-                                    alt="Pakistan"
-                                    class="h-full w-full object-contain"
-                                />
-                            </div> -->
+                         
                         </div>
                     </Link>
                 </div>
@@ -306,10 +246,7 @@ const seeAllCategories = {
                 <!-- Logo Section -->
                 <div class="flex items-center space-x-2">
                     <Link :href="route('home')" class="flex items-center space-x-2">
-                        <!-- Bylaa Logo with Country Flag -->
-                        <!-- <div
-                            class="relative inline-flex items-center overflow-visible"
-                        > -->
+                       
                             <!-- Company Logo -->
                             <img
                                 :src="asset('web/images/logo/logo.svg')"
@@ -317,91 +254,13 @@ const seeAllCategories = {
                                 class=" w-auto items-center overflow-visible object-contain"
                             />
 
-                            <!-- Pakistan Flag (Top Right of Logo) -->
-                            <!-- <div
-                                class="absolute top-0 -right-4 z-10 flex h-5 items-center justify-center rounded-full bg-white shadow-sm"
-                            >
-                                <img
-                                    :src="asset('web/images/PK.svg')"
-                                    alt="Pakistan"
-                                    class="h-full w-full object-contain"
-                                />
-                            </div> -->
-                        <!-- </div> -->
-
-                        <!-- <span class="mt-7 ml-2 text-xl font-bold text-black"
-                            >Free classifieds Pakistan</span
-                        > -->
+                    
                     </Link>
                 </div>
 
                 <!-- Right Side Actions -->
                 <div class="flex items-center gap-5">
-                    <!-- Help Centre -->
-                    <!-- <Link
-                        :href="route('home')"
-                        class="text-md font-medium text-blue-800/90 transition duration-200 hover:underline"
-                    >
-                        Help Centre
-                    </Link> -->
-
-                    <!-- Country/Language Selector -->
-                    <!-- <div class="relative" ref="countryMenuRef">
-                        <button
-                            @click.stop="isCountryMenuOpen = !isCountryMenuOpen"
-                            class="flex items-center space-x-1 px-2 py-1 text-gray-700 transition-colors hover:bg-gray-200"
-                        >
-                            <img
-                                :src="asset('web/images/PK.svg')"
-                                alt="Pakistan"
-                                class="h-6"
-                            />
-                            <svg
-                                class="h-4 w-4 transition-transform"
-                                :class="{ 'rotate-180': isCountryMenuOpen }"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M19 9l-7 7-7-7"
-                                />
-                            </svg>
-                        </button> -->
-                        <!-- Country Dropdown Menu -->
-                        <!-- <div
-                            v-if="isCountryMenuOpen"
-                            class="absolute right-0 z-[1000] mt-2 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg"
-                        >
-                            <div class="py-1">
-                                <button
-                                    v-for="country in countries"
-                                    :key="country"
-                                    @click.stop="selectCountry(country)"
-                                    class="w-full px-4 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100"
-                                    :class="{
-                                        'bg-blue-50 text-blue-600':
-                                            selectedCountry === country,
-                                    }"
-                                >
-                                    {{ country }}
-                                </button>
-                                <div
-                                    class="mt-1 border-t border-gray-200"
-                                ></div>
-                                <button
-                                    @click.stop="isCountryMenuOpen = false"
-                                    class="w-full px-4 py-2 text-left text-sm font-medium text-blue-600 transition-colors hover:bg-gray-100"
-                                >
-                                    Show all
-                                </button>
-                            </div> -->
-                        <!-- </div> -->
-                    <!-- </div> -->
-
+                    
                     <!-- Post Free Ad Button -->
 
 
@@ -472,7 +331,7 @@ const seeAllCategories = {
 
                             <!-- Upgrade to Premium -->
                             <Link
-                                :href="route('upgrade-account')"
+                                :href="route('my-account.upgrade')"
                                 @click="isUserMenuOpen = false"
                                 class="flex items-center space-x-1 px-4 py-3 transition-colors "
                             >
@@ -722,6 +581,7 @@ const seeAllCategories = {
 
         <!-- Navigation Bar -->
         <div
+            v-if="showNavbar"
             class="overflow-hidden transition-all duration-300 ease-in-out"
             :class="
                 !isNavBarHidden
@@ -731,12 +591,13 @@ const seeAllCategories = {
         >
             <WebNavigationBar
                 :categories="categories"
-                :see-all-categories="seeAllCategories"
+               
             />
         </div>
 
         <!-- Search Bar Section -->
         <Transition
+            v-if="showSearch"
             enter-active-class="transition-all duration-200 ease-out"
             enter-from-class="opacity-0 -translate-y-full"
             enter-to-class="opacity-100 translate-y-0"

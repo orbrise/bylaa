@@ -14,7 +14,7 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
 
 <template>
     <Head title="Upgrade Your Account" />
-    <WebLayout>
+    <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
           
 

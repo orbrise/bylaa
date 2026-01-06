@@ -19,7 +19,7 @@ const tabs = [
 
 <template>
     <Head title="Messages" />
-    <WebLayout main-class="flex-1 min-w-0 bg-gray-50">
+    <WebLayout main-class="flex-1 min-w-0 bg-gray-50" :show-navbar="false" :show-search="false">
         <div class="flex h-[calc(100vh-200px)] min-h-screen">
             <!-- Left Sidebar - Messages List (1/3 width) -->
             <aside class="w-full md:w-1/3 bg-white border-r border-gray-200 flex flex-col">

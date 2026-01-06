@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-    <WebLayout>
+    <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
             <!-- Left Sidebar -->
             <aside class="hidden lg:block w-100 mb-2 shrink-0 bg-white border-gray-200">

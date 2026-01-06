@@ -5,8 +5,12 @@ import WebFooter from '@/components/web/general/WebFooter.vue';
 
 const props = withDefaults(defineProps<{
     mainClass?: string;
+    showNavbar?: boolean;
+    showSearch?: boolean;
 }>(), {
     mainClass: ' bgc-white',
+    showNavbar: true,
+    showSearch: true,
 });
 
 const mainClasses = computed(() => props.mainClass);
@@ -15,7 +19,10 @@ const mainClasses = computed(() => props.mainClass);
 
 <template>
     <div class=" container mx-auto min-h-screen flex flex-col bg-white">
-        <WebHeader />
+        <WebHeader 
+            :show-navbar="showNavbar"
+            :show-search="showSearch"
+        />
         <div class="flex-1 flex">
             <main class="flex-1 min-w-0  myboxpd" :class="mainClasses">
                 <slot />

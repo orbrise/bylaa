@@ -12,15 +12,10 @@ interface Category {
 
 interface Props {
     categories: string[];
-    seeAllCategories: {
-        left: Category[];
-        right: Category[];
-    };
 }
 
 const props = defineProps<Props>();
 
-const isSeeAllMenuOpen = ref(false);
 const seeAllMenuRef = ref<HTMLElement | null>(null);
 
 const handleClickOutside = (event: MouseEvent) => {
@@ -35,7 +30,6 @@ const handleClickOutside = (event: MouseEvent) => {
         seeAllMenuRef.value &&
         !seeAllMenuRef.value.contains(event.target as Node)
     ) {
-        isSeeAllMenuOpen.value = false;
     }
 };
 
@@ -71,59 +65,7 @@ onUnmounted(() => {
             </div>
         </div>
 
-        <!-- Mobile Footer Text -->
-        <!-- <div class="lg:border-t border-gray-100/30 pb-4 xl:hidden">
-            <p class="text-center font-bold tracking-wide">
-                Free Classified Pakistan
-            </p>
-        </div> -->
-
-        <!-- SEE ALL DROPDOWN -->
-        <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 translate-y-1"
-            enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
-            leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-1">
-            <div v-if="isSeeAllMenuOpen" class="absolute top-full left-1/2 -translate-x-1/2
-                       z-[1000] mt-2
-                       w-[95vw] max-w-[800px]
-                       max-h-[600px] overflow-y-auto
-                       rounded-lg border border-gray-200
-                       bg-white shadow-2xl">
-                <div class="p-6">
-                    <h3 class="mb-4 text-lg font-semibold text-gray-900">
-                        Free Classifieds
-                    </h3>
-
-                    <div class="grid grid-cols-2 gap-6">
-                        <!-- Left -->
-                        <div class="space-y-6">
-                            <div v-for="cat in seeAllCategories.left" :key="cat.name" class="space-y-2">
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-2xl">{{ cat.icon }}</span>
-                                    <Link :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                        @click="isSeeAllMenuOpen = false"
-                                        class="font-medium text-gray-900 hover:text-teal-700">
-                                        {{ cat.name }}
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Right -->
-                        <div class="space-y-6">
-                            <div v-for="cat in seeAllCategories.right" :key="cat.name" class="space-y-2">
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-2xl">{{ cat.icon }}</span>
-                                    <Link :href="`/subcategory/${cat.name.toLowerCase().replace(/[&,\s]/g, '-')}`"
-                                        @click="isSeeAllMenuOpen = false"
-                                        class="font-medium text-gray-900 hover:text-teal-700">
-                                        {{ cat.name }}
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Transition>
+      
+        
     </nav>
 </template>
