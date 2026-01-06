@@ -12,9 +12,9 @@ const props = defineProps<Props>();
 </script>
 
 <template>
-    <div class="grid md:grid-cols-2 gap-6 mb-8 w-2xl mx-auto">
+    <div class="flex flex-col md:flex-row justify-center gap-12 mb-8">
         <!-- Free Account -->
-        <div class="border border-gray-200 rounded-lg p-6 bg-white">
+        <div class="border border-gray-200 rounded-lg p-6 bg-white w-96">
             <h3 class="text-2xlarge font-semibold text-slate-600 mb-1">Free Account</h3>
             <p class="text-xlarge font-medium text-slate-400 mb-4">Explore basic features</p>
             <div class="text-4xlarge font-bold text-slate-600 mb-4">
@@ -26,19 +26,18 @@ const props = defineProps<Props>();
             </button>
             <div class="space-y-2 mb-4">
                 <p class="text-2xlarge font-medium text-slate-600 mb-2">What you get:</p>
-                <div
-                    v-for="(feature, index) in freeAccountFeatures"
-                    :key="index"
-                    class="flex items-center gap-2 text-xlarge font-medium text-slate-400">
+                <div v-for="(feature, index) in freeAccountFeatures" :key="index"
+                    class="flex items-center gap-2 pb-2 text-xlarge font-medium text-gray-light">
                     <img :src="asset('assets/web/images/tick.png')" class="" />
                     <span>{{ feature }}</span>
                 </div>
             </div>
-            <a href="#" class="text-large font-medium text-sky-400 hover:underline">View all benefit</a>
+            <button href="#" class="text-large font-medium text-sky-400 hover:underline pt-21 ">View all
+                benefit</button>
         </div>
 
         <!-- Premium Account -->
-        <div class="border border-gray-200 rounded-lg p-6">
+        <div class="border border-gray-200 rounded-lg p-6  w-96">
             <h3 class="text-2xlarge font-semibold text-slate-600 mb-1">Premium</h3>
             <p class="text-xlarge font-medium text-slate-400 mb-4">Best for getting noticed</p>
             <div class="text-4xlarge font-bold text-slate-600 mb-4">
@@ -50,10 +49,8 @@ const props = defineProps<Props>();
             </button>
             <div class="space-y-2 mb-4">
                 <p class="text-2xlarge font-medium text-slate-600 mb-2">All free benefits, plus:</p>
-                <div
-                    v-for="(feature, index) in premiumFeatures"
-                    :key="index"
-                    class="flex items-center gap-2 text-xlarge font-medium text-slate-400">
+                <div v-for="(feature, index) in premiumFeatures" :key="index"
+                    class="flex items-center gap-2 pb-2 text-xlarge font-medium text-gray-light">
                     <img :src="asset('assets/web/images/tick.png')" class="" />
                     <span>{{ feature }}</span>
                 </div>
@@ -62,4 +59,3 @@ const props = defineProps<Props>();
         </div>
     </div>
 </template>
-
