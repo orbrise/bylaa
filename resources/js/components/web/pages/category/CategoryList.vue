@@ -118,7 +118,8 @@ const getCategoryColor = (category: Category) => {
         <nav class="divide-y divide-gray-200">
             <div v-for="category in formattedCategories" :key="category.id" class="transition-colors">
                 <!-- Main Category with Children -->
-                <div v-if="category.children && category.children.length > 0" class="relative">
+                <div v-if="category.children && category.children.length > 0" class="relative "
+                    :class="{ ' border-b border-gray-200': expandedCategories.has(category.id) }">
                     <div class="flex items-center justify-between p-4 cursor-pointer  transition-colors"
                         @click="toggleCategory(category.id, $event)">
                         <Link
@@ -136,7 +137,7 @@ const getCategoryColor = (category: Category) => {
 
 
                             <!-- Category Name with Faded Overlay Effect -->
-                            <div class="relative flex-1">
+                            <div class="relative flex-1   ">
                                 <span class="text-large text-slate-600 relative z-10">
                                     {{ category.name }}
                                 </span>
@@ -188,12 +189,12 @@ const getCategoryColor = (category: Category) => {
                     category.children.length > 0 &&
                     expandedCategories.has(category.id)
                 " class="bg-white">
-                    <div v-for="(subcat, subIndex) in category.children" :key="subcat.id" class="pl-12 py-2"
+                    <div v-for="(subcat, subIndex) in category.children" :key="subcat.id" class=" py-2  pl-13"
                         :class="subIndex % 2 === 0 ? 'bg-white' : ''">
                         <!-- Active subcategory indicator -->
                         <Link v-if="isSubcategoryActive(subcat.slug)"
                             :href="route('categoryListing', { slug: subcat.slug })"
-                            class="flex items-center gap-2 px-4 py-1 text-lg text-red-400 transition-colors font-medium  ">
+                            class="flex  items-center gap-2 px-4 py-1 text-lg text-red-400 transition-colors font-medium border-b border-gray-light">
                             <!-- Icon -->
                             <svg width="11" height="12" viewBox="0 0 11 12" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">

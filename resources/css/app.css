@@ -279,12 +279,21 @@
 
 
 
+.text-orange{
+    color:#FF7262
+}
+
+.hover\:text-orange:hover {
+        color: #FF7262;
+    }
+
 .text-black-light{
     color:#445F77
 }
 .text-black-dark{
     color:#434343
 }
+
 
 
 
