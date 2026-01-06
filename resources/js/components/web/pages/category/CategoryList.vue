@@ -189,12 +189,15 @@ const getCategoryColor = (category: Category) => {
                     category.children.length > 0 &&
                     expandedCategories.has(category.id)
                 " class="bg-white">
-                    <div v-for="(subcat, subIndex) in category.children" :key="subcat.id" class=" py-2  pl-13"
-                        :class="subIndex % 2 === 0 ? 'bg-white' : ''">
+                    <div v-for="(subcat, subIndex) in category.children" :key="subcat.id" class="pl-13"
+                        :class="[
+                            subIndex % 2 === 0 ? 'bg-white' : '',
+                            isSubcategoryActive(subcat.slug) ? 'py-0 border-b border-t border-gray-300' : 'py-2'
+                        ]">
                         <!-- Active subcategory indicator -->
                         <Link v-if="isSubcategoryActive(subcat.slug)"
                             :href="route('categoryListing', { slug: subcat.slug })"
-                            class="flex  items-center gap-2 px-4 py-1 text-lg text-red-400 transition-colors font-medium border-b border-gray-light">
+                            class="flex  items-center gap-2 px-4 py-1 text-lg text-red-400 transition-colors font-medium">
                             <!-- Icon -->
                             <svg width="11" height="12" viewBox="0 0 11 12" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">

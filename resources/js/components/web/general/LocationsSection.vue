@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     ],
     otherPopularLocations: () => [
         'Al Ain',
-        'Al Jazirah al Humra',
+        'Al Jazirah',
         'Furairah',
         'Kalba',
         'Khor Fakkan',
@@ -155,136 +155,12 @@ const toggleAccordion = (letter: string) => {
             <Link
                 v-for="location in otherPopularLocations"
                 :key="location"
-                class="text-large text-pcity font-medium  hover:underline"
+                class="text-medium text-pcity font-medium  hover:underline"
                 :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
             >
                 {{ location }}
             </Link>
         </div>
 
-
-        <!-- <div class="mt-6">
-            <button
-                @click="showAlphabetSection = !showAlphabetSection"
-                class="flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-sm font-medium text-teal-900"
-            >
-                {{
-                    showAlphabetSection
-                        ? 'Show fewer locations'
-                        : 'Show more locations'
-                }}
-                <svg
-                    class="h-4 w-4 transition-transform"
-                    :class="{
-                        'rotate-180': showAlphabetSection,
-                    }"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 9l-7 7-7-7"
-                    />
-                </svg>
-            </button>
-        </div> -->
-
-<!--
-        <div v-if="showAlphabetSection" class="mt-6">
-
-            <div class="mb-4 flex flex-wrap items-center justify-center rounded-md bg-teal-100 px-4 py-1">
-                <template
-                    v-for="(letter, index) in alphabet"
-                    :key="letter"
-                >
-                    <span
-                        @click="toggleLetter(letter)"
-                        class="cursor-pointer text-xs font-semibold"
-                        :class="
-                            selectedLetters.includes(letter)
-                                ? 'text-teal-900 underline'
-                                : 'text-teal-700 hover:underline'
-                        "
-                    >
-                        {{ letter }}
-                    </span>
-                    <span
-                        v-if="index !== alphabet.length - 1"
-                        class="mx-2 text-teal-500"
-                        >•</span
-                    >
-                </template>
-            </div>
-
-            <div
-                v-if="selectedLetters.length"
-                class="mb-6 flex flex-wrap gap-2"
-            >
-                <div
-                    v-for="letter in selectedLetters"
-                    :key="letter"
-                    class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-teal-700"
-                >
-                    <span>{{ letter }}</span>
-                    <button
-                        @click="removeLetter(letter)"
-                        class="hover:text-teal-900"
-                    >
-                        ×
-                    </button>
-                </div>
-            </div>
-
-            <div
-                v-for="letter in selectedLetters.length
-                    ? selectedLetters
-                    : allLettersWithLocations"
-                :key="letter"
-                class="mb-8"
-            >
-                <div
-                    class="flex cursor-pointer items-center justify-between border-b border-gray-200 px-4 py-3"
-                    @click="toggleAccordion(letter)"
-                >
-                    <h3 class="text-md font-medium text-teal-900">
-                        {{ letter }}
-                    </h3>
-
-                    <svg
-                        class="h-4 w-4 transition-transform"
-                        :class="{
-                            'rotate-180': !openAccordions[letter],
-                        }"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M19 9l-7 7-7-7"
-                        />
-                    </svg>
-                </div>
-
-                <div
-                    v-show="openAccordions[letter]"
-                    class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4"
-                >
-                    <Link
-                        v-for="location in alphabetLocations[letter]"
-                        :key="location"
-                        class="text-sm text-gray-700 hover:underline"
-                        :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
-                    >
-                        {{ location }}
-                    </Link>
-                </div>
-            </div>
-        </div> -->
     </div>
 </template>
