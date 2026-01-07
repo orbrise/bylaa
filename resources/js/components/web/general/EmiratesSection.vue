@@ -31,15 +31,15 @@ const visibleEmirates = computed(() =>
 </script>
 
 <template>
-    <div class=" mt-5 rounded-lg bg-white py-10 px-4 ">
-        <h2 class="pb-6 text-xlarge  font-medium text-bgc-nav ">Emirates</h2>
-        <hr class="mb-6 text-gray-200" />
+    <div class=" mt-2 rounded-lg bg-white py-4 px-4 ">
+        <h2 class="pb-2 text-xlarge  font-medium text-bgc-nav ">Emirates</h2>
+        <hr class="mb-4 text-gray-200" />
 
-        <div class="grid grid-cols-2  gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
+        <div class="grid grid-cols-2  gap-y-2 sm:grid-cols-3 lg:grid-cols-4">
             <Link
                 v-for="emirate in emirates"
                 :key="emirate"
-                class="text-large pb-4 font-medium text-pcity hover:underline"
+                class="text-large pb-4  text-pcity hover:underline"
                 :href="`/emirate/${emirate
                     .toLowerCase()
                     .replace(/\s+/g, '-')}`"
@@ -48,27 +48,6 @@ const visibleEmirates = computed(() =>
             </Link>
         </div>
 
-        <!-- <div class="mt-6">
-            <button
-                @click="showMore = !showMore"
-                class="flex items-center gap-2 rounded-full bg-teal-50 px-4 py-2 text-sm font-medium text-teal-800"
-            >
-                {{ showMore ? 'Show less' : 'Show more' }}
-                <svg
-                    class="h-4 w-4 transition-transform"
-                    :class="{ 'rotate-180': showMore }"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 9l-7 7-7-7"
-                    />
-                </svg>
-            </button>
-        </div> -->
+        
     </div>
 </template>

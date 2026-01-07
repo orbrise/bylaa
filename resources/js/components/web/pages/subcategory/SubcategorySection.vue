@@ -28,7 +28,7 @@ const { route } = useRoute();
 </script>
 
 <template>
-    <div class="rounded-lg  py-6 ">
+    <div class="rounded-lg  py-2 ">
 
 
 
@@ -100,7 +100,7 @@ const { route } = useRoute();
             />
         </div>
 
-        <h3 class="flex-1 text-xlarge font-semibold text-gray-900 group-hover:text-red-400">
+        <h3 class="flex-1 text-medium font-medium text-gray-900 group-hover:text-red-400">
             {{ subcategory.name }}
         </h3>
     </div>

@@ -558,7 +558,7 @@ const selectCountry = (country: string) => {
             leave-active-class="transition-all duration-200 ease-in" leave-from-class="opacity-100 translate-y-0"
             leave-to-class="opacity-0 -translate-y-full">
             <div v-show="isSearchBarVisible"
-                class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-8">
+                class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
                 <div class="container mx-auto px-4 sm:px-6 md:px-6 lg:px-18">
                     <div class="overflow-hidden transition-all duration-300 ease-in-out" :class="isSearchBarVisible
                         ? 'max-h-[120px] opacity-100'

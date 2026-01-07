@@ -67,7 +67,7 @@ const buttons = [
     <WebLayout>
         <div class="flex ">
             <!-- Sidebar - Full Left Side -->
-            <aside class="hidden lg:block w-100 shrink-0  bg-white">
+            <aside class="hidden lg:block w-80 shrink-0  bg-white">
                     <CategorySidebar :categories="categories" :current-slug="slug" />
             </aside>
 

@@ -18,7 +18,7 @@ import { Head } from '@inertiajs/vue3';
         <!-- Sell/Rent Home Section - Right after search bar -->
         <SellRentHomeSection />
 
-        <div class="container mx-auto  py-8 ">
+        <div class="container mx-auto  py-4 ">
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 ">
                 <!-- LEFT PANEL -->
                 <div class="lg:col-span-8 ">
