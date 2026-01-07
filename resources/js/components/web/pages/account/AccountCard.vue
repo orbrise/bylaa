@@ -16,7 +16,7 @@ defineProps<Props>();
 </script>
 
 <template>
-    <div class="relative flex h-full min-h-[240px] flex-col rounded-lg border border-gray-200 bg-white px-6 pt-6">
+    <div class="relative flex h-full rounded-lg min-h-[200px] flex-col bgc-gray-light px-6 pt-6">
         <!-- Status -->
         <div v-if="status" class="absolute right-6 top-6">
             <p class="text-nsmall text-bgc-light">{{ status }}</p>
@@ -98,7 +98,7 @@ defineProps<Props>();
         <!-- FOOTER -->
         <div class="mt-auto flex justify-center pb-6">
             <Link :href="buttonHref"
-                class="rounded-sm border-2 mybordercolor px-10  py-2 text-nsmall text-bgc-darkest ">
+                class="py-2.5 px-8 bg-white border border-gray-darker text-blue rounded-sm  transition-colors  ">
                 {{ buttonText }}
             </Link>
         </div>
