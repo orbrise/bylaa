@@ -1,6 +1,7 @@
 <template>
   <div class="relative" ref="dropdownRef">
     <button
+      ref="buttonRef"
       class="flex items-center text-gray-700 dark:text-gray-400"
       @click.prevent="toggleDropdown"
     >
@@ -14,10 +15,13 @@
     </button>
 
     <!-- Dropdown Start -->
-    <div
-      v-if="dropdownOpen"
-      class="absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
-    >
+    <Teleport to="body">
+      <div
+        v-if="dropdownOpen"
+        ref="dropdownElementRef"
+        class="fixed flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark z-[100000]"
+        :style="dropdownStyle"
+      >
       <div>
         <span class="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
           Musharof Chowdhury
@@ -53,7 +57,8 @@
         />
         Sign out
       </Link>
-    </div>
+      </div>
+    </Teleport>
     <!-- Dropdown End -->
   </div>
 </template>
@@ -61,10 +66,42 @@
 <script setup>
 import { UserCircleIcon, ChevronDownIcon, LogoutIcon, SettingsIcon, InfoCircleIcon } from '@/icons'
 import { Link } from '@inertiajs/vue3'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 
 const dropdownOpen = ref(false)
 const dropdownRef = ref(null)
+const buttonRef = ref(null)
+const dropdownElementRef = ref(null)
+
+const dropdownStyle = computed(() => {
+  if (!buttonRef.value || !dropdownOpen.value) return {}
+  
+  const rect = buttonRef.value.getBoundingClientRect()
+  return {
+    top: `${rect.bottom + 17}px`,
+    right: `${window.innerWidth - rect.right}px`,
+  }
+})
+
+// Update position on scroll/resize
+const updatePosition = () => {
+  if (dropdownOpen.value && buttonRef.value) {
+    // Force recompute
+    nextTick()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+  window.addEventListener('scroll', updatePosition, true)
+  window.addEventListener('resize', updatePosition)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('scroll', updatePosition, true)
+  window.removeEventListener('resize', updatePosition)
+})
 
 const menuItems = [
   { href: '/profile', icon: UserCircleIcon, text: 'Edit profile' },
@@ -72,9 +109,20 @@ const menuItems = [
   { href: '/profile', icon: InfoCircleIcon, text: 'Support' },
 ]
 
-const toggleDropdown = () => {
+const toggleDropdown = async () => {
   dropdownOpen.value = !dropdownOpen.value
+  if (dropdownOpen.value) {
+    await nextTick()
+    // Recalculate position on open
+  }
 }
+
+watch(dropdownOpen, () => {
+  if (dropdownOpen.value) {
+    // Recalculate position when opened
+    nextTick()
+  }
+})
 
 const closeDropdown = () => {
   dropdownOpen.value = false
@@ -87,16 +135,13 @@ const signOut = () => {
 }
 
 const handleClickOutside = (event) => {
-  if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
+  const target = event.target
+  const isClickInsideButton = buttonRef.value && buttonRef.value.contains(target)
+  const isClickInsideDropdown = dropdownElementRef.value && dropdownElementRef.value.contains(target)
+  
+  if (!isClickInsideButton && !isClickInsideDropdown) {
     closeDropdown()
   }
 }
 
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
 </script>

@@ -34,5 +34,12 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             CategoryAttributeSeeder::class,
         ]);
+
+        // Seed locations (countries, states, cities)
+        $this->call([
+            CountrySeeder::class,
+            StateSeeder::class,
+            CitySeeder::class,
+        ]);
     }
 }

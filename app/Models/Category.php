@@ -12,6 +12,7 @@ class Category extends Model
         'name',
         'slug',
         'icon',
+        'thumb_image',
         'color',
         'parent_id',
         'level',

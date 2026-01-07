@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -60,16 +61,34 @@ class AdminCategoryController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
+            'icon' => ['nullable'],
+            'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
+            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
         ]);
 
-        $category->children()->create([
+        $data = [
             'name' => $validated['name'],
             'slug' => $validated['slug'],
             'description' => $validated['description'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $validated['is_active'] ?? true,
             'level' => ($category->level ?? 0) + 1,
-        ]);
+        ];
+
+        // Handle icon - can be SVG code string or SVG file
+        if ($request->hasFile('icon_file')) {
+            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
+            $data['icon'] = '/storage/' . $iconPath;
+        } elseif ($request->filled('icon')) {
+            $data['icon'] = $request->input('icon');
+        }
+
+        // Handle thumb_image upload
+        if ($request->hasFile('thumb_image')) {
+            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+        }
+
+        $category->children()->create($data);
 
         return redirect()->route('admin.categories.show', $category)
             ->with('success', 'Subcategory created successfully.');
@@ -91,18 +110,95 @@ class AdminCategoryController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
+            'icon' => ['nullable'],
+            'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
+            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
         ]);
 
-        $subcategory->update([
+        $data = [
             'name' => $validated['name'],
             'slug' => $validated['slug'],
             'description' => $validated['description'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $validated['is_active'] ?? true,
-        ]);
+        ];
+
+        // Handle icon - can be SVG code string or SVG file
+        if ($request->hasFile('icon_file')) {
+            // Delete old icon file if exists
+            if ($subcategory->icon && str_starts_with($subcategory->icon, '/storage/')) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $subcategory->icon));
+            }
+            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
+            $data['icon'] = '/storage/' . $iconPath;
+        } elseif ($request->filled('icon')) {
+            $data['icon'] = $request->input('icon');
+        }
+
+        // Handle thumb_image upload
+        if ($request->hasFile('thumb_image')) {
+            // Delete old image if exists
+            if ($subcategory->thumb_image) {
+                Storage::disk('public')->delete($subcategory->thumb_image);
+            }
+            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+        }
+
+        $subcategory->update($data);
 
         return redirect()->route('admin.categories.show', $category)
             ->with('success', 'Subcategory updated successfully.');
+    }
+
+    /**
+     * Update the specified category.
+     */
+    public function update(Request $request, Category $category)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'is_active' => ['boolean'],
+            'icon' => ['nullable'],
+            'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
+            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+        ]);
+
+        $data = [
+            'name' => $validated['name'],
+            'slug' => $validated['slug'],
+            'description' => $validated['description'] ?? null,
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => $validated['is_active'] ?? true,
+        ];
+
+        // Handle icon - can be SVG code string or SVG file
+        if ($request->hasFile('icon_file')) {
+            // Delete old icon file if exists
+            if ($category->icon && str_starts_with($category->icon, '/storage/')) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
+            }
+            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
+            $data['icon'] = '/storage/' . $iconPath;
+        } elseif ($request->filled('icon')) {
+            $data['icon'] = $request->input('icon');
+        }
+
+        // Handle thumb_image upload
+        if ($request->hasFile('thumb_image')) {
+            // Delete old image if exists
+            if ($category->thumb_image) {
+                Storage::disk('public')->delete($category->thumb_image);
+            }
+            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+        }
+
+        $category->update($data);
+
+        return redirect()->route('admin.categories.show', $category)
+            ->with('success', 'Category updated successfully.');
     }
 
     /**
@@ -113,6 +209,11 @@ class AdminCategoryController extends Controller
         // Ensure subcategory belongs to category
         if ($subcategory->parent_id !== $category->id) {
             abort(404, 'Subcategory does not belong to this category.');
+        }
+
+        // Delete thumb_image if exists
+        if ($subcategory->thumb_image) {
+            Storage::disk('public')->delete($subcategory->thumb_image);
         }
 
         $subcategory->delete();

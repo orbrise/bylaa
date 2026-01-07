@@ -1,6 +1,7 @@
 <template>
   <div class="relative" ref="dropdownRef">
     <button
+      ref="buttonRef"
       class="relative flex items-center justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-11 w-11 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
       @click="toggleDropdown"
     >
@@ -30,10 +31,13 @@
     </button>
 
     <!-- Dropdown Start -->
-    <div
-      v-if="dropdownOpen"
-      class="absolute -right-[240px] mt-[17px] flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark sm:w-[361px] lg:right-0"
-    >
+    <Teleport to="body">
+      <div
+        v-if="dropdownOpen"
+        ref="dropdownElementRef"
+        class="fixed flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark sm:w-[361px] z-[100000]"
+        :style="dropdownStyle"
+      >
       <div
         class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-gray-800"
       >
@@ -100,18 +104,39 @@
       >
         View All Notification
       </Link>
-    </div>
+      </div>
+    </Teleport>
     <!-- Dropdown End -->
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import { Link } from '@inertiajs/vue3'
 
 const dropdownOpen = ref(false)
 const notifying = ref(true)
 const dropdownRef = ref(null)
+const buttonRef = ref(null)
+const dropdownElementRef = ref(null)
+
+const dropdownStyle = computed(() => {
+  if (!buttonRef.value || !dropdownOpen.value) return {}
+  
+  const rect = buttonRef.value.getBoundingClientRect()
+  const isMobile = window.innerWidth < 1024
+  return {
+    top: `${rect.bottom + 17}px`,
+    right: isMobile ? `${window.innerWidth - rect.right - 240}px` : `${window.innerWidth - rect.right}px`,
+  }
+})
+
+// Update position on scroll/resize
+const updatePosition = () => {
+  if (dropdownOpen.value && buttonRef.value) {
+    nextTick()
+  }
+}
 
 const notifications = ref([
   {
@@ -207,7 +232,11 @@ const closeDropdown = () => {
 }
 
 const handleClickOutside = (event) => {
-  if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
+  const target = event.target
+  const isClickInsideButton = buttonRef.value && buttonRef.value.contains(target)
+  const isClickInsideDropdown = dropdownElementRef.value && dropdownElementRef.value.contains(target)
+  
+  if (!isClickInsideButton && !isClickInsideDropdown) {
     closeDropdown()
   }
 }
@@ -228,9 +257,13 @@ const handleViewAllClick = (event) => {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
+  window.addEventListener('scroll', updatePosition, true)
+  window.addEventListener('resize', updatePosition)
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('scroll', updatePosition, true)
+  window.removeEventListener('resize', updatePosition)
 })
 </script>

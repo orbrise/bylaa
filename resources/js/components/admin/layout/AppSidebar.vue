@@ -15,7 +15,7 @@
   >
     <div
       :class="[
-        'py-8 flex',
+        'py-8 flex flex-shrink-0',
         !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
       ]"
     >
@@ -46,7 +46,7 @@
       </Link>
     </div>
     <div
-      class="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar"
+      class="flex flex-col flex-1 overflow-y-auto duration-300 ease-linear no-scrollbar min-h-0"
     >
       <nav class="mb-6">
         <div class="flex flex-col gap-4">
@@ -228,6 +228,7 @@ import {
   TableIcon,
   ListIcon,
   PlugInIcon,
+  LocationIcon,
 } from "@/icons";
 import SidebarWidget from "./SidebarWidget.vue";
 import BoxCubeIcon from "@/icons/BoxCubeIcon.vue";
@@ -281,6 +282,11 @@ const menuGroups = [
         icon: TableIcon,
         name: "Ads",
         route: "admin.ads.index",
+      },
+      {
+        icon: LocationIcon,
+        name: "Locations",
+        route: "admin.locations.countries.index",
       },
       {
         icon: PlugInIcon,

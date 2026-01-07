@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminAttributeController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminLocationController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
@@ -46,6 +47,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     // Categories
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
     Route::get('/categories/{category}', [AdminCategoryController::class, 'show'])->name('categories.show');
+    Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
         
     // Subcategories
     Route::post('/categories/{category}/subcategories', [AdminCategoryController::class, 'storeSubcategory'])->name('categories.subcategories.store');
@@ -64,7 +66,30 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     // Ads
     Route::get('/ads', [AdminAdController::class, 'index'])->name('ads.index');
     
+    // Locations Management
+    Route::prefix('locations')->name('locations.')->group(function () {
+        // Countries
+        Route::get('/countries', [AdminLocationController::class, 'countriesIndex'])->name('countries.index');
+        Route::post('/countries', [AdminLocationController::class, 'storeCountry'])->name('countries.store');
+        Route::put('/countries/{country}', [AdminLocationController::class, 'updateCountry'])->name('countries.update');
+        Route::delete('/countries/{country}', [AdminLocationController::class, 'destroyCountry'])->name('countries.destroy');
+        
+        // States
+        Route::get('/countries/{country}/states', [AdminLocationController::class, 'statesIndex'])->name('states.index');
+        Route::post('/countries/{country}/states', [AdminLocationController::class, 'storeState'])->name('states.store');
+        Route::put('/countries/{country}/states/{state}', [AdminLocationController::class, 'updateState'])->name('states.update');
+        Route::delete('/countries/{country}/states/{state}', [AdminLocationController::class, 'destroyState'])->name('states.destroy');
+        
+        // Cities
+        Route::get('/countries/{country}/states/{state}/cities', [AdminLocationController::class, 'citiesIndex'])->name('cities.index');
+        Route::post('/countries/{country}/states/{state}/cities', [AdminLocationController::class, 'storeCity'])->name('cities.store');
+        Route::put('/countries/{country}/states/{state}/cities/{city}', [AdminLocationController::class, 'updateCity'])->name('cities.update');
+        Route::delete('/countries/{country}/states/{state}/cities/{city}', [AdminLocationController::class, 'destroyCity'])->name('cities.destroy');
+    });
+    
     // Settings
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
+    Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+    Route::put('/settings/email', [AdminSettingsController::class, 'updateEmail'])->name('settings.update-email');
 });
 
