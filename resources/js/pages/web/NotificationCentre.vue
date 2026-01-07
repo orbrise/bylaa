@@ -60,7 +60,7 @@ const notificationSettings = [
                 <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-3 py-5">
                     <!-- Page Header -->
                     <div class="mb-6 flex bg-slate-50 py-4 px-4 rounded-md items-center space-x-3">
-                        <div class="bgc-aed-btn p-2 rounded-full flex-shrink-0">
+                        <div class=" p-2 rounded-full flex-shrink-0">
                             <!-- Bell Icon -->
                             <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -72,18 +72,18 @@ const notificationSettings = [
 
                         </div>
                         <div>
-                            <h1 class="text-large font-medium text-gray-800">Notification Centre</h1>
-                            <p class="text-sm text-gray-500">
+                            <h1 class="text-large font-medium text-black-light">Notification Centre</h1>
+                            <p class="text-sm text-gray-lighter">
                                 Manage which emails and push notifications you receive.
                             </p>
                         </div>
                     </div>
 
                     <!-- Push Notifications Disabled Warning -->
-                    <div class="mb-6 rounded-md border border-red-500 bg-white p-4">
+                    <div class="mb-6 rounded-md border border-orange bg-orange-400/3 p-4">
                         <div class="flex flex-col">
-                            <p class="font-bold text-red-600 mb-1">Push notifications disabled</p>
-                            <p class="text-sm text-gray-600">
+                            <p class="font-semibold text-black-light mb-1">Push notifications disabled</p>
+                            <p class="text-sm text-gray-lighter">
                                 To get notifications: Browser settings > Allow notifications from Bylaa
                             </p>
                         </div>
@@ -105,42 +105,112 @@ const notificationSettings = [
 
                     <!-- Notification Settings -->
                     <div class="space-y-4">
-                        <div v-for="setting in notificationSettings" :key="setting.id"
-                            class="rounded-lg border border-gray-200 bg-white p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                            <div class="flex-1">
-                                <h3 class="text-lg font-bold text-gray-800 mb-1">{{ setting.title }}</h3>
-                                <p class="text-sm text-gray-500">{{ setting.description }}</p>
-                            </div>
-
-                            <div class="flex flex-col gap-3 min-w-[200px]">
-                                <!-- Push Notification Toggle -->
-                                <div v-if="setting.push !== undefined" class="flex items-center gap-5 justify-end">
-                                    <span class="text-sm font-medium text-gray-500">Push</span>
-                                    <label class="relative inline-flex cursor-pointer items-center">
-                                        <input v-model="setting.push.value" type="checkbox" class="peer sr-only" />
-                                        <div
-                                            class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
-                                        </div>
-                                        <div
-                                            class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
-                                        </div>
-                                    </label>
+                        <!-- General Settings Tab Content -->
+                        <div v-if="activeTab === 'general'">
+                            <div v-for="setting in notificationSettings" :key="setting.id"
+                                class="rounded-lg border border-gray-200 bg-white p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-4">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-bold text-gray-800 mb-1">{{ setting.title }}</h3>
+                                    <p class="text-sm text-gray-500">{{ setting.description }}</p>
                                 </div>
 
-                                <!-- Email Toggle -->
-                                <div v-if="setting.email !== undefined" class="flex items-center gap-5 justify-end">
-                                    <span class="text-sm font-medium text-gray-500">Email</span>
-                                    <label class="relative inline-flex cursor-pointer items-center">
-                                        <input v-model="setting.email.value" type="checkbox" class="peer sr-only" />
-                                        <div
-                                            class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
-                                        </div>
-                                        <div
-                                            class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
-                                        </div>
-                                    </label>
+                                <div class="flex flex-col gap-3 min-w-[200px]">
+                                    <!-- Push Notification Toggle -->
+                                    <div v-if="setting.push !== undefined" class="flex items-center gap-5 justify-end">
+                                        <span class="text-sm font-medium text-gray-500">Push</span>
+                                        <label class="relative inline-flex cursor-pointer items-center">
+                                            <input v-model="setting.push.value" type="checkbox" class="peer sr-only" />
+                                            <div
+                                                class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
+                                            </div>
+                                            <div
+                                                class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- Email Toggle -->
+                                    <div v-if="setting.email !== undefined" class="flex items-center gap-5 justify-end">
+                                        <span class="text-sm font-medium text-gray-500">Email</span>
+                                        <label class="relative inline-flex cursor-pointer items-center">
+                                            <input v-model="setting.email.value" type="checkbox" class="peer sr-only" />
+                                            <div
+                                                class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
+                                            </div>
+                                            <div
+                                                class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
+                                            </div>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Search Alerts Tab Empty State -->
+                        <div v-if="activeTab === 'search-alerts'"
+                            class="flex flex-col items-center justify-center py-20 text-center">
+                            <div class="mb-4 rounded-full border-2 border-gray-400 p-2">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+                                        stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M12 16V12" stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M12 8H12.01" stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                            <p class="text-gray-normal max-w-lg">
+                                You currently have no alerts. To set one up, click "Set search alert"
+                                when browsing search results or categories.
+                            </p>
+                        </div>
+
+                        <!-- Favourite Ads Tab Empty State -->
+                        <div v-if="activeTab === 'favourite-ads'"
+                            class="flex flex-col items-center justify-center py-20 text-center">
+                            <div class="mb-4 rounded-full border-2 border-gray-400 p-2">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+                                        stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M12 16V12" stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M12 8H12.01" stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                            <p class="text-gray-normal max-w-lg">
+                                You don’t have any favourite ads yet. Click on the star icon
+                                on the ad to add it to your favourites.
+                            </p>
+
+                        </div>
+
+                        <!-- People you follow Tab Empty State -->
+                        <div v-if="activeTab === 'people-follow'"
+                            class="flex flex-col items-center justify-center py-20 text-center">
+                            <div class="mb-4 rounded-full border-2 border-gray-400 p-2">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+                                        stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M12 16V12" stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M12 8H12.01" stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                            <p class="text-gray-normal max-w-lg">
+                                You don’t have any favourite ads yet. Click on the star icon
+                                on the ad to add it to your favourites.
+                            </p>
                         </div>
                     </div>
                 </div>
