@@ -7,7 +7,7 @@ import { asset } from '@/lib/utils';
     <div class=" border border-gray-200 rounded-lg p-4 space-y-3">
         <!-- Post a free ad Button -->
         <Link href="/post"
-            class=" border  border-text-bgc-light  flex items-center justify-between px-4 py-2 rounded-md transition-all hover:shadow-md group">
+            class=" border  border-gray-lighter  flex items-center justify-between px-4 py-2 rounded-md transition-all hover:shadow-md group">
             <div class="flex items-center space-x-1 mx-auto ">
                 <div class="w-8 h-8  flex items-center justify-center">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">

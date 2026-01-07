@@ -286,15 +286,14 @@
 
 
 
-    .border-gray-light {
+.border-gray-light {
         border-color: #DDDDDD;
-    }
+ }
+ .border-gray-normal {
+    border-color: #D9D9D9;
+ }
 
-<<<<<<< Updated upstream
-    .border-gray-dark {
-        border-color: #D9D9D9;
-    }
-=======
+
 .border-orange{
     border-color: #FF7262;
 }
@@ -305,7 +304,6 @@
     background-color: #ff1900;
 
 }
->>>>>>> Stashed changes
 
     .border-gray-lighter {
         border-color: #445F77;
@@ -355,27 +353,11 @@
 
 
 
-    .text-gray-lighter {
+.text-gray-lighter {
         color: #8B99A6
-    }
+}
 
-<<<<<<< Updated upstream
-    .text-black-light {
-        color: #445F77
-    }
 
-    .text-gray-light {
-        color: #8596A6;
-    }
-
-    .text-gray-normal {
-        color: #727677
-    }
-
-    .text-black-dark {
-        color: #434343
-    }
-=======
 .text-black-light{
     color:#445F77
 }
@@ -391,7 +373,7 @@
 .text-black-dark{
     color:#434343
 }
->>>>>>> Stashed changes
+
 
 
 
@@ -463,72 +445,85 @@
    Text Sizes
    ============================================================ */
 
+
+   /* 12px */
 .text-xsmall {
     font-size: 0.75rem;
     line-height: 1rem;
 }
 
-/* 12px */
+/* 14px */
 .text-small {
     font-size: 0.875rem;
     line-height: 1.25rem;
 }
 
-/* 14px */
+/* 15px */
 .text-nsmall {
     font-size: 0.9375rem;
     line-height: 1.5rem;
 }
 
-/* 15px */
+/* 16px */
 .text-normal {
     font-size: 1rem;
     line-height: 1.5rem;
 }
 
-/* 16px */
+/* 17px */
+.text-nlarge{
+    font-size: 1.0625rem;
+    line-height: 1.59375rem;
+}
+
+/* 18px */
 .text-large {
     font-size: 1.125rem;
     line-height: 1.75rem;
 }
 
-/* 18px */
+/* 20px */
 .text-xlarge {
     font-size: 1.25rem;
     line-height: 1.75rem;
 }
 
-/* 20px */
-.text-nlarge {
+/* 22px */
+.text-xnlarge {
     font-size: 1.375rem;
     line-height: 1.75rem;
 }
+/*23px*/
+.text-xxlarge{
+    font-size: 1.4375rem;
+    line-height: 2.15625rem;
+}
 
-/* 22px */
+/* 24px */
 .text-2xlarge {
     font-size: 1.5rem;
     line-height: 2rem;
 }
 
-/* 24px */
+/* 30px */
 .text-3xlarge {
     font-size: 1.875rem;
     line-height: 2.25rem;
 }
 
-/* 30px */
+/* 36px */
 .text-4xlarge {
     font-size: 2.25rem;
     line-height: 2.5rem;
 }
 
-/* 36px */
+/* 48px */
 .text-5xlarge {
     font-size: 3rem;
     line-height: 1;
 }
 
-/* 48px */
+
 
 
 @layer base {

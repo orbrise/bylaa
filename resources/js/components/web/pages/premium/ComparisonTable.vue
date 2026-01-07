@@ -91,7 +91,7 @@ const getFeatureIcon = (featureName: string) => {
 </script>
 
 <template>
-    <div class="pt-5 pb-10">
+    <div class="pt-3 pb-10">
         <!-- Main Comparison Table Section -->
         <div class="max-w-5xl mx-auto bg-white rounded-xl overflow-hidden">
             <div class="grid grid-cols-12">
@@ -103,26 +103,27 @@ const getFeatureIcon = (featureName: string) => {
 
                 <!-- Free Account Header -->
                 <div class="col-span-6 md:col-span-3 py-8 text-center pr-5">
-                    <h3 class="font-bold text-lg text-black-light mb-2">Free Account</h3>
+                    <h3 class="font-medium text-normal text-black-light mb-2">Free Account</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-6">
-                        <span class="text-3xlarge font-bold text-black-dark">AED 0.00</span>
-                        <span class="text-sm text-gray-400 font-medium">Forever</span>
+                        <span class="text-2xlarge font-semibold text-black-dark">AED 0.00</span>
+                        <span class="text-sm text-gray-light">Forever</span>
                     </div>
                     <button
-                        class="w-full py-2.5 px-4 bg-white border border-gray-300 rounded-md text-black-light font-medium hover:bg-gray-50 transition-colors text-normal">
+                        class="w-full py-2.5 px-4 bg-white border border-gray-300 rounded-md text-black-light hover:bg-gray-50 transition-colors text-normal">
                         Get Started
                     </button>
                 </div>
 
                 <!-- Premium Account Header -->
                 <div class="col-span-6 md:col-span-4 p-8 text-center bg-premium-column">
-                    <h3 class="font-bold text-lg text-black-light mb-2">Premium</h3>
+                    <h3 class="font-medium text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-6">
-                        <span class="text-3xlarge font-bold text-black-dark">AED {{ currentPrice.toFixed(2) }}</span>
-                        <span class="text-sm text-gray-400 font-medium">/month</span>
+                        <span class="text-2xlarge font-semibold text-black-dark">AED {{ currentPrice.toFixed(2)
+                            }}</span>
+                        <span class="text-sm text-gray-light">/month</span>
                     </div>
                     <button
-                        class="w-full py-2.5 px-4 bgc-aed-btn text-white rounded-md font-medium hover:bg-blue-600 transition-colors text-normal shadow-sm">
+                        class="w-full py-2.5 px-4 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
                         Get Started
                     </button>
                 </div>
@@ -130,7 +131,7 @@ const getFeatureIcon = (featureName: string) => {
                 <!-- "What you get:" Label Row -->
                 <div class="col-span-12 grid grid-cols-12 border-b border-gray-100 p-0">
                     <div class="col-span-6 md:col-span-5 p-6">
-                        <h4 class="font-medium text-black-light text-large">What you get:</h4>
+                        <h4 class="text-black-light text-normal">What you get:</h4>
                     </div>
                     <div class="hidden md:block md:col-span-3"></div>
                     <div class="hidden md:block md:col-span-4 bg-premium-column"></div>
@@ -144,7 +145,7 @@ const getFeatureIcon = (featureName: string) => {
                         <tr v-for="(feature, index) in comparisonFeatures" :key="index"
                             class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
                             <!-- Feature Name + Icon -->
-                            <td class="py-5 px-6 w-5/12 align-middle">
+                            <td class="py-2 px-6 w-5/12 align-middle">
                                 <div class="flex items-center gap-4">
                                     <div class="text-black-light">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -152,30 +153,29 @@ const getFeatureIcon = (featureName: string) => {
                                                 :d="getFeatureIcon(feature.name)" />
                                         </svg>
                                     </div>
-                                    <span class="text-black-light font-normal text-large">{{ feature.name }}</span>
+                                    <span class="text-black-light  text-normal">{{ feature.name }}</span>
                                 </div>
                             </td>
 
                             <!-- Free Value -->
                             <td class="py-5 px-6 w-3/12 text-center align-middle border-l border-r border-gray-50">
-                                <span v-if="feature.free === false" class="text-gray-400 text-2xl font-light">—</span>
+                                <span v-if="feature.free === false" class="text-gray-light text-xl font-light">—</span>
                                 <span v-else-if="feature.free === true"
                                     class="text-green-600 inline-flex items-center justify-center">
                                     <!-- Check Circle -->
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                 </span>
-                                <span v-else class="text-black-light font-normal text-large">{{ feature.free }}</span>
+                                <span v-else class="text-black-light text-normal">{{ feature.free }}</span>
                             </td>
 
                             <!-- Premium Value -->
                             <td class="py-5 px-6 w-4/12 text-center align-middle bg-premium-column">
-                                <span v-if="feature.premium === false"
-                                    class="text-gray-400 text-2xl font-light">—</span>
+                                <span v-if="feature.premium === false" class="text-gray-400 text-xl font-light">—</span>
                                 <span v-else-if="feature.premium === true"
-                                    class="text-green-600 inline-flex items-center justify-center">
+                                    class="text-green inline-flex items-center justify-center">
                                     <!-- Check Circle -->
                                     <svg width="26" height="26" viewBox="0 0 30 30" fill="none"
                                         xmlns="http://www.w3.org/2000/svg">
@@ -188,8 +188,8 @@ const getFeatureIcon = (featureName: string) => {
                                     </svg>
 
                                 </span>
-                                <span v-else class="text-black-light font-normal text-large">{{ feature.premium
-                                }}</span>
+                                <span v-else class="text-black-light text-normal">{{ feature.premium
+                                    }}</span>
                             </td>
                         </tr>
                     </tbody>

@@ -51,15 +51,15 @@ const notificationSettings = [
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
             <!-- Left Sidebar -->
-            <aside class="hidden lg:block w-80 mb-2 shrink-0 bg-white border-gray-200">
+            <aside class="hidden lg:block w-80 mb-2 shrink-0 bg-white">
                 <AccountSidebar />
             </aside>
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-3 py-5">
+                <div class="container mt-4  rounded-[5px] mx-auto px-3 ">
                     <!-- Page Header -->
-                    <div class="mb-6 flex bg-slate-50 py-4 px-4 rounded-md items-center space-x-3">
+                    <div class="mb-5 flex bg-slate-50 p-3 rounded-md items-center ">
                         <div class=" p-2 rounded-full flex-shrink-0">
                             <!-- Bell Icon -->
                             <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
@@ -72,7 +72,7 @@ const notificationSettings = [
 
                         </div>
                         <div>
-                            <h1 class="text-large font-medium text-black-light">Notification Centre</h1>
+                            <h1 class="text-large  text-black-light">Notification Centre</h1>
                             <p class="text-sm text-gray-lighter">
                                 Manage which emails and push notifications you receive.
                             </p>
@@ -80,9 +80,9 @@ const notificationSettings = [
                     </div>
 
                     <!-- Push Notifications Disabled Warning -->
-                    <div class="mb-6 rounded-md border border-orange bg-orange-400/3 p-4">
+                    <div class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
                         <div class="flex flex-col">
-                            <p class="font-semibold text-black-light mb-1">Push notifications disabled</p>
+                            <p class="  text-large text-black-light ">Push notifications disabled</p>
                             <p class="text-sm text-gray-lighter">
                                 To get notifications: Browser settings > Allow notifications from Bylaa
                             </p>
@@ -90,13 +90,13 @@ const notificationSettings = [
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-6 border-b border-gray-200 overflow-x-auto">
+                    <div class="mb-5 border-b border-gray-200 overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'py-4 px-1 text-sm font-medium transition-colors border-b-2',
+                                'py-4 px-3 text-md  transition-colors border-b-2',
                                 activeTab === tab.id
                                     ? 'border-message-active text-message-active'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
+                                    : 'border-transparent text-black-light ',
                             ]">
                                 {{ tab.label }}
                             </button>
@@ -108,10 +108,10 @@ const notificationSettings = [
                         <!-- General Settings Tab Content -->
                         <div v-if="activeTab === 'general'">
                             <div v-for="setting in notificationSettings" :key="setting.id"
-                                class="rounded-lg border border-gray-200 bg-white p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-4">
+                                class="rounded-sm border border-gray-normal bg-white px-4 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-4">
                                 <div class="flex-1">
-                                    <h3 class="text-lg font-bold text-gray-800 mb-1">{{ setting.title }}</h3>
-                                    <p class="text-sm text-gray-500">{{ setting.description }}</p>
+                                    <h3 class="text-large font-medium text-black-light mb-1">{{ setting.title }}</h3>
+                                    <p class="text-nsmall text-gray-normal">{{ setting.description }}</p>
                                 </div>
 
                                 <div class="flex flex-col gap-3 min-w-[200px]">
@@ -208,8 +208,8 @@ const notificationSettings = [
                                 </svg>
                             </div>
                             <p class="text-gray-normal max-w-lg">
-                                You don’t have any favourite ads yet. Click on the star icon
-                                on the ad to add it to your favourites.
+                                You’re not following anyone. To follow someone,
+                                click “Follow” on their ad or profile.
                             </p>
                         </div>
                     </div>

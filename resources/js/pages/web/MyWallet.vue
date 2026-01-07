@@ -54,10 +54,10 @@ const walletActions = [
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container  mx-auto px-3 py-3">
+                <div class="container  mx-auto px-4 py-4">
                     <!-- Page Header -->
                     <div
-                        class="mb-6 flex flex-col md:flex-row bg-slate-50 py-4 px-4 rounded-md items-center md:items-start space-y-4 md:space-y-0 md:space-x-2">
+                        class="mb-6 flex flex-col md:flex-row bg-slate-50 py-2 px-4 rounded-md items-center md:items-start space-y-4 md:space-y-0 md:space-x-2">
                         <div class="bgc-blue p-2 rounded-full shrink-0">
                             <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -75,10 +75,10 @@ const walletActions = [
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-6 border-b border-gray-200 overflow-x-auto">
+                    <div class="mb-5 border-b border-gray-200 overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'py-4 px-1 text-md transition-colors border-b-2 outline-none',
+                                'py-1 px-1 text-md transition-colors border-b-2 outline-none',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
                                     : 'border-transparent text-black-light hover:text-gray-600 ',
@@ -93,11 +93,11 @@ const walletActions = [
                         <!-- Current Balance -->
                         <!-- Current Balance -->
                         <div
-                            class="mb-8 flex flex-col md:flex-row items-stretch justify-between  bg-white rounded-lg border-2 border-green">
+                            class="mb-5 flex flex-col md:flex-row items-stretch justify-between  bg-white rounded-lg border-2 border-green">
                             <!-- Left: Balance -->
                             <div
-                                class="flex-1 flex flex-col items-center justify-center border-b-2 md:border-b-0 md:border-r-2 border-green p-4 md:p-2">
-                                <p class="text-3xl font-bold text-green ">
+                                class="flex-1 flex flex-col items-center justify-center border-b-2 md:border-b-0 md:border-r-2  border-green  p-2">
+                                <p class="text-xxlarge font-bold text-green ">
                                     AED {{ balance.toFixed(2) }}
                                 </p>
                                 <div class="flex items-center space-x-1">
@@ -110,7 +110,7 @@ const walletActions = [
                                             stroke-linecap="round" />
                                     </svg>
 
-                                    <span class="text-large font-medium text-green">Active</span>
+                                    <span class="text-normal  text-green">Active</span>
                                 </div>
                             </div>
 
@@ -122,13 +122,13 @@ const walletActions = [
                                             d="M12 4v16m8-8H4" />
                                     </svg>
                                 </button>
-                                <span class="font-medium text-green">Upload Money</span>
+                                <span class="text-normal text-green">Upload Money</span>
                             </div>
                         </div>
 
                         <!-- Use your balance to: -->
-                        <div class="mb-6">
-                            <h2 class="text-large font-medium text-gray-light mb-2">Use your balance to:</h2>
+                        <div class="mb-4">
+                            <h2 class="text-normal font-medium text-gray-light mb-2">Use your balance to:</h2>
                             <div class="grid md:grid-cols-2 gap-6">
                                 <!-- Upgrade your ads -->
                                 <div class=" rounded-md px-6 py-8 bgc-gray-light">

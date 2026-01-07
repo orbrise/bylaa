@@ -31,11 +31,11 @@ const updateDuration = (key: '1' | '3' | '6') => {
 </script>
 
 <template>
-    <div class="flex gap-3 mb-6 text-center justify-center py-1">
+    <div class="flex gap-3 mb-5 text-center justify-center">
         <div class="border rounded-full border-gray-dark py-2 gap-20">
             <button v-for="(duration, key) in durationPrices" :key="key" @click="updateDuration(key as '1' | '3' | '6')"
                 :class="[
-                    'px-6 py-3 rounded-full font-medium text-2xlarge text-center transition-colors',
+                    'px-6 py-3 rounded-full text-xlarge text-center transition-colors',
                     selectedDuration === key
                         ? 'bgc-active-btn text-white'
                         : ' text-black-light',

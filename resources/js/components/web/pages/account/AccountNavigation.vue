@@ -108,7 +108,7 @@ const isActive = (href: string) => {
     <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <nav class="">
             <Link v-for="item in menuItems" :key="item.href" :href="item.href"
-                class="flex gap-2 items-center justify-between px-4 py-3 transition-colors" :class="isActive(item.href)
+                class="flex gap-2 items-center justify-between px-4 py-2 transition-colors" :class="isActive(item.href)
                     ? ' '
                     : 'text-black-light'
                     ">
@@ -121,8 +121,8 @@ const isActive = (href: string) => {
                 </svg>
                 <div class="flex items-center space-x-3 flex-1">
                     <!-- Grid Icon -->
-                    <svg v-if="item.icon === 'World'" :class="isActive(item.href) ? 'text-orange' : 'text-black-light'" width="20"
-                        height="20" viewBox="9 10 19 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg v-if="item.icon === 'World'" :class="isActive(item.href) ? 'text-orange' : 'text-black-light'"
+                        width="20" height="20" viewBox="9 10 19 15" fill="none" xmlns="http://www.w3.org/2000/svg">
 
                         <path
                             d="M12.6953 17.7499C12.6953 19.0907 13.2279 20.3766 14.1761 21.3247C15.1242 22.2728 16.4101 22.8054 17.7509 22.8054C19.0917 22.8054 20.3776 22.2728 21.3257 21.3247C22.2738 20.3766 22.8064 19.0907 22.8064 17.7499C22.8064 16.4091 22.2738 15.1232 21.3257 14.1751C20.3776 13.227 19.0917 12.6943 17.7509 12.6943C16.4101 12.6943 15.1242 13.227 14.1761 14.1751C13.2279 15.1232 12.6953 16.4091 12.6953 17.7499Z"
@@ -159,7 +159,8 @@ const isActive = (href: string) => {
                         <path
                             d="M11 1H7C4.17156 1 2.75733 1 1.87911 1.89244C1.00089 2.78489 1 4.22133 1 7.09511V9.12711C1 12 1 13.4373 1.87911 14.3298C2.75733 15.2222 4.17156 15.2222 7 15.2222H11C13.8284 15.2222 15.2427 15.2222 16.1218 14.3298C17.0009 13.4373 17 12.0009 17 9.12711V7.09511C17 4.22222 17 2.78489 16.1218 1.89244C15.2427 1 13.8284 1 11 1Z"
                             stroke="currentColor" stroke-width="2" />
-                        <path d="M4.55469 4.55566H7.22135" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <path d="M4.55469 4.55566H7.22135" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
                         <path
                             d="M15.2216 11.6669H13.4438C12.6056 11.6669 12.1869 11.6669 11.9265 11.4064C11.666 11.146 11.666 10.7273 11.666 9.88911C11.666 9.05088 11.666 8.63222 11.9265 8.37177C12.1869 8.11133 12.6056 8.11133 13.4438 8.11133H15.2216C16.0598 8.11133 16.4785 8.11133 16.7389 8.37177C16.9993 8.63222 16.9993 9.05088 16.9993 9.88911C16.9993 10.7273 16.9993 11.146 16.7389 11.4064C16.4785 11.6669 16.0598 11.6669 15.2216 11.6669Z"
                             stroke="currentColor" stroke-width="2" />
@@ -208,8 +209,9 @@ const isActive = (href: string) => {
                     </svg>
 
                     <!-- Bell Icon -->
-                    <svg v-else-if="item.icon === 'bell'" :class="isActive(item.href) ? 'text-orange' : 'text-black-light'"
-                        width="16" height="19" viewBox="0 0 16 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg v-else-if="item.icon === 'bell'"
+                        :class="isActive(item.href) ? 'text-orange' : 'text-black-light'" width="16" height="19"
+                        viewBox="0 0 16 19" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M14.2222 13.5714V8.86667C13.7778 8.95714 13.3333 9.04762 12.8889 9.04762H12.4444V14.4762H3.55556V8.14286C3.55556 5.60952 5.51111 3.61905 8 3.61905C8.08889 2.44286 8.62222 1.44762 9.33333 0.633333C9.06667 0.271429 8.53333 0 8 0C7.02222 0 6.22222 0.814286 6.22222 1.80952V2.08095C3.55556 2.89524 1.77778 5.3381 1.77778 8.14286V13.5714L0 15.381V16.2857H16V15.381L14.2222 13.5714ZM6.22222 17.1905C6.22222 18.1857 7.02222 19 8 19C8.97778 19 9.77778 18.1857 9.77778 17.1905H6.22222ZM16 4.07143C16 5.79048 14.5778 7.2381 12.8889 7.2381C11.2 7.2381 9.77778 5.79048 9.77778 4.07143C9.77778 2.35238 11.2 0.904762 12.8889 0.904762C14.5778 0.904762 16 2.35238 16 4.07143Z"
                             fill="currentColor" />

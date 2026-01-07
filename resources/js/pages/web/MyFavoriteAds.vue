@@ -25,20 +25,29 @@ const props = withDefaults(defineProps<Props>(), {
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-4 py-8">
+                <div class="container rounded-[5px] mx-auto px-4 py-4">
                     <!-- Header Banner -->
-                    <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
-                        <div class="flex items-center space-x-3 mb-2">
-                            <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                    <div class="mb-5 flex gap-1  bg-slate-50 p-3 rounded-md items-center ">
+                        <div class=" bgc-blue p-2 rounded-full ">
+                            <!-- Bell Icon -->
+                            <svg width="19" height="18" viewBox="0 0 19 18" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
                                 <path
-                                    d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                    d="M9.50596 14.2664L4.2524 17L5.25596 11.2101L1 7.11004L6.87322 6.26763L9.5 1L12.1268 6.26763L18 7.11004L13.744 11.2101L14.7476 17L9.50596 14.2664Z"
+                                    stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            <h1 class="text-2xl font-bold text-gray-900">Favourite Ads</h1>
+
+
+
                         </div>
-                        <p class="text-gray-600 text-sm">
-                            Favourite Ads lets you save interesting ads so that you can access them again later.
-                        </p>
+                        <div>
+                            <h1 class="text-large  text-black-light">Favourite Ads</h1>
+                            <p class="text-sm text-gray-lighter">
+                                Favourite Ads lets you save interesting ads so that you can access them again later.
+                            </p>
+                        </div>
                     </div>
+
 
                     <!-- Section Header -->
                     <div class="mb-6">
