@@ -51,7 +51,7 @@ const notificationSettings = [
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
             <!-- Left Sidebar -->
-            <aside class="hidden lg:block w-100 mb-2 shrink-0 bg-white border-gray-200">
+            <aside class="hidden lg:block w-80 mb-2 shrink-0 bg-white border-gray-200">
                 <AccountSidebar />
             </aside>
 
