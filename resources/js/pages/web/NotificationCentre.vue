@@ -3,7 +3,6 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import { Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { asset } from '@/lib/utils';
 
 const activeTab = ref('general');
 
@@ -47,6 +46,7 @@ const notificationSettings = [
 </script>
 
 <template>
+
     <Head title="Notification Centre" />
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
@@ -59,77 +59,67 @@ const notificationSettings = [
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-3 py-5">
                     <!-- Page Header -->
-                    <div class="mb-6 flex bg-gray-50 py-3 px-1 rounded-md items-center space-x-3">
-                        <div class="bgc-aed-btn p-2 rounded-full">
-                            <img :src="asset('assets/web/images/notification.png')" class="h-5" alt="Notifications" />
+                    <div class="mb-6 flex bg-slate-50 py-4 px-4 rounded-md items-center space-x-3">
+                        <div class="bgc-aed-btn p-2 rounded-full flex-shrink-0">
+                            <!-- Bell Icon -->
+                            <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <rect width="35" height="35" rx="17.5" fill="#237CCA" />
+                                <path
+                                    d="M23.2222 21.5714V16.8667C22.7778 16.9571 22.3333 17.0476 21.8889 17.0476H21.4444V22.4762H12.5556V16.1429C12.5556 13.6095 14.5111 11.619 17 11.619C17.0889 10.4429 17.6222 9.44762 18.3333 8.63333C18.0667 8.27143 17.5333 8 17 8C16.0222 8 15.2222 8.81429 15.2222 9.80952V10.081C12.5556 10.8952 10.7778 13.3381 10.7778 16.1429V21.5714L9 23.381V24.2857H25V23.381L23.2222 21.5714ZM15.2222 25.1905C15.2222 26.1857 16.0222 27 17 27C17.9778 27 18.7778 26.1857 18.7778 25.1905H15.2222ZM25 12.0714C25 13.7905 23.5778 15.2381 21.8889 15.2381C20.2 15.2381 18.7778 13.7905 18.7778 12.0714C18.7778 10.3524 20.2 8.90476 21.8889 8.90476C23.5778 8.90476 25 10.3524 25 12.0714Z"
+                                    fill="white" />
+                            </svg>
+
                         </div>
                         <div>
-                            <h1 class="text-large font-semibold text-bgc-light">Notification Centre</h1>
-                            <p class="font-medium text-normal text-bgc-darker">
+                            <h1 class="text-large font-medium text-gray-800">Notification Centre</h1>
+                            <p class="text-sm text-gray-500">
                                 Manage which emails and push notifications you receive.
                             </p>
                         </div>
                     </div>
 
                     <!-- Push Notifications Disabled Warning -->
-                    <div class="mb-6 rounded-lg border-2 border-red-500 bg-red-50 p-4">
-                        <div class="flex items-center space-x-2">
-                            <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                            <div>
-                                <p class="font-semibold text-red-800">Push notifications disabled</p>
-                                <p class="text-sm text-red-700">
-                                    To get notifications: Browser settings > Allow notifications from Bylaa
-                                </p>
-                            </div>
+                    <div class="mb-6 rounded-md border border-red-500 bg-white p-4">
+                        <div class="flex flex-col">
+                            <p class="font-bold text-red-600 mb-1">Push notifications disabled</p>
+                            <p class="text-sm text-gray-600">
+                                To get notifications: Browser settings > Allow notifications from Bylaa
+                            </p>
                         </div>
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-6 border-b border-gray-200">
-                        <nav class="flex space-x-8">
-                            <button
-                                v-for="tab in tabs"
-                                :key="tab.id"
-                                @click="activeTab = tab.id"
-                                :class="[
-                                    'py-4 px-1 text-sm font-medium transition-colors border-b-2',
-                                    activeTab === tab.id
-                                        ? 'border-red-600 text-red-600'
-                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
-                                ]">
+                    <div class="mb-6 border-b border-gray-200 overflow-x-auto">
+                        <nav class="flex space-x-8 min-w-max">
+                            <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
+                                'py-4 px-1 text-sm font-medium transition-colors border-b-2',
+                                activeTab === tab.id
+                                    ? 'border-message-active text-message-active'
+                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
+                            ]">
                                 {{ tab.label }}
                             </button>
                         </nav>
                     </div>
 
                     <!-- Notification Settings -->
-                    <div class="space-y-6">
-                        <div
-                            v-for="setting in notificationSettings"
-                            :key="setting.id"
-                            class="rounded-lg border border-gray-200 bg-white p-6">
-                            <div class="mb-4">
-                                <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ setting.title }}</h3>
-                                <p class="text-sm text-gray-600">{{ setting.description }}</p>
+                    <div class="space-y-4">
+                        <div v-for="setting in notificationSettings" :key="setting.id"
+                            class="rounded-lg border border-gray-200 bg-white p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-800 mb-1">{{ setting.title }}</h3>
+                                <p class="text-sm text-gray-500">{{ setting.description }}</p>
                             </div>
 
-                            <div class="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
+                            <div class="flex flex-col gap-3 min-w-[200px]">
                                 <!-- Push Notification Toggle -->
-                                <div class="flex items-center justify-between sm:justify-start sm:space-x-4">
-                                    <span class="text-sm font-medium text-gray-700">Push</span>
+                                <div v-if="setting.push !== undefined" class="flex items-center gap-5 justify-end">
+                                    <span class="text-sm font-medium text-gray-500">Push</span>
                                     <label class="relative inline-flex cursor-pointer items-center">
-                                        <input
-                                            v-model="setting.push.value"
-                                            type="checkbox"
-                                            class="peer sr-only" />
+                                        <input v-model="setting.push.value" type="checkbox" class="peer sr-only" />
                                         <div
-                                            class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300">
+                                            class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                         </div>
                                         <div
                                             class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
@@ -138,15 +128,12 @@ const notificationSettings = [
                                 </div>
 
                                 <!-- Email Toggle -->
-                                <div class="flex items-center justify-between sm:justify-start sm:space-x-4">
-                                    <span class="text-sm font-medium text-gray-700">Email</span>
+                                <div v-if="setting.email !== undefined" class="flex items-center gap-5 justify-end">
+                                    <span class="text-sm font-medium text-gray-500">Email</span>
                                     <label class="relative inline-flex cursor-pointer items-center">
-                                        <input
-                                            v-model="setting.email.value"
-                                            type="checkbox"
-                                            class="peer sr-only" />
+                                        <input v-model="setting.email.value" type="checkbox" class="peer sr-only" />
                                         <div
-                                            class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300">
+                                            class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                         </div>
                                         <div
                                             class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
@@ -161,4 +148,3 @@ const notificationSettings = [
         </div>
     </WebLayout>
 </template>
-
