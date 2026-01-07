@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
 
 interface Props {
     freeAccountFeatures: string[];
@@ -9,6 +11,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { route } = useRoute();
 </script>
 
 <template>
@@ -44,10 +47,11 @@ const props = defineProps<Props>();
             <div class="text-4xlarge font-bold text-slate-600 mb-4">
                 AED {{ currentPrice.toFixed(2) }} <span class="text-normal font-medium text-slate-400">/month</span>
             </div>
-            <button
-                class="w-full py-2.5 px-4 rounded-lg text-2xlarge text-white font-semibold bgc-aed-btn transition-colors mb-4">
+            <Link
+                :href="route('cart')"
+                class="w-full py-2.5 px-4 rounded-lg text-2xlarge text-white font-semibold bgc-aed-btn transition-colors mb-4 inline-block text-center">
                 Get Started
-            </button>
+            </Link>
             <div class="space-y-2 mb-4">
                 <p class="text-2xlarge font-medium text-slate-600 mb-2">All free benefits, plus:</p>
                 <div

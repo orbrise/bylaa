@@ -7,13 +7,22 @@ const props = withDefaults(defineProps<{
     mainClass?: string;
     showNavbar?: boolean;
     showSearch?: boolean;
+    box?: boolean;
 }>(), {
     mainClass: ' bgc-white',
     showNavbar: true,
     showSearch: true,
+    box: true,
 });
 
 const mainClasses = computed(() => props.mainClass);
+const mainElementClasses = computed(() => {
+    const classes = ['flex-1', 'min-w-0'];
+    if (props.box) {
+        classes.push('myboxpd');
+    }
+    return classes.join(' ');
+});
 </script>
 
 
@@ -24,7 +33,7 @@ const mainClasses = computed(() => props.mainClass);
             :show-search="showSearch"
         />
         <div class="flex-1 flex">
-            <main class="flex-1 min-w-0  myboxpd" :class="mainClasses">
+            <main :class="[mainElementClasses, mainClasses]">
                 <slot />
             </main>
         </div>

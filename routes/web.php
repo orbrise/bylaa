@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AdController;
 use App\Http\Controllers\Web\AdListingController;
 use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\WishlistController;
+use App\Http\Controllers\Web\CheckoutController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -17,6 +18,10 @@ Route::get('/ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details'
 Route::get('/seller/{id}', [WebController::class, 'sellerProfile'])->name('seller.profile');
 Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');
+
+// Cart and Checkout routes
+Route::get('/cart', [CheckoutController::class, 'cart'])->name('cart');
+Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
 
 // Ad creation routes
 Route::prefix('/ads')->middleware(['auth'])->group(function () {
