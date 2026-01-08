@@ -102,7 +102,7 @@ const getFeatureIcon = (featureName: string) => {
                 </div>
 
                 <!-- Free Account Header -->
-                <div class="col-span-6 md:col-span-3 py-8 text-center pr-5">
+                <div class="col-span-6 md:col-span-3 px-8 py-4 text-center pr-5">
                     <h3 class="font-medium text-normal text-black-light mb-2">Free Account</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-6">
                         <span class="text-2xlarge font-semibold text-black-dark">AED 0.00</span>
@@ -115,7 +115,7 @@ const getFeatureIcon = (featureName: string) => {
                 </div>
 
                 <!-- Premium Account Header -->
-                <div class="col-span-6 md:col-span-4 p-8 text-center bg-premium-column">
+                <div class="col-span-6 md:col-span-4 px-8 py-4 text-center bg-premium-column">
                     <h3 class="font-medium text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-6">
                         <span class="text-2xlarge font-semibold text-black-dark">AED {{ currentPrice.toFixed(2)
@@ -130,7 +130,7 @@ const getFeatureIcon = (featureName: string) => {
 
                 <!-- "What you get:" Label Row -->
                 <div class="col-span-12 grid grid-cols-12 border-b border-gray-100 p-0">
-                    <div class="col-span-6 md:col-span-5 p-6">
+                    <div class="col-span-6 md:col-span-5 px-6 py-2">
                         <h4 class="text-black-light text-normal">What you get:</h4>
                     </div>
                     <div class="hidden md:block md:col-span-3"></div>
@@ -148,7 +148,7 @@ const getFeatureIcon = (featureName: string) => {
                             <td class="py-2 px-6 w-5/12 align-middle">
                                 <div class="flex items-center gap-4">
                                     <div class="text-black-light">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-4 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                                 :d="getFeatureIcon(feature.name)" />
                                         </svg>
@@ -158,7 +158,7 @@ const getFeatureIcon = (featureName: string) => {
                             </td>
 
                             <!-- Free Value -->
-                            <td class="py-5 px-6 w-3/12 text-center align-middle border-l border-r border-gray-50">
+                            <td class="py-2 px-6 w-3/12 text-center align-middle border-l border-r border-gray-50">
                                 <span v-if="feature.free === false" class="text-gray-light text-xl font-light">—</span>
                                 <span v-else-if="feature.free === true"
                                     class="text-green-600 inline-flex items-center justify-center">
@@ -172,7 +172,7 @@ const getFeatureIcon = (featureName: string) => {
                             </td>
 
                             <!-- Premium Value -->
-                            <td class="py-5 px-6 w-4/12 text-center align-middle bg-premium-column">
+                            <td class="py-2 px-6 w-4/12 text-center align-middle bg-premium-column">
                                 <span v-if="feature.premium === false" class="text-gray-400 text-xl font-light">—</span>
                                 <span v-else-if="feature.premium === true"
                                     class="text-green inline-flex items-center justify-center">

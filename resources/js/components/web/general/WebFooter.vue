@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { asset } from '@/lib/utils';
 
 interface FooterLink {
     label: string;
@@ -113,26 +114,29 @@ const getSocialIconBg = (iconName: string): string => {
         <div class="container mx-auto myboxpd py-8 sm:py-10 lg:py-14 mb-4 ">
             <!-- Main Footer Content -->
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 justify-between gap-y-10">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 justify-between gap-y-10">
                 <!-- ABOUT US Section -->
-                <div class="lg:space-y-4.5 md:space-y-4 sm:space-y-4 pr-10">
+                <div class="lg:col-span-5 lg:space-y-4.5 md:space-y-4 sm:space-y-4 pr-10 ">
                     <h3 class=" uppercase text-footer-links font-medium tracking-wide">
                         {{ footer.aboutUs.title }}
                     </h3>
-                    <p class="text-normal  text-bgc-light w-45  leading-relaxed">
+                    <p class="text-normal  text-bgc-light   leading-relaxed">
 
                         {{ footer.aboutUs.description }}
                     </p>
+                    <div class="w-full mt-4">
+                        <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-12 w-auto object-contain">
+                    </div>
                 </div>
 
                 <!-- QUICK LINKS Section -->
-                <div class="space-y-3 sm:space-y-4">
+                <div class="lg:col-span-2 space-y-3 sm:space-y-4">
                     <h3 class="text-footer-links font-medium  uppercase tracking-wide">
                         QUICK LINKS
                     </h3>
-                    <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
+                    <ul class="lg:space-y-2 md:space-y-2 sm:space-y-2">
                         <li v-for="link in footer.quickLinks" :key="link.href">
-                            <Link :href="link.href" class="text-normal  text-bgc-light hover:text-bgc-nav hover:underline transition-colors">
+                            <Link :href="link.href" class="text-normal  text-bgc-light hover:text-bgc-nav transition-colors">
                                 {{ link.label }}
                             </Link>
                         </li>
@@ -140,13 +144,13 @@ const getSocialIconBg = (iconName: string): string => {
                 </div>
 
                 <!-- LOCATION Section -->
-                <div class="space-y-3 sm:space-y-4">
+                <div class="lg:col-span-2 space-y-3 sm:space-y-4">
                     <h3 class="text-footer-links font-medium   uppercase  tracking-wide">
                         LOCATION
                     </h3>
-                    <ul class="lg:space-y-4.5 md:space-y-4 sm:space-y-3">
+                    <ul class="lg:space-y-2 md:space-y-2 sm:space-y-2">
                         <li v-for="location in footer.locations" :key="location.href">
-                            <Link :href="location.href" class="text-normal  text-bgc-light hover:text-bgc-nav  hover:underline transition-colors">
+                            <Link :href="location.href" class="text-normal  text-bgc-light hover:text-bgc-nav   transition-colors">
                                 {{ location.label }}
                             </Link>
                         </li>
@@ -154,7 +158,7 @@ const getSocialIconBg = (iconName: string): string => {
                 </div>
 
                 <!-- CONTACT US Section -->
-                <div class="space-y-3 sm:space-y-4">
+                <div class="lg:col-span-3 space-y-3 sm:space-y-4">
                     <h3 class="text-footer-links font-medium  uppercase tracking-wide">
                         {{ footer.contact.title }}
                     </h3>
@@ -163,10 +167,10 @@ const getSocialIconBg = (iconName: string): string => {
                             {{ footer.contact.address }}
                         </p>
                         <p class="text-normal  text-bgc-light">
-                            Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.phone }}</a>
+                            Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`" class="hover:text-[#ff7262] transition-colors">{{ footer.contact.phone }}</a>
                         </p>
                         <p class="text-normal  text-bgc-light">
-                            E-mail: <a :href="`mailto:${footer.contact.email}`" class="hover:text-[#ff7262] hover:underline transition-colors">{{ footer.contact.email }}</a>
+                            E-mail: <a :href="`mailto:${footer.contact.email}`" class="hover:text-[#ff7262]  transition-colors">{{ footer.contact.email }}</a>
                         </p>
 
                         <!-- Social Media Icons -->

@@ -20,7 +20,7 @@ const user = computed(() => page.props.auth?.user);
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white ">
-                <div class="container mt-4 mx-auto px-3 py-5">
+                <div class="container  mx-auto px-3 py-5">
                     <!-- Page Header -->
                     <div class="mb-6 flex bg-gray-50 py-3 px-1 rounded-md  items-center space-x-3">
                             <svg width="35" height="35" viewBox="0 0 35 35" fill="none"

@@ -40,12 +40,6 @@ const menuItems = [
         badge: true,
     },
     {
-        title: 'Wishlist',
-        href: route('my-account.wishlist'),
-        icon: 'star',
-        badge: true,
-    },
-    {
         title: 'Favourite Ads',
         href: route('my-account.favorites'),
         icon: 'star',

@@ -57,7 +57,9 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/wallet', [MyAccountController::class, 'myWallet'])->name('my-account.wallet');
     Route::get('/reviews', [MyAccountController::class, 'myReviews'])->name('my-account.reviews');
     Route::get('/settings', [MyAccountController::class, 'settings'])->name('my-account.settings');
-    Route::get('/wishlist', [WishlistController::class, 'index'])->name('my-account.wishlist');
+    Route::get('/wishlist', function () {
+        return redirect()->route('my-account.favorites');
+    })->name('my-account.wishlist');
     Route::get('/favorites', [WishlistController::class, 'favorites'])->name('my-account.favorites');
 });
 

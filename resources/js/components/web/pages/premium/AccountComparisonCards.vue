@@ -15,12 +15,12 @@ const { route } = useRoute();
 </script>
 
 <template>
-    <div class="flex flex-col md:flex-row justify-center gap-12 mb-8">
+    <div class="flex flex-col md:flex-row justify-center gap-12 mb-4">
         <!-- Free Account -->
-        <div class="border border-gray-200 rounded-lg p-6 bg-white w-96">
+        <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-96">
             <h3 class="text-xxlarge font-medium text-black-light mb-1">Free Account</h3>
-            <p class="text-normal text-gray-light mb-4">Explore basic features</p>
-            <div class="text-3xlarge font-semibold text-black-light mb-4">
+            <p class="text-normal text-gray-light mb-2">Explore basic features</p>
+            <div class="text-3xlarge font-semibold text-black-light mb-2">
                 AED 0.00 <span class="text-normal  text-gray-light">Forever</span>
             </div>
             <button
@@ -40,10 +40,10 @@ const { route } = useRoute();
         </div>
 
         <!-- Premium Account -->
-        <div class="border border-gray-200 rounded-lg p-6  w-96">
+        <div class="border border-gray-200 rounded-lg px-6 py-3  w-96">
             <h3 class="text-xxlarge font-medium text-black-light mb-1">Premium</h3>
-            <p class="text-normal text-gray-light mb-4">Best for getting noticed</p>
-            <div class="text-3xlarge font-semibold text-black-light mb-4">
+            <p class="text-normal text-gray-light mb-2">Best for getting noticed</p>
+            <div class="text-3xlarge font-semibold text-black-light mb-2">
                 AED {{ currentPrice.toFixed(2) }} <span class="text-normal text-gray-light">/month</span>
             </div>
             <Link :href="route('cart')"

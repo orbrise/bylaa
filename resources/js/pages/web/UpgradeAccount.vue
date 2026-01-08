@@ -21,11 +21,11 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mt-4 mx-auto px-3 py-5">
+                <div class="container mx-auto px-3 py-5">
                     <!-- Page Header -->
                     <!-- Active Premium Users Badge -->
                     <!-- Active Premium Users Badge -->
-                    <div class="flex items-center justify-center mb-8">
+                    <div class="flex items-center justify-center mb-2">
                         <div class="flex -space-x-3 relative shrink-0">
                             <svg width="48" height="48" viewBox="0 0 48 48" fill="none"
                                 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -107,11 +107,11 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
                     <!-- Premium Account Content -->
                     <div class="bg-white">
                         <!-- Header Section -->
-                        <div class="text-center mb-4">
-                            <h2 class="font-medium text-3xlarge text-black-dark mb-2">
+                        <div class="text-center mb-2">
+                            <h2 class="font-medium text-3xlarge text-black-dark mb-1">
                                 More trust & visibility with a Premium Account
                             </h2>
-                            <p class="text-xlarge font-medium text-black-light">
+                            <p class="text-large font-medium text-black-light">
                                 Everything you need to meet people and stay connected!
                             </p>
                         </div>

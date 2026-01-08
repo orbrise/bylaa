@@ -54,18 +54,11 @@ class WishlistController extends Controller
     }
 
     /**
-     * Display the user's wishlist page.
+     * Display the user's wishlist page (redirects to favorites).
      */
-    public function index(): Response
+    public function index()
     {
-        $user = Auth::user();
-        
-        $ads = $this->wishlistService->getWishlistedAds($user->id);
-
-        return Inertia::render('web/MyWishlist', [
-            'ads' => $this->adService->formatAds($ads),
-            'pagination' => $this->adService->formatPagination($ads),
-        ]);
+        return redirect()->route('my-account.favorites');
     }
 
     /**
