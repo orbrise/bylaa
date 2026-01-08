@@ -53,7 +53,7 @@ const isOrderComplete = computed(() => {
 <template>
     <div class="max-w-4xl mx-auto">
         <!-- Success Message -->
-        <div v-if="isOrderComplete" class="bg-white rounded-xl border border-gray-200 p-4 md:p-8 mb-6">
+        <div v-if="isOrderComplete" class="bg-white rounded-xl border border-gray-200 p-2 mb-6">
             <div class="text-center">
                 <div class="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
                     <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,10 +67,10 @@ const isOrderComplete = computed(() => {
         </div>
 
         <!-- Order Summary -->
-        <div v-if="orderSummary" class="bg-white rounded-xl border border-gray-200 p-6 md:p-8 mb-6">
-            <h3 class="text-xl font-medium text-black-light mb-4">Order Summary</h3>
+        <div v-if="orderSummary" class="bg-white rounded-xl border border-gray-200 p-4  mb-6">
+            <h3 class="text-xlarge font-medium text-black-light mb-2">Order Summary</h3>
 
-            <div class="space-y-4 mb-6">
+            <div class="space-y-4 mb-4">
                 <div v-for="(item, index) in orderSummary.items" :key="index"
                     class="flex justify-between py-2 border-b border-gray-100">
                     <div class="flex-1">
@@ -90,7 +90,7 @@ const isOrderComplete = computed(() => {
                     <span>Tax:</span>
                     <span class="font-bold">{{ formatPrice(orderSummary.tax) }}</span>
                 </div>
-                <div class="flex justify-between text-lg font-semibold text-black-light pt-2">
+                <div class="flex justify-between text-lg font-semibold text-black-light pt-1">
                     <span>Total:</span>
                     <span class="text-green">{{ formatPrice(orderSummary.total) }}</span>
                 </div>
@@ -98,20 +98,20 @@ const isOrderComplete = computed(() => {
         </div>
 
         <!-- Contact & Address Info -->
-        <div v-if="contactInfo || addressInfo" class="bg-white rounded-xl border border-gray-200 p-6 md:p-8 mb-6">
+        <div v-if="contactInfo || addressInfo" class="bg-white rounded-xl border border-gray-200 p-5 mb-3">
             <h3 class="text-xl font-semibold text-black-light mb-4">Delivery Information</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Contact Info -->
                 <div v-if="contactInfo">
-                    <h4 class="font-medium text-black-light mb-2">Contact</h4>
+                    <h4 class="font-medium text-black-light mb-1">Contact</h4>
                     <p class="text-gray-light">{{ contactInfo.firstName }} {{ contactInfo.lastName }}</p>
                     <p v-if="contactInfo.companyName" class="text-gray-light">{{ contactInfo.companyName }}</p>
                 </div>
 
                 <!-- Address Info -->
                 <div v-if="addressInfo">
-                    <h4 class="font-medium text-black-light mb-2">Address</h4>
+                    <h4 class="font-medium text-black-light mb-1">Address</h4>
                     <p class="text-gray-light">{{ addressInfo.street }}</p>
                     <p class="text-gray-light">{{ addressInfo.city }}, {{ addressInfo.postcode }}</p>
                     <p v-if="addressInfo.emirate" class="text-gray-light">{{ addressInfo.emirate }}</p>
@@ -120,7 +120,7 @@ const isOrderComplete = computed(() => {
             </div>
 
             <!-- Payment Method -->
-            <div v-if="paymentMethod" class="mt-6 pt-6 border-t border-gray-200">
+            <div v-if="paymentMethod" class="mt-4 pt-4 border-t border-gray-200">
                 <h4 class="font-medium text-black-light mb-2">Payment Method</h4>
                 <p class="text-gray-light capitalize">{{ paymentMethod.replace('_', ' ') }}</p>
             </div>

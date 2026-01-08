@@ -125,7 +125,7 @@ const canProceed = computed(() => {
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto bg-white p-4 md:p-7">
+    <div class="max-w-4xl mx-auto bg-white p-3 ">
         <!-- Tabs -->
         <div class="border-b border-gray-200 mb-8">
             <div class="flex w-full">
@@ -152,8 +152,8 @@ const canProceed = computed(() => {
         <div class="">
             <!-- Existing Address Tab -->
             <div v-if="activeTab === 'existing'">
-                <div class="max-w-2xl">
-                    <h3 class="text-nlarge font-semibold text-black-light mb-6 mt-15">Select billing address</h3>
+                <div class="max-w-xl">
+                    <h3 class="text-nlarge font-semibold text-black-light mb-6 ">Select billing address</h3>
 
                     <div v-if="existingAddresses.length > 0" class="space-y-4 mb-12">
                         <div v-for="address in existingAddresses" :key="address.id"
@@ -167,7 +167,7 @@ const canProceed = computed(() => {
                               Actually reference shows bg-[#F9FBFC] or similar. Let's stick to border and standard bg for now unless specified.
                               Wait, reference image card background is very light, almost white.
                          -->
-                            <div class="bg-premium-column py-5 mb-6 flex justify-between items-center">
+                            <div class="bg-premium-column mb-3 py-3 flex justify-between items-center">
                                 <h4 class="font-semibold text-black-light text-nlarge px-6">
                                     Billing address
                                 </h4>
@@ -179,7 +179,7 @@ const canProceed = computed(() => {
                             </div>
 
                             <div>
-                                <div class="text-small text-black-light font-medium pb-6 px-6">
+                                <div class="text-small text-black-light font-medium pb-3 px-6">
                                     <p v-if="address.company" class="">{{ address.company }}</p>
                                     <p>{{ address.firstName }} {{ address.lastName }}</p>
                                     <p>{{ address.street }}</p>
@@ -195,7 +195,7 @@ const canProceed = computed(() => {
                     </div>
 
                 </div>
-                <div class="flex justify-center mt-25 mx-auto">
+                <div class="flex justify-center mt-10 mx-auto">
                     <button @click="handleNext" :disabled="!canProceed"
                         class="px-8 py-3 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-gray-700 font-medium rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center">
                         Select this address
@@ -205,127 +205,117 @@ const canProceed = computed(() => {
 
             <!-- New Address Tab -->
             <div v-if="activeTab === 'new'">
-                <div class="max-w-4xl mx-auto bg-white p-4 md:p-7">
-                    <!-- <h2 class="text-2xl font-semibold text-gray-900 mb-6">Contact & Address Information</h2> -->
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <!-- Left Column -->
-                        <div class="space-y-9">
-                            <!-- Company Name -->
-                            <div>
-                                <Label for="companyName" class="text-sm  text-black-light mb-2 block">
-                                    Company name
-                                </Label>
-                                <Input id="companyName" v-model="form.companyName"
-                                    @update:model-value="updateField('companyName', $event)" type="text"
-                                    class="w-full rounded-sm py-5 border-gray-normal text-gray-light focus-visible:border-[#8596A6]"
-                                    placeholder="" />
-                                <InputError :message="errors?.companyName" />
-                            </div>
-
-                            <!-- Last Name -->
-                            <div>
-                                <Label for="lastName" class="text-sm  text-black-light mb-2 block">
-                                    Last name<span class="text-red-500 ml-1">*</span>
-                                </Label>
-                                <Input id="lastName" v-model="form.lastName"
-                                    @update:model-value="updateField('lastName', $event)" type="text" required
-                                    class="w-full rounded-sm py-5 border-gray-normal text-gray-light focus-visible:border-[#8596A6]"
-                                    placeholder="" />
-                                <InputError :message="errors?.lastName" />
-                            </div>
-
-                            <!-- Postcode -->
-                            <div>
-                                <Label for="postcode" class="text-sm  text-black-light mb-2 block">
-                                    Postcode<span class="text-red-500 ml-1">*</span>
-                                </Label>
-                                <Input id="postcode" v-model="form.postcode"
-                                    @update:model-value="updateField('postcode', $event)" type="text" required
-                                    class="w-full rounded-sm py-5 border-gray-normal text-gray-light focus-visible:border-[#8596A6]"
-                                    placeholder="" />
-                                <InputError :message="errors?.postcode" />
-                            </div>
-
-                            <!-- Emirate -->
-                            <div>
-                                <Label for="emirate" class="text-sm  text-black-light mb-2 block">
-                                    Emirate
-                                </Label>
-                                <select id="emirate" v-model="form.emirate"
-                                    @change="updateField('emirate', ($event.target as HTMLSelectElement).value)"
-                                    class="w-full h-11 rounded-sm  text-gray-light border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-[#8596A6] focus-visible:ring-blue-500/50 focus-visible:ring-[3px] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
-                                    <option value="">Please select</option>
-                                    <option v-for="emirate in emirates" :key="emirate.id" :value="emirate.name">
-                                        {{ emirate.name }}
-                                    </option>
-                                </select>
-                                <InputError :message="errors?.emirate" />
-                            </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Left Column -->
+                    <div class="space-y-4">
+                        <!-- Company Name -->
+                        <div>
+                            <Label for="companyName" class="text-sm  text-black-light mb-2 block">
+                                Company name
+                            </Label>
+                            <Input id="companyName" v-model="form.companyName"
+                                @update:model-value="updateField('companyName', $event)" type="text"
+                                class="w-full rounded-sm  border-gray-normal text-gray-light" placeholder="" />
+                            <InputError :message="errors?.companyName" />
                         </div>
 
-                        <!-- Right Column -->
-                        <div class="space-y-9">
-                            <!-- First Name -->
-                            <div>
-                                <Label for="firstName" class="text-sm  text-black-light mb-2 block">
-                                    First name<span class="text-red-500 ml-1">*</span>
-                                </Label>
-                                <Input id="firstName" v-model="form.firstName"
-                                    @update:model-value="updateField('firstName', $event)" type="text" required
-                                    class="w-full rounded-sm py-5 border-gray-normal text-gray-light focus-visible:border-[#8596A6]"
-                                    placeholder="" />
-                                <InputError :message="errors?.firstName" />
-                            </div>
+                        <!-- Last Name -->
+                        <div>
+                            <Label for="lastName" class="text-sm  text-black-light mb-2 block">
+                                Last name<span class="text-red-500 ml-1">*</span>
+                            </Label>
+                            <Input id="lastName" v-model="form.lastName"
+                                @update:model-value="updateField('lastName', $event)" type="text" required
+                                class="w-full rounded-sm  border-gray-normal text-gray-light" placeholder="" />
+                            <InputError :message="errors?.lastName" />
+                        </div>
 
-                            <!-- Street, house number -->
-                            <div>
-                                <Label for="street" class="text-sm text-black-light mb-2 block">
-                                    Street, house number<span class="text-red-500 ml-1">*</span>
-                                </Label>
-                                <Input id="street" v-model="form.street"
-                                    @update:model-value="updateField('street', $event)" type="text" required
-                                    class="w-full rounded-sm py-5 border-gray-normal text-gray-light focus-visible:border-[#8596A6]"
-                                    placeholder="" />
-                                <InputError :message="errors?.street" />
-                            </div>
+                        <!-- Postcode -->
+                        <div>
+                            <Label for="postcode" class="text-sm  text-black-light mb-2 block">
+                                Postcode<span class="text-red-500 ml-1">*</span>
+                            </Label>
+                            <Input id="postcode" v-model="form.postcode"
+                                @update:model-value="updateField('postcode', $event)" type="text" required
+                                class="w-full rounded-sm  border-gray-normal text-gray-light " placeholder="" />
+                            <InputError :message="errors?.postcode" />
+                        </div>
 
-                            <!-- City -->
-                            <div>
-                                <Label for="city" class="text-sm text-black-light mb-2 block">
-                                    City<span class="text-red-500 ml-1">*</span>
-                                </Label>
-                                <Input id="city" v-model="form.city" @update:model-value="updateField('city', $event)"
-                                    type="text" required
-                                    class="w-full rounded-sm py-5 border-gray-normal text-gray-light focus-visible:border-[#8596A6]"
-                                    placeholder="" />
-                                <InputError :message="errors?.city" />
-                            </div>
-
-                            <!-- Country -->
-                            <div>
-                                <Label for="country" class="text-sm  text-black-light mb-2 block">
-                                    Country
-                                </Label>
-                                <select id="country" v-model="form.country"
-                                    @change="updateField('country', ($event.target as HTMLSelectElement).value)"
-                                    class="w-full h-11 rounded-sm border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-[#8596A6] focus-visible:ring-blue-500/50 focus-visible:ring-[3px] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
-                                    <option v-for="country in countries" :key="country.id" :value="country.name">
-                                        {{ country.name }}
-                                    </option>
-                                </select>
-                                <InputError :message="errors?.country" />
-                            </div>
+                        <!-- Emirate -->
+                        <div>
+                            <Label for="emirate" class="text-sm  text-black-light mb-2 block">
+                                Emirate
+                            </Label>
+                            <select id="emirate" v-model="form.emirate"
+                                @change="updateField('emirate', ($event.target as HTMLSelectElement).value)"
+                                class="w-full h-10 rounded-sm  text-gray-light border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-[3px] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
+                                <option value="">Please select</option>
+                                <option v-for="emirate in emirates" :key="emirate.id" :value="emirate.name">
+                                    {{ emirate.name }}
+                                </option>
+                            </select>
+                            <InputError :message="errors?.emirate" />
                         </div>
                     </div>
 
-                    <!-- Next Button -->
-                    <div class="mt-12 flex justify-center">
-                        <button @click="handleNext" :disabled="!canProceed"
-                            class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
-                            Select payment method
-                        </button>
+                    <!-- Right Column -->
+                    <div class="space-y-4">
+                        <!-- First Name -->
+                        <div>
+                            <Label for="firstName" class="text-sm  text-black-light mb-2 block">
+                                First name<span class="text-red-500 ml-1">*</span>
+                            </Label>
+                            <Input id="firstName" v-model="form.firstName"
+                                @update:model-value="updateField('firstName', $event)" type="text" required
+                                class="w-full rounded-sm  border-gray-normal text-gray-light" placeholder="" />
+                            <InputError :message="errors?.firstName" />
+                        </div>
+
+                        <!-- Street, house number -->
+                        <div>
+                            <Label for="street" class="text-sm text-black-light mb-2 block">
+                                Street, house number<span class="text-red-500 ml-1">*</span>
+                            </Label>
+                            <Input id="street" v-model="form.street" @update:model-value="updateField('street', $event)"
+                                type="text" required class="w-full rounded-sm  border-gray-normal text-gray-light "
+                                placeholder="" />
+                            <InputError :message="errors?.street" />
+                        </div>
+
+                        <!-- City -->
+                        <div>
+                            <Label for="city" class="text-sm text-black-light mb-2 block">
+                                City<span class="text-red-500 ml-1">*</span>
+                            </Label>
+                            <Input id="city" v-model="form.city" @update:model-value="updateField('city', $event)"
+                                type="text" required class="w-full rounded-sm  border-gray-normal text-gray-light "
+                                placeholder="" />
+                            <InputError :message="errors?.city" />
+                        </div>
+
+                        <!-- Country -->
+                        <div>
+                            <Label for="country" class="text-sm  text-black-light mb-2 block">
+                                Country
+                            </Label>
+                            <select id="country" v-model="form.country"
+                                @change="updateField('country', ($event.target as HTMLSelectElement).value)"
+                                class="w-full h-10 rounded-sm border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-[3px] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
+                                <option v-for="country in countries" :key="country.id" :value="country.name">
+                                    {{ country.name }}
+                                </option>
+                            </select>
+                            <InputError :message="errors?.country" />
+                        </div>
                     </div>
+                </div>
+
+                <!-- Next Button -->
+                <div class="mt-9 flex justify-center">
+                    <button @click="handleNext" :disabled="!canProceed"
+                        class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                        Select payment method
+                    </button>
                 </div>
             </div>
         </div>

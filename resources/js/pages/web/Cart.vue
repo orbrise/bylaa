@@ -57,13 +57,13 @@ const emptyCart = () => {
             </div>
 
             <!-- Main Content Area -->
-            <div class="py-12 px-4">
+            <div class="py-6 px-4">
 
                 <!-- Shopping Cart Card -->
-                <div class="max-w-4xl mx-auto bg-white rounded-sm  border border-gray-200 overflow-hidden">
+                <div class="max-w-3xl mx-auto bg-white rounded-sm  border border-gray-200 overflow-hidden">
                     <!-- Cart Header -->
-                    <div class="flex items-center justify-between px-6 py-2.5 border-gray-200 bg-premium-column">
-                        <h2 class="text-xlarge font-medium text-black-light">Shopping cart</h2>
+                    <div class="flex items-center justify-between px-4 py-2.5 border-gray-200 bg-premium-column">
+                        <h2 class="text-large font-medium text-black-light">Shopping cart</h2>
                         <button @click="router.visit(route('home'))"
                             class="w-7 h-7 flex items-center justify-center rounded-full bgc-orange transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                             aria-label="Close cart">
@@ -75,10 +75,10 @@ const emptyCart = () => {
                     </div>
 
                     <!-- Cart Items -->
-                    <div v-if="cartItems.length > 0" class="px-10 py-10 ">
-                        <div v-for="item in cartItems" :key="item.id" class=" bg-premium-column p-4 mb-6 last:mb-0">
+                    <div v-if="cartItems.length > 0" class="px-8 pt-4  ">
+                        <div v-for="item in cartItems" :key="item.id" class=" bg-premium-column p-2 mb-6 last:mb-0">
                             <!-- Item Title -->
-                            <h3 class="text-xlarge font-medium text-black-light mb-4 ">{{ item.title }}</h3>
+                            <h3 class="text-large font-medium text-black-light mb-2 ">{{ item.title }}</h3>
 
                             <!-- Item Details Row -->
                             <div class="flex items-center justify-between">
@@ -100,8 +100,8 @@ const emptyCart = () => {
                                 </div>
 
                                 <!-- Price and Remove Button -->
-                                <div class="flex items-center space-x-3 ml-6">
-                                    <span class="text-xlarge font-medium text-black-light whitespace-nowrap">{{
+                                <div class="flex items-center space-x-3 ml-6  ">
+                                    <span class="text-large font-medium text-black-light whitespace-nowrap">{{
                                         formatPrice(item.price) }}</span>
                                     <button @click="removeItem(item.id)"
                                         class="w-7 h-7 flex items-center justify-center rounded-full bgc-gray-dark transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
@@ -124,17 +124,16 @@ const emptyCart = () => {
                                 d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
                         <p class="text-gray-500 text-lg mb-4">Your cart is empty</p>
-                        <Link :href="route('home')"
-                            class="inline-block text-blue-600 hover:text-blue-700 font-medium transition-colors">
+                        <Link :href="route('home')" class="inline-block text-blue font-medium transition-colors">
                             Continue Shopping
                         </Link>
                     </div>
 
                     <!-- Cart Footer -->
-                    <div v-if="cartItems.length > 0" class="px-6 pb-12">
+                    <div v-if="cartItems.length > 0" class="p-6">
                         <!-- Total -->
                         <div class="flex items-center justify-between mb-8 px-8">
-                            <span class="text-xlarge font-medium text-black-light">Total:</span>
+                            <span class="text-large font-medium text-black-light">Total:</span>
                             <div class="text-right">
                                 <span class="text-xlarge font-medium text-blue">{{ formatPrice(total) }}</span>
                                 <p class="text-xsmall text-gray-dark mt-1 ">Additional taxes may apply.</p>
@@ -144,7 +143,7 @@ const emptyCart = () => {
                         <!-- Empty Cart Button -->
                         <div class="flex items-center justify-end ">
                             <button @click="emptyCart"
-                                class="px-7 py-2 border-2 border-light-blue text-light-blue font-medium rounded-sm  transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                class="px-6 py-1.5 border-2 border-light-blue text-light-blue font-medium rounded-sm  transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart
                             </button>
                         </div>
@@ -152,7 +151,7 @@ const emptyCart = () => {
                 </div>
 
                 <!-- Go to Checkout Button -->
-                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-14 text-center">
+                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8 text-center">
                     <Link :href="route('checkout')"
                         class="inline-block px-16 py-2.5 bgc-green  text-white  rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
                         Go to checkout

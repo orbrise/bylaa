@@ -30,7 +30,7 @@ const formatPrice = (price: number) => {
 </script>
 
 <template>
-    <div class="space-y-4">
+    <div class="space-y-4 lg:w-sm md:w-full w-full">
         <div class="bg-white rounded-xl border border-gray-lightest overflow-hidden">
             <div class="bg-premium-column p-6 border-b border-gray-lightest flex items-center justify-between">
                 <h3 class="text-nlarge font-semibold text-black-light">Shopping Cart</h3>
