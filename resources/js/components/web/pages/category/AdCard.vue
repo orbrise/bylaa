@@ -106,19 +106,19 @@ const tags = computed(() => {
                 <!-- Image Count Badge -->
                 <div v-if="ad.imageCount > 0" class="relative shrink-0">
                     <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
-                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-6 h-6 text-gray-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                     </div>
                     <div
-                        class="absolute -top-1 -right-1 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                        class="absolute -top-1 -right-1 w-5 h-5 bg-blue rounded-full flex items-center justify-center text-white text-xsmall font-medium">
                         {{ ad.imageCount }}
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
                     <!-- Title -->
-                    <h3 class="text-xlarge semi-bold text-slate-600 flex-1">
+                    <h3 class="text-xlarge semi-semibold text-black-light flex-1">
                         {{ ad.title }}
                     </h3>
                 </div>
@@ -156,13 +156,13 @@ const tags = computed(() => {
                         </defs>
                     </svg>
 
-                    <span class="text-gray-600">{{ locationCity || ad.location }}</span>
+                    <span class="text-gray-light">{{ locationCity || ad.location }}</span>
                 </div>
             </div>
 
             <!-- Price - Large Bold -->
             <div v-if="ad.price" class="mb-4">
-                <div class="text-2xlarge mt-4 font-semibold text-blue-500">
+                <div class="text-2xlarge mt-4 font-semibold text-blue">
                     {{ ad.price }}
                 </div>
             </div>
@@ -170,7 +170,7 @@ const tags = computed(() => {
 
         <!-- Description -->
         <div class="mb-4">
-            <p class="text-large text-slate-600 leading-relaxed line-clamp-3">
+            <p class="text-large text-black-light leading-relaxed line-clamp-3">
                 {{ ad.description }}
             </p>
         </div>
@@ -251,7 +251,7 @@ const tags = computed(() => {
 
                     <!-- Value -->
                     <div>
-                        <span class="text-large  text-slate-600">
+                        <span class="text-large  text-slate-light">
                             {{ formatAttributeValue(
                                 typeof attrData === 'object' && attrData !== null && 'value' in attrData
                                     ? attrData.value
@@ -269,7 +269,7 @@ const tags = computed(() => {
         <!-- Tags at Bottom -->
         <div v-if="tags.length > 0" class="flex flex-wrap gap-2 pt-4">
             <span v-for="(tag, index) in tags" :key="index"
-                class="px-6 py-2 bg-white text-gray-700 text-small rounded-full">
+                class="px-6 py-2 bg-white text-gray-light text-small rounded-full">
                 {{ tag }}
             </span>
         </div>

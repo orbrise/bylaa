@@ -39,7 +39,7 @@ const locations = [
 
 
 
-                <h2 class="text-lg  text-slate-600">Choose Location</h2>
+                <h2 class="text-large font-medium text-black-dark">Choose Location</h2>
             </div>
         </div>
 
@@ -47,7 +47,7 @@ const locations = [
         <div class="">
             <Link v-for="location in locations" :key="location"
                 :href="`/categoryListing?location=${encodeURIComponent(location.toLowerCase().replace(/\s+/g, '-'))}`"
-                class="block px-11 py-3 text-lg  text-slate-600  transition-colors">
+                class="block px-11 py-1 text-nlarge  text-black-light  transition-colors">
                 {{ location }}
             </Link>
         </div>
