@@ -42,120 +42,123 @@ const emptyCart = () => {
 </script>
 
 <template>
+
     <Head title="Shopping Cart - Bylaa" />
     <WebLayout :show-navbar="false" :show-search="false" main-class="bg-white" :box="false">
         <div class="min-h-screen">
             <!-- Page Header with Gradient Background -->
-            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
+            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-5">
                 <div class="max-w-4xl mx-auto text-center">
-                    <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">Complete your purchase</h1>
-                    <Link :href="route('home')" class="text-sm md:text-base text-gray-500 hover:text-gray-700 transition-colors inline-block">
+                    <h1 class=" text-2xlarge font-medium text-black-light ">Complete your purchase</h1>
+                    <Link :href="route('home')" class="text-nlarge text-gray-normal transition-colors inline-block">
                         Continue Shopping
                     </Link>
                 </div>
             </div>
 
             <!-- Main Content Area -->
-            <div class="py-8 px-4">
+            <div class="py-12 px-4">
 
-            <!-- Shopping Cart Card -->
-            <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
-                <!-- Cart Header -->
-                <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200 bg-white">
-                    <h2 class="text-xl font-semibold text-gray-900">Shopping cart</h2>
-                    <button 
-                        @click="router.visit(route('home'))"
-                        class="w-7 h-7 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                        aria-label="Close cart"
-                    >
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Cart Items -->
-                <div v-if="cartItems.length > 0" class="px-6 py-5">
-                    <div v-for="item in cartItems" :key="item.id" class="mb-6 last:mb-0">
-                        <!-- Item Title -->
-                        <h3 class="text-lg font-semibold text-gray-900 mb-3">{{ item.title }}</h3>
-                        
-                        <!-- Item Details Row -->
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center space-x-3 flex-1">
-                                <!-- Premium Icon -->
-                                <div v-if="item.icon === 'premium'" class="w-8 h-8 flex items-center justify-center rounded-full bg-blue-500 shrink-0 shadow-sm">
-                                    <svg class="w-4.5 h-4.5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 2c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2v-1h14v1z"/>
-                                    </svg>
-                                </div>
-                                
-                                <!-- Item Description -->
-                                <p class="text-sm text-gray-600 leading-relaxed">{{ item.description }}</p>
-                            </div>
-
-                            <!-- Price and Remove Button -->
-                            <div class="flex items-center space-x-3 ml-6">
-                                <span class="text-base font-semibold text-gray-900 whitespace-nowrap">{{ formatPrice(item.price) }}</span>
-                                <button 
-                                    @click="removeItem(item.id)"
-                                    class="w-7 h-7 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
-                                    aria-label="Remove item"
-                                >
-                                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Empty Cart Message -->
-                <div v-else class="px-6 py-16 text-center">
-                    <svg class="w-20 h-20 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                    </svg>
-                    <p class="text-gray-500 text-lg mb-4">Your cart is empty</p>
-                    <Link :href="route('home')" class="inline-block text-blue-600 hover:text-blue-700 font-medium transition-colors">
-                        Continue Shopping
-                    </Link>
-                </div>
-
-                <!-- Cart Footer -->
-                <div v-if="cartItems.length > 0" class="px-6 py-5 border-t border-gray-200 bg-gray-50">
-                    <!-- Total -->
-                    <div class="flex items-center justify-between mb-5">
-                        <span class="text-base font-semibold text-gray-700">Total:</span>
-                        <div class="text-right">
-                            <span class="text-2xl font-bold text-blue-600">{{ formatPrice(total) }}</span>
-                            <p class="text-xs text-gray-500 mt-1">Additional taxes may apply.</p>
-                        </div>
-                    </div>
-
-                    <!-- Empty Cart Button -->
-                    <div class="flex items-center justify-end">
-                        <button 
-                            @click="emptyCart"
-                            class="px-5 py-2.5 border-2 border-blue-300 text-blue-600 font-medium rounded-lg hover:bg-blue-50 hover:border-blue-400 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                        >
-                            Empty shopping cart
+                <!-- Shopping Cart Card -->
+                <div class="max-w-4xl mx-auto bg-white rounded-sm  border border-gray-200 overflow-hidden">
+                    <!-- Cart Header -->
+                    <div class="flex items-center justify-between px-6 py-2.5 border-gray-200 bg-premium-column">
+                        <h2 class="text-xlarge font-medium text-black-light">Shopping cart</h2>
+                        <button @click="router.visit(route('home'))"
+                            class="w-7 h-7 flex items-center justify-center rounded-full bgc-orange transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                            aria-label="Close cart">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
                         </button>
                     </div>
-                </div>
-            </div>
 
-            <!-- Go to Checkout Button -->
-            <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-6 text-center">
-                <Link 
-                    :href="route('checkout')"
-                    class="inline-block px-10 py-3.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
-                >
-                    Go to checkout
-                </Link>
-            </div>
+                    <!-- Cart Items -->
+                    <div v-if="cartItems.length > 0" class="px-10 py-10 ">
+                        <div v-for="item in cartItems" :key="item.id" class=" bg-premium-column p-4 mb-6 last:mb-0">
+                            <!-- Item Title -->
+                            <h3 class="text-xlarge font-medium text-black-light mb-4 ">{{ item.title }}</h3>
+
+                            <!-- Item Details Row -->
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <!-- Premium Icon -->
+                                    <div v-if="item.icon === 'premium'"
+                                        class="w-8 h-8 flex items-center justify-center rounded-full bgc-blue shrink-0 shadow-sm">
+                                        <svg width="13" height="17" viewBox="0 0 13 17" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M4.61094 9.47143L5.32188 7.16429L3.45312 5.66667H5.76875L6.5 3.4L7.23125 5.66667H9.54688L7.65781 7.16429L8.36875 9.47143L6.5 8.03452L4.61094 9.47143ZM1.625 17V10.7464C1.11042 10.1798 0.710938 9.53214 0.426563 8.80357C0.142188 8.075 0 7.29921 0 6.47619C0 4.66825 0.629687 3.1369 1.88906 1.88214C3.14844 0.627381 4.68542 0 6.5 0C8.31458 0 9.85156 0.627381 11.1109 1.88214C12.3703 3.1369 13 4.66825 13 6.47619C13 7.29921 12.8578 8.075 12.5734 8.80357C12.2891 9.53214 11.8896 10.1798 11.375 10.7464V17L6.5 15.381L1.625 17ZM6.5 11.3333C7.85417 11.3333 9.00521 10.8611 9.95312 9.91667C10.901 8.97222 11.375 7.8254 11.375 6.47619C11.375 5.12698 10.901 3.98016 9.95312 3.03571C9.00521 2.09127 7.85417 1.61905 6.5 1.61905C5.14583 1.61905 3.99479 2.09127 3.04688 3.03571C2.09896 3.98016 1.625 5.12698 1.625 6.47619C1.625 7.8254 2.09896 8.97222 3.04688 9.91667C3.99479 10.8611 5.14583 11.3333 6.5 11.3333ZM3.25 14.5917L6.5 13.7619L9.75 14.5917V12.0821C9.27604 12.352 8.76471 12.5646 8.216 12.72C7.66729 12.8755 7.09529 12.9529 6.5 12.9524C5.90471 12.9518 5.33244 12.8741 4.78319 12.7192C4.23394 12.5643 3.72288 12.3523 3.25 12.083V14.5917Z"
+                                                fill="white" />
+                                        </svg>
+
+                                    </div>
+
+                                    <!-- Item Description -->
+                                    <p class="text-normal text-gray-normal ">{{ item.description }}</p>
+                                </div>
+
+                                <!-- Price and Remove Button -->
+                                <div class="flex items-center space-x-3 ml-6">
+                                    <span class="text-xlarge font-medium text-black-light whitespace-nowrap">{{
+                                        formatPrice(item.price) }}</span>
+                                    <button @click="removeItem(item.id)"
+                                        class="w-7 h-7 flex items-center justify-center rounded-full bgc-gray-dark transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
+                                        aria-label="Remove item">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="white" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty Cart Message -->
+                    <div v-else class="px-6 py-16 text-center">
+                        <svg class="w-20 h-20 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        <p class="text-gray-500 text-lg mb-4">Your cart is empty</p>
+                        <Link :href="route('home')"
+                            class="inline-block text-blue-600 hover:text-blue-700 font-medium transition-colors">
+                            Continue Shopping
+                        </Link>
+                    </div>
+
+                    <!-- Cart Footer -->
+                    <div v-if="cartItems.length > 0" class="px-6 pb-12">
+                        <!-- Total -->
+                        <div class="flex items-center justify-between mb-8 px-8">
+                            <span class="text-xlarge font-medium text-black-light">Total:</span>
+                            <div class="text-right">
+                                <span class="text-xlarge font-medium text-blue">{{ formatPrice(total) }}</span>
+                                <p class="text-xsmall text-gray-dark mt-1 ">Additional taxes may apply.</p>
+                            </div>
+                        </div>
+
+                        <!-- Empty Cart Button -->
+                        <div class="flex items-center justify-end ">
+                            <button @click="emptyCart"
+                                class="px-7 py-2 border-2 border-light-blue text-light-blue font-medium rounded-sm  transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Empty shopping cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Go to Checkout Button -->
+                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-14 text-center">
+                    <Link :href="route('checkout')"
+                        class="inline-block px-16 py-2.5 bgc-green  text-white  rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                        Go to checkout
+                    </Link>
+                </div>
             </div>
         </div>
     </WebLayout>
 </template>
-

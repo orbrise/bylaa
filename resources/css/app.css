@@ -256,6 +256,9 @@
     .text-light-blue {
         color: #1ABCFE
     }
+    .border-light-blue{
+        border-color: #1ABCFE
+    }
 
     .text-bgc-lighter {
         color: #889AAA
@@ -301,7 +304,7 @@
     color:#FF7262
 }
 .bgc-orange{
-    background-color: #ff1900;
+    background-color: #FF7262;
 
 }
 
@@ -348,6 +351,10 @@
         background-color: #F5F8FC
     }
 
+    .bgc-gray-dark {
+        background-color: #CDD1D6
+    }
+
 
 
 
@@ -355,6 +362,10 @@
 
 .text-gray-lighter {
         color: #8B99A6
+}
+
+.text-gray-dark{
+    color:#999999
 }
 
 

@@ -59,7 +59,7 @@ const checkoutData = ref({
 
 const orderSummary = computed(() => {
     if (!props.cartItems || props.cartItems.length === 0) return null;
-    
+
     return {
         items: props.cartItems.map(item => ({
             title: item.title,
@@ -116,57 +116,47 @@ const stepTitles = [
 </script>
 
 <template>
+
     <Head title="Checkout - Bylaa" />
     <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="bg-white">
         <div class="min-h-screen">
             <!-- Page Header with Gradient Background -->
-            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
-                <div class="max-w-4xl mx-auto text-center px-4">
-                    <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">Complete your purchase</h1>
-                    <Link :href="route('home')" class="text-sm md:text-base text-gray-500 hover:text-gray-700 transition-colors inline-block">
+            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-5">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h1 class=" text-2xlarge font-medium text-black-light ">Complete your purchase</h1>
+                    <!-- <Link :href="route('home')" class="text-nlarge text-gray-normal transition-colors inline-block">
                         Continue Shopping
-                    </Link>
+                    </Link> -->
                 </div>
             </div>
 
             <!-- Step Indicator -->
             <div class="max-w-4xl mx-auto py-6">
                 <div class="flex items-center justify-between">
-                    <div
-                        v-for="(title, index) in stepTitles"
-                        :key="index"
-                        class="flex items-center flex-1"
-                    >
+                    <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center flex-1">
                         <div class="flex items-center">
-                            <div
-                                :class="[
-                                    'w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold',
-                                    currentStep > index + 1
-                                        ? 'bg-green-600 text-white'
-                                        : currentStep === index + 1
-                                        ? 'bg-green-600 text-white'
-                                        : 'bg-gray-200 text-gray-600'
-                                ]"
-                            >
+                            <div :class="[
+                                'w-7 h-7 rounded-full flex items-center justify-center text-sm ',
+                                currentStep > index + 1
+                                    ? 'bgc-green text-white'
+                                    : currentStep === index + 1
+                                        ? 'bgc-green text-white'
+                                        : 'bg-gray-200 text-black-light'
+                            ]">
                                 <span v-if="currentStep > index + 1">✓</span>
                                 <span v-else>{{ index + 1 }}</span>
                             </div>
-                            <span
-                                :class="[
-                                    'ml-2 text-sm font-medium hidden md:block',
-                                    currentStep >= index + 1 ? 'text-gray-900' : 'text-gray-400'
-                                ]"
-                            >
+                            <span :class="[
+                                'ml-2 text-sm hidden md:block',
+                                currentStep >= index + 1 ? 'text-gray-900' : 'text-gray-400'
+                            ]">
                                 {{ title }}
                             </span>
                         </div>
-                        <div
-                            v-if="index < stepTitles.length - 1"
-                            :class="[
-                                'flex-1 h-0.5 mx-4',
-                                currentStep > index + 1 ? 'bg-green-600' : 'bg-gray-200'
-                            ]"
-                        ></div>
+                        <div v-if="index < stepTitles.length - 1" :class="[
+                            'flex-1 h-0.5 mx-4',
+                            currentStep > index + 1 ? 'bg-green-600' : 'bg-gray-200'
+                        ]"></div>
                     </div>
                 </div>
             </div>
@@ -174,50 +164,26 @@ const stepTitles = [
             <!-- Main Content Area -->
             <div class="pb-12 px-4">
                 <!-- Step 1: Contact Info -->
-                <ContactInfoStep
-                    v-if="currentStep === 1"
-                    :form-data="checkoutData.contactInfo"
-                    :emirates="emirates || []"
-                    :countries="countries || []"
-                    @update:form-data="handleContactInfoUpdate"
-                    @next="nextStep"
-                />
+                <ContactInfoStep v-if="currentStep === 1" :form-data="checkoutData.contactInfo"
+                    :emirates="emirates || []" :countries="countries || []" @update:form-data="handleContactInfoUpdate"
+                    @next="nextStep" />
 
                 <!-- Step 2: Address -->
-                <AddressStep
-                    v-if="currentStep === 2"
-                    :form-data="checkoutData.addressInfo"
-                    :existing-addresses="existingAddresses || []"
-                    :emirates="emirates || []"
-                    :countries="countries || []"
-                    @update:form-data="handleAddressUpdate"
-                    @next="nextStep"
-                    @back="prevStep"
-                    @delete-address="handleDeleteAddress"
-                />
+                <AddressStep v-if="currentStep === 2" :form-data="checkoutData.addressInfo"
+                    :existing-addresses="existingAddresses || []" :emirates="emirates || []"
+                    :countries="countries || []" @update:form-data="handleAddressUpdate" @next="nextStep"
+                    @back="prevStep" @delete-address="handleDeleteAddress" />
 
                 <!-- Step 3: Payment Method -->
-                <PaymentMethodStep
-                    v-if="currentStep === 3"
-                    :form-data="{ paymentMethod: checkoutData.paymentMethod }"
-                    :cart-items="cartItems"
-                    :total="total"
-                    :currency="currency"
-                    :address-info="checkoutData.addressInfo as any"
-                    @update:form-data="handlePaymentMethodUpdate"
-                    @next="nextStep"
-                    @back="prevStep"
-                    @change-address="prevStep"
-                />
+                <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
+                    :cart-items="cartItems" :total="total" :currency="currency"
+                    :address-info="checkoutData.addressInfo as any" @update:form-data="handlePaymentMethodUpdate"
+                    @next="nextStep" @back="prevStep" @change-address="prevStep" />
 
                 <!-- Step 4: Complete Order -->
-                <CompleteOrderStep
-                    v-if="currentStep === 4 && orderSummary"
-                    :order-summary="orderSummary"
-                    :contact-info="checkoutData.contactInfo as any"
-                    :address-info="checkoutData.addressInfo as any"
-                    :payment-method="checkoutData.paymentMethod"
-                />
+                <CompleteOrderStep v-if="currentStep === 4 && orderSummary" :order-summary="orderSummary"
+                    :contact-info="checkoutData.contactInfo as any" :address-info="checkoutData.addressInfo as any"
+                    :payment-method="checkoutData.paymentMethod" />
             </div>
         </div>
     </WebLayout>
