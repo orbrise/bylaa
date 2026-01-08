@@ -26,32 +26,32 @@ const handleChange = () => {
 </script>
 
 <template>
-    <div class="bg-white rounded-xl shadow-md border border-gray-200 p-6">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900">Billing address</h3>
-            <button
-                @click="handleChange"
-                class="text-sm text-blue-600 hover:text-blue-700 font-medium"
-            >
+    <div class="bg-white rounded border border-gray-lightest overflow-hidden">
+        <!-- Header -->
+        <div class="bg-premium-column px-4 py-3 flex items-center justify-between border-b border-gray-lightest">
+            <h3 class="text-nlarge font-semibold text-black-light">Billing address</h3>
+            <button @click="handleChange" class="text-nsmall text-blue-darker hover:underline font-medium">
                 Change
             </button>
         </div>
 
-        <div v-if="address" class="text-sm text-gray-700 space-y-1">
-            <p v-if="address.company" class="font-medium">{{ address.company }}</p>
-            <p v-if="address.firstName || address.lastName">
-                {{ address.firstName }} {{ address.lastName }}
-            </p>
-            <p v-if="address.street">{{ address.street }}</p>
-            <p v-if="address.postcode || address.city">
-                {{ address.postcode }} {{ address.city }}
-            </p>
-            <p v-if="address.emirate">{{ address.emirate }}</p>
-        </div>
+        <!-- Content -->
+        <div class="p-4">
+            <div v-if="address" class="text-nsmall text-black-light space-y-1">
+                <p v-if="address.company" class="font-semibold">{{ address.company }}</p>
+                <p v-if="address.firstName || address.lastName" class="font-semibold">
+                    {{ address.firstName }} {{ address.lastName }}
+                </p>
+                <p v-if="address.street">{{ address.street }}</p>
+                <p v-if="address.postcode || address.city">
+                    {{ address.postcode }} {{ address.city }}
+                </p>
+                <p v-if="address.emirate">{{ address.emirate }}</p>
+            </div>
 
-        <div v-else class="text-sm text-gray-500">
-            No billing address selected
+            <div v-else class="text-nsmall text-gray-500 italic">
+                No billing address selected
+            </div>
         </div>
     </div>
 </template>
-

@@ -68,47 +68,36 @@ const buttons = [
         <div class="flex ">
             <!-- Sidebar - Full Left Side -->
             <aside class="hidden lg:block w-80 shrink-0  bg-white">
-                    <CategorySidebar :categories="categories" :current-slug="slug" />
+                <CategorySidebar :categories="categories" :current-slug="slug" />
             </aside>
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container mx-auto pl-4 py-8">
                     <!-- Breadcrumb -->
-                    <WebBreadcrumb
-                        v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
-                        :items="props.breadcrumbs"
-                    />
+                    <WebBreadcrumb v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
+                        :items="props.breadcrumbs" />
 
                     <!-- Page Header -->
                     <div class="mb-6">
-                        <h1 class="text-3xlarge font-semibold text-gray-900 mb-2">
+                        <h1 class="text-2xlarge font-semibold text-black-dark mb-2">
                             {{ categoryName }} United Arab Emirates
                         </h1>
                         <div class="flex gap-2 mb-4 mt-4">
-                            <button
-                                v-for="button in buttons"
-                                :key="button.text"
-                                class="text-base  bg-gray-50 px-6 py-2 text-center rounded-3xl hover:bg-gray-200 transition-colors"
-                            >
+                            <button v-for="button in buttons" :key="button.text"
+                                class="text-nsmall  bg-gray-50 px-4 py-1 text-center rounded-3xl hover:bg-gray-200 transition-colors">
                                 {{ button.text }}
                             </button>
                         </div>
-                                <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
+                        <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
                     </div>
 
                     <!-- Ad Listing Content -->
-                    <AdListing
-                        :category-slug="slug"
-                        :ads="ads"
-                        :pagination="pagination"
-                        :view-type="viewType"
-                    />
+                    <AdListing :category-slug="slug" :ads="ads" :pagination="pagination" :view-type="viewType" />
                 </div>
             </div>
         </div>
-        <CategoryDescription/>
-        <FloatingActionButtons/>
+        <CategoryDescription />
+        <FloatingActionButtons />
     </WebLayout>
 </template>
-

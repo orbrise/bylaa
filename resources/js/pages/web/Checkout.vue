@@ -131,8 +131,8 @@ const stepTitles = [
             </div>
 
             <!-- Step Indicator -->
-            <div class="max-w-4xl mx-auto py-6">
-                <div class="flex items-center justify-between">
+            <div class="max-w-4xl mx-auto p-6 ">
+                <div class="flex mx-auto items-center justify-between">
                     <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center flex-1">
                         <div class="flex items-center">
                             <div :class="[
