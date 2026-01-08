@@ -20,7 +20,7 @@ const { route } = useRoute();
         <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-96">
             <h3 class="text-xxlarge font-medium text-black-light mb-1">Free Account</h3>
             <p class="text-normal text-gray-light mb-2">Explore basic features</p>
-            <div class="text-3xlarge font-semibold text-black-light mb-2">
+            <div class="text-2xlarge font-semibold text-black-light mb-2">
                 AED 0.00 <span class="text-normal  text-gray-light">Forever</span>
             </div>
             <button
@@ -43,7 +43,7 @@ const { route } = useRoute();
         <div class="border border-gray-200 rounded-lg px-6 py-3  w-96">
             <h3 class="text-xxlarge font-medium text-black-light mb-1">Premium</h3>
             <p class="text-normal text-gray-light mb-2">Best for getting noticed</p>
-            <div class="text-3xlarge font-semibold text-black-light mb-2">
+            <div class="text-2xlarge font-semibold text-black-light mb-2">
                 AED {{ currentPrice.toFixed(2) }} <span class="text-normal text-gray-light">/month</span>
             </div>
             <Link :href="route('cart')"

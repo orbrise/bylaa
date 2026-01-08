@@ -105,7 +105,7 @@ const getFeatureIcon = (featureName: string) => {
                 <div class="col-span-6 md:col-span-3 px-8 py-4 text-center pr-5">
                     <h3 class="font-medium text-normal text-black-light mb-2">Free Account</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-6">
-                        <span class="text-2xlarge font-semibold text-black-dark">AED 0.00</span>
+                        <span class="text-xlarge font-semibold text-black-dark">AED 0.00</span>
                         <span class="text-sm text-gray-light">Forever</span>
                     </div>
                     <button
@@ -118,7 +118,7 @@ const getFeatureIcon = (featureName: string) => {
                 <div class="col-span-6 md:col-span-4 px-8 py-4 text-center bg-premium-column">
                     <h3 class="font-medium text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-6">
-                        <span class="text-2xlarge font-semibold text-black-dark">AED {{ currentPrice.toFixed(2)
+                        <span class="text-xlarge font-semibold text-black-dark">AED {{ currentPrice.toFixed(2)
                             }}</span>
                         <span class="text-sm text-gray-light">/month</span>
                     </div>
