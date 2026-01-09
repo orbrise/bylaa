@@ -55,11 +55,11 @@ const tabs = [
 
                     <!-- Tabs -->
                     <div class="mb-4 border-b border-gray-200">
-                        <nav class="flex space-x-8">
+                        <nav class="flex space-x-2 md:space-x-8 lg:space-x-8">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
                                 'py-4 px-1 text-sm font-medium transition-colors border-b-2',
                                 activeTab === tab.id
-                                    ? 'border-orange-600 text-orange-600'
+                                    ? 'border-orange text-orange'
                                     : 'border-transparent text-black-light ',
                             ]">
                                 {{ tab.label }}

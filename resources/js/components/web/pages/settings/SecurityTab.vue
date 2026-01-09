@@ -25,15 +25,16 @@ const twoFactorEnabled = ref(false);
                 Turn on two-factor authentication (2FA) to add a secure second step to verify yourself when logging in.
             </p>
 
-            <div class="flex items-center justify-between py-4 px-6 bg-gray-50">
+            <div class="flex  items-center justify-between py-4 px-6 bg-gray-50">
                 <div class="flex items-center gap-3">
                     <span class="text-small text-black-light">Two-factor authentication (2FA)</span>
                 </div>
-                <label class="relative inline-flex cursor-pointer items-center gap-3">
+                <label
+                    class="relative flex flex-col-reverse md:flex-row lg:flex-row  cursor-pointer items-center gap-3">
                     <span class="px-3 py-1 text-xsmall font-medium text-gray-lighter">
                         {{ twoFactorEnabled ? 'Enabled' : 'Disabled' }}
                     </span>
-                    <div class="relative inline-flex items-center">
+                    <div class="relative  items-center">
                         <input v-model="twoFactorEnabled" type="checkbox" class="peer sr-only" />
                         <div class="peer h-6 w-11 rounded-full transition-colors peer-focus:outline-none"
                             :class="twoFactorEnabled ? 'bgc-green' : 'bgc-gray-dark'">

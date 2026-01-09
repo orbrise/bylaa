@@ -447,8 +447,10 @@
         /* Chrome, Safari, Opera */
     }
 
-    .myboxpd {
-        padding: 0px 5.3125rem;
+    @media (min-width: 768px) {
+        .myboxpd {
+            padding: 0px 5.3125rem;
+        }
     }
 
 }

@@ -55,7 +55,7 @@ const categories = ref({
             <!-- Your profile photo -->
             <div class="border border-gray-normal rounded-md px-4 py-2">
                 <h3 class="text-normal font-medium text-black-light mb-4">Your profile photo</h3>
-                <div class="flex items-center ps-5 justify-between pb-4">
+                <div class="flex flex-col md:flex-row lg:flex-row items-center lg:ps-5 justify-between pb-4">
                     <div class="relative">
                         <div class="h-25 w-25 rounded-full overflow-hidden bg-white pt-8 border border-gray-normal">
                             <img v-if="profilePhotoPreview" :src="profilePhotoPreview" alt="Profile"
@@ -77,7 +77,7 @@ const categories = ref({
                             </div>
                         </div>
                     </div>
-                    <div class="flex">
+                    <div class="flex pt-5 md:pt-0 lg:pt-0">
                         <label for="profilePhoto"
                             class="inline-flex items-center gap-2 px-4 py-2 border border-gray-normal rounded-md text-small text-black-light bg-white hover:bg-gray-50 cursor-pointer transition-colors">
                             <svg width="14" height="14" viewBox="0 0 20 18" fill="none"
@@ -103,9 +103,11 @@ const categories = ref({
                 <div class="flex items-center justify-between my-2">
                     <h3 class="text-normal font-medium text-black-light">About</h3>
                 </div>
-                <div class="flex items-center justify-between my-3">
+                <div class="flex flex-col md:flex-row lg:flex-row items-center justify-between my-3">
                     <p class="text-small text-black-light">Tell us something about yourself</p>
-                    <span class="text-xsmall text-gray-light">Characters: {{ charCount }}/{{ maxChars }}</span>
+                    <span class="text-xsmall ps-20 mt-2 md:ps-0 md:mt-0 lg:ps-0 lg:mt-0 text-gray-light">Characters: {{
+                        charCount }}/{{ maxChars
+                        }}</span>
                 </div>
                 <textarea v-model="aboutText" :maxlength="maxChars" rows="3"
                     class="w-full px-4 py-2.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent resize-none"></textarea>
