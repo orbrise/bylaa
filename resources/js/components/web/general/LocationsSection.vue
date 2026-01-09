@@ -135,12 +135,12 @@ const toggleAccordion = (letter: string) => {
         </h2>
 
         <hr class="mb-4 text-gray-200" />
-        <div class="  mb-4 pt-2 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 md:gap-y-12 lg:gap-x-16 sm:grid-cols-3 lg:grid-cols-4  ">
+        <div class="  mb-4 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 md:gap-y-12 lg:gap-x-16 sm:grid-cols-3 lg:grid-cols-4  ">
             <Link
                 v-for="location in topLocations"
                 :key="location"
                 :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
-                class="text-xlarge text-city font-semibold hover:underline"
+                class="text-large text-city font-semibold hover:underline"
             >
                 {{ location }}
             </Link>
