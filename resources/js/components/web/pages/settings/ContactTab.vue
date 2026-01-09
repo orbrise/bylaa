@@ -6,211 +6,91 @@ import { computed } from 'vue';
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
 
-const phoneNumber = ref('');
-const alternatePhone = ref('');
-const address = ref('');
+const street = ref('');
+const postcode = ref('');
 const city = ref('');
-const state = ref('');
-const zipCode = ref('');
-const country = ref('United Arab Emirates');
 const website = ref('');
-const showPhone = ref(true);
-const showEmail = ref(true);
+const storedNumbers = ref<string[]>([]);
+
+const useCurrentLocation = () => {
+    // Implement geolocation logic here
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+            // You can use a reverse geocoding API to get the city name
+            console.log('Location:', position.coords.latitude, position.coords.longitude);
+        });
+    }
+};
+
+const addNumber = () => {
+    // Implement add number logic here
+    console.log('Add number clicked');
+};
 </script>
 
 <template>
-    <div class="max-w-2xl">
-        <form class="space-y-6">
-            <!-- Phone Number -->
+    <div class="max-w-3xl">
+        <form class="space-y-3">
+            <!-- Street -->
             <div>
-                <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-                <div class="relative">
-                    <input
-                        id="phoneNumber"
-                        v-model="phoneNumber"
-                        type="tel"
-                        placeholder="+971 XX XXX XXXX"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" />
-                    <svg
-                        class="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                </div>
+                <label for="street" class="block text-nsmall font-medium text-black-light mb-2">Street</label>
+                <input id="street" v-model="street" type="text"
+                    class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
             </div>
 
-            <!-- Alternate Phone -->
-            <div>
-                <label for="alternatePhone" class="block text-sm font-medium text-gray-700 mb-2">Alternate Phone (Optional)</label>
-                <div class="relative">
-                    <input
-                        id="alternatePhone"
-                        v-model="alternatePhone"
-                        type="tel"
-                        placeholder="+971 XX XXX XXXX"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" />
-                    <svg
-                        class="absolute right-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Address -->
-            <div>
-                <label for="address" class="block text-sm font-medium text-gray-700 mb-2">Address</label>
-                <input
-                    id="address"
-                    v-model="address"
-                    type="text"
-                    placeholder="Street address"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" />
-            </div>
-
-            <!-- City, State, Zip Code -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Postcode and City -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="city" class="block text-sm font-medium text-gray-700 mb-2">City</label>
-                    <input
-                        id="city"
-                        v-model="city"
-                        type="text"
-                        placeholder="City"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" />
+                    <label for="postcode" class="block text-nsmall font-medium text-black-light mb-2">Postcode</label>
+                    <input id="postcode" v-model="postcode" type="text"
+                        class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
                 </div>
                 <div>
-                    <label for="state" class="block text-sm font-medium text-gray-700 mb-2">State/Province</label>
-                    <input
-                        id="state"
-                        v-model="state"
-                        type="text"
-                        placeholder="State"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" />
-                </div>
-                <div>
-                    <label for="zipCode" class="block text-sm font-medium text-gray-700 mb-2">Zip Code</label>
-                    <input
-                        id="zipCode"
-                        v-model="zipCode"
-                        type="text"
-                        placeholder="Zip Code"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" />
-                </div>
-            </div>
+                    <label for="city" class="block text-nsmall font-medium text-black-light mb-2">City</label>
+                    <div class="relative">
+                        <input id="city" v-model="city" type="text"
+                            class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                        <button type="button" @click="useCurrentLocation"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5">
+                            Use current location
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M13.5 7H12.0556M12.0556 7C12.0556 8.34093 11.5233 9.62659 10.5751 10.5748C9.62693 11.5229 8.34093 12.0556 7 12.0556M12.0556 7C12.0556 5.65907 11.5233 4.37272 10.5751 3.42454C9.62693 2.47637 8.34093 1.94437 7 1.94437M7 0.5V1.94437M7 1.94437C5.65916 1.94437 4.37324 2.47633 3.42513 3.42444C2.47701 4.37256 1.94437 5.65848 1.94437 6.99932C1.94437 8.34015 2.47701 9.62607 3.42513 10.5742C4.37324 11.5223 5.65916 12.0556 7 12.0556M0.5 7H1.94437M7 13.5V12.0556"
+                                    stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
+                                <path
+                                    d="M6.99811 9.8888C7.76425 9.8888 8.49901 9.58445 9.04076 9.04271C9.5825 8.50097 9.88685 7.76621 9.88685 7.00007C9.88685 6.23392 9.5825 5.49916 9.04076 4.95742C8.49901 4.41568 7.76425 4.11133 6.99811 4.11133C6.23197 4.11133 5.49721 4.41568 4.95547 4.95742C4.41372 5.49916 4.10938 6.23392 4.10938 7.00007C4.10938 7.76621 4.41372 8.50097 4.95547 9.04271C5.49721 9.58445 6.23197 9.8888 6.99811 9.8888Z"
+                                    stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
+                            </svg>
 
-            <!-- Country -->
-            <div>
-                <label for="country" class="block text-sm font-medium text-gray-700 mb-2">Country</label>
-                <select
-                    id="country"
-                    v-model="country"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent">
-                    <option value="United Arab Emirates">United Arab Emirates</option>
-                    <option value="Saudi Arabia">Saudi Arabia</option>
-                    <option value="Qatar">Qatar</option>
-                    <option value="Kuwait">Kuwait</option>
-                    <option value="Oman">Oman</option>
-                    <option value="Bahrain">Bahrain</option>
-                    <option value="Egypt">Egypt</option>
-                    <option value="Jordan">Jordan</option>
-                    <option value="Lebanon">Lebanon</option>
-                    <option value="Other">Other</option>
-                </select>
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Website -->
             <div>
-                <label for="website" class="block text-sm font-medium text-gray-700 mb-2">Website (Optional)</label>
-                <div class="relative">
-                    <input
-                        id="website"
-                        v-model="website"
-                        type="url"
-                        placeholder="https://example.com"
-                        class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" />
-                    <svg
-                        class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                    </svg>
-                </div>
+                <label for="website" class="block text-nsmall font-medium text-black-light mb-2">Website</label>
+                <input id="website" v-model="website" type="url"
+                    class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
             </div>
 
-            <!-- Privacy Settings -->
-            <div class="pt-6 border-t border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Privacy Settings</h3>
-                
-                <div class="space-y-4">
-                    <!-- Show Phone Number -->
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <label class="text-sm font-medium text-gray-700">Show phone number on profile</label>
-                            <p class="text-xs text-gray-500 mt-1">Allow other users to see your phone number</p>
-                        </div>
-                        <label class="relative inline-flex cursor-pointer items-center">
-                            <input
-                                v-model="showPhone"
-                                type="checkbox"
-                                class="peer sr-only" />
-                            <div
-                                class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300">
-                            </div>
-                            <div
-                                class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- Show Email -->
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <label class="text-sm font-medium text-gray-700">Show email on profile</label>
-                            <p class="text-xs text-gray-500 mt-1">Allow other users to see your email address</p>
-                        </div>
-                        <label class="relative inline-flex cursor-pointer items-center">
-                            <input
-                                v-model="showEmail"
-                                type="checkbox"
-                                class="peer sr-only" />
-                            <div
-                                class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300">
-                            </div>
-                            <div
-                                class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
-                            </div>
-                        </label>
-                    </div>
+            <!-- Stored phone numbers -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-nsmall font-medium text-black-light">Stored phone numbers</label>
+                    <button type="button" @click="addNumber"
+                        class="px-4 py-2 border border-gray-normal text-black-light text-small rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                        Add number
+                    </button>
                 </div>
-            </div>
-
-            <!-- Save Button -->
-            <div class="pt-6 border-t border-gray-200">
-                <button
-                    type="submit"
-                    class="px-6 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors">
-                    Save Changes
-                </button>
+                <div class="w-full px-4 py-3 border border-gray-normal rounded-md bg-gray-50">
+                    <p class="text-small text-gray-lighter">You don't have any numbers saved</p>
+                </div>
             </div>
         </form>
     </div>
 </template>
-
