@@ -59,9 +59,8 @@ const categoryName = computed(() => {
                         :category-name="categoryName"
                     />
 
-                    <LocationsSection />
-
-
+                    <LocationsSection :padding="false" />
+                </template>
             </div>
 
 

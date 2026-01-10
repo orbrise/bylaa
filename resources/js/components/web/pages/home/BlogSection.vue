@@ -4,7 +4,7 @@ import { asset } from '@/lib/utils';
 </script>
 
 <template>
-    <div class="relative overflow-hidden rounded-lg bg-white p-6 shadow-md">
+    <div class="relative overflow-hidden rounded-lg bg-white p-6 ">
         <div class="absolute -right-1 top-1">
             <img
                 :src="asset('web/images/new_label.svg')"

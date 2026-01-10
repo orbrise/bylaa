@@ -31,7 +31,7 @@ const tabs = [
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container  rounded-[5px] mx-auto px-3 py-4">
+                <div class="container  rounded-[5px] mx-auto  py-4">
                     <!-- Page Header -->
                     <div
                         class="mb-3 flex flex-col md:flex-row bg-slate-50 py-2 px-4 rounded-md items-center  space-y-4 md:space-y-0 md:space-x-2">

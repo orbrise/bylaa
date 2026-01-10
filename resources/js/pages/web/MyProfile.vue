@@ -19,7 +19,7 @@ const user = computed(() => page.props.auth?.user);
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto px-4 py-8">
+                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto  py-8">
                     <!-- Page Header -->
                     <div class="mb-6">
                         <h1 class="text-3xl font-bold text-gray-900 mb-2">

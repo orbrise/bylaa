@@ -70,7 +70,7 @@ const handleSearch = () => {
             <!-- Search Button -->
             <button
                 type="submit"
-                class="flex items-center justify-center gap-1 px-2 md:px-3 lg:px-5 py-4 md:py-3 lg:py-2 text-large bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg"
+                class="flex items-center justify-center gap-1 px-2 md:px-3 lg:px-5 py-4 md:py-3 lg:py-3 text-large bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg"
             >
                 <svg
                     class="h-6 w-6  text-white flex-shrink-0"

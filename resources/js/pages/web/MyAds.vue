@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<Props>(), {
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto px-4 py-4">
+                <div class="container mx-auto  py-4">
                     <MyAdsContent :ads="ads" :pagination="pagination" />
                 </div>
             </div>

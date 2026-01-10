@@ -8,6 +8,7 @@ interface Props {
     topLocations?: string[];
     otherPopularLocations?: string[];
     alphabetLocations?: Record<string, string[]>;
+    padding?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -57,6 +58,7 @@ const props = withDefaults(defineProps<Props>(), {
         Y: ['Yamunanagar', 'Yavatmal'],
         Z: ['Zirakpur', 'Zunheboto'],
     }),
+    padding: true,
 });
 
 /* -------------------- STATE -------------------- */
@@ -119,7 +121,7 @@ const toggleAccordion = (letter: string) => {
 </script>
 
 <template>
-    <div class="rounded-lg bg-white py-4 px-4 ">
+    <div class="rounded-lg bg-white py-4" :class="{ 'px-4': padding }">
         <!-- Top Locations -->
         <h2 class="mb-4  flex items-center   gap-2 text-xlarge font-medium text-bgc-nav ">
             <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -135,20 +137,20 @@ const toggleAccordion = (letter: string) => {
         </h2>
 
         <hr class="mb-4 text-gray-200" />
-        <div class="  mb-4 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 md:gap-y-12 lg:gap-x-16 sm:grid-cols-3 lg:grid-cols-4  ">
+        <div class="  mb-8 grid grid-cols-2 gap-x-24 gap-y-8 md:gap-x-30 md:gap-y-12 lg:gap-x-16 sm:grid-cols-3 lg:grid-cols-4  ">
             <Link
                 v-for="location in topLocations"
                 :key="location"
                 :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
-                class="text-large text-city font-semibold hover:underline"
+                class="text-large text-pcity   hover:underline"
             >
                 {{ location }}
             </Link>
         </div>
 
         <!-- Other Popular Locations -->
-        <h2 class="  mb-4 pt-2 text-xlarge text-bgc-nav ">
-            Other Popular Locations
+        <h2 class="  mb-1 pt-2 text-xlarge font-medium text-bgc-nav ">
+            Popular Locations
         </h2>
         <hr class="mb-2 text-gray-200 w-full" />
         <div class=" pb-2 grid grid-cols-2 gap-x-24 gap-y-2 md:gap-x-30 lg:gap-x-16 lg:gap-y-4 sm:grid-cols-3 lg:grid-cols-4">

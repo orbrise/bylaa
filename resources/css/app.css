@@ -460,6 +460,10 @@
         padding: 0px 5.3125rem;
     }
 
+    .recent-heading {
+        font-size: 1.8rem;
+    }
+
     @media (max-width: 768px) {
         .myboxpd {
             padding: 0px 1rem;

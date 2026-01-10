@@ -57,7 +57,7 @@ const notificationSettings = [
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mt-4  rounded-[5px] mx-auto px-3 ">
+                <div class="container mt-4  rounded-[5px] mx-auto  ">
                     <!-- Page Header -->
                     <div class="mb-5 flex bg-slate-50 p-3 rounded-md items-center ">
                         <div class=" p-2 rounded-full flex-shrink-0">

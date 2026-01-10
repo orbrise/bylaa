@@ -29,7 +29,7 @@ const tabs = [
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container rounded-[5px] mx-auto px-3 py-5">
+                <div class="container rounded-[5px] mx-auto  py-5">
                     <!-- Page Header -->
                     <div class="mb-5 flex gap-1  bg-slate-50 p-3 rounded-md items-center ">
                         <div class=" bgc-blue p-2 rounded-full ">

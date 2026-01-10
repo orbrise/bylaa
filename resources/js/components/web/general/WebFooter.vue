@@ -58,9 +58,9 @@ const defaultFooterData: FooterData = {
     ],
     contact: {
         title: 'CONTACT US',
-        address: 'X23W+CPP - Jabal Ali Industrial Second - Dubai United Arab Emirates',
+        address: 'X23W+CPP - Jabal Ali Industrial Second <br> Dubai United Arab Emirates',
         phone: '+987-654-3210',
-        email: 'info@bylaa',
+        email: 'info@bylaa.com',
         socialMedia: [
             { name: 'Facebook', url: 'https://www.facebook.com', icon: 'facebook' },
             { name: 'Twitter', url: 'https://www.twitter.com', icon: 'twitter' },
@@ -117,15 +117,13 @@ const getSocialIconBg = (iconName: string): string => {
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6">
                 <!-- ABOUT US Section -->
                 <div class="md:col-span-2 lg:col-span-5 space-y-4">
-                    <h3 class="uppercase text-black-darker font-medium tracking-wide">
-                        {{ footer.aboutUs.title }}
-                    </h3>
+                    <div class="w-full mt-4">
+                        <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-8 w-auto object-contain">
+                    </div>
                     <p class="text-small text-black-light max-w-sm leading-relaxed">
                         {{ footer.aboutUs.description }}
                     </p>
-                    <div class="w-full mt-4">
-                        <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-10 w-auto object-contain">
-                    </div>
+                   
                 </div>
 
                 <!-- QUICK LINKS Section -->
@@ -164,8 +162,7 @@ const getSocialIconBg = (iconName: string): string => {
                         {{ footer.contact.title }}
                     </h3>
                     <div class="space-y-4">
-                        <p class="text-small text-black-light leading-relaxed max-w-xs">
-                            {{ footer.contact.address }}
+                        <p class="text-small text-black-light leading-relaxed max-w-xs" v-html="footer.contact.address">
                         </p>
                         <p class="text-small text-black-light">
                             Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`"

@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-white rounded-xl py-10 px-20">
+    <div class="bg-white rounded-xl py-10 ">
         <div class=" mx-auto">
             <!-- Category Title -->
             <h1 class="text-large font-medium text-black-dark mb-4 text-center md:text-left">
