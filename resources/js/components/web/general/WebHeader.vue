@@ -184,10 +184,9 @@ const selectCountry = (country: string) => {
         <div class="container mx-auto myboxpd py-2  border-b border-gray-500/20">
             <!-- Small/Medium simplified header (logo centered + login on right) -->
             <div class="flex h-14 items-center justify-between xl:hidden">
-                <div class="w-1/3"></div>
 
                 <!-- Centered Logo -->
-                <div class="flex w-1/3 justify-center">
+                <div class="flex w-1/3 justify-left">
                     <Link :href="route('home')" class="flex items-center">
                         <div class="relative inline-flex items-center overflow-visible">
                             <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa"
@@ -203,11 +202,16 @@ const selectCountry = (country: string) => {
                     <div v-if="isLoggedIn" class="relative">
                         <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                             class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light px-2 py-1">
-                            <div class="flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold text-sm">
+                            <div class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold text-sm">
                                 {{ userAvatarInitial }}
                                 
                             </div>
-                            <span class="text-small text-gray-700 md:block">{{ userName }}</span>
+                            <svg class="h-4 w-4 text-gray-700 transition-transform"
+                                :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
                            
                         </button>
                         <UserDropdownMenu 
