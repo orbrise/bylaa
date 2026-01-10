@@ -256,7 +256,7 @@ const selectCountry = (country: string) => {
                     <!-- User Profile (when logged in) -->
                     <div v-if="isLoggedIn" class="relative" ref="userMenuRef">
                         <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
-                            class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light px-2 py-2">
+                            class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light px-2 py-1">
                            
                             <span class="text-small hidden  text-gray-700 md:block">{{ userName }}</span>
                             <svg class="h-4 w-4 text-gray-700 transition-transform"
@@ -301,7 +301,7 @@ const selectCountry = (country: string) => {
                     </div>
 
                     <Link :href="route('post')"
-                        class="group text-large bgc-header-btn hover:bgc-header-btn flex items-center space-x-2 py-1 px-2 text-white transition-colors rounded-sm ">
+                        class="group text-large bgc-header-btn hover:bgc-header-btn flex items-center space-x-2 px-2 text-white transition-colors rounded-sm ">
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
                             <defs>
                                 <mask id="plus-mask-header">

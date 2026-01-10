@@ -53,14 +53,13 @@ const categoryName = computed(() => {
 
             <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
                 <!-- LEFT PANEL -->
-                    <!-- Subcategories Section -->
-                    <SubcategorySection
-                        :subcategories="subcategories"
-                        :category-name="categoryName"
-                    />
+                <!-- Subcategories Section -->
+                <SubcategorySection
+                    :subcategories="subcategories"
+                    :category-name="categoryName"
+                />
 
-                    <LocationsSection :padding="false" />
-                </template>
+                <LocationsSection :padding="false" />
             </div>
 
 
