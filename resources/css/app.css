@@ -461,9 +461,9 @@
     }
 
     .recent-heading {
-        font-size: 1.7rem;
+        font-size: 1.3rem;
         font-weight: bold;
-        line-height: 2.3rem;
+        line-height: 1.8rem;
     }
 
     @media (max-width: 768px) {
