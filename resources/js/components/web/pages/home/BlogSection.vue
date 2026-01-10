@@ -13,7 +13,7 @@ import { asset } from '@/lib/utils';
             />
         </div>
 
-        <h2 class="mb-2 text-lg font-bold text-red-600">
+        <h2 class="mb-2 text-lg  text-red-600">
             Stay Updated With Bylaa Blog
         </h2>
 

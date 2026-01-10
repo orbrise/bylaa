@@ -133,7 +133,7 @@ const getSocialIconBg = (iconName: string): string => {
                     <h3 class="text-black-darker font-medium uppercase tracking-wide">
                         QUICK LINKS
                     </h3>
-                    <ul class="space-y-2">
+                    <ul class="space-y-1">
                         <li v-for="link in footer.quickLinks" :key="link.href">
                             <Link :href="link.href"
                                 class="text-small text-black-light hover:text-orange transition-colors">
@@ -148,7 +148,7 @@ const getSocialIconBg = (iconName: string): string => {
                     <h3 class="text-black-darker font-medium uppercase tracking-wide">
                         LOCATION
                     </h3>
-                    <ul class="space-y-2">
+                    <ul class="space-y-1">
                         <li v-for="location in footer.locations" :key="location.href">
                             <Link :href="location.href"
                                 class="text-small text-black-light hover:text-orange transition-colors">

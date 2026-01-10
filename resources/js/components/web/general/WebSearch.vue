@@ -21,7 +21,7 @@ const handleSearch = () => {
     <div class="w-full flex justify-center">
         <form
             @submit.prevent="handleSearch"
-            class="flex items-center h-10 bg-white rounded-lg shadow-sm md:overflow-hidden md:w-full md:max-w-5xl"
+            class="flex items-center h-12 bg-white rounded-lg shadow-sm md:overflow-hidden md:w-full md:max-w-5xl"
         >
             <!-- Search Input -->
             <input
