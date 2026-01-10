@@ -94,7 +94,7 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
 
                         </div>
                         <div
-                            class="flex items-center bg-light-blue pl-3 md:pl-10  pr-3 md:pr-8 py-2 md:py-3 rounded-full -ml-5 relative">
+                            class="flex items-center bg-light-blue pl-3 md:pl-5  pr-3 md:pr-8 py-2 md:py-3 rounded-full -ml-5 relative">
                             <svg width="19" height="25" viewBox="0 0 19 25" fill="none" class=" mr-1 md:mr-3"
                                 xmlns="http://www.w3.org/2000/svg">
                                 <path
@@ -109,10 +109,10 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
                     <div class="bg-white">
                         <!-- Header Section -->
                         <div class="text-center mb-2">
-                            <h2 class="font-medium text-xlarge md:text-3xlarge pt-2 md:pt-0 text-black-dark mb-1 md:mb-2">
+                            <h2 class="font-medium text-xlarge md:text-xxlarge lg:2xlarge pt-2 md:pt-0 text-black-dark mb-1 ">
                                 More trust & visibility with a Premium Account
                             </h2>
-                            <p class=" text-small md:text-large font-medium text-black-light">
+                            <p class=" text-small md:text-normal lg:text-large font-medium text-black-light">
                                 Everything you need to meet people and stay connected!
                             </p>
                         </div>

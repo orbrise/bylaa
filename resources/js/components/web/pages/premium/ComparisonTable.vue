@@ -8,7 +8,7 @@ const faqs = ref([
     {
         question: 'Which account type suits me best?',
         answer: `
-      <ul class="list-disc pl-5 space-y-2 text-nsmall text-gray-lighter">
+      <ul class="list-disc pl-5 space-y-2 text-xsmall text-gray-lighter">
         <li>
           Here is a summary of the different types of accounts available to help you pick what’s right for you:
         </li>
@@ -28,7 +28,7 @@ const faqs = ref([
     {
         question: "What's the difference between a premium account and a premium ad?",
         answer: `
-      <p class="text-nsmall text-gray-lighter">
+      <p class="text-xsmall text-gray-lighter">
         A Premium Account gives you ongoing benefits across the platform,
         while a Premium Ad boosts a single listing for more visibility.
       </p>
@@ -93,7 +93,7 @@ const getFeatureIcon = (featureName: string) => {
 <template>
     <div class="pt-3 pb-10">
         <!-- Main Comparison Table Section -->
-        <div class="max-w-5xl mx-auto bg-white rounded-xl overflow-hidden">
+        <div class="max-w-5xl mx-auto bg-white rounded-xl overflow-hidden px-1">
             <div class="grid grid-cols-12">
 
                 <!-- Blank Top Left Corner for alignment (merged conceptually with features list) -->
@@ -102,32 +102,36 @@ const getFeatureIcon = (featureName: string) => {
                 </div>
 
                 <!-- Free Account Header -->
-                <div class="col-span-6 md:col-span-3 px-8 py-4 text-center pr-5">
-                    <h3 class="font-medium  text-nsmall md:text-normal text-black-light mb-2">Free Account</h3>
+                <div class="col-span-6 md:col-span-3 px-8 md:px-0 lg:px-3 py-4 text-center pr-5">
+                    <h3 class="font-medium  text-small md:text-normal text-black-light mb-2">Free Account</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
-                        <span class="text-large  md:text-xlarge font-semibold text-black-dark">AED 0.00</span>
+                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">AED 0.00</span>
                         <span class=" text-xsmall md:text-small text-gray-light">Forever</span>
                     </div>
                     <button
-                        class="w-full  py-1 md:py-2.5 px-4 bg-white border border-gray-300 rounded-md text-black-light hover:bg-gray-50 transition-colors text-normal">
+                        class="w-full  py-2 px-3 bg-white border border-gray-300 rounded-md text-black-light hover:bg-gray-50 transition-colors text-normal      ">
                         Get Started
                     </button>
                 </div>
 
                 <!-- Premium Account Header -->
                 <div class="col-span-6 md:col-span-4 px-8 py-4 text-center bg-premium-column">
-                    <h3 class="font-medium text-nsmall md:text-normal text-black-light mb-2">Premium</h3>
+                    <h3 class="font-medium text-small md:text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
-                        <span class=" text-large  md:text-xlarge font-semibold text-black-dark">AED {{
+                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">AED {{
                             currentPrice.toFixed(2)
                             }}</span>
                         <span class=" text-xsmall md:text-small text-gray-light">/month</span>
                     </div>
                     <button
-                        class="w-full py-1.5  md:py-2.5 px-4 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
+                        class="w-full py-2  md:py-3 px-4 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
                         Get Started
                     </button>
                 </div>
+            </div>
+
+            <!-- Features List -->
+            <div class="overflow-x-auto border border-gray-light">
 
                 <!-- "What you get:" Label Row -->
                 <div class="col-span-12 grid grid-cols-12 border-b border-gray-100 p-0">
@@ -137,24 +141,20 @@ const getFeatureIcon = (featureName: string) => {
                     <div class="hidden md:block md:col-span-3"></div>
                     <div class="hidden md:block md:col-span-4 bg-premium-column"></div>
                 </div>
-            </div>
-
-            <!-- Features List -->
-            <div class="overflow-x-auto">
                 <table class="w-full">
                     <tbody>
                         <tr v-for="(feature, index) in comparisonFeatures" :key="index"
                             class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
                             <!-- Feature Name + Icon -->
-                            <td class="py-2 px-6 w-5/12 align-middle">
-                                <div class="flex items-center gap-4">
+                            <td class="py-2 px-2 md:px-6 lg:px-6 w-5/12 align-middle">
+                                <div class="flex items-center gap-2">
                                     <div class="text-black-light">
                                         <svg class="w-4 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                                 :d="getFeatureIcon(feature.name)" />
                                         </svg>
                                     </div>
-                                    <span class="text-black-light  text-nsmall md:text-normal">{{ feature.name }}</span>
+                                    <span class="text-black-light text-xsmall md:text-normal lg:text-normal">{{ feature.name }}</span>
                                 </div>
                             </td>
 
@@ -169,7 +169,7 @@ const getFeatureIcon = (featureName: string) => {
                                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                 </span>
-                                <span v-else class="text-black-light text-normal">{{ feature.free }}</span>
+                                <span v-else class="text-black-light text-xsmall md:text-normal lg:text-normal">{{ feature.free }}</span>
                             </td>
 
                             <!-- Premium Value -->
@@ -178,7 +178,7 @@ const getFeatureIcon = (featureName: string) => {
                                 <span v-else-if="feature.premium === true"
                                     class="text-green inline-flex items-center justify-center">
                                     <!-- Check Circle -->
-                                    <svg width="26" height="26" viewBox="0 0 30 30" fill="none"
+                                    <svg width="20" height="20" viewBox="0 0 30 30" fill="none"
                                         xmlns="http://www.w3.org/2000/svg">
                                         <path
                                             d="M12.6023 20.8828L6.81641 15.0955L8.74459 13.1673L12.6023 17.0237L20.315 9.30957L22.2446 11.2391L12.6023 20.8828Z"
@@ -189,7 +189,7 @@ const getFeatureIcon = (featureName: string) => {
                                     </svg>
 
                                 </span>
-                                <span v-else class="text-black-light text-normal">{{ feature.premium
+                                <span v-else class="text-black-light text-xsmall md:text-normal lg:text-normal">{{ feature.premium
                                     }}</span>
                             </td>
                         </tr>
@@ -199,11 +199,11 @@ const getFeatureIcon = (featureName: string) => {
         </div>
 
 
-        <section class="max-w-5xl mx-auto px-4 pt-30 pb-10">
+        <section class="max-w-5xl mx-auto px-4 pt-15 pb-10">
             <!-- Header -->
-            <div class="text-center mb-10">
-                <h2 class="text-huge font-medium text-black-dark">FAQs</h2>
-                <p class="mt-4 text-xlarge font-medium text-black-light">
+            <div class="text-center mb-5">
+                <h2 class="text-xxlarge font-medium text-black-dark">FAQs</h2>
+                <p class="mt-2 text-nlarge font-medium text-black-light">
                     Get answers to your questions about Premium Accounts.
                 </p>
             </div>
@@ -213,7 +213,7 @@ const getFeatureIcon = (featureName: string) => {
                 <div v-for="(faq, index) in faqs" :key="index" class="rounded-lg border border-gray-lightest bg-white">
                     <!-- Question -->
                     <button @click="toggle(index)" class="flex w-full items-center justify-between px-6 py-4 text-left">
-                        <span class="font-medium text-large text-black-light">
+                        <span class="font-medium text-normal text-black-light">
                             {{ faq.question }}
                         </span>
 
@@ -226,7 +226,7 @@ const getFeatureIcon = (featureName: string) => {
                     </button>
 
                     <!-- Answer -->
-                    <div v-show="activeIndex === index" class="px-6 pb-6  text-normal text-gray-lighter ">
+                    <div v-show="activeIndex === index" class="px-6 pb-6  text-xsmall text-gray-lighter ">
                         <div v-html="faq.answer"></div>
                     </div>
                 </div>

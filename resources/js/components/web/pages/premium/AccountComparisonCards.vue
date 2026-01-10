@@ -15,50 +15,66 @@ const { route } = useRoute();
 </script>
 
 <template>
-    <div class="flex flex-col md:flex-row justify-center gap-12 mb-4">
+    <div class="flex flex-col md:flex-row justify-between lg:justify-center   gap-5 md:gap-0 lg:gap-10 mb-4">
         <!-- Free Account -->
-        <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-96 mx-auto ">
-            <h3 class="  text-xlarge  md:text-xxlarge font-medium text-black-light mb-1">Free Account</h3>
-            <p class=" text-small  md:text-normal text-gray-light mb-2">Explore basic features</p>
-            <div class=" text-xxlarge md:text-2xlarge font-semibold text-black-light mb-2">
-                AED 0.00 <span class="  text-small md:text-normal  text-gray-light">Forever</span>
+        <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-80 md:w-72 lg:w-80 mx-auto  lg:mx-0  ">
+            <h3 class="  text-large  md:text-large font-medium text-black-light mb-1">Free Account</h3>
+            <p class=" text-xsmall  md:text-nsmall text-gray-light mb-1">Explore basic features</p>
+            <div class=" text-xlarge md:text-xlarge font-semibold text-black-light ">
+                AED 0.00 <span class="  text-xsmall md:text-small  text-gray-light">Forever</span>
             </div>
             <button
-                class="w-full  py-1.5 md:py-2.5 px-4 border-2 border-gray-300 rounded-lg  text-large md:text-xlarge text-black-light font-medium hover:bg-gray-50 transition-colors mb-4">
+                class="w-full  py-1.5  px-2 border-2 border-gray-300 rounded-lg  text-normal md:text-large text-black-light font-medium hover:bg-gray-50 transition-colors mb-4">
                 Get Started
             </button>
             <div class="space-y-2 mb-4">
-                <p class=" text-nlarge md:text-xlarge text-black-light mb-2">What you get:</p>
+                <p class=" text-normal text-black-light mb-2">What you get:</p>
                 <div v-for="(feature, index) in freeAccountFeatures" :key="index"
-                    class="flex items-center  gap-1 md:gap-2 pb-1 text-nsmall  md:text-normal text-gray-light">
-                    <img :src="asset('assets/web/images/tick.png')" class="" />
+                    class="flex items-center  gap-1 md:gap-2 text-xsmall  md:text-nsmall text-gray-light">
+                    <svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M9.243 15.3141L5 11.0701L6.414 9.65615L9.243 12.4841L14.899 6.82715L16.314 8.24215L9.243 15.3141Z"
+                            fill="#11A96F" />
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M0 11C0 4.925 4.925 0 11 0C17.075 0 22 4.925 22 11C22 17.075 17.075 22 11 22C4.925 22 0 17.075 0 11ZM11 20C9.8181 20 8.64778 19.7672 7.55585 19.3149C6.46392 18.8626 5.47177 18.1997 4.63604 17.364C3.80031 16.5282 3.13738 15.5361 2.68508 14.4442C2.23279 13.3522 2 12.1819 2 11C2 9.8181 2.23279 8.64778 2.68508 7.55585C3.13738 6.46392 3.80031 5.47177 4.63604 4.63604C5.47177 3.80031 6.46392 3.13738 7.55585 2.68508C8.64778 2.23279 9.8181 2 11 2C13.3869 2 15.6761 2.94821 17.364 4.63604C19.0518 6.32387 20 8.61305 20 11C20 13.3869 19.0518 15.6761 17.364 17.364C15.6761 19.0518 13.3869 20 11 20Z"
+                            fill="#11A96F" />
+                    </svg>
+
                     <span>{{ feature }}</span>
                 </div>
             </div>
-            <button href="#" class=" text-nsmall md:text-normal text-blue hover:underline pt-16 ">View all
+            <button href="#" class=" text-xsmall md:text-small text-blue hover:underline pt-17 ">View all
                 benefit</button>
         </div>
 
         <!-- Premium Account -->
-        <div class="border border-gray-200 rounded-lg px-6 py-3  w-96 mx-auto">
-            <h3 class=" text-xlarge  md:text-xxlarge font-medium text-black-light mb-1">Premium</h3>
-            <p class="text-small  md:text-normal text-gray-light mb-2">Best for getting noticed</p>
-            <div class="text-xxlarge md:text-2xlarge font-semibold text-black-light mb-2">
-                AED {{ currentPrice.toFixed(2) }} <span class="text-small md:text-normal text-gray-light">/month</span>
+        <div class="border border-gray-200 rounded-lg px-6 py-3  w-80 md:w-72 lg:w-80 mx-auto lg:mx-0">
+            <h3 class=" text-large  md:text-large font-medium text-black-light mb-1">Premium</h3>
+            <p class="text-xsmall  md:text-nsmall text-gray-light mb-1">Best for getting noticed</p>
+            <div class="text-xlarge md:text-xlarge font-semibold text-black-light ">
+                AED {{ currentPrice.toFixed(2) }} <span class="text-xsmall md:text-small text-gray-light">/month</span>
             </div>
             <Link :href="route('cart')"
-                class="w-full py-1.5 md:py-2.5 px-4 rounded-lg text-large md:text-xlarge text-white font-medium bgc-blue transition-colors mb-4 inline-block text-center">
+                class="w-full py-1.5 px-2 rounded-lg text-normal md:text-large text-white font-medium bgc-blue transition-colors mb-4 inline-block text-center">
                 Get Started
             </Link>
             <div class="space-y-2 mb-4">
-                <p class="text-nlarge md:text-xlarge text-black-light mb-2">All free benefits, plus:</p>
+                <p class="text-normal  text-black-light mb-2">All free benefits, plus:</p>
                 <div v-for="(feature, index) in premiumFeatures" :key="index"
-                    class="flex items-center gap-1 md:gap-2 pb-1 text-nsmall  md:text-normal text-gray-light">
-                    <img :src="asset('assets/web/images/tick.png')" class="" />
+                    class="flex items-center gap-1 md:gap-2 text-xsmall  md:text-nsmall text-gray-light">
+                    <svg width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M9.243 15.3141L5 11.0701L6.414 9.65615L9.243 12.4841L14.899 6.82715L16.314 8.24215L9.243 15.3141Z"
+                            fill="#11A96F" />
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M0 11C0 4.925 4.925 0 11 0C17.075 0 22 4.925 22 11C22 17.075 17.075 22 11 22C4.925 22 0 17.075 0 11ZM11 20C9.8181 20 8.64778 19.7672 7.55585 19.3149C6.46392 18.8626 5.47177 18.1997 4.63604 17.364C3.80031 16.5282 3.13738 15.5361 2.68508 14.4442C2.23279 13.3522 2 12.1819 2 11C2 9.8181 2.23279 8.64778 2.68508 7.55585C3.13738 6.46392 3.80031 5.47177 4.63604 4.63604C5.47177 3.80031 6.46392 3.13738 7.55585 2.68508C8.64778 2.23279 9.8181 2 11 2C13.3869 2 15.6761 2.94821 17.364 4.63604C19.0518 6.32387 20 8.61305 20 11C20 13.3869 19.0518 15.6761 17.364 17.364C15.6761 19.0518 13.3869 20 11 20Z"
+                            fill="#11A96F" />
+                    </svg>
+
                     <span>{{ feature }}</span>
                 </div>
             </div>
-            <a href="#" class="text-nsmall md:text-normal text-blue hover:underline">View all benefit</a>
+            <a href="#" class="text-xsmall md:text-small text-blue hover:underline">View all benefit</a>
         </div>
     </div>
 </template>
