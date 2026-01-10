@@ -15,7 +15,7 @@ const { route } = useRoute();
 </script>
 
 <template>
-    <div class="flex flex-col md:flex-row justify-between lg:justify-center   gap-5 md:gap-0 lg:gap-10 mb-4">
+    <div class="flex flex-col md:flex-row justify-between lg:justify-center mx-auto  gap-6 md:gap-7 lg:gap-10 mb-4">
         <!-- Free Account -->
         <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-80 md:w-72 lg:w-80 mx-auto  lg:mx-0  ">
             <h3 class="  text-large  md:text-large font-medium text-black-light mb-1">Free Account</h3>

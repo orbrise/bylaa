@@ -124,7 +124,7 @@ const getFeatureIcon = (featureName: string) => {
                         <span class=" text-xsmall md:text-small text-gray-light">/month</span>
                     </div>
                     <button
-                        class="w-full py-2  md:py-3 px-4 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
+                        class="w-full py-2   px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
                         Get Started
                     </button>
                 </div>
@@ -146,7 +146,7 @@ const getFeatureIcon = (featureName: string) => {
                         <tr v-for="(feature, index) in comparisonFeatures" :key="index"
                             class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
                             <!-- Feature Name + Icon -->
-                            <td class="py-2 px-2 md:px-6 lg:px-6 w-5/12 align-middle">
+                            <td class="py-2 px-2 lg:px-3  w-5/12 align-middle">
                                 <div class="flex items-center gap-2">
                                     <div class="text-black-light">
                                         <svg class="w-4 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,7 +154,7 @@ const getFeatureIcon = (featureName: string) => {
                                                 :d="getFeatureIcon(feature.name)" />
                                         </svg>
                                     </div>
-                                    <span class="text-black-light text-xsmall md:text-normal lg:text-normal">{{ feature.name }}</span>
+                                    <span class="text-black-light text-xsmall md:text-normal lg:text-nlarge">{{ feature.name }}</span>
                                 </div>
                             </td>
 
@@ -169,7 +169,7 @@ const getFeatureIcon = (featureName: string) => {
                                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                 </span>
-                                <span v-else class="text-black-light text-xsmall md:text-normal lg:text-normal">{{ feature.free }}</span>
+                                <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{ feature.free }}</span>
                             </td>
 
                             <!-- Premium Value -->
@@ -189,7 +189,7 @@ const getFeatureIcon = (featureName: string) => {
                                     </svg>
 
                                 </span>
-                                <span v-else class="text-black-light text-xsmall md:text-normal lg:text-normal">{{ feature.premium
+                                <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{ feature.premium
                                     }}</span>
                             </td>
                         </tr>
@@ -203,7 +203,7 @@ const getFeatureIcon = (featureName: string) => {
             <!-- Header -->
             <div class="text-center mb-5">
                 <h2 class="text-xxlarge font-medium text-black-dark">FAQs</h2>
-                <p class="mt-2 text-nlarge font-medium text-black-light">
+                <p class="mt-2  text-normal md:text-nlarge font-medium text-black-light">
                     Get answers to your questions about Premium Accounts.
                 </p>
             </div>
@@ -213,7 +213,7 @@ const getFeatureIcon = (featureName: string) => {
                 <div v-for="(faq, index) in faqs" :key="index" class="rounded-lg border border-gray-lightest bg-white">
                     <!-- Question -->
                     <button @click="toggle(index)" class="flex w-full items-center justify-between px-6 py-4 text-left">
-                        <span class="font-medium text-normal text-black-light">
+                        <span class="font-medium text-nsmall md:text-normal text-black-light">
                             {{ faq.question }}
                         </span>
 

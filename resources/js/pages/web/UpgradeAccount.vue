@@ -112,7 +112,7 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
                             <h2 class="font-medium text-xlarge md:text-xxlarge lg:2xlarge pt-2 md:pt-0 text-black-dark mb-1 ">
                                 More trust & visibility with a Premium Account
                             </h2>
-                            <p class=" text-small md:text-normal lg:text-large font-medium text-black-light">
+                            <p class=" text-small md:text-normal lg:text-nlarge font-medium text-black-light">
                                 Everything you need to meet people and stay connected!
                             </p>
                         </div>

@@ -36,10 +36,10 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
     <Dialog v-model:open="isOpen">
         <DialogContent   class="max-h-[90vh] w-full max-w-[1200px] overflow-y-auto p-0 bg-white">
             <DialogHeader>
-                <DialogTitle class="font-semibold text-[40px] text-neutral-700 text-center">
+                <DialogTitle class="font-semibold text-[22px] md:text-3xlarge lg:text-4xlarge text-black-dark text-center">
                     Instant Notifications
                 </DialogTitle>
-                <DialogDescription class="text-2xlarge font-semibold text-slate-600 text-center">
+                <DialogDescription class=" text-[14px] md:text-large  lg:text-xx-large font-medium text-black-light text-center">
                     Upgrade to a premium Account to see new ads before others!
                 </DialogDescription>
             </DialogHeader>
