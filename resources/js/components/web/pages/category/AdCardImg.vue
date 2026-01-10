@@ -41,7 +41,7 @@ const locationCity = computed(() => {
             <!-- Title and Location -->
             <div>
                 <div class="flex gap-4 mb-3 items-center m-auto">
-                    <h3 class="text-large font-medium text-black-light mb-2">
+                    <h3 class="text-normal text-black-light mb-2">
                         {{ ad.title }}
                     </h3>
 
@@ -77,13 +77,13 @@ const locationCity = computed(() => {
                                 </linearGradient>
                             </defs>
                         </svg>
-                        <span class="text-gray-light">{{ locationCity || ad.location }}</span>
+                        <span class="text-gray-light text-small">{{ locationCity || ad.location }}</span>
                     </div>
                 </div>
 
                 <!-- Price - Large Blue Bold -->
-                <div v-if="ad.price" class="mb-4">
-                    <div class="text-xxlarge font-semibold text-blue">
+                <div v-if="ad.price" class="mb-2">
+                    <div class="text-large font-medium text-blue">
                         {{ ad.price }}
                     </div>
                 </div>
@@ -91,7 +91,7 @@ const locationCity = computed(() => {
 
             <!-- Description -->
             <div class="mb-4">
-                <p class="text-normal text-black-light leading-relaxed break-words overflow-hidden line-clamp-4">
+                <p class="text-small text-black-light leading-relaxed break-words overflow-hidden line-clamp-4">
                     {{ ad.description }}
                 </p>
             </div>

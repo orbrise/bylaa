@@ -22,16 +22,11 @@ const limitedAds = computed(() => {
 
 <template>
     <div v-if="limitedAds && limitedAds.length > 0" class="mt-8">
-        <h2 class="text-2xl font-semibold text-gray-900 mb-6">
+        <h2 class="text-large font-medium text-black-light mb-2">
             {{ title }}
         </h2>
         <div class="grid grid-cols-1 gap-6">
-            <AdCardImg
-                v-for="ad in limitedAds"
-                :key="ad.id"
-                :ad="ad"
-            />
+            <AdCardImg v-for="ad in limitedAds" :key="ad.id" :ad="ad" />
         </div>
     </div>
 </template>
-

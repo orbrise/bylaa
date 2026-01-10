@@ -103,27 +103,28 @@ const getFeatureIcon = (featureName: string) => {
 
                 <!-- Free Account Header -->
                 <div class="col-span-6 md:col-span-3 px-8 py-4 text-center pr-5">
-                    <h3 class="font-medium text-normal text-black-light mb-2">Free Account</h3>
-                    <div class="flex items-baseline justify-center gap-1 mb-6">
-                        <span class="text-xlarge font-semibold text-black-dark">AED 0.00</span>
-                        <span class="text-sm text-gray-light">Forever</span>
+                    <h3 class="font-medium  text-nsmall md:text-normal text-black-light mb-2">Free Account</h3>
+                    <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
+                        <span class="text-large  md:text-xlarge font-semibold text-black-dark">AED 0.00</span>
+                        <span class=" text-xsmall md:text-small text-gray-light">Forever</span>
                     </div>
                     <button
-                        class="w-full py-2.5 px-4 bg-white border border-gray-300 rounded-md text-black-light hover:bg-gray-50 transition-colors text-normal">
+                        class="w-full  py-1 md:py-2.5 px-4 bg-white border border-gray-300 rounded-md text-black-light hover:bg-gray-50 transition-colors text-normal">
                         Get Started
                     </button>
                 </div>
 
                 <!-- Premium Account Header -->
                 <div class="col-span-6 md:col-span-4 px-8 py-4 text-center bg-premium-column">
-                    <h3 class="font-medium text-normal text-black-light mb-2">Premium</h3>
-                    <div class="flex items-baseline justify-center gap-1 mb-6">
-                        <span class="text-xlarge font-semibold text-black-dark">AED {{ currentPrice.toFixed(2)
+                    <h3 class="font-medium text-nsmall md:text-normal text-black-light mb-2">Premium</h3>
+                    <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
+                        <span class=" text-large  md:text-xlarge font-semibold text-black-dark">AED {{
+                            currentPrice.toFixed(2)
                             }}</span>
-                        <span class="text-sm text-gray-light">/month</span>
+                        <span class=" text-xsmall md:text-small text-gray-light">/month</span>
                     </div>
                     <button
-                        class="w-full py-2.5 px-4 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
+                        class="w-full py-1.5  md:py-2.5 px-4 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
                         Get Started
                     </button>
                 </div>
@@ -131,7 +132,7 @@ const getFeatureIcon = (featureName: string) => {
                 <!-- "What you get:" Label Row -->
                 <div class="col-span-12 grid grid-cols-12 border-b border-gray-100 p-0">
                     <div class="col-span-6 md:col-span-5 px-6 py-2">
-                        <h4 class="text-black-light text-normal">What you get:</h4>
+                        <h4 class="text-black-light  text-nsmall md:text-normal">What you get:</h4>
                     </div>
                     <div class="hidden md:block md:col-span-3"></div>
                     <div class="hidden md:block md:col-span-4 bg-premium-column"></div>
@@ -153,7 +154,7 @@ const getFeatureIcon = (featureName: string) => {
                                                 :d="getFeatureIcon(feature.name)" />
                                         </svg>
                                     </div>
-                                    <span class="text-black-light  text-normal">{{ feature.name }}</span>
+                                    <span class="text-black-light  text-nsmall md:text-normal">{{ feature.name }}</span>
                                 </div>
                             </td>
 

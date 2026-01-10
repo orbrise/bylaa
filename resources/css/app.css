@@ -354,6 +354,9 @@
     .bgc-gray-light {
         background-color: #F5F8FC
     }
+    .bgc-gray-lighter{
+        background-color:#F3F4F7
+    }
 
     .bgc-gray-dark {
         background-color: #CDD1D6
@@ -402,6 +405,10 @@
 
     .text-blue {
         color: #237CCA
+    }
+
+    .border-blue{
+        border-color: #237CCA;
     }
 
     .bgc-blue {
