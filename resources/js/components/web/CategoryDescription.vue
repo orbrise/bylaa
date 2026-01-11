@@ -2,12 +2,12 @@
     <div class="bg-white rounded-xl py-10 ">
         <div class=" mx-auto">
             <!-- Category Title -->
-            <h1 class="text-large font-medium text-black-dark mb-4 text-center md:text-left">
+            <h1 class="text-normal md:text-nlarge font-medium text-black-dark mb-2  md:text-left">
                 {{ categoryData.title }}
             </h1>
 
             <!-- Category Description -->
-            <p class="text-normal text-black-light leading-relaxed text-center md:text-left">
+            <p class="text-xsmall md:text-nsmall text-black-light leading-relaxed  md:text-left">
                 {{ categoryData.description }}
             </p>
         </div>

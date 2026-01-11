@@ -29,7 +29,7 @@ import { Head } from '@inertiajs/vue3';
 
                 <!-- RIGHT PANEL -->
                 <div class="space-y-6 lg:col-span-4">
-                    <BlogSection />
+                    <BlogSect   ion />
                     <RecentAdsSection />
                 </div>
             </div>

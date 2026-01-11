@@ -32,14 +32,14 @@ const visibleEmirates = computed(() =>
 
 <template>
     <div class=" mt-2 rounded-lg bg-white py-4 px-4 ">
-        <h2 class="pb-2 text-xlarge  font-medium text-bgc-nav ">Emirates</h2>
+        <h2 class="pb-2 text-normal  font-medium text-bgc-nav ">Emirates</h2>
         <hr class="mb-4 text-gray-200" />
 
-        <div class="grid grid-cols-2  gap-y-2 sm:grid-cols-3 lg:grid-cols-4">
+        <div class="grid grid-cols-2  gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
             <Link
                 v-for="emirate in emirates"
                 :key="emirate"
-                class="text-large pb-4  text-pcity hover:underline"
+                class="text-small pb-4  text-pcity hover:underline"
                 :href="`/emirate/${emirate
                     .toLowerCase()
                     .replace(/\s+/g, '-')}`"
@@ -48,6 +48,6 @@ const visibleEmirates = computed(() =>
             </Link>
         </div>
 
-        
+
     </div>
 </template>

@@ -123,7 +123,7 @@ const getSocialIconBg = (iconName: string): string => {
                     <p class="text-small text-black-light max-w-sm leading-relaxed">
                         {{ footer.aboutUs.description }}
                     </p>
-                   
+
                 </div>
 
                 <!-- QUICK LINKS Section -->

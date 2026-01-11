@@ -73,19 +73,19 @@ const buttons = [
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto pl-4 py-8">
+                <div class="container mx-auto pl-0 md:pl-4 py-8">
                     <!-- Breadcrumb -->
                     <WebBreadcrumb v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
                         :items="props.breadcrumbs" />
 
                     <!-- Page Header -->
-                    <div class="mb-6">
-                        <h1 class="text-2xlarge font-semibold text-black-dark mb-2">
+                    <div class="mb-2 md:mb-3">
+                        <h1 class=" text-large md:text-xxlarge font-medium text-black-dark my-2">
                             {{ categoryName }} United Arab Emirates
                         </h1>
-                        <div class="flex gap-2 mb-4 mt-4">
+                        <div class="flex gap-2 mb-4   md:mt-3">
                             <button v-for="button in buttons" :key="button.text"
-                                class="text-nsmall  bg-gray-50 px-4 py-1 text-center rounded-3xl hover:bg-gray-200 transition-colors">
+                                class="text-xsmall text-black-light bg-gray-50 px-3 py-1 text-center rounded-3xl hover:bg-gray-200 transition-colors">
                                 {{ button.text }}
                             </button>
                         </div>

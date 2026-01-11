@@ -164,35 +164,35 @@ const Ad = {
 
         <div class="bg-white lg:w-xl xl:w-5xl py-10 rounded-md">
             <!-- Hardcoded Heading -->
-            <h3 class="text-black-light font-semibold text-large mb-2">
+            <h3 class="text-black-light font-semibold text-normal md:text-large mb-2">
                 More info about this ad
             </h3>
 
             <!-- Dynamic Title -->
-            <p class="text-black-light mb-2 mt-2">
-                <span class=" text-normal font-medium">
+            <p class="text-black-light my-3">
+                <span class=" text-small md:text-normal font-medium">
                     {{ Ad.title }}
                 </span>
                 /
-                <span class="font-medium text-large ">
+                <span class="font-medium text-small md:text-large ">
                     {{ Ad.year }}
                 </span>
                 /
-                <span class="font-medium text-large ">
+                <span class="font-medium text-small md:text-large ">
                     {{ Ad.spec }}
                 </span>
                 has been posted in the
-                <span class="font-medium text-large ">
+                <span class="font-medium text-small md:text-large ">
                     {{ Ad.category }}
                 </span>
                 category on
-                <span class="font-medium text-large ">
+                <span class="font-medium text-small md:text-large ">
                     {{ siteName }}
                 </span>
             </p>
 
             <!-- Dynamic Description -->
-            <p class="text-black-light text-small leading-relaxed">
+            <p class="text-black-light text-xsmall md:text-small leading-relaxed">
                 {{ Ad.description }}
             </p>
         </div>

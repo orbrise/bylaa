@@ -17,7 +17,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
 
 <template>
   <div class="bg-white rounded-lg  p-6 pb-10">
-    <h2 class=" recent-heading leading-8  text-bgc-nav pb-6">
+    <h2 class=" recent-heading leading-8 text-normal font-medium text-bgc-nav pb-6">
       What's Currently Happening <br>at Bylaa?
     </h2>
 

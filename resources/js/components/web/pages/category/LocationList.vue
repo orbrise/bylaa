@@ -17,10 +17,10 @@ const locations = [
 <template>
     <div class="bg-white border border-gray-200 rounded-[5px]">
         <!-- Header -->
-        <div class="p-4 border-b border-gray-200">
+        <div class="p-2  border-b border-gray-200">
             <div class="flex items-center space-x-2">
                 <!-- Map Pin Icon -->
-                <svg width="34" height="35" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <!-- Background circle -->
                     <circle cx="12.5" cy="12.5" r="12.5" fill="#237CCA" />
 
@@ -39,7 +39,7 @@ const locations = [
 
 
 
-                <h2 class="text-large font-medium text-black-dark">Choose Location</h2>
+                <h2 class="text-normal  text-black-light">Choose Location</h2>
             </div>
         </div>
 
@@ -47,7 +47,7 @@ const locations = [
         <div class="">
             <Link v-for="location in locations" :key="location"
                 :href="`/categoryListing?location=${encodeURIComponent(location.toLowerCase().replace(/\s+/g, '-'))}`"
-                class="block px-11 py-1 text-nlarge  text-black-light  transition-colors">
+                class="block px-11 py-1 text-small  text-black-light  transition-colors">
                 {{ location }}
             </Link>
         </div>

@@ -113,7 +113,7 @@ const getCategoryColor = (category: Category) => {
 <template>
     <div class="bg-white border border-gray-200 rounded-[5px]">
         <div class="px-2 py-1">
-            <h2 class="text-large text-black-dark">Categories</h2>
+            <!-- <h2 class="text-large text-black-dark">Categories</h2> -->
         </div>
         <nav class="divide-y divide-gray-200">
             <div v-for="category in formattedCategories" :key="category.id" class="transition-colors">
@@ -127,8 +127,8 @@ const getCategoryColor = (category: Category) => {
                             class="flex items-center space-x-3 flex-1" @click.stop>
                             <!-- Icon -->
                             <div v-if="category.icon"
-                                class="w-8 h-8 rounded-full flex items-center justify-center text-large shrink-0 bg-gray-100">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="w-7 h-7 rounded-full flex items-center justify-center text-large shrink-0 bg-gray-100">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 6h16M4 12h16M4 18h16" />
                                 </svg>
@@ -137,7 +137,7 @@ const getCategoryColor = (category: Category) => {
 
                             <!-- Category Name with Faded Overlay Effect -->
                             <div class="relative flex-1   ">
-                                <span class="text-nlarge text-black-light relative z-10">
+                                <span class="text-nsmall  text-black-light relative z-10">
                                     {{ category.name }}
                                 </span>
 
@@ -159,7 +159,7 @@ const getCategoryColor = (category: Category) => {
                     class="flex items-center space-x-3 px-2 py-2  transition-colors">
                     <!-- Icon -->
                     <div v-if="category.icon" class="flex items-center justify-center text-lg shrink-0">
-                        <svg width="35" height="35" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <svg width="32" height="32" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="12.5" cy="12.5" r="12.5" fill="#237CCA" />
                             <path fill-rule="evenodd" clip-rule="evenodd"
                                 d="M9 9H11.5V11.5H9V9ZM8 12.5V8H12.5V12.5H8ZM9 14.5H11.5V17H9V14.5ZM8 18V13.5H12.5V18H8ZM17 9H14.5V11.5H17V9ZM13.5 8V12.5H18V8H13.5ZM14.5 14.5H17V17H14.5V14.5ZM13.5 18V13.5H18V18H13.5Z"
@@ -168,7 +168,7 @@ const getCategoryColor = (category: Category) => {
 
                     </div>
                     <div v-else
-                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-black-light shrink-0">
+                        class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-black-light shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M4 6h16M4 12h16M4 18h16" />
@@ -176,7 +176,7 @@ const getCategoryColor = (category: Category) => {
                     </div>
 
                     <!-- Category Name -->
-                    <span class=" text-nlarge font-medium text-black-dark">
+                    <span class=" text-normal   text-black-light">
                         {{ category.name }}
                     </span>
                 </Link>
@@ -194,7 +194,7 @@ const getCategoryColor = (category: Category) => {
                         <!-- Active subcategory indicator -->
                         <Link v-if="isSubcategoryActive(subcat.slug)"
                             :href="route('categoryListing', { slug: subcat.slug })"
-                            class="flex  items-center gap-2 px-4 py-1 text-nlarge text-orange transition-colors">
+                            class="flex  items-center gap-2 px-4 py-1 text-small text-orange transition-colors">
                             <!-- Icon -->
                             <svg width="11" height="12" viewBox="0 0 11 12" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -207,7 +207,7 @@ const getCategoryColor = (category: Category) => {
                         </Link>
                         <!-- Regular subcategory -->
                         <Link v-else :href="route('categoryListing', { slug: subcat.slug })"
-                            class="block px-4 py-1 text-nlarge  text-black-light  transition-colors">
+                            class="block px-4 py-1 text-small  text-black-light  transition-colors">
                             <!-- Icon -->
 
                             {{ subcat.name }}

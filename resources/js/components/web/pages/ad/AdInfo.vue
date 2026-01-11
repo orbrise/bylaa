@@ -171,17 +171,17 @@ const getMoreDetailsAttributes = () => {
 <template>
     <div class=" pt-6 pb-2 bg-white">
         <!-- Title -->
-        <h1 class="text-xlarge font-semibold text-black-light mb-3">
+        <h1 class="text-large md:text-nlarge font-semibold text-black-light mb-2 lg:mb-3">
             {{ ad.title }}
         </h1>
         <!-- Price - Large Blue Bold -->
-        <div v-if="ad.price" class="mb-3">
-            <div class="text-xlarge font-bold text-blue-darker">
+        <div v-if="ad.price" class="mb-2 lg:mb-3">
+            <div class="text-xlarge   font-bold text-blue-darker">
                 {{ ad.price }}
             </div>
         </div>
         <!-- Location with Pink Icon -->
-        <div class="flex justify-between  items-center  mb-4 ">
+        <div class="flex justify-between  items-center  mb-3 ">
             <!-- Left side - Location -->
             <div class="flex items-center gap-2 ">
                 <svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -214,18 +214,18 @@ const getMoreDetailsAttributes = () => {
                     </defs>
                 </svg>
 
-                <span class=" font-medium text-large text-black-light">{{ locationCity || ad.location }}</span>
+                <span class=" font-medium text-normal text-black-light">{{ locationCity || ad.location }}</span>
 
             </div>
 
             <!-- Right side - Posted, Save, Share buttons -->
-            <div class="flex   gap-5 md:gap-8 lg:gap-6 items-center  ">
-                <button class="  py-1  text-black-light text-small">
+            <div class="flex   gap-3 md:gap-5 lg:gap-6 items-center  ">
+                <button class="    text-black-light text-xsmall md:text-small ">
                     Posted: {{ formatDate(ad.created_at) }}
                 </button>
 
 
-                <button class=" text-black-light flex items-center gap-2">
+                <button class=" text-black-light flex items-center gap-1 md:gap-2">
                     <!-- Save icon (bookmark) -->
                     <svg width="13" height="12" viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
@@ -233,28 +233,28 @@ const getMoreDetailsAttributes = () => {
                             fill="#445F77" />
                     </svg>
 
-                    <p class=" text-small text-black-light ">Save</p>
+                    <p class=" text-xsmall md:small text-black-light ">Save</p>
                 </button>
-                <button class="   text-black-light flex items-center gap-2">
+                <button class="   text-black-light flex items-center gap-1 md:gap-2">
                     <svg width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M9.16667 12C8.65741 12 8.22454 11.825 7.86806 11.475C7.51157 11.125 7.33333 10.7 7.33333 10.2C7.33333 10.14 7.34861 10 7.37917 9.78L3.08611 7.32C2.92315 7.47 2.73472 7.5876 2.52083 7.6728C2.30694 7.758 2.07778 7.8004 1.83333 7.8C1.32407 7.8 0.891204 7.625 0.534722 7.275C0.178241 6.925 0 6.5 0 6C0 5.5 0.178241 5.075 0.534722 4.725C0.891204 4.375 1.32407 4.2 1.83333 4.2C2.07778 4.2 2.30694 4.2426 2.52083 4.3278C2.73472 4.413 2.92315 4.5304 3.08611 4.68L7.37917 2.22C7.3588 2.15 7.34617 2.0826 7.34128 2.0178C7.33639 1.953 7.33374 1.8804 7.33333 1.8C7.33333 1.3 7.51157 0.875 7.86806 0.525C8.22454 0.175 8.65741 0 9.16667 0C9.67593 0 10.1088 0.175 10.4653 0.525C10.8218 0.875 11 1.3 11 1.8C11 2.3 10.8218 2.725 10.4653 3.075C10.1088 3.425 9.67593 3.6 9.16667 3.6C8.92222 3.6 8.69306 3.5574 8.47917 3.4722C8.26528 3.387 8.07685 3.2696 7.91389 3.12L3.62083 5.58C3.6412 5.65 3.65404 5.7176 3.65933 5.7828C3.66463 5.848 3.66707 5.9204 3.66667 6C3.66626 6.0796 3.66381 6.1522 3.65933 6.2178C3.65485 6.2834 3.64202 6.3508 3.62083 6.42L7.91389 8.88C8.07685 8.73 8.26528 8.6126 8.47917 8.5278C8.69306 8.443 8.92222 8.4004 9.16667 8.4C9.67593 8.4 10.1088 8.575 10.4653 8.925C10.8218 9.275 11 9.7 11 10.2C11 10.7 10.8218 11.125 10.4653 11.475C10.1088 11.825 9.67593 12 9.16667 12Z"
                             fill="#445F77" />
                     </svg>
 
-                    <p class=" text-small text-black-light ">Share</p>
+                    <p class=" text-xsmall  md:text-small text-black-light ">Share</p>
                 </button>
             </div>
         </div>
 
         <!-- Divider -->
-        <div class="border-t border-gray-lightest mb-6"></div>
+        <div class="border-t border-gray-lightest mb-3 "></div>
 
 
 
         <!-- Description Section -->
-        <div class="mb-6">
-            <h3 class="text-large font-medium text-black-light mb-4">Description</h3>
+        <div class=" mb-3 md:mb-4">
+            <h3 class="text-nlarge md:text-large font-medium text-black-light mb-3 ">Description</h3>
             <p class="text-black-light text-small leading-relaxed whitespace-pre-line mb-2">
                 {{ ad.description }}
             </p>
@@ -272,16 +272,16 @@ const getMoreDetailsAttributes = () => {
         </div>
 
         <!-- Divider -->
-        <div class="border-t border-gray-lightest mb-6"></div>
+        <div class="border-t border-gray-lightest mb-3 "></div>
 
 
         <!-- Highlights Section -->
-        <div v-if="ad.attributes && Object.keys(ad.attributes).length > 0" class="mb-8">
-            <h3 class="text-large font-medium text-black-light mb-4">Highlights</h3>
+        <div v-if="ad.attributes && Object.keys(ad.attributes).length > 0" class=" mb-4 ">
+            <h3 class="text-nlarge font-medium text-black-light mb-2 md:mb-4">Highlights</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-3">
-                <div v-for="(attrData, key) in getHighlightAttributes()" :key="key" class="flex items-center gap-3">
+                <div v-for="(attrData, key) in getHighlightAttributes()" :key="key" class="flex items-center gap-2">
                     <!-- Icon -->
-                    <div class="bg-gray-100 p-2 rounded-md">
+                    <div class="bg-gray-100 p-1.5 rounded-md">
                         <!-- Fuel Icon -->
                         <svg v-if="getAttributeIcon(key) === 'fuel'" width="16" height="18" viewBox="0 0 20 20"
                             fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -354,7 +354,7 @@ const getMoreDetailsAttributes = () => {
                         <div class="text-small text-gray-light">
                             {{ formatAttributeName(key) }}
                         </div>
-                        <div class="text-nsmall text-black-light">
+                        <div class="text-xsmall text-black-light">
                             {{ formatAttributeValue(
                                 typeof attrData === 'object' && attrData !== null && 'value' in attrData
                                     ? attrData.value
@@ -371,13 +371,13 @@ const getMoreDetailsAttributes = () => {
 
 
         <!-- Divider -->
-        <div class="border-t border-gray-200 mb-4"></div>
+        <div class="border-t border-gray-200 mb-3"></div>
 
         <!-- More details Section -->
         <div v-if="ad.attributes && Object.keys(getMoreDetailsAttributes()).length > 0" class="mb-4">
-            <h3 class="text-large font-medium text-black-light mb-4">More details</h3>
+            <h3 class="text-nlarge  font-medium text-black-light mb-2 md:mb-3">More details</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                <div v-for="(attrData, key) in getMoreDetailsAttributes()" :key="key" class="flex items-center gap-3">
+                <div v-for="(attrData, key) in getMoreDetailsAttributes()" :key="key" class="flex items-center gap-2">
                     <!-- Icon -->
                     <div class="flex-shrink-0">
                         <svg v-if="getAttributeIcon(key) === 'fuel'" class="w-6 h-6 text-gray-700" fill="none"
@@ -467,8 +467,8 @@ const getMoreDetailsAttributes = () => {
         <div class="border-t border-gray-200 mt-4"></div>
 
         <!-- Related Searches Section -->
-        <div class="mt-4 mb-4">
-            <h3 class="text-large font-medium text-black-light mb-4">Related Searches</h3>
+        <div class="my-2">
+            <h3 class=" text-nlarge md:text-large font-medium text-black-light mb-2 ">Related Searches</h3>
             <div class="flex flex-wrap gap-3">
                 <button v-for="search in relatedSearches" :key="search"
                     class="flex items-center gap-1 px-3 py-2 bg-gray-200 rounded-4xl text-xsmall text-black-light hover:bg-gray-50 hover:border-gray-400 transition-colors">
