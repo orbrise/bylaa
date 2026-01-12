@@ -11,6 +11,12 @@
             Manage all advertisements
           </p>
         </div>
+        <Link
+          :href="route('admin.ads.create')"
+          class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600"
+        >
+          Create Ad
+        </Link>
       </div>
 
       <!-- Filters -->
@@ -73,9 +79,23 @@
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ ad.views || 0 }}</div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button class="text-brand-500 hover:text-brand-600 dark:text-brand-400 mr-4">View</button>
-                  <button class="text-gray-500 hover:text-gray-600 dark:hover:text-gray-300">Edit</button>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <Link 
+                      :href="route('admin.ads.show', { ad: ad.id })" 
+                      class="p-2 text-brand-500 hover:text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 rounded-lg transition-colors"
+                      title="View"
+                    >
+                      <EyeIcon class="w-5 h-5" />
+                    </Link>
+                    <Link 
+                      :href="route('admin.ads.edit', { ad: ad.id })" 
+                      class="p-2 text-gray-500 hover:text-gray-600 hover:bg-gray-50 dark:hover:text-gray-300 dark:hover:bg-gray-500/10 rounded-lg transition-colors"
+                      title="Edit"
+                    >
+                      <EditIcon class="w-5 h-5" />
+                    </Link>
+                  </div>
                 </td>
               </tr>
               <tr v-if="ads.data.length === 0">
@@ -121,6 +141,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
+import { EyeIcon, EditIcon } from '@/icons'
 
 const { route } = useRoute()
 

@@ -35,6 +35,58 @@ class AdminCategoryController extends Controller
     }
 
     /**
+     * Show the form for creating a new category.
+     */
+    public function create(): Response
+    {
+        return Inertia::render('admin/Categories/Create');
+    }
+
+    /**
+     * Store a newly created category.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'is_active' => ['boolean'],
+            'icon' => ['nullable'],
+            'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
+            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+        ]);
+
+        $data = [
+            'name' => $validated['name'],
+            'slug' => $validated['slug'],
+            'description' => $validated['description'] ?? null,
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => $validated['is_active'] ?? true,
+            'level' => 1,
+        ];
+
+        // Handle icon - can be SVG code string or SVG file
+        if ($request->hasFile('icon_file')) {
+            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
+            $data['icon'] = '/storage/' . $iconPath;
+        } elseif ($request->filled('icon')) {
+            $data['icon'] = $request->input('icon');
+        }
+
+        // Handle thumb_image upload
+        if ($request->hasFile('thumb_image')) {
+            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+        }
+
+        $category = Category::create($data);
+
+        return redirect()->route('admin.categories.show', $category)
+            ->with('success', 'Category created successfully.');
+    }
+
+    /**
      * Display the specified category with its subcategories.
      */
     public function show(Request $request, Category $category): Response
@@ -47,6 +99,26 @@ class AdminCategoryController extends Controller
         return Inertia::render('admin/Categories/Show', [
             'category' => $category,
             'subcategories' => $category->children,
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified category.
+     */
+    public function edit(Category $category): Response
+    {
+        return Inertia::render('admin/Categories/Edit', [
+            'category' => $category,
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new subcategory.
+     */
+    public function createSubcategory(Category $category): Response
+    {
+        return Inertia::render('admin/Categories/Subcategories/Create', [
+            'category' => $category,
         ]);
     }
 
@@ -92,6 +164,22 @@ class AdminCategoryController extends Controller
 
         return redirect()->route('admin.categories.show', $category)
             ->with('success', 'Subcategory created successfully.');
+    }
+
+    /**
+     * Show the form for editing the specified subcategory.
+     */
+    public function editSubcategory(Category $category, Category $subcategory): Response
+    {
+        // Ensure subcategory belongs to category
+        if ($subcategory->parent_id !== $category->id) {
+            abort(404, 'Subcategory does not belong to this category.');
+        }
+
+        return Inertia::render('admin/Categories/Subcategories/Edit', [
+            'category' => $category,
+            'subcategory' => $subcategory,
+        ]);
     }
 
     /**
@@ -220,6 +308,39 @@ class AdminCategoryController extends Controller
 
         return redirect()->route('admin.categories.show', $category)
             ->with('success', 'Subcategory deleted successfully.');
+    }
+
+    /**
+     * Remove the specified category.
+     */
+    public function destroy(Category $category)
+    {
+        // Check if category has children
+        if ($category->children()->count() > 0) {
+            return redirect()->route('admin.categories.index')
+                ->with('error', 'Cannot delete category with subcategories. Please delete subcategories first.');
+        }
+
+        // Check if category has ads
+        if ($category->ads()->count() > 0) {
+            return redirect()->route('admin.categories.index')
+                ->with('error', 'Cannot delete category with ads. Please reassign or delete ads first.');
+        }
+
+        // Delete thumb_image if exists
+        if ($category->thumb_image) {
+            Storage::disk('public')->delete($category->thumb_image);
+        }
+
+        // Delete icon file if exists
+        if ($category->icon && str_starts_with($category->icon, '/storage/')) {
+            Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
+        }
+
+        $category->delete();
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', 'Category deleted successfully.');
     }
 }
 

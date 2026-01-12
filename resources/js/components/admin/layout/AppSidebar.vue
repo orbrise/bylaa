@@ -15,7 +15,7 @@
   >
     <div
       :class="[
-        'py-8 flex flex-shrink-0',
+        'py-4 flex flex-shrink-0',
         !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
       ]"
     >
@@ -23,22 +23,22 @@
         <img
           v-if="isExpanded || isHovered || isMobileOpen"
           class="dark:hidden"
-          src="/assets/admin/images/logo/logo.svg"
+          :src="asset('assets/web/images/logo/Bylaa_logo.png')"
           alt="Logo"
-          width="150"
+          width="100"
           height="40"
         />
         <img
           v-if="isExpanded || isHovered || isMobileOpen"
           class="hidden dark:block"
-          src="/assets/admin/images/logo/logo-dark.svg"
+          :src="asset('assets/web/images/logo/Bylaa_logo.png')"
           alt="Logo"
-          width="150"
+          width="100"
           height="40"
         />
         <img
           v-else
-          src="/assets/admin/images/logo/logo-icon.svg"
+          :src="asset('assets/web/images/logo/fav_icon.png')"
           alt="Logo"
           width="32"
           height="32"
@@ -49,7 +49,7 @@
       class="flex flex-col flex-1 overflow-y-auto duration-300 ease-linear no-scrollbar min-h-0"
     >
       <nav class="mb-6">
-        <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
           <div v-for="(menuGroup, groupIndex) in menuGroups" :key="groupIndex">
             <h2
               :class="[
@@ -64,7 +64,7 @@
               </template>
               <HorizontalDots v-else />
             </h2>
-            <ul class="flex flex-col gap-4">
+            <ul class="flex flex-col gap-1">
               <li v-for="(item, index) in menuGroup.items" :key="item.name">
                 <button
                   v-if="item.subItems"
@@ -229,11 +229,14 @@ import {
   ListIcon,
   PlugInIcon,
   LocationIcon,
+  CreditCardIcon,
+  BellIcon,
 } from "@/icons";
 import SidebarWidget from "./SidebarWidget.vue";
 import BoxCubeIcon from "@/icons/BoxCubeIcon.vue";
 import { useSidebar } from "@/composables/admin/useSidebar";
 import { useRoute } from "@/composables/useRoute";
+import { asset } from "@/lib/utils";
 
 const page = usePage();
 
@@ -282,6 +285,21 @@ const menuGroups = [
         icon: TableIcon,
         name: "Ads",
         route: "admin.ads.index",
+      },
+      {
+        icon: PageIcon,
+        name: "Pages",
+        route: "admin.pages.index",
+      },
+      {
+        icon: BellIcon,
+        name: "Notifications",
+        route: "admin.notifications.index",
+      },
+      {
+        icon: CreditCardIcon,
+        name: "Subscriptions",
+        route: "admin.subscriptions.index",
       },
       {
         icon: LocationIcon,

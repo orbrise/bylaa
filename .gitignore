@@ -34,7 +34,6 @@
 /public/hot
 /public/storage
 /public/mix-manifest.json
-/public/.htaccess
 
 # Node.js
 /node_modules

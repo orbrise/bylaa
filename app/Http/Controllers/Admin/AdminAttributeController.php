@@ -59,6 +59,16 @@ class AdminAttributeController extends Controller
     }
 
     /**
+     * Show the form for creating a new attribute.
+     */
+    public function create(Category $category): Response
+    {
+        return Inertia::render('admin/Attributes/Create', [
+            'category' => $category,
+        ]);
+    }
+
+    /**
      * Store a newly created attribute.
      */
     public function store(Request $request, Category $category)
@@ -77,10 +87,26 @@ class AdminAttributeController extends Controller
             'is_active' => ['boolean'],
         ]);
 
-        $category->attributes()->create($validated);
+        $attribute = $category->attributes()->create($validated);
 
-        return redirect()->back()
+        return redirect()->route('admin.categories.attributes', $category)
             ->with('success', 'Attribute created successfully.');
+    }
+
+    /**
+     * Show the form for editing the specified attribute.
+     */
+    public function edit(Category $category, CategoryAttribute $attribute): Response
+    {
+        // Ensure attribute belongs to category
+        if ($attribute->category_id !== $category->id) {
+            abort(404, 'Attribute does not belong to this category.');
+        }
+
+        return Inertia::render('admin/Attributes/Edit', [
+            'category' => $category,
+            'attribute' => $attribute,
+        ]);
     }
 
     /**
@@ -109,7 +135,7 @@ class AdminAttributeController extends Controller
 
         $attribute->update($validated);
 
-        return redirect()->back()
+        return redirect()->route('admin.categories.attributes', $category)
             ->with('success', 'Attribute updated successfully.');
     }
 
@@ -125,7 +151,7 @@ class AdminAttributeController extends Controller
 
         $attribute->delete();
 
-        return redirect()->back()
+        return redirect()->route('admin.categories.attributes', $category)
             ->with('success', 'Attribute deleted successfully.');
     }
 }

@@ -72,25 +72,30 @@
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ formatDate(country.created_at) }}</div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <Link 
-                    :href="route('admin.locations.states.index', { country: country.id })" 
-                    class="text-brand-500 hover:text-brand-600 dark:text-brand-400 mr-4"
-                  >
-                    View States
-                  </Link>
-                  <button 
-                    @click="editCountry(country)"
-                    class="text-blue-500 hover:text-blue-600 dark:text-blue-400 mr-4"
-                  >
-                    Edit
-                  </button>
-                  <button 
-                    @click="deleteCountry(country)"
-                    class="text-red-500 hover:text-red-600"
-                  >
-                    Delete
-                  </button>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <Link 
+                      :href="route('admin.locations.states.index', { country: country.id })" 
+                      class="p-2 text-brand-500 hover:text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 rounded-lg transition-colors"
+                      title="View States"
+                    >
+                      <ViewListIcon class="w-5 h-5" />
+                    </Link>
+                    <button 
+                      @click="editCountry(country)"
+                      class="p-2 text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-lg transition-colors"
+                      title="Edit"
+                    >
+                      <EditIcon class="w-5 h-5" />
+                    </button>
+                    <button 
+                      @click="deleteCountry(country)"
+                      class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                      title="Delete"
+                    >
+                      <TrashIcon class="w-5 h-5" />
+                    </button>
+                  </div>
                 </td>
               </tr>
               <tr v-if="countries.data.length === 0">
@@ -225,6 +230,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
+import { ViewListIcon, EditIcon, TrashIcon } from '@/icons'
 
 const { route } = useRoute()
 

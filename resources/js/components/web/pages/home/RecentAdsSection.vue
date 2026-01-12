@@ -70,7 +70,7 @@ const marqueeAds = computed(() => [...ads, ...ads])
 
 /* marquee container */
 .marquee {
-  animation: marquee-up 6s linear infinite;
+  animation: marquee-up 20s linear infinite;
   will-change: transform;
 }
 </style>

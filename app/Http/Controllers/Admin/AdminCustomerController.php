@@ -30,5 +30,22 @@ class AdminCustomerController extends Controller
             'filters' => $request->only(['search']),
         ]);
     }
+
+    /**
+     * Display the specified customer.
+     */
+    public function show(User $customer): Response
+    {
+        $customer->loadCount('ads');
+        $ads = $customer->ads()
+            ->with('category')
+            ->latest()
+            ->paginate(10);
+
+        return Inertia::render('admin/Customers/Show', [
+            'customer' => $customer,
+            'ads' => $ads,
+        ]);
+    }
 }
 

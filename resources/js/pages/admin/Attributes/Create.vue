@@ -1,0 +1,285 @@
+<template>
+  <AdminLayout>
+    <Head :title="`Create Attribute - ${category.name}`" />
+    
+    <div class="space-y-6">
+      <!-- Breadcrumb -->
+      <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+        <Link :href="route('admin.categories.index')" class="hover:text-gray-700 dark:hover:text-gray-300">
+          Categories
+        </Link>
+        <span>/</span>
+        <Link :href="route('admin.categories.show', { category: category.id })" class="hover:text-gray-700 dark:hover:text-gray-300">
+          {{ category.name }}
+        </Link>
+        <span>/</span>
+        <Link :href="route('admin.categories.attributes', { category: category.id })" class="hover:text-gray-700 dark:hover:text-gray-300">
+          Attributes
+        </Link>
+        <span>/</span>
+        <span class="text-gray-700 dark:text-gray-300">Create</span>
+      </nav>
+
+      <!-- Header -->
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Create Attribute</h1>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Add a new attribute for {{ category.name }}
+        </p>
+      </div>
+
+      <!-- Form -->
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+        <form @submit.prevent="submit" class="space-y-6">
+          <div class="grid grid-cols-2 gap-4">
+            <!-- Name -->
+            <div>
+              <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Name *
+              </label>
+              <input
+                id="name"
+                v-model="form.name"
+                @input="generateSlug"
+                type="text"
+                required
+                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                placeholder="Attribute name"
+              />
+              <p v-if="form.errors.name" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                {{ form.errors.name }}
+              </p>
+            </div>
+
+            <!-- Slug -->
+            <div>
+              <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Slug *
+              </label>
+              <input
+                id="slug"
+                v-model="form.slug"
+                type="text"
+                required
+                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                placeholder="attribute-slug"
+              />
+              <p v-if="form.errors.slug" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                {{ form.errors.slug }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Type -->
+          <div>
+            <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Type *
+            </label>
+            <select
+              id="type"
+              v-model="form.type"
+              required
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+            >
+              <option value="text">Text</option>
+              <option value="textarea">Textarea</option>
+              <option value="number">Number</option>
+              <option value="select">Select</option>
+              <option value="checkbox">Checkbox</option>
+              <option value="radio">Radio</option>
+              <option value="date">Date</option>
+            </select>
+            <p v-if="form.errors.type" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.type }}
+            </p>
+          </div>
+
+          <!-- Options (for select, radio, checkbox) -->
+          <div v-if="['select', 'radio', 'checkbox'].includes(form.type)">
+            <label for="options" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Options (one per line)
+            </label>
+            <textarea
+              id="options"
+              v-model="optionsText"
+              rows="4"
+              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="Option 1&#10;Option 2&#10;Option 3"
+            />
+          </div>
+
+          <!-- Help Text -->
+          <div>
+            <label for="help_text" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Help Text
+            </label>
+            <input
+              id="help_text"
+              v-model="form.help_text"
+              type="text"
+              maxlength="500"
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="Optional help text"
+            />
+            <p v-if="form.errors.help_text" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.help_text }}
+            </p>
+          </div>
+
+          <!-- Checkboxes -->
+          <div class="grid grid-cols-2 gap-4">
+            <label class="flex items-center cursor-pointer">
+              <input
+                v-model="form.is_required"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+              />
+              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Required</span>
+            </label>
+            <label class="flex items-center cursor-pointer">
+              <input
+                v-model="form.is_searchable"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+              />
+              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Searchable</span>
+            </label>
+            <label class="flex items-center cursor-pointer">
+              <input
+                v-model="form.is_filterable"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+              />
+              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Filterable</span>
+            </label>
+            <label class="flex items-center cursor-pointer">
+              <input
+                v-model="form.is_active"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+              />
+              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Active</span>
+            </label>
+          </div>
+
+          <!-- Sort Order -->
+          <div>
+            <label for="sort_order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Sort Order
+            </label>
+            <input
+              id="sort_order"
+              v-model.number="form.sort_order"
+              type="number"
+              min="0"
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="0"
+            />
+            <p v-if="form.errors.sort_order" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.sort_order }}
+            </p>
+          </div>
+
+          <!-- Error Messages -->
+          <div v-if="Object.keys(form.errors).length > 0" class="rounded-lg bg-red-50 border border-red-200 p-4 dark:bg-red-900/20 dark:border-red-800">
+            <p class="text-sm text-red-800 dark:text-red-200 font-medium mb-2">Please fix the errors:</p>
+            <ul class="text-sm text-red-700 dark:text-red-300 list-disc list-inside">
+              <li v-for="(error, field) in form.errors" :key="field">{{ error }}</li>
+            </ul>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+            <Link
+              :href="route('admin.categories.attributes', { category: category.id })"
+              class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+            >
+              Cancel
+            </Link>
+            <button
+              type="submit"
+              :disabled="form.processing"
+              class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-700"
+            >
+              <span v-if="form.processing" class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Creating...
+              </span>
+              <span v-else>Create Attribute</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </AdminLayout>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted } from 'vue'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useRoute } from '@/composables/useRoute'
+import { useSweetAlert } from '@/composables/useSweetAlert'
+
+const { route } = useRoute()
+const { success, error, handleFlashMessages } = useSweetAlert()
+const page = usePage()
+
+interface Category {
+  id: number
+  name: string
+  slug: string
+}
+
+interface Props {
+  category: Category
+}
+
+const props = defineProps<Props>()
+
+const form = useForm({
+  name: '',
+  slug: '',
+  type: 'text',
+  options: [] as string[],
+  help_text: '',
+  is_required: false,
+  is_searchable: false,
+  is_filterable: false,
+  is_active: true,
+  sort_order: 0,
+})
+
+const optionsText = computed({
+  get: () => form.options?.join('\n') || '',
+  set: (value: string) => {
+    form.options = value.split('\n').filter(opt => opt.trim())
+  }
+})
+
+const generateSlug = () => {
+  if (form.name) {
+    form.slug = form.name
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  }
+}
+
+// Handle flash messages on mount
+onMounted(() => {
+  if (page.props.flash) {
+    handleFlashMessages(page.props.flash as any)
+  }
+})
+
+const submit = () => {
+  form.post(route('admin.categories.attributes.store', { category: props.category.id }))
+}
+</script>
+

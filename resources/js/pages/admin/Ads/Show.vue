@@ -1,0 +1,293 @@
+<template>
+  <AdminLayout>
+    <Head :title="`${ad.title} - Ads`" />
+    
+    <div class="space-y-6">
+      <!-- Breadcrumb -->
+      <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+        <Link :href="route('admin.ads.index')" class="hover:text-gray-700 dark:hover:text-gray-300">
+          Ads
+        </Link>
+        <span>/</span>
+        <span class="text-gray-700 dark:text-gray-300">{{ ad.title }}</span>
+      </nav>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">{{ ad.title }}</h1>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            View ad details
+          </p>
+        </div>
+        <div class="flex gap-3">
+          <Link
+            :href="route('admin.ads.edit', { ad: ad.id })"
+            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
+          >
+            Edit Ad
+          </Link>
+        </div>
+      </div>
+
+      <!-- Ad Details Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Images -->
+          <div v-if="ad.images && ad.images.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Images</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div
+                v-for="image in ad.images"
+                :key="image.id"
+                class="relative aspect-square rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800"
+              >
+                <img
+                  :src="getImageUrl(image.image_url || image.image_path)"
+                  :alt="image.alt_text || ad.title"
+                  class="w-full h-full object-cover"
+                />
+                <span v-if="image.is_primary" class="absolute top-2 left-2 px-2 py-1 text-xs font-medium bg-brand-500 text-white rounded">
+                  Primary
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Description</h2>
+            <div class="prose dark:prose-invert max-w-none">
+              <p class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ ad.description }}</p>
+            </div>
+          </div>
+
+          <!-- Attributes -->
+          <div v-if="ad.attributes && ad.attributes.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Attributes</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div v-for="attr in ad.attributes" :key="attr.id" class="flex items-start">
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 w-32">{{ attr.category_attribute?.name || 'Attribute' }}:</span>
+                <span class="text-sm text-gray-800 dark:text-white/90">{{ attr.display_value || '-' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+          <!-- Status Card -->
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Status</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</label>
+                <p class="mt-1">
+                  <span :class="getStatusClass(ad.status)" class="px-3 py-1 text-sm font-medium rounded-full">
+                    {{ ad.status || 'draft' }}
+                  </span>
+                </p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Featured</label>
+                <p class="mt-1">
+                  <span :class="ad.featured ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
+                    {{ ad.featured ? 'Yes' : 'No' }}
+                  </span>
+                </p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Views</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.views || 0 }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Details Card -->
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Details</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Price</label>
+                <p class="mt-1 text-lg font-semibold text-gray-800 dark:text-white/90">
+                  ${{ formatPrice(ad.price) }}
+                </p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Condition</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.condition || '-' }}</p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Category</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.category?.name || '-' }}</p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">User</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.user?.name || '-' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact & Location -->
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Contact & Location</h3>
+            <div class="space-y-4">
+              <div v-if="ad.phone_number">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Phone</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.phone_number }}</p>
+              </div>
+              <div v-if="ad.website">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Website</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
+                  <a :href="ad.website" target="_blank" class="text-brand-500 hover:text-brand-600">{{ ad.website }}</a>
+                </p>
+              </div>
+              <div v-if="ad.address">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Address</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.address }}</p>
+              </div>
+              <div v-if="ad.city">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">City</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.city }}</p>
+              </div>
+              <div v-if="ad.postal_code">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Postal Code</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.postal_code }}</p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Can Ship</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.can_ship ? 'Yes' : 'No' }}</p>
+              </div>
+              <div v-if="ad.can_ship && ad.shipping_cost">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Shipping Cost</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">${{ formatPrice(ad.shipping_cost) }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dates -->
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Dates</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Created</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(ad.created_at) }}</p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Updated</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(ad.updated_at) }}</p>
+              </div>
+              <div v-if="ad.expires_at">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Expires</label>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(ad.expires_at) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </AdminLayout>
+</template>
+
+<script setup lang="ts">
+import { Head, Link } from '@inertiajs/vue3'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useRoute } from '@/composables/useRoute'
+
+const { route } = useRoute()
+
+interface User {
+  id: number
+  name: string
+  email: string
+}
+
+interface Category {
+  id: number
+  name: string
+}
+
+interface CategoryAttribute {
+  id: number
+  name: string
+  slug: string
+}
+
+interface AdAttribute {
+  id: number
+  display_value: string
+  category_attribute?: CategoryAttribute
+}
+
+interface AdImage {
+  id: number
+  image_path?: string
+  image_url?: string
+  is_primary: boolean
+  alt_text?: string
+}
+
+interface Ad {
+  id: number
+  title: string
+  slug: string
+  description: string
+  price: string | number
+  condition?: string
+  phone_number?: string
+  website?: string
+  address?: string
+  city?: string
+  postal_code?: string
+  can_ship: boolean
+  shipping_cost?: string | number
+  status: string
+  views: number
+  featured: boolean
+  expires_at?: string
+  created_at: string
+  updated_at: string
+  user?: User
+  category?: Category
+  images?: AdImage[]
+  attributes?: AdAttribute[]
+}
+
+interface Props {
+  ad: Ad
+}
+
+const props = defineProps<Props>()
+
+const formatDate = (date: string) => {
+  if (!date) return ''
+  const d = new Date(date)
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+const formatPrice = (price: string | number) => {
+  if (!price) return '0.00'
+  return parseFloat(String(price)).toFixed(2)
+}
+
+const getImageUrl = (path: string) => {
+  if (!path) return ''
+  if (path.startsWith('http')) return path
+  if (path.startsWith('/storage/')) return path
+  return `/storage/${path}`
+}
+
+const getStatusClass = (status: string) => {
+  const classes = {
+    active: 'bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-400',
+    pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400',
+    draft: 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400',
+    sold: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
+    expired: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
+    deleted: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
+  }
+  return classes[status as keyof typeof classes] || classes.draft
+}
+</script>
+

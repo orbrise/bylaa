@@ -269,7 +269,7 @@
             <common-grid-shape />
             <div class="flex flex-col items-center max-w-xs">
               <Link :href="route('admin.dashboard')" class="block mb-4">
-                <img width="231" height="48" src="/assets/admin/images/logo/auth-logo.svg" alt="Logo" />
+                <img width="231" height="48"  :src="asset('assets/web/images/logo/Bylaa_logo.png')" alt="Logo" />
               </Link>
               <p class="text-center text-gray-400 dark:text-white/60">
                 Free and Open-Source Tailwind CSS Admin Dashboard Template
@@ -289,6 +289,7 @@ import { Form, Head, Link, useForm } from '@inertiajs/vue3'
 import CommonGridShape from '@/components/admin/common/CommonGridShape.vue'
 import FullScreenLayout from '@/components/admin/layout/FullScreenLayout.vue'
 import { useRoute } from '@/composables/useRoute'
+import { asset } from '@/lib/utils'
 
 const { route } = useRoute()
 

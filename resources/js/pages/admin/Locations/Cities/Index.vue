@@ -81,19 +81,23 @@
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ formatDate(city.created_at) }}</div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button 
-                    @click="editCity(city)"
-                    class="text-blue-500 hover:text-blue-600 dark:text-blue-400 mr-4"
-                  >
-                    Edit
-                  </button>
-                  <button 
-                    @click="deleteCity(city)"
-                    class="text-red-500 hover:text-red-600"
-                  >
-                    Delete
-                  </button>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <button 
+                      @click="editCity(city)"
+                      class="p-2 text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-lg transition-colors"
+                      title="Edit"
+                    >
+                      <EditIcon class="w-5 h-5" />
+                    </button>
+                    <button 
+                      @click="deleteCity(city)"
+                      class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                      title="Delete"
+                    >
+                      <TrashIcon class="w-5 h-5" />
+                    </button>
+                  </div>
                 </td>
               </tr>
               <tr v-if="cities.data.length === 0">
@@ -228,6 +232,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
+import { EditIcon, TrashIcon } from '@/icons'
 
 const { route } = useRoute()
 
