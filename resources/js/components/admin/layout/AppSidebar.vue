@@ -16,7 +16,7 @@
     <div
       :class="[
         'py-4 flex flex-shrink-0',
-        !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
+        !isExpanded && !isHovered ? 'lg:justify-start' : 'justify-start',
       ]"
     >
       <Link :href="route('admin.dashboard')">
@@ -49,13 +49,13 @@
       class="flex flex-col flex-1 overflow-y-auto duration-300 ease-linear no-scrollbar min-h-0"
     >
       <nav class="mb-6">
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1 ">
           <div v-for="(menuGroup, groupIndex) in menuGroups" :key="groupIndex">
             <h2
               :class="[
                 'mb-4 text-xs uppercase flex leading-[20px] text-gray-400',
                 !isExpanded && !isHovered
-                  ? 'lg:justify-center'
+                  ? 'lg:justify-start'
                   : 'justify-start',
               ]"
             >
@@ -64,19 +64,19 @@
               </template>
               <HorizontalDots v-else />
             </h2>
-            <ul class="flex flex-col gap-1">
+            <ul class="flex flex-col gap-4">
               <li v-for="(item, index) in menuGroup.items" :key="item.name">
                 <button
                   v-if="item.subItems"
                   @click="toggleSubmenu(groupIndex, index)"
                   :class="[
-                    'menu-item group w-full',
+                    'menu-item group w-full flex items-center gap-1.5 text-black-light',
                     {
                       'menu-item-active': isSubmenuOpen(groupIndex, index),
                       'menu-item-inactive': !isSubmenuOpen(groupIndex, index),
                     },
                     !isExpanded && !isHovered
-                      ? 'lg:justify-center'
+                      ? 'lg:justify-start'
                       : 'lg:justify-start',
                   ]"
                 >
@@ -97,7 +97,7 @@
                   <ChevronDownIcon
                     v-if="isExpanded || isHovered || isMobileOpen"
                     :class="[
-                      'ml-auto w-5 h-5 transition-transform duration-200',
+                      'ml-auto w-5 h-4 transition-transform duration-200',
                       {
                         'rotate-180 text-brand-500': isSubmenuOpen(
                           groupIndex,
@@ -111,11 +111,14 @@
                   v-else-if="item.route"
                   :href="route(item.route)"
                   :class="[
-                    'menu-item group',
+                    'menu-item group flex items-center gap-1.5 text-black-light  ',
                     {
                       'menu-item-active': isActive(item.route),
                       'menu-item-inactive': !isActive(item.route),
                     },
+                    !isExpanded && !isHovered
+                      ? 'lg:justify-start'
+                      : 'lg:justify-start',
                   ]"
                 >
                   <span
@@ -159,7 +162,10 @@
                                 subItem.route
                               ),
                             },
-                          ]"
+                            !isExpanded && !isHovered
+                              ? 'lg:justify-start'
+                              : 'lg:justify-start',
+                            ]"
                         >
                           {{ subItem.name }}
                           <span class="flex items-center gap-1 ml-auto">

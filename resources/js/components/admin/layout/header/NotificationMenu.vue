@@ -2,7 +2,7 @@
   <div class="relative" ref="dropdownRef">
     <button
       ref="buttonRef"
-      class="relative flex items-center justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-11 w-11 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+      class="relative flex items-center justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-8 w-8 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
       @click="toggleDropdown"
     >
       <span
@@ -122,7 +122,7 @@ const dropdownElementRef = ref(null)
 
 const dropdownStyle = computed(() => {
   if (!buttonRef.value || !dropdownOpen.value) return {}
-  
+
   const rect = buttonRef.value.getBoundingClientRect()
   const isMobile = window.innerWidth < 1024
   return {
@@ -235,7 +235,7 @@ const handleClickOutside = (event) => {
   const target = event.target
   const isClickInsideButton = buttonRef.value && buttonRef.value.contains(target)
   const isClickInsideDropdown = dropdownElementRef.value && dropdownElementRef.value.contains(target)
-  
+
   if (!isClickInsideButton && !isClickInsideDropdown) {
     closeDropdown()
   }

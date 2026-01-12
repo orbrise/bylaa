@@ -9,8 +9,8 @@ const createIcon = (svgPath: string, viewBox = '0 0 24 24') => {
         name: 'Icon',
         render() {
             return h('svg', {
-                width: '24',
-                height: '24',
+                width: '20',
+                height: '20',
                 viewBox,
                 fill: 'none',
                 xmlns: 'http://www.w3.org/2000/svg',

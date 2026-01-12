@@ -2,7 +2,9 @@
 
 @import 'tailwindcss';
 
-@custom-variant dark (&:is(.dark *));
+@variant hover (&:hover);
+@variant dark (&:where(.dark, .dark *));
+@variant group-hover (.group:hover &);
 
 @theme {
   --font-*: initial;
@@ -195,23 +197,70 @@
 }
 
 @utility menu-item-active {
-  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
+  @apply bg-brand-50 text-brand-500;
+
+  .dark & {
+    @apply bg-brand-500/[0.12] text-brand-400;
+  }
 }
 
 @utility menu-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-700 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
+  @apply text-gray-700;
+
+  &:hover {
+    @apply bg-gray-100;
+  }
+
+  .group:hover & {
+    @apply text-gray-700;
+    ;
+  }
+
+  .dark & {
+    @apply text-gray-300;
+  }
+
+  .dark &:hover {
+    @apply bg-white/5 text-gray-300;
+  }
 }
 
 @utility menu-item-icon {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400;
+  @apply text-gray-500;
+
+  .group:hover & {
+    @apply text-gray-700;
+    ;
+  }
+
+  .dark & {
+    @apply text-gray-400;
+  }
 }
 
 @utility menu-item-icon-active {
-  @apply text-brand-500 dark:text-brand-400;
+  @apply text-brand-500;
+
+  .dark & {
+    @apply text-brand-400;
+  }
 }
 
 @utility menu-item-icon-inactive {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+  @apply text-gray-500;
+
+  .group:hover & {
+    @apply text-gray-700;
+    ;
+  }
+
+  .dark & {
+    @apply text-gray-400;
+  }
+
+  .dark .group:hover & {
+    @apply text-gray-300;
+  }
 }
 
 @utility menu-item-arrow {
@@ -219,35 +268,90 @@
 }
 
 @utility menu-item-arrow-active {
-  @apply rotate-180 text-brand-500 dark:text-brand-400;
+  @apply rotate-180 text-brand-500;
+
+  .dark & {
+    @apply text-brand-400;
+  }
 }
 
 @utility menu-item-arrow-inactive {
-  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+  @apply text-gray-500;
+
+  .group:hover & {
+    @apply text-gray-700;
+    ;
+  }
+
+  .dark & {
+    @apply text-gray-400;
+  }
+
+  .dark .group:hover & {
+    @apply text-gray-300;
+  }
 }
 
 @utility menu-dropdown-item {
-  @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-theme-sm font-medium;
+  @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-theme-sm font-medium  ;
 }
 
 @utility menu-dropdown-item-active {
-  @apply bg-brand-50 text-brand-500 dark:bg-brand-500/[0.12] dark:text-brand-400;
+  @apply bg-brand-50 text-brand-500 ;
+
+  .dark & {
+    @apply bg-brand-500/[0.12] text-brand-400;
+  }
 }
 
 @utility menu-dropdown-item-inactive {
-  @apply text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5;
+  @apply text-gray-700;
+
+  &:hover {
+    @apply bg-gray-100;
+    ;
+  }
+
+  .dark & {
+    @apply text-gray-300;
+  }
+
+  .dark &:hover {
+    @apply bg-white/5;
+  }
 }
 
 @utility menu-dropdown-badge {
-  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-brand-500 dark:text-brand-400;
+  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-brand-500;
+
+  .dark & {
+    @apply text-brand-400;
+  }
 }
 
 @utility menu-dropdown-badge-active {
-  @apply bg-brand-100 dark:bg-brand-500/20;
+  @apply bg-brand-100;
+
+  .dark & {
+    @apply bg-brand-500/20;
+  }
 }
 
 @utility menu-dropdown-badge-inactive {
-  @apply bg-brand-50 group-hover:bg-brand-100 dark:bg-brand-500/15 dark:group-hover:bg-brand-500/20;
+  @apply bg-brand-50;
+
+  .group:hover & {
+    @apply bg-brand-100;
+    ;
+  }
+
+  .dark & {
+    @apply bg-brand-500/15;
+  }
+
+  .dark .group:hover & {
+    @apply bg-brand-500/20;
+  }
 }
 
 @utility no-scrollbar {
@@ -273,7 +377,11 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    @apply bg-gray-200 rounded-full dark:bg-gray-700;
+    @apply bg-gray-200 rounded-full;
+
+    .dark & {
+      @apply bg-gray-700;
+    }
   }
 }
 
@@ -339,19 +447,35 @@
 
 /* third-party libraries CSS */
 .apexcharts-legend-text {
-  @apply !text-gray-700 dark: !text-gray-400;
+  @apply !text-gray-700;
+
+  .dark & {
+    @apply !text-gray-400;
+  }
 }
 
 .apexcharts-text {
-  @apply !fill-gray-700 dark: !fill-gray-400;
+  @apply !fill-gray-700;
+
+  .dark & {
+    @apply !fill-gray-400;
+  }
 }
 
 .apexcharts-tooltip.apexcharts-theme-light {
-  @apply gap-1 !rounded-lg !border-gray-200 p-3 !shadow-theme-sm dark: !border-gray-800 dark: !bg-gray-900;
+  @apply gap-1 !rounded-lg !border-gray-200 p-3 !shadow-theme-sm;
+
+  .dark & {
+    @apply !border-gray-800 !bg-gray-900;
+  }
 }
 
 .apexcharts-legend-text {
-  @apply !pl-5 !text-gray-700 dark: !text-gray-400;
+  @apply !pl-5 !text-gray-700;
+
+  .dark & {
+    @apply !text-gray-400;
+  }
 }
 
 .apexcharts-tooltip-series-group {
@@ -363,11 +487,19 @@
 }
 
 .apexcharts-tooltip-title {
-  @apply !mb-0 !border-b-0 !bg-transparent !p-0 !text-[10px] !leading-4 !text-gray-800 dark: !text-white/90;
+  @apply !mb-0 !border-b-0 !bg-transparent !p-0 !text-[10px] !leading-4 !text-gray-800;
+
+  .dark & {
+    @apply !text-white/90;
+  }
 }
 
 .apexcharts-tooltip-text {
-  @apply !text-theme-xs !text-gray-700 dark: !text-white/90;
+  @apply !text-theme-xs !text-gray-700;
+
+  .dark & {
+    @apply !text-white/90;
+  }
 }
 
 .apexcharts-tooltip-text-y-value {
@@ -375,7 +507,11 @@
 }
 
 .apexcharts-gridline {
-  @apply !stroke-gray-100 dark: !stroke-gray-800;
+  @apply !stroke-gray-100;
+
+  .dark & {
+    @apply !stroke-gray-800;
+  }
 }
 
 #chartTwo .apexcharts-datalabels-group {
@@ -383,7 +519,11 @@
 }
 
 #chartTwo .apexcharts-datalabels-group .apexcharts-text {
-  @apply !fill-gray-800 !font-semibold dark: !fill-white/90;
+  @apply !fill-gray-800 !font-semibold;
+
+  .dark & {
+    @apply !fill-white/90;
+  }
 }
 
 #chartSixteen .apexcharts-legend {
@@ -391,15 +531,35 @@
 }
 
 .jvm-container {
-  @apply !bg-gray-50 dark: !bg-gray-900;
+  @apply !bg-gray-50;
+
+  .dark & {
+    @apply !bg-gray-900;
+  }
 }
 
 .jvm-region.jvm-element {
-  @apply !fill-gray-300 hover: !fill-brand-500 dark: !fill-gray-700 dark:hover: !fill-brand-500;
+  @apply !fill-gray-300;
+
+  &:hover {
+    @apply !fill-brand-500;
+  }
+
+  .dark & {
+    @apply !fill-gray-700;
+
+    &:hover {
+      @apply !fill-brand-500;
+    }
+  }
 }
 
 .jvm-marker.jvm-element {
-  @apply !stroke-gray-200 dark: !stroke-gray-800;
+  @apply !stroke-gray-200;
+
+  .dark & {
+    @apply !stroke-gray-800;
+  }
 }
 
 .stocks-slider-outer .swiper-button-next:after,
@@ -409,12 +569,25 @@
 
 .stocks-slider-outer .swiper-button-next,
 .stocks-slider-outer .swiper-button-prev {
-  @apply !static mt-0 h-8 w-9 rounded-full border border-gray-200 !text-gray-700 transition hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-800 dark: !text-gray-400;
+  @apply !static mt-0 h-8 w-9 rounded-full border border-gray-200 !text-gray-700 transition;
+
+  &:hover {
+    @apply bg-gray-100;
+    ;
+  }
+
+  .dark & {
+    @apply border-gray-800 bg-gray-800 !text-gray-400;
+  }
 }
 
 .stocks-slider-outer .swiper-button-next.swiper-button-disabled,
 .stocks-slider-outer .swiper-button-prev.swiper-button-disabled {
-  @apply bg-white opacity-50 dark:bg-gray-900;
+  @apply bg-white opacity-50;
+
+  .dark & {
+    @apply bg-gray-900;
+  }
 }
 
 .stocks-slider-outer .swiper-button-next svg,
@@ -427,7 +600,15 @@
 }
 
 .flatpickr-calendar {
-  @apply mt-2 !rounded-xl bg-black !p-5 !border !border-transparent dark: !border-white/5 !text-gray-500 dark: !bg-gray-900 dark: !text-gray-400 dark: !shadow-theme-xl 2xsm: !w-auto;
+  @apply mt-2 !rounded-xl bg-black !p-5 !border !border-transparent;
+
+  .dark & {
+    @apply !border-white/5 !text-gray-500 !bg-gray-900 !text-gray-400 !shadow-theme-xl;
+
+    @media (min-width: 375px) {
+      @apply !w-auto;
+    }
+  }
 }
 
 .flatpickr-time input {
@@ -446,7 +627,11 @@
 
 .flatpickr-current-month .cur-month,
 .flatpickr-current-month input.cur-year {
-  @apply !h-auto !pt-0 !text-lg !font-medium !text-gray-800 dark: !text-white/90;
+  @apply !h-auto !pt-0 !text-lg !font-medium !text-gray-800;
+
+  .dark & {
+    @apply !text-white/90;
+  }
 }
 
 .flatpickr-prev-month,
@@ -459,11 +644,26 @@
 }
 
 .flatpickr-weekday {
-  @apply !text-theme-sm !font-medium !text-gray-500 dark: !text-gray-400;
+  @apply !text-theme-sm !font-medium !text-gray-500;
+
+  .dark & {
+    @apply !text-gray-400;
+  }
 }
 
 .flatpickr-day {
-  @apply !flex !items-center !text-theme-sm !font-medium !text-gray-800 dark: !text-white/90 dark:hover: !border-gray-300 dark:hover: !bg-gray-900;
+  @apply !flex !items-center !text-theme-sm !font-medium !text-gray-800;
+
+  .dark & {
+    @apply !text-white/90;
+
+    &:hover {
+      @apply !border-gray-300 !bg-gray-900;
+      ;
+
+      &:hover
+    }
+  }
 }
 
 .flatpickr-day.nextMonthDay,
@@ -473,7 +673,11 @@
 
 .flatpickr-months .flatpickr-prev-month,
 .flatpickr-months .flatpickr-next-month {
-  @apply !top-7 dark: !fill-white dark: !text-white;
+  @apply !top-7;
+
+  .dark & {
+    @apply !fill-white !text-white;
+  }
 }
 
 .flatpickr-months .flatpickr-prev-month.flatpickr-prev-month,
@@ -488,14 +692,19 @@
 
 span.flatpickr-weekday,
 .flatpickr-months .flatpickr-month {
-  @apply dark: !fill-white dark: !text-white;
+  .dark & {
+    @apply !fill-white !text-white;
+  }
 }
 
 .flatpickr-day.inRange {
   box-shadow:
     -5px 0 0 #f9fafb,
     5px 0 0 #f9fafb !important;
-  @apply dark:shadow-datepicker !;
+
+  .dark & {
+    @apply shadow-datepicker;
+  }
 }
 
 .flatpickr-day.inRange,
@@ -510,14 +719,22 @@ span.flatpickr-weekday,
 .flatpickr-day:focus,
 .flatpickr-day.prevMonthDay:focus,
 .flatpickr-day.nextMonthDay:focus {
-  @apply !border-gray-50 !bg-gray-50 dark: !border-0 dark: !border-white/5 dark: !bg-white/5;
+  @apply !border-gray-50 !bg-gray-50;
+
+  .dark & {
+    @apply !border-0 !border-white/5 !bg-white/5;
+  }
 }
 
 .flatpickr-day.selected,
 .flatpickr-day.startRange,
 .flatpickr-day.selected,
 .flatpickr-day.endRange {
-  @apply !text-white dark: !text-white;
+  @apply !text-white;
+
+  .dark & {
+    @apply !text-white;
+  }
 }
 
 .flatpickr-day.selected,
@@ -539,7 +756,14 @@ span.flatpickr-weekday,
 .flatpickr-day.startRange.nextMonthDay,
 .flatpickr-day.endRange.nextMonthDay {
   background: #465fff;
-  @apply !border-brand-500 !bg-brand-500 hover: !border-brand-500 hover: !bg-brand-500;
+  @apply !border-brand-500 !bg-brand-500;
+
+  &:hover {
+    @apply !border-brand-500 !bg-brand-500;
+    ;
+
+    &:hover
+  }
 }
 
 .flatpickr-day.selected.startRange+.endRange:not(:nth-child(7n + 1)),
@@ -552,7 +776,10 @@ span.flatpickr-weekday,
 .flatpickr-months .flatpickr-next-month svg,
 .flatpickr-months .flatpickr-prev-month,
 .flatpickr-months .flatpickr-next-month {
-  @apply hover:fill-none !;
+
+  &:hover {
+    @apply fill-none;
+  }
 }
 
 .flatpickr-months .flatpickr-prev-month:hover svg,
@@ -590,7 +817,12 @@ span.flatpickr-weekday,
 }
 
 .fc .fc-toolbar.fc-header-toolbar {
-  @apply flex-col gap-4 px-6 pt-6 sm:flex-row;
+  @apply flex-col gap-4 px-6 pt-6;
+
+  @media (min-width: 640px) {
+    @apply flex-row;
+    ;
+  }
 }
 
 .fc-button-group {
@@ -598,7 +830,27 @@ span.flatpickr-weekday,
 }
 
 .fc-button-group .fc-button {
-  @apply flex h-10 w-10 items-center justify-center !rounded-lg border border-gray-200 bg-transparent hover:border-gray-200 hover:bg-gray-50 focus:shadow-none active: !border-gray-200 active: !bg-transparent active: !shadow-none dark:border-gray-800 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:active: !border-gray-800;
+  @apply flex h-10 w-10 items-center justify-center !rounded-lg border border-gray-200 bg-transparent !border-gray-200 !bg-transparent !shadow-none;
+  ;
+
+  &:hover {
+    @apply border-gray-200 bg-gray-50;
+  }
+
+  &:active &:focus {
+    @apply shadow-none;
+  }
+
+  .dark & {
+    @apply border-gray-800 !border-gray-800;
+    ;
+
+    &:hover {
+      @apply border-gray-800 bg-gray-900;
+    }
+
+    &:active
+  }
 }
 
 .fc-button-group .fc-button.fc-prev-button:before {
@@ -624,32 +876,68 @@ span.flatpickr-weekday,
 }
 
 .fc-addEventButton-button {
-  @apply !rounded-lg !border-0 !bg-brand-500 !px-4 !py-2.5 !text-sm !font-medium hover: !bg-brand-600 focus: !shadow-none;
+  @apply !rounded-lg !border-0 !bg-brand-500 !px-4 !py-2.5 !text-sm !font-medium;
+
+  &:hover {
+    @apply !bg-brand-600 !shadow-none;
+    ;
+
+    &:focus
+  }
 }
 
 .fc-toolbar-title {
-  @apply !text-lg !font-medium text-gray-800 dark:text-white/90;
+  @apply !text-lg !font-medium text-gray-800;
+
+  .dark & {
+    @apply text-white/90;
+  }
 }
 
 .fc-header-toolbar.fc-toolbar .fc-toolbar-chunk:last-child {
-  @apply rounded-lg bg-gray-100 p-0.5 dark:bg-gray-900;
+  @apply rounded-lg bg-gray-100 p-0.5;
+
+  .dark & {
+    @apply bg-gray-900;
+  }
 }
 
 .fc-header-toolbar.fc-toolbar .fc-toolbar-chunk:last-child .fc-button {
-  @apply !h-auto !w-auto rounded-md !border-0 bg-transparent !px-5 !py-2 text-sm font-medium text-gray-500 hover:text-gray-700 focus: !shadow-none dark:text-gray-400;
+  @apply !h-auto !w-auto rounded-md !border-0 bg-transparent !px-5 !py-2 text-sm font-medium text-gray-500 !shadow-none;
+  ;
+
+  &:hover {
+    @apply text-gray-700;
+  }
+
+  &:focus .dark & {
+    @apply text-gray-400;
+  }
 }
 
 .fc-header-toolbar.fc-toolbar .fc-toolbar-chunk:last-child .fc-button.fc-button-active {
-  @apply text-gray-900 bg-white dark:bg-gray-800 dark:text-white;
+  @apply text-gray-900 bg-white;
+
+  .dark & {
+    @apply bg-gray-800 text-white;
+  }
 }
 
 .fc-theme-standard th {
-  @apply !border-x-0 border-t !border-gray-200 bg-gray-50 !text-left dark: !border-gray-800 dark:bg-gray-900;
+  @apply !border-x-0 border-t !border-gray-200 bg-gray-50 !text-left;
+
+  .dark & {
+    @apply !border-gray-800 bg-gray-900;
+  }
 }
 
 .fc-theme-standard td,
 .fc-theme-standard .fc-scrollgrid {
-  @apply !border-gray-200 dark: !border-gray-800;
+  @apply !border-gray-200;
+
+  .dark & {
+    @apply !border-gray-800;
+  }
 }
 
 .fc .fc-col-header-cell-cushion {
@@ -665,11 +953,19 @@ span.flatpickr-weekday,
 }
 
 .fc .fc-daygrid-day.fc-day-today .fc-scrollgrid-sync-inner {
-  @apply rounded-sm bg-gray-100 dark:bg-white/[0.03];
+  @apply rounded-sm bg-gray-100;
+
+  .dark & {
+    @apply bg-white/[0.03];
+  }
 }
 
 .fc .fc-daygrid-day-number {
-  @apply !p-3 text-sm font-medium text-gray-700 dark:text-gray-400;
+  @apply !p-3 text-sm font-medium text-gray-700;
+
+  .dark & {
+    @apply text-gray-400;
+  }
 }
 
 .fc .fc-daygrid-day-top {
@@ -681,7 +977,11 @@ span.flatpickr-weekday,
 }
 
 .fc .fc-day-other .fc-daygrid-day-top .fc-daygrid-day-number {
-  @apply text-gray-400 dark:text-white/30;
+  @apply text-gray-400;
+
+  .dark & {
+    @apply text-white/30;
+  }
 }
 
 .event-fc-color {
@@ -697,7 +997,11 @@ span.flatpickr-weekday,
 }
 
 .fc-event {
-  @apply focus:shadow-none;
+
+  &:focus {
+    @apply shadow-none;
+    ;
+  }
 }
 
 .fc-daygrid-event.fc-event-start {
@@ -737,11 +1041,19 @@ span.flatpickr-weekday,
 }
 
 .fc-direction-ltr .fc-timegrid-slot-label-frame {
-  @apply px-3 py-1.5 text-left text-sm font-medium text-gray-500 dark:text-gray-400;
+  @apply px-3 py-1.5 text-left text-sm font-medium text-gray-500;
+
+  .dark & {
+    @apply text-gray-400;
+  }
 }
 
 .fc .fc-timegrid-axis-cushion {
-  @apply text-sm font-medium text-gray-500 dark:text-gray-400;
+  @apply text-sm font-medium text-gray-500;
+
+  .dark & {
+    @apply text-gray-400;
+  }
 }
 
 .input-date-icon::-webkit-inner-spin-button,
@@ -766,7 +1078,7 @@ span.flatpickr-weekday,
 .carouselTwo .swiper-button-prev.swiper-button-disabled,
 .carouselFour .swiper-button-next.swiper-button-disabled,
 .carouselFour .swiper-button-prev.swiper-button-disabled {
-  @apply bg-white/60 opacity-100 !;
+  @apply bg-white/60 opacity-100;
 }
 
 .carouselTwo .swiper-button-next,
@@ -778,17 +1090,26 @@ span.flatpickr-weekday,
 
 .carouselTwo .swiper-button-prev,
 .carouselFour .swiper-button-prev {
-  @apply !left-3 sm: !left-4;
+  @apply !left-3 !left-4;
+  ;
+
+  @media (min-width: 640px) {}
 }
 
 .carouselTwo .swiper-button-next,
 .carouselFour .swiper-button-next {
-  @apply !right-3 sm: !right-4;
+  @apply !right-3 !right-4;
+  ;
+
+  @media (min-width: 640px) {}
 }
 
 .carouselThree .swiper-pagination,
 .carouselFour .swiper-pagination {
-  @apply !bottom-3 !left-1/2 inline-flex !w-auto -translate-x-1/2 items-center gap-1.5 rounded-[40px] border-[0.5px] border-white/10 bg-white/60 px-2 py-1.5 shadow-slider-navigation backdrop-blur-[10px] sm: !bottom-5;
+  @apply !bottom-3 !left-1/2 inline-flex !w-auto -translate-x-1/2 items-center gap-1.5 rounded-[40px] border-[0.5px] border-white/10 bg-white/60 px-2 py-1.5 shadow-slider-navigation backdrop-blur-[10px] !bottom-5;
+  ;
+
+  @media (min-width: 640px) {}
 }
 
 .carouselThree .swiper-pagination-bullet,
@@ -802,7 +1123,11 @@ span.flatpickr-weekday,
 }
 
 .form-check-input:checked~span {
-  @apply border-[6px] border-brand-500 dark:border-brand-500;
+  @apply border-[6px] border-brand-500;
+
+  .dark & {
+    @apply border-brand-500;
+  }
 }
 
 .taskCheckbox:checked~.box span {
@@ -814,7 +1139,11 @@ span.flatpickr-weekday,
 }
 
 .taskCheckbox:checked~.box {
-  @apply border-brand-500 bg-brand-500 dark:border-brand-500;
+  @apply border-brand-500 bg-brand-500;
+
+  .dark & {
+    @apply border-brand-500;
+  }
 }
 
 .task {
@@ -839,9 +1168,41 @@ span.flatpickr-weekday,
 }
 
 .social-button {
-  @apply flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-gray-300 bg-white text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200;
+  @apply flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-gray-300 bg-white text-sm font-medium text-gray-700 shadow-theme-xs;
+
+  &:hover {
+    @apply bg-gray-50 text-gray-800;
+    ;
+  }
+
+  .dark & {
+    @apply border-gray-700 bg-gray-800 text-gray-400;
+
+    &:hover {
+      @apply bg-white/[0.03] text-gray-200;
+      ;
+    }
+  }
 }
 
 .edit-button {
-  @apply flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 lg:inline-flex lg:w-auto;
+  @apply flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-theme-xs;
+
+  &:hover {
+    @apply bg-gray-50 text-gray-800;
+    ;
+  }
+
+  .dark & {
+    @apply border-gray-700 bg-gray-800 text-gray-400;
+
+    &:hover {
+      @apply bg-white/[0.03] text-gray-200;
+    }
+
+    @media (min-width: 1024px) {
+      @apply inline-flex w-auto;
+      ;
+    }
+  }
 }
