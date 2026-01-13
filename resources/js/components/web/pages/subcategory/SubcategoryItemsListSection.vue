@@ -28,6 +28,11 @@ const getCardBackground = (index: number): string => {
     // Alternate between light blue and white
     return index % 2 === 0 ? 'bg-blue-50' : 'bg-white';
 };
+
+// Get border color based on subcategory color
+const getBorderColor = (subcategory: Subcategory): string => {
+    return subcategory.color ? 'border-transparent' : 'border-transparent';
+};
 </script>
 
 <template>
@@ -42,10 +47,32 @@ const getCardBackground = (index: number): string => {
                     :class="[
                         'group flex items-center justify-center rounded-lg border-2 px-4 py-6 text-center transition-all',
                         getCardBackground(index),
-                        'border-transparent hover:border-blue-500 hover:shadow-md'
+                        getBorderColor(subcategory),
+                        'hover:border-blue-500 hover:shadow-md'
                     ]"
+                    :style="{
+                        borderColor: subcategory.color || 'transparent'
+                    }"
                 >
-                    <span class="text-base font-medium text-gray-700">
+                    <!-- Icon with color -->
+                    <div v-if="subcategory.icon" class="flex items-center justify-center mb-2">
+                        <div
+                            class="flex h-12 w-12 items-center justify-center rounded-full"
+                            :style="{
+                                backgroundColor: subcategory.color
+                                    ? `${subcategory.color}20`
+                                    : '#e5e7eb',
+                                color: subcategory.color || '#6b7280',
+                            }"
+                        >
+                            <span class="text-lg">
+                                {{ subcategory.icon }}
+                            </span>
+                        </div>
+                    </div>
+                    <span class="text-base font-medium" :style="{
+                        color: subcategory.color || '#374151'
+                    }">
                         {{ subcategory.name }}
                     </span>
                 </Link>

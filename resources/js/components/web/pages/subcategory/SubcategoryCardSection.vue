@@ -77,7 +77,7 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                     </div>
                     <!-- Title -->
                     <h3 class="flex-1 text-lg font-semibold">
-                        {{ subcategory.name }}
+                        {{ subcategory.name }} - {{  subcategory.children?.length }}
                     </h3>
                 </div>
 

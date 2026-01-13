@@ -21,6 +21,7 @@ interface Subcategory {
     icon?: string | null;
     color?: string | null;
     description?: string | null;
+    children?: Subcategory[];
 }
 
 interface Location {
@@ -35,6 +36,7 @@ interface Props {
         name: string;
         slug: string;
         description?: string | null;
+        color?: string | null;
     };
     subcategories?: Subcategory[];
     subcategory_style?: 'thumb' | 'card' | 'itemslist';
@@ -53,22 +55,44 @@ const { route } = useRoute();
 const categoryName = computed(() => {
     return props.category?.name || 'Category';
 });
+
+const categoryColor = computed(() => {
+    return props.category?.color || '#1ABCFE';
+});
 </script>
 
 <template>
     <Head :title="`${categoryName} - Subcategories`" />
     <WebLayout mainClass=" bgc-white">
-        <!-- Sell/Rent Home Section - Right after search bar -->
-
-        <div class="container mx-auto  py-2">
-
+        <div class="container mx-auto py-2">
             <!-- Page Header -->
-
             <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
-                <!-- LEFT PANEL -->
-                <!-- Subcategories Section -->
+                <!-- Category Header -->
+                <div class="mb-6 rounded-lg bg-white shadow-sm p-6">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="flex h-16 w-16 items-center justify-center rounded-full"
+                            :style="{
+                                backgroundColor: categoryColor,
+                                color: 'white'
+                            }"
+                        >
+                            <span class="text-2xl font-bold">
+                                {{ categoryName.charAt(0).toUpperCase() }}
+                            </span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">
+                                {{ categoryName }}
+                            </h1>
+                            <p v-if="props.category?.description" class="text-gray-600 mt-2">
+                                {{ props.category.description }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
 
-            
+                <!-- Subcategories Section -->
                 <SubcategorySection v-if="subcategory_style === 'thumb'" 
                     :subcategories="subcategories"
                     :category-name="categoryName"
@@ -77,7 +101,6 @@ const categoryName = computed(() => {
                 :subcategories="subcategories"
                 :category-name="categoryName"
             />
-
             <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'" 
                 :subcategories="subcategories"
                 :category-name="categoryName"
@@ -90,8 +113,6 @@ const categoryName = computed(() => {
                 
                 <LocationsSection :padding="false" />
             </div>
-
-
         </div>
     </WebLayout>
 </template>
