@@ -4,7 +4,7 @@
       'fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-99999 border-r border-gray-200',
       {
         'lg:w-[290px]': isExpanded || isMobileOpen || isHovered,
-        'lg:w-[90px]': !isExpanded && !isHovered,
+        'lg:w-[70px]': !isExpanded && !isHovered,
         'translate-x-0 w-[290px]': isMobileOpen,
         '-translate-x-full': !isMobileOpen,
         'lg:translate-x-0': true,
@@ -15,8 +15,8 @@
   >
     <div
       :class="[
-        'py-4 flex flex-shrink-0',
-        !isExpanded && !isHovered ? 'lg:justify-start' : 'justify-start',
+        'pb-4 pt-2 flex flex-shrink-0',
+        !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
       ]"
     >
       <Link :href="route('admin.dashboard')">
@@ -55,7 +55,7 @@
               :class="[
                 'mb-4 text-xs uppercase flex leading-[20px] text-gray-400',
                 !isExpanded && !isHovered
-                  ? 'lg:justify-start'
+                  ? 'lg:justify-center'
                   : 'justify-start',
               ]"
             >
@@ -64,19 +64,19 @@
               </template>
               <HorizontalDots v-else />
             </h2>
-            <ul class="flex flex-col gap-4">
+            <ul class="flex flex-col gap-3">
               <li v-for="(item, index) in menuGroup.items" :key="item.name">
                 <button
                   v-if="item.subItems"
                   @click="toggleSubmenu(groupIndex, index)"
                   :class="[
-                    'menu-item group w-full flex items-center gap-1.5 text-black-light',
+                    'menu-item group w-full flex items-center gap-1.5 text-black-light py-1',
                     {
                       'menu-item-active': isSubmenuOpen(groupIndex, index),
                       'menu-item-inactive': !isSubmenuOpen(groupIndex, index),
                     },
                     !isExpanded && !isHovered
-                      ? 'lg:justify-start'
+                      ? 'lg:justify-center'
                       : 'lg:justify-start',
                   ]"
                 >
@@ -111,18 +111,19 @@
                   v-else-if="item.route"
                   :href="route(item.route)"
                   :class="[
-                    'menu-item group flex items-center gap-1.5 text-black-light  ',
+                    'menu-item group flex items-center gap-1.5 text-black-light py-1  ',
                     {
                       'menu-item-active': isActive(item.route),
                       'menu-item-inactive': !isActive(item.route),
                     },
                     !isExpanded && !isHovered
-                      ? 'lg:justify-start'
+                      ? 'lg:justify-center'
                       : 'lg:justify-start',
                   ]"
                 >
                   <span
                     :class="[
+                        '',
                       isActive(item.route)
                         ? 'menu-item-icon-active'
                         : 'menu-item-icon-inactive',
@@ -163,7 +164,7 @@
                               ),
                             },
                             !isExpanded && !isHovered
-                              ? 'lg:justify-start'
+                              ? 'lg:justify-center'
                               : 'lg:justify-start',
                             ]"
                         >
