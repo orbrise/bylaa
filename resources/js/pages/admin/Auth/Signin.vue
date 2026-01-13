@@ -193,9 +193,7 @@
                                 <img width="231" height="48" :src="asset('assets/web/images/logo/Bylaa_logo.png')"
                                     alt="Logo" />
                             </Link>
-                            <p class="text-center text-gray-400 dark:text-white/60">
-                                Free and Open-Source Tailwind CSS Admin Dashboard Template
-                            </p>
+                           
                         </div>
                     </div>
                 </div>

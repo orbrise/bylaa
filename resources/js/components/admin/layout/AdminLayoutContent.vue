@@ -4,10 +4,10 @@
     <Backdrop />
     <div
       class="flex-1 flex flex-col transition-all duration-300 ease-in-out overflow-hidden min-w-0"
-      :class="[isExpanded || isHovered ? 'lg:ml-[290px]' : 'lg:ml-[90px]']"
+      :class="[isExpanded || isHovered ? 'lg:ml-[290px]' : 'lg:ml-[70px]']"
     >
       <app-header />
-      <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 mx-auto w-full max-w-screen-2xl md:p-6 min-w-0">
+      <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 mx-auto w-full max-w-screen-2xl md:px-6 md:py-5 min-w-0">
         <div class="w-full min-w-0">
           <slot></slot>
         </div>
