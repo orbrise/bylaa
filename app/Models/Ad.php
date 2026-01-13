@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use App\Models\CategoryAttribute;
+use App\Models\CustomField;
 
 class Ad extends Model
 {
@@ -89,35 +89,44 @@ class Ad extends Model
     }
 
     /**
-     * Get all custom attributes for the ad.
+     * Get all custom fields for the ad.
      */
-    public function attributes(): HasMany
+    public function customFields(): HasMany
     {
-        return $this->hasMany(AdAttribute::class);
+        return $this->hasMany(AdCustomField::class);
     }
 
     /**
-     * Get attribute value by category attribute slug.
+     * Get all custom attributes for the ad (deprecated - use customFields).
+     * @deprecated Use customFields() instead
+     */
+    public function attributes(): HasMany
+    {
+        return $this->customFields();
+    }
+
+    /**
+     * Get custom field value by custom field slug.
      */
     public function getAttributeValueBySlug(string $slug): mixed
     {
-        $adAttribute = $this->attributes()
-            ->whereHas('categoryAttribute', function ($query) use ($slug) {
+        $adCustomField = $this->customFields()
+            ->whereHas('customField', function ($query) use ($slug) {
                 $query->where('slug', $slug);
             })
             ->first();
 
-        return $adAttribute?->display_value;
+        return $adCustomField?->display_value;
     }
 
     /**
-     * Set or update an attribute value by category attribute slug.
+     * Set or update a custom field value by custom field slug.
      *
-     * @param string $slug Category attribute slug
+     * @param string $slug Custom field slug
      * @param mixed $value The value to set
-     * @return AdAttribute
+     * @return AdCustomField
      */
-    public function setAttributeValue(string $slug, mixed $value): AdAttribute
+    public function setAttributeValue(string $slug, mixed $value): AdCustomField
     {
         // Get category IDs to check (current category and parent category)
         $categoryIds = [$this->category_id];
@@ -125,33 +134,33 @@ class Ad extends Model
             $categoryIds[] = $this->category->parent_id;
         }
 
-        // Try to find the attribute in current category first, then parent category
-        $categoryAttribute = CategoryAttribute::where('slug', $slug)
+        // Try to find the custom field in current category first, then parent category
+        $customField = CustomField::where('slug', $slug)
             ->whereIn('category_id', $categoryIds)
             ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$this->category_id])
             ->first();
 
-        if (!$categoryAttribute) {
+        if (!$customField) {
             throw new \Illuminate\Database\Eloquent\ModelNotFoundException(
-                "CategoryAttribute with slug '{$slug}' not found for category ID {$this->category_id}"
+                "CustomField with slug '{$slug}' not found for category ID {$this->category_id}"
             );
         }
 
         $data = [
-            'category_attribute_id' => $categoryAttribute->id,
+            'custom_field_id' => $customField->id,
             'value' => is_array($value) ? json_encode($value) : (string) $value,
         ];
 
-        // Set typed value based on attribute type
-        match ($categoryAttribute->type) {
+        // Set typed value based on custom field type
+        match ($customField->type) {
             'number' => $data['value_number'] = is_numeric($value) ? (float) $value : null,
             'date' => $data['value_date'] = $value ? \Carbon\Carbon::parse($value)->format('Y-m-d') : null,
             'boolean', 'checkbox' => $data['value_boolean'] = filter_var($value, FILTER_VALIDATE_BOOLEAN),
             default => $data['value_text'] = (string) $value,
         };
 
-        return $this->attributes()->updateOrCreate(
-            ['category_attribute_id' => $categoryAttribute->id],
+        return $this->customFields()->updateOrCreate(
+            ['custom_field_id' => $customField->id],
             $data
         );
     }
@@ -170,17 +179,17 @@ class Ad extends Model
     }
 
     /**
-     * Get all attribute values as key-value pairs (slug => value).
+     * Get all custom field values as key-value pairs (slug => value).
      *
      * @return array
      */
     public function getAttributeValues(): array
     {
-        return $this->attributes()
-            ->with('categoryAttribute')
+        return $this->customFields()
+            ->with('customField')
             ->get()
-            ->mapWithKeys(function ($adAttribute) {
-                return [$adAttribute->categoryAttribute->slug => $adAttribute->display_value];
+            ->mapWithKeys(function ($adCustomField) {
+                return [$adCustomField->customField->slug => $adCustomField->display_value];
             })
             ->toArray();
     }

@@ -110,7 +110,7 @@ class AdminAdController extends Controller
      */
     public function show(Ad $ad): Response
     {
-        $ad->load(['user', 'category', 'images', 'attributes.categoryAttribute']);
+        $ad->load(['user', 'category', 'images', 'customFields.customField']);
 
         return Inertia::render('admin/Ads/Show', [
             'ad' => $ad,
@@ -132,7 +132,7 @@ class AdminAdController extends Controller
 
         $users = User::orderBy('name')->get(['id', 'name', 'email']);
 
-        $ad->load(['images', 'attributes.categoryAttribute']);
+        $ad->load(['images', 'customFields.customField']);
 
         return Inertia::render('admin/Ads/Edit', [
             'ad' => $ad,

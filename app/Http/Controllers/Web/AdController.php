@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Models\Category;
-use App\Models\CategoryAttribute;
+use App\Models\CustomField;
 use App\Services\AdService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -120,9 +120,9 @@ class AdController extends Controller
             return response()->json(['attributes' => []]);
         }
 
-        $category = Category::with(['activeAttributes' => function ($query) {
+        $category = Category::with(['activeCustomFields' => function ($query) {
             $query->orderBy('sort_order');
-        }, 'parent.activeAttributes' => function ($query) {
+        }, 'parent.activeCustomFields' => function ($query) {
             $query->orderBy('sort_order');
         }])->find($categoryId);
 
@@ -132,9 +132,9 @@ class AdController extends Controller
 
         $allAttributes = collect();
 
-        // Load attributes from parent category (main category) if exists
-        if ($category->parent && $category->parent->activeAttributes) {
-            $parentAttributes = $category->parent->activeAttributes->map(function ($attr) {
+        // Load custom fields from parent category (main category) if exists
+        if ($category->parent && $category->parent->activeCustomFields) {
+            $parentAttributes = $category->parent->activeCustomFields->map(function ($attr) {
                 return [
                     'id' => $attr->id,
                     'name' => $attr->name,
@@ -150,9 +150,9 @@ class AdController extends Controller
             $allAttributes = $allAttributes->merge($parentAttributes);
         }
 
-        // Load attributes from current category (subcategory)
-        if ($category->activeAttributes) {
-            $categoryAttributes = $category->activeAttributes->map(function ($attr) {
+        // Load custom fields from current category (subcategory)
+        if ($category->activeCustomFields) {
+            $categoryAttributes = $category->activeCustomFields->map(function ($attr) {
                 return [
                     'id' => $attr->id,
                     'name' => $attr->name,
@@ -168,10 +168,10 @@ class AdController extends Controller
             $allAttributes = $allAttributes->merge($categoryAttributes);
         }
 
-        // Remove duplicates by slug (subcategory attributes override parent attributes)
+        // Remove duplicates by slug (subcategory custom fields override parent custom fields)
         $uniqueAttributes = $allAttributes->unique('slug')->values();
 
-        return response()->json(['attributes' => $uniqueAttributes]);
+        return response()->json(['attributes' => $uniqueAttributes, 'customFields' => $uniqueAttributes]);
     }
 
     /**

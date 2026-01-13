@@ -284,7 +284,7 @@ const menuGroups = [
         name: "Category",
         subItems: [
           { name: "Categories", route: "admin.categories.index", pro: false },
-          { name: "Attributes", route: "admin.attributes.index", pro: false },
+          { name: "Custom Fields", route: "admin.custom-fields.index", pro: false },
         ],
       },
       {

@@ -16,6 +16,39 @@
         </Link>
       </div>
 
+      <!-- Bulk Actions Bar -->
+      <div v-if="selectedCategories.length > 0" class="flex items-center justify-between p-4 bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg">
+        <div class="text-sm text-gray-700 dark:text-gray-300">
+          <span class="font-medium">{{ selectedCategories.length }}</span> categor{{ selectedCategories.length === 1 ? 'y' : 'ies' }} selected
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            @click="bulkAction('activate')"
+            class="px-3 py-1.5 text-sm font-medium text-success-700 bg-success-100 hover:bg-success-200 dark:bg-success-900/30 dark:text-success-300 dark:hover:bg-success-900/50 rounded-lg transition-colors"
+          >
+            Activate
+          </button>
+          <button
+            @click="bulkAction('deactivate')"
+            class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          >
+            Deactivate
+          </button>
+          <button
+            @click="bulkAction('delete')"
+            class="px-3 py-1.5 text-sm font-medium text-red-700 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50 rounded-lg transition-colors"
+          >
+            Delete
+          </button>
+          <button
+            @click="selectedCategories = []"
+            class="px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
       <!-- Search -->
       <div class="flex items-center gap-4">
         <div class="flex-1">
@@ -35,84 +68,141 @@
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Thumb</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Icon</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Slug</th>
+                <th class="px-6 py-3 text-left w-12">
+                  <input
+                    type="checkbox"
+                    :checked="selectedCategories.length === categories.data.length && categories.data.length > 0"
+                    :indeterminate="selectedCategories.length > 0 && selectedCategories.length < categories.data.length"
+                    @change="toggleSelectAll"
+                    class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                  />
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer" @click="toggleSort('name')">
+                  Name
+                  <span v-if="sortField === 'name'" class="ml-1">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+                </th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Subcategories</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Custom Fields</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer" @click="toggleSort('is_active')">
+                  Active
+                  <span v-if="sortField === 'is_active'" class="ml-1">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
+                </th>
                 <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="category in categories.data" :key="category.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div v-if="category.thumb_image" class="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
-                    <img :src="getImageUrl(category.thumb_image)" :alt="category.name" class="w-full h-full object-cover" />
-                  </div>
-                  <div v-else class="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                    <span class="text-xs text-gray-400">No image</span>
-                  </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div v-if="category.icon" class="w-8 h-8 flex items-center justify-center">
-                    <img v-if="isImageUrl(category.icon)" :src="category.icon" :alt="category.name" class="w-full h-full object-contain" />
-                    <div v-else v-html="category.icon"></div>
-                  </div>
-                  <div v-else class="w-8 h-8 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                    <span class="text-xs text-gray-400">—</span>
-                  </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <Link :href="route('admin.categories.show', { category: category.id })" class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
-                    {{ category.name }}
-                  </Link>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ category.slug }}</div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm text-gray-500 dark:text-gray-400">
+              <template v-for="category in categories.data" :key="category.id">
+                <!-- Main Row -->
+                <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+                  <td class="px-6 py-4">
+                    <input
+                      type="checkbox"
+                      :value="category.id"
+                      v-model="selectedCategories"
+                      class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                    />
+                  </td>
+          
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-2">
+                      <button
+                        @click="toggleRow(category.id)"
+                        class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
+                      >
+                        <ChevronDownIcon v-if="!expandedRows.includes(category.id)" class="w-4 h-4 text-gray-400" />
+                        <ChevronUpIcon v-else class="w-4 h-4 text-gray-400" />
+                      </button>
+                      <Link 
+                        :href="route('admin.categories.show', { category: category.id })" 
+                        class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 hover:underline"
+                      >
+                        {{ category.name }}
+                      </Link>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
-                      {{ category.children_count || 0 }} subcategories
+                      {{ category.children_count || 0 }} subcategor{{ (category.children_count || 0) === 1 ? 'y' : 'ies' }}
                     </span>
-                  </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <span :class="category.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
-                    {{ category.is_active ? 'Active' : 'Inactive' }}
-                  </span>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ formatDate(category.created_at) }}</div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right">
-                  <div class="flex items-center justify-end gap-2">
-                    <Link 
-                      :href="route('admin.categories.show', { category: category.id })" 
-                      class="p-2 text-brand-500 hover:text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 rounded-lg transition-colors"
-                      title="View Details"
-                    >
-                      <EyeIcon class="w-5 h-5" />
-                    </Link>
-                    <Link 
-                      :href="route('admin.categories.attributes', { category: category.id })" 
-                      class="p-2 text-purple-500 hover:text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-500/10 rounded-lg transition-colors"
-                      title="Attributes"
-                    >
-                      <AttributesIcon class="w-5 h-5" />
-                    </Link>
-                    <button 
-                      @click="deleteCategory(category)"
-                      class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
-                      title="Delete"
-                    >
-                      <TrashIcon class="w-5 h-5" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">
+                      {{ category.custom_fields_count || 0 }} custom field{{ (category.custom_fields_count || 0) === 1 ? '' : 's' }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        :checked="category.is_active"
+                        @change="toggleStatus(category)"
+                        class="sr-only peer"
+                      />
+                      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-brand-500"></div>
+                    </label>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <Link 
+                        :href="route('admin.categories.edit', { category: category.id })" 
+                        class="p-2 text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-lg transition-colors"
+                        title="Edit"
+                      >
+                        <EditIcon class="w-5 h-5" />
+                      </Link>
+                      <button 
+                        @click="deleteCategory(category)"
+                        class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                        title="Delete"
+                      >
+                        <TrashIcon class="w-5 h-5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Expanded Details Row -->
+                <tr v-if="expandedRows.includes(category.id)" class="bg-gray-50 dark:bg-gray-800/30">
+                  <td colspan="8" class="px-6 py-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      <div>
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">ID</label>
+                        <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ category.id }}</p>
+                      </div>
+                      <div>
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Slug</label>
+                        <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ category.slug }}</p>
+                      </div>
+                      <div>
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Description</label>
+                        <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ category.description || '—' }}</p>
+                      </div>
+                      <div>
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Picture</label>
+                        <div class="mt-1">
+                          <div v-if="category.thumb_image" class="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
+                            <img :src="getImageUrl(category.thumb_image)" :alt="category.name" class="w-full h-full object-cover" />
+                          </div>
+                          <span v-else class="text-xs text-gray-400">No image</span>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Icon</label>
+                        <div class="mt-1">
+                          <div v-if="category.icon" class="w-8 h-8 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                            <img v-if="isImageUrl(category.icon)" :src="category.icon" :alt="category.name" class="w-full h-full object-contain" />
+                            <div v-else v-html="category.icon" class="w-full h-full flex items-center justify-center"></div>
+                          </div>
+                          <span v-else class="text-xs text-gray-400">No icon</span>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Created</label>
+                        <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(category.created_at) }}</p>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </template>
               <tr v-if="categories.data.length === 0">
                 <td colspan="8" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                   No categories found
@@ -152,21 +242,25 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Head, Link, router } from '@inertiajs/vue3'
+import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
-import { EyeIcon, AttributesIcon, TrashIcon } from '@/icons'
+import { EditIcon, TrashIcon, ChevronDownIcon, ChevronUpIcon } from '@/icons'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 
 const { route } = useRoute()
+const { confirm, success, error } = useSweetAlert()
 
 interface Category {
   id: number
   name: string
   slug: string
+  description?: string
   is_active: boolean
   created_at: string
   children_count?: number
+  custom_fields_count?: number
   thumb_image?: string
   icon?: string
 }
@@ -188,6 +282,10 @@ interface Props {
 const props = defineProps<Props>()
 
 const search = ref(props.filters.search || '')
+const selectedCategories = ref<number[]>([])
+const expandedRows = ref<number[]>([])
+const sortField = ref<string | null>(null)
+const sortDirection = ref<'asc' | 'desc'>('asc')
 
 const handleSearch = useDebounceFn(() => {
   router.get(route('admin.categories.index'), { search: search.value }, {
@@ -195,6 +293,84 @@ const handleSearch = useDebounceFn(() => {
     preserveScroll: true,
   })
 }, 300)
+
+const toggleRow = (categoryId: number) => {
+  const index = expandedRows.value.indexOf(categoryId)
+  if (index > -1) {
+    expandedRows.value.splice(index, 1)
+  } else {
+    expandedRows.value.push(categoryId)
+  }
+}
+
+const toggleSelectAll = () => {
+  if (selectedCategories.value.length === props.categories.data.length) {
+    selectedCategories.value = []
+  } else {
+    selectedCategories.value = props.categories.data.map(c => c.id)
+  }
+}
+
+const toggleSort = (field: string) => {
+  if (sortField.value === field) {
+    sortDirection.value = sortDirection.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    sortField.value = field
+    sortDirection.value = 'asc'
+  }
+  // TODO: Implement actual sorting on backend
+}
+
+const toggleStatus = async (category: Category) => {
+  router.put(route('admin.categories.update', { category: category.id }), {
+    is_active: !category.is_active
+  }, {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => {
+      // Update local state immediately for better UX
+      const cat = props.categories.data.find(c => c.id === category.id)
+      if (cat) {
+        cat.is_active = !category.is_active
+      }
+    },
+    onError: () => {
+      error('Failed to update category status.')
+    }
+  })
+}
+
+const bulkAction = async (action: string) => {
+  if (selectedCategories.value.length === 0) {
+    error('Please select at least one category.')
+    return
+  }
+
+  const actionText = action === 'delete' ? 'delete' : action === 'activate' ? 'activate' : 'deactivate'
+  const result = await confirm(
+    `Are you sure you want to ${actionText} ${selectedCategories.value.length} categor${selectedCategories.value.length === 1 ? 'y' : 'ies'}?`,
+    `Bulk ${actionText.charAt(0).toUpperCase() + actionText.slice(1)}?`
+  )
+
+  if (result.isConfirmed) {
+    const form = useForm({
+      ids: selectedCategories.value,
+      action: action
+    })
+
+    form.post(route('admin.categories.bulk-update'), {
+      preserveScroll: true,
+      onSuccess: () => {
+        selectedCategories.value = []
+        success(`Categories ${actionText}d successfully!`)
+        router.reload()
+      },
+      onError: () => {
+        error('Failed to perform bulk action.')
+      }
+    })
+  }
+}
 
 const formatDate = (date: string) => {
   if (!date) return ''
@@ -212,19 +388,29 @@ const getImageUrl = (path: string) => {
 
 const isImageUrl = (icon: string) => {
   if (!icon) return false
-  // Check if it's an image URL or starts with /storage/
+  // Check if it's an image URL or starts with /storage/ or /
+  // If it contains <svg, it's SVG HTML code, not an image URL
+  if (icon.trim().toLowerCase().includes('<svg')) return false
   return icon.startsWith('http') || icon.startsWith('/storage/') || icon.startsWith('/')
 }
 
-const deleteCategory = (category: Category) => {
-  if (confirm(`Are you sure you want to delete "${category.name}"? This action cannot be undone.`)) {
+const deleteCategory = async (category: Category) => {
+  const result = await confirm(
+    `Are you sure you want to delete "${category.name}"? This action cannot be undone.`,
+    'Delete Category?'
+  )
+
+  if (result.isConfirmed) {
     router.delete(route('admin.categories.destroy', { category: category.id }), {
       preserveScroll: true,
       onSuccess: () => {
+        success('Category deleted successfully!')
         router.reload()
       },
+      onError: () => {
+        error('Failed to delete category.')
+      }
     })
   }
 }
 </script>
-

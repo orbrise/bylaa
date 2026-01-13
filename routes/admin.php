@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAdController;
-use App\Http\Controllers\Admin\AdminAttributeController;
+use App\Http\Controllers\Admin\AdminCustomFieldController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -62,6 +62,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/', [AdminCategoryController::class, 'index'])->name('index');
         Route::get('/create', [AdminCategoryController::class, 'create'])->name('create');
         Route::post('/', [AdminCategoryController::class, 'store'])->name('store');
+        Route::post('/bulk-update', [AdminCategoryController::class, 'bulkUpdate'])->name('bulk-update');
         Route::get('/{category}', [AdminCategoryController::class, 'show'])->name('show');
         Route::get('/{category}/edit', [AdminCategoryController::class, 'edit'])->name('edit');
         Route::put('/{category}', [AdminCategoryController::class, 'update'])->name('update');
@@ -75,16 +76,16 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::delete('/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'destroySubcategory'])->name('subcategories.destroy');
     });
     
-    // Category Attributes
-    Route::get('/categories/{category}/attributes', [AdminAttributeController::class, 'categoryAttributes'])->name('categories.attributes');
-    Route::get('/categories/{category}/attributes/create', [AdminAttributeController::class, 'create'])->name('categories.attributes.create');
-    Route::post('/categories/{category}/attributes', [AdminAttributeController::class, 'store'])->name('categories.attributes.store');
-    Route::get('/categories/{category}/attributes/{attribute}/edit', [AdminAttributeController::class, 'edit'])->name('categories.attributes.edit');
-    Route::put('/categories/{category}/attributes/{attribute}', [AdminAttributeController::class, 'update'])->name('categories.attributes.update');
-    Route::delete('/categories/{category}/attributes/{attribute}', [AdminAttributeController::class, 'destroy'])->name('categories.attributes.destroy');
+    // Category Custom Fields
+    Route::get('/categories/{category}/custom-fields', [AdminCustomFieldController::class, 'categoryCustomFields'])->name('categories.custom-fields');
+    Route::get('/categories/{category}/custom-fields/create', [AdminCustomFieldController::class, 'create'])->name('categories.custom-fields.create');
+    Route::post('/categories/{category}/custom-fields', [AdminCustomFieldController::class, 'store'])->name('categories.custom-fields.store');
+    Route::get('/categories/{category}/custom-fields/{customField}/edit', [AdminCustomFieldController::class, 'edit'])->name('categories.custom-fields.edit');
+    Route::put('/categories/{category}/custom-fields/{customField}', [AdminCustomFieldController::class, 'update'])->name('categories.custom-fields.update');
+    Route::delete('/categories/{category}/custom-fields/{customField}', [AdminCustomFieldController::class, 'destroy'])->name('categories.custom-fields.destroy');
     
-    // Attributes (All)
-    Route::get('/attributes', [AdminAttributeController::class, 'index'])->name('attributes.index');
+    // Custom Fields (All)
+    Route::get('/custom-fields', [AdminCustomFieldController::class, 'index'])->name('custom-fields.index');
     
     // Ads
     Route::prefix('ads')->name('ads.')->group(function () {

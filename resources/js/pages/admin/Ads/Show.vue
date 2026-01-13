@@ -68,7 +68,7 @@
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Attributes</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div v-for="attr in ad.attributes" :key="attr.id" class="flex items-start">
-                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 w-32">{{ attr.category_attribute?.name || 'Attribute' }}:</span>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 w-32">{{ attr.custom_field?.name || attr.category_attribute?.name || 'Custom Field' }}:</span>
                 <span class="text-sm text-gray-800 dark:text-white/90">{{ attr.display_value || '-' }}</span>
               </div>
             </div>
@@ -208,16 +208,17 @@ interface Category {
   name: string
 }
 
-interface CategoryAttribute {
+interface CustomField {
   id: number
   name: string
   slug: string
 }
 
-interface AdAttribute {
+interface AdCustomField {
   id: number
   display_value: string
-  category_attribute?: CategoryAttribute
+  custom_field?: CustomField
+  category_attribute?: CustomField // Backward compatibility
 }
 
 interface AdImage {
