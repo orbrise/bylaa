@@ -3,9 +3,12 @@ import BlogSection from '@/components/web/pages/home/BlogSection.vue';
 import EmiratesSection from '@/components/web/general/EmiratesSection.vue';
 import InfoSection from '@/components/web/pages/home/InfoSection.vue';
 import LocationsSection from '@/components/web/general/LocationsSection.vue';
+import PopularLocationList from '@/components/web/general/PopularLocationList.vue';
 import RecentAdsSection from '@/components/web/pages/home/RecentAdsSection.vue';
 import SellRentHomeSection from '@/components/web/pages/home/SellRentHomeSection.vue';
 import SubcategorySection from '@/components/web/pages/subcategory/SubcategorySection.vue';
+import SubcategoryCardSection from '@/components/web/pages/subcategory/SubcategoryCardSection.vue';
+import SubcategoryItemsListSection from '@/components/web/pages/subcategory/SubcategoryItemsListSection.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -20,6 +23,12 @@ interface Subcategory {
     description?: string | null;
 }
 
+interface Location {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 interface Props {
     category?: {
         id: number;
@@ -28,11 +37,15 @@ interface Props {
         description?: string | null;
     };
     subcategories?: Subcategory[];
+    subcategory_style?: 'thumb' | 'card' | 'itemslist';
+    popularLocations?: Location[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     category: undefined,
     subcategories: () => [],
+    subcategory_style: () => 'thumb',
+    popularLocations: () => [],
 });
 
 const { route } = useRoute();
@@ -54,11 +67,27 @@ const categoryName = computed(() => {
             <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
                 <!-- LEFT PANEL -->
                 <!-- Subcategories Section -->
-                <SubcategorySection
+
+            
+                <SubcategorySection v-if="subcategory_style === 'thumb'" 
                     :subcategories="subcategories"
                     :category-name="categoryName"
                 />
+                <SubcategoryCardSection v-else-if="subcategory_style === 'card'" 
+                :subcategories="subcategories"
+                :category-name="categoryName"
+            />
 
+            <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'" 
+                :subcategories="subcategories"
+                :category-name="categoryName"
+            />
+              
+                <PopularLocationList 
+                    :locations="popularLocations"
+                    :padding="false"
+                />
+                
                 <LocationsSection :padding="false" />
             </div>
 

@@ -14,9 +14,11 @@
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Create Category</h1>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">
+          {{ parent ? `Create Subcategory under ${parent.name}` : 'Create Category' }}
+        </h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Add a new main category
+          {{ parent ? `Add a new subcategory under ${parent.name}` : 'Add a new category' }}
         </p>
       </div>
 
@@ -57,6 +59,25 @@
             />
             <p v-if="form.errors.slug" class="mt-1 text-sm text-red-600 dark:text-red-400">
               {{ form.errors.slug }}
+            </p>
+          </div>
+
+          <!-- Parent Category -->
+          <div>
+            <label for="parent_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Parent Category
+            </label>
+            <SearchableSelect
+              id="parent_id"
+              v-model="form.parent_id"
+              :options="parentCategoryOptions"
+              placeholder="None (Main Category)"
+            />
+            <p v-if="form.errors.parent_id" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.parent_id }}
+            </p>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Select a parent category to make this a subcategory, or leave as "None" for a main category.
             </p>
           </div>
 
@@ -185,23 +206,77 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
+import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
 
 const { route } = useRoute()
+
+interface ParentCategory {
+  id: number
+  name: string
+  slug: string
+  parent_id?: number | null
+  level: number
+}
+
+interface Props {
+  parent?: {
+    id: number
+    name: string
+    slug: string
+  } | null
+  availableParents?: ParentCategory[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  parent: null,
+  availableParents: () => [],
+})
 
 const form = useForm({
   name: '',
   slug: '',
   description: '',
+  parent_id: props.parent?.id || null,
   sort_order: 0,
   is_active: true,
   icon: '',
   icon_file: null as File | null,
   thumb_image: null as File | null,
   thumb_image_preview: '',
+})
+
+const getCategoryIndent = (level: number) => {
+  return '  '.repeat(level - 1) + (level > 1 ? '└─ ' : '')
+}
+
+// Transform categories to options format for SearchableSelect
+const parentCategoryOptions = computed(() => {
+  return props.availableParents.map(cat => ({
+    value: cat.id,
+    label: `${getCategoryIndent(cat.level)}${cat.name}`,
+  }))
+})
+
+// Transform form data before submission to exclude preview fields and ensure proper formatting
+form.transform((data) => {
+  const { thumb_image_preview, ...formData } = data
+  
+  // Ensure required fields are strings (not undefined)
+  return {
+    name: String(formData.name || ''),
+    slug: String(formData.slug || ''),
+    description: formData.description || null,
+    parent_id: formData.parent_id || null,
+    sort_order: Number(formData.sort_order) || 0,
+    is_active: Boolean(formData.is_active),
+    icon: formData.icon || null,
+    icon_file: formData.icon_file || null,
+    thumb_image: formData.thumb_image || null,
+  }
 })
 
 const generateSlug = () => {
@@ -236,26 +311,14 @@ const handleIconFileChange = async (event: Event) => {
 }
 
 const submit = () => {
-  const formData = new FormData()
-  formData.append('name', form.name)
-  formData.append('slug', form.slug)
-  formData.append('description', form.description || '')
-  formData.append('sort_order', String(form.sort_order || 0))
-  formData.append('is_active', form.is_active ? '1' : '0')
-  
-  if (form.icon_file) {
-    formData.append('icon_file', form.icon_file)
-  } else if (form.icon) {
-    formData.append('icon', form.icon)
+  // Ensure all required fields are present
+  if (!form.name || !form.slug) {
+    return
   }
   
-  if (form.thumb_image) {
-    formData.append('thumb_image', form.thumb_image)
-  }
-
   form.post(route('admin.categories.store'), {
     forceFormData: true,
-    data: formData,
+    preserveScroll: true,
   })
 }
 </script>

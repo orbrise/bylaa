@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -12,18 +13,38 @@ use Inertia\Response;
 class AdminCategoryController extends Controller
 {
     /**
-     * Display a listing of main categories (categories with no parent).
+     * Display a listing of categories (main categories or children of a parent).
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
-        $categories = Category::query()
-            ->whereNull('parent_id') // Only show main categories
+        $parentId = $request->query('parent');
+        $parent = null;
+        $breadcrumbs = [];
+
+        $query = Category::query()
             ->withCount('children') // Count subcategories
             ->withCount('customFields') // Count custom fields
             ->when($request->search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%");
-            })
+            });
+
+        // If parent_id is provided, show its children; otherwise show main categories
+        if ($parentId) {
+            $parent = Category::find($parentId);
+            if ($parent) {
+                $query->where('parent_id', $parent->id);
+                $breadcrumbs = $parent->path; // Get full path for breadcrumbs
+            } else {
+                // Invalid parent_id, redirect to main categories
+                return redirect()->route('admin.categories.index')
+                    ->with('error', 'Invalid parent category.');
+            }
+        } else {
+            $query->whereNull('parent_id');
+        }
+
+        $categories = $query
             ->orderBy('sort_order')
             ->orderBy('name')
             ->paginate(15)
@@ -31,16 +52,53 @@ class AdminCategoryController extends Controller
 
         return Inertia::render('admin/Categories/Index', [
             'categories' => $categories,
-            'filters' => $request->only(['search']),
+            'parent' => $parent ? [
+                'id' => $parent->id,
+                'name' => $parent->name,
+                'slug' => $parent->slug,
+                'parent_id' => $parent->parent_id,
+            ] : null,
+            'breadcrumbs' => collect($breadcrumbs)->map(function ($crumb) {
+                return [
+                    'id' => $crumb->id,
+                    'name' => $crumb->name,
+                    'slug' => $crumb->slug,
+                ];
+            })->toArray(),
+            'filters' => $request->only(['search', 'parent']),
         ]);
     }
 
     /**
      * Show the form for creating a new category.
      */
-    public function create(): Response
+    public function create(Request $request): Response|RedirectResponse
     {
-        return Inertia::render('admin/Categories/Create');
+        $parentId = $request->query('parent');
+        $parent = null;
+        
+        if ($parentId) {
+            $parent = Category::find($parentId);
+            if (!$parent) {
+                return redirect()->route('admin.categories.index')
+                    ->with('error', 'Invalid parent category.');
+            }
+        }
+
+        // Get all categories for parent dropdown (excluding none, as we want to allow creating main categories)
+        $availableParents = Category::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'parent_id', 'level']);
+
+        return Inertia::render('admin/Categories/Create', [
+            'parent' => $parent ? [
+                'id' => $parent->id,
+                'name' => $parent->name,
+                'slug' => $parent->slug,
+            ] : null,
+            'availableParents' => $availableParents,
+        ]);
     }
 
     /**
@@ -54,10 +112,15 @@ class AdminCategoryController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
             'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
         ]);
+
+        $parentId = $validated['parent_id'] ?? null;
+        $parent = $parentId ? Category::find($parentId) : null;
+        $level = $parent ? ($parent->level + 1) : 1;
 
         $data = [
             'name' => $validated['name'],
@@ -65,7 +128,8 @@ class AdminCategoryController extends Controller
             'description' => $validated['description'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $validated['is_active'] ?? true,
-            'level' => 1,
+            'parent_id' => $parentId,
+            'level' => $level,
         ];
 
         // Handle icon - can be SVG code string or SVG file
@@ -82,6 +146,12 @@ class AdminCategoryController extends Controller
         }
 
         $category = Category::create($data);
+
+        // If it's a subcategory, redirect to parent's subcategories list
+        if ($parentId) {
+            return redirect()->route('admin.categories.index', ['parent' => $parentId])
+                ->with('success', 'Subcategory created successfully.');
+        }
 
         return redirect()->route('admin.categories.show', $category)
             ->with('success', 'Category created successfully.');
@@ -108,8 +178,32 @@ class AdminCategoryController extends Controller
      */
     public function edit(Category $category): Response
     {
+        // Get all categories for parent dropdown, excluding:
+        // 1. The current category itself
+        // 2. All descendants of the current category (to prevent circular references)
+        $excludeIds = [$category->id];
+        
+        // Get all descendant IDs recursively
+        $getDescendantIds = function ($categoryId) use (&$getDescendantIds) {
+            $children = Category::where('parent_id', $categoryId)->pluck('id')->toArray();
+            $allDescendants = $children;
+            foreach ($children as $childId) {
+                $allDescendants = array_merge($allDescendants, $getDescendantIds($childId));
+            }
+            return $allDescendants;
+        };
+        
+        $excludeIds = array_merge($excludeIds, $getDescendantIds($category->id));
+
+        $availableParents = Category::query()
+            ->whereNotIn('id', $excludeIds)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'parent_id', 'level']);
+
         return Inertia::render('admin/Categories/Edit', [
             'category' => $category,
+            'availableParents' => $availableParents,
         ]);
     }
 
@@ -266,10 +360,40 @@ class AdminCategoryController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
             'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
         ]);
+
+        // Prevent setting parent to self or any descendant
+        $parentId = $validated['parent_id'] ?? null;
+        if ($parentId) {
+            // Check if parent is the category itself
+            if ($parentId == $category->id) {
+                return back()->withErrors(['parent_id' => 'A category cannot be its own parent.']);
+            }
+            
+            // Check if parent is a descendant
+            $getDescendantIds = function ($categoryId) use (&$getDescendantIds) {
+                $children = Category::where('parent_id', $categoryId)->pluck('id')->toArray();
+                $allDescendants = $children;
+                foreach ($children as $childId) {
+                    $allDescendants = array_merge($allDescendants, $getDescendantIds($childId));
+                }
+                return $allDescendants;
+            };
+            
+            $descendantIds = $getDescendantIds($category->id);
+            if (in_array($parentId, $descendantIds)) {
+                return back()->withErrors(['parent_id' => 'Cannot set a descendant category as parent.']);
+            }
+            
+            $parent = Category::find($parentId);
+            $level = $parent ? ($parent->level + 1) : 1;
+        } else {
+            $level = 1;
+        }
 
         $data = [
             'name' => $validated['name'],
@@ -277,6 +401,8 @@ class AdminCategoryController extends Controller
             'description' => $validated['description'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $validated['is_active'] ?? true,
+            'parent_id' => $parentId,
+            'level' => $level,
         ];
 
         // Handle icon - can be SVG code string or SVG file
@@ -330,19 +456,30 @@ class AdminCategoryController extends Controller
     /**
      * Remove the specified category.
      */
-    public function destroy(Category $category)
+    public function destroy(Request $request, Category $category)
     {
         // Check if category has children
         if ($category->children()->count() > 0) {
-            return redirect()->route('admin.categories.index')
+            $redirectParams = [];
+            if ($request->query('parent')) {
+                $redirectParams['parent'] = $request->query('parent');
+            }
+            return redirect()->route('admin.categories.index', $redirectParams)
                 ->with('error', 'Cannot delete category with subcategories. Please delete subcategories first.');
         }
 
         // Check if category has ads
         if ($category->ads()->count() > 0) {
-            return redirect()->route('admin.categories.index')
+            $redirectParams = [];
+            if ($request->query('parent')) {
+                $redirectParams['parent'] = $request->query('parent');
+            }
+            return redirect()->route('admin.categories.index', $redirectParams)
                 ->with('error', 'Cannot delete category with ads. Please reassign or delete ads first.');
         }
+
+        // Store parent_id before deletion for redirect
+        $parentId = $category->parent_id;
 
         // Delete thumb_image if exists
         if ($category->thumb_image) {
@@ -356,7 +493,15 @@ class AdminCategoryController extends Controller
 
         $category->delete();
 
-        return redirect()->route('admin.categories.index')
+        // Redirect back to parent's subcategories if it was a subcategory
+        $redirectParams = [];
+        if ($parentId) {
+            $redirectParams['parent'] = $parentId;
+        } elseif ($request->query('parent')) {
+            $redirectParams['parent'] = $request->query('parent');
+        }
+
+        return redirect()->route('admin.categories.index', $redirectParams)
             ->with('success', 'Category deleted successfully.');
     }
 
@@ -365,15 +510,24 @@ class AdminCategoryController extends Controller
      */
     public function bulkUpdate(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'ids' => ['required', 'array'],
             'ids.*' => ['required', 'integer', 'exists:categories,id'],
             'action' => ['required', 'in:activate,deactivate,delete'],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
-        $categories = Category::whereIn('id', $request->ids)
-            ->whereNull('parent_id') // Only allow bulk operations on main categories
-            ->get();
+        // Get categories - respect parent context if provided
+        $query = Category::whereIn('id', $validated['ids']);
+        
+        // If parent_id is provided, filter by it; otherwise only main categories
+        if (!empty($validated['parent_id'])) {
+            $query->where('parent_id', $validated['parent_id']);
+        } else {
+            $query->whereNull('parent_id');
+        }
+        
+        $categories = $query->get();
 
         $count = 0;
         $errors = [];
@@ -415,15 +569,20 @@ class AdminCategoryController extends Controller
             }
         }
 
-        $message = ucfirst($request->action) . 'd ' . $count . ' categor' . ($count === 1 ? 'y' : 'ies') . ' successfully.';
+        $message = ucfirst($validated['action']) . 'd ' . $count . ' categor' . ($count === 1 ? 'y' : 'ies') . ' successfully.';
+        
+        $redirectParams = [];
+        if (!empty($validated['parent_id'])) {
+            $redirectParams['parent'] = $validated['parent_id'];
+        }
         
         if (!empty($errors)) {
-            return redirect()->route('admin.categories.index')
+            return redirect()->route('admin.categories.index', $redirectParams)
                 ->with('success', $message)
                 ->with('errors', $errors);
         }
 
-        return redirect()->route('admin.categories.index')
+        return redirect()->route('admin.categories.index', $redirectParams)
             ->with('success', $message);
     }
 }

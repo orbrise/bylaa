@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\City;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,6 +27,17 @@ class CategoryController extends Controller
             abort(404);
         }
 
+        $subcategory_style= "thumb";
+
+        if($category->slug == "real-estate"){
+            $subcategory_style= "card";
+        }elseif($category->slug == "for-sale"){
+            $subcategory_style= "card";
+        }elseif($category->slug == "jobs"){
+              $subcategory_style= "itemslist";
+
+        }
+
         // Format subcategories for frontend
         $subcategories = $category->activeChildren->map(function ($subcategory) {
             return [
@@ -38,6 +50,18 @@ class CategoryController extends Controller
             ];
         });
 
+        // Fetch popular locations (cities)
+        $popularLocations = City::orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($city) {
+                return [
+                    'id' => $city->id,
+                    'name' => $city->name,
+                    'slug' => $city->slug,
+                ];
+            });
+
         return Inertia::render('web/Category', [
             'category' => [
                 'id' => $category->id,
@@ -46,6 +70,8 @@ class CategoryController extends Controller
                 'description' => $category->description,
             ],
             'subcategories' => $subcategories,
+            'subcategory_style' => $subcategory_style,
+            'popularLocations' => $popularLocations,
         ]);
     }
 }

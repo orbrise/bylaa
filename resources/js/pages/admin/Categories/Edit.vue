@@ -63,6 +63,25 @@
             </p>
           </div>
 
+          <!-- Parent Category -->
+          <div>
+            <label for="parent_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Parent Category
+            </label>
+            <SearchableSelect
+              id="parent_id"
+              v-model="form.parent_id"
+              :options="parentCategoryOptions"
+              placeholder="None (Main Category)"
+            />
+            <p v-if="form.errors.parent_id" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.parent_id }}
+            </p>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Select a parent category to make this a subcategory, or leave as "None" for a main category.
+            </p>
+          </div>
+
           <!-- Description -->
           <div>
             <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -195,10 +214,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
+import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
 
 const { route } = useRoute()
 
@@ -211,18 +231,31 @@ interface Category {
   thumb_image?: string
   icon?: string
   sort_order?: number
+  parent_id?: number | null
+}
+
+interface ParentCategory {
+  id: number
+  name: string
+  slug: string
+  parent_id?: number | null
+  level: number
 }
 
 interface Props {
   category: Category
+  availableParents?: ParentCategory[]
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  availableParents: () => [],
+})
 
 const form = useForm({
   name: props.category.name,
   slug: props.category.slug,
   description: props.category.description || '',
+  parent_id: props.category.parent_id || null,
   sort_order: props.category.sort_order || 0,
   is_active: props.category.is_active,
   icon: props.category.icon || '',
@@ -230,6 +263,36 @@ const form = useForm({
   thumb_image: null as File | null,
   thumb_image_preview: '',
   thumb_image_url: props.category.thumb_image || '',
+})
+
+const getCategoryIndent = (level: number) => {
+  return '  '.repeat(level - 1) + (level > 1 ? '└─ ' : '')
+}
+
+// Transform categories to options format for SearchableSelect
+const parentCategoryOptions = computed(() => {
+  return props.availableParents.map(cat => ({
+    value: cat.id,
+    label: `${getCategoryIndent(cat.level)}${cat.name}`,
+  }))
+})
+
+// Transform form data before submission to exclude preview/url fields and ensure proper formatting
+form.transform((data) => {
+  const { thumb_image_preview, thumb_image_url, ...formData } = data
+  
+  // Ensure required fields are strings (not undefined)
+  return {
+    name: String(formData.name || ''),
+    slug: String(formData.slug || ''),
+    description: formData.description || null,
+    parent_id: formData.parent_id || null,
+    sort_order: Number(formData.sort_order) || 0,
+    is_active: Boolean(formData.is_active),
+    icon: formData.icon || null,
+    icon_file: formData.icon_file || null,
+    thumb_image: formData.thumb_image || null,
+  }
 })
 
 const getImageUrl = (path: string) => {
@@ -259,27 +322,14 @@ const handleIconFileChange = async (event: Event) => {
 }
 
 const submit = () => {
-  const formData = new FormData()
-  formData.append('name', form.name)
-  formData.append('slug', form.slug)
-  formData.append('description', form.description || '')
-  formData.append('sort_order', String(form.sort_order || 0))
-  formData.append('is_active', form.is_active ? '1' : '0')
-  formData.append('_method', 'PUT')
-  
-  if (form.icon_file) {
-    formData.append('icon_file', form.icon_file)
-  } else if (form.icon) {
-    formData.append('icon', form.icon)
+  // Ensure all required fields are present
+  if (!form.name || !form.slug) {
+    return
   }
   
-  if (form.thumb_image) {
-    formData.append('thumb_image', form.thumb_image)
-  }
-
-  form.post(route('admin.categories.update', { category: props.category.id }), {
+  form.put(route('admin.categories.update', { category: props.category.id }), {
     forceFormData: true,
-    data: formData,
+    preserveScroll: true,
   })
 }
 </script>

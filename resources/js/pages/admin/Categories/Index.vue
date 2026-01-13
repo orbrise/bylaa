@@ -3,17 +3,47 @@
     <Head title="Categories" />
     
     <div class="space-y-6 w-full min-w-0">
+      <!-- Breadcrumb -->
+      <div v-if="breadcrumbs && breadcrumbs.length > 0" class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+        <button @click="navigateToRoot" class="hover:text-brand-500">Categories</button>
+        <span v-for="(crumb, index) in breadcrumbs" :key="crumb.id">
+          <span>/</span>
+          <button 
+            v-if="index < breadcrumbs.length - 1"
+            @click="navigateToCategory(crumb.id)"
+            class="hover:text-brand-500"
+          >
+            {{ crumb.name }}
+          </button>
+          <span v-else class="text-gray-800 dark:text-white/90">{{ crumb.name }}</span>
+        </span>
+      </div>
+
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Categories</h1>
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">
+            {{ parent ? `${parent.name} - Subcategories` : 'Categories' }}
+          </h1>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Manage product categories
+            {{ parent ? `Manage subcategories of ${parent.name}` : 'Manage product categories' }}
           </p>
         </div>
-        <Link :href="route('admin.categories.create')" class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600">
-          Add Category
-        </Link>
+        <div class="flex items-center gap-2">
+          <button
+            v-if="parent"
+            @click="navigateBack"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            ← Back
+          </button>
+          <button
+            @click="navigateToCreate"
+            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600"
+          >
+            Add {{ parent ? 'Subcategory' : 'Category' }}
+          </button>
+        </div>
       </div>
 
       <!-- Bulk Actions Bar -->
@@ -106,13 +136,23 @@
                   <td class="px-6 py-4">
                     <div class="flex items-center gap-2">
                       <button
+                        v-if="(category.children_count || 0) > 0"
                         @click="toggleRow(category.id)"
                         class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
                       >
                         <ChevronDownIcon v-if="!expandedRows.includes(category.id)" class="w-4 h-4 text-gray-400" />
                         <ChevronUpIcon v-else class="w-4 h-4 text-gray-400" />
                       </button>
+                      <span v-else class="w-6"></span>
+                      <button
+                        v-if="(category.children_count || 0) > 0"
+                        @click="navigateToCategory(category.id)"
+                        class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 hover:underline"
+                      >
+                        {{ category.name }}
+                      </button>
                       <Link 
+                        v-else
                         :href="route('admin.categories.show', { category: category.id })" 
                         class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 hover:underline"
                       >
@@ -121,7 +161,18 @@
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300">
+                    <button
+                      v-if="(category.children_count || 0) > 0"
+                      @click="navigateToCategory(category.id)"
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                      title="View subcategories"
+                    >
+                      {{ category.children_count || 0 }} subcategor{{ (category.children_count || 0) === 1 ? 'y' : 'ies' }}
+                    </button>
+                    <span
+                      v-else
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+                    >
                       {{ category.children_count || 0 }} subcategor{{ (category.children_count || 0) === 1 ? 'y' : 'ies' }}
                     </span>
                   </td>
@@ -265,6 +316,19 @@ interface Category {
   icon?: string
 }
 
+interface Breadcrumb {
+  id: number
+  name: string
+  slug: string
+}
+
+interface ParentCategory {
+  id: number
+  name: string
+  slug: string
+  parent_id?: number | null
+}
+
 interface Props {
   categories: {
     data: Category[]
@@ -273,6 +337,8 @@ interface Props {
     to: number
     total: number
   }
+  parent?: ParentCategory | null
+  breadcrumbs?: Breadcrumb[]
   filters: {
     search?: string
     parent_id?: number
@@ -288,11 +354,51 @@ const sortField = ref<string | null>(null)
 const sortDirection = ref<'asc' | 'desc'>('asc')
 
 const handleSearch = useDebounceFn(() => {
-  router.get(route('admin.categories.index'), { search: search.value }, {
+  const params: any = { search: search.value }
+  if (props.parent) {
+    params.parent = props.parent.id
+  }
+  router.get(route('admin.categories.index'), params, {
     preserveState: true,
     preserveScroll: true,
   })
 }, 300)
+
+const navigateToCategory = (categoryId: number) => {
+  router.get(route('admin.categories.index'), { parent: categoryId }, {
+    preserveState: false,
+    preserveScroll: false,
+  })
+}
+
+const navigateToRoot = () => {
+  router.get(route('admin.categories.index'), {}, {
+    preserveState: false,
+    preserveScroll: false,
+  })
+}
+
+const navigateBack = () => {
+  if (props.parent?.parent_id) {
+    router.get(route('admin.categories.index'), { parent: props.parent.parent_id }, {
+      preserveState: false,
+      preserveScroll: false,
+    })
+  } else {
+    navigateToRoot()
+  }
+}
+
+const navigateToCreate = () => {
+  const params: any = {}
+  if (props.parent) {
+    params.parent = props.parent.id
+  }
+  router.get(route('admin.categories.create'), params, {
+    preserveState: false,
+    preserveScroll: false,
+  })
+}
 
 const toggleRow = (categoryId: number) => {
   const index = expandedRows.value.indexOf(categoryId)
@@ -355,7 +461,8 @@ const bulkAction = async (action: string) => {
   if (result.isConfirmed) {
     const form = useForm({
       ids: selectedCategories.value,
-      action: action
+      action: action,
+      parent_id: props.parent?.id || null
     })
 
     form.post(route('admin.categories.bulk-update'), {
@@ -401,7 +508,13 @@ const deleteCategory = async (category: Category) => {
   )
 
   if (result.isConfirmed) {
+    const params: any = {}
+    if (props.parent) {
+      params.parent = props.parent.id
+    }
+    
     router.delete(route('admin.categories.destroy', { category: category.id }), {
+      data: params,
       preserveScroll: true,
       onSuccess: () => {
         success('Category deleted successfully!')
