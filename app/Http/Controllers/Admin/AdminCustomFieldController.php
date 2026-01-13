@@ -4,19 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\CategoryAttribute;
+use App\Models\CustomField;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AdminAttributeController extends Controller
+class AdminCustomFieldController extends Controller
 {
     /**
-     * Display a listing of all category attributes.
+     * Display a listing of all custom fields.
      */
     public function index(Request $request): Response
     {
-        $attributes = CategoryAttribute::query()
+        $customFields = CustomField::query()
             ->with('category')
             ->when($request->search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%")
@@ -35,47 +35,47 @@ class AdminAttributeController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return Inertia::render('admin/Attributes/Index', [
-            'attributes' => $attributes,
+        return Inertia::render('admin/CustomFields/Index', [
+            'customFields' => $customFields,
             'categories' => $categories,
             'filters' => $request->only(['search', 'category_id']),
         ]);
     }
 
     /**
-     * Display attributes for a specific category.
+     * Display custom fields for a specific category.
      */
-    public function categoryAttributes(Category $category): Response
+    public function categoryCustomFields(Category $category): Response
     {
-        $attributes = $category->attributes()
+        $customFields = $category->customFields()
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
-        return Inertia::render('admin/Attributes/Category', [
+        return Inertia::render('admin/CustomFields/Category', [
             'category' => $category,
-            'attributes' => $attributes,
+            'customFields' => $customFields,
         ]);
     }
 
     /**
-     * Show the form for creating a new attribute.
+     * Show the form for creating a new custom field.
      */
     public function create(Category $category): Response
     {
-        return Inertia::render('admin/Attributes/Create', [
+        return Inertia::render('admin/CustomFields/Create', [
             'category' => $category,
         ]);
     }
 
     /**
-     * Store a newly created attribute.
+     * Store a newly created custom field.
      */
     public function store(Request $request, Category $category)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:category_attributes,slug'],
+            'slug' => ['required', 'string', 'max:255', 'unique:custom_fields,slug'],
             'type' => ['required', 'string', 'in:text,textarea,number,select,checkbox,radio,date'],
             'options' => ['nullable', 'array'],
             'validation_rules' => ['nullable', 'array'],
@@ -87,41 +87,41 @@ class AdminAttributeController extends Controller
             'is_active' => ['boolean'],
         ]);
 
-        $attribute = $category->attributes()->create($validated);
+        $customField = $category->customFields()->create($validated);
 
-        return redirect()->route('admin.categories.attributes', $category)
-            ->with('success', 'Attribute created successfully.');
+        return redirect()->route('admin.categories.custom-fields', $category)
+            ->with('success', 'Custom field created successfully.');
     }
 
     /**
-     * Show the form for editing the specified attribute.
+     * Show the form for editing the specified custom field.
      */
-    public function edit(Category $category, CategoryAttribute $attribute): Response
+    public function edit(Category $category, CustomField $customField): Response
     {
-        // Ensure attribute belongs to category
-        if ($attribute->category_id !== $category->id) {
-            abort(404, 'Attribute does not belong to this category.');
+        // Ensure custom field belongs to category
+        if ($customField->category_id !== $category->id) {
+            abort(404, 'Custom field does not belong to this category.');
         }
 
-        return Inertia::render('admin/Attributes/Edit', [
+        return Inertia::render('admin/CustomFields/Edit', [
             'category' => $category,
-            'attribute' => $attribute,
+            'customField' => $customField,
         ]);
     }
 
     /**
-     * Update the specified attribute.
+     * Update the specified custom field.
      */
-    public function update(Request $request, Category $category, CategoryAttribute $attribute)
+    public function update(Request $request, Category $category, CustomField $customField)
     {
-        // Ensure attribute belongs to category
-        if ($attribute->category_id !== $category->id) {
-            abort(404, 'Attribute does not belong to this category.');
+        // Ensure custom field belongs to category
+        if ($customField->category_id !== $category->id) {
+            abort(404, 'Custom field does not belong to this category.');
         }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:category_attributes,slug,' . $attribute->id],
+            'slug' => ['required', 'string', 'max:255', 'unique:custom_fields,slug,' . $customField->id],
             'type' => ['required', 'string', 'in:text,textarea,number,select,checkbox,radio,date'],
             'options' => ['nullable', 'array'],
             'validation_rules' => ['nullable', 'array'],
@@ -133,26 +133,26 @@ class AdminAttributeController extends Controller
             'is_active' => ['boolean'],
         ]);
 
-        $attribute->update($validated);
+        $customField->update($validated);
 
-        return redirect()->route('admin.categories.attributes', $category)
-            ->with('success', 'Attribute updated successfully.');
+        return redirect()->route('admin.categories.custom-fields', $category)
+            ->with('success', 'Custom field updated successfully.');
     }
 
     /**
-     * Remove the specified attribute.
+     * Remove the specified custom field.
      */
-    public function destroy(Category $category, CategoryAttribute $attribute)
+    public function destroy(Category $category, CustomField $customField)
     {
-        // Ensure attribute belongs to category
-        if ($attribute->category_id !== $category->id) {
-            abort(404, 'Attribute does not belong to this category.');
+        // Ensure custom field belongs to category
+        if ($customField->category_id !== $category->id) {
+            abort(404, 'Custom field does not belong to this category.');
         }
 
-        $attribute->delete();
+        $customField->delete();
 
-        return redirect()->route('admin.categories.attributes', $category)
-            ->with('success', 'Attribute deleted successfully.');
+        return redirect()->route('admin.categories.custom-fields', $category)
+            ->with('success', 'Custom field deleted successfully.');
     }
 }
 

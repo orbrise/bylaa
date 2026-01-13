@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class CategoryAttribute extends Model
+class CustomField extends Model
 {
+    protected $table = 'custom_fields';
+
     protected $fillable = [
         'category_id',
         'name',
@@ -34,7 +36,7 @@ class CategoryAttribute extends Model
     ];
 
     /**
-     * Get the category that owns this attribute.
+     * Get the category that owns this custom field.
      */
     public function category(): BelongsTo
     {
@@ -42,15 +44,15 @@ class CategoryAttribute extends Model
     }
 
     /**
-     * Get all ad attribute values for this category attribute.
+     * Get all ad custom field values for this custom field.
      */
-    public function adAttributes(): HasMany
+    public function adCustomFields(): HasMany
     {
-        return $this->hasMany(AdAttribute::class);
+        return $this->hasMany(AdCustomField::class);
     }
 
     /**
-     * Scope to get only active attributes.
+     * Scope to get only active custom fields.
      */
     public function scopeActive($query)
     {
@@ -58,7 +60,7 @@ class CategoryAttribute extends Model
     }
 
     /**
-     * Scope to get only searchable attributes.
+     * Scope to get only searchable custom fields.
      */
     public function scopeSearchable($query)
     {
@@ -66,10 +68,11 @@ class CategoryAttribute extends Model
     }
 
     /**
-     * Scope to get only filterable attributes.
+     * Scope to get only filterable custom fields.
      */
     public function scopeFilterable($query)
     {
         return $query->where('is_filterable', true);
     }
 }
+

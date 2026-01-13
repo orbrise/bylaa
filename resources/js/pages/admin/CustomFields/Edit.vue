@@ -1,6 +1,6 @@
 <template>
   <AdminLayout>
-    <Head :title="`Create Attribute - ${category.name}`" />
+    <Head :title="`Edit ${attribute.name} - ${category.name}`" />
     
     <div class="space-y-6">
       <!-- Breadcrumb -->
@@ -13,18 +13,18 @@
           {{ category.name }}
         </Link>
         <span>/</span>
-        <Link :href="route('admin.categories.attributes', { category: category.id })" class="hover:text-gray-700 dark:hover:text-gray-300">
-          Attributes
+        <Link :href="route('admin.categories.custom-fields', { category: category.id })" class="hover:text-gray-700 dark:hover:text-gray-300">
+          Custom Fields
         </Link>
         <span>/</span>
-        <span class="text-gray-700 dark:text-gray-300">Create</span>
+        <span class="text-gray-700 dark:text-gray-300">Edit</span>
       </nav>
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Create Attribute</h1>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Edit Attribute</h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Add a new attribute for {{ category.name }}
+          Update attribute for {{ category.name }}
         </p>
       </div>
 
@@ -40,7 +40,6 @@
               <input
                 id="name"
                 v-model="form.name"
-                @input="generateSlug"
                 type="text"
                 required
                 class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
@@ -191,7 +190,7 @@
           <!-- Actions -->
           <div class="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
             <Link
-              :href="route('admin.categories.attributes', { category: category.id })"
+              :href="route('admin.categories.custom-fields', { category: category.id })"
               class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
             >
               Cancel
@@ -206,9 +205,9 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                Creating...
+                Updating...
               </span>
-              <span v-else>Create Attribute</span>
+              <span v-else>Update Attribute</span>
             </button>
           </div>
         </form>
@@ -234,23 +233,38 @@ interface Category {
   slug: string
 }
 
+interface CategoryAttribute {
+  id: number
+  name: string
+  slug: string
+  type: string
+  options?: string[]
+  help_text?: string
+  is_required: boolean
+  is_searchable: boolean
+  is_filterable: boolean
+  is_active: boolean
+  sort_order: number
+}
+
 interface Props {
   category: Category
+  attribute: CategoryAttribute
 }
 
 const props = defineProps<Props>()
 
 const form = useForm({
-  name: '',
-  slug: '',
-  type: 'text',
-  options: [] as string[],
-  help_text: '',
-  is_required: false,
-  is_searchable: false,
-  is_filterable: false,
-  is_active: true,
-  sort_order: 0,
+  name: props.attribute.name,
+  slug: props.attribute.slug,
+  type: props.attribute.type,
+  options: props.attribute.options || [],
+  help_text: props.attribute.help_text || '',
+  is_required: props.attribute.is_required,
+  is_searchable: props.attribute.is_searchable,
+  is_filterable: props.attribute.is_filterable,
+  is_active: props.attribute.is_active,
+  sort_order: props.attribute.sort_order || 0,
 })
 
 const optionsText = computed({
@@ -260,17 +274,6 @@ const optionsText = computed({
   }
 })
 
-const generateSlug = () => {
-  if (form.name) {
-    form.slug = form.name
-      .toLowerCase()
-      .trim()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/[\s_-]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-  }
-}
-
 // Handle flash messages on mount
 onMounted(() => {
   if (page.props.flash) {
@@ -279,7 +282,10 @@ onMounted(() => {
 })
 
 const submit = () => {
-  form.post(route('admin.categories.attributes.store', { category: props.category.id }))
+  form.put(route('admin.categories.custom-fields.update', { 
+    category: props.category.id, 
+    customField: props.attribute.id 
+  }))
 }
 </script>
 

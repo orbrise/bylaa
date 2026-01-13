@@ -82,7 +82,7 @@
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <Link 
-                    :href="route('admin.categories.attributes', { category: attribute.category.id })"
+                    :href="route('admin.categories.custom-fields', { category: attribute.category.id })"
                     class="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                   >
                     Manage
@@ -171,7 +171,7 @@ const search = ref(props.filters.search || '')
 const categoryFilter = ref(props.filters.category_id || '')
 
 const handleSearch = useDebounceFn(() => {
-  router.get(route('admin.attributes.index'), { 
+  router.get(route('admin.custom-fields.index'), { 
     search: search.value,
     category_id: categoryFilter.value || undefined
   }, {

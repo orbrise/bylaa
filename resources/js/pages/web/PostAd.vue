@@ -66,7 +66,7 @@ const formData = ref({
     attributes: {} as Record<string, any>,
 });
 
-// Category attributes for step 5
+// Category custom fields for step 5
 const categoryAttributes = ref<Array<{
     id: number;
     name: string;
@@ -76,6 +76,7 @@ const categoryAttributes = ref<Array<{
     is_required: boolean;
     help_text?: string;
 }>>([]);
+const customFields = categoryAttributes; // Alias for backward compatibility
 
 
 const loading = ref(false);
@@ -312,7 +313,7 @@ const loadCategoryAttributes = async () => {
         const response = await axios.get(route('ads.category-attributes'), {
             params: { category_id: formData.value.categoryId },
         });
-        categoryAttributes.value = response.data.attributes || [];
+        categoryAttributes.value = response.data.attributes || response.data.customFields || [];
         
         // If no category attributes exist, default attributes will be shown in template
         // No need to set defaultAttributes here as they're already defined

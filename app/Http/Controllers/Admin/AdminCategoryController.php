@@ -19,6 +19,7 @@ class AdminCategoryController extends Controller
         $categories = Category::query()
             ->whereNull('parent_id') // Only show main categories
             ->withCount('children') // Count subcategories
+            ->withCount('customFields') // Count custom fields
             ->when($request->search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%");
@@ -243,6 +244,22 @@ class AdminCategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
+        // Handle partial update (e.g., just is_active toggle)
+        // Check if only is_active is being updated (for toggle from index page)
+        $onlyIsActive = $request->has('is_active') && 
+                       !$request->has('name') && 
+                       !$request->has('slug') && 
+                       !$request->has('description') &&
+                       !$request->has('sort_order') &&
+                       !$request->hasFile('icon_file') &&
+                       !$request->hasFile('thumb_image');
+        
+        if ($onlyIsActive) {
+            $category->update(['is_active' => $request->boolean('is_active')]);
+            return redirect()->route('admin.categories.index')
+                ->with('success', 'Category status updated successfully.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
@@ -341,6 +358,73 @@ class AdminCategoryController extends Controller
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Category deleted successfully.');
+    }
+
+    /**
+     * Bulk update categories (activate/deactivate/delete).
+     */
+    public function bulkUpdate(Request $request)
+    {
+        $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['required', 'integer', 'exists:categories,id'],
+            'action' => ['required', 'in:activate,deactivate,delete'],
+        ]);
+
+        $categories = Category::whereIn('id', $request->ids)
+            ->whereNull('parent_id') // Only allow bulk operations on main categories
+            ->get();
+
+        $count = 0;
+        $errors = [];
+
+        foreach ($categories as $category) {
+            try {
+                if ($request->action === 'delete') {
+                    // Check if category has children
+                    if ($category->children()->count() > 0) {
+                        $errors[] = "Cannot delete '{$category->name}' - it has subcategories.";
+                        continue;
+                    }
+
+                    // Check if category has ads
+                    if ($category->ads()->count() > 0) {
+                        $errors[] = "Cannot delete '{$category->name}' - it has ads.";
+                        continue;
+                    }
+
+                    // Delete thumb_image if exists
+                    if ($category->thumb_image) {
+                        Storage::disk('public')->delete($category->thumb_image);
+                    }
+
+                    // Delete icon file if exists
+                    if ($category->icon && str_starts_with($category->icon, '/storage/')) {
+                        Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
+                    }
+
+                    $category->delete();
+                } elseif ($request->action === 'activate') {
+                    $category->update(['is_active' => true]);
+                } elseif ($request->action === 'deactivate') {
+                    $category->update(['is_active' => false]);
+                }
+                $count++;
+            } catch (\Exception $e) {
+                $errors[] = "Error processing '{$category->name}': " . $e->getMessage();
+            }
+        }
+
+        $message = ucfirst($request->action) . 'd ' . $count . ' categor' . ($count === 1 ? 'y' : 'ies') . ' successfully.';
+        
+        if (!empty($errors)) {
+            return redirect()->route('admin.categories.index')
+                ->with('success', $message)
+                ->with('errors', $errors);
+        }
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', $message);
     }
 }
 

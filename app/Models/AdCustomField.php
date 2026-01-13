@@ -5,11 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class AdAttribute extends Model
+class AdCustomField extends Model
 {
+    protected $table = 'ad_custom_fields';
+
     protected $fillable = [
         'ad_id',
-        'category_attribute_id',
+        'custom_field_id',
         'value',
         'value_text',
         'value_number',
@@ -24,7 +26,7 @@ class AdAttribute extends Model
     ];
 
     /**
-     * Get the ad that owns this attribute value.
+     * Get the ad that owns this custom field value.
      */
     public function ad(): BelongsTo
     {
@@ -32,23 +34,23 @@ class AdAttribute extends Model
     }
 
     /**
-     * Get the category attribute definition.
+     * Get the custom field definition.
      */
-    public function categoryAttribute(): BelongsTo
+    public function customField(): BelongsTo
     {
-        return $this->belongsTo(CategoryAttribute::class);
+        return $this->belongsTo(CustomField::class);
     }
 
     /**
-     * Get the display value based on attribute type.
+     * Get the display value based on custom field type.
      */
     public function getDisplayValueAttribute(): mixed
     {
-        if (!$this->categoryAttribute) {
+        if (!$this->customField) {
             return $this->value_text ?? $this->value;
         }
 
-        return match ($this->categoryAttribute->type) {
+        return match ($this->customField->type) {
             'number' => $this->value_number,
             'date' => $this->value_date,
             'boolean', 'checkbox' => $this->value_boolean,
@@ -57,22 +59,23 @@ class AdAttribute extends Model
     }
 
     /**
-     * Scope to filter by category attribute slug.
+     * Scope to filter by custom field slug.
      */
     public function scopeForSlug($query, string $slug)
     {
-        return $query->whereHas('categoryAttribute', function ($q) use ($slug) {
+        return $query->whereHas('customField', function ($q) use ($slug) {
             $q->where('slug', $slug);
         });
     }
 
     /**
-     * Scope to filter by category attribute type.
+     * Scope to filter by custom field type.
      */
     public function scopeForType($query, string $type)
     {
-        return $query->whereHas('categoryAttribute', function ($q) use ($type) {
+        return $query->whereHas('customField', function ($q) use ($type) {
             $q->where('type', $type);
         });
     }
 }
+

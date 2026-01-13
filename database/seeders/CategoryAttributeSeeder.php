@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
-use App\Models\CategoryAttribute;
+use App\Models\CustomField;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -74,7 +74,7 @@ class CategoryAttributeSeeder extends Seeder
         ];
 
         foreach ($attributes as $attr) {
-            CategoryAttribute::create(array_merge($attr, [
+            CustomField::create(array_merge($attr, [
                 'category_id' => $classesCategory->id,
             ]));
         }
@@ -243,7 +243,7 @@ class CategoryAttributeSeeder extends Seeder
         ];
 
         foreach ($attributes as $attr) {
-            CategoryAttribute::create(array_merge($attr, [
+            CustomField::create(array_merge($attr, [
                 'category_id' => $vehiclesCategory->id,
             ]));
         }

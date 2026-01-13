@@ -55,7 +55,8 @@ class AdService
                 'website' => $ad->website,
                 'postalCode' => $ad->postal_code,
                 'views' => $ad->views,
-                'attributes' => $this->formatAttributes($ad),
+                'customFields' => $this->formatCustomFields($ad),
+                'attributes' => $this->formatCustomFields($ad), // Backward compatibility
                 'seller' => $ad->user ? [
                     'id' => (string) $ad->user->id,
                     'name' => $ad->user->name,
@@ -126,20 +127,29 @@ class AdService
     }
 
     /**
-     * Format ad attributes for frontend.
+     * Format ad custom fields for frontend.
      */
-    public function formatAttributes(Ad $ad): array
+    public function formatCustomFields(Ad $ad): array
     {
-        $attributes = [];
-        foreach ($ad->attributes as $attr) {
-            if ($attr->categoryAttribute) {
-                $attributes[$attr->categoryAttribute->slug] = [
-                    'value' => $attr->display_value,
-                    'type' => $attr->categoryAttribute->type,
+        $customFields = [];
+        foreach ($ad->customFields as $customField) {
+            if ($customField->customField) {
+                $customFields[$customField->customField->slug] = [
+                    'value' => $customField->display_value,
+                    'type' => $customField->customField->type,
                 ];
             }
         }
-        return $attributes;
+        return $customFields;
+    }
+
+    /**
+     * Format ad attributes for frontend (deprecated - use formatCustomFields).
+     * @deprecated Use formatCustomFields() instead
+     */
+    public function formatAttributes(Ad $ad): array
+    {
+        return $this->formatCustomFields($ad);
     }
 
     /**
@@ -173,7 +183,8 @@ class AdService
             },
             'category',
             'user',
-            'attributes.categoryAttribute',
+            'customFields.customField',
+            'attributes.categoryAttribute', // Backward compatibility - will use customFields
         ]);
 
         // Apply filters
@@ -215,7 +226,8 @@ class AdService
             'category',
             'category.parent',
             'user',
-            'attributes.categoryAttribute',
+            'customFields.customField',
+            'attributes.categoryAttribute', // Backward compatibility - will use customFields
         ])->where('slug', $slug)->first();
     }
 

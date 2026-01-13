@@ -52,19 +52,37 @@ class Category extends Model
     }
 
     /**
-     * Get all attributes defined for this category.
+     * Get all custom fields defined for this category.
      */
-    public function attributes(): HasMany
+    public function customFields(): HasMany
     {
-        return $this->hasMany(CategoryAttribute::class)->orderBy('sort_order');
+        return $this->hasMany(CustomField::class)->orderBy('sort_order');
     }
 
     /**
-     * Get active attributes for this category.
+     * Get active custom fields for this category.
+     */
+    public function activeCustomFields(): HasMany
+    {
+        return $this->customFields()->where('is_active', true);
+    }
+
+    /**
+     * Get all attributes defined for this category (deprecated - use customFields).
+     * @deprecated Use customFields() instead
+     */
+    public function attributes(): HasMany
+    {
+        return $this->customFields();
+    }
+
+    /**
+     * Get active attributes for this category (deprecated - use activeCustomFields).
+     * @deprecated Use activeCustomFields() instead
      */
     public function activeAttributes(): HasMany
     {
-        return $this->attributes()->where('is_active', true);
+        return $this->activeCustomFields();
     }
 
     /**

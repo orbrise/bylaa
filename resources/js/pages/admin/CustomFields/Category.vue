@@ -25,7 +25,7 @@
           </p>
         </div>
         <Link 
-          :href="route('admin.categories.attributes.create', { category: category.id })"
+          :href="route('admin.categories.custom-fields.create', { category: category.id })"
           class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
         >
           Add Attribute
@@ -78,7 +78,7 @@
                 <td class="px-6 py-4 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link 
-                      :href="route('admin.categories.attributes.edit', { category: category.id, attribute: attribute.id })"
+                      :href="route('admin.categories.custom-fields.edit', { category: category.id, customField: attribute.id })"
                       class="p-2 text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-lg transition-colors"
                       title="Edit"
                     >
@@ -160,7 +160,7 @@ const deleteAttribute = async (attribute: CategoryAttribute) => {
   )
 
   if (result.isConfirmed) {
-    router.delete(route('admin.categories.attributes.destroy', { 
+    router.delete(route('admin.categories.custom-fields.destroy', { 
       category: props.category.id, 
       attribute: attribute.id 
     }), {
