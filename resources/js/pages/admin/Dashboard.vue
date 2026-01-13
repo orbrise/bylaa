@@ -101,7 +101,7 @@
         <div class="lg:col-span-2 space-y-6">
           <!-- Quick Actions -->
           <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
-            <h2 class="text-lgarge font-semibold text-black-dark dark:text-white/90 mb-3">Quick Actions</h2>
+            <h2 class="text-large font-semibold text-black-dark dark:text-white/90 mb-3">Quick Actions</h2>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4  text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-500/20">
@@ -184,7 +184,7 @@
         </div>
 
         <!-- Sidebar -->
-        <div class="space-y-7.5">
+        <div class="space-y-7">
           <!-- Your Profile Card -->
           <div class="rounded-lg border border-gray-200 bg-white px-6 pb-8 pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
             <h2 class="text-large font-semibold text-black-dark dark:text-white/90 mb-4">Your Profile</h2>
@@ -194,17 +194,17 @@
                   <span class="text-lg font-medium text-brand-600 dark:text-brand-400">{{ getInitials(admin?.name || 'Admin') }}</span>
                 </div>
                 <div class="flex-1">
-                  <p class="font-medium text-gray-800 dark:text-white/90">{{ admin?.name || 'Admin' }}</p>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">{{ admin?.email || 'admin@example.com' }}</p>
+                  <p class=" text-nsmall font-medium text-gray-800 dark:text-white/90">{{ admin?.name || 'Admin' }}</p>
+                  <p class="text-xsmall text-gray-500 dark:text-gray-400">{{ admin?.email || 'admin@example.com' }}</p>
                 </div>
               </div>
               <div class="pt-4 border-t border-gray-200 dark:border-gray-800">
-                <div class="flex items-center justify-between text-sm mb-2">
-                  <span class="text-gray-500 dark:text-gray-400">Role</span>
-                  <span class="font-medium text-gray-800 dark:text-white/90">{{ adminRole || 'Viewer' }}</span>
+                <div class="flex items-center justify-between text-small mb-1">
+                  <span class="text-small text-black-light dark:text-gray-400">Role</span>
+                  <span class=" text-black-dark dark:text-white/90">{{ adminRole || 'Viewer' }}</span>
                 </div>
-                <div class="flex items-center justify-between text-sm">
-                  <span class="text-gray-500 dark:text-gray-400">Status</span>
+                <div class="flex items-center justify-between text-small">
+                  <span class="text-black-light dark:text-gray-400">Status</span>
                   <span :class="admin?.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="font-medium">
                     {{ admin?.is_active ? 'Active' : 'Inactive' }}
                   </span>
@@ -214,20 +214,20 @@
           </div>
 
           <!-- System Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
-            <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">System Info</h2>
-            <div class="space-y-3 text-sm">
+          <div class="rounded-lg border border-gray-200 bg-white px-6 py-4 dark:border-gray-800 dark:bg-white/3">
+            <h2 class="text-large font-semibold text-black-dark dark:text-white/90 mb-4">System Info</h2>
+            <div class="space-y-2 text-small">
               <div class="flex items-center justify-between">
-                <span class="text-gray-500 dark:text-gray-400">Laravel Version</span>
-                <span class="font-medium text-gray-800 dark:text-white/90">{{ systemInfo.laravelVersion }}</span>
+                <span class="text-black-light dark:text-gray-400">Laravel Version</span>
+                <span class="font-medium text-black-dark dark:text-white/90">{{ systemInfo.laravelVersion }}</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-gray-500 dark:text-gray-400">PHP Version</span>
-                <span class="font-medium text-gray-800 dark:text-white/90">{{ systemInfo.phpVersion }}</span>
+                <span class="text-black-light dark:text-gray-400">PHP Version</span>
+                <span class="font-medium text-black-dark dark:text-white/90">{{ systemInfo.phpVersion }}</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-gray-500 dark:text-gray-400">Environment</span>
-                <span class="font-medium text-gray-800 dark:text-white/90">{{ systemInfo.environment }}</span>
+                <span class="text-black-light dark:text-gray-400">Environment</span>
+                <span class="font-medium text-black-dark dark:text-white/90">{{ systemInfo.environment }}</span>
               </div>
             </div>
           </div>

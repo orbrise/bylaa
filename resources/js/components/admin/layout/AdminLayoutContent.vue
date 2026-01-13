@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen overflow-hidden xl:flex">
+  <div class="min-h-screen xl:flex">
     <app-sidebar />
     <Backdrop />
     <div
@@ -16,7 +16,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import AppSidebar from '@/components/admin/layout/AppSidebar.vue'
 import AppHeader from '@/components/admin/layout/AppHeader.vue'
 import { useSidebar } from '@/composables/admin/useSidebar'
