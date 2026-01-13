@@ -59,7 +59,11 @@ const notificationSettings = [
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container mt-4  rounded-[5px] mx-auto  ">
                     <!-- Page Header -->
+<<<<<<< Updated upstream
                     <div class="mb-5 flex bg-slate-50 p-3 rounded-md items-center ">
+=======
+                    <div class="mb-6 flex bg-slate-50 py-4 px-4 rounded-md items-center space-x-3">
+>>>>>>> Stashed changes
                         <div class=" p-2 rounded-full flex-shrink-0">
                             <!-- Bell Icon -->
                             <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
@@ -72,7 +76,11 @@ const notificationSettings = [
 
                         </div>
                         <div>
+<<<<<<< Updated upstream
                             <h1 class="text-large  text-black-light">Notification Centre</h1>
+=======
+                            <h1 class="text-large font-medium text-black-light">Notification Centre</h1>
+>>>>>>> Stashed changes
                             <p class="text-sm text-gray-lighter">
                                 Manage which emails and push notifications you receive.
                             </p>
@@ -80,9 +88,15 @@ const notificationSettings = [
                     </div>
 
                     <!-- Push Notifications Disabled Warning -->
+<<<<<<< Updated upstream
                     <div class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
                         <div class="flex flex-col">
                             <p class="  text-large text-black-light ">Push notifications disabled</p>
+=======
+                    <div class="mb-6 rounded-md border border-orange bg-orange-400/3 p-4">
+                        <div class="flex flex-col">
+                            <p class="font-semibold text-black-light mb-1">Push notifications disabled</p>
+>>>>>>> Stashed changes
                             <p class="text-sm text-gray-lighter">
                                 To get notifications: Browser settings > Allow notifications from Bylaa
                             </p>
@@ -108,10 +122,17 @@ const notificationSettings = [
                         <!-- General Settings Tab Content -->
                         <div v-if="activeTab === 'general'">
                             <div v-for="setting in notificationSettings" :key="setting.id"
+<<<<<<< Updated upstream
                                 class="rounded-sm border border-gray-normal bg-white px-4 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-4">
                                 <div class="flex-1">
                                     <h3 class="text-large font-medium text-black-light mb-1">{{ setting.title }}</h3>
                                     <p class="text-nsmall text-gray-normal">{{ setting.description }}</p>
+=======
+                                class="rounded-lg border border-gray-200 bg-white p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-4">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-bold text-gray-800 mb-1">{{ setting.title }}</h3>
+                                    <p class="text-sm text-gray-500">{{ setting.description }}</p>
+>>>>>>> Stashed changes
                                 </div>
 
                                 <div class="flex flex-col gap-3 min-w-[200px]">
@@ -208,8 +229,13 @@ const notificationSettings = [
                                 </svg>
                             </div>
                             <p class="text-gray-normal max-w-lg">
+<<<<<<< Updated upstream
                                 You’re not following anyone. To follow someone,
                                 click “Follow” on their ad or profile.
+=======
+                                You don’t have any favourite ads yet. Click on the star icon
+                                on the ad to add it to your favourites.
+>>>>>>> Stashed changes
                             </p>
                         </div>
                     </div>

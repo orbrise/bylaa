@@ -294,9 +294,22 @@
         border-color: #DDDDDD;
     }
 
+<<<<<<< Updated upstream
     .border-gray-normal {
         border-color: #D9D9D9;
     }
+=======
+.border-orange{
+    border-color: #FF7262;
+}
+.text-orange{
+    color:#FF7262
+}
+.bgc-orange{
+    background-color: #ff1900;
+
+}
+>>>>>>> Stashed changes
 
 
     .border-orange {
@@ -371,6 +384,7 @@
         color: #8B99A6
     }
 
+<<<<<<< Updated upstream
     .text-gray-dark {
         color: #999999
     }
@@ -399,6 +413,23 @@
     .text-black-dark {
         color: #434343
     }
+=======
+.text-black-light{
+    color:#445F77
+}
+.text-gray-light{
+    color: #8596A6;
+}
+.text-gray-lighter{
+    color: #778899;
+}
+.text-gray-normal {
+    color:#727677
+}
+.text-black-dark{
+    color:#434343
+}
+>>>>>>> Stashed changes
 
 
 

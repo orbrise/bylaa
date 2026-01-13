@@ -43,40 +43,26 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
     <div class="rounded-lg py-2">
         <!-- Subcategories Grid - Card Style -->
         <div v-if="subcategories.length > 0" class="mb-8 grid grid-cols-1 gap-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-            <div
-                v-for="(subcategory, index) in subcategories"
-                :key="subcategory.id"
-                class="group flex flex-col overflow-hidden rounded-lg bg-white shadow-sm transition-all hover:shadow-lg"
-            >
+            <div v-for="(subcategory, index) in subcategories" :key="subcategory.id"
+                class="group flex flex-col overflow-hidden rounded-lg bg-white shadow-sm transition-all hover:shadow-lg">
                 <!-- Colored Header -->
-                <div
-                    class="flex items-center gap-3 px-4 py-4 text-white"
-                    :style="{
-                        backgroundColor: getCardColor(index, subcategory),
-                    }"
-                >
+                <div class="flex items-center justify-center gap-1 px-4 py-4 text-white" :style="{
+                    backgroundColor: getCardColor(index, subcategory),
+                }">
                     <!-- Icon -->
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center">
+                    <div class="flex   items-center justify-center">
                         <span v-if="subcategory.icon" class="text-2xl">
                             {{ subcategory.icon }}
                         </span>
-                        <svg
-                            v-else
-                            class="h-6 w-6"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
+                        <svg width="17" height="15" viewBox="0 0 21 19" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                            />
+                                d="M0 9.43196C0 9.86563 0.34137 10.1278 0.764055 10.1278C1.02488 10.1278 1.23162 10.0013 1.41151 9.82053L10.1855 1.78863C10.2841 1.68918 10.3922 1.65294 10.5088 1.65294C10.617 1.65294 10.7159 1.68918 10.8233 1.78863L19.5885 9.82053C19.7772 10.0013 19.9839 10.1278 20.2359 10.1278C20.6582 10.1278 21 9.86563 21 9.43196C21 9.16097 20.901 8.98943 20.7304 8.83562L17.6197 5.99V0.650307C17.6197 0.252876 17.3681 0 16.9726 0H15.7951C15.4084 0 15.1388 0.252876 15.1388 0.650307V3.72221L11.5786 0.451399C11.2641 0.153422 10.8774 0.00925162 10.5 0.00925162C10.1222 0.00925162 9.74477 0.153807 9.42104 0.451784L0.269644 8.83562C0.107781 8.98943 0 9.16097 0 9.43196ZM2.57101 17.0121C2.57101 18.268 3.32625 19 4.59353 19H8.23468V12.5759C8.23468 12.1604 8.51315 11.8898 8.92663 11.8898H12.1002C12.5137 11.8898 12.7833 12.1604 12.7833 12.5759V19H16.4153C17.6826 19 18.429 18.268 18.429 17.0121V10.3988L10.7965 3.48707C10.6975 3.39686 10.5898 3.35176 10.482 3.35176C10.383 3.35176 10.2841 3.39686 10.1763 3.49632L2.57101 10.4439V17.0121Z"
+                                fill="white" />
                         </svg>
+
                     </div>
                     <!-- Title -->
-                    <h3 class="flex-1 text-lg font-semibold">
+                    <h3 class=" flex items-center text-normal ">
                         {{ subcategory.name }}
                     </h3>
                 </div>
@@ -85,12 +71,9 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                 <div class="flex-1 bg-white px-4 py-4">
                     <!-- Show child subcategories if available -->
                     <div v-if="subcategory.children && subcategory.children.length > 0" class="space-y-2">
-                        <Link
-                            v-for="child in subcategory.children.slice(0, 4)"
-                            :key="child.id"
+                        <Link v-for="child in subcategory.children.slice(0, 4)" :key="child.id"
                             :href="route('categoryListing', { slug: child.slug })"
-                            class="block text-sm text-gray-700 transition-colors hover:text-orange-500"
-                        >
+                            class="block text-sm text-gray-700 transition-colors hover:text-orange-500">
                             {{ child.name }}
                         </Link>
                     </div>
@@ -104,11 +87,9 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                 </div>
 
                 <!-- More Button -->
-                <div class="border-t border-gray-200 bg-white px-4 py-3">
-                    <Link
-                        :href="route('categoryListing', { slug: subcategory.slug })"
-                        class="block w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-center text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-orange-500"
-                    >
+                <div class="  bg-white px-4 py-3">
+                    <Link :href="route('categoryListing', { slug: subcategory.slug })"
+                        class="block w-40 mx-auto rounded-md border border-gray-darker bg-white px-4 py-2 text-center text-small  text-black-light transition-colors hover:bg-gray-50 hover:text-orange-500">
                         More
                     </Link>
                 </div>
@@ -125,4 +106,3 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
 <style scoped>
 /* Additional styles if needed */
 </style>
-

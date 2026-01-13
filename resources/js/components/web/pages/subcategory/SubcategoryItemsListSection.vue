@@ -40,12 +40,12 @@ const getCardBackground = (index: number): string => {
                     :key="subcategory.id"
                     :href="route('categoryListing', { slug: subcategory.slug })"
                     :class="[
-                        'group flex items-center justify-center rounded-lg border-2 px-4 py-6 text-center transition-all',
+                        'group flex items-center justify-center px-4 py-4 text-center transition-all',
                         getCardBackground(index),
-                        'border-transparent hover:border-blue-500 hover:shadow-md'
+                        index % 2 === 1 ? 'border border-gray-normal hover:border-blue-500 hover:shadow-md' : 'hover:border-blue-500 hover:shadow-md'
                     ]"
                 >
-                    <span class="text-base font-medium text-gray-700">
+                    <span class="text-nsmall text-black-light  ">
                         {{ subcategory.name }}
                     </span>
                 </Link>
