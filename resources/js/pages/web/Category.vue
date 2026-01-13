@@ -66,23 +66,23 @@ const categoryColor = computed(() => {
     <WebLayout mainClass=" bgc-white">
         <div class="container mx-auto py-2">
             <!-- Page Header -->
-            <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
+            <div class="grid grid-cols-1 lg:grid-cols-1 gap-2 pt-2">
                 <!-- Category Header -->
-                <div class="mb-6 rounded-lg bg-white shadow-sm p-6">
-                    <div class="flex items-center gap-4">
+                <div class="  bg-white border border-gray-normal px-4 py-2">
+                    <div class="flex items-center gap-2">
                         <div
-                            class="flex h-16 w-16 items-center justify-center rounded-full"
+                            class="flex h-7 w-7 items-center justify-center rounded-full"
                             :style="{
                                 backgroundColor: categoryColor,
                                 color: 'white'
                             }"
                         >
-                            <span class="text-2xl font-bold">
+                            <span class="text-large font-bold">
                                 {{ categoryName.charAt(0).toUpperCase() }}
                             </span>
                         </div>
                         <div>
-                            <h1 class="text-2xl font-bold text-gray-800">
+                            <h1 class="text-large   text-black-light">
                                 {{ categoryName }}
                             </h1>
                             <p v-if="props.category?.description" class="text-gray-600 mt-2">
@@ -93,24 +93,24 @@ const categoryColor = computed(() => {
                 </div>
 
                 <!-- Subcategories Section -->
-                <SubcategorySection v-if="subcategory_style === 'thumb'" 
+                <SubcategorySection v-if="subcategory_style === 'thumb'"
                     :subcategories="subcategories"
                     :category-name="categoryName"
                 />
-                <SubcategoryCardSection v-else-if="subcategory_style === 'card'" 
+                <SubcategoryCardSection v-else-if="subcategory_style === 'card'"
                 :subcategories="subcategories"
                 :category-name="categoryName"
             />
-            <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'" 
+            <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'"
                 :subcategories="subcategories"
                 :category-name="categoryName"
             />
-              
-                <PopularLocationList 
+
+                <PopularLocationList
                     :locations="popularLocations"
                     :padding="false"
                 />
-                
+
                 <LocationsSection :padding="false" />
             </div>
         </div>

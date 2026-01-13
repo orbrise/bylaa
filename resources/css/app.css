@@ -294,11 +294,11 @@
         border-color: #DDDDDD;
     }
 
-<<<<<<< Updated upstream
-    .border-gray-normal {
-        border-color: #D9D9D9;
-    }
-=======
+
+.border-gray-normal{
+    border-color: #D9D9D9;
+}
+
 .border-orange{
     border-color: #FF7262;
 }
@@ -309,7 +309,6 @@
     background-color: #ff1900;
 
 }
->>>>>>> Stashed changes
 
 
     .border-orange {
@@ -603,62 +602,62 @@
         font-size: 0.75rem;
         line-height: 1rem;
     }
-    
+
     .md\:text-small {
         font-size: 0.875rem;
         line-height: 1.25rem;
     }
-    
+
     .md\:text-nsmall {
         font-size: 0.9375rem;
         line-height: 1.5rem;
     }
-    
+
     .md\:text-normal {
         font-size: 1rem;
         line-height: 1.5rem;
     }
-    
+
     .md\:text-nlarge {
         font-size: 1.0625rem;
         line-height: 1.59375rem;
     }
-    
+
     .md\:text-large {
         font-size: 1.125rem;
         line-height: 1.75rem;
     }
-    
+
     .md\:text-xlarge {
         font-size: 1.25rem;
         line-height: 1.75rem;
     }
-    
+
     .md\:text-xnlarge {
         font-size: 1.375rem;
         line-height: 1.75rem;
     }
-    
+
     .md\:text-xxlarge {
         font-size: 1.4375rem;
         line-height: 2.15625rem;
     }
-    
+
     .md\:text-2xlarge {
         font-size: 1.5rem;
         line-height: 2rem;
     }
-    
+
     .md\:text-3xlarge {
         font-size: 1.875rem;
         line-height: 2.25rem;
     }
-    
+
     .md\:text-4xlarge {
         font-size: 2.25rem;
         line-height: 2.5rem;
     }
-    
+
     .md\:text-5xlarge {
         font-size: 3rem;
         line-height: 1;
@@ -670,62 +669,62 @@
         font-size: 0.75rem;
         line-height: 1rem;
     }
-    
+
     .lg\:text-small {
         font-size: 0.875rem;
         line-height: 1.25rem;
     }
-    
+
     .lg\:text-nsmall {
         font-size: 0.9375rem;
         line-height: 1.5rem;
     }
-    
+
     .lg\:text-normal {
         font-size: 1rem;
         line-height: 1.5rem;
     }
-    
+
     .lg\:text-nlarge {
         font-size: 1.0625rem;
         line-height: 1.59375rem;
     }
-    
+
     .lg\:text-large {
         font-size: 1.125rem;
         line-height: 1.75rem;
     }
-    
+
     .lg\:text-xlarge {
         font-size: 1.25rem;
         line-height: 1.75rem;
     }
-    
+
     .lg\:text-xnlarge {
         font-size: 1.375rem;
         line-height: 1.75rem;
     }
-    
+
     .lg\:text-xxlarge {
         font-size: 1.4375rem;
         line-height: 2.15625rem;
     }
-    
+
     .lg\:text-2xlarge {
         font-size: 1.5rem;
         line-height: 2rem;
     }
-    
+
     .lg\:text-3xlarge {
         font-size: 1.875rem;
         line-height: 2.25rem;
     }
-    
+
     .lg\:text-4xlarge {
         font-size: 2.25rem;
         line-height: 2.5rem;
     }
-    
+
     .lg\:text-5xlarge {
         font-size: 3rem;
         line-height: 1;
@@ -737,62 +736,62 @@
         font-size: 0.75rem;
         line-height: 1rem;
     }
-    
+
     .xl\:text-small {
         font-size: 0.875rem;
         line-height: 1.25rem;
     }
-    
+
     .xl\:text-nsmall {
         font-size: 0.9375rem;
         line-height: 1.5rem;
     }
-    
+
     .xl\:text-normal {
         font-size: 1rem;
         line-height: 1.5rem;
     }
-    
+
     .xl\:text-nlarge {
         font-size: 1.0625rem;
         line-height: 1.59375rem;
     }
-    
+
     .xl\:text-large {
         font-size: 1.125rem;
         line-height: 1.75rem;
     }
-    
+
     .xl\:text-xlarge {
         font-size: 1.25rem;
         line-height: 1.75rem;
     }
-    
+
     .xl\:text-xnlarge {
         font-size: 1.375rem;
         line-height: 1.75rem;
     }
-    
+
     .xl\:text-xxlarge {
         font-size: 1.4375rem;
         line-height: 2.15625rem;
     }
-    
+
     .xl\:text-2xlarge {
         font-size: 1.5rem;
         line-height: 2rem;
     }
-    
+
     .xl\:text-3xlarge {
         font-size: 1.875rem;
         line-height: 2.25rem;
     }
-    
+
     .xl\:text-4xlarge {
         font-size: 2.25rem;
         line-height: 2.5rem;
     }
-    
+
     .xl\:text-5xlarge {
         font-size: 3rem;
         line-height: 1;

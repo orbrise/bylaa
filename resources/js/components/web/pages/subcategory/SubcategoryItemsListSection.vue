@@ -23,16 +23,15 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { route } = useRoute();
 
-// Determine if card should have light blue or white background
+// Determine if card should have light blue or white background based on row
 const getCardBackground = (index: number): string => {
-    // Alternate between light blue and white
-    return index % 2 === 0 ? 'bg-blue-50' : 'bg-white';
+    // Calculate row number (0-based)
+    const rowNumber = Math.floor(index / 3); // 3 items per row on large screens
+
+    // Even rows (0, 2, 4...) get light blue, odd rows (1, 3, 5...) get white
+    return rowNumber % 2 === 0 ? 'bgc-gray-light' : 'bg-white';
 };
 
-// Get border color based on subcategory color
-const getBorderColor = (subcategory: Subcategory): string => {
-    return subcategory.color ? 'border-transparent' : 'border-transparent';
-};
 </script>
 
 <template>
@@ -47,13 +46,9 @@ const getBorderColor = (subcategory: Subcategory): string => {
                     :class="[
                         'group flex items-center justify-center px-4 py-4 text-center transition-all',
                         getCardBackground(index),
-                        getBorderColor(subcategory),
-                        'hover:border-blue-500 hover:shadow-md'
+                        Math.floor(index / 3) % 2 === 1 ? 'border border-gray-normal hover:border-gray-normal hover:shadow-md' : 'hover:border-blue-500 hover:shadow-md'
                     ]"
-                    :style="{
-                        borderColor: subcategory.color || 'transparent'
-                    }"
-                >
+                    >
                     <!-- Icon with color -->
                     <div v-if="subcategory.icon" class="flex items-center justify-center mb-2">
                         <div
@@ -70,9 +65,7 @@ const getBorderColor = (subcategory: Subcategory): string => {
                             </span>
                         </div>
                     </div>
-                    <span class="text-base font-medium" :style="{
-                        color: subcategory.color || '#374151'
-                    }">
+                    <span class="text-nsmall text-black-light ">
                         {{ subcategory.name }}
                     </span>
                 </Link>
