@@ -19,7 +19,10 @@ class CategoryController extends Controller
         $category = Category::where('slug', $slug)
             ->where('is_active', true)
             ->with(['activeChildren' => function ($query) {
-                $query->orderBy('sort_order');
+                $query->orderBy('sort_order')
+                      ->with(['activeChildren' => function ($subQuery) {
+                          $subQuery->orderBy('sort_order');
+                      }]);
             }])
             ->first();
 
@@ -35,11 +38,22 @@ class CategoryController extends Controller
             $subcategory_style= "card";
         }elseif($category->slug == "jobs"){
               $subcategory_style= "itemslist";
-
         }
 
-        // Format subcategories for frontend
+        // Format subcategories for frontend with nested subcategories
         $subcategories = $category->activeChildren->map(function ($subcategory) {
+            // Format nested subcategories (subcategories of subcategories)
+            $nestedSubcategories = $subcategory->activeChildren->map(function ($nestedSubcategory) {
+                return [
+                    'id' => $nestedSubcategory->id,
+                    'name' => $nestedSubcategory->name,
+                    'slug' => $nestedSubcategory->slug,
+                    'icon' => $nestedSubcategory->icon,
+                    'color' => $nestedSubcategory->color,
+                    'description' => $nestedSubcategory->description,
+                ];
+            });
+
             return [
                 'id' => $subcategory->id,
                 'name' => $subcategory->name,
@@ -47,6 +61,7 @@ class CategoryController extends Controller
                 'icon' => $subcategory->icon,
                 'color' => $subcategory->color,
                 'description' => $subcategory->description,
+                'children' => $nestedSubcategories,
             ];
         });
 
@@ -61,13 +76,14 @@ class CategoryController extends Controller
                     'slug' => $city->slug,
                 ];
             });
-
+// dd($subcategories);
         return Inertia::render('web/Category', [
             'category' => [
                 'id' => $category->id,
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'description' => $category->description,
+                'color' => $category->color,
             ],
             'subcategories' => $subcategories,
             'subcategory_style' => $subcategory_style,

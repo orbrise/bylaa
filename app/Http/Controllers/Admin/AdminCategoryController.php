@@ -116,6 +116,7 @@ class AdminCategoryController extends Controller
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
             'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
         $parentId = $validated['parent_id'] ?? null;
@@ -130,6 +131,7 @@ class AdminCategoryController extends Controller
             'is_active' => $validated['is_active'] ?? true,
             'parent_id' => $parentId,
             'level' => $level,
+            'color' => $validated['color'] ?? null,
         ];
 
         // Handle icon - can be SVG code string or SVG file
@@ -153,7 +155,7 @@ class AdminCategoryController extends Controller
                 ->with('success', 'Subcategory created successfully.');
         }
 
-        return redirect()->route('admin.categories.show', $category)
+        return redirect()->route('admin.categories.index', ['parent' => $parentId])
             ->with('success', 'Category created successfully.');
     }
 
@@ -178,6 +180,7 @@ class AdminCategoryController extends Controller
      */
     public function edit(Category $category): Response
     {
+
         // Get all categories for parent dropdown, excluding:
         // 1. The current category itself
         // 2. All descendants of the current category (to prevent circular references)
@@ -231,6 +234,7 @@ class AdminCategoryController extends Controller
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
             'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
         $data = [
@@ -240,6 +244,7 @@ class AdminCategoryController extends Controller
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $validated['is_active'] ?? true,
             'level' => ($category->level ?? 0) + 1,
+            'color' => $validated['color'] ?? null,
         ];
 
         // Handle icon - can be SVG code string or SVG file
@@ -282,6 +287,8 @@ class AdminCategoryController extends Controller
      */
     public function updateSubcategory(Request $request, Category $category, Category $subcategory)
     {
+
+
         // Ensure subcategory belongs to category
         if ($subcategory->parent_id !== $category->id) {
             abort(404, 'Subcategory does not belong to this category.');
@@ -296,6 +303,7 @@ class AdminCategoryController extends Controller
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
             'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
         $data = [
@@ -304,6 +312,7 @@ class AdminCategoryController extends Controller
             'description' => $validated['description'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $validated['is_active'] ?? true,
+            'color' => $validated['color'] ?? null,
         ];
 
         // Handle icon - can be SVG code string or SVG file
@@ -329,7 +338,7 @@ class AdminCategoryController extends Controller
 
         $subcategory->update($data);
 
-        return redirect()->route('admin.categories.show', $category)
+        return redirect()->route('admin.categories.index', ['parent' => $category->parent_id])
             ->with('success', 'Subcategory updated successfully.');
     }
 
@@ -364,6 +373,7 @@ class AdminCategoryController extends Controller
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
             'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
         // Prevent setting parent to self or any descendant
@@ -403,6 +413,7 @@ class AdminCategoryController extends Controller
             'is_active' => $validated['is_active'] ?? true,
             'parent_id' => $parentId,
             'level' => $level,
+            'color' => $validated['color'] ?? null,
         ];
 
         // Handle icon - can be SVG code string or SVG file
@@ -428,7 +439,7 @@ class AdminCategoryController extends Controller
 
         $category->update($data);
 
-        return redirect()->route('admin.categories.show', $category)
+        return redirect()->route('admin.categories.edit', $category)
             ->with('success', 'Category updated successfully.');
     }
 

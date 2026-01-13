@@ -148,6 +148,34 @@
             </p>
           </div>
 
+          <!-- Color -->
+          <div>
+            <label for="color" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Color
+            </label>
+            <div class="flex items-center space-x-3">
+              <input
+                id="color"
+                v-model="form.color"
+                type="color"
+                class="h-11 w-20 rounded-lg border border-gray-300 bg-white cursor-pointer focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:focus:border-brand-400"
+              />
+              <input
+                v-model="form.color"
+                type="text"
+                pattern="^#[0-9A-Fa-f]{6}$"
+                placeholder="#000000"
+                class="flex-1 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              />
+            </div>
+            <p v-if="form.errors.color" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.color }}
+            </p>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              Select a hex color code for the category (e.g., #FF5733)
+            </p>
+          </div>
+
           <!-- Sort Order & Active -->
           <div class="grid grid-cols-2 gap-4">
             <div>
@@ -232,6 +260,7 @@ interface Category {
   icon?: string
   sort_order?: number
   parent_id?: number | null
+  color?: string
 }
 
 interface ParentCategory {
@@ -263,6 +292,7 @@ const form = useForm({
   thumb_image: null as File | null,
   thumb_image_preview: '',
   thumb_image_url: props.category.thumb_image || '',
+  color: props.category.color || '',
 })
 
 const getCategoryIndent = (level: number) => {
@@ -292,6 +322,7 @@ form.transform((data) => {
     icon: formData.icon || null,
     icon_file: formData.icon_file || null,
     thumb_image: formData.thumb_image || null,
+    color: formData.color || null,
   }
 })
 
@@ -322,15 +353,11 @@ const handleIconFileChange = async (event: Event) => {
 }
 
 const submit = () => {
-  // Ensure all required fields are present
-  if (!form.name || !form.slug) {
-    return
-  }
-  
   form.put(route('admin.categories.update', { category: props.category.id }), {
     forceFormData: true,
     preserveScroll: true,
   })
 }
 </script>
+
 
