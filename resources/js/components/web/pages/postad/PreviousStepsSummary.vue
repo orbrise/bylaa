@@ -1,8 +1,15 @@
 <script setup lang="ts">
+interface ImageData {
+    path: string;
+    url: string;
+    name: string;
+}
+
 interface StepSummary {
     step: number;
     name: string;
     value: string;
+    images?: ImageData[];
 }
 
 interface Props {
@@ -25,6 +32,11 @@ const handleEdit = (step: number) => {
     } else {
         emit('editStep', step);
     }
+};
+
+const handleImageError = (event: Event) => {
+    const img = event.target as HTMLImageElement;
+    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U1ZTdlYiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PC9zdmc+';
 };
 </script>
 
@@ -52,7 +64,24 @@ const handleEdit = (step: number) => {
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="text-xs font-medium text-gray-500">{{ item.name }}</div>
-                    <div class="mt-1 text-sm text-gray-900 wrap-break-word">{{ item.value }}</div>
+                    <!-- Show images if available -->
+                    <div v-if="item.images && item.images.length > 0" class="mt-2 flex flex-wrap gap-2">
+                        <div
+                            v-for="(image, imgIndex) in item.images"
+                            :key="imgIndex"
+                            class="relative h-16 w-16 overflow-hidden rounded-md border border-gray-200"
+                        >
+                            <img
+                                :src="image.url"
+                                :alt="image.name || `Image ${imgIndex + 1}`"
+                                class="h-full w-full object-cover"
+                                @error="handleImageError"
+                            />
+                        </div>
+                    </div>
+                    <!-- Show text value if no images or as fallback -->
+                    <div v-if="!item.images || item.images.length === 0" class="mt-1 text-sm text-gray-900 wrap-break-word">{{ item.value }}</div>
+                    <div v-else class="mt-1 text-xs text-gray-500">{{ item.value }}</div>
                 </div>
                 <button
                     @click="handleEdit(item.step)"

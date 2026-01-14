@@ -27,6 +27,13 @@ const handleFileChange = (event: Event) => {
 const handleRemove = (index: number) => {
     emit('remove', index);
 };
+
+const handleImageError = (event: Event, index: number) => {
+    const img = event.target as HTMLImageElement;
+    console.error(`Failed to load image at index ${index}:`, props.uploadedImages[index]);
+    // Optionally set a placeholder image
+    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U1ZTdlYiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PC9zdmc+';
+};
 </script>
 
 <template>
@@ -60,10 +67,12 @@ const handleRemove = (index: number) => {
                         :src="image.url"
                         :alt="image.name || `Image ${index + 1}`"
                         class="h-24 w-full rounded-md object-cover"
+                        @error="handleImageError($event, index)"
                     />
                     <button
                         @click="handleRemove(index)"
                         class="absolute right-1 top-1 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
+                        title="Remove image"
                     >
                         <svg
                             class="h-4 w-4"

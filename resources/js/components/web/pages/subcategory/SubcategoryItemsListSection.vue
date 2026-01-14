@@ -60,9 +60,7 @@ const getCardBackground = (index: number): string => {
                                 color: subcategory.color || '#6b7280',
                             }"
                         >
-                            <span class="text-lg">
-                                {{ subcategory.icon }}
-                            </span>
+                            <div v-html="subcategory.icon" class="flex items-center justify-center [&>svg]:h-6 [&>svg]:w-6"></div>
                         </div>
                     </div>
                     <span class="text-small text-black-light ">

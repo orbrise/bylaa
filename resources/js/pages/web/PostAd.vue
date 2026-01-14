@@ -112,10 +112,12 @@ const nestedSubcategories = computed(() => {
 });
 
 const completedStepsSummary = computed(() => {
-    const summary: Array<{ step: number; name: string; value: string }> = [];
+    const summary: Array<{ step: number; name: string; value: string; images?: Array<{ path: string; url: string; name: string }> }> = [];
     steps.forEach((step) => {
         if (isStepCompleted(step.id) && step.id < currentStep.value) {
             let value = '';
+            let images: Array<{ path: string; url: string; name: string }> | undefined = undefined;
+            
             switch (step.key) {
                 case 'title':
                     value = formData.value.title;
@@ -131,6 +133,12 @@ const completedStepsSummary = computed(() => {
                     break;
                 case 'images':
                     value = `${formData.value.uploadedImages.length} image(s)`;
+                    // Include image data for display
+                    images = formData.value.uploadedImages.map(img => ({
+                        path: img.path,
+                        url: img.url,
+                        name: img.name,
+                    }));
                     break;
                 case 'details':
                     const detailsParts = [];
@@ -147,7 +155,7 @@ const completedStepsSummary = computed(() => {
                     value = addressParts.length > 0 ? addressParts.join(', ') : 'Address entered';
                     break;
             }
-            summary.push({ step: step.id, name: step.name, value });
+            summary.push({ step: step.id, name: step.name, value, images });
         }
     });
     return summary;
@@ -344,8 +352,17 @@ const loadDraftData = async () => {
 
             // Restore images
             if (data.images && Array.isArray(data.images) && data.images.length > 0) {
-                formData.value.uploadedImages = data.images;
-                formData.value.imagePreviews = data.images.map((img: any) => img.url);
+                // Ensure images have the correct structure
+                // Backend provides: path, url, name, size, mime_type
+                formData.value.uploadedImages = data.images.map((img: any, index: number) => ({
+                    path: img.path || '',
+                    url: img.url || '', // Backend already provides full URL via Storage::url()
+                    name: img.name || `Image ${index + 1}`,
+                    size: img.size || null,
+                    mime_type: img.mime_type || null,
+                }));
+                formData.value.imagePreviews = formData.value.uploadedImages.map((img: any) => img.url);
+                console.log('Restored images from draft:', formData.value.uploadedImages);
             }
 
             // Restore category selection
@@ -803,6 +820,7 @@ const discardAd = async () => {
                 <StepDescription
                     v-if="currentStep === 3"
                     v-model="formData.description"
+                    :title="formData.title"
                     :is-completed="isStepCompleted(3)"
                 />
 

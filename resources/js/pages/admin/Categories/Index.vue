@@ -90,7 +90,7 @@
             @change="handlePerPageChange"
             class="h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
           >
-            <option :value="10">10</option>
+            <option :value="10" >10</option>
             <option :value="20">20</option>
             <option :value="50">50</option>
             <option :value="100">100</option>
