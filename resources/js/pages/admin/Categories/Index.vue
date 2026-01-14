@@ -79,8 +79,25 @@
         </div>
       </div>
 
-      <!-- Search -->
+      <!-- Filters -->
       <div class="flex items-center gap-4">
+        <!-- Per Page -->
+        <div class="flex flex-col">
+          <!-- <label for="per-page" class="text-sm text-gray-500 dark:text-gray-400 mb-1 whitespace-nowrap">Per page:</label> -->
+          <select
+            id="per-page"
+            v-model="perPage"
+            @change="handlePerPageChange"
+            class="h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+          >
+            <option :value="10">10</option>
+            <option :value="20">20</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
+        </div>
+
+        <!-- Search -->
         <div class="flex-1">
           <input
             v-model="search"
@@ -90,15 +107,29 @@
             @input="handleSearch"
           />
         </div>
-      </div>
 
+        <!-- Status Filter -->
+        <div class="flex flex-col">
+          <!-- <label for="status-filter" class="text-sm text-gray-500 dark:text-gray-400 mb-1 whitespace-nowrap">Status:</label> -->
+          <select
+            id="status-filter"
+            v-model="statusFilter"
+            @change="handleStatusChange"
+            class="h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+          >
+            <option value="">All</option>
+            <option value="1">Active</option>
+            <option value="0">Inactive</option>
+          </select>
+        </div>
+      </div>
       <!-- Categories Table -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden w-full min-w-0">
+      <div class="rounded-md border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden w-full min-w-0">
         <div class="overflow-x-auto w-full">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
               <tr>
-                <th class="px-6 py-3 text-left w-12">
+                <th class="px-4 py-3 text-left w-12">
                   <input
                     type="checkbox"
                     :checked="selectedCategories.length === categories.data.length && categories.data.length > 0"
@@ -107,24 +138,28 @@
                     class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
                   />
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer" @click="toggleSort('name')">
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer" @click="toggleSort('name')">
+                  Details
+                </th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer" @click="toggleSort('name')">
                   Name
                   <span v-if="sortField === 'name'" class="ml-1">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Subcategories</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Custom Fields</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer" @click="toggleSort('is_active')">
+                
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Subcategories</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Custom Fields</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer" @click="toggleSort('is_active')">
                   Active
                   <span v-if="sortField === 'is_active'" class="ml-1">{{ sortDirection === 'asc' ? '↑' : '↓' }}</span>
                 </th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <template v-for="category in categories.data" :key="category.id">
                 <!-- Main Row -->
                 <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
-                  <td class="px-6 py-4">
+                  <td class="px-4 py-2">
                     <input
                       type="checkbox"
                       :value="category.id"
@@ -132,18 +167,22 @@
                       class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
                     />
                   </td>
-          
-                  <td class="px-6 py-4">
+
+                  <td class="px-4 py-2">
                     <div class="flex items-center gap-2">
                       <button
-                        v-if="(category.children_count || 0) > 0"
+                       
                         @click="toggleRow(category.id)"
                         class="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
                       >
                         <ChevronDownIcon v-if="!expandedRows.includes(category.id)" class="w-4 h-4 text-gray-400" />
                         <ChevronUpIcon v-else class="w-4 h-4 text-gray-400" />
                       </button>
-                      <span v-else class="w-6"></span>
+                      </div>  
+                  </td>
+                  <td class="px-4 py-2">
+                    <div class="flex items-center gap-2">
+                      
                       <button
                         v-if="(category.children_count || 0) > 0"
                         @click="navigateToCategory(category.id)"
@@ -160,7 +199,7 @@
                       </Link>
                     </div>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
+                  <td class="px-4 py-2 whitespace-nowrap">
                     <button
                       v-if="(category.children_count || 0) > 0"
                       @click="navigateToCategory(category.id)"
@@ -176,12 +215,16 @@
                       {{ category.children_count || 0 }} subcategor{{ (category.children_count || 0) === 1 ? 'y' : 'ies' }}
                     </span>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">
+                  <td class="px-4 py-2 whitespace-nowrap">
+                    <Link
+                      :href="route('admin.categories.custom-fields', { category: category.id })"
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50 cursor-pointer transition-colors"
+                      title="Manage custom fields"
+                    >
                       {{ category.custom_fields_count || 0 }} custom field{{ (category.custom_fields_count || 0) === 1 ? '' : 's' }}
-                    </span>
+                    </Link>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
+                  <td class="px-4 py-2 whitespace-nowrap">
                     <label class="relative inline-flex items-center cursor-pointer">
                       <input
                         type="checkbox"
@@ -192,7 +235,7 @@
                       <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-brand-500"></div>
                     </label>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <td class="px-4 py-2 whitespace-nowrap text-right">
                     <div class="flex items-center justify-end gap-2">
                       <Link 
                         :href="route('admin.categories.edit', { category: category.id })" 
@@ -213,7 +256,7 @@
                 </tr>
                 <!-- Expanded Details Row -->
                 <tr v-if="expandedRows.includes(category.id)" class="bg-gray-50 dark:bg-gray-800/30">
-                  <td colspan="8" class="px-6 py-4">
+                  <td colspan="7" class="px-4 py-2">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       <div>
                         <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">ID</label>
@@ -255,7 +298,7 @@
                 </tr>
               </template>
               <tr v-if="categories.data.length === 0">
-                <td colspan="8" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="7" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                   No categories found
                 </td>
               </tr>
@@ -264,10 +307,13 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="categories.links && categories.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
-          <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">
-              Showing {{ categories.from }} to {{ categories.to }} of {{ categories.total }} categories
+        <div v-if="categories.links && categories.links.length > 3" class="px-4 py-2 border-t border-gray-200 dark:border-gray-800">
+          <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+              <div class="text-sm text-gray-500 dark:text-gray-400">
+                Showing {{ categories.from }} to {{ categories.to }} of {{ categories.total }} categories
+              </div>
+             
             </div>
             <div class="flex gap-2">
               <Link
@@ -342,19 +388,26 @@ interface Props {
   filters: {
     search?: string
     parent_id?: number
+    per_page?: number
+    status?: string
   }
 }
 
 const props = defineProps<Props>()
 
 const search = ref(props.filters.search || '')
+const perPage = ref(props.filters.per_page || 3)
+const statusFilter = ref(props.filters.status || '')
 const selectedCategories = ref<number[]>([])
 const expandedRows = ref<number[]>([])
 const sortField = ref<string | null>(null)
 const sortDirection = ref<'asc' | 'desc'>('asc')
 
 const handleSearch = useDebounceFn(() => {
-  const params: any = { search: search.value }
+  const params: any = { search: search.value, per_page: perPage.value }
+  if (statusFilter.value) {
+    params.status = statusFilter.value
+  }
   if (props.parent) {
     params.parent = props.parent.id
   }
@@ -363,6 +416,40 @@ const handleSearch = useDebounceFn(() => {
     preserveScroll: true,
   })
 }, 300)
+
+const handlePerPageChange = () => {
+  const params: any = { per_page: perPage.value }
+  if (search.value) {
+    params.search = search.value
+  }
+  if (statusFilter.value) {
+    params.status = statusFilter.value
+  }
+  if (props.parent) {
+    params.parent = props.parent.id
+  }
+  router.get(route('admin.categories.index'), params, {
+    preserveState: false,
+    preserveScroll: false,
+  })
+}
+
+const handleStatusChange = () => {
+  const params: any = { per_page: perPage.value }
+  if (search.value) {
+    params.search = search.value
+  }
+  if (statusFilter.value) {
+    params.status = statusFilter.value
+  }
+  if (props.parent) {
+    params.parent = props.parent.id
+  }
+  router.get(route('admin.categories.index'), params, {
+    preserveState: false,
+    preserveScroll: false,
+  })
+}
 
 const navigateToCategory = (categoryId: number) => {
   router.get(route('admin.categories.index'), { parent: categoryId }, {

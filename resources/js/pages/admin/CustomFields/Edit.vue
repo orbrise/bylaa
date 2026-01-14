@@ -1,6 +1,6 @@
 <template>
   <AdminLayout>
-    <Head :title="`Edit ${attribute.name} - ${category.name}`" />
+    <Head :title="`Edit ${customField.name} - ${category.name}`" />
     
     <div class="space-y-6">
       <!-- Breadcrumb -->
@@ -22,9 +22,9 @@
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Edit Attribute</h1>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Edit Custom Field</h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Update attribute for {{ category.name }}
+          Update custom field for {{ category.name }}
         </p>
       </div>
 
@@ -43,7 +43,7 @@
                 type="text"
                 required
                 class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                placeholder="Attribute name"
+                placeholder="Custom field name"
               />
               <p v-if="form.errors.name" class="mt-1 text-sm text-red-600 dark:text-red-400">
                 {{ form.errors.name }}
@@ -207,7 +207,7 @@
                 </svg>
                 Updating...
               </span>
-              <span v-else>Update Attribute</span>
+              <span v-else>Update Custom Field</span>
             </button>
           </div>
         </form>
@@ -233,7 +233,7 @@ interface Category {
   slug: string
 }
 
-interface CategoryAttribute {
+interface CustomField {
   id: number
   name: string
   slug: string
@@ -249,22 +249,22 @@ interface CategoryAttribute {
 
 interface Props {
   category: Category
-  attribute: CategoryAttribute
+  customField: CustomField
 }
 
 const props = defineProps<Props>()
 
 const form = useForm({
-  name: props.attribute.name,
-  slug: props.attribute.slug,
-  type: props.attribute.type,
-  options: props.attribute.options || [],
-  help_text: props.attribute.help_text || '',
-  is_required: props.attribute.is_required,
-  is_searchable: props.attribute.is_searchable,
-  is_filterable: props.attribute.is_filterable,
-  is_active: props.attribute.is_active,
-  sort_order: props.attribute.sort_order || 0,
+  name: props.customField.name,
+  slug: props.customField.slug,
+  type: props.customField.type,
+  options: props.customField.options || [],
+  help_text: props.customField.help_text || '',
+  is_required: props.customField.is_required,
+  is_searchable: props.customField.is_searchable,
+  is_filterable: props.customField.is_filterable,
+  is_active: props.customField.is_active,
+  sort_order: props.customField.sort_order || 0,
 })
 
 const optionsText = computed({
@@ -284,7 +284,7 @@ onMounted(() => {
 const submit = () => {
   form.put(route('admin.categories.custom-fields.update', { 
     category: props.category.id, 
-    customField: props.attribute.id 
+    customField: props.customField.id 
   }))
 }
 </script>

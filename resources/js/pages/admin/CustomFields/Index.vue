@@ -1,14 +1,14 @@
 <template>
   <AdminLayout>
-    <Head title="Attributes" />
+    <Head title="Custom Fields" />
     
     <div class="space-y-6">
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Category Attributes</h1>
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Custom Fields</h1>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Manage attributes for all categories
+            Manage custom fields for all categories
           </p>
         </div>
       </div>
@@ -19,7 +19,7 @@
           <input
             v-model="search"
             type="text"
-            placeholder="Search attributes..."
+            placeholder="Search custom fields..."
             class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
@@ -38,7 +38,7 @@
         </div>
       </div>
 
-      <!-- Attributes Table -->
+      <!-- Custom Fields Table -->
       <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full">
@@ -53,45 +53,45 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="attribute in attributes.data" :key="attribute.id" class="hover:bg-gray-50 dark:hover:bg-white/3">
+              <tr v-for="customField in customFields?.data || []" :key="customField.id" class="hover:bg-gray-50 dark:hover:bg-white/3">
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ attribute.name }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ attribute.slug }}</div>
+                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ customField.name }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ customField.slug }}</div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <Link 
-                    :href="route('admin.categories.show', { category: attribute.category.id })"
+                    :href="route('admin.categories.show', { category: customField.category.id })"
                     class="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
                   >
-                    {{ attribute.category.name }}
+                    {{ customField.category.name }}
                   </Link>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
-                    {{ attribute.type }}
+                    {{ customField.type }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span v-if="attribute.is_required" class="text-success-600 dark:text-success-400">Yes</span>
+                  <span v-if="customField.is_required" class="text-success-600 dark:text-success-400">Yes</span>
                   <span v-else class="text-gray-400">No</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span :class="attribute.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
-                    {{ attribute.is_active ? 'Active' : 'Inactive' }}
+                  <span :class="customField.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
+                    {{ customField.is_active ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <Link 
-                    :href="route('admin.categories.custom-fields', { category: attribute.category.id })"
+                    :href="route('admin.categories.custom-fields', { category: customField.category.id })"
                     class="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                   >
                     Manage
                   </Link>
                 </td>
               </tr>
-              <tr v-if="attributes.data.length === 0">
+              <tr v-if="!customFields?.data || customFields.data.length === 0">
                 <td colspan="6" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
-                  No attributes found
+                  No custom fields found
                 </td>
               </tr>
             </tbody>
@@ -99,14 +99,14 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="attributes.links && attributes.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
+        <div v-if="customFields?.links && customFields.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">
-              Showing {{ attributes.from }} to {{ attributes.to }} of {{ attributes.total }} attributes
+              Showing {{ customFields?.from || 0 }} to {{ customFields?.to || 0 }} of {{ customFields?.total || 0 }} custom fields
             </div>
             <div class="flex gap-2">
               <Link
-                v-for="link in attributes.links"
+                v-for="link in customFields?.links || []"
                 :key="link.label"
                 :href="link.url || '#'"
                 :class="[
@@ -140,7 +140,7 @@ interface Category {
   name: string
 }
 
-interface CategoryAttribute {
+interface CustomField {
   id: number
   name: string
   slug: string
@@ -151,24 +151,34 @@ interface CategoryAttribute {
 }
 
 interface Props {
-  attributes: {
-    data: CategoryAttribute[]
+  customFields?: {
+    data: CustomField[]
     links: Array<{ label: string; url: string | null; active: boolean }>
     from: number
     to: number
     total: number
   }
-  categories: Category[]
-  filters: {
+  categories?: Category[]
+  filters?: {
     search?: string
     category_id?: number
   }
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  customFields: () => ({
+    data: [],
+    links: [],
+    from: 0,
+    to: 0,
+    total: 0,
+  }),
+  categories: () => [],
+  filters: () => ({}),
+})
 
-const search = ref(props.filters.search || '')
-const categoryFilter = ref(props.filters.category_id || '')
+const search = ref(props.filters?.search || '')
+const categoryFilter = ref(props.filters?.category_id || '')
 
 const handleSearch = useDebounceFn(() => {
   router.get(route('admin.custom-fields.index'), { 

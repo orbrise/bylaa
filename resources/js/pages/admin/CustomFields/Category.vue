@@ -1,6 +1,6 @@
 <template>
   <AdminLayout>
-    <Head :title="`${category.name} - Attributes`" />
+    <Head :title="`${category.name} - Custom Fields`" />
     
     <div class="space-y-6">
       <!-- Breadcrumb -->
@@ -13,26 +13,26 @@
           {{ category.name }}
         </Link>
         <span>/</span>
-        <span class="text-gray-700 dark:text-gray-300">Attributes</span>
+        <span class="text-gray-700 dark:text-gray-300">Custom Fields</span>
       </nav>
 
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Category Attributes</h1>
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Custom Fields</h1>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Manage attributes for {{ category.name }}
+            Manage custom fields for {{ category.name }}
           </p>
         </div>
         <Link 
           :href="route('admin.categories.custom-fields.create', { category: category.id })"
           class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
         >
-          Add Attribute
+          Add Custom Field
         </Link>
       </div>
 
-      <!-- Attributes Table -->
+      <!-- Custom Fields Table -->
       <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full">
@@ -48,44 +48,44 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="attribute in attributes" :key="attribute.id" class="hover:bg-gray-50 dark:hover:bg-white/3">
+              <tr v-for="customField in customFields" :key="customField.id" class="hover:bg-gray-50 dark:hover:bg-white/3">
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ attribute.name }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ attribute.slug }}</div>
+                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ customField.name }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ customField.slug }}</div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
-                    {{ attribute.type }}
+                    {{ customField.type }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span v-if="attribute.is_required" class="text-success-600 dark:text-success-400">Yes</span>
+                  <span v-if="customField.is_required" class="text-success-600 dark:text-success-400">Yes</span>
                   <span v-else class="text-gray-400">No</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span v-if="attribute.is_searchable" class="text-success-600 dark:text-success-400">Yes</span>
+                  <span v-if="customField.is_searchable" class="text-success-600 dark:text-success-400">Yes</span>
                   <span v-else class="text-gray-400">No</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span v-if="attribute.is_filterable" class="text-success-600 dark:text-success-400">Yes</span>
+                  <span v-if="customField.is_filterable" class="text-success-600 dark:text-success-400">Yes</span>
                   <span v-else class="text-gray-400">No</span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span :class="attribute.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
-                    {{ attribute.is_active ? 'Active' : 'Inactive' }}
+                  <span :class="customField.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
+                    {{ customField.is_active ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link 
-                      :href="route('admin.categories.custom-fields.edit', { category: category.id, customField: attribute.id })"
+                      :href="route('admin.categories.custom-fields.edit', { category: category.id, customField: customField.id })"
                       class="p-2 text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-lg transition-colors"
                       title="Edit"
                     >
                       <EditIcon class="w-5 h-5" />
                     </Link>
                     <button 
-                      @click="deleteAttribute(attribute)"
+                      @click="deleteCustomField(customField)"
                       class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
                       title="Delete"
                     >
@@ -94,9 +94,9 @@
                   </div>
                 </td>
               </tr>
-              <tr v-if="attributes.length === 0">
+              <tr v-if="!customFields || customFields.length === 0">
                 <td colspan="7" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
-                  No attributes found. Click "Add Attribute" to create one.
+                  No custom fields found. Click "Add Custom Field" to create one.
                 </td>
               </tr>
             </tbody>
@@ -119,7 +119,7 @@ const { route } = useRoute()
 const { confirm, success, error, handleFlashMessages } = useSweetAlert()
 const page = usePage()
 
-interface CategoryAttribute {
+interface CustomField {
   id: number
   name: string
   slug: string
@@ -141,10 +141,12 @@ interface Category {
 
 interface Props {
   category: Category
-  attributes: CategoryAttribute[]
+  customFields?: CustomField[]
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  customFields: () => [],
+})
 
 // Handle flash messages on mount
 onMounted(() => {
@@ -153,24 +155,24 @@ onMounted(() => {
   }
 })
 
-const deleteAttribute = async (attribute: CategoryAttribute) => {
+const deleteCustomField = async (customField: CustomField) => {
   const result = await confirm(
-    `Are you sure you want to delete "${attribute.name}"? This action cannot be undone.`,
-    'Delete Attribute?'
+    `Are you sure you want to delete "${customField.name}"? This action cannot be undone.`,
+    'Delete Custom Field?'
   )
 
   if (result.isConfirmed) {
     router.delete(route('admin.categories.custom-fields.destroy', { 
       category: props.category.id, 
-      attribute: attribute.id 
+      customField: customField.id 
     }), {
       preserveScroll: true,
       onSuccess: () => {
-        success('Attribute deleted successfully!')
+        success('Custom field deleted successfully!')
         router.reload()
       },
       onError: () => {
-        error('Failed to delete attribute. Please try again.')
+        error('Failed to delete custom field. Please try again.')
       },
     })
   }

@@ -1,0 +1,115 @@
+<script setup lang="ts">
+interface UploadedImage {
+    path: string;
+    url: string;
+    name: string;
+}
+
+interface Props {
+    uploadedImages: UploadedImage[];
+    loading?: boolean;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    uploadedImages: () => [],
+    loading: false,
+});
+
+const emit = defineEmits<{
+    upload: [event: Event];
+    remove: [index: number];
+}>();
+
+const handleFileChange = (event: Event) => {
+    emit('upload', event);
+};
+
+const handleRemove = (index: number) => {
+    emit('remove', index);
+};
+</script>
+
+<template>
+    <div class="space-y-4">
+        <div class="flex items-center gap-2">
+            <h2 class="text-xl font-semibold text-gray-900">Images</h2>
+            <svg
+                v-if="uploadedImages.length > 0"
+                class="h-5 w-5 text-green-600"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+            >
+                <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                />
+            </svg>
+        </div>
+        <div class="space-y-4">
+            <div
+                v-if="uploadedImages.length > 0"
+                class="grid grid-cols-4 gap-4"
+            >
+                <div
+                    v-for="(image, index) in uploadedImages"
+                    :key="index"
+                    class="relative"
+                >
+                    <img
+                        :src="image.url"
+                        :alt="image.name || `Image ${index + 1}`"
+                        class="h-24 w-full rounded-md object-cover"
+                    />
+                    <button
+                        @click="handleRemove(index)"
+                        class="absolute right-1 top-1 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
+                    >
+                        <svg
+                            class="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div v-if="loading" class="text-center text-sm text-gray-500">
+                Uploading images...
+            </div>
+            <label
+                class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-8 hover:border-gray-400"
+            >
+                <svg
+                    class="mb-2 h-8 w-8 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 4v16m8-8H4"
+                    />
+                </svg>
+                <span class="text-sm text-gray-600">Click to upload images</span>
+                <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    @change="handleFileChange"
+                    class="hidden"
+                />
+            </label>
+        </div>
+    </div>
+</template>
+

@@ -40,7 +40,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="customer in customers.data" :key="customer.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+              <tr v-for="customer in customers?.data || []" :key="customer.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
                 <td class="px-4  whitespace-nowrap">
                   <div class="flex items-center">
                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
@@ -72,7 +72,7 @@
                   </div>
                 </td>
               </tr>
-              <tr v-if="customers.data.length === 0">
+              <tr v-if="!customers?.data || customers.data.length === 0">
                 <td colspan="5" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                   No customers found
                 </td>
@@ -82,14 +82,14 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="customers.links && customers.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
+        <div v-if="customers?.links && customers.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">
-              Showing {{ customers.from }} to {{ customers.to }} of {{ customers.total }} customers
+              Showing {{ customers?.from || 0 }} to {{ customers?.to || 0 }} of {{ customers?.total || 0 }} customers
             </div>
             <div class="flex gap-2">
               <Link
-                v-for="link in customers.links"
+                v-for="link in customers?.links || []"
                 :key="link.label"
                 :href="link.url || '#'"
                 :class="[
@@ -128,19 +128,28 @@ interface Customer {
 }
 
 interface Props {
-  customers: {
+  customers?: {
     data: Customer[]
     links: Array<{ label: string; url: string | null; active: boolean }>
     from: number
     to: number
     total: number
   }
-  filters: {
+  filters?: {
     search?: string
   }
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  customers: () => ({
+    data: [],
+    links: [],
+    from: 0,
+    to: 0,
+    total: 0,
+  }),
+  filters: () => ({}),
+})
 
 const search = ref(props.filters.search || '')
 

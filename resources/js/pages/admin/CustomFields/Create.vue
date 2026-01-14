@@ -1,6 +1,6 @@
 <template>
   <AdminLayout>
-    <Head :title="`Create Attribute - ${category.name}`" />
+    <Head :title="`Create Custom Field - ${category.name}`" />
     
     <div class="space-y-6">
       <!-- Breadcrumb -->
@@ -22,9 +22,9 @@
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Create Attribute</h1>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Create Custom Field</h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Add a new attribute for {{ category.name }}
+          Add a new custom field for {{ category.name }}
         </p>
       </div>
 
@@ -44,7 +44,7 @@
                 type="text"
                 required
                 class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                placeholder="Attribute name"
+                placeholder="Custom field name"
               />
               <p v-if="form.errors.name" class="mt-1 text-sm text-red-600 dark:text-red-400">
                 {{ form.errors.name }}
@@ -208,7 +208,7 @@
                 </svg>
                 Creating...
               </span>
-              <span v-else>Create Attribute</span>
+              <span v-else>Create Custom Field</span>
             </button>
           </div>
         </form>

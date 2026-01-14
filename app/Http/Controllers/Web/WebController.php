@@ -173,11 +173,15 @@ class WebController extends Controller
      */
     public function postAd(): Response
     {
-        // Load categories for selection
+        // Load categories for selection with nested children
         $categories = \App\Models\Category::where('level', 1)
             ->where('is_active', true)
             ->with(['children' => function ($query) {
-                $query->where('is_active', true)->orderBy('sort_order');
+                $query->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->with(['children' => function ($subQuery) {
+                        $subQuery->where('is_active', true)->orderBy('sort_order');
+                    }]);
             }])
             ->orderBy('sort_order')
             ->get()
@@ -195,6 +199,15 @@ class WebController extends Controller
                             'slug' => $child->slug,
                             'icon' => $child->icon,
                             'color' => $child->color,
+                            'children' => $child->children->map(function ($grandchild) {
+                                return [
+                                    'id' => $grandchild->id,
+                                    'name' => $grandchild->name,
+                                    'slug' => $grandchild->slug,
+                                    'icon' => $grandchild->icon,
+                                    'color' => $grandchild->color,
+                                ];
+                            }),
                         ];
                     }),
                 ];

@@ -109,69 +109,122 @@ class AdController extends Controller
     }
 
     /**
-     * Get category attributes for the details step.
-     * Loads attributes from both main category and subcategory.
+     * Discard/delete the ad draft session.
      */
-    public function getCategoryAttributes(Request $request)
+    public function discard(Request $request)
+    {
+        $request->session()->forget('ad_draft');
+        return response()->json(['success' => true, 'message' => 'Ad draft discarded successfully']);
+    }
+
+    /**
+     * Get category custom fields for the details step.
+     * Loads custom fields from main category, subcategory, and nested subcategory (all levels).
+     */
+    public function getCategoryCustomFields(Request $request)
     {
         $categoryId = $request->input('category_id');
 
         if (!$categoryId) {
-            return response()->json(['attributes' => []]);
+            return response()->json(['customFields' => []]);
         }
 
-        $category = Category::with(['activeCustomFields' => function ($query) {
-            $query->orderBy('sort_order');
-        }, 'parent.activeCustomFields' => function ($query) {
-            $query->orderBy('sort_order');
-        }])->find($categoryId);
+        // Load category with all parent relationships and their custom fields
+        $category = Category::with([
+            'customFields' => function ($query) {
+                $query->where('is_active', true)->orderBy('sort_order');
+            },
+            'parent.customFields' => function ($query) {
+                $query->where('is_active', true)->orderBy('sort_order');
+            },
+            'parent.parent.customFields' => function ($query) {
+                $query->where('is_active', true)->orderBy('sort_order');
+            }
+        ])->find($categoryId);
 
         if (!$category) {
-            return response()->json(['attributes' => []]);
+            return response()->json(['customFields' => []]);
         }
 
-        $allAttributes = collect();
+        $allCustomFields = collect();
 
-        // Load custom fields from parent category (main category) if exists
-        if ($category->parent && $category->parent->activeCustomFields) {
-            $parentAttributes = $category->parent->activeCustomFields->map(function ($attr) {
+        // Load custom fields from main category (grandparent - level 1)
+        if ($category->parent && $category->parent->parent && $category->parent->parent->customFields) {
+            $mainCategoryCustomFields = $category->parent->parent->customFields->map(function ($customField) {
                 return [
-                    'id' => $attr->id,
-                    'name' => $attr->name,
-                    'slug' => $attr->slug,
-                    'type' => $attr->type,
-                    'options' => $attr->options,
-                    'is_required' => $attr->is_required,
-                    'help_text' => $attr->help_text,
-                    'validation_rules' => $attr->validation_rules,
-                    'category_level' => 'parent', // Mark as from parent category
+                    'id' => $customField->id,
+                    'name' => $customField->name,
+                    'slug' => $customField->slug,
+                    'type' => $customField->type,
+                    'options' => $customField->options,
+                    'is_required' => $customField->is_required,
+                    'help_text' => $customField->help_text,
+                    'validation_rules' => $customField->validation_rules,
+                    'category_level' => 'main',
                 ];
             });
-            $allAttributes = $allAttributes->merge($parentAttributes);
+            $allCustomFields = $allCustomFields->merge($mainCategoryCustomFields);
+        } elseif (!$category->parent) {
+            // If current category has no parent, it's the main category itself
+            if ($category->customFields) {
+                $mainCategoryCustomFields = $category->customFields->map(function ($customField) {
+                    return [
+                        'id' => $customField->id,
+                        'name' => $customField->name,
+                        'slug' => $customField->slug,
+                        'type' => $customField->type,
+                        'options' => $customField->options,
+                        'is_required' => $customField->is_required,
+                        'help_text' => $customField->help_text,
+                        'validation_rules' => $customField->validation_rules,
+                        'category_level' => 'main',
+                    ];
+                });
+                $allCustomFields = $allCustomFields->merge($mainCategoryCustomFields);
+            }
         }
 
-        // Load custom fields from current category (subcategory)
-        if ($category->activeCustomFields) {
-            $categoryAttributes = $category->activeCustomFields->map(function ($attr) {
+        // Load custom fields from subcategory (parent - level 2)
+        if ($category->parent && $category->parent->customFields) {
+            $subcategoryCustomFields = $category->parent->customFields->map(function ($customField) {
                 return [
-                    'id' => $attr->id,
-                    'name' => $attr->name,
-                    'slug' => $attr->slug,
-                    'type' => $attr->type,
-                    'options' => $attr->options,
-                    'is_required' => $attr->is_required,
-                    'help_text' => $attr->help_text,
-                    'validation_rules' => $attr->validation_rules,
-                    'category_level' => 'current', // Mark as from current category
+                    'id' => $customField->id,
+                    'name' => $customField->name,
+                    'slug' => $customField->slug,
+                    'type' => $customField->type,
+                    'options' => $customField->options,
+                    'is_required' => $customField->is_required,
+                    'help_text' => $customField->help_text,
+                    'validation_rules' => $customField->validation_rules,
+                    'category_level' => 'subcategory',
                 ];
             });
-            $allAttributes = $allAttributes->merge($categoryAttributes);
+            $allCustomFields = $allCustomFields->merge($subcategoryCustomFields);
         }
 
-        // Remove duplicates by slug (subcategory custom fields override parent custom fields)
-        $uniqueAttributes = $allAttributes->unique('slug')->values();
+        // Load custom fields from nested subcategory (current - level 3)
+        if ($category->customFields) {
+            $nestedSubcategoryCustomFields = $category->customFields->map(function ($customField) {
+                return [
+                    'id' => $customField->id,
+                    'name' => $customField->name,
+                    'slug' => $customField->slug,
+                    'type' => $customField->type,
+                    'options' => $customField->options,
+                    'is_required' => $customField->is_required,
+                    'help_text' => $customField->help_text,
+                    'validation_rules' => $customField->validation_rules,
+                    'category_level' => 'nested',
+                ];
+            });
+            $allCustomFields = $allCustomFields->merge($nestedSubcategoryCustomFields);
+        }
 
-        return response()->json(['attributes' => $uniqueAttributes, 'customFields' => $uniqueAttributes]);
+        // Remove duplicates by slug (nested subcategory > subcategory > main category priority)
+        // Keep the most specific (nested) custom field if duplicates exist
+        $uniqueCustomFields = $allCustomFields->reverse()->unique('slug')->reverse()->values();
+
+        return response()->json(['customFields' => $uniqueCustomFields]);
     }
 
     /**
@@ -305,7 +358,8 @@ class AdController extends Controller
             'postal_code' => 'nullable|string|max:20',
             'can_ship' => 'boolean',
             'shipping_cost' => 'nullable|numeric|min:0',
-            'attributes' => 'nullable|array',
+            'customFields' => 'nullable|array',
+            'attributes' => 'nullable|array', // Backward compatibility
         ]);
 
         DB::beginTransaction();
@@ -329,20 +383,20 @@ class AdController extends Controller
                 'status' => 'active', // Set to active when submitted
             ]);
 
-            // Save category-specific attributes
-            $attributes = $request->input('attributes', $data['attributes'] ?? []);
-            if (!empty($attributes)) {
+            // Save category-specific custom fields
+            $customFields = $request->input('customFields', $request->input('attributes', $data['customFields'] ?? $data['attributes'] ?? []));
+            if (!empty($customFields)) {
                 // Load category relationship to access parent category
                 $ad->load('category');
                 
-                foreach ($attributes as $slug => $value) {
+                foreach ($customFields as $slug => $value) {
                     if ($value !== null && $value !== '') {
                         try {
                             $ad->setAttributeValue($slug, $value);
                         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-                            // Log the error but continue with other attributes
-                            logger()->warning("Attribute '{$slug}' not found for ad {$ad->id}: " . $e->getMessage());
-                            // Skip this attribute instead of failing the entire ad creation
+                            // Log the error but continue with other custom fields
+                            logger()->warning("Custom field '{$slug}' not found for ad {$ad->id}: " . $e->getMessage());
+                            // Skip this custom field instead of failing the entire ad creation
                             continue;
                         }
                     }

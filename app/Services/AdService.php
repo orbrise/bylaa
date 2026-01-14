@@ -184,7 +184,6 @@ class AdService
             'category',
             'user',
             'customFields.customField',
-            'attributes.categoryAttribute', // Backward compatibility - will use customFields
         ]);
 
         // Apply filters
@@ -227,7 +226,6 @@ class AdService
             'category.parent',
             'user',
             'customFields.customField',
-            'attributes.categoryAttribute', // Backward compatibility - will use customFields
         ])->where('slug', $slug)->first();
     }
 

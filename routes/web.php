@@ -28,7 +28,9 @@ Route::prefix('/ads')->middleware(['auth'])->group(function () {
     Route::post('/init', [AdController::class, 'init'])->name('ads.init');
     Route::post('/save-step', [AdController::class, 'saveStep'])->name('ads.save-step');
     Route::get('/draft', [AdController::class, 'getDraft'])->name('ads.draft');
-    Route::get('/category-attributes', [AdController::class, 'getCategoryAttributes'])->name('ads.category-attributes');
+    Route::post('/discard', [AdController::class, 'discard'])->name('ads.discard');
+    Route::get('/category-custom-fields', [AdController::class, 'getCategoryCustomFields'])->name('ads.category-custom-fields');
+    Route::get('/category-attributes', [AdController::class, 'getCategoryCustomFields'])->name('ads.category-attributes'); // Backward compatibility
     Route::post('/upload-images', [AdController::class, 'uploadImages'])->name('ads.upload-images');
     Route::post('/remove-image', [AdController::class, 'removeImage'])->name('ads.remove-image');
     Route::post('/store', [AdController::class, 'store'])->name('ads.store');

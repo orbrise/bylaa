@@ -27,6 +27,9 @@ class AdminCategoryController extends Controller
             ->when($request->search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%");
+            })
+            ->when($request->has('status') && $request->status !== '', function ($query) use ($request) {
+                $query->where('is_active', $request->status === '1');
             });
 
         // If parent_id is provided, show its children; otherwise show main categories
@@ -44,10 +47,17 @@ class AdminCategoryController extends Controller
             $query->whereNull('parent_id');
         }
 
+        $perPage = $request->query('per_page', 10);
+        // Validate per_page value to prevent abuse
+        $allowedPerPage = [10, 20, 50, 100];
+        if (!in_array((int)$perPage, $allowedPerPage)) {
+            $perPage = 10;
+        }
+
         $categories = $query
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->paginate(15)
+            ->paginate((int)$perPage)
             ->withQueryString();
 
         return Inertia::render('admin/Categories/Index', [
@@ -65,7 +75,7 @@ class AdminCategoryController extends Controller
                     'slug' => $crumb->slug,
                 ];
             })->toArray(),
-            'filters' => $request->only(['search', 'parent']),
+            'filters' => $request->only(['search', 'parent', 'per_page', 'status']),
         ]);
     }
 
