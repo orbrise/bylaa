@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BlogSection from '@/components/web/pages/home/BlogSection.vue';
 import EmiratesSection from '@/components/web/general/EmiratesSection.vue';
+import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
 import InfoSection from '@/components/web/pages/home/InfoSection.vue';
 import LocationsSection from '@/components/web/general/LocationsSection.vue';
 import PopularLocationList from '@/components/web/general/PopularLocationList.vue';
@@ -13,6 +14,7 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import LocationList from '@/components/web/general/LocationList.vue';
 
 interface Subcategory {
     id: number;
@@ -76,15 +78,16 @@ const isJobsCategory = computed(() => {
 <template>
     <Head :title="`${categoryName} - Subcategories`" />
     <WebLayout :mainClass="layoutMainClass">
-        <div class="container mx-auto py-2">
+        <div class="container mx-auto pt-2">
+
             <!-- Page Header -->
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
                 <!-- Category Header -->
-                <div v-if="subcategory_style === 'itemslist'"  class="mb-2 mt-2 bg-white border border-gray-normal px-4 py-3">
+                <div v-if="subcategory_style === 'itemslist'"  class="mt-2 bg-white border border-gray-normal px-4 py-2">
                     <div class="flex items-center gap-4">
-                        
+
                         <div>
-                            <h1 class="text-large semibold text-gray-800">
+                            <h1 class="text-large font-medium text-black-light">
                                 {{ categoryName }}
                             </h1>
                             <p v-if="props.category?.description" class="text-gray-600 mt-2">
@@ -95,29 +98,31 @@ const isJobsCategory = computed(() => {
                 </div>
 
                 <!-- Subcategories Section -->
-                <SubcategorySection v-if="subcategory_style === 'thumb'" 
+                <SubcategorySection v-if="subcategory_style === 'thumb'"
                     :subcategories="subcategories"
                     :category-name="categoryName"
                 />
-                <SubcategoryCardSection v-else-if="subcategory_style === 'card'" 
+                <SubcategoryCardSection v-else-if="subcategory_style === 'card'"
                 :subcategories="subcategories"
                 :category-name="categoryName"
             />
-            <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'" 
+            <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'"
                 :subcategories="subcategories"
                 :category-name="categoryName"
             />
-              
-                <PopularLocationList 
+
+                <PopularLocationList
                     v-if="isJobsCategory"
                     :locations="popularLocations"
                     :padding="false"
                 />
-                
                 <LocationsSection v-if="isRealEstateCategory" :padding="true" />
             </div>
+
+            <!-- Floating Action Button -->
+            <FloatingActionButtons />
         </div>
-        
+
     </WebLayout>
 </template>
 

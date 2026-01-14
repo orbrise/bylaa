@@ -1,88 +1,101 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed } from 'vue'
+import { Link } from '@inertiajs/vue3'
 
 interface Location {
-    id: number;
-    name: string;
-    slug: string;
+    id: number
+    name: string
+    slug: string
 }
 
-interface Props {
-    locations?: Location[];
-    padding?: boolean;
-}
+/**
+ * Locations data
+ */
+const locations: Location[] = [
+    { id: 1, name: 'Abu Dhabi', slug: 'abu-dhabi' },
+    { id: 2, name: 'Ajman', slug: 'ajman' },
+    { id: 3, name: 'Al Ain', slug: 'al-ain' },
+    { id: 4, name: 'Al Jazirah al Hamra', slug: 'al-jazirah-al-hamra' },
+    { id: 5, name: 'Dubai', slug: 'dubai' },
+    { id: 6, name: 'Fujairah', slug: 'fujairah' },
+    { id: 7, name: 'Kalba', slug: 'kalba' },
+    { id: 8, name: 'Khor Fakkan', slug: 'khor-fakkan' },
+    { id: 9, name: 'Madinat Zayed', slug: 'madinat-zayed' },
+    { id: 10, name: 'Ras al-Khaimah', slug: 'ras-al-khaimah' },
+    { id: 11, name: 'Sharjah', slug: 'sharjah' },
+    { id: 12, name: 'Umm al-Quwain', slug: 'umm-al-quwain' },
+    { id: 13, name: 'Zubarah', slug: 'zubarah' },
+]
 
-const props = withDefaults(defineProps<Props>(), {
-    locations: () => [],
-    padding: true,
-});
-
-// Group locations by first letter
+/**
+ * Group locations by first letter
+ */
 const groupedLocations = computed(() => {
-    const groups: Record<string, Location[]> = {};
-    
-    props.locations.forEach((location) => {
-        const firstLetter = location.name.charAt(0).toUpperCase();
-        if (!groups[firstLetter]) {
-            groups[firstLetter] = [];
-        }
-        groups[firstLetter].push(location);
-    });
-    
-    // Sort locations within each group
-    Object.keys(groups).forEach((letter) => {
-        groups[letter].sort((a, b) => a.name.localeCompare(b.name));
-    });
-    
-    return groups;
-});
+    const groups: Record<string, Location[]> = {}
 
-// Get sorted letters that have locations
-const sortedLetters = computed(() => {
-    return Object.keys(groupedLocations.value).sort();
-});
+    locations.forEach(location => {
+        const letter = location.name.charAt(0).toUpperCase()
+        if (!groups[letter]) groups[letter] = []
+        groups[letter].push(location)
+    })
+
+    return Object.keys(groups)
+        .sort()
+        .map(letter => ({
+            letter,
+            items: groups[letter],
+        }))
+})
 </script>
 
 <template>
-    <div class="rounded-lg bg-white py-4" :class="{ 'px-4': padding }">
+    <div class="rounded-lg bg-white ">
         <!-- Title -->
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">
+        <h2 class="mb-3 border border-gray-200 px-4 py-2 text-large font-medium text-black-light">
             Popular locations
         </h2>
 
-        <hr class="mb-4 border-gray-200" />
-
-        <!-- Locations grouped by alphabet -->
-        <div v-if="sortedLetters.length > 0" class="space-y-6">
-            <div
-                v-for="letter in sortedLetters"
-                :key="letter"
-                class="flex items-start gap-4"
-            >
-                <!-- Location Tags -->
-                <div class="flex-1 flex flex-wrap gap-2">
-                    <Link
-                        v-for="location in groupedLocations[letter]"
-                        :key="location.id"
-                        :href="`/location/${location.slug || location.name.toLowerCase().replace(/\s+/g, '-')}`"
-                        class="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200 hover:text-gray-900"
-                    >
+        <!-- Alphabet Groups -->
+        <div class=" border border-gray-normal px-3 pt-8 pb-8 space-y-7     ">
+            <div v-for="group in groupedLocations" :key="group.letter" class="">
+                <!-- Row 1: Locations -->
+                <div class="flex flex-wrap gap-3">
+                    <Link v-for="location in group.items" :key="location.id" :href="`/location/${location.slug}`"
+                        class="rounded-full bgc-gray-light px-3 py-1 text-small text-black-light transition">
                         {{ location.name }}
                     </Link>
                 </div>
 
-                <!-- Alphabet Marker -->
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white">
-                    <span class="text-lg font-semibold">{{ letter }}</span>
+                <!-- Row 2: Divider + Alphabet -->
+                <div class="relative flex items-center">
+                    <div class="flex-1 h-px bg-gray-200"></div>
+
+                    <div
+                        class=" flex h-7 w-7 items-center justify-center rounded-full bgc-black-light text-xsmall font-semibold text-white">
+                        {{ group.letter }}
+                    </div>
+
+                    <div class="flex-1 h-px bg-gray-200"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Empty State -->
-        <div v-else class="py-8 text-center">
-            <p class="text-gray-500">No locations available.</p>
+        <!-- Jobs in Job Market Section -->
+        <div class="border border-gray-normal  my-10 p-4">
+          <div>
+            <h3 class="text-normal  text-black-dark mb-2">
+                Jobs in Job Market United Arab Emirates
+            </h3>
+            <p class="text-xsmall text-pcity leading-relaxed">
+                The "United Arab Emirates Jobs" category offers a comprehensive platform for job seekers looking for
+                employment opportunities in the UAE. By utilizing the search bar, candidates can efficiently find
+                relevant positions that match their skills and preferences. Additionally, job seekers can post wanted
+                ads to attract potential employers and seek assistance from HR professionals for guidance and support.
+                It is essential for applicants to dress appropriately for interviews to make a positive impression.
+                Employers can also post job vacancies for free on "Bylaa!" to reach a wide audience of qualified
+                candidates.
+            </p>
+            </div>
         </div>
     </div>
 </template>
-

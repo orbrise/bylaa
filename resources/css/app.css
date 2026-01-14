@@ -361,7 +361,9 @@
         background-color: #0BC47D;
     }
 
-
+.bgc-grey-light{
+    background-color: #F5F8FC;
+}
 
     .bgc-gray-light {
         background-color: #F5F8FC
@@ -383,8 +385,26 @@
         color: #8B99A6
     }
 
-<<<<<<< Updated upstream
-    .text-gray-dark {
+.bgc-black-light{
+    background-color:#445F77
+}
+.text-black-light{
+    color:#445F77
+}
+.text-gray-light{
+    color: #8596A6;
+}
+.text-gray-lighter{
+    color: #778899;
+}
+.text-gray-normal {
+    color:#727677
+}
+.text-black-dark{
+    color:#434343
+}
+
+ .text-gray-dark {
         color: #999999
     }
 
@@ -412,25 +432,6 @@
     .text-black-dark {
         color: #434343
     }
-=======
-.text-black-light{
-    color:#445F77
-}
-.text-gray-light{
-    color: #8596A6;
-}
-.text-gray-lighter{
-    color: #778899;
-}
-.text-gray-normal {
-    color:#727677
-}
-.text-black-dark{
-    color:#434343
-}
->>>>>>> Stashed changes
-
-
 
 
     .text-blue {

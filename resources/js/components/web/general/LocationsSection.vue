@@ -118,6 +118,9 @@ const removeLetter = (letter: string) => {
 const toggleAccordion = (letter: string) => {
     openAccordions.value[letter] = !openAccordions.value[letter];
 };
+
+
+
 </script>
 
 <template>
