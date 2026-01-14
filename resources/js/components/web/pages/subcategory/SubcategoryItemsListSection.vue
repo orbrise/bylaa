@@ -29,7 +29,7 @@ const getCardBackground = (index: number): string => {
     const rowNumber = Math.floor(index / 3); // 3 items per row on large screens
 
     // Even rows (0, 2, 4...) get light blue, odd rows (1, 3, 5...) get white
-    return rowNumber % 2 === 0 ? 'bgc-gray-light' : 'bg-white';
+    return rowNumber % 2 === 0 ? 'bgc-gray-light' : 'bg-white ';
 };
 
 </script>
@@ -44,9 +44,9 @@ const getCardBackground = (index: number): string => {
                     :key="subcategory.id"
                     :href="route('categoryListing', { slug: subcategory.slug })"
                     :class="[
-                        'group flex items-center justify-center px-4 py-3 text-center transition-all',
+                        'group flex items-center justify-center px-4 py-2.5 text-center transition-all',
                         getCardBackground(index),
-                        Math.floor(index / 3) % 2 === 1 ? 'border border-gray-normal hover:bg-gray-light ' : 'hover:border-blue-500 '
+                        Math.floor(index / 3) % 2 === 1 ? 'border border-gray-normal hover:border-white hover:bg-[#F5F8FC]' :  ' border hover:border-gray-300/80 border-white hover:bg-white'
                     ]"
                     >
                     <!-- Icon with color -->
@@ -65,7 +65,7 @@ const getCardBackground = (index: number): string => {
                             </span>
                         </div>
                     </div>
-                    <span class="text-nsmall text-black-light ">
+                    <span class="text-small text-black-light ">
                         {{ subcategory.name }}
                     </span>
                 </Link>

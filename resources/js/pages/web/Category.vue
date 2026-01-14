@@ -78,16 +78,16 @@ const isJobsCategory = computed(() => {
 <template>
     <Head :title="`${categoryName} - Subcategories`" />
     <WebLayout :mainClass="layoutMainClass">
-        <div class="container mx-auto py-2">
+        <div class="container mx-auto pt-2">
 
             <!-- Page Header -->
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
                 <!-- Category Header -->
-                <div v-if="subcategory_style === 'itemslist'"  class="mb-2 mt-2 bg-white border border-gray-normal px-4 py-3">
+                <div v-if="subcategory_style === 'itemslist'"  class="mt-2 bg-white border border-gray-normal px-4 py-2">
                     <div class="flex items-center gap-4">
 
                         <div>
-                            <h1 class="text-large semibold text-gray-800">
+                            <h1 class="text-large font-medium text-black-light">
                                 {{ categoryName }}
                             </h1>
                             <p v-if="props.category?.description" class="text-gray-600 mt-2">

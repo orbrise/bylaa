@@ -51,13 +51,13 @@ const groupedLocations = computed(() => {
 <template>
     <div class="rounded-lg bg-white ">
         <!-- Title -->
-        <h2 class="mb-3 border border-gray-200 px-4 py-2 text-lg font-medium text-black-light">
+        <h2 class="mb-3 border border-gray-200 px-4 py-2 text-large font-medium text-black-light">
             Popular locations
         </h2>
 
         <!-- Alphabet Groups -->
-        <div class=" border border-gray-normal px-3 pt-8 pb-8 space-y-2">
-            <div v-for="group in groupedLocations" :key="group.letter" class="pt-3">
+        <div class=" border border-gray-normal px-3 pt-8 pb-8 space-y-7     ">
+            <div v-for="group in groupedLocations" :key="group.letter" class="">
                 <!-- Row 1: Locations -->
                 <div class="flex flex-wrap gap-3">
                     <Link v-for="location in group.items" :key="location.id" :href="`/location/${location.slug}`"
