@@ -15,7 +15,6 @@ class CategoryController extends Controller
      */
     public function index(string $slug): Response
     {
-
         $category = Category::where('slug', $slug)
             ->where('is_active', true)
             ->with(['activeChildren' => function ($query) {
@@ -26,8 +25,27 @@ class CategoryController extends Controller
             }])
             ->first();
 
+        // Build breadcrumbs
+        $breadcrumbs = [
+            [
+                'title' => 'Home',
+                'href' => route('home'),
+            ],
+        ];
+
         if (!$category) {
-            abort(404);
+            // Category not found - still render the page with error message
+            $breadcrumbs[] = [
+                'title' => 'Category Not Found',
+            ];
+
+            return Inertia::render('web/Category', [
+                'category' => null,
+                'subcategories' => [],
+                'breadcrumbs' => $breadcrumbs,
+                'notFound' => true,
+                'slug' => $slug,
+            ]);
         }
 
         $subcategory_style= "thumb";

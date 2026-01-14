@@ -243,12 +243,14 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Head, Link, useForm } from '@inertiajs/vue3'
+import { Head, Link, useForm, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 
 const { route } = useRoute()
+const { success: showSuccess, error: showError } = useSweetAlert()
 
 interface Category {
   id: number
@@ -313,6 +315,7 @@ form.transform((data) => {
   
   // Ensure required fields are strings (not undefined)
   return {
+    _method: 'PUT', // Explicit method spoofing for POST route
     name: String(formData.name || ''),
     slug: String(formData.slug || ''),
     description: formData.description || null,
@@ -352,11 +355,64 @@ const handleIconFileChange = async (event: Event) => {
   }
 }
 
-const submit = () => {
-  form.put(route('admin.categories.update', { category: props.category.id }), {
-    forceFormData: true,
-    preserveScroll: true,
-  })
+const submit = async () => {
+  form.processing = true
+  
+  try {
+    // Prepare form data
+    const formData = new FormData()
+    formData.append('_method', 'PUT')
+    formData.append('name', form.name || '')
+    formData.append('slug', form.slug || '')
+    if (form.description) formData.append('description', form.description)
+    if (form.parent_id) formData.append('parent_id', String(form.parent_id))
+    formData.append('sort_order', String(form.sort_order || 0))
+    formData.append('is_active', form.is_active ? '1' : '0')
+    if (form.icon) formData.append('icon', form.icon)
+    if (form.icon_file) formData.append('icon_file', form.icon_file)
+    if (form.thumb_image) formData.append('thumb_image', form.thumb_image)
+    if (form.color) formData.append('color', form.color)
+    
+    // Make the request
+    const response = await fetch(route('admin.categories.update', { category: props.category.id }), {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+      },
+      body: formData,
+    })
+    
+    const data = await response.json()
+    
+    if (data.success) {
+      showSuccess(data.message || 'Category updated successfully!')
+      // Clear any previous errors
+      form.clearErrors()
+      // Reload the page to get fresh data
+      router.reload({ only: ['category'] })
+    } else {
+      // Handle validation errors
+      if (data.errors) {
+        // Set errors on the form - Inertia forms accept errors object
+        const errors: Record<string, string> = {}
+        Object.keys(data.errors).forEach((key) => {
+          errors[key] = Array.isArray(data.errors[key]) ? data.errors[key][0] : data.errors[key]
+        })
+        // Assign errors using Object.assign to maintain type safety
+        Object.assign(form.errors, errors)
+        const errorMessages = Object.values(data.errors).flat().join(', ')
+        showError(errorMessages, 'Validation Error')
+      } else {
+        showError(data.message || 'Failed to update category. Please try again.', 'Error')
+      }
+    }
+  } catch (error) {
+    console.error('Error updating category:', error)
+    showError('An unexpected error occurred. Please try again.', 'Error')
+  } finally {
+    form.processing = false
+  }
 }
 </script>
 

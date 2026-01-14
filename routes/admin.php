@@ -64,7 +64,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::post('/', [AdminCategoryController::class, 'store'])->name('store');
         Route::post('/bulk-update', [AdminCategoryController::class, 'bulkUpdate'])->name('bulk-update');
         
-        Route::put('/{category}', [AdminCategoryController::class, 'update'])->name('update');
+        Route::match(['put', 'patch', 'post'], '/{category}', [AdminCategoryController::class, 'update'])->name('update');
         Route::delete('/{category}', [AdminCategoryController::class, 'destroy'])->name('destroy');
         Route::get('/{category}', [AdminCategoryController::class, 'show'])->name('show');
         Route::get('/{category}/edit', [AdminCategoryController::class, 'edit'])->name('edit');
@@ -73,7 +73,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/{category}/subcategories/create', [AdminCategoryController::class, 'createSubcategory'])->name('subcategories.create');
         Route::post('/{category}/subcategories', [AdminCategoryController::class, 'storeSubcategory'])->name('subcategories.store');
         Route::get('/{category}/subcategories/{subcategory}/edit', [AdminCategoryController::class, 'editSubcategory'])->name('subcategories.edit');
-        Route::put('/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'updateSubcategory'])->name('subcategories.update');
+        Route::match(['put', 'patch', 'post'], '/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'updateSubcategory'])->name('subcategories.update');
         Route::delete('/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'destroySubcategory'])->name('subcategories.destroy');
     });
     

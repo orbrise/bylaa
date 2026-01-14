@@ -347,8 +347,13 @@ class AdminCategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
-        // Handle partial update (e.g., just is_active toggle)
-        // Check if only is_active is being updated (for toggle from index page)
+        
+        
+        $data = $request->all();
+        
+        if (empty($data)) {
+            $data = $request->input();
+        }
         $onlyIsActive = $request->has('is_active') && 
                        !$request->has('name') && 
                        !$request->has('slug') && 
@@ -359,29 +364,43 @@ class AdminCategoryController extends Controller
         
         if ($onlyIsActive) {
             $category->update(['is_active' => $request->boolean('is_active')]);
-            return redirect()->route('admin.categories.index')
-                ->with('success', 'Category status updated successfully.');
+            return response()->json([
+                'success' => true,
+                'message' => 'Category status updated successfully.',
+            ]);
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['boolean'],
-            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'icon' => ['nullable'],
-            'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
-            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ]);
+        try {
+            $validated = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'slug' => ['required', 'string', 'max:255', 'unique:categories,slug,' . $category->id],
+                'description' => ['nullable', 'string', 'max:1000'],
+                'sort_order' => ['nullable', 'integer', 'min:0'],
+                'is_active' => ['boolean'],
+                'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
+                'icon' => ['nullable'],
+                'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
+                'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+                'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
 
         // Prevent setting parent to self or any descendant
         $parentId = $validated['parent_id'] ?? null;
         if ($parentId) {
             // Check if parent is the category itself
             if ($parentId == $category->id) {
-                return back()->withErrors(['parent_id' => 'A category cannot be its own parent.']);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A category cannot be its own parent.',
+                    'errors' => ['parent_id' => ['A category cannot be its own parent.']],
+                ], 422);
             }
             
             // Check if parent is a descendant
@@ -396,7 +415,11 @@ class AdminCategoryController extends Controller
             
             $descendantIds = $getDescendantIds($category->id);
             if (in_array($parentId, $descendantIds)) {
-                return back()->withErrors(['parent_id' => 'Cannot set a descendant category as parent.']);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot set a descendant category as parent.',
+                    'errors' => ['parent_id' => ['Cannot set a descendant category as parent.']],
+                ], 422);
             }
             
             $parent = Category::find($parentId);
@@ -437,10 +460,20 @@ class AdminCategoryController extends Controller
             $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
         }
 
-        $category->update($data);
-
-        return redirect()->route('admin.categories.edit', $category)
-            ->with('success', 'Category updated successfully.');
+        try {
+            $category->update($data);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Category updated successfully.',
+                'category' => $category->fresh(),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update category: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
