@@ -15,25 +15,24 @@
   >
     <div
       :class="[
-        'pb-4 pt-2 flex flex-shrink-0',
-        !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
+        'pb-2 pt-4 flex shrink-0 justify-start',
       ]"
     >
       <Link :href="route('admin.dashboard')">
         <img
           v-if="isExpanded || isHovered || isMobileOpen"
           class="dark:hidden"
-          :src="asset('assets/web/images/logo/Bylaa_logo.png')"
+          :src="asset('assets/web/images/logo/logo.svg')"
           alt="Logo"
-          width="100"
+          width="120"
           height="40"
         />
         <img
           v-if="isExpanded || isHovered || isMobileOpen"
           class="hidden dark:block"
-          :src="asset('assets/web/images/logo/Bylaa_logo.png')"
+          :src="asset('assets/web/images/logo/logo.svg')"
           alt="Logo"
-          width="100"
+          width="120"
           height="40"
         />
         <img
@@ -260,7 +259,7 @@ const isActive = (routeName) => {
 
 const menuGroups = [
   {
-    title: "Main",
+    title: "",
     items: [
       {
         icon: GridIcon,
