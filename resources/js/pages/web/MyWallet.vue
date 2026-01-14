@@ -57,16 +57,16 @@ const walletActions = [
                 <div class="container  mx-auto  py-4">
                     <!-- Page Header -->
                     <div
-                        class="mb-6 flex flex-col md:flex-row bg-slate-50 py-2 px-4 rounded-md items-center md:items-start space-y-4 md:space-y-0 md:space-x-2">
-                        <div class="bgc-blue p-2 rounded-full shrink-0">
-                            <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        class="mb-6 flex flex-col md:flex-row bg-slate-50 py-2 px-4 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
+                        <div class="bgc-blue p-1.5 rounded-full shrink-0">
+                            <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
                         </div>
                         <div class="text-center md:text-left">
-                            <h1 class="text-large font-medium text-black-light ">My Wallet</h1>
-                            <p class="  text-gray-normal">
+                            <h1 class="text-normal font-medium text-black-light ">My Wallet</h1>
+                            <p class=" text-small text-gray-normal">
                                 Get the most out of Locanto by adding money to your Wallet. It's easy to use and offers
                                 a faster way
                                 to get Premium Features.
@@ -78,7 +78,7 @@ const walletActions = [
                     <div class="mb-5 border-b border-gray-200 overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'py-1 px-1 text-md transition-colors border-b-2 outline-none',
+                                'py-1 px-1 text-small transition-colors border-b-2 outline-none',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
                                     : 'border-transparent text-black-light hover:text-gray-600 ',
@@ -97,11 +97,11 @@ const walletActions = [
                             <!-- Left: Balance -->
                             <div
                                 class="flex-1 flex flex-col items-center justify-center border-b-2 md:border-b-0 md:border-r-2  border-green  p-2">
-                                <p class="text-xxlarge font-bold text-green ">
+                                <p class="text-large font-semibold text-green ">
                                     AED {{ balance.toFixed(2) }}
                                 </p>
                                 <div class="flex items-center space-x-1">
-                                    <svg width="17" height="15" viewBox="0 0 17 15" fill="none"
+                                    <svg width="15" height="13" viewBox="0 0 17 15" fill="none"
                                         xmlns="http://www.w3.org/2000/svg">
                                         <path fill-rule="evenodd" clip-rule="evenodd"
                                             d="M0.7325 0.7325C-4.96705e-08 1.46417 0 2.64333 0 5V10C0 12.3567 -4.96705e-08 13.5358 0.7325 14.2675C1.46417 15 2.64333 15 5 15H13.3333C14.1083 15 14.4958 15 14.8133 14.915C15.2374 14.8015 15.6241 14.5783 15.9345 14.2678C16.2449 13.9574 16.4681 13.5707 16.5817 13.1467C16.6667 12.83 16.6667 12.4417 16.6667 11.6667H11.6667C11.3384 11.6667 11.0133 11.602 10.71 11.4764C10.4066 11.3507 10.131 11.1666 9.8989 10.9344C9.66675 10.7023 9.4826 10.4267 9.35697 10.1234C9.23133 9.82006 9.16667 9.49497 9.16667 9.16667C9.16667 8.83836 9.23133 8.51327 9.35697 8.20996C9.4826 7.90664 9.66675 7.63105 9.8989 7.3989C10.131 7.16675 10.4066 6.9826 10.71 6.85697C11.0133 6.73133 11.3384 6.66667 11.6667 6.66667H16.6667V5C16.6667 2.64333 16.6667 1.46417 15.9342 0.7325C15.2025 -4.96705e-08 14.0233 0 11.6667 0H5C2.64333 0 1.46417 -4.96705e-08 0.7325 0.7325ZM4.16667 3.33333C3.94565 3.33333 3.73369 3.42113 3.57741 3.57741C3.42113 3.73369 3.33333 3.94565 3.33333 4.16667C3.33333 4.38768 3.42113 4.59964 3.57741 4.75592C3.73369 4.9122 3.94565 5 4.16667 5H6.66667C6.88768 5 7.09964 4.9122 7.25592 4.75592C7.4122 4.59964 7.5 4.38768 7.5 4.16667C7.5 3.94565 7.4122 3.73369 7.25592 3.57741C7.09964 3.42113 6.88768 3.33333 6.66667 3.33333H4.16667Z"
@@ -110,19 +110,19 @@ const walletActions = [
                                             stroke-linecap="round" />
                                     </svg>
 
-                                    <span class="text-normal  text-green">Active</span>
+                                    <span class="text-small  text-green">Active</span>
                                 </div>
                             </div>
 
                             <!-- Right: Upload Action -->
                             <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-0">
                                 <button class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="h-4 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M12 4v16m8-8H4" />
                                     </svg>
                                 </button>
-                                <span class="text-normal text-green">Upload Money</span>
+                                <span class="text-small text-green">Upload Money</span>
                             </div>
                         </div>
 

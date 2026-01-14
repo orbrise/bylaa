@@ -59,7 +59,9 @@ const notificationSettings = [
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container mt-4  rounded-[5px] mx-auto  ">
                     <!-- Page Header -->
+
                     <div class="mb-5 flex bg-slate-50 p-3 rounded-md items-center ">
+
                         <div class=" p-2 rounded-full flex-shrink-0">
                             <!-- Bell Icon -->
                             <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
@@ -73,6 +75,7 @@ const notificationSettings = [
                         </div>
                         <div>
                             <h1 class="text-large  text-black-light">Notification Centre</h1>
+
                             <p class="text-sm text-gray-lighter">
                                 Manage which emails and push notifications you receive.
                             </p>
@@ -83,6 +86,7 @@ const notificationSettings = [
                     <div class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
                         <div class="flex flex-col">
                             <p class="  text-large text-black-light ">Push notifications disabled</p>
+
                             <p class="text-sm text-gray-lighter">
                                 To get notifications: Browser settings > Allow notifications from Bylaa
                             </p>
@@ -112,6 +116,7 @@ const notificationSettings = [
                                 <div class="flex-1">
                                     <h3 class="text-large font-medium text-black-light mb-1">{{ setting.title }}</h3>
                                     <p class="text-nsmall text-gray-normal">{{ setting.description }}</p>
+
                                 </div>
 
                                 <div class="flex flex-col gap-3 min-w-[200px]">
@@ -211,6 +216,7 @@ const notificationSettings = [
                                 You’re not following anyone. To follow someone,
                                 click “Follow” on their ad or profile.
                             </p>
+
                         </div>
                     </div>
                 </div>

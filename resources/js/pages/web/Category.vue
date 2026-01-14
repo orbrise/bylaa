@@ -78,7 +78,7 @@ const isJobsCategory = computed(() => {
 <template>
     <Head :title="`${categoryName} - Subcategories`" />
     <WebLayout :mainClass="layoutMainClass">
-        <div class="container mx-auto pt-2">
+        <div class="container mx-auto py-2">
 
             <!-- Page Header -->
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
