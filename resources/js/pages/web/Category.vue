@@ -63,6 +63,14 @@ const categoryColor = computed(() => {
 const layoutMainClass = computed(() => {
     return props.subcategory_style === 'card' ? 'bgc-main' : 'bgc-white';
 });
+
+const isRealEstateCategory = computed(() => {
+    return props.category?.slug === 'real-estate';
+});
+
+const isJobsCategory = computed(() => {
+    return props.category?.slug === 'jobs';
+});
 </script>
 
 <template>
@@ -101,11 +109,12 @@ const layoutMainClass = computed(() => {
             />
               
                 <PopularLocationList 
+                    v-if="isJobsCategory"
                     :locations="popularLocations"
                     :padding="false"
                 />
                 
-                <LocationsSection :padding="false" />
+                <LocationsSection v-if="isRealEstateCategory" :padding="true" />
             </div>
         </div>
         

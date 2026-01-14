@@ -46,7 +46,7 @@ const getCardBackground = (index: number): string => {
                     :class="[
                         'group flex items-center justify-center px-4 py-3 text-center transition-all',
                         getCardBackground(index),
-                        Math.floor(index / 3) % 2 === 1 ? 'border border-gray-normal hover:border-gray-normal hover:shadow-md' : 'hover:border-blue-500 hover:shadow-md'
+                        Math.floor(index / 3) % 2 === 1 ? 'border border-gray-normal hover:bg-gray-light ' : 'hover:border-blue-500 '
                     ]"
                     >
                     <!-- Icon with color -->
