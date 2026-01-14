@@ -117,7 +117,7 @@ const completedStepsSummary = computed(() => {
         if (isStepCompleted(step.id) && step.id < currentStep.value) {
             let value = '';
             let images: Array<{ path: string; url: string; name: string }> | undefined = undefined;
-            
+
             switch (step.key) {
                 case 'title':
                     value = formData.value.title;
@@ -279,7 +279,7 @@ const saveStepToSession = async (step?: number) => {
         // Use provided step or current step
         const stepToSave = step !== undefined ? step : currentStep.value;
         const stepData: Record<string, any> = {};
-        
+
         switch (stepToSave) {
             case 1:
                 stepData.title = formData.value.title;
@@ -451,7 +451,7 @@ const selectMainCategory = async (category: Category) => {
 
 const selectSubcategory = async (subcategory: Category) => {
     if (!selectedCategory.value) return;
-    
+
     if (subcategory.children && subcategory.children.length > 0) {
         selectedSubcategory.value = subcategory;
         selectedNestedSubcategory.value = null;
@@ -474,7 +474,7 @@ const selectSubcategory = async (subcategory: Category) => {
 
 const selectNestedSubcategory = async (nestedSubcategory: Category) => {
     if (!selectedSubcategory.value || !selectedCategory.value) return;
-    
+
     selectedNestedSubcategory.value = nestedSubcategory;
     formData.value.category = nestedSubcategory.name;
     formData.value.categoryId = nestedSubcategory.id;
@@ -521,7 +521,7 @@ const handleImageUpload = async (event: Event) => {
     if (target.files && target.files.length > 0) {
         const files = Array.from(target.files);
         const formDataUpload = new FormData();
-        
+
         files.forEach((file) => {
             if (file.type.startsWith('image/')) {
                 formDataUpload.append('images[]', file);
@@ -535,7 +535,7 @@ const handleImageUpload = async (event: Event) => {
                     'Content-Type': 'multipart/form-data',
                 },
             });
-            
+
             if (response.data.success) {
                 formData.value.uploadedImages = response.data.images || [];
                 formData.value.imagePreviews = formData.value.uploadedImages.map(img => img.url);
@@ -559,7 +559,7 @@ const removeImage = async (index: number) => {
                 index,
             });
         }
-        
+
         formData.value.images.splice(index, 1);
         formData.value.imagePreviews.splice(index, 1);
         formData.value.uploadedImages.splice(index, 1);
@@ -612,7 +612,7 @@ const submitForm = async () => {
 
     try {
         loading.value = true;
-        
+
         const response = await axios.post(route('ads.store'), {
             category_id: formData.value.categoryId,
             title: formData.value.title,
@@ -736,13 +736,14 @@ const discardAd = async () => {
 
 <template>
     <WebLayout>
-        <div class="container mx-auto px-4 py-8">
+        <div class="container mx-auto px-4 pb-8 pt-5">
             <!-- Header -->
-            <div class="mb-6 flex items-center justify-between">
-                <h1 class="text-3xl font-bold text-gray-900">Post ad</h1>
+            <div class="mb-1 flex items-center justify-between">
+                <div></div>
+                <h1 class="text-xxlarge font-semibold text-black-light">Post ad</h1>
                 <div class="flex items-center gap-3">
                     <!-- Discard Button -->
-                    <button
+                    <!-- <button
                         @click="discardAd"
                         class="flex items-center gap-2 rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
                         title="Discard this ad and start over"
@@ -761,99 +762,48 @@ const discardAd = async () => {
                             />
                         </svg>
                         Discard
-                    </button>
+                    </button> -->
                     <!-- Reload Button -->
-                    <button
-                        class="rounded-md p-2 text-gray-600 hover:bg-gray-100"
-                        @click="reloadPage"
-                        title="Reload page"
-                    >
-                        <svg
-                            class="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                            />
+                    <button class="rounded-md p-2 me-5 text-gray-600 hover:bg-gray-100 " @click="reloadPage"
+                        title="Reload page">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                     </button>
                 </div>
             </div>
 
             <!-- Form Content -->
-            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <div class="  bg-white px-6 ">
                 <!-- Previous Steps Summary -->
-                <PreviousStepsSummary
-                    v-if="currentStep > 1"
-                    :completed-steps="completedStepsSummary"
-                    @edit-step="goToStep"
-                />
+                <!-- <PreviousStepsSummary v-if="currentStep > 1" :completed-steps="completedStepsSummary"
+                    @edit-step="goToStep" /> -->
 
                 <!-- Step Components -->
-                <StepTitle
-                    v-if="currentStep === 1"
-                    v-model="formData.title"
-                    :is-completed="isStepCompleted(1)"
-                />
+                <StepTitle v-if="currentStep === 1" v-model="formData.title" :is-completed="isStepCompleted(1)" />
 
-                <StepCategory
-                    v-if="currentStep === 2"
-                    :categories="categories"
-                    :selected-category="selectedCategory"
-                    :selected-subcategory="selectedSubcategory"
-                    :selected-nested-subcategory="selectedNestedSubcategory"
-                    :category-path="formData.categoryPath"
-                    :is-completed="isStepCompleted(2)"
-                    @select-main-category="selectMainCategory"
-                    @select-subcategory="selectSubcategory"
-                    @select-nested-subcategory="selectNestedSubcategory"
-                    @back-to-categories="handleBackToCategories"
-                    @back-to-subcategories="handleBackToSubcategories"
-                    @change-selection="handleChangeSelection"
-                />
+                <StepCategory v-if="currentStep === 2" :categories="categories" :selected-category="selectedCategory"
+                    :selected-subcategory="selectedSubcategory" :selected-nested-subcategory="selectedNestedSubcategory"
+                    :category-path="formData.categoryPath" :is-completed="isStepCompleted(2)"
+                    @select-main-category="selectMainCategory" @select-subcategory="selectSubcategory"
+                    @select-nested-subcategory="selectNestedSubcategory" @back-to-categories="handleBackToCategories"
+                    @back-to-subcategories="handleBackToSubcategories" @change-selection="handleChangeSelection" />
 
-                <StepDescription
-                    v-if="currentStep === 3"
-                    v-model="formData.description"
-                    :title="formData.title"
-                    :is-completed="isStepCompleted(3)"
-                />
+                <StepDescription v-if="currentStep === 3" v-model="formData.description" :title="formData.title"
+                    :is-completed="isStepCompleted(3)" />
 
-                <StepImages
-                    v-if="currentStep === 4"
-                    :uploaded-images="formData.uploadedImages"
-                    :loading="loading"
-                    @upload="handleImageUpload"
-                    @remove="removeImage"
-                />
+                <StepImages v-if="currentStep === 4" :uploaded-images="formData.uploadedImages" :loading="loading"
+                    @upload="handleImageUpload" @remove="removeImage" />
 
-                <StepDetails
-                    v-if="currentStep === 5"
-                    v-model="detailsData"
-                    :custom-fields="categoryCustomFields"
-                    :is-completed="isStepCompleted(5)"
-                />
+                <StepDetails v-if="currentStep === 5" v-model="detailsData" :custom-fields="categoryCustomFields"
+                    :is-completed="isStepCompleted(5)" />
 
-                <StepAddress
-                    v-if="currentStep === 6"
-                    v-model="addressData"
-                    :is-completed="isStepCompleted(6)"
-                />
+                <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)" />
 
                 <!-- Navigation -->
-                <StepNavigation
-                    :current-step="currentStep"
-                    :total-steps="steps.length"
-                    :is-valid="currentStepValid"
-                    @previous="previousStep"
-                    @next="nextStep"
-                    @submit="submitForm"
-                />
+                <StepNavigation :current-step="currentStep" :total-steps="steps.length" :is-valid="currentStepValid"
+                    @previous="previousStep" @next="nextStep" @submit="submitForm" />
             </div>
         </div>
     </WebLayout>

@@ -6,8 +6,7 @@
 @source '../../storage/framework/views/*.php';
 
 @theme inline {
-    --font-sans:
-        Inter;
+    --font-sans: Inter;
 
     --radius: 0.5rem;
 
@@ -61,7 +60,6 @@
 
 /* Tailwind v4 border compatibility */
 @layer base {
-
     *,
     ::after,
     ::before,
@@ -72,7 +70,6 @@
 }
 
 @layer utilities {
-
     body {
         font-family: 'Inter';
     }
@@ -86,38 +83,35 @@
     }
 
     .bgc-header-btn {
-        background-color: #FF7262;
+        background-color: #ff7262;
     }
-
 
     .hover\:bgc-header-btn:hover {
         background-color: #ff6157;
     }
 
     .bgc-search-btn {
-        background-color: #7B7BFF;
+        background-color: #7b7bff;
     }
 
-
     .hover\:bgc-search-btn:hover {
-        background-color: #7B7BFF;
+        background-color: #7b7bff;
     }
 
     .bgc-user-btn {
-        background-color: #1ABCFE;
+        background-color: #1abcfe;
     }
 
     .bgc-post-ad-btn {
-        background-color: #1ABCFE;
+        background-color: #1abcfe;
     }
-
 
     .hover\:bgc-post-ad-btn:hover {
         background-color: #0eb2f3;
     }
 
     .bgc-aed-btn {
-        background-color: #237CCA;
+        background-color: #237cca;
     }
 
     .hover\:bgc-aed-btn:hover {
@@ -125,7 +119,7 @@
     }
 
     .bgc-safety-btn {
-        background-color: #0BC47D;
+        background-color: #0bc47d;
     }
 
     .hover\:bgc-safety-btn:hover {
@@ -133,15 +127,24 @@
     }
 
     .bgc-back-btn {
-        background-color: #F5F8FC;
+        background-color: #f5f8fc;
     }
 
     .hover\:bgc-back-btn:hover {
-        background-color: #F2F8FC;
+        background-color: #f2f8fc;
     }
 
+    .bgc-lavender {
+        background-color: #818cf8;
+    }
 
+    .hover\:bgc-lavender:hover {
+        background-color: #707df0;
+    }
 
+    .text-lavender {
+        color: #818cf8;
+    }
 
     .text-bgc-dark {
         color: #257985;
@@ -151,13 +154,21 @@
         border-color: #257985;
     }
 
+    .bgc-yellow-light {
+        background-color: #FEFCE8;
+    }
 
+    .border-yellow-light {
+        border-color: #FEF9C3;
+    }
+
+    .bgc-pro-tip {
+        background-color: #F9FAFB;
+    }
 
     .border-bgc-darkest {
         border-color: #0a4650;
     }
-
-
 
     .hover\:text-bgc-darkest:hover {
         color: #ff8262;
@@ -200,7 +211,7 @@
     }
 
     .bgc-active-btn {
-        background-color: #0BC47D;
+        background-color: #0bc47d;
     }
 
     .text-bgc-accent {
@@ -211,34 +222,32 @@
         background-color: #d99e00;
     }
 
-
-
     .text-bgc-nav {
         color: #434343;
     }
 
     .hover\:text-bgc-nav:hover {
-        color: #FF7262;
+        color: #ff7262;
     }
 
     .text-bgc-bright {
-        color: FF7262
+        color: FF7262;
     }
 
     .text-city {
-        color: #1A1A1A
+        color: #1a1a1a;
     }
 
     .text-pcity {
-        color: #737373
+        color: #737373;
     }
 
     .text-footer-links {
-        color: #32495D
+        color: #32495d;
     }
 
     .text-bgc-light {
-        color: #445F77;
+        color: #445f77;
     }
 
     .text-bgc-darker {
@@ -246,179 +255,173 @@
     }
 
     .text-bgc-dark {
-        color: #4F4F4F
+        color: #4f4f4f;
     }
 
     .text-bgc-darkest {
-        color: #237CCA;
+        color: #237cca;
     }
 
     .text-light-blue {
-        color: #1ABCFE
+        color: #1abcfe;
     }
 
     .border-light-blue {
-        border-color: #1ABCFE
+        border-color: #1abcfe;
     }
 
     .text-bgc-lighter {
-        color: #889AAA
+        color: #889aaa;
     }
 
     .text-lightest {
-        color: #DBE6F0
+        color: #dbe6f0;
+    }
+    .border-grey-lightest{
+        border-color:#DBE6F0;
     }
 
     .text-blue-darker {
-        color: #3771C8
+        color: #3771c8;
     }
 
     .mybordercolor {
-        border-color: #889AAA
+        border-color: #889aaa;
     }
-
-
-
-
-
-
-
 
     /* ============================================================
    Main Colors
    ============================================================ */
 
-
-
     .border-gray-light {
-        border-color: #DDDDDD;
+        border-color: #dddddd;
     }
 
-
-.border-gray-normal{
-    border-color: #D9D9D9;
-}
-
-.border-orange{
-    border-color: #FF7262;
-}
-.text-orange{
-    color:#FF7262
-}
-.bgc-orange{
-    background-color: #ff1900;
-
-}
-
+    .border-gray-normal {
+        border-color: #d9d9d9;
+    }
 
     .border-orange {
-        border-color: #FF7262;
+        border-color: #ff7262;
+    }
+    .text-orange {
+        color: #ff7262;
+    }
+    .bgc-orange {
+        background-color: #ff1900;
+    }
+
+    .border-orange {
+        border-color: #ff7262;
     }
 
     .text-orange {
-        color: #FF7262
+        color: #ff7262;
     }
 
     .bgc-orange {
-        background-color: #FF7262;
-
+        background-color: #ff7262;
     }
 
     .border-gray-lighter {
-        border-color: #445F77;
+        border-color: #445f77;
     }
 
     .border-gray-lightest {
-        border-color: #E7E7E7
+        border-color: #e7e7e7;
     }
 
     .border-gray-darker {
-        border-color: #DBE6F0
+        border-color: #dbe6f0;
     }
 
     .border-orange {
-        border-color: #FF7262;
+        border-color: #ff7262;
     }
 
     .text-orange {
-        color: #FF7262
+        color: #ff7262;
     }
 
     .hover\:text-orange:hover {
-        color: #FF7262;
+        color: #ff7262;
     }
 
+    .bgc-dark-red{
+        background-color: #FF2C2C;
+    }
 
     .text-green {
-        color: #0BC47D;
+        color: #0bc47d;
     }
 
     .border-green {
-        border-color: #0BC47D;
+        border-color: #0bc47d;
     }
 
     .bgc-green {
-        background-color: #0BC47D;
+        background-color: #0bc47d;
     }
 
-.bgc-grey-light{
-    background-color: #F5F8FC;
-}
+    .bgc-grey-light {
+        background-color: #f5f8fc;
+    }
 
     .bgc-gray-light {
-        background-color: #F5F8FC
+        background-color: #f5f8fc;
     }
-    .bgc-gray-lighter{
-        background-color:#F3F4F7
+    .bgc-gray-lighter {
+        background-color: #f3f4f7;
     }
 
     .bgc-gray-dark {
-        background-color: #CDD1D6
+        background-color: #cdd1d6;
     }
-
-
-
-
-
 
     .text-gray-lighter {
-        color: #8B99A6
+        color: #8b99a6;
+    }
+    .text-grey-light{
+        color:#A9B3BF;
+    }
+    .bgc-gray-light{
+        background-color: #E7E7E7;
     }
 
-.bgc-black-light{
-    background-color:#445F77
-}
-.text-black-light{
-    color:#445F77
-}
-.text-gray-light{
-    color: #8596A6;
-}
-.text-gray-lighter{
-    color: #778899;
-}
-.text-gray-normal {
-    color:#727677
-}
-.text-black-dark{
-    color:#434343
-}
+    .bgc-black-light {
+        background-color: #445f77;
+    }
+    .text-black-light {
+        color: #445f77;
+    }
+    .text-gray-light {
+        color: #8596a6;
+    }
+    .text-gray-lighter {
+        color: #778899;
+    }
+    .text-gray-normal {
+        color: #727677;
+    }
+    .text-black-dark {
+        color: #434343;
+    }
 
- .text-gray-dark {
-        color: #999999
+
+    .text-gray-dark {
+        color: #999999;
     }
 
     .text-black-darker {
-        color: #32495D
+        color: #32495d;
     }
 
-
     .text-black-light {
-        color: #445F77
+        color: #445f77;
     }
 
     .text-gray-light {
-        color: #8596A6;
+        color: #8596a6;
     }
 
     .text-gray-lighter {
@@ -426,37 +429,35 @@
     }
 
     .text-gray-normal {
-        color: #727677
+        color: #727677;
     }
 
     .text-black-dark {
-        color: #434343
+        color: #434343;
     }
-
 
     .text-blue {
-        color: #237CCA
+        color: #237cca;
     }
 
-    .border-blue{
-        border-color: #237CCA;
+    .border-blue {
+        border-color: #237cca;
     }
 
     .bgc-blue {
-        background-color: #237CCA;
+        background-color: #237cca;
     }
 
     .text-primary-blue {
-        color: #1D75DE;
+        color: #1d75de;
     }
 
     .bgc-gray-light {
-        background-color: #F5F8FC
+        background-color: #f5f8fc;
     }
 
-
     .bg-light-blue {
-        background-color: #F0F7FF;
+        background-color: #f0f7ff;
     }
 
     /* 40px */
@@ -464,22 +465,6 @@
         font-size: 2.5rem;
         line-height: 1.1;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     /* Hide scrollbar but keep scroll functionality */
     .scrollbar-hide {
@@ -509,15 +494,11 @@
             padding: 0px 1rem;
         }
     }
-
 }
-
-
 
 /* ============================================================
    Text Sizes
    ============================================================ */
-
 
 /* 12px */
 .text-xsmall {
@@ -799,37 +780,32 @@
     }
 }
 
-
-
-
 @layer base {
     * {
         @apply border-border outline-ring/50;
     }
-
-
 }
 
 .bg-premium-column {
-    background-color: #F9FBFC;
+    background-color: #f9fbfc;
 }
 
 .bg-message-empty {
-    background-color: #F0F2FF;
+    background-color: #f0f2ff;
 }
 
 .text-message-active {
-    color: #FF7262;
+    color: #ff7262;
 }
 
 .bg-message-active {
-    background-color: #FF7262;
+    background-color: #ff7262;
 }
 
 .border-message-active {
-    border-color: #FF7262;
+    border-color: #ff7262;
 }
 
 .bg-message-active {
-    background-color: #FF7262;
+    background-color: #ff7262;
 }
