@@ -23,7 +23,7 @@
             v-model="search"
             type="text"
             placeholder="Search admins by name or email..."
-            class="w-full h-10 rounded-md border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+            class="w-full h-9 rounded-md border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
         </div>
@@ -35,17 +35,17 @@
           <table class="w-full">
             <thead class="bg-gray-50 border-b dark:bg-gray-800/50">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Roles</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Roles</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr v-for="admin in admins.data" :key="admin.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
-                <td class="px-6 py-3 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="flex items-center">
                     <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
                       <span class="text-sm font-medium text-gray-600 dark:text-gray-300">{{ getInitials(admin.name) }}</span>
@@ -55,10 +55,10 @@
                     </div>
                   </div>
                 </td>
-                <td class="px-6 py-3 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ admin.email }}</div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="flex flex-wrap gap-1">
                     <span
                       v-for="role in admin.roles"
@@ -70,15 +70,15 @@
                     <span v-if="!admin.roles || admin.roles.length === 0" class="text-sm text-gray-400">No roles</span>
                   </div>
                 </td>
-                <td class="px-6 py-3 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <span :class="admin.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
                     {{ admin.is_active ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
-                <td class="px-6 py-3 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ formatDate(admin.created_at) }}</div>
                 </td>
-                <td class="px-6 py-3 whitespace-nowrap text-right">
+                <td class="px-4 py-1 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link
                       :href="route('admin.users.show', { admin: admin.id })"
@@ -105,7 +105,7 @@
                 </td>
               </tr>
               <tr v-if="admins.data.length === 0">
-                <td colspan="6" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="6" class="px-4 py-1 text-center text-gray-500 dark:text-gray-400">
                   No admin users found
                 </td>
               </tr>
@@ -114,7 +114,7 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="admins.links && admins.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
+        <div v-if="admins.links && admins.links.length > 3" class="px-4 py-1 border-t border-gray-200 dark:border-gray-800">
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">
               Showing {{ admins.from }} to {{ admins.to }} of {{ admins.total }} admins

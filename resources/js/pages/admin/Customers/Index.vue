@@ -20,7 +20,7 @@
             v-model="search"
             type="text"
             placeholder="Search customers by name or email..."
-            class="w-full h-10 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+            class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
         </div>
@@ -32,16 +32,16 @@
           <table class="w-full">
             <thead class="bg-gray-50 border-b dark:bg-gray-800/50">
               <tr>
-                <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
-                <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
-                <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Ads Count</th>
-                <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Joined</th>
-                <th class="px-5 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Ads Count</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Joined</th>
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr v-for="customer in customers?.data || []" :key="customer.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
-                <td class="px-4  whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="flex items-center">
                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
                       <span class="text-small font-medium text-black-light dark:text-gray-300">{{ getInitials(customer.name) }}</span>
@@ -51,16 +51,16 @@
                     </div>
                   </div>
                 </td>
-                <td class="px-5  whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-black-light dark:text-gray-400">{{ customer.email }}</div>
                 </td>
-                <td class="px-6  whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <span class="text-sm text-black-light dark:text-white/90">{{ customer.ads_count || 0 }}</span>
                 </td>
-                <td class="px-5  whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-black-light dark:text-gray-400">{{ formatDate(customer.created_at) }}</div>
                 </td>
-                <td class="px-5 py-3 whitespace-nowrap text-right">
+                <td class="px-4 py-1 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link
                       :href="route('admin.customers.show', { customer: customer.id })"
@@ -73,7 +73,7 @@
                 </td>
               </tr>
               <tr v-if="!customers?.data || customers.data.length === 0">
-                <td colspan="5" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="5" class="px-4 py-1 text-center text-gray-500 dark:text-gray-400">
                   No customers found
                 </td>
               </tr>
@@ -82,7 +82,7 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="customers?.links && customers.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
+        <div v-if="customers?.links && customers.links.length > 3" class="px-4 py-1 border-t border-gray-200 dark:border-gray-800">
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">
               Showing {{ customers?.from || 0 }} to {{ customers?.to || 0 }} of {{ customers?.total || 0 }} customers

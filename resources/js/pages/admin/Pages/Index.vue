@@ -23,7 +23,7 @@
             v-model="search"
             type="text"
             placeholder="Search pages..."
-            class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+            class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
         </div>
@@ -35,38 +35,38 @@
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Title</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Slug</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Published</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Title</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Slug</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Published</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr v-for="page in pages.data" :key="page.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <Link :href="route('admin.pages.show', { page: page.id })" class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
                     {{ page.title }}
                   </Link>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ page.slug }}</div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <span :class="page.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
                     {{ page.is_active ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <span :class="page.is_published ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
                     {{ page.is_published ? 'Published' : 'Draft' }}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ formatDate(page.created_at) }}</div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right">
+                <td class="px-4 py-1 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link 
                       :href="route('admin.pages.show', { page: page.id })" 
@@ -93,7 +93,7 @@
                 </td>
               </tr>
               <tr v-if="pages.data.length === 0">
-                <td colspan="6" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="6" class="px-4 py-1 text-center text-gray-500 dark:text-gray-400">
                   No pages found
                 </td>
               </tr>
@@ -102,7 +102,7 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="pages.links && pages.links.length > 3" class="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
+        <div v-if="pages.links && pages.links.length > 3" class="px-4 py-1 border-t border-gray-200 dark:border-gray-800">
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">
               Showing {{ pages.from }} to {{ pages.to }} of {{ pages.total }} pages
