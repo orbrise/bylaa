@@ -1,5 +1,5 @@
 <template>
-  <WebLayout>
+  <WebLayout :show-navbar="false" :show-search="false">
     <div class="container mx-auto px-4 py-8">
       <!-- Ad Summary Section -->
       <div v-if="ad" class="mb-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
@@ -28,17 +28,12 @@
 
         <!-- Packages Grid -->
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <div
-            v-for="pkg in packages"
-            :key="pkg.id"
+          <div v-for="pkg in packages" :key="pkg.id"
             class="group relative rounded-lg border-2 border-gray-200 bg-white p-6 transition-all hover:border-brand-500 hover:shadow-lg"
-            :class="{ 'border-brand-500 ring-2 ring-brand-500': pkg.recommended }"
-          >
+            :class="{ 'border-brand-500 ring-2 ring-brand-500': pkg.recommended }">
             <!-- Recommended Badge -->
-            <div
-              v-if="pkg.recommended"
-              class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-500 px-4 py-1 text-xs font-semibold text-white"
-            >
+            <div v-if="pkg.recommended"
+              class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-500 px-4 py-1 text-xs font-semibold text-white">
               Recommended
             </div>
 
@@ -89,10 +84,8 @@
             <p v-if="pkg.description" class="mb-4 text-sm text-gray-600">{{ pkg.description }}</p>
 
             <!-- Select Button -->
-            <button
-              @click="selectPackage(pkg)"
-              class="w-full rounded-lg bg-brand-500 px-4 py-2 font-medium text-white transition-colors hover:bg-brand-600"
-            >
+            <button @click="selectPackage(pkg)"
+              class="w-full rounded-lg bg-brand-500 px-4 py-2 font-medium text-white transition-colors hover:bg-brand-600">
               Select Package
             </button>
           </div>
@@ -100,10 +93,7 @@
 
         <!-- Skip Option -->
         <div class="mt-8 text-center">
-          <button
-            @click="skipPackages"
-            class="text-brand-600 hover:text-brand-700 hover:underline"
-          >
+          <button @click="skipPackages" class="text-brand-600 hover:text-brand-700 hover:underline">
             Skip for now - Continue without package
           </button>
         </div>
@@ -166,9 +156,9 @@ const selectPackage = (pkg: Package) => {
   // 1. Creating an ad_package relationship
   // 2. Processing payment (if not free)
   // 3. Redirecting to success page or ad details
-  
+
   alert(`Package "${pkg.name}" selected! (Feature to be implemented)`)
-  
+
   // For now, redirect to ad details if ad exists
   if (props.ad && props.ad.slug) {
     router.visit(route('ad.details', { slug: props.ad.slug }))
@@ -184,4 +174,3 @@ const skipPackages = () => {
   }
 }
 </script>
-

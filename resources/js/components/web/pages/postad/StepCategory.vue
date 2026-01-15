@@ -54,14 +54,12 @@ const title = computed({
 
 <template>
     <div class="space-y-5">
-        <!-- StepTitle Component -->
-        <StepTitle v-model="title" :is-completed="isCompleted" :show-visibility-score="false" />
 
         <!-- Custom Category Header Area -->
         <div class="mt-8">
-            <div class="flex items-center gap-2 mb-1">
+            <div class="flex items-center gap-1 mb-1">
                 <!-- Hardcoded Edit Icon -->
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue text-white">
+                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-blue text-white">
                     <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="0.570988" width="35" height="35" rx="17.5" transform="rotate(0.934762 0.570988 0)"
                             fill="#237CCA" />
@@ -71,7 +69,7 @@ const title = computed({
                     </svg>
 
                 </div>
-                <h2 class="text-large font-medium text-black-light">
+                <h2 class="text-normal font-medium text-black-light">
                     Category<span class="text-orange">*</span>
                 </h2>
             </div>
@@ -80,11 +78,11 @@ const title = computed({
                 <p class="text-gray-normal text-small mb-3">Recommended categories:</p>
                 <div class="flex flex-wrap gap-3">
                     <button type="button"
-                        class="px-4 py-2 bg-white border border-grey-lightest rounded-md text-blue text-small hover:bg-gray-50 transition-colors">
+                        class="px-2 py-1 bg-white border border-grey-lightest rounded-md text-blue text-small hover:bg-gray-50 transition-colors">
                         Education & Training
                     </button>
                     <button type="button"
-                        class="px-4 py-2 bg-white border border-grey-lightest rounded-md text-blue text-small hover:bg-gray-50 transition-colors">
+                        class="px-2 py-1 bg-white border border-grey-lightest rounded-md text-blue text-small hover:bg-gray-50 transition-colors">
                         Transportation & Logistics
                     </button>
                 </div>
@@ -116,64 +114,100 @@ const title = computed({
         <div v-else class="space-y-4">
             <div class="flex items-center gap-2 mb-4">
                 <button v-if="selectedSubcategory && nestedSubcategories.length > 0"
-                    @click="emit('back-to-subcategories')" class="text-blue-600 hover:underline text-sm">
+                    @click="emit('back-to-subcategories')" class="text-blue hover:underline text-small">
                     ← Back to subcategories
                 </button>
-                <button v-else @click="emit('back-to-categories')" class="text-blue-600 hover:underline text-sm">
+                <button v-else @click="emit('back-to-categories')" class="text-blue hover:underline text-small">
                     ← Back to categories
                 </button>
             </div>
 
             <!-- Show nested subcategories if a subcategory with children is selected -->
             <div v-if="selectedSubcategory && nestedSubcategories.length > 0" class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-900">
-                    {{ selectedSubcategory.name }}
-                </h3>
-                <p class="text-sm text-gray-600 mb-4">
-                    Select a subcategory option
-                </p>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <div class="flex items-center gap-2 mb-4">
+                    <div v-if="selectedSubcategory.icon"
+                        class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
+                        :style="{ backgroundColor: selectedSubcategory.color || '#f3f4f6' }">
+                        <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
+                            v-html="selectedSubcategory.icon"></div>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <span class="text-large font-semibold text-black-light">
+                            {{ selectedSubcategory.name }}
+                        </span>
+                        <span>
+                            <svg width="6" height="11" viewBox="0 0 6 11" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M0.201463 9.47055L0.518683 9.78777C0.782803 10.0519 1.20576 10.0519 1.46519 9.78777L5.53982 5.71783C5.67188 5.58577 5.73523 5.41492 5.73523 5.24407C5.73523 5.07322 5.67188 4.90237 5.53982 4.77031L1.46519 0.700371C1.20107 0.436251 0.778103 0.436251 0.518683 0.700371L0.201463 1.01759C-0.0579564 1.28171 -0.0579564 1.70937 0.201463 1.96879L3.47306 5.24407L0.201463 8.51935C-0.0532565 8.78347 -0.0579564 9.20643 0.201463 9.47055Z"
+                                    fill="#445F77" />
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
                     <button v-for="nestedSubcat in nestedSubcategories" :key="nestedSubcat.id"
                         @click="emit('select-nested-subcategory', nestedSubcat)" :class="[
-                            'flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm transition-colors',
+                            'flex items-center rounded-sm border px-4 py-2 text-center text-small transition-colors',
                             selectedNestedSubcategory?.id === nestedSubcat.id
-                                ? 'border-blue-600 bg-blue-50 text-blue-700'
-                                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400',
+                                ? 'border-light-blue bg-blue-50 text-blue font-medium'
+                                : 'border-grey-lightest bg-white text-black-light hover:bg-gray-50',
                         ]">
-                        <div v-if="nestedSubcat.icon" class="flex items-center justify-center rounded p-2 shrink-0"
+                        <!-- <div v-if="nestedSubcat.icon" class="mr-2 flex items-center justify-center rounded p-1 shrink-0"
                             :style="{ backgroundColor: nestedSubcat.color || '#f3f4f6' }">
-                            <div class="flex items-center justify-center [&>svg]:h-5 [&>svg]:w-5 [&>svg]:fill-white [&>svg]:text-white"
+                            <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
                                 v-html="nestedSubcat.icon"></div>
-                        </div>
+                        </div> -->
                         <span>{{ nestedSubcat.name }}</span>
                     </button>
                 </div>
             </div>
 
             <!-- Show regular subcategories -->
-            <div v-else class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-900">
+            <div v-else class="space-y-4 border rounded-md border-gray-light">
+                <!-- <h3 class="text-lg font-semibold text-gray-900">
                     {{ selectedCategory.name }}
-                </h3>
-                <div v-if="subcategories.length > 0" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                </h3> -->
+                <div class="flex items-center gap-2 bg-blue-50 p-2">
+                    <div v-if="selectedCategory.icon"
+                        class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
+                        :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
+                        <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
+                            v-html="selectedCategory.icon"></div>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <span class="text-large font-semibold text-black-light">
+                            {{ selectedCategory.name }}
+                        </span>
+                        <span>
+                            <svg width="6" height="11" viewBox="0 0 6 11" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M0.201463 9.47055L0.518683 9.78777C0.782803 10.0519 1.20576 10.0519 1.46519 9.78777L5.53982 5.71783C5.67188 5.58577 5.73523 5.41492 5.73523 5.24407C5.73523 5.07322 5.67188 4.90237 5.53982 4.77031L1.46519 0.700371C1.20107 0.436251 0.778103 0.436251 0.518683 0.700371L0.201463 1.01759C-0.0579564 1.28171 -0.0579564 1.70937 0.201463 1.96879L3.47306 5.24407L0.201463 8.51935C-0.0532565 8.78347 -0.0579564 9.20643 0.201463 9.47055Z"
+                                    fill="#445F77" />
+                            </svg>
+
+                        </span>
+                    </div>
+
+                </div>
+
+                <div v-if="subcategories.length > 0" class="flex flex-wrap gap-2 px-2 pb-4">
                     <button v-for="subcat in subcategories" :key="subcat.id" @click="emit('select-subcategory', subcat)"
                         :class="[
-                            'flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm transition-colors',
+                            'flex items-center rounded-sm border px-4 py-2 text-center text-small transition-colors',
                             selectedSubcategory?.id === subcat.id
-                                ? 'border-blue-600 bg-blue-50 text-blue-700'
-                                : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400',
+                                ? 'border-light-blue bg-blue-50 text-blue font-medium'
+                                : 'border-grey-lightest bg-white text-black-light hover:bg-gray-50',
                         ]">
-                        <div v-if="subcat.icon" class="flex items-center justify-center rounded p-2 shrink-0"
+                        <!-- <div v-if="subcat.icon" class="mr-2 flex items-center justify-center rounded p-1 shrink-0"
                             :style="{ backgroundColor: subcat.color || '#f3f4f6' }">
-                            <div class="flex items-center justify-center [&>svg]:h-5 [&>svg]:w-5 [&>svg]:fill-white [&>svg]:text-white"
+                            <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
                                 v-html="subcat.icon"></div>
-                        </div>
-                        <span class="flex-1">
+                        </div> -->
+                        <span>
                             {{ subcat.name }}
-                            <span v-if="subcat.children && subcat.children.length > 0"
-                                class="ml-2 text-xs text-gray-500">
-                                ({{ subcat.children.length }})
-                            </span>
                         </span>
                     </button>
                 </div>

@@ -15,14 +15,14 @@ defineProps<Props>();
 </script>
 
 <template>
-    <div class="space-y-6  ">
-      
+    <div class="space-y-2  ">
+
         <!-- Bylaa Updates Section -->
         <div class=" border border-gray-200 rounded-sm space-y-4 pb-5">
-            <h3 class="text-medium font-medium text-bgc-light pt-6 px-6 ">Bylaa Updates</h3>
+            <h3 class="text-normal font-medium text-bgc-light pt-2 px-6 ">Bylaa Updates</h3>
 
             <!-- Two-Factor Authentication Card -->
-            <div class=" ms-6 mr-2 bg-red-50 rounded-sm p-3 border border-red-400 relative px-5">
+            <div class=" ms-6 mr-2 bg-red-50 rounded-sm py-1 border border-red-400 relative px-5">
                 <!-- New Badge -->
                 <div class="absolute top-7 left-12 bg-red-500 text-white text-[9px] font-medium px-1  rounded">
                     new
@@ -44,11 +44,10 @@ defineProps<Props>();
                     </div>
 
                     <div class="flex items-center pl-5">
-                        <p class=" text-bgc-light ">
+                        <p class="text-small text-bgc-light ">
                             Make your account even more secure!
                         </p>
-                        <Link href="/settings/security"
-                            class="text-light-blue  inline-flex items-center">
+                        <Link href="/settings/security" class="text-light-blue text-small inline-flex items-center">
                             Set up two-factor authentication now
                         </Link>
                     </div>
@@ -58,7 +57,7 @@ defineProps<Props>();
         </div>
 
         <!-- Account Cards Section -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <AccountCard title="My Wallet" icon="wallet" content="" button-text="Go to My Wallet"
                 button-href="/my-account/my-wallet" balance="AED 0" status="Active" />
 

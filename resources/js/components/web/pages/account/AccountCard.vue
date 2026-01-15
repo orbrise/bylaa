@@ -83,22 +83,22 @@ defineProps<Props>();
                 </h3>
 
                 <template v-if="balance">
-                    <p class="mt-1 text-small text-bgc-lighter">My Balance</p>
-                    <p class="mt-1 text-nlarge font-semibold text-blue-darker">
+                    <p class=" text-small text-bgc-lighter">My Balance</p>
+                    <p class="mt-1 text-normal font-semibold text-blue-darker">
                         {{ balance }}
                     </p>
                 </template>
 
-                <p v-else class="mt-1 text-gray-600">
+                <p v-else class="text-small text-gray-light">
                     {{ content }}
                 </p>
             </div>
         </div>
 
         <!-- FOOTER -->
-        <div class="mt-auto flex justify-center pb-6">
+        <div class="mt-auto flex justify-center pb-4">
             <Link :href="buttonHref"
-                class="py-2.5 px-8 bg-white border border-gray-darker text-blue rounded-sm  transition-colors  ">
+                class="py-2 px-4 bg-white border border-gray-darker text-blue rounded-sm text-small transition-colors  ">
                 {{ buttonText }}
             </Link>
         </div>

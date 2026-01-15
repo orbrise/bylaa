@@ -91,7 +91,7 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
     <div class="space-y-6">
         <!-- Header Section -->
         <div
-            class="mb-6 flex flex-col md:flex-row bg-slate-50 py-4 px-4 rounded-md items-center md:items-start space-y-4 md:space-y-0 md:space-x-2">
+            class="mb-2 flex flex-col md:flex-row bg-slate-50 py-4 px-4 items-center rounded-md md:items-center space-y-4 md:space-y-0 md:space-x-2">
             <div class="bgc-blue p-2 rounded-full shrink-0">
                 <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -101,16 +101,16 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
 
             </div>
             <div class="text-center md:text-left">
-                <h1 class="text-large font-medium text-black-light">Favourite Ads</h1>
-                <p class="  text-gray-normal">
-                    Favourite Ads lets you save interesting ads so that you can access them again later.
+                <h1 class="text-normal font-medium text-black-light">My Ads</h1>
+                <p class=" text-small text-gray-normal">
+                    Manage all of your ads in one place, renew expiring or expired ads or add Premium Features.
                 </p>
             </div>
         </div>
 
         <!-- Navigation Tabs -->
         <div class="border-b border-gray-200 overflow-x-auto">
-            <nav class="flex space-x-8 min-w-max">
+            <nav class="flex space-x-4 min-w-max">
                 <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id"
                     class="px-4 py-3  text-small border-b-2 transition-colors" :class="activeTab === tab.id
                         ? 'border-orange text-orange'
@@ -123,15 +123,15 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
 
         <!-- Search and Sort Bar -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="text-black-dark">
+            <div class="text-black-dark text-small">
                 {{ totalAds }} Total ads
             </div>
-            <div class="flex items-center space-x-3 w-full sm:w-auto">
+            <div class="flex items-center space-x-2 w-full sm:w-auto">
                 <!-- Search Bar -->
                 <div class="relative flex-1 sm:flex-initial">
                     <input v-model="searchQuery" type="text" placeholder="Search"
-                        class="pl-10 pr-4 py-2 border border-gray-lightest rounded-lg w-full sm:w-64" />
-                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none"
+                        class="pl-10 pr-4 py-1 border border-gray-lightest rounded-md w-full sm:w-64" />
+                    <svg class="w-4 h-4 text-gray-light absolute left-3 top-1/2 transform -translate-y-1/2" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -140,13 +140,12 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
 
                 <!-- Sort By -->
                 <button
-                    class="flex items-center space-x-2 px-4 md:px-10 py-2.5 border border-gray-lightest rounded-lg transition-colors">
-                    <svg class="w-5 h-5 md:w-10 md:h-10 text-black-light" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
+                    class="flex items-center space-x-2 px-4 md:px-10 py-2 border border-gray-lightest rounded-lg transition-colors">
+                    <svg class="w-5 h-5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
                     </svg>
-                    <span class="text-sm text-black-light">
+                    <span class="text-small text-black-light">
                         Sort by default (oldest first)
                     </span>
                 </button>

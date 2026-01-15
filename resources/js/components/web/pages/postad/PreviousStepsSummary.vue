@@ -41,56 +41,42 @@ const handleImageError = (event: Event) => {
 </script>
 
 <template>
-    <div v-if="completedSteps.length > 0" class="mb-6 space-y-3 border-b border-gray-200 pb-6">
-        <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Previous Steps</h3>
-        <div class="space-y-2">
-            <div
-                v-for="item in completedSteps"
-                :key="item.step"
-                class="flex items-start gap-3 rounded-lg bg-gray-50 p-3"
-            >
-                <div class="shrink-0">
-                    <svg
-                        class="h-5 w-5 text-green-600"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                    >
-                        <path
-                            fill-rule="evenodd"
-                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                            clip-rule="evenodd"
-                        />
-                    </svg>
+    <div v-if="completedSteps.length > 0" class="mb-6 space-y-4">
+        <div class="space-y-4">
+            <div v-for="item in completedSteps" :key="item.step">
+                <!-- Header: Icon + Title + Edit Button -->
+                <div class="flex items-center justify-between mb-1">
+                    <div class="flex items-center gap-1">
+                        <div class="shrink-0">
+                            <svg class="h-6 w-6 text-green-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="text-nlarge font-medium text-black-light">{{ item.name }}</div>
+                    </div>
+                    <button @click="handleEdit(item.step)" class="text-small font-medium text-blue hover:underline">
+                        (Change {{ item.name }})
+                    </button>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <div class="text-xs font-medium text-gray-500">{{ item.name }}</div>
+
+                <!-- Content Box -->
+                <div class="rounded-md border border-gray-light px-4 py-2 bg-white">
                     <!-- Show images if available -->
-                    <div v-if="item.images && item.images.length > 0" class="mt-2 flex flex-wrap gap-2">
-                        <div
-                            v-for="(image, imgIndex) in item.images"
-                            :key="imgIndex"
-                            class="relative h-16 w-16 overflow-hidden rounded-md border border-gray-200"
-                        >
-                            <img
-                                :src="image.url"
-                                :alt="image.name || `Image ${imgIndex + 1}`"
-                                class="h-full w-full object-cover"
-                                @error="handleImageError"
-                            />
+                    <div v-if="item.images && item.images.length > 0" class="flex flex-wrap gap-2">
+                        <div v-for="(image, imgIndex) in item.images" :key="imgIndex"
+                            class="relative h-16 w-16 overflow-hidden rounded-md border border-gray-200">
+                            <img :src="image.url" :alt="image.name || `Image ${imgIndex + 1}`"
+                                class="h-full w-full object-cover" @error="handleImageError" />
                         </div>
                     </div>
                     <!-- Show text value if no images or as fallback -->
-                    <div v-if="!item.images || item.images.length === 0" class="mt-1 text-sm text-gray-900 wrap-break-word">{{ item.value }}</div>
-                    <div v-else class="mt-1 text-xs text-gray-500">{{ item.value }}</div>
+                    <div v-if="!item.images || item.images.length === 0"
+                        class="text-small text-black-dark wrap-break-word">{{ item.value }}</div>
+                    <div v-else class="mt-2 text-small text-gray-600">{{ item.value }}</div>
                 </div>
-                <button
-                    @click="handleEdit(item.step)"
-                    class="shrink-0 text-xs text-blue-600 hover:text-blue-800 hover:underline"
-                >
-                    Edit
-                </button>
             </div>
         </div>
     </div>
 </template>
-

@@ -762,7 +762,7 @@ const discardAd = async () => {
 </script>
 
 <template>
-    <WebLayout>
+    <WebLayout :show-navbar="false" :show-search="false">
         <div class="container mx-auto px-4 pb-8 pt-5">
             <!-- Header -->
             <div class="mb-1 flex items-center justify-between">
@@ -770,23 +770,12 @@ const discardAd = async () => {
                 <h1 class="text-xxlarge font-semibold text-black-light">Post ad</h1>
                 <div class="flex items-center gap-3">
                     <!-- Discard Button -->
-                    <button
-                        @click="discardAd"
+                    <button @click="discardAd"
                         class="flex items-center gap-2 rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
-                        title="Discard this ad and start over"
-                    >
-                        <svg
-                            class="h-4 w-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
+                        title="Discard this ad and start over">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                         Discard
                     </button>
@@ -828,27 +817,23 @@ const discardAd = async () => {
 
                 <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)" />
 
-                <StepReview
-                    v-if="currentStep === 7"
-                    :review-data="{
-                        title: formData.title,
-                        categoryPath: formData.categoryPath,
-                        description: formData.description,
-                        uploadedImages: formData.uploadedImages,
-                        price: formData.price,
-                        phoneNumber: formData.phoneNumber,
-                        website: formData.website,
-                        condition: formData.condition,
-                        canShip: formData.canShip,
-                        shippingCost: formData.shippingCost,
-                        address: formData.address,
-                        city: formData.city,
-                        postalCode: formData.postalCode,
-                        attributes: formData.attributes,
-                        customFields: categoryCustomFields,
-                    }"
-                    :is-completed="isStepCompleted(7)"
-                />
+                <!-- <StepReview v-if="currentStep === 7" :review-data="{
+                    title: formData.title,
+                    categoryPath: formData.categoryPath,
+                    description: formData.description,
+                    uploadedImages: formData.uploadedImages,
+                    price: formData.price,
+                    phoneNumber: formData.phoneNumber,
+                    website: formData.website,
+                    condition: formData.condition,
+                    canShip: formData.canShip,
+                    shippingCost: formData.shippingCost,
+                    address: formData.address,
+                    city: formData.city,
+                    postalCode: formData.postalCode,
+                    attributes: formData.attributes,
+                    customFields: categoryCustomFields,
+                }" :is-completed="isStepCompleted(7)" /> -->
 
                 <!-- Navigation -->
                 <StepNavigation :current-step="currentStep" :total-steps="steps.length" :is-valid="currentStepValid"
