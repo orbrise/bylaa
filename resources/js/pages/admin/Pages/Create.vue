@@ -81,12 +81,9 @@
             <label for="content" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Content
             </label>
-            <textarea
-              id="content"
+            <RichTextEditor
               v-model="form.content"
-              rows="12"
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-              placeholder="Page content (HTML supported)"
+              placeholder="Enter page content..."
             />
             <p v-if="form.errors.content" class="mt-1 text-sm text-red-600 dark:text-red-400">
               {{ form.errors.content }}
@@ -242,6 +239,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
+import RichTextEditor from '@/components/admin/RichTextEditor.vue'
 
 const { route } = useRoute()
 
