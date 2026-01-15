@@ -144,10 +144,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -257,10 +258,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -325,14 +327,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            // Delete old icon file if exists
-            if ($subcategory->icon && str_starts_with($subcategory->icon, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $subcategory->icon));
-            }
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -394,11 +393,8 @@ class AdminCategoryController extends Controller
                 'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed.',
-                'errors' => $e->errors(),
-            ], 422);
+            // Let Inertia handle validation errors
+            throw $e;
         }
 
         // Prevent setting parent to self or any descendant
@@ -406,11 +402,9 @@ class AdminCategoryController extends Controller
         if ($parentId) {
             // Check if parent is the category itself
             if ($parentId == $category->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'A category cannot be its own parent.',
-                    'errors' => ['parent_id' => ['A category cannot be its own parent.']],
-                ], 422);
+                return back()->withErrors([
+                    'parent_id' => 'A category cannot be its own parent.',
+                ]);
             }
             
             // Check if parent is a descendant
@@ -425,11 +419,9 @@ class AdminCategoryController extends Controller
             
             $descendantIds = $getDescendantIds($category->id);
             if (in_array($parentId, $descendantIds)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Cannot set a descendant category as parent.',
-                    'errors' => ['parent_id' => ['Cannot set a descendant category as parent.']],
-                ], 422);
+                return back()->withErrors([
+                    'parent_id' => 'Cannot set a descendant category as parent.',
+                ]);
             }
             
             $parent = Category::find($parentId);
@@ -449,14 +441,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            // Delete old icon file if exists
-            if ($category->icon && str_starts_with($category->icon, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
-            }
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -473,16 +462,12 @@ class AdminCategoryController extends Controller
         try {
             $category->update($data);
             
-            return response()->json([
-                'success' => true,
-                'message' => 'Category updated successfully.',
-                'category' => $category->fresh(),
-            ]);
+            return redirect()->route('admin.categories.edit', $category)
+                ->with('success', 'Category updated successfully.');
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update category: ' . $e->getMessage(),
-            ], 500);
+            return back()->withErrors([
+                'error' => 'Failed to update category: ' . $e->getMessage(),
+            ]);
         }
     }
 
@@ -540,10 +525,7 @@ class AdminCategoryController extends Controller
             Storage::disk('public')->delete($category->thumb_image);
         }
 
-        // Delete icon file if exists
-        if ($category->icon && str_starts_with($category->icon, '/storage/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
-        }
+        // Icon is stored as SVG XML code, no file to delete
 
         $category->delete();
 
@@ -606,10 +588,7 @@ class AdminCategoryController extends Controller
                         Storage::disk('public')->delete($category->thumb_image);
                     }
 
-                    // Delete icon file if exists
-                    if ($category->icon && str_starts_with($category->icon, '/storage/')) {
-                        Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
-                    }
+                    // Icon is stored as SVG XML code, no file to delete
 
                     $category->delete();
                 } elseif ($request->action === 'activate') {

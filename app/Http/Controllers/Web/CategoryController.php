@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\City;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -69,8 +70,9 @@ class CategoryController extends Controller
                     'icon' => $nestedSubcategory->icon,
                     'color' => $nestedSubcategory->color,
                     'description' => $nestedSubcategory->description,
+                    'thumb_image' => $this->getImageUrl($nestedSubcategory->thumb_image),
                 ];
-            });
+            })->toArray();
 
             return [
                 'id' => $subcategory->id,
@@ -79,6 +81,7 @@ class CategoryController extends Controller
                 'icon' => $subcategory->icon,
                 'color' => $subcategory->color,
                 'description' => $subcategory->description,
+                'thumb_image' => $this->getImageUrl($subcategory->thumb_image),
                 'children' => $nestedSubcategories,
             ];
         });
@@ -102,11 +105,34 @@ class CategoryController extends Controller
                 'slug' => $category->slug,
                 'description' => $category->description,
                 'color' => $category->color,
+                'thumb_image' => $this->getImageUrl($category->thumb_image),
             ],
             'subcategories' => $subcategories,
             'subcategory_style' => $subcategory_style,
             'popularLocations' => $popularLocations,
         ]);
+    }
+
+   
+
+    /**
+     * Get image URL if file exists, otherwise return null.
+     *
+     * @param string|null $imagePath
+     * @return string|null
+     */
+    private function getImageUrl(?string $imagePath): ?string
+    {
+        if (empty($imagePath)) {
+            return null;
+        }
+
+        // Check if file exists in storage
+        if (Storage::disk('public')->exists($imagePath)) {
+            return asset('storage/' . $imagePath);
+        }
+
+        return null;
     }
 }
 
