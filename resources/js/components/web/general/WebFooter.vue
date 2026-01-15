@@ -41,11 +41,11 @@ const defaultFooterData: FooterData = {
         description: 'Welcome to Bylaa.com - UAE Best Classified Website! We are introducing an extremely transparent and purposeful Website where we will help you buy, rent, sell or even rent out your property, a place where you can sit back relax and let us market your business and listings.',
     },
     quickLinks: [
-        { label: 'Contact Us', href: '/contact' },
+        { label: 'Contact Us', href: '/contact-us' },
         { label: 'Site map', href: '/sitemap' },
         { label: 'Anti Scam', href: '/anti-scam' },
         { label: 'Terms', href: '/terms' },
-        { label: 'Privacy', href: '/privacy' },
+        { label: 'Privacy', href: '/privacy-policy' },
         { label: 'Pricing', href: '/pricing' },
     ],
     locations: [

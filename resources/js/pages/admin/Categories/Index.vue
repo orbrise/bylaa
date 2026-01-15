@@ -33,13 +33,13 @@
           <button
             v-if="parent"
             @click="navigateBack"
-            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            class="px-4 py-1 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             ← Back
           </button>
           <button
             @click="navigateToCreate"
-            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600"
+            class="px-4 py-1 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600"
           >
             Add {{ parent ? 'Subcategory' : 'Category' }}
           </button>
@@ -88,7 +88,7 @@
             id="per-page"
             v-model="perPage"
             @change="handlePerPageChange"
-            class="h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+            class="h-8 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
           >
             <option :value="10" >10</option>
             <option :value="20">20</option>
@@ -103,7 +103,7 @@
             v-model="search"
             type="text"
             placeholder="Search categories..."
-            class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+            class="w-full h-8 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
         </div>
@@ -115,7 +115,7 @@
             id="status-filter"
             v-model="statusFilter"
             @change="handleStatusChange"
-            class="h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+            class="h-8 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
           >
             <option value="">All</option>
             <option value="1">Active</option>
@@ -159,7 +159,7 @@
               <template v-for="category in categories.data" :key="category.id">
                 <!-- Main Row -->
                 <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
-                  <td class="px-4 py-2">
+                  <td class="px-4 py-1">
                     <input
                       type="checkbox"
                       :value="category.id"
@@ -168,7 +168,7 @@
                     />
                   </td>
 
-                  <td class="px-4 py-2">
+                  <td class="px-4 py-1">
                     <div class="flex items-center gap-2">
                       <button
                        
@@ -180,26 +180,26 @@
                       </button>
                       </div>  
                   </td>
-                  <td class="px-4 py-2">
+                  <td class="px-4 py-1">
                     <div class="flex items-center gap-2">
                       
                       <button
                         v-if="(category.children_count || 0) > 0"
                         @click="navigateToCategory(category.id)"
-                        class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 hover:underline"
+                        class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 e"
                       >
                         {{ category.name }}
                       </button>
                       <Link 
                         v-else
                         :href="route('admin.categories.show', { category: category.id })" 
-                        class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 hover:underline"
+                        class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400 "
                       >
                         {{ category.name }}
                       </Link>
                     </div>
                   </td>
-                  <td class="px-4 py-2 whitespace-nowrap">
+                  <td class="px-4 py-1 whitespace-nowrap">
                     <button
                       v-if="(category.children_count || 0) > 0"
                       @click="navigateToCategory(category.id)"
@@ -215,7 +215,7 @@
                       {{ category.children_count || 0 }} subcategor{{ (category.children_count || 0) === 1 ? 'y' : 'ies' }}
                     </span>
                   </td>
-                  <td class="px-4 py-2 whitespace-nowrap">
+                  <td class="px-4 py-1 whitespace-nowrap">
                     <Link
                       :href="route('admin.categories.custom-fields', { category: category.id })"
                       class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/50 cursor-pointer transition-colors"
@@ -224,7 +224,7 @@
                       {{ category.custom_fields_count || 0 }} custom field{{ (category.custom_fields_count || 0) === 1 ? '' : 's' }}
                     </Link>
                   </td>
-                  <td class="px-4 py-2 whitespace-nowrap">
+                  <td class="px-4 py-1 whitespace-nowrap">
                     <label class="relative inline-flex items-center cursor-pointer">
                       <input
                         type="checkbox"
@@ -232,10 +232,10 @@
                         @change="toggleStatus(category)"
                         class="sr-only peer"
                       />
-                      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-brand-500"></div>
+                      <div class="admin-toggle-switch"></div>
                     </label>
                   </td>
-                  <td class="px-4 py-2 whitespace-nowrap text-right">
+                  <td class="px-4 py-1 whitespace-nowrap text-right">
                     <div class="flex items-center justify-end gap-2">
                       <Link 
                         :href="route('admin.categories.edit', { category: category.id })" 
@@ -256,7 +256,7 @@
                 </tr>
                 <!-- Expanded Details Row -->
                 <tr v-if="expandedRows.includes(category.id)" class="bg-gray-50 dark:bg-gray-800/30">
-                  <td colspan="7" class="px-4 py-2">
+                  <td colspan="7" class="px-4 py-1">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       <div>
                         <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">ID</label>
@@ -307,7 +307,7 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="categories.links && categories.links.length > 3" class="px-4 py-2 border-t border-gray-200 dark:border-gray-800">
+        <div v-if="categories.links && categories.links.length > 3" class="px-4 py-1 border-t border-gray-200 dark:border-gray-800">
           <div class="flex items-center justify-between flex-wrap gap-4">
             <div class="flex items-center gap-4">
               <div class="text-sm text-gray-500 dark:text-gray-400">

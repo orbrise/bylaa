@@ -1208,3 +1208,17 @@ span.flatpickr-weekday,
     }
   }
 }
+
+/* Small thin toggle switch */
+.admin-toggle-switch {
+  @apply relative inline-flex h-4 w-7 items-center rounded-full bg-gray-200 transition-colors peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 dark:bg-gray-700 peer-checked:bg-brand-500;
+}
+
+.admin-toggle-switch::after {
+  content: '';
+  @apply absolute left-0.5 top-0.5 h-3 w-3 rounded-full bg-white border border-gray-300 transition-all dark:border-gray-600;
+}
+
+.peer:checked~.admin-toggle-switch::after {
+  @apply translate-x-3;
+}

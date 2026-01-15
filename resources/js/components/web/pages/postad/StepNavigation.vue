@@ -46,7 +46,7 @@ const handleSubmit = () => {
                 ? 'bgc-lavender hover:bgc-lavender'
                 : 'cursor-not-allowed bg-gray-400',
         ]">
-            Submit
+            Post your ad
         </button>
     </div>
 </template>

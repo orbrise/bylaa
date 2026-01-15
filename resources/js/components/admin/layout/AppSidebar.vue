@@ -277,7 +277,10 @@ const menuGroups = [
       {
         icon: UserCircleIcon,
         name: "Customers",
-        route: "admin.customers.index",
+        subItems: [
+          { name: "Customers", route: "admin.customers.index", pro: false },
+          { name: "Subscriptions", route: "admin.subscriptions.index", pro: false },
+        ],
       },
       {
         icon: ListIcon,
@@ -290,7 +293,10 @@ const menuGroups = [
       {
         icon: TableIcon,
         name: "Ads",
-        route: "admin.ads.index",
+        subItems: [
+          { name: "Ads", route: "admin.ads.index", pro: false },
+          { name: "Packages", route: "admin.packages.index", pro: false },
+        ],
       },
       {
         icon: PageIcon,
@@ -301,11 +307,6 @@ const menuGroups = [
         icon: BellIcon,
         name: "Notifications",
         route: "admin.notifications.index",
-      },
-      {
-        icon: CreditCardIcon,
-        name: "Subscriptions",
-        route: "admin.subscriptions.index",
       },
       {
         icon: LocationIcon,

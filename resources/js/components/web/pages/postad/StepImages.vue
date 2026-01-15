@@ -21,7 +21,38 @@ const emit = defineEmits<{
 }>();
 
 const handleFileChange = (event: Event) => {
-    emit('upload', event);
+    const target = event.target as HTMLInputElement;
+    if (target.files && target.files.length > 0) {
+        const files = Array.from(target.files);
+        const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp'];
+        const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        
+        // Filter files to only allow specified extensions
+        const validFiles = files.filter(file => {
+            const fileName = file.name.toLowerCase();
+            const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
+            const isValidExtension = allowedExtensions.includes(fileExtension);
+            const isValidMimeType = allowedMimeTypes.includes(file.type);
+            
+            return isValidExtension || isValidMimeType;
+        });
+        
+        // If some files were filtered out, show a warning
+        if (validFiles.length < files.length) {
+            alert(`Only JPEG, JPG, PNG, and WebP images are allowed. ${files.length - validFiles.length} file(s) were removed.`);
+        }
+        
+        // Create a new FileList with only valid files
+        if (validFiles.length > 0) {
+            const dataTransfer = new DataTransfer();
+            validFiles.forEach(file => dataTransfer.items.add(file));
+            target.files = dataTransfer.files;
+            emit('upload', event);
+        } else {
+            // Reset input if no valid files
+            target.value = '';
+        }
+    }
 };
 
 const handleRemove = (index: number) => {
@@ -113,7 +144,7 @@ const handleImageError = (event: Event, index: number) => {
                 <input
                     type="file"
                     multiple
-                    accept="image/*"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,.jpeg,.jpg,.png,.webp"
                     @change="handleFileChange"
                     class="hidden"
                 />

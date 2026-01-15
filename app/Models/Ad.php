@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\CustomField;
+use App\Models\Package;
 
 class Ad extends Model
 {
@@ -220,5 +221,38 @@ class Ad extends Model
             return false;
         }
         return $this->wishlistedBy()->where('user_id', $userId)->exists();
+    }
+
+    /**
+     * Get all packages associated with this ad.
+     */
+    public function packages(): BelongsToMany
+    {
+        return $this->belongsToMany(Package::class, 'ad_package')
+            ->withPivot('starts_at', 'expires_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * Get the active package for this ad.
+     */
+    public function activePackage()
+    {
+        return $this->packages()
+            ->where('packages.active', true)
+            ->where(function ($query) {
+                $query->whereNull('ad_package.expires_at')
+                    ->orWhere('ad_package.expires_at', '>', now());
+            })
+            ->orderBy('ad_package.created_at', 'desc')
+            ->first();
+    }
+
+    /**
+     * Check if ad has an active package.
+     */
+    public function hasActivePackage(): bool
+    {
+        return $this->activePackage() !== null;
     }
 }

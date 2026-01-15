@@ -7,6 +7,9 @@ use App\Http\Controllers\Web\AdListingController;
 use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\WishlistController;
 use App\Http\Controllers\Web\CheckoutController;
+use App\Http\Controllers\Web\PackageController;
+use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\ContactController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -18,6 +21,23 @@ Route::get('/ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details'
 Route::get('/seller/{id}', [WebController::class, 'sellerProfile'])->name('seller.profile');
 Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');
+Route::get('/packages', [PackageController::class, 'index'])->middleware(['auth'])->name('packages');
+
+// Static Pages
+Route::get('/page/{slug}', [PageController::class, 'show'])->name('page.show');
+Route::get('/privacy-policy', function () {
+    return app(PageController::class)->show('privacy-policy');
+})->name('privacy');
+Route::get('/terms', function () {
+    return app(PageController::class)->show('terms-and-conditions');
+})->name('terms');
+Route::get('/anti-scam', function () {
+    return app(PageController::class)->show('anti-scam');
+})->name('anti-scam');
+Route::get('/contact-us', function () {
+    return app(PageController::class)->show('contact-us');
+})->name('contact');
+Route::post('/contact-us', [ContactController::class, 'submit'])->name('contact.submit');
 
 // Cart and Checkout routes
 Route::get('/cart', [CheckoutController::class, 'cart'])->name('cart');

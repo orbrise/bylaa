@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminPageController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminPackageController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
 use Illuminate\Support\Facades\Route;
 
@@ -151,6 +152,18 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/{notification}/edit', [AdminNotificationController::class, 'edit'])->name('edit');
         Route::put('/{notification}', [AdminNotificationController::class, 'update'])->name('update');
         Route::delete('/{notification}', [AdminNotificationController::class, 'destroy'])->name('destroy');
+    });
+    
+    // Packages Management
+    Route::prefix('packages')->name('packages.')->group(function () {
+        Route::get('/', [AdminPackageController::class, 'index'])->name('index');
+        Route::get('/create', [AdminPackageController::class, 'create'])->name('create');
+        Route::post('/', [AdminPackageController::class, 'store'])->name('store');
+        Route::post('/bulk-update', [AdminPackageController::class, 'bulkUpdate'])->name('bulk-update');
+        Route::get('/{package}', [AdminPackageController::class, 'show'])->name('show');
+        Route::get('/{package}/edit', [AdminPackageController::class, 'edit'])->name('edit');
+        Route::put('/{package}', [AdminPackageController::class, 'update'])->name('update');
+        Route::delete('/{package}', [AdminPackageController::class, 'destroy'])->name('destroy');
     });
     
     // Settings

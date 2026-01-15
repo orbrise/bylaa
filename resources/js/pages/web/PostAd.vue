@@ -11,6 +11,7 @@ import StepDescription from '@/components/web/pages/postad/StepDescription.vue';
 import StepImages from '@/components/web/pages/postad/StepImages.vue';
 import StepDetails from '@/components/web/pages/postad/StepDetails.vue';
 import StepAddress from '@/components/web/pages/postad/StepAddress.vue';
+import StepReview from '@/components/web/pages/postad/StepReview.vue';
 import StepNavigation from '@/components/web/pages/postad/StepNavigation.vue';
 
 const { route } = useRoute();
@@ -57,6 +58,7 @@ const steps = [
     { id: 4, name: 'Images', key: 'images' },
     { id: 5, name: 'Details about my offer', key: 'details' },
     { id: 6, name: 'Address', key: 'address' },
+    { id: 7, name: 'Review', key: 'review' },
 ];
 
 // ============================================
@@ -248,6 +250,9 @@ const isStepValid = (step: number): boolean => {
                 postalCode: formData.value.postalCode
             });
             return addressValid;
+        case 7:
+            // Review step is always valid if all previous steps are completed
+            return true;
         default:
             return false;
     }
@@ -305,6 +310,25 @@ const saveStepToSession = async (step?: number) => {
                 stepData.attributes = formData.value.attributes;
                 break;
             case 6:
+                stepData.address = formData.value.address;
+                stepData.city = formData.value.city;
+                stepData.postalCode = formData.value.postalCode;
+                break;
+            case 7:
+                // Review step - save all data
+                stepData.title = formData.value.title;
+                stepData.category = formData.value.category;
+                stepData.categoryId = formData.value.categoryId;
+                stepData.categoryPath = formData.value.categoryPath;
+                stepData.description = formData.value.description;
+                stepData.images = formData.value.uploadedImages;
+                stepData.price = formData.value.price;
+                stepData.phoneNumber = formData.value.phoneNumber;
+                stepData.website = formData.value.website;
+                stepData.condition = formData.value.condition;
+                stepData.canShip = formData.value.canShip;
+                stepData.shippingCost = formData.value.shippingCost;
+                stepData.attributes = formData.value.attributes;
                 stepData.address = formData.value.address;
                 stepData.city = formData.value.city;
                 stepData.postalCode = formData.value.postalCode;
@@ -613,6 +637,9 @@ const submitForm = async () => {
     try {
         loading.value = true;
 
+        // Save all data to session before submitting (especially important for step 7)
+        await saveStepToSession(currentStep.value);
+
         const response = await axios.post(route('ads.store'), {
             category_id: formData.value.categoryId,
             title: formData.value.title,
@@ -630,7 +657,7 @@ const submitForm = async () => {
         });
 
         if (response.data.success) {
-            router.visit(route('ad.details', { slug: response.data.ad_slug }));
+            router.visit(`${route('packages')}?adId=${response.data.ad_id}`);
         }
     } catch (error: any) {
         console.error('Failed to submit ad:', error);
@@ -743,7 +770,7 @@ const discardAd = async () => {
                 <h1 class="text-xxlarge font-semibold text-black-light">Post ad</h1>
                 <div class="flex items-center gap-3">
                     <!-- Discard Button -->
-                    <!-- <button
+                    <button
                         @click="discardAd"
                         class="flex items-center gap-2 rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
                         title="Discard this ad and start over"
@@ -762,7 +789,7 @@ const discardAd = async () => {
                             />
                         </svg>
                         Discard
-                    </button> -->
+                    </button>
                     <!-- Reload Button -->
                     <button class="rounded-md p-2 me-5 text-gray-600 hover:bg-gray-100 " @click="reloadPage"
                         title="Reload page">
@@ -777,8 +804,8 @@ const discardAd = async () => {
             <!-- Form Content -->
             <div class="  bg-white px-6 ">
                 <!-- Previous Steps Summary -->
-                <!-- <PreviousStepsSummary v-if="currentStep > 1" :completed-steps="completedStepsSummary"
-                    @edit-step="goToStep" /> -->
+                <PreviousStepsSummary v-if="currentStep > 1" :completed-steps="completedStepsSummary"
+                    @edit-step="goToStep" />
 
                 <!-- Step Components -->
                 <StepTitle v-if="currentStep === 1" v-model="formData.title" :is-completed="isStepCompleted(1)" />
@@ -800,6 +827,28 @@ const discardAd = async () => {
                     :is-completed="isStepCompleted(5)" />
 
                 <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)" />
+
+                <StepReview
+                    v-if="currentStep === 7"
+                    :review-data="{
+                        title: formData.title,
+                        categoryPath: formData.categoryPath,
+                        description: formData.description,
+                        uploadedImages: formData.uploadedImages,
+                        price: formData.price,
+                        phoneNumber: formData.phoneNumber,
+                        website: formData.website,
+                        condition: formData.condition,
+                        canShip: formData.canShip,
+                        shippingCost: formData.shippingCost,
+                        address: formData.address,
+                        city: formData.city,
+                        postalCode: formData.postalCode,
+                        attributes: formData.attributes,
+                        customFields: categoryCustomFields,
+                    }"
+                    :is-completed="isStepCompleted(7)"
+                />
 
                 <!-- Navigation -->
                 <StepNavigation :current-step="currentStep" :total-steps="steps.length" :is-valid="currentStepValid"
