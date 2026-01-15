@@ -47,7 +47,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                    
 
                     <!-- Bottom Overlay -->
-                    <div class="absolute bottom-0 left-0 right-0 flex items-center gap-2 bg-gray-100/60 backdrop-blur-xs px-4 py-3">
+                    <div class="absolute bottom-0 left-0 right-0 flex items-center gap-2 bg-[#e1dfe0] backdrop-blur-xs px-4 py-3">
                         <div class="flex h-8 w-8 shrink-0 items-center justify-center">
                             <!-- Circular background with SVG icon -->
                             <div 
