@@ -28,10 +28,10 @@ const handleSubmit = () => {
 
 <template>
     <div class="mt-8 flex justify-center">
-        <!-- <button v-if="currentStep > 1" @click="handlePrevious"
+        <button v-if="currentStep > 1" @click="handlePrevious"
             class="mr-4 rounded-md border border-gray-300 bg-white px-6 py-2 text-gray-700 hover:bg-gray-50">
             Previous
-        </button> -->
+        </button>
         <button v-if="currentStep < totalSteps" @click="handleNext" :disabled="!isValid" :class="[
             'w-50 rounded-sm px-8 py-2 text-small font-medium  transition-colors',
             isValid
