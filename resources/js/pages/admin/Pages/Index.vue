@@ -30,7 +30,7 @@
       </div>
 
       <!-- Pages Table -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
@@ -44,7 +44,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="page in pages.data" :key="page.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+              <tr v-for="page in pages.data" :key="page.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
                 <td class="px-4 py-1 whitespace-nowrap">
                   <Link :href="route('admin.pages.show', { page: page.id })" class="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
                     {{ page.title }}

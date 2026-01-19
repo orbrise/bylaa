@@ -35,7 +35,7 @@
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Images -->
-          <div v-if="ad.images && ad.images.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div v-if="ad.images && ad.images.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Images</h2>
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div
@@ -56,7 +56,7 @@
           </div>
 
           <!-- Description -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Description</h2>
             <div class="prose dark:prose-invert max-w-none">
               <p class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ ad.description }}</p>
@@ -64,7 +64,7 @@
           </div>
 
           <!-- Attributes -->
-          <div v-if="ad.attributes && ad.attributes.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div v-if="ad.attributes && ad.attributes.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Attributes</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div v-for="attr in ad.attributes" :key="attr.id" class="flex items-start">
@@ -78,7 +78,7 @@
         <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Status Card -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Status</h3>
             <div class="space-y-4">
               <div>
@@ -105,7 +105,7 @@
           </div>
 
           <!-- Details Card -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Details</h3>
             <div class="space-y-4">
               <div>
@@ -130,7 +130,7 @@
           </div>
 
           <!-- Contact & Location -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Contact & Location</h3>
             <div class="space-y-4">
               <div v-if="ad.phone_number">
@@ -167,7 +167,7 @@
           </div>
 
           <!-- Dates -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Dates</h3>
             <div class="space-y-4">
               <div>

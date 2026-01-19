@@ -35,7 +35,7 @@
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Basic Information -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Basic Information</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -66,7 +66,7 @@
           </div>
 
           <!-- Roles & Permissions -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Roles & Permissions</h2>
             <div v-if="admin.roles && admin.roles.length > 0" class="space-y-4">
               <div v-for="role in admin.roles" :key="role.id" class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
@@ -98,7 +98,7 @@
         <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Account Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Account Info</h3>
             <div class="space-y-4">
               <div>

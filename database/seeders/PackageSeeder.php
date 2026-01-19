@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Country;
 use App\Models\Package;
+use App\Models\PackageOption;
 use Illuminate\Database\Seeder;
 
 class PackageSeeder extends Seeder
@@ -12,131 +14,238 @@ class PackageSeeder extends Seeder
      */
     public function run(): void
     {
-        $packages = [
+        // Clear all existing data (delete in order to respect foreign keys)
+        \DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        PackageOption::truncate();
+        Package::truncate();
+        \DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        // Get default country (or create one if needed)
+        $defaultCountry = Country::first();
+        if (!$defaultCountry) {
+            $defaultCountry = Country::create([
+                'name' => 'Pakistan',
+                'iso_code' => 'PK',
+                'slug' => 'pakistan',
+                'is_top' => true,
+                'sort_order' => 1,
+            ]);
+        }
+
+        // Create Simple Packages with multiple options
+        $simplePackages = [
             [
-                'name' => 'Free',
-                'short_name' => null,
-                'ribbon' => null,
-                'show_badge' => false,
-                'price' => 0.00,
-                'currency' => 'PKR',
-                'promotion_time' => 0,
-                'pictures_limit' => 5,
-                'publication_duration' => 30,
-                'facebook_ads_duration' => 0,
-                'google_ads_duration' => 0,
-                'twitter_ads_duration' => 0,
-                'linkedin_ads_duration' => 0,
-                'description' => '<p>Perfect for getting started! Post your ad with basic features.</p><ul><li>5 pictures per listing</li><li>30 days publication</li><li>Standard listing visibility</li></ul>',
-                'position' => 1,
-                'recommended' => false,
-                'active' => true,
-            ],
-            [
-                'name' => 'Standard',
-                'short_name' => 'STD',
-                'ribbon' => null,
-                'show_badge' => false,
-                'price' => 500.00,
-                'currency' => 'PKR',
-                'promotion_time' => 7,
-                'pictures_limit' => 10,
-                'publication_duration' => 60,
-                'facebook_ads_duration' => 0,
-                'google_ads_duration' => 0,
-                'twitter_ads_duration' => 0,
-                'linkedin_ads_duration' => 0,
-                'description' => '<p>Get more visibility with our standard package.</p><ul><li>10 pictures per listing</li><li>60 days publication</li><li>7 days promotion</li><li>Enhanced visibility</li></ul>',
-                'position' => 2,
-                'recommended' => false,
-                'active' => true,
-            ],
-            [
-                'name' => 'Premium',
-                'short_name' => 'PRE',
-                'ribbon' => 'premium',
-                'show_badge' => true,
-                'price' => 1500.00,
-                'currency' => 'PKR',
-                'promotion_time' => 14,
-                'pictures_limit' => 20,
-                'publication_duration' => 90,
-                'facebook_ads_duration' => 0,
-                'google_ads_duration' => 0,
-                'twitter_ads_duration' => 0,
-                'linkedin_ads_duration' => 0,
-                'description' => '<p>Premium package for maximum exposure.</p><ul><li>20 pictures per listing</li><li>90 days publication</li><li>14 days promotion</li><li>Premium ribbon badge</li><li>Top placement priority</li></ul>',
-                'position' => 3,
+                'type' => 0, // Simple
+                'slug' => 'top-ad',
+                'title' => 'Top Ad',
+                'short_description' => 'Sends your ad to the top of users\' search results',
+                'country_id' => $defaultCountry->id,
+                'description' => '<p>Sends your ad to the top of users\' search results.</p>',
+                'sort_order' => 1,
                 'recommended' => true,
-                'active' => true,
+                'status' => 1,
+                'is_ribbon' => false,
+                'options' => [
+                    [
+                        'duration_value' => 1,
+                        'duration_type' => 'week',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                    [
+                        'duration_value' => 2,
+                        'duration_type' => 'week',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                    [
+                        'duration_value' => 1,
+                        'duration_type' => 'month',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                ],
             ],
             [
-                'name' => 'Urgent',
-                'short_name' => 'URG',
-                'ribbon' => 'hot',
-                'show_badge' => true,
-                'price' => 2500.00,
-                'currency' => 'PKR',
-                'promotion_time' => 30,
-                'pictures_limit' => 25,
-                'publication_duration' => 120,
-                'facebook_ads_duration' => 0,
-                'google_ads_duration' => 0,
-                'twitter_ads_duration' => 0,
-                'linkedin_ads_duration' => 0,
-                'description' => '<p>For urgent listings that need immediate attention.</p><ul><li>25 pictures per listing</li><li>120 days publication</li><li>30 days promotion</li><li>Hot ribbon badge</li><li>Highest priority placement</li></ul>',
-                'position' => 4,
-                'recommended' => false,
-                'active' => true,
+                'type' => 'simple',
+                'slug' => 'gallery-ad',
+                'title' => 'Gallery Ad',
+                'short_description' => 'Showcases your ad in a special gallery in a privileged position',
+                'country_id' => $defaultCountry->id,
+                'description' => '<p>Showcases your ad in a special gallery in a privileged position.</p>',
+                'sort_order' => 2,
+                'recommended' => true,
+                'status' => 1,
+                'is_ribbon' => false,
+                'options' => [
+                    [
+                        'duration_value' => 1,
+                        'duration_type' => 'week',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                    [
+                        'duration_value' => 2,
+                        'duration_type' => 'week',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                    [
+                        'duration_value' => 1,
+                        'duration_type' => 'month',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                ],
             ],
             [
-                'name' => 'Business',
-                'short_name' => 'BIZ',
-                'ribbon' => 'business',
-                'show_badge' => true,
-                'price' => 5000.00,
-                'currency' => 'PKR',
-                'promotion_time' => 60,
-                'pictures_limit' => 50,
-                'publication_duration' => 180,
-                'facebook_ads_duration' => 7,
-                'google_ads_duration' => 7,
-                'twitter_ads_duration' => 0,
-                'linkedin_ads_duration' => 0,
-                'description' => '<p>Perfect for businesses looking to maximize their reach.</p><ul><li>50 pictures per listing</li><li>180 days publication</li><li>60 days promotion</li><li>Business ribbon badge</li><li>7 days Facebook & Google ads</li><li>Priority support</li></ul>',
-                'position' => 5,
-                'recommended' => false,
-                'active' => true,
-            ],
-            [
-                'name' => 'Enterprise',
-                'short_name' => 'ENT',
-                'ribbon' => 'enterprise',
-                'show_badge' => true,
-                'price' => 10000.00,
-                'currency' => 'PKR',
-                'promotion_time' => 90,
-                'pictures_limit' => 100,
-                'publication_duration' => 365,
-                'facebook_ads_duration' => 30,
-                'google_ads_duration' => 30,
-                'twitter_ads_duration' => 15,
-                'linkedin_ads_duration' => 15,
-                'description' => '<p>The ultimate package for maximum exposure across all channels.</p><ul><li>100 pictures per listing</li><li>365 days publication</li><li>90 days promotion</li><li>Enterprise ribbon badge</li><li>30 days Facebook & Google ads</li><li>15 days Twitter & LinkedIn ads</li><li>Dedicated account manager</li></ul>',
-                'position' => 6,
-                'recommended' => false,
-                'active' => true,
+                'type' => 'simple',
+                'slug' => 'premium-ad',
+                'title' => 'Premium Ad',
+                'short_description' => 'Highlights your ad and gives it the \'Premium\' label',
+                'country_id' => $defaultCountry->id,
+                'description' => '<p>Highlights your ad and gives it the \'Premium\' label.</p>',
+                'sort_order' => 3,
+                'recommended' => true,
+                'status' => 1,
+                'is_ribbon' => false,
+                'options' => [
+                    [
+                        'duration_value' => 1,
+                        'duration_type' => 'week',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                    [
+                        'duration_value' => 2,
+                        'duration_type' => 'week',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                    [
+                        'duration_value' => 1,
+                        'duration_type' => 'month',
+                        'price' => 29.00,
+                        'currency' => 'AED',
+                    ],
+                ],
             ],
         ];
 
-        foreach ($packages as $packageData) {
-            Package::updateOrCreate(
-                ['name' => $packageData['name']],
-                $packageData
-            );
+        $createdSimplePackages = [];
+        foreach ($simplePackages as $packageData) {
+            $options = $packageData['options'];
+            unset($packageData['options']);
+
+            $package = Package::create($packageData);
+            
+            // Create package options
+            foreach ($options as $index => $option) {
+                PackageOption::create([
+                    'package_id' => $package->id,
+                    'duration_value' => $option['duration_value'],
+                    'duration_type' => $option['duration_type'],
+                    'price' => $option['price'],
+                    'currency' => $option['currency'],
+                    'sort_order' => $index,
+                ]);
+            }
+
+            $createdSimplePackages[] = $package;
+        }
+
+        // Create Promotion Packages
+        $promotionPackages = [
+            [
+                'type' => 1, // Promotion
+                'slug' => 'plus-package',
+                'title' => 'Plus Package',
+                'short_description' => '1 month Top Ad + 2 weeks free Premium Ad',
+                'description' => '<p>Get 1 month Top Ad plus 2 weeks free Premium Ad.</p>',
+                'price' => 116.00,
+                'currency' => 'AED',
+                'sort_order' => 1,
+                'recommended' => true,
+                'status' => 1,
+                'is_ribbon' => true,
+                'ribbon_color' => '#f97316', // Orange-red
+                'simple_packages' => [
+                    [
+                        'id' => $createdSimplePackages[0]->id, // Top Ad
+                        'duration_value' => 1,
+                        'duration_type' => 'month',
+                    ],
+                    [
+                        'id' => $createdSimplePackages[2]->id, // Premium Ad
+                        'duration_value' => 2,
+                        'duration_type' => 'week',
+                    ],
+                ],
+            ],
+            [
+                'type' => 1, // Promotion
+                'slug' => 'pro-package',
+                'title' => 'Pro Package',
+                'short_description' => '1 month Top Ad + 1 month Gallery Ad + 1 month FREE Premium Ad',
+                'description' => '<p>The ultimate package combining Top Ad, Gallery Ad, and Premium Ad.</p>',
+                'price' => 232.00,
+                'currency' => 'AED',
+                'sort_order' => 2,
+                'recommended' => true,
+                'status' => 1,
+                'is_ribbon' => true,
+                'ribbon_color' => '#14b8a6', // Teal-blue
+                'simple_packages' => [
+                    [
+                        'id' => $createdSimplePackages[0]->id, // Top Ad - 1 month
+                        'duration_value' => 1,
+                        'duration_type' => 'month',
+                    ],
+                    [
+                        'id' => $createdSimplePackages[1]->id, // Gallery Ad - 1 month
+                        'duration_value' => 1,
+                        'duration_type' => 'month',
+                    ],
+                    [
+                        'id' => $createdSimplePackages[2]->id, // Premium Ad - 1 month FREE
+                        'duration_value' => 1,
+                        'duration_type' => 'month',
+                    ],
+                ],
+            ],
+        ];
+
+        foreach ($promotionPackages as $promoData) {
+            $simplePackages = $promoData['simple_packages'];
+            unset($promoData['simple_packages']);
+
+            $package = Package::create($promoData);
+
+            // Attach simple packages with selected options
+            $syncData = [];
+            foreach ($simplePackages as $index => $simplePackage) {
+                // Find the package option that matches the duration
+                $targetPackage = Package::find($simplePackage['id']);
+                if ($targetPackage) {
+                    $matchingOption = $targetPackage->options()
+                        ->where('duration_value', $simplePackage['duration_value'])
+                        ->where('duration_type', $simplePackage['duration_type'])
+                        ->first();
+                    
+                    if ($matchingOption) {
+                        $syncData[$simplePackage['id']] = [
+                            'package_option_id' => $matchingOption->id,
+                            'sort_order' => $index,
+                        ];
+                    }
+                }
+            }
+
+            $package->simplePackages()->sync($syncData);
         }
 
         $this->command->info('Packages seeded successfully!');
+        $this->command->info('Created ' . count($createdSimplePackages) . ' simple packages with multiple options.');
+        $this->command->info('Created ' . count($promotionPackages) . ' promotion packages.');
     }
 }
-

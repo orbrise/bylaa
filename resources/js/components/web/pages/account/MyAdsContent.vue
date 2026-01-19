@@ -4,14 +4,24 @@ import AdCard from './AdCard.vue';
 import PremiumFeatures from './PremiumFeatures.vue';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 
+interface SimplePackage {
+    id: number;
+    title: string;
+    icon?: string;
+    slug: string;
+    ribbon_color?: string;
+}
+
 interface Props {
     ads?: Ad[];
     pagination?: Pagination;
+    simplePackages?: SimplePackage[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     ads: () => [],
     pagination: undefined,
+    simplePackages: () => [],
 });
 
 const activeTab = ref('all');
@@ -155,7 +165,7 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
 
         <!-- Ad Listing -->
         <div v-if="filteredAds.length > 0" class="space-y-4">
-            <AdCard v-for="ad in filteredAds" :key="ad.id" :ad="ad" />
+            <AdCard v-for="ad in filteredAds" :key="ad.id" :ad="ad" :show-packages="true" :packages="simplePackages" />
         </div>
         <div v-else class="text-center py-12">
             <p class="text-gray-500 text-lg">No ads found.</p>

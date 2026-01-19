@@ -52,7 +52,7 @@
       </div>
 
       <!-- Notifications Table -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
@@ -66,7 +66,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="notification in notifications.data" :key="notification.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+              <tr v-for="notification in notifications.data" :key="notification.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
                 <td class="px-4 py-1">
                   <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ notification.title }}</div>
                   <div class="text-sm text-gray-500 dark:text-gray-400 line-clamp-1">{{ truncate(notification.message, 60) }}</div>

@@ -40,7 +40,7 @@
       </div>
 
       <!-- States Table -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden w-full min-w-0">
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden w-full min-w-0">
         <div class="overflow-x-auto w-full">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
@@ -55,7 +55,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="state in states.data" :key="state.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+              <tr v-for="state in states.data" :key="state.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
                 <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ state.name }}</div>
                 </td>

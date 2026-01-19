@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\SettingsHelper;
 use App\Models\Country;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -18,29 +19,32 @@ class AdminSettingsController extends Controller
     {
         $countries = Country::orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'iso_code']);
 
-        $countryId = Setting::get('country_id');
+        $countryId = SettingsHelper::get('country_id');
         $settings = [
             'country_id' => $countryId ? (string) $countryId : null,
-            'currency' => Setting::get('currency', 'USD'),
-            'phone' => Setting::get('phone'),
-            'email' => Setting::get('email'),
-            'address' => Setting::get('address'),
+            'currency' => SettingsHelper::get('currency', 'PKR'),
+            'phone' => SettingsHelper::get('phone'),
+            'email' => SettingsHelper::get('email'),
+            'address' => SettingsHelper::get('address'),
         ];
 
         $emailSettings = [
-            'smtp_host' => Setting::get('smtp_host'),
-            'smtp_port' => Setting::get('smtp_port'),
-            'smtp_username' => Setting::get('smtp_username'),
-            'smtp_password' => Setting::get('smtp_password'),
-            'smtp_encryption' => Setting::get('smtp_encryption', 'tls'),
-            'from_email' => Setting::get('from_email'),
-            'from_name' => Setting::get('from_name'),
+            'smtp_host' => SettingsHelper::get('smtp_host'),
+            'smtp_port' => SettingsHelper::get('smtp_port'),
+            'smtp_username' => SettingsHelper::get('smtp_username'),
+            'smtp_password' => SettingsHelper::get('smtp_password'),
+            'smtp_encryption' => SettingsHelper::get('smtp_encryption', 'tls'),
+            'from_email' => SettingsHelper::get('from_email'),
+            'from_name' => SettingsHelper::get('from_name'),
         ];
+
+        $currencies = config('currencies.currencies', []);
 
         return Inertia::render('admin/Settings/Index', [
             'countries' => $countries,
             'settings' => $settings,
             'emailSettings' => $emailSettings,
+            'currencies' => $currencies,
         ]);
     }
 
@@ -65,29 +69,29 @@ class AdminSettingsController extends Controller
 
         // Store settings - delete if null, otherwise set
         if ($countryId === null) {
-            Setting::where('key', 'country_id')->delete();
+            SettingsHelper::delete('country_id');
         } else {
-            Setting::set('country_id', (string) $countryId);
+            SettingsHelper::set('country_id', (string) $countryId);
         }
         
-        Setting::set('currency', $validated['currency']);
+        SettingsHelper::set('currency', $validated['currency']);
         
         if (empty($validated['phone'])) {
-            Setting::where('key', 'phone')->delete();
+            SettingsHelper::delete('phone');
         } else {
-            Setting::set('phone', $validated['phone']);
+            SettingsHelper::set('phone', $validated['phone']);
         }
         
         if (empty($validated['email'])) {
-            Setting::where('key', 'email')->delete();
+            SettingsHelper::delete('email');
         } else {
-            Setting::set('email', $validated['email']);
+            SettingsHelper::set('email', $validated['email']);
         }
         
         if (empty($validated['address'])) {
-            Setting::where('key', 'address')->delete();
+            SettingsHelper::delete('address');
         } else {
-            Setting::set('address', $validated['address']);
+            SettingsHelper::set('address', $validated['address']);
         }
 
         return redirect()->route('admin.settings.index')
@@ -111,48 +115,59 @@ class AdminSettingsController extends Controller
 
         // Store email settings - delete if empty, otherwise set
         if (empty($validated['smtp_host'])) {
-            Setting::where('key', 'smtp_host')->delete();
+            SettingsHelper::delete('smtp_host');
         } else {
-            Setting::set('smtp_host', $validated['smtp_host']);
+            SettingsHelper::set('smtp_host', $validated['smtp_host']);
         }
         
         if (empty($validated['smtp_port'])) {
-            Setting::where('key', 'smtp_port')->delete();
+            SettingsHelper::delete('smtp_port');
         } else {
-            Setting::set('smtp_port', $validated['smtp_port']);
+            SettingsHelper::set('smtp_port', $validated['smtp_port']);
         }
         
         if (empty($validated['smtp_username'])) {
-            Setting::where('key', 'smtp_username')->delete();
+            SettingsHelper::delete('smtp_username');
         } else {
-            Setting::set('smtp_username', $validated['smtp_username']);
+            SettingsHelper::set('smtp_username', $validated['smtp_username']);
         }
         
         if (empty($validated['smtp_password'])) {
-            Setting::where('key', 'smtp_password')->delete();
+            SettingsHelper::delete('smtp_password');
         } else {
-            Setting::set('smtp_password', $validated['smtp_password']);
+            SettingsHelper::set('smtp_password', $validated['smtp_password']);
         }
         
         if (empty($validated['smtp_encryption'])) {
-            Setting::where('key', 'smtp_encryption')->delete();
+            SettingsHelper::delete('smtp_encryption');
         } else {
-            Setting::set('smtp_encryption', $validated['smtp_encryption']);
+            SettingsHelper::set('smtp_encryption', $validated['smtp_encryption']);
         }
         
         if (empty($validated['from_email'])) {
-            Setting::where('key', 'from_email')->delete();
+            SettingsHelper::delete('from_email');
         } else {
-            Setting::set('from_email', $validated['from_email']);
+            SettingsHelper::set('from_email', $validated['from_email']);
         }
         
         if (empty($validated['from_name'])) {
-            Setting::where('key', 'from_name')->delete();
+            SettingsHelper::delete('from_name');
         } else {
-            Setting::set('from_name', $validated['from_name']);
+            SettingsHelper::set('from_name', $validated['from_name']);
         }
 
         return redirect()->route('admin.settings.index')
             ->with('success', 'Email settings updated successfully.');
+    }
+
+    /**
+     * Clear settings cache.
+     */
+    public function clearCache()
+    {
+        SettingsHelper::clearCache();
+        
+        return redirect()->route('admin.settings.index')
+            ->with('success', 'Settings cache cleared successfully.');
     }
 }

@@ -45,7 +45,7 @@
                   </label>
                   <select
                     v-model="form.country_id"
--                    class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                   >
                     <option value="">Select a country</option>
                     <option v-for="country in countries" :key="country.id" :value="country.id">
@@ -66,17 +66,9 @@
                     required
                     class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                   >
-                    <option value="USD">USD - US Dollar</option>
-                    <option value="GBP">GBP - British Pound</option>
-                    <option value="EUR">EUR - Euro</option>
-                    <option value="AED">AED - UAE Dirham</option>
-                    <option value="SAR">SAR - Saudi Riyal</option>
-                    <option value="PKR">PKR - Pakistani Rupee</option>
-                    <option value="INR">INR - Indian Rupee</option>
-                    <option value="CAD">CAD - Canadian Dollar</option>
-                    <option value="AUD">AUD - Australian Dollar</option>
-                    <option value="JPY">JPY - Japanese Yen</option>
-                    <option value="CNY">CNY - Chinese Yuan</option>
+                    <option v-for="currency in currencies" :key="currency.code" :value="currency.code">
+                      {{ currency.code }} - {{ currency.name }}
+                    </option>
                   </select>
                   <div v-if="form.errors.currency" class="mt-1 text-sm text-red-600 dark:text-red-400">
                     {{ form.errors.currency }}
@@ -303,10 +295,11 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Head, useForm, usePage } from '@inertiajs/vue3'
+import { Head, useForm, usePage, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useSweetAlert } from '@/composables/useSweetAlert'
+import apiService from '@/services/api'
 
 const { route } = useRoute()
 const { success, error, warning, confirm, toast } = useSweetAlert()
@@ -318,8 +311,15 @@ interface Country {
   iso_code: string
 }
 
+interface Currency {
+  code: string
+  name: string
+  symbol: string
+}
+
 interface Props {
   countries: Country[]
+  currencies: Currency[]
   settings: {
     country_id: string | null
     currency: string
@@ -393,8 +393,14 @@ const submitEmail = () => {
 const clearCache = async () => {
   const result = await confirm('Are you sure you want to clear the cache?', 'Clear Cache')
   if (result.isConfirmed) {
-    // TODO: Implement cache clearing API call
+    try {
+      await apiService.post(route('admin.settings.clear-cache'))
     toast('Cache cleared successfully!', 'success')
+      // Reload the page to refresh settings
+      router.reload()
+    } catch (error) {
+      toast('Failed to clear cache. Please try again.', 'error')
+    }
   }
 }
 
