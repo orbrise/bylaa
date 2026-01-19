@@ -201,19 +201,20 @@
                 <div v-if="showBoostModal"
                     class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4"
                     @click.self="closeBoostModal">
-                    <div class="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl dark:bg-gray-800">
+                    <div class="relative w-full max-w-sm rounded-3xl  bg-white  ">
                         <!-- Modal Header -->
-                        <div class="rounded-t-xl bg-orange-500 px-6 py-3">
+                        <div class="rounded-t-3xl bg-gradient-to-r from-[#FF7262] to-[#FFA662] px-6 py-3">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <div class="flex h-4 w-4 items-center justify-center rounded-full bg-white/20">
-                                        <svg class="h-2.5 w-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd"
-                                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                                clip-rule="evenodd" />
-                                        </svg>
-                                    </div>
-                                    <h2 class="text-lg font-bold text-white">{{ selectedPackageTitle }} added to your
+                                    <svg width="17" height="17" viewBox="0 0 24 18" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd" clip-rule="evenodd"
+                                            d="M24 2.79048L8.47474 18L0 9.69762L2.84841 6.90714L8.47474 12.419L21.1516 0L24 2.79048Z"
+                                            fill="white" />
+                                    </svg>
+
+                                    <h2 class="text-nsmall font-medium text-white">{{ selectedPackageTitle }} added to
+                                        your
                                         cart</h2>
                                 </div>
                                 <button @click="closeBoostModal" class="text-white hover:text-gray-200">
@@ -228,41 +229,51 @@
                         <!-- Modal Content -->
                         <div class="px-6 py-4">
                             <!-- Upgrade Message -->
-                            <p class="mb-4 text-sm text-gray-700 dark:text-gray-300">
+                            <p class="mb-4 text-xsmall  text-center text-black-dark dark:text-gray-300">
                                 Upgrade your {{ selectedPackageTitle }} now and get an extra boost
                             </p>
 
                             <!-- Boost Package Options -->
-                            <div v-if="props.boostPackages && props.boostPackages.length > 0" class="space-y-2">
+                            <div v-if="props.boostPackages && props.boostPackages.length > 0" class="space-y-4">
                                 <div v-for="boost in props.boostPackages" :key="boost.id"
-                                    class="flex items-center gap-3 rounded-lg border-2 p-2.5 transition-all" :class="selectedBoostPackages[boost.id]
+                                    class="flex items-start gap-1.5 rounded-sm border p-2.5 transition-all" :class="selectedBoostPackages[boost.id]
                                         ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20'
-                                        : 'border-gray-200 dark:border-gray-700'">
-                                    <!-- Checkbox -->
-                                    <input type="checkbox" :id="`boost-${boost.id}`"
-                                        :checked="selectedBoostPackages[boost.id]"
-                                        @change="toggleBoostPackage(boost.id)"
-                                        class="h-4 w-4 shrink-0 rounded border-gray-300 text-orange-500 focus:ring-orange-500" />
+                                        : 'border-gray-normal dark:border-gray-700'">
+                                    <div class="relative flex items-center">
+                                        <input type="checkbox" :id="`boost-${boost.id}`"
+                                            :checked="selectedBoostPackages[boost.id]"
+                                            @change="toggleBoostPackage(boost.id)" class="sr-only" />
+                                        <div @click="toggleBoostPackage(boost.id)" :class="selectedBoostPackages[boost.id]
+                                            ? 'bg-gradient-to-r from-[#FF7262] to-[#FFA662] border-transparent'
+                                            : 'bg-gray-200 border-transparent'"
+                                            class="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-all">
+                                            <svg v-if="selectedBoostPackages[boost.id]" width="12" height="8"
+                                                viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M1 4.5L4.5 8L11 1" stroke="white" stroke-width="2.5"
+                                                    stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
+                                        </div>
+                                    </div>
 
                                     <!-- Content -->
                                     <div class="flex-1">
                                         <label :for="`boost-${boost.id}`"
                                             class="flex cursor-pointer items-center justify-between gap-3">
                                             <div class="flex-1">
-                                                <div class="flex items-center gap-2">
+                                                <div class="flex justify-between gap-2">
 
                                                     <span
-                                                        class="text-sm font-semibold text-gray-900 dark:text-white/90">
+                                                        class="text-small font-medium text-black-light dark:text-white/90">
                                                         {{ boost.title }}
                                                     </span>
                                                     <span
-                                                        class="text-sm text-right font-semibold text-gray-900 dark:text-white/90">
+                                                        class="text-small text-right font-semibold text-black-light dark:text-white/90">
                                                         {{ formatPrice(boost.price || 0) }} {{ boost.currency || 'PKR'
                                                         }}
                                                     </span>
                                                 </div>
                                                 <div v-if="boost.short_description || boost.description"
-                                                    class="mt-0.5 text-xs text-gray-600 dark:text-gray-400">
+                                                    class="mt-0.5 text-xs text-black-light dark:text-gray-400">
                                                     {{ boost.short_description || boost.description }}
                                                 </div>
                                             </div>
@@ -279,19 +290,24 @@
 
                             <!-- Total Section -->
                             <div
-                                class="mt-4 flex items-center justify-between border-t border-gray-200 pt-3 dark:border-gray-700">
-                                <span class="text-sm font-semibold text-gray-900 dark:text-white/90">Total</span>
-                                <span class="text-lg font-bold text-gray-900 dark:text-white/90">
+                                class="mt-2 flex items-center justify-between   border-gray-200 pt-3 dark:border-gray-700">
+                                <span class="text-normal font-medium text-black-light dark:text-white/90">Total</span>
+                                <span class="text-normal font-medium text-black-dark dark:text-white/90">
                                     {{ formatPrice(modalTotalPrice) }} {{ modalCurrency }}
                                 </span>
                             </div>
                         </div>
 
+                        <!-- Divider -->
+                        <div class="px-6">
+                            <div class="border-t border-gray-lightest "></div>
+                        </div>
+
                         <!-- Modal Footer -->
                         <div
-                            class="rounded-b-xl border-t border-gray-200 bg-gray-50 px-6 py-3 dark:border-gray-700 dark:bg-gray-900/50">
+                            class="rounded-b-3xl  mt-3 pb-5 flex items-center justify-center    py-2 dark:border-gray-700 bg-white ">
                             <button @click="proceedWithPackages"
-                                class="w-full rounded-lg bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:from-purple-700 hover:to-blue-700">
+                                class=" w-52 rounded-sm bgc-light-purple px-6 py-1.5 text-sm font-semibold text-white transition-all hover:from-purple-700 hover:to-blue-700">
                                 Proceed
                             </button>
                         </div>

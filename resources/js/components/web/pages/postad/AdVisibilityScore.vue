@@ -74,7 +74,8 @@ const scoreLevel = computed(() => {
 
 <template>
     <div class="mt-5 flex justify-center">
-        <div class="w-full max-w-md rounded-sm bg-white p-6" style="box-shadow: 0 0px 1px 2.5px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.04);">
+        <div class="w-full max-w-md rounded-sm bg-white p-6"
+            style="box-shadow: 0 0px 1px 2.5px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.04);">
             <div class="flex flex-col items-center">
                 <!-- Gauge Title -->
                 <div class="relative mb-4 flex items-start">

@@ -60,155 +60,160 @@ const conditions = ['New', 'Used', 'For parts or not working'];
 
 <template>
     <div class="space-y-4">
+        <!-- Header -->
         <div class="flex items-center gap-2">
-            <h2 class="text-xl font-semibold text-gray-900">Details about my offer</h2>
-            <svg
-                v-if="isCompleted"
-                class="h-5 w-5 text-green-600"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-            >
-                <path
-                    fill-rule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clip-rule="evenodd"
-                />
-            </svg>
-        </div>
-        
-        <!-- Tip Banner -->
-        <div class="rounded-lg bg-green-50 border border-green-200 p-4 mb-4">
-            <div class="flex items-start gap-2">
-                <svg class="h-5 w-5 text-green-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+            <div class="rounded-full bgc-blue p-1">
+                <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
                 </svg>
-                <p class="text-sm text-green-800">
-                    Adding more info increases your ad's views and interest from others.
+            </div>
+            <h2 class="text-nlarge font-medium text-black-light">Details about my offer<span
+                    class="text-red-500">*</span></h2>
+        </div>
+
+        <!-- Tip Banner -->
+        <div class="rounded-md bg-green-50 p-2">
+            <div class="flex items-center gap-1">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M16.9605 0C17.5523 0 18.0326 0.48 18.0326 1.07143V2.47714C18.0326 2.7613 17.9197 3.03383 17.7186 3.23476C17.5175 3.43569 17.2448 3.54857 16.9605 3.54857C16.6761 3.54857 16.4034 3.43569 16.2023 3.23476C16.0013 3.03383 15.8883 2.7613 15.8883 2.47714V1.07143C15.8883 0.48 16.3686 0 16.9605 0ZM6.94235 14.9794C7.49654 14.9907 8.0474 14.8913 8.56268 14.6871C9.07796 14.483 9.5473 14.1781 9.94321 13.7904C10.3391 13.4027 10.6536 12.94 10.8684 12.4293C11.0831 11.9186 11.1937 11.3702 11.1937 10.8163C11.1937 10.2624 11.0831 9.71398 10.8684 9.2033C10.6536 8.69261 10.3391 8.22987 9.94321 7.84217C9.5473 7.45448 9.07796 7.14962 8.56268 6.94545C8.0474 6.74128 7.49654 6.6419 6.94235 6.65314C5.85212 6.67525 4.814 7.12358 4.05079 7.90192C3.28758 8.68025 2.86011 9.72656 2.86011 10.8163C2.86011 11.906 3.28758 12.9523 4.05079 13.7307C4.814 14.509 5.85212 14.9573 6.94235 14.9794ZM0 23.3057C0.0286484 21.4844 0.772763 19.7473 2.07175 18.4695C3.37074 17.1916 5.12043 16.4754 6.94321 16.4754C8.76598 16.4754 10.5157 17.1916 11.8147 18.4695C13.1137 19.7473 13.8578 21.4844 13.8864 23.3057C13.8864 23.4899 13.8132 23.6664 13.6829 23.7966C13.5526 23.9269 13.3759 24 13.1917 24H0.69475C0.51049 24 0.333778 23.9269 0.203487 23.7966C0.0731966 23.6664 0 23.4899 0 23.3057ZM23.5289 4.27371C23.6467 4.19399 23.7475 4.09161 23.8254 3.97255C23.9032 3.85349 23.9566 3.72013 23.9823 3.58025C24.0081 3.44037 24.0057 3.29677 23.9753 3.15781C23.9449 3.01886 23.8872 2.88735 23.8054 2.77093C23.7237 2.65451 23.6195 2.55553 23.4991 2.47975C23.3786 2.40398 23.2443 2.35292 23.1039 2.32956C22.9635 2.30621 22.8199 2.31102 22.6814 2.34371C22.5429 2.37641 22.4123 2.43634 22.2972 2.52L21.1461 3.32743C20.9187 3.49274 20.7654 3.74072 20.7192 4.01792C20.673 4.29513 20.7377 4.57937 20.8992 4.80939C21.0608 5.03941 21.3063 5.1968 21.5829 5.24763C21.8594 5.29846 22.1449 5.23867 22.3778 5.08114L23.5289 4.27371ZM10.1262 2.78229C9.96308 3.01469 9.89893 3.30228 9.94782 3.58191C9.99671 3.86153 10.1546 4.11035 10.3869 4.27371L11.5397 5.08114C11.6548 5.16481 11.7854 5.22473 11.9239 5.25743C12.0624 5.29013 12.2061 5.29494 12.3465 5.27158C12.4868 5.24822 12.6212 5.19717 12.7416 5.12139C12.8621 5.04561 12.9662 4.94663 13.048 4.83021C13.1297 4.7138 13.1875 4.58228 13.2178 4.44333C13.2482 4.30438 13.2506 4.16077 13.2248 4.02089C13.1991 3.88101 13.1457 3.74765 13.0679 3.62859C12.99 3.50953 12.8892 3.40715 12.7714 3.32743L11.6186 2.52C11.3861 2.357 11.0983 2.29289 10.8185 2.34175C10.5386 2.3906 10.2897 2.54843 10.1262 2.78057V2.78229ZM16.8798 4.86857C17.3876 4.8636 17.8913 4.95879 18.3622 5.14868C18.833 5.33858 19.2617 5.61945 19.6238 5.97521C19.9859 6.33097 20.2741 6.75463 20.472 7.2219C20.67 7.68917 20.7737 8.19088 20.7773 8.69829C20.7601 10.104 19.9196 11.4411 18.6605 12.0686V13.9766C18.6569 14.0873 18.6106 14.1923 18.5313 14.2696C18.452 14.3469 18.3458 14.3906 18.235 14.3914H15.6825C15.5717 14.3906 15.4655 14.3469 15.3862 14.2696C15.3069 14.1923 15.2606 14.0873 15.257 13.9766V12.1011C14.6515 11.7929 14.1376 11.331 13.767 10.7618C13.3964 10.1925 13.182 9.53587 13.1453 8.85771C13.1277 8.35056 13.2104 7.8449 13.3887 7.36973C13.5669 6.89456 13.8373 6.45922 14.1842 6.08864C14.5311 5.71806 14.9478 5.41954 15.4104 5.21018C15.8729 5.00082 16.3723 4.88473 16.8798 4.86857Z"
+                        fill="#0BC47D" />
+                </svg>
+
+                <p class="text-small text-black-darker">
+                    Tip: Adding more info increases your ad's views and interest from others.
                 </p>
             </div>
         </div>
 
-        <div class="space-y-4">
-            <!-- Common Fields -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Price</label>
-                <input
-                    v-model="localData.price"
-                    type="text"
-                    placeholder="e.g., PKR 300"
-                    class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Phone number</label>
-                <input
-                    v-model="localData.phoneNumber"
-                    type="tel"
-                    placeholder="Phone number"
-                    class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-                <p class="mt-1 text-xs text-blue-600 border border-blue-200 bg-blue-50 rounded p-2">
-                    This phone number will be shown on your ad.
-                </p>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Website</label>
-                <input
-                    v-model="localData.website"
-                    type="url"
-                    placeholder="Website"
-                    class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                />
-            </div>
+        <!-- Form Grid -->
+        <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
 
-            <!-- Category-specific Custom Fields -->
-            <div v-if="customFields && customFields.length > 0" class="mt-6 pt-6 border-t border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                    Additional Details
-                </h3>
-                <div class="space-y-4">
-                    <!-- Category-specific custom fields -->
-                    <div
-                        v-for="customField in customFields"
-                        :key="customField.id"
-                    >
-                        <label class="block text-sm font-medium text-gray-700">
-                            {{ customField.name }}
-                            <span v-if="customField.is_required" class="text-red-500">*</span>
-                        </label>
-                        
-                        <!-- Text Input -->
-                        <input
-                            v-if="customField.type === 'text'"
-                            :value="localData.attributes[customField.slug] || ''"
+            <!-- Custom Fields Loop (First) -->
+            <template v-if="customFields && customFields.length > 0">
+                <div v-for="customField in customFields" :key="customField.id" class="space-y-1">
+                    <label class="block text-small text-gray-dark">
+                        {{ customField.name }}
+                        <span v-if="customField.is_required" class="text-red-500">*</span>
+                    </label>
+
+                    <!-- Text Input -->
+                    <div v-if="customField.type === 'text'" class="relative">
+                        <input :value="localData.attributes[customField.slug] || ''"
                             @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
-                            type="text"
-                            :placeholder="customField.help_text || customField.name"
+                            type="text" :placeholder="customField.help_text || customField.name"
                             :required="customField.is_required"
-                            class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        />
-                        
-                        <!-- Number Input -->
-                        <input
-                            v-else-if="customField.type === 'number'"
-                            :value="localData.attributes[customField.slug] || ''"
-                            @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
-                            type="number"
-                            :placeholder="customField.help_text || customField.name"
-                            :required="customField.is_required"
-                            class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        />
-                        
-                        <!-- Date Input -->
-                        <input
-                            v-else-if="customField.type === 'date'"
-                            :value="localData.attributes[customField.slug] || ''"
-                            @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
-                            type="date"
-                            :required="customField.is_required"
-                            class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        />
-                        
-                        <!-- Select Dropdown -->
-                        <select
-                            v-else-if="customField.type === 'select' && customField.options"
-                            :value="localData.attributes[customField.slug] || ''"
+                            class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        <!-- Chevron for select-like appearance if needed, otherwise plain input -->
+                    </div>
+
+                    <!-- Number Input -->
+                    <input v-else-if="customField.type === 'number'"
+                        :value="localData.attributes[customField.slug] || ''"
+                        @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
+                        type="number" :placeholder="customField.help_text || customField.name"
+                        :required="customField.is_required"
+                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
+                    <!-- Date Input -->
+                    <input v-else-if="customField.type === 'date'" :value="localData.attributes[customField.slug] || ''"
+                        @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
+                        type="date" :required="customField.is_required"
+                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
+                    <!-- Select Dropdown -->
+                    <div v-else-if="customField.type === 'select' && customField.options" class="relative">
+                        <select :value="localData.attributes[customField.slug] || ''"
                             @change="updateAttribute(customField.slug, ($event.target as HTMLSelectElement).value)"
                             :required="customField.is_required"
-                            class="mt-1 w-full rounded-md border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                        >
+                            class="w-full appearance-none rounded-sm border border-gray-normal bg-white px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
                             <option value="">{{ customField.help_text || `Select ${customField.name}` }}</option>
-                            <option
-                                v-for="option in customField.options"
-                                :key="option"
-                                :value="option"
-                            >
+                            <option v-for="option in customField.options" :key="option" :value="option">
                                 {{ option }}
                             </option>
                         </select>
-                        
-                        <!-- Boolean/Checkbox -->
-                        <div v-else-if="customField.type === 'boolean' || customField.type === 'checkbox'" class="mt-2">
-                            <input
-                                :checked="localData.attributes[customField.slug] === true"
-                                @change="updateAttribute(customField.slug, ($event.target as HTMLInputElement).checked ? true : false)"
-                                type="checkbox"
-                                :id="`customField-${customField.slug}`"
-                                class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                            />
-                            <label :for="`customField-${customField.slug}`" class="ml-2 text-sm text-gray-700">
-                                {{ customField.help_text || customField.name }}
-                            </label>
+                        <div
+                            class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-gray-500">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
                         </div>
-                        
-                        <!-- Help Text -->
-                        <p v-if="customField.help_text && customField.type !== 'boolean' && customField.type !== 'checkbox'" class="mt-1 text-xs text-gray-500">
-                            {{ customField.help_text }}
-                        </p>
+                    </div>
+
+                    <!-- Boolean/Checkbox -->
+                    <div v-else-if="customField.type === 'boolean' || customField.type === 'checkbox'"
+                        class="flex items-center pt-6">
+                        <input :checked="localData.attributes[customField.slug] === true"
+                            @change="updateAttribute(customField.slug, ($event.target as HTMLInputElement).checked ? true : false)"
+                            type="checkbox" :id="`customField-${customField.slug}`"
+                            class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                        <label :for="`customField-${customField.slug}`" class="ml-2 text-sm text-gray-700">
+                            {{ customField.help_text || customField.name }}
+                        </label>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Price Field -->
+            <div class="space-y-1">
+                <label class="block text-small text-gray-dark">Price</label>
+                <div class="relative">
+                    <input v-model="localData.price" type="text" placeholder="AED Price"
+                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
+                </div>
+            </div>
+
+            <!-- Condition Field -->
+            <div class="space-y-1">
+                <label class="block text-small text-gray-dark">Condition</label>
+                <div class="relative">
+                    <select v-model="localData.condition"
+                        class="w-full appearance-none rounded-sm border border-gray-normal bg-white px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <option value="" disabled>Select Condition</option>
+                        <option v-for="condition in conditions" :key="condition" :value="condition">
+                            {{ condition }}
+                        </option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
                     </div>
                 </div>
             </div>
+
+            <!-- Phone Number Field -->
+            <div class="space-y-1">
+                <label class="block text-small text-gray-dark">Phone number</label>
+                <input v-model="localData.phoneNumber" type="tel" placeholder="Phone number"
+                    class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+
+            <!-- Info Box (Next to Phone Number or filling empty slot)-->
+            <div class="flex items-center rounded-md border border-blue-200 bg-blue-50 px-4 py-2">
+                <p class="text-small text-blue">
+                    This phone number will be shown on your ad.
+                </p>
+            </div>
+
+            <!-- Website Field (Full Width) -->
+            <div class="space-y-1 md:col-span-2">
+                <label class="block text-small text-gray-dark">Website</label>
+                <div class="relative">
+                    <input v-model="localData.website" type="url" placeholder="Website"
+                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    <button v-if="localData.website" @click="localData.website = ''"
+                        class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
         </div>
     </div>
 </template>
-

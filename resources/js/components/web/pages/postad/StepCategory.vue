@@ -56,7 +56,7 @@ const title = computed({
     <div class="space-y-5">
 
         <!-- Custom Category Header Area -->
-        <div class="mt-8">
+        <div class="mt-6">
             <div class="flex items-center gap-1 mb-1">
                 <!-- Hardcoded Edit Icon -->
                 <div class="flex h-7 w-7 items-center justify-center rounded-full bg-blue text-white">
@@ -78,11 +78,11 @@ const title = computed({
                 <p class="text-gray-normal text-small mb-3">Recommended categories:</p>
                 <div class="flex flex-wrap gap-3">
                     <button type="button"
-                        class="px-2 py-1 bg-white border border-grey-lightest rounded-md text-blue text-small hover:bg-gray-50 transition-colors">
+                        class="px-2 py-1 bg-white border border-grey-lightest rounded-sm text-blue text-small hover:bg-gray-50 transition-colors">
                         Education & Training
                     </button>
                     <button type="button"
-                        class="px-2 py-1 bg-white border border-grey-lightest rounded-md text-blue text-small hover:bg-gray-50 transition-colors">
+                        class="px-2 py-1 bg-white border border-grey-lightest rounded-sm text-blue text-small hover:bg-gray-50 transition-colors">
                         Transportation & Logistics
                     </button>
                 </div>
@@ -97,13 +97,13 @@ const title = computed({
             <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <button v-for="category in categories" :key="category.id"
                     @click="emit('select-main-category', category)"
-                    class="flex  items-center gap-2 rounded-sm border border-grey-lightest bg-white px-3 py-1 transition-colors ">
+                    class="flex  items-center gap-2 rounded-sm border border-grey-lightest bg-white px-2  transition-colors ">
                     <div v-if="category.icon" class="flex items-center justify-center rounded-full p-1.5"
                         :style="{ backgroundColor: category.color || '#f3f4f6' }">
                         <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
                             v-html="category.icon"></div>
                     </div>
-                    <span class="text-small font-medium text-black-light text-center">
+                    <span class="text-nsmall font-medium text-black-light text-center">
                         {{ category.name }}
                     </span>
                 </button>
@@ -132,7 +132,7 @@ const title = computed({
                             v-html="selectedSubcategory.icon"></div>
                     </div>
                     <div class="flex gap-2 items-center">
-                        <span class="text-large font-semibold text-black-light">
+                        <span class="text-nlarge font-medium text-black-light">
                             {{ selectedSubcategory.name }}
                         </span>
                         <span>
@@ -177,7 +177,7 @@ const title = computed({
                             v-html="selectedCategory.icon"></div>
                     </div>
                     <div class="flex gap-2 items-center">
-                        <span class="text-large font-semibold text-black-light">
+                        <span class="text-nlarge text-black-light">
                             {{ selectedCategory.name }}
                         </span>
                         <span>
@@ -219,17 +219,17 @@ const title = computed({
 
         <!-- Selected Category Display -->
         <div v-if="categoryPath"
-            class="mt-4 flex items-center gap-2 rounded-lg bg-green-50 border border-green-200 p-3">
+            class="mt-4 flex items-center gap-2 rounded-md bg-green-50 border border-green-200 px-2 py-2">
             <svg class="h-5 w-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd"
                     d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
                     clip-rule="evenodd" />
             </svg>
-            <span class="text-sm text-gray-700">
-                <span class="font-medium">Selected:</span>
-                <span class="font-semibold text-green-700">{{ categoryPath }}</span>
+            <span class="text-small text-black-dark">
+                <span class="">Selected:</span>
+                <span class=" text-small text-green">{{ categoryPath }}</span>
             </span>
-            <button @click="emit('change-selection')" class="ml-auto text-sm text-blue-600 hover:underline">
+            <button @click="emit('change-selection')" class="ml-auto text-small  text-blue-600 ">
                 Change
             </button>
         </div>

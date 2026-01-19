@@ -62,7 +62,7 @@ const handleImageError = (event: Event) => {
                 </div>
 
                 <!-- Content Box -->
-                <div class="rounded-md border border-gray-light px-4 py-2 bg-white">
+                <div class="rounded-sm border border-gray-light px-4 py-2 bg-white">
                     <!-- Show images if available -->
                     <div v-if="item.images && item.images.length > 0" class="flex flex-wrap gap-2">
                         <div v-for="(image, imgIndex) in item.images" :key="imgIndex"

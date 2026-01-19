@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+import AdVisibilityGuide from './AdVisibilityGuide.vue';
+
 interface UploadedImage {
     path: string;
     url: string;
@@ -8,22 +11,41 @@ interface UploadedImage {
 interface Props {
     uploadedImages: UploadedImage[];
     loading?: boolean;
+    title?: string;
+    description?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     uploadedImages: () => [],
     loading: false,
+    title: '',
+    description: '',
 });
+
 
 const emit = defineEmits<{
     upload: [event: Event];
     remove: [index: number];
 }>();
 
+const fileInput = ref<HTMLInputElement | null>(null);
+
+const triggerUpload = () => {
+    fileInput.value?.click();
+};
+
 const handleFileChange = (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
         const files = Array.from(target.files);
+        // Combine current images count with new files count to check limit
+        const totalImages = props.uploadedImages.length + files.length;
+        if (totalImages > 20) {
+            alert(`You can only upload a maximum of 20 images. You are trying to upload ${totalImages}.`);
+            target.value = ''; // Reset
+            return;
+        }
+
         const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp'];
         const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
@@ -63,48 +85,114 @@ const handleImageError = (event: Event, index: number) => {
     const img = event.target as HTMLImageElement;
     console.error(`Failed to load image at index ${index}:`, props.uploadedImages[index]);
     // Optionally set a placeholder image
-    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U1ZTdlYiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PC9zdmc+';
+    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U1ZTdlYiIvPjx0ZXh0IHg9IjUwJSI yeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PC9zdmc+';
 };
 </script>
 
 <template>
-    <div class="space-y-4">
-        <div class="flex items-center gap-2">
-            <h2 class="text-nlarge font-medium text-black-light">Images</h2>
-            <svg v-if="uploadedImages.length > 0" class="h-5 w-5 text-green-600" fill="currentColor"
-                viewBox="0 0 20 20">
-                <path fill-rule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clip-rule="evenodd" />
-            </svg>
+    <div class="space-y-3">
+
+
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1">
+                <div class="rounded-full bg-blue-100 ">
+                    <svg width="30" height="33" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0.570312" width="35" height="35" rx="17.5" transform="rotate(0.934762 0.570312 0)"
+                            fill="#237CCA" />
+                        <path
+                            d="M11.2671 25H23.7254C25.2294 25 25.9961 24.2364 25.9961 22.7241V15.0378C25.9961 13.5256 25.2294 12.7694 23.7254 12.7694H22.0335C21.4695 12.7694 21.2961 12.652 20.9706 12.2849L20.3848 11.6239C20.0306 11.2205 19.6619 11 18.9097 11H16.0319C15.2871 11 14.9181 11.2205 14.5568 11.6239L13.971 12.2849C13.6529 12.6444 13.4721 12.7694 12.9081 12.7694H11.2668C9.76276 12.7694 8.99609 13.5256 8.99609 15.0378V22.7241C8.99609 24.2364 9.76307 25 11.2671 25ZM17.4927 22.6508C15.3087 22.6508 13.5517 20.8667 13.5517 18.6352C13.5517 16.4032 15.3087 14.6197 17.4924 14.6197C19.6906 14.6197 21.4405 16.4032 21.4405 18.6352C21.4405 20.8667 19.6835 22.6508 17.4924 22.6508M22.6912 16.8436C22.1995 16.8436 21.7947 16.4401 21.7947 15.9408C21.7947 15.6994 21.8891 15.4679 22.0573 15.2972C22.2254 15.1265 22.4535 15.0306 22.6912 15.0306C22.929 15.0306 23.1571 15.1265 23.3252 15.2972C23.4933 15.4679 23.5878 15.6994 23.5878 15.9408C23.5878 16.4401 23.183 16.8436 22.6912 16.8436ZM17.4927 21.5351C17.8679 21.5355 18.2395 21.4608 18.5863 21.3153C18.933 21.1697 19.2481 20.9561 19.5134 20.6867C19.7787 20.4174 19.9891 20.0975 20.1325 19.7455C20.2758 19.3935 20.3494 19.0162 20.349 18.6352C20.3494 18.2543 20.2758 17.8771 20.1324 17.5251C19.989 17.1731 19.7786 16.8532 19.5133 16.5839C19.248 16.3146 18.9329 16.101 18.5862 15.9555C18.2395 15.8099 17.8679 15.7352 17.4927 15.7357C15.9162 15.7357 14.6438 17.0277 14.6438 18.6352C14.6438 20.243 15.9236 21.5351 17.4927 21.5351Z"
+                            fill="white" />
+                    </svg>
+                </div>
+                <h2 class="text-nlarge font-medium text-black-light">Images<span class="text-red-500">*</span></h2>
+            </div>
+            <div class="text-small" :class="uploadedImages.length > 0 ? 'text-green' : 'text-gray-normal'">
+                {{ uploadedImages.length }}/20 images uploaded
+            </div>
         </div>
-        <div class="space-y-4">
-            <div v-if="uploadedImages.length > 0" class="grid grid-cols-4 gap-4">
-                <div v-for="(image, index) in uploadedImages" :key="index" class="relative">
+
+        <!-- Upload Area -->
+        <div class="space-y-4 border border-dashed border-gray-normal p-2 ">
+            <!-- Hidden Input -->
+            <input ref="fileInput" type="file" multiple
+                accept="image/jpeg,image/jpg,image/png,image/webp,.jpeg,.jpg,.png,.webp" @change="handleFileChange"
+                class="hidden" />
+
+            <div v-if="loading" class="text-center text-sm text-gray-500">
+                Uploading images...
+            </div>
+
+            <!-- Image Grid -->
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5 ">
+                <!-- Existing Images -->
+                <div v-for="(image, index) in uploadedImages" :key="index"
+                    class="relative aspect-square bg-gray-100 p-2 rounded-sm">
                     <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
-                        class="h-24 w-full rounded-md object-cover" @error="handleImageError($event, index)" />
+                        class="h-full w-full rounded-sm object-cover bg-gray-100"
+                        @error="handleImageError($event, index)" />
                     <button @click="handleRemove(index)"
-                        class="absolute right-1 top-1 rounded-full bg-red-500 p-1 text-white hover:bg-red-600"
+                        class="absolute right-1 top-1 rounded-full bg-red-500/80 p-1 text-white hover:bg-red-600 transition-colors"
                         title="Remove image">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
+
+                <!-- Add Image Placeholders (Show when we have room) -->
+                <!-- First Placeholder (Active) -->
+                <div v-if="uploadedImages.length < 20" @click="triggerUpload"
+                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
+                    <div class="relative mb-2">
+                        <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M27.75 16.4118C27.75 19.5118 25.345 21.8824 22.2 21.8824C19.055 21.8824 16.65 19.5118 16.65 16.4118C16.65 13.3118 19.055 10.9412 22.2 10.9412C25.345 10.9412 27.75 13.3118 27.75 16.4118ZM37 7.29412V27.3529C37 29.3588 35.335 31 33.3 31H3.7C1.665 31 0 29.3588 0 27.3529V7.29412C0 5.28824 1.665 3.64706 3.7 3.64706V1.82353H11.1V3.64706H14.8L16.65 0H27.75L29.6 3.64706H33.3C35.335 3.64706 37 5.28824 37 7.29412ZM10.175 10.9412C10.175 9.48235 8.88 8.20588 7.4 8.20588C5.92 8.20588 4.625 9.48235 4.625 10.9412C4.625 12.4 5.92 13.6765 7.4 13.6765C8.88 13.6765 10.175 12.4 10.175 10.9412ZM31.45 16.4118C31.45 11.3059 27.38 7.29412 22.2 7.29412C17.02 7.29412 12.95 11.3059 12.95 16.4118C12.95 21.5176 17.02 25.5294 22.2 25.5294C27.38 25.5294 31.45 21.5176 31.45 16.4118Z"
+                                fill="#B2B9BB" />
+                        </svg>
+
+                        <div class="absolute -bottom-1 -right-1 rounded-full bgc-green text-white p-0.5">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
+                                    d="M12 4v16m8-8H4" />
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-xsmall text-black-light ">Add Image</span>
+                </div>
+
+                <!-- Second Placeholder (Visual only, to match the 'empty' state look, or functional?)
+                     The design shows TWO empty boxes. Even if we have 0 images, showing 2 boxes implies we can upload multiple.
+                     We only show the second empty box if we have FEW images, to urge the user to add more?
+                     Or strictly follow the "0 uploaded" state.
+                     If 0 uploaded: Show Box 1 + Box 2.
+                     If >0 uploaded: Show Images + Box 1 (as "Add more").
+                -->
+                <div v-if="uploadedImages.length === 0" @click="triggerUpload"
+                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
+                    <div class="relative mb-2">
+                        <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M27.75 16.4118C27.75 19.5118 25.345 21.8824 22.2 21.8824C19.055 21.8824 16.65 19.5118 16.65 16.4118C16.65 13.3118 19.055 10.9412 22.2 10.9412C25.345 10.9412 27.75 13.3118 27.75 16.4118ZM37 7.29412V27.3529C37 29.3588 35.335 31 33.3 31H3.7C1.665 31 0 29.3588 0 27.3529V7.29412C0 5.28824 1.665 3.64706 3.7 3.64706V1.82353H11.1V3.64706H14.8L16.65 0H27.75L29.6 3.64706H33.3C35.335 3.64706 37 5.28824 37 7.29412ZM10.175 10.9412C10.175 9.48235 8.88 8.20588 7.4 8.20588C5.92 8.20588 4.625 9.48235 4.625 10.9412C4.625 12.4 5.92 13.6765 7.4 13.6765C8.88 13.6765 10.175 12.4 10.175 10.9412ZM31.45 16.4118C31.45 11.3059 27.38 7.29412 22.2 7.29412C17.02 7.29412 12.95 11.3059 12.95 16.4118C12.95 21.5176 17.02 25.5294 22.2 25.5294C27.38 25.5294 31.45 21.5176 31.45 16.4118Z"
+                                fill="#B2B9BB" />
+                        </svg>
+
+                        <div class="absolute -bottom-1 -right-1 rounded-full bgc-green text-white p-0.5">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
+                                    d="M12 4v16m8-8H4" />
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-xsmall text-black-light ">Add Image</span>
+                </div>
+
             </div>
-            <div v-if="loading" class="text-center text-sm text-gray-500">
-                Uploading images...
-            </div>
-            <label
-                class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-8 hover:border-gray-400">
-                <svg class="mb-2 h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <span class="text-sm text-gray-600">Click to upload images</span>
-                <input type="file" multiple accept="image/jpeg,image/jpg,image/png,image/webp,.jpeg,.jpg,.png,.webp"
-                    @change="handleFileChange" class="hidden" />
-            </label>
+        </div>
+        <AdImageTips :image-count="uploadedImages.length" />
+        <div class="mt-8">
+            <AdVisibilityGuide :title="title" :description="description" />
         </div>
     </div>
 </template>

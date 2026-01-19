@@ -765,10 +765,10 @@ const discardAd = async () => {
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="container mx-auto px-4 pb-8 pt-5">
             <!-- Header -->
-            <div class="mb-1 flex items-center justify-between">
+            <div class="mb-1 grid grid-cols-3 items-center px-6">
                 <div></div>
-                <h1 class="text-xxlarge font-semibold text-black-light">Post ad</h1>
-                <div class="flex items-center gap-3">
+                <h1 class="justify-self-center text-xxlarge font-medium text-black-light">Post ad</h1>
+                <div class="flex items-center justify-end gap-3">
                     <!-- Discard Button -->
                     <button @click="discardAd"
                         class="flex items-center gap-2 rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
@@ -780,7 +780,7 @@ const discardAd = async () => {
                         Discard
                     </button>
                     <!-- Reload Button -->
-                    <button class="rounded-md p-2 me-5 text-gray-600 hover:bg-gray-100 " @click="reloadPage"
+                    <button class="rounded-md   text-gray-600 hover:bg-gray-100 " @click="reloadPage"
                         title="Reload page">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -810,7 +810,8 @@ const discardAd = async () => {
                     :is-completed="isStepCompleted(3)" />
 
                 <StepImages v-if="currentStep === 4" :uploaded-images="formData.uploadedImages" :loading="loading"
-                    @upload="handleImageUpload" @remove="removeImage" />
+                    :title="formData.title" :description="formData.description" @upload="handleImageUpload"
+                    @remove="removeImage" />
 
                 <StepDetails v-if="currentStep === 5" v-model="detailsData" :custom-fields="categoryCustomFields"
                     :is-completed="isStepCompleted(5)" />
