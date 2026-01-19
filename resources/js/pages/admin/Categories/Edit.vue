@@ -25,7 +25,7 @@
       </div>
 
       <!-- Form -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <form @submit.prevent="submit" class="space-y-6">
           <!-- Name -->
           <div>
@@ -40,8 +40,8 @@
               class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
               placeholder="Enter category name"
             />
-            <p v-if="form.errors.name" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.name }}
+            <p v-if="errors.name" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ errors.name }}
             </p>
           </div>
 
@@ -58,8 +58,8 @@
               class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
               placeholder="category-slug"
             />
-            <p v-if="form.errors.slug" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.slug }}
+            <p v-if="errors.slug" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ errors.slug }}
             </p>
           </div>
 
@@ -74,8 +74,8 @@
               :options="parentCategoryOptions"
               placeholder="None (Main Category)"
             />
-            <p v-if="form.errors.parent_id" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.parent_id }}
+            <p v-if="errors.parent_id" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ errors.parent_id }}
             </p>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
               Select a parent category to make this a subcategory, or leave as "None" for a main category.
@@ -168,8 +168,8 @@
                 class="flex-1 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
               />
             </div>
-            <p v-if="form.errors.color" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.color }}
+            <p v-if="errors.color" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ errors.color }}
             </p>
             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
               Select a hex color code for the category (e.g., #FF5733)
@@ -205,10 +205,10 @@
           </div>
 
           <!-- Error Messages -->
-          <div v-if="Object.keys(form.errors).length > 0" class="rounded-lg bg-red-50 border border-red-200 p-4 dark:bg-red-900/20 dark:border-red-800">
+          <div v-if="Object.keys(errors).length > 0" class="rounded-lg bg-red-50 border border-red-200 p-4 dark:bg-red-900/20 dark:border-red-800">
             <p class="text-sm text-red-800 dark:text-red-200 font-medium mb-2">Please fix the errors:</p>
             <ul class="text-sm text-red-700 dark:text-red-300 list-disc list-inside">
-              <li v-for="(error, field) in form.errors" :key="field">{{ error }}</li>
+              <li v-for="(error, field) in errors" :key="field">{{ error }}</li>
             </ul>
           </div>
 
@@ -222,10 +222,10 @@
             </Link>
             <button
               type="submit"
-              :disabled="form.processing"
+              :disabled="processing"
               class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-700"
             >
-              <span v-if="form.processing" class="flex items-center">
+              <span v-if="processing" class="flex items-center">
                 <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -243,11 +243,12 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Head, Link, useForm, router } from '@inertiajs/vue3'
+import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
 import { useSweetAlert } from '@/composables/useSweetAlert'
+import axios from 'axios'
 
 const { route } = useRoute()
 const { success: showSuccess, error: showError } = useSweetAlert()
@@ -282,7 +283,7 @@ const props = withDefaults(defineProps<Props>(), {
   availableParents: () => [],
 })
 
-const form = useForm({
+const form = ref({
   name: props.category.name,
   slug: props.category.slug,
   description: props.category.description || '',
@@ -297,6 +298,9 @@ const form = useForm({
   color: props.category.color || '',
 })
 
+const processing = ref(false)
+const errors = ref<Record<string, string>>({})
+
 const getCategoryIndent = (level: number) => {
   return '  '.repeat(level - 1) + (level > 1 ? '└─ ' : '')
 }
@@ -309,26 +313,6 @@ const parentCategoryOptions = computed(() => {
   }))
 })
 
-// Transform form data before submission to exclude preview/url fields and ensure proper formatting
-form.transform((data) => {
-  const { thumb_image_preview, thumb_image_url, ...formData } = data
-  
-  // Ensure required fields are strings (not undefined)
-  return {
-    _method: 'PUT', // Explicit method spoofing for POST route
-    name: String(formData.name || ''),
-    slug: String(formData.slug || ''),
-    description: formData.description || null,
-    parent_id: formData.parent_id || null,
-    sort_order: Number(formData.sort_order) || 0,
-    is_active: Boolean(formData.is_active),
-    icon: formData.icon || null,
-    icon_file: formData.icon_file || null,
-    thumb_image: formData.thumb_image || null,
-    color: formData.color || null,
-  }
-})
-
 const getImageUrl = (path: string) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
@@ -338,80 +322,92 @@ const getImageUrl = (path: string) => {
 const handleThumbImageChange = (event: Event) => {
   const target = event.target as HTMLInputElement
   if (target.files && target.files[0]) {
-    form.thumb_image = target.files[0]
-    form.thumb_image_preview = URL.createObjectURL(target.files[0])
+    form.value.thumb_image = target.files[0]
+    form.value.thumb_image_preview = URL.createObjectURL(target.files[0])
   }
 }
 
 const handleIconFileChange = async (event: Event) => {
   const target = event.target as HTMLInputElement
   if (target.files && target.files[0]) {
-    form.icon_file = target.files[0]
+    form.value.icon_file = target.files[0]
     const reader = new FileReader()
     reader.onload = (e) => {
-      form.icon = e.target?.result as string
+      form.value.icon = e.target?.result as string
     }
     reader.readAsText(target.files[0])
   }
 }
 
 const submit = async () => {
-  form.processing = true
-  
   try {
-    // Prepare form data
+    processing.value = true
+    errors.value = {}
+
+    // Create FormData for file uploads
     const formData = new FormData()
+    
+    // Add all form fields
     formData.append('_method', 'PUT')
-    formData.append('name', form.name || '')
-    formData.append('slug', form.slug || '')
-    if (form.description) formData.append('description', form.description)
-    if (form.parent_id) formData.append('parent_id', String(form.parent_id))
-    formData.append('sort_order', String(form.sort_order || 0))
-    formData.append('is_active', form.is_active ? '1' : '0')
-    if (form.icon) formData.append('icon', form.icon)
-    if (form.icon_file) formData.append('icon_file', form.icon_file)
-    if (form.thumb_image) formData.append('thumb_image', form.thumb_image)
-    if (form.color) formData.append('color', form.color)
-    
-    // Make the request
-    const response = await fetch(route('admin.categories.update', { category: props.category.id }), {
-      method: 'POST',
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-      },
-      body: formData,
-    })
-    
-    const data = await response.json()
-    
-    if (data.success) {
-      showSuccess(data.message || 'Category updated successfully!')
-      // Clear any previous errors
-      form.clearErrors()
-      // Reload the page to get fresh data
-      router.reload({ only: ['category'] })
-    } else {
-      // Handle validation errors
-      if (data.errors) {
-        // Set errors on the form - Inertia forms accept errors object
-        const errors: Record<string, string> = {}
-        Object.keys(data.errors).forEach((key) => {
-          errors[key] = Array.isArray(data.errors[key]) ? data.errors[key][0] : data.errors[key]
-        })
-        // Assign errors using Object.assign to maintain type safety
-        Object.assign(form.errors, errors)
-        const errorMessages = Object.values(data.errors).flat().join(', ')
-        showError(errorMessages, 'Validation Error')
-      } else {
-        showError(data.message || 'Failed to update category. Please try again.', 'Error')
-      }
+    formData.append('name', form.value.name)
+    formData.append('slug', form.value.slug)
+    if (form.value.description) {
+      formData.append('description', form.value.description)
     }
-  } catch (error) {
-    console.error('Error updating category:', error)
-    showError('An unexpected error occurred. Please try again.', 'Error')
+    if (form.value.parent_id) {
+      formData.append('parent_id', String(form.value.parent_id))
+    }
+    formData.append('sort_order', String(form.value.sort_order || 0))
+    formData.append('is_active', form.value.is_active ? '1' : '0')
+    if (form.value.color) {
+      formData.append('color', form.value.color)
+    }
+    
+    // Add icon (SVG code)
+    if (form.value.icon && !form.value.icon_file) {
+      formData.append('icon', form.value.icon)
+    }
+    
+    // Add icon file if selected
+    if (form.value.icon_file) {
+      formData.append('icon_file', form.value.icon_file)
+    }
+    
+    // Add thumb image if selected
+    if (form.value.thumb_image) {
+      formData.append('thumb_image', form.value.thumb_image)
+    }
+
+    const response = await axios.post(
+      route('admin.categories.update', { category: props.category.id }),
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    )
+
+    showSuccess('Category updated successfully!')
+    // Reload to get fresh category data
+    router.reload({ only: ['category', 'availableParents'] })
+  } catch (error: any) {
+    if (error.response?.status === 422) {
+      // Validation errors
+      const validationErrors = error.response.data.errors || {}
+      errors.value = {}
+      Object.keys(validationErrors).forEach((key) => {
+        errors.value[key] = Array.isArray(validationErrors[key]) 
+          ? validationErrors[key][0] 
+          : validationErrors[key]
+      })
+      const errorMessages = Object.values(errors.value).join(', ')
+      showError(errorMessages || 'Failed to update category. Please try again.', 'Validation Error')
+    } else {
+      showError('Failed to update category. Please try again.', 'Error')
+    }
   } finally {
-    form.processing = false
+    processing.value = false
   }
 }
 </script>

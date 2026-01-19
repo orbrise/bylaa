@@ -3,13 +3,58 @@ import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import type { FormattedAd } from '@/types';
 
-interface Props {
-    ad: FormattedAd;
+interface SimplePackage {
+    id: number;
+    title: string;
+    icon?: string;
+    slug: string;
+    ribbon_color?: string;
 }
 
-defineProps<Props>();
+interface Props {
+    ad: FormattedAd;
+    showPackages?: boolean;
+    packages?: SimplePackage[];
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    showPackages: false,
+    packages: () => [],
+});
 
 const showDetails = ref(false);
+
+// Fallback colors if ribbon_color is not available
+const fallbackColors = [
+    '#f97316', // orange-500
+    '#60a5fa', // blue-400
+    '#a855f7', // purple-500
+    '#4ade80', // green-400
+];
+
+const getPackageBorderColor = (pkg: SimplePackage, index: number): string => {
+    return pkg.ribbon_color || fallbackColors[index % fallbackColors.length];
+};
+
+const getPackageButtonStyle = (pkg: SimplePackage, index: number) => {
+    const borderColor = getPackageBorderColor(pkg, index);
+    return {
+        borderColor: borderColor,
+    };
+};
+
+const getPackageIconStyle = (pkg: SimplePackage, index: number) => {
+    const backgroundColor = getPackageBorderColor(pkg, index);
+    return {
+        backgroundColor: backgroundColor,
+        color: '#ffffff', // White icon color
+    };
+};
+
+const handlePackageClick = (pkg: SimplePackage) => {
+    // Navigate to packages page with the ad ID
+    window.location.href = `/packages?adId=${props.ad.id}&package=${pkg.slug}`;
+};
 </script>
 
 <template>
@@ -172,6 +217,85 @@ const showDetails = ref(false);
                         </svg>
                         <span class="text-sm">{{ ad.favorites }}</span>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Premium Features Banner -->
+        <div v-if="showPackages" class="mt-6 relative overflow-hidden rounded-xl" style="background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);">
+            <!-- Floating Icons (Top Right) -->
+            <div v-if="packages.length > 0" class="absolute top-3 right-3 flex items-center gap-2">
+                <div
+                    v-for="(pkg, index) in packages.slice(0, 5)"
+                    :key="`floating-${pkg.id}`"
+                    class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center"
+                >
+                    <div 
+                        v-if="pkg.icon" 
+                        class="w-4 h-4 text-white flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:fill-white [&>svg]:stroke-white"
+                        v-html="pkg.icon"
+                    ></div>
+                    <svg 
+                        v-else 
+                        class="w-4 h-4 text-white" 
+                        fill="none" 
+                        stroke="currentColor" 
+                        viewBox="0 0 24 24"
+                    >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="relative p-6">
+                <!-- Header -->
+                <div class="mb-3 flex items-center gap-2">
+                    <h3 class="text-xl font-bold text-white">Get more views</h3>
+                    <div class="flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
+                        <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Subtitle -->
+                <p class="mb-4 text-sm text-white/90">
+                    Add a Premium Feature to stand out in the search results!
+                </p>
+
+                <!-- Feature Buttons -->
+                <div v-if="packages.length > 0" class="flex flex-wrap gap-3">
+                    <button
+                        v-for="(pkg, index) in packages"
+                        :key="pkg.id"
+                        class="group flex items-center gap-2 rounded-lg border-2 bg-white px-4 py-2.5 transition-all hover:bg-gray-50"
+                        :style="getPackageButtonStyle(pkg, index)"
+                        @click="handlePackageClick(pkg)"
+                    >
+                        <!-- Icon from package data or fallback SVG -->
+                        <div 
+                            v-if="pkg.icon" 
+                            class="h-8 w-8 rounded flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 [&>svg]:fill-white [&>svg]:stroke-white"
+                            :style="getPackageIconStyle(pkg, index)"
+                            v-html="pkg.icon"
+                        ></div>
+                        <div 
+                            v-else 
+                            class="h-8 w-8 rounded flex items-center justify-center"
+                            :style="getPackageIconStyle(pkg, index)"
+                        >
+                            <svg 
+                                class="h-5 w-5" 
+                                fill="none" 
+                                stroke="white" 
+                                viewBox="0 0 24 24"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">{{ pkg.title }}</span>
+                    </button>
                 </div>
             </div>
         </div>

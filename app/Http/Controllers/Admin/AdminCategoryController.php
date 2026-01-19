@@ -125,7 +125,7 @@ class AdminCategoryController extends Controller
             'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
             'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -144,10 +144,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -243,7 +244,7 @@ class AdminCategoryController extends Controller
             'is_active' => ['boolean'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
             'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -257,10 +258,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -312,7 +314,7 @@ class AdminCategoryController extends Controller
             'is_active' => ['boolean'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
             'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -325,14 +327,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            // Delete old icon file if exists
-            if ($subcategory->icon && str_starts_with($subcategory->icon, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $subcategory->icon));
-            }
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -357,13 +356,6 @@ class AdminCategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
-        
-        
-        $data = $request->all();
-        
-        if (empty($data)) {
-            $data = $request->input();
-        }
         $onlyIsActive = $request->has('is_active') && 
                        !$request->has('name') && 
                        !$request->has('slug') && 
@@ -390,13 +382,13 @@ class AdminCategoryController extends Controller
                 'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
                 'icon' => ['nullable'],
                 'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-                'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
+                'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
                 'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
+            // Return validation errors as JSON for axios
             return response()->json([
-                'success' => false,
-                'message' => 'Validation failed.',
+                'message' => 'The given data was invalid.',
                 'errors' => $e->errors(),
             ], 422);
         }
@@ -407,8 +399,7 @@ class AdminCategoryController extends Controller
             // Check if parent is the category itself
             if ($parentId == $category->id) {
                 return response()->json([
-                    'success' => false,
-                    'message' => 'A category cannot be its own parent.',
+                    'message' => 'The given data was invalid.',
                     'errors' => ['parent_id' => ['A category cannot be its own parent.']],
                 ], 422);
             }
@@ -426,8 +417,7 @@ class AdminCategoryController extends Controller
             $descendantIds = $getDescendantIds($category->id);
             if (in_array($parentId, $descendantIds)) {
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Cannot set a descendant category as parent.',
+                    'message' => 'The given data was invalid.',
                     'errors' => ['parent_id' => ['Cannot set a descendant category as parent.']],
                 ], 422);
             }
@@ -449,14 +439,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - can be SVG code string or SVG file
+        // Handle icon - always save SVG XML code
         if ($request->hasFile('icon_file')) {
-            // Delete old icon file if exists
-            if ($category->icon && str_starts_with($category->icon, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
-            }
-            $iconPath = $request->file('icon_file')->store('categories/icons', 'public');
-            $data['icon'] = '/storage/' . $iconPath;
+            // Read SVG file content and save as XML code
+            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
+            $data['icon'] = $svgContent;
         } elseif ($request->filled('icon')) {
             $data['icon'] = $request->input('icon');
         }
@@ -473,15 +460,15 @@ class AdminCategoryController extends Controller
         try {
             $category->update($data);
             
+            // Return JSON response for axios
             return response()->json([
                 'success' => true,
                 'message' => 'Category updated successfully.',
-                'category' => $category->fresh(),
             ]);
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
                 'message' => 'Failed to update category: ' . $e->getMessage(),
+                'errors' => ['error' => ['Failed to update category: ' . $e->getMessage()]],
             ], 500);
         }
     }
@@ -540,10 +527,7 @@ class AdminCategoryController extends Controller
             Storage::disk('public')->delete($category->thumb_image);
         }
 
-        // Delete icon file if exists
-        if ($category->icon && str_starts_with($category->icon, '/storage/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
-        }
+        // Icon is stored as SVG XML code, no file to delete
 
         $category->delete();
 
@@ -606,10 +590,7 @@ class AdminCategoryController extends Controller
                         Storage::disk('public')->delete($category->thumb_image);
                     }
 
-                    // Delete icon file if exists
-                    if ($category->icon && str_starts_with($category->icon, '/storage/')) {
-                        Storage::disk('public')->delete(str_replace('/storage/', '', $category->icon));
-                    }
+                    // Icon is stored as SVG XML code, no file to delete
 
                     $category->delete();
                 } elseif ($request->action === 'activate') {

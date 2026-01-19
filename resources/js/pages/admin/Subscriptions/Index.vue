@@ -53,7 +53,7 @@
       </div>
 
       <!-- Subscriptions Table -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
@@ -68,7 +68,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="subscription in subscriptions.data" :key="subscription.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+              <tr v-for="subscription in subscriptions.data" :key="subscription.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
                 <td class="px-4 py-1 whitespace-nowrap">
                   <div class="flex items-center">
                     <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">

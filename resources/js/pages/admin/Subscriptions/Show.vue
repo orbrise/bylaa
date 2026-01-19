@@ -35,7 +35,7 @@
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-6">
           <!-- User Information -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">User Information</h2>
             <div v-if="subscription.user" class="flex items-center">
               <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
@@ -50,7 +50,7 @@
           </div>
 
           <!-- Plan Information -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Plan Information</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -73,7 +73,7 @@
           </div>
 
           <!-- Status & Dates -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Status & Dates</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -106,7 +106,7 @@
           </div>
 
           <!-- Additional Information -->
-          <div v-if="subscription.cancellation_reason || subscription.notes" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div v-if="subscription.cancellation_reason || subscription.notes" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Additional Information</h2>
             <div class="space-y-4">
               <div v-if="subscription.cancellation_reason">
@@ -124,7 +124,7 @@
         <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Subscription Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Subscription Info</h3>
             <div class="space-y-4">
               <div>

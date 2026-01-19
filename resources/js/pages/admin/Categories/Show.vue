@@ -29,7 +29,7 @@
       </div>
 
       <!-- Category Info Card -->
-      <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-4">
             <div v-if="category.thumb_image" class="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
@@ -78,7 +78,7 @@
       </div>
 
       <!-- Subcategories Table -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90">Subcategories</h2>
         </div>
@@ -97,7 +97,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-              <tr v-for="subcategory in subcategories" :key="subcategory.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+              <tr v-for="subcategory in subcategories" :key="subcategory.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div v-if="subcategory.thumb_image" class="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
                     <img :src="getImageUrl(subcategory.thumb_image)" :alt="subcategory.name" class="w-full h-full object-cover" />

@@ -1,6 +1,6 @@
 <template>
   <AdminLayout>
-    <Head :title="`Package: ${package.name}`" />
+    <Head :title="`Package: ${package.title}`" />
     
     <div class="space-y-6">
       <!-- Breadcrumb -->
@@ -9,15 +9,36 @@
           Packages
         </Link>
         <span>/</span>
-        <span class="text-gray-700 dark:text-gray-300">{{ package.name }}</span>
+        <span class="text-gray-700 dark:text-gray-300">{{ package.title }}</span>
       </nav>
 
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">{{ package.name }}</h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Package details and information
+          <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">{{ package.title }}</h1>
+            <span :class="[
+              'px-2 py-1 text-xs font-medium rounded',
+              package.type === 0 
+                ? 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
+                : package.type === 2
+                ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400'
+                : 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400'
+            ]">
+              {{ package.type === 0 ? 'Simple' : package.type === 2 ? 'Boost' : 'Promotion' }}
+            </span>
+            <span v-if="package.recommended" class="px-2 py-1 text-xs font-medium bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-400 rounded-full">
+              Recommended
+            </span>
+            <span v-if="package.status === 1" class="px-2 py-1 text-xs font-medium bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-400 rounded">
+              Active
+            </span>
+            <span v-else class="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400 rounded">
+              Inactive
+            </span>
+          </div>
+          <p v-if="package.short_description" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            {{ package.short_description }}
           </p>
         </div>
         <div class="flex items-center gap-2">
@@ -31,102 +52,153 @@
       </div>
 
       <!-- Package Details -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Basic Information -->
           <div class="space-y-4">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Basic Information</h3>
             <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.name }}</p>
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Title</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.title || '-' }}</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Short Name</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.short_name || '-' }}</p>
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Slug</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90 font-mono">{{ package.slug || '-' }}</p>
+            </div>
+            <div v-if="package.short_description">
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Short Description</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.short_description }}</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Ribbon</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.ribbon || '-' }}</p>
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Show Badge</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.show_badge ? 'Yes' : 'No' }}</p>
-            </div>
-          </div>
-
-          <!-- Pricing -->
-          <div class="space-y-4">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Pricing</h3>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Price</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatPrice(package.price) }} {{ package.currency }}</p>
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Currency</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.currency }}</p>
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Type</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90 capitalize">{{ package.type }}</p>
             </div>
           </div>
 
-          <!-- Promotion Details -->
-          <div class="space-y-4">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Promotion Details</h3>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Promotion Time</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.promotion_time }} days</p>
+          <!-- Simple Package Details -->
+          <div v-if="package.type === 0 || package.type === 2" class="md:col-span-2 space-y-4">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Package Options</h3>
+            <div v-if="package.options && package.options.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                v-for="(option, index) in package.options"
+                :key="index"
+                class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
+              >
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-medium text-gray-800 dark:text-white/90">Duration:</span>
+                    <span class="text-sm text-gray-800 dark:text-white/90">
+                      {{ option.formatted_duration }}
+                      <span v-if="option.duration_in_days" class="text-gray-500 dark:text-gray-400">
+                        ({{ option.duration_in_days }} days)
+                      </span>
+                    </span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-medium text-gray-800 dark:text-white/90">Price:</span>
+                    <span class="text-sm text-gray-800 dark:text-white/90">
+                      {{ option.formatted_price || `${Number(option.price).toFixed(2)} ${option.currency}` }}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Pictures Limit</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.pictures_limit }} pictures</p>
+            <div v-else class="text-sm text-gray-500 dark:text-gray-400">
+              No options configured
             </div>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Publication Duration</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.publication_duration }} days</p>
+            <div v-if="package.country" class="mt-4">
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Country</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.country.name }}</p>
             </div>
           </div>
 
-          <!-- Social Media Ads -->
-          <div class="space-y-4">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Social Media Ads</h3>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Facebook Ads</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.facebook_ads_duration || 0 }} days</p>
+          <!-- Promotion Package Details -->
+          <div v-if="package.type === 1 && package.simple_packages" class="md:col-span-2 space-y-4">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Included Simple Packages</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                v-for="(sp, index) in package.simple_packages"
+                :key="index"
+                class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
+              >
+                <h4 class="font-medium text-gray-800 dark:text-white/90 mb-3">{{ sp.title }}</h4>
+                <div v-if="sp.selected_option" class="space-y-2 text-sm">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-500 dark:text-gray-400">Duration:</span>
+                    <span class="text-gray-800 dark:text-white/90 font-medium">
+                      {{ sp.selected_option.formatted_duration }}
+                      <span class="text-gray-500 dark:text-gray-400">
+                        ({{ sp.selected_option.duration_in_days }} days)
+                      </span>
+                    </span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-500 dark:text-gray-400">Price:</span>
+                    <span class="font-semibold text-brand-600 dark:text-brand-400">
+                      {{ sp.selected_option.formatted_price }}
+                    </span>
+                  </div>
+                </div>
+                <div v-else class="text-sm text-gray-400 italic">
+                  No option selected
             </div>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Google Ads</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.google_ads_duration || 0 }} days</p>
             </div>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Twitter Ads</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.twitter_ads_duration || 0 }} days</p>
-            </div>
-            <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">LinkedIn Ads</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.linkedin_ads_duration || 0 }} days</p>
             </div>
           </div>
 
-          <!-- Status -->
+          <!-- Ribbon Settings -->
           <div class="space-y-4">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Status</h3>
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Ribbon Settings</h3>
             <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Position</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.position }}</p>
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Show Ribbon</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.is_ribbon ? 'Yes' : 'No' }}</p>
+            </div>
+            <div v-if="package.is_ribbon && package.ribbon_color">
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Ribbon Color</label>
+              <div class="mt-1 flex items-center gap-2">
+                <div 
+                  class="w-8 h-8 rounded border border-gray-300 dark:border-gray-600"
+                  :style="{ backgroundColor: package.ribbon_color }"
+                ></div>
+                <span class="text-sm text-gray-800 dark:text-white/90">{{ package.ribbon_color }}</span>
+            </div>
+            </div>
+          </div>
+
+          <!-- Status & Ordering -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Status & Ordering</h3>
+            <div>
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.status === 1 ? 'Active' : 'Inactive' }}</p>
+            </div>
+            <div>
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Sort Order</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.sort_order }}</p>
             </div>
             <div>
               <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Recommended</label>
               <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.recommended ? 'Yes' : 'No' }}</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Active</label>
-              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.active ? 'Yes' : 'No' }}</p>
+              <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Associated Ads</label>
+              <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ package.ads_count || 0 }} ads</p>
             </div>
           </div>
 
           <!-- Description -->
-          <div class="md:col-span-2 space-y-4">
+          <div class="md:col-span-2 space-y-4 border-t border-gray-200 dark:border-gray-700 pt-4">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Description</h3>
             <div>
               <p class="text-sm text-gray-800 dark:text-white/90 whitespace-pre-wrap">{{ package.description || 'No description provided' }}</p>
+            </div>
+          </div>
+
+          <!-- Timestamps -->
+          <div class="md:col-span-2 space-y-2 border-t border-gray-200 dark:border-gray-700 pt-4">
+            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+              <span>Created: {{ formatDate(package.created_at) }}</span>
+              <span>Updated: {{ formatDate(package.updated_at) }}</span>
             </div>
           </div>
         </div>
@@ -144,23 +216,45 @@ const { route } = useRoute()
 
 interface Package {
   id: number
-  name: string
-  short_name: string | null
-  ribbon: string | null
-  show_badge: boolean
-  price: string | number
-  currency: string
-  promotion_time: number
-  pictures_limit: number
-  publication_duration: number
-  facebook_ads_duration: number | null
-  google_ads_duration: number | null
-  twitter_ads_duration: number | null
-  linkedin_ads_duration: number | null
-  description: string | null
-  position: number
+  type: number // 0: Simple, 1: Promotion, 2: Boost
+  slug: string
+  title: string
+  short_description?: string
+  country?: { id: number; name: string }
+  is_ribbon: boolean
+  ribbon_color?: string
+  status: number
+  sort_order: number
   recommended: boolean
-  active: boolean
+  description?: string
+  ads_count: number
+  options?: Array<{
+    id: number
+    duration_value: number
+    duration_type: string
+    duration_in_days: number
+    formatted_duration: string
+    price: number
+    currency: string
+    formatted_price: string
+  }>
+  simple_packages?: Array<{
+    id: number
+    slug: string
+    title: string
+    selected_option?: {
+      id: number
+      duration_value: number
+      duration_type: string
+      duration_in_days: number
+      formatted_duration: string
+      price: number
+      currency: string
+      formatted_price: string
+    }
+  }>
+  created_at: string
+  updated_at: string
 }
 
 interface Props {
@@ -169,8 +263,9 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const formatPrice = (price: string | number) => {
-  return Number(price).toFixed(2)
+const formatDate = (date: string) => {
+  if (!date) return '-'
+  return new Date(date).toLocaleString()
 }
-</script>
 
+</script>

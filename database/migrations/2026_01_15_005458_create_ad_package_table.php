@@ -24,9 +24,6 @@ return new class extends Migration
             $table->index('package_id');
             $table->index(['ad_id', 'package_id']);
             $table->index('expires_at');
-            
-            // Ensure one package per ad (or allow multiple - remove unique if multiple packages allowed)
-            // $table->unique(['ad_id', 'package_id']); // Uncomment if one package per ad
         });
     }
 

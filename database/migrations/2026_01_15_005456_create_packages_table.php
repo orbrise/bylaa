@@ -13,28 +13,40 @@ return new class extends Migration
     {
         Schema::create('packages', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('short_name')->nullable()->comment('Short name for ribbon label');
-            $table->string('ribbon')->nullable()->comment('Ribbon type to show on listings');
-            $table->boolean('show_badge')->default(false)->comment('Show listings with a badge in addition to ribbon');
-            $table->decimal('price', 10, 2)->default(0.00);
-            $table->string('currency', 3)->default('PKR')->comment('Currency code (PKR, USD, etc.)');
-            $table->integer('promotion_time')->default(0)->comment('Duration to promote listings (in days)');
-            $table->integer('pictures_limit')->default(5)->comment('Maximum number of pictures allowed per listing');
-            $table->integer('publication_duration')->default(30)->comment('Duration to show listings (in days)');
-            $table->integer('facebook_ads_duration')->nullable()->default(0)->comment('Facebook ads duration in days (0 to disable)');
-            $table->integer('google_ads_duration')->nullable()->default(0)->comment('Google ads duration in days (0 to disable)');
-            $table->integer('twitter_ads_duration')->nullable()->default(0)->comment('Twitter ads duration in days (0 to disable)');
-            $table->integer('linkedin_ads_duration')->nullable()->default(0)->comment('LinkedIn ads duration in days (0 to disable)');
-            $table->text('description')->nullable()->comment('Description for pricing page');
-            $table->integer('position')->default(0)->comment('Position for ordering (higher = top, lower = bottom)');
-            $table->boolean('recommended')->default(false)->comment('Mark as recommended package');
-            $table->boolean('active')->default(true)->comment('Package is active');
+            
+            // Package type: 0 = Simple, 1 = Promotion, 2 = Boost
+            $table->smallInteger('type')->default(0)->comment('0: Simple, 1: Promotion, 2: Boost');
+            
+            // Basic information
+            $table->string('slug')->nullable()->unique()->comment('Package slug (URL-friendly identifier)');
+            $table->string('title')->nullable()->comment('Package title (display)');
+            $table->text('icon')->nullable()->comment('SVG icon code for the package');
+            $table->text('short_description')->nullable()->comment('Short description');
+            $table->text('description')->nullable()->comment('Full description');
+            
+            // For promotion and boost packages: direct price
+            $table->decimal('price', 10, 2)->nullable()->comment('Price for promotion/boost package');
+            $table->string('currency', 3)->nullable()->default('AED')->comment('Currency code');
+            
+            // For simple packages: country association
+            $table->foreignId('country_id')->nullable()->constrained('countries')->onDelete('set null')->comment('Country for simple package');
+
+            // Ribbon settings
+            $table->boolean('is_ribbon')->default(false)->comment('Show ribbon');
+            $table->string('ribbon_color')->nullable()->comment('Ribbon color');
+
+            // Status and ordering
+            $table->smallInteger('status')->default(1)->comment('1: Active, 0: Inactive');
+            $table->integer('sort_order')->default(0)->comment('Sort order');
+            $table->boolean('recommended')->default(false)->comment('Mark as recommended');
+            
             $table->timestamps();
 
             // Indexes
-            $table->index('active');
-            $table->index('position');
+            $table->index('type');
+            $table->index('status');
+            $table->index('country_id');
+            $table->index('sort_order');
             $table->index('recommended');
         });
     }

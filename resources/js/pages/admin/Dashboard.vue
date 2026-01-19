@@ -4,7 +4,7 @@
 
     <div class="space-y-5">
       <!-- Welcome Section -->
-      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
         <div class="flex items-center justify-between">
           <div>
             <h1 class="text-xxlarge font-semibold text-black-dark dark:text-white/90">
@@ -28,7 +28,7 @@
       <!-- Statistics Cards -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <!-- Total Admins -->
-        <div class="  rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03] md:p-4 ">
+        <div class="  rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/3 md:p-4 ">
           <div class="flex items-center justify-center w-10 h-10 bg-blue-100 rounded-lg dark:bg-blue-500/20">
             <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -46,7 +46,7 @@
         </div>
 
         <!-- Total Roles -->
-        <div class="rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03] md:p-4">
+        <div class="rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/3 md:p-4">
           <div class="flex items-center justify-center w-10 h-10 bg-purple-100 rounded-xl dark:bg-purple-500/20">
             <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -62,7 +62,7 @@
         </div>
 
         <!-- Total Permissions -->
-        <div class="rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03] md:p-4">
+        <div class="rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/3 md:p-4">
           <div class="flex items-center justify-center w-10 h-10 bg-green-100 rounded-xl dark:bg-green-500/20">
             <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -78,7 +78,7 @@
         </div>
 
         <!-- System Status -->
-        <div class="rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03] md:p-4">
+        <div class="rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/3 md:p-4">
           <div class="flex items-center justify-center w-10 h-10 bg-orange-100 rounded-xl dark:bg-orange-500/20">
             <svg class="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -100,10 +100,10 @@
         <!-- Recent Activity / Quick Actions -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Quick Actions -->
-          <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
             <h2 class="text-large font-semibold text-black-dark dark:text-white/90 mb-3">Quick Actions</h2>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4  text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]">
+              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4  text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/3 dark:hover:bg-white/[0.05]">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-500/20">
                   <svg class="h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -115,7 +115,7 @@
                 </div>
               </button>
 
-              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4 text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]">
+              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4 text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/3 dark:hover:bg-white/[0.05]">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-500/20">
                   <svg class="h-5 w-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -127,7 +127,7 @@
                 </div>
               </button>
 
-              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4 text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]">
+              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4 text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/3 dark:hover:bg-white/[0.05]">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 dark:bg-green-500/20">
                   <svg class="h-5 w-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -139,7 +139,7 @@
                 </div>
               </button>
 
-              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4 text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:hover:bg-white/[0.05]">
+              <button class="flex items-center gap-3 rounded-md border border-gray-200 bg-white p-4 text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:bg-white/3 dark:hover:bg-white/[0.05]">
                 <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-500/20">
                   <svg class="h-5 w-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -155,13 +155,13 @@
           </div>
 
           <!-- Recent Admins -->
-          <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
             <div class="flex items-center justify-between mb-3">
               <h2 class="text-large font-semibold text-black-dark dark:text-white/90">Recent Admins</h2>
               <Link href="#" class="text-small text-brand-500 hover:text-brand-600 dark:text-brand-400">View all</Link>
             </div>
             <div class="space-y-2">
-              <div v-for="(admin, index) in recentAdmins" :key="index" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-white/[0.03]">
+              <div v-for="(admin, index) in recentAdmins" :key="index" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5">
                 <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
                   <span class="text-small font-medium text-black-light dark:text-gray-300">{{ getInitials(admin.name) }}</span>
                 </div>
@@ -186,7 +186,7 @@
         <!-- Sidebar -->
         <div class="space-y-7">
           <!-- Your Profile Card -->
-          <div class="rounded-lg border border-gray-200 bg-white px-6 pb-8 pt-4 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div class="rounded-lg border border-gray-200 bg-white px-6 pb-8 pt-4 dark:border-gray-800 dark:bg-white/3">
             <h2 class="text-large font-semibold text-black-dark dark:text-white/90 mb-4">Your Profile</h2>
             <div class="space-y-4">
               <div class="flex items-center gap-2">

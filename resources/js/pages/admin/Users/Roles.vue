@@ -34,7 +34,7 @@
         <div
           v-for="role in roles.data"
           :key="role.id"
-          class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]"
+          class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3"
         >
           <div class="flex items-start justify-between">
             <div class="flex-1">

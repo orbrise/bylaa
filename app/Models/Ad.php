@@ -239,7 +239,7 @@ class Ad extends Model
     public function activePackage()
     {
         return $this->packages()
-            ->where('packages.active', true)
+            ->where('packages.status', 1)
             ->where(function ($query) {
                 $query->whereNull('ad_package.expires_at')
                     ->orWhere('ad_package.expires_at', '>', now());

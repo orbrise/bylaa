@@ -49,7 +49,7 @@ const switchToRegister = () => {
             <!-- Backdrop with opacity -->
             <div
                 v-if="show"
-                class="fixed inset-0 z-[9999] bg-opacity-50 backdrop-blur-sm"
+                class="fixed inset-0 z-[9999] bg-black/50 bg-opacity-50 backdrop-blur-sm"
                 @click.self="closeModal"
             >
                 <!-- Centered Modal -->

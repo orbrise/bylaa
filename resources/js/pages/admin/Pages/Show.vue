@@ -35,7 +35,7 @@
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Basic Information -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Page Information</h2>
             <div class="space-y-4">
               <div>
@@ -58,7 +58,7 @@
           </div>
 
           <!-- SEO Information -->
-          <div v-if="page.meta_title || page.meta_description || page.meta_keywords" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div v-if="page.meta_title || page.meta_description || page.meta_keywords" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">SEO Settings</h2>
             <div class="space-y-4">
               <div v-if="page.meta_title">
@@ -80,7 +80,7 @@
         <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Status Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Status</h3>
             <div class="space-y-4">
               <div>
@@ -107,7 +107,7 @@
           </div>
 
           <!-- Page Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] p-6">
+          <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Page Info</h3>
             <div class="space-y-4">
               <div>
