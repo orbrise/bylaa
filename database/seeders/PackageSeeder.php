@@ -67,7 +67,7 @@ class PackageSeeder extends Seeder
                 ],
             ],
             [
-                'type' => 'simple',
+                'type' => 0, // Simple
                 'slug' => 'gallery-ad',
                 'title' => 'Gallery Ad',
                 'short_description' => 'Showcases your ad in a special gallery in a privileged position',
@@ -99,7 +99,7 @@ class PackageSeeder extends Seeder
                 ],
             ],
             [
-                'type' => 'simple',
+                'type' => 0, // Simple
                 'slug' => 'premium-ad',
                 'title' => 'Premium Ad',
                 'short_description' => 'Highlights your ad and gives it the \'Premium\' label',
@@ -244,8 +244,57 @@ class PackageSeeder extends Seeder
             $package->simplePackages()->sync($syncData);
         }
 
+        // Create Boost Packages
+        $boostPackages = [
+            [
+                'type' => 2, // Boost
+                'slug' => 'pole-position',
+                'title' => 'Pole Position',
+                'short_description' => 'Your ad appear above all other ads.',
+                'description' => '<p>Your ad appear above all other ads.</p>',
+                'price' => 10.00,
+                'currency' => 'AED',
+                'sort_order' => 1,
+                'recommended' => false,
+                'status' => 1,
+                'is_ribbon' => false,
+            ],
+            [
+                'type' => 2, // Boost
+                'slug' => 'city-extension',
+                'title' => 'City Extension',
+                'short_description' => 'Sharjah| Ajman | Umm al-Quwain | Al Jazirah. Your ad will appear as a sponsored ad in other cities of your region',
+                'description' => '<p>Your ad will appear as a sponsored ad in other cities of your region.</p>',
+                'price' => 15.00,
+                'currency' => 'AED',
+                'sort_order' => 2,
+                'recommended' => false,
+                'status' => 1,
+                'is_ribbon' => false,
+            ],
+            [
+                'type' => 2, // Boost
+                'slug' => 'city-extension-nationalwide',
+                'title' => 'City Extension Nationwide',
+                'short_description' => 'Your ad will appear in all cities of the United Arab Emirates',
+                'description' => '<p>Your ad will appear in all cities of the United Arab Emirates.</p>',
+                'price' => 20.00,
+                'currency' => 'AED',
+                'sort_order' => 3,
+                'recommended' => false,
+                'status' => 1,
+                'is_ribbon' => false,
+            ],
+        ];
+
+        foreach ($boostPackages as $boostData) {
+            Package::create($boostData);
+        }
+
         $this->command->info('Packages seeded successfully!');
         $this->command->info('Created ' . count($createdSimplePackages) . ' simple packages with multiple options.');
         $this->command->info('Created ' . count($promotionPackages) . ' promotion packages.');
+        $this->command->info('Created ' . count($boostPackages) . ' boost packages.');
+        
     }
 }
