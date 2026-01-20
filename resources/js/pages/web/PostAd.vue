@@ -567,12 +567,12 @@ const handleImageUpload = async (files: File[]) => {
     } catch (error: any) {
         console.error('Failed to upload images:', error);
         let errorMessage = 'Failed to upload images. Please try again.';
-        
+
         if (error.response?.data?.errors) {
             const errors = error.response.data.errors;
             if (errors.images) {
-                errorMessage = Array.isArray(errors.images) 
-                    ? errors.images.join('\n') 
+                errorMessage = Array.isArray(errors.images)
+                    ? errors.images.join('\n')
                     : errors.images;
             } else if (error.response.data.message) {
                 errorMessage = error.response.data.message;
@@ -580,7 +580,7 @@ const handleImageUpload = async (files: File[]) => {
         } else if (error.response?.data?.message) {
             errorMessage = error.response.data.message;
         }
-        
+
         alert(errorMessage);
     } finally {
         loading.value = false;
@@ -774,29 +774,29 @@ const discardAd = async () => {
 
 <template>
     <WebLayout :show-navbar="false" :show-search="false">
-        <div class="container mx-auto px-4 pb-8 pt-5">
+        <div class="container myboxpd mx-auto">
             <!-- Header -->
-            <div class="mb-1 grid grid-cols-3 items-center px-6">
+            <div class="mb-1 grid grid-cols-3 items-center mt-4 pe-6">
                 <div></div>
                 <h1 class="justify-self-center text-xxlarge font-medium text-black-light">Post ad</h1>
                 <div class="flex items-center justify-end gap-3">
                     <!-- Discard Button -->
-                    <button @click="discardAd"
-                        class="flex items-center gap-2 rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                    <button @click="discardAd" class="flex items-center  transition-colors"
                         title="Discard this ad and start over">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-6 w-5" fill="none" stroke="#445F77" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
-                        Discard
                     </button>
                     <!-- Reload Button -->
                     <button class="rounded-md   text-gray-600 hover:bg-gray-100 " @click="reloadPage"
                         title="Reload page">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M3.9 8.4C5.25 5.25 8.4 3 12 3C16.5 3 20.1 6.3 20.85 10.5H23.85C23.1 4.65 18.15 0 12 0C7.5 0 3.6 2.4 1.65 6.15L0 4.5V10.5H6L3.9 8.4ZM24 13.5H17.85L20.1 15.6C18.75 18.75 15.6 21 11.85 21C7.5 21 3.75 17.7 3 13.5H0C0.75 19.35 5.85 24 11.85 24C16.35 24 20.25 21.45 22.35 17.85L24 19.5V13.5Z"
+                                fill="#445F77" />
                         </svg>
+
                     </button>
                 </div>
             </div>
