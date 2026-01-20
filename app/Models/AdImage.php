@@ -24,6 +24,8 @@ class AdImage extends Model
         'file_size' => 'integer',
     ];
 
+    protected $appends = ['image_url'];
+
     /**
      * Get the ad that owns the image.
      */

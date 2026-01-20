@@ -540,39 +540,50 @@ const handleChangeSelection = () => {
 // IMAGE MANAGEMENT
 // ============================================
 
-const handleImageUpload = async (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    if (target.files && target.files.length > 0) {
-        const files = Array.from(target.files);
-        const formDataUpload = new FormData();
+const handleImageUpload = async (files: File[]) => {
+    if (!files || files.length === 0) {
+        return;
+    }
 
-        files.forEach((file) => {
-            if (file.type.startsWith('image/')) {
-                formDataUpload.append('images[]', file);
-            }
+    const formDataUpload = new FormData();
+
+    // Append all files - they've already been validated in StepImages component
+    files.forEach((file) => {
+        formDataUpload.append('images[]', file);
+    });
+
+    try {
+        loading.value = true;
+        const response = await axios.post(route('ads.upload-images'), formDataUpload, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
         });
 
-        try {
-            loading.value = true;
-            const response = await axios.post(route('ads.upload-images'), formDataUpload, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
-
-            if (response.data.success) {
-                formData.value.uploadedImages = response.data.images || [];
-                formData.value.imagePreviews = formData.value.uploadedImages.map(img => img.url);
-            }
-        } catch (error) {
-            console.error('Failed to upload images:', error);
-            alert('Failed to upload images. Please try again.');
-        } finally {
-            loading.value = false;
-            if (target) {
-                target.value = '';
-            }
+        if (response.data.success) {
+            formData.value.uploadedImages = response.data.images || [];
+            formData.value.imagePreviews = formData.value.uploadedImages.map(img => img.url);
         }
+    } catch (error: any) {
+        console.error('Failed to upload images:', error);
+        let errorMessage = 'Failed to upload images. Please try again.';
+        
+        if (error.response?.data?.errors) {
+            const errors = error.response.data.errors;
+            if (errors.images) {
+                errorMessage = Array.isArray(errors.images) 
+                    ? errors.images.join('\n') 
+                    : errors.images;
+            } else if (error.response.data.message) {
+                errorMessage = error.response.data.message;
+            }
+        } else if (error.response?.data?.message) {
+            errorMessage = error.response.data.message;
+        }
+        
+        alert(errorMessage);
+    } finally {
+        loading.value = false;
     }
 };
 

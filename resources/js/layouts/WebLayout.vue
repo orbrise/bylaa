@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
 
@@ -22,6 +22,22 @@ const mainElementClasses = computed(() => {
         classes.push('myboxpd');
     }
     return classes.join(' ');
+});
+
+// Force light mode for website
+onMounted(() => {
+    // Remove dark class if present
+    document.documentElement.classList.remove('dark');
+    // Prevent dark mode from being applied
+    const observer = new MutationObserver(() => {
+        if (document.documentElement.classList.contains('dark')) {
+            document.documentElement.classList.remove('dark');
+        }
+    });
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class']
+    });
 });
 </script>
 

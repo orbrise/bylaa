@@ -2,26 +2,7 @@
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="container mx-auto px-4 py-8">
             <!-- Ad Summary Section -->
-            <div v-if="ad"
-                class="mb-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-white/3">
-                <h2 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white/90">Your Ad</h2>
-                <div class="flex gap-4">
-                    <!-- Ad Image -->
-                    <div v-if="ad.images && ad.images.length > 0" class="h-24 w-24 shrink-0 overflow-hidden rounded-lg">
-                        <img :src="ad.images[0].url" :alt="ad.title" class="h-full w-full object-cover" />
-                    </div>
-                    <!-- Ad Details -->
-                    <div class="flex-1">
-                        <h3 class="mb-1 text-base font-medium text-gray-900 dark:text-white/90">{{ ad.title }}</h3>
-                        <p v-if="ad.category" class="mb-1 text-sm text-gray-600 dark:text-gray-400">{{ ad.category.name
-                            }}</p>
-                        <p v-if="ad.price" class="text-lg font-semibold text-brand-600 dark:text-brand-400">
-                            {{ formatPrice(ad.price) }}
-                        </p>
-                        <p v-else class="text-sm text-gray-500 dark:text-gray-400">Price not specified</p>
-                    </div>
-                </div>
-            </div>
+            <AdSummary :ad="ad" />
 
             <!-- Packages Section -->
             <div>
@@ -323,6 +304,7 @@ import { ref, computed, watch, Teleport } from 'vue'
 import { router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { useRoute } from '@/composables/useRoute'
+import AdSummary from '@/components/web/pages/packages/AdSummary.vue'
 
 const { route } = useRoute()
 
@@ -335,7 +317,11 @@ interface Ad {
         name: string
     }
     images?: Array<{
-        url: string
+        id: number
+        image_url?: string
+        image_path?: string
+        url?: string
+        alt_text?: string
     }>
 }
 

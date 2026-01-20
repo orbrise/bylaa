@@ -11,6 +11,68 @@
                 background-color: oklch(1 0 0);
             }
         </style>
+        {{-- Force light mode for website (non-admin pages) --}}
+        @if(!request()->is('admin*'))
+        <script>
+            // Immediately prevent dark mode - must run before any other scripts
+            (function() {
+                'use strict';
+                // Remove dark class immediately
+                if (document.documentElement) {
+                    document.documentElement.classList.remove('dark');
+                }
+                
+                // Override matchMedia to always return light mode for web pages
+                const originalMatchMedia = window.matchMedia;
+                window.matchMedia = function(query) {
+                    if (query === '(prefers-color-scheme: dark)') {
+                        return {
+                            matches: false, // Always return false for dark mode preference
+                            media: query,
+                            onchange: null,
+                            addListener: function() {},
+                            removeListener: function() {},
+                            addEventListener: function() {},
+                            removeEventListener: function() {},
+                            dispatchEvent: function() { return false; }
+                        };
+                    }
+                    return originalMatchMedia.call(window, query);
+                };
+                
+                // Prevent dark mode from being added - aggressive observer
+                const preventDarkMode = function() {
+                    if (document.documentElement.classList.contains('dark')) {
+                        document.documentElement.classList.remove('dark');
+                    }
+                };
+                
+                // Run immediately
+                preventDarkMode();
+                
+                // Set up observer to watch for dark class
+                const observer = new MutationObserver(function(mutations) {
+                    mutations.forEach(function(mutation) {
+                        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                            preventDarkMode();
+                        }
+                    });
+                });
+                
+                if (document.documentElement) {
+                    observer.observe(document.documentElement, {
+                        attributes: true,
+                        attributeFilter: ['class'],
+                        childList: false,
+                        subtree: false
+                    });
+                }
+                
+                // Also check periodically as a backup
+                setInterval(preventDarkMode, 100);
+            })();
+        </script>
+        @endif
 
         <title inertia>{{ config('app.name', 'bylaa') }}</title>
 

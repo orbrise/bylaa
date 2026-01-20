@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 
 const emit = defineEmits<{
-    upload: [event: Event];
+    upload: [files: File[]];
     remove: [index: number];
 }>();
 
@@ -46,30 +46,47 @@ const handleFileChange = (event: Event) => {
             return;
         }
 
-        const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp'];
-        const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp', '.gif'];
+        const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+        const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
 
-        // Filter files to only allow specified extensions
+        // Filter files to only allow specified extensions and size
         const validFiles = files.filter(file => {
             const fileName = file.name.toLowerCase();
             const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
             const isValidExtension = allowedExtensions.includes(fileExtension);
             const isValidMimeType = allowedMimeTypes.includes(file.type);
+            const isValidSize = file.size <= maxFileSize;
 
-            return isValidExtension || isValidMimeType;
+            return (isValidExtension || isValidMimeType) && isValidSize;
         });
 
         // If some files were filtered out, show a warning
         if (validFiles.length < files.length) {
-            alert(`Only JPEG, JPG, PNG, and WebP images are allowed. ${files.length - validFiles.length} file(s) were removed.`);
+            const removedCount = files.length - validFiles.length;
+            const reasons: string[] = [];
+            files.forEach(file => {
+                const fileName = file.name.toLowerCase();
+                const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
+                const isValidExtension = allowedExtensions.includes(fileExtension);
+                const isValidMimeType = allowedMimeTypes.includes(file.type);
+                const isValidSize = file.size <= maxFileSize;
+                
+                if (!isValidExtension && !isValidMimeType) {
+                    reasons.push(`${file.name} (invalid format)`);
+                } else if (!isValidSize) {
+                    reasons.push(`${file.name} (file too large, max 5MB)`);
+                }
+            });
+            alert(`Some files were removed:\n${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to 5MB are allowed.`);
         }
 
-        // Create a new FileList with only valid files
+        // Emit the valid files directly
         if (validFiles.length > 0) {
-            const dataTransfer = new DataTransfer();
-            validFiles.forEach(file => dataTransfer.items.add(file));
-            target.files = dataTransfer.files;
-            emit('upload', event);
+            // Emit the valid files array directly
+            emit('upload', validFiles);
+            // Reset input after emitting to allow selecting the same files again if needed
+            target.value = '';
         } else {
             // Reset input if no valid files
             target.value = '';
@@ -141,35 +158,8 @@ const handleImageError = (event: Event, index: number) => {
                     </button>
                 </div>
 
-                <!-- Add Image Placeholders (Show when we have room) -->
-                <!-- First Placeholder (Active) -->
+                <!-- Single Add Image Button -->
                 <div v-if="uploadedImages.length < 20" @click="triggerUpload"
-                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
-                    <div class="relative mb-2">
-                        <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M27.75 16.4118C27.75 19.5118 25.345 21.8824 22.2 21.8824C19.055 21.8824 16.65 19.5118 16.65 16.4118C16.65 13.3118 19.055 10.9412 22.2 10.9412C25.345 10.9412 27.75 13.3118 27.75 16.4118ZM37 7.29412V27.3529C37 29.3588 35.335 31 33.3 31H3.7C1.665 31 0 29.3588 0 27.3529V7.29412C0 5.28824 1.665 3.64706 3.7 3.64706V1.82353H11.1V3.64706H14.8L16.65 0H27.75L29.6 3.64706H33.3C35.335 3.64706 37 5.28824 37 7.29412ZM10.175 10.9412C10.175 9.48235 8.88 8.20588 7.4 8.20588C5.92 8.20588 4.625 9.48235 4.625 10.9412C4.625 12.4 5.92 13.6765 7.4 13.6765C8.88 13.6765 10.175 12.4 10.175 10.9412ZM31.45 16.4118C31.45 11.3059 27.38 7.29412 22.2 7.29412C17.02 7.29412 12.95 11.3059 12.95 16.4118C12.95 21.5176 17.02 25.5294 22.2 25.5294C27.38 25.5294 31.45 21.5176 31.45 16.4118Z"
-                                fill="#B2B9BB" />
-                        </svg>
-
-                        <div class="absolute -bottom-1 -right-1 rounded-full bgc-green text-white p-0.5">
-                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
-                                    d="M12 4v16m8-8H4" />
-                            </svg>
-                        </div>
-                    </div>
-                    <span class="text-xsmall text-black-light ">Add Image</span>
-                </div>
-
-                <!-- Second Placeholder (Visual only, to match the 'empty' state look, or functional?)
-                     The design shows TWO empty boxes. Even if we have 0 images, showing 2 boxes implies we can upload multiple.
-                     We only show the second empty box if we have FEW images, to urge the user to add more?
-                     Or strictly follow the "0 uploaded" state.
-                     If 0 uploaded: Show Box 1 + Box 2.
-                     If >0 uploaded: Show Images + Box 1 (as "Add more").
-                -->
-                <div v-if="uploadedImages.length === 0" @click="triggerUpload"
                     class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
                     <div class="relative mb-2">
                         <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -190,7 +180,6 @@ const handleImageError = (event: Event, index: number) => {
 
             </div>
         </div>
-        <AdImageTips :image-count="uploadedImages.length" />
         <div class="mt-8">
             <AdVisibilityGuide :title="title" :description="description" />
         </div>

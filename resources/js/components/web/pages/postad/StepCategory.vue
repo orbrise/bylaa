@@ -50,6 +50,14 @@ const title = computed({
     get: () => props.title,
     set: (value: string) => emit('update:title', value),
 });
+
+// Helper function to check if icon is valid HTML (SVG or image) vs plain text/slug
+const hasValidIcon = (icon: string | undefined | null): boolean => {
+    if (!icon || !icon.trim()) return false;
+    // Check if it contains HTML tags (SVG or img)
+    const trimmedIcon = icon.trim();
+    return trimmedIcon.includes('<svg') || trimmedIcon.includes('<SVG') || trimmedIcon.includes('<img') || trimmedIcon.includes('<IMG');
+};
 </script>
 
 <template>
@@ -97,11 +105,15 @@ const title = computed({
             <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <button v-for="category in categories" :key="category.id"
                     @click="emit('select-main-category', category)"
-                    class="flex  items-center gap-2 rounded-sm border border-grey-lightest bg-white px-2  transition-colors ">
-                    <div v-if="category.icon" class="flex items-center justify-center rounded-full p-1.5"
+                    class="flex  items-center gap-2 rounded-sm border border-grey-lightest bg-white px-2  py-1 transition-colors ">
+                    <div v-if="hasValidIcon(category.icon)" class="flex items-center justify-center rounded-full p-1.5"
                         :style="{ backgroundColor: category.color || '#f3f4f6' }">
                         <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
                             v-html="category.icon"></div>
+                    </div>
+                    <div v-else class="flex items-center justify-center rounded-full p-1.5 h-6 w-6"
+                        :style="{ backgroundColor: category.color || '#f3f4f6' }">
+                        <span class="text-xs font-semibold text-white">{{ category.name ? category.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <span class="text-nsmall font-medium text-black-light text-center">
                         {{ category.name }}
@@ -125,11 +137,15 @@ const title = computed({
             <!-- Show nested subcategories if a subcategory with children is selected -->
             <div v-if="selectedSubcategory && nestedSubcategories.length > 0" class="space-y-4">
                 <div class="flex items-center gap-2 mb-4">
-                    <div v-if="selectedSubcategory.icon"
+                    <div v-if="hasValidIcon(selectedSubcategory.icon)"
                         class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedSubcategory.color || '#f3f4f6' }">
                         <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
                             v-html="selectedSubcategory.icon"></div>
+                    </div>
+                    <div v-else class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
+                        :style="{ backgroundColor: selectedSubcategory.color || '#f3f4f6' }">
+                        <span class="text-sm font-semibold text-white">{{ selectedSubcategory.name ? selectedSubcategory.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <div class="flex gap-2 items-center">
                         <span class="text-nlarge font-medium text-black-light">
@@ -170,11 +186,15 @@ const title = computed({
                     {{ selectedCategory.name }}
                 </h3> -->
                 <div class="flex items-center gap-2 bg-blue-50 p-2">
-                    <div v-if="selectedCategory.icon"
+                    <div v-if="hasValidIcon(selectedCategory.icon)"
                         class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
                         <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
                             v-html="selectedCategory.icon"></div>
+                    </div>
+                    <div v-else class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
+                        :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
+                        <span class="text-sm font-semibold text-white">{{ selectedCategory.name ? selectedCategory.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <div class="flex gap-2 items-center">
                         <span class="text-nlarge text-black-light">

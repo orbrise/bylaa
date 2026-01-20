@@ -19,7 +19,9 @@ class PackageController extends Controller
         $adId = $request->query('adId');
         $ad = null;
         if ($adId) {
-            $ad = Ad::with(['category', 'images'])->find($adId);
+            $ad = Ad::with(['category', 'images' => function ($query) {
+                $query->orderBy('is_primary', 'desc')->orderBy('sort_order');
+            }])->find($adId);
         }
 
         // Get promotion packages (recommended + active) - show on top

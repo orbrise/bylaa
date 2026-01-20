@@ -233,7 +233,7 @@ class AdController extends Controller
     public function uploadImages(Request $request)
     {
         $request->validate([
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:5120', // 5MB max
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:5120', // 5MB max
         ]);
 
         $uploadedImages = [];

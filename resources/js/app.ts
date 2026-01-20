@@ -31,5 +31,40 @@ createInertiaApp({
     },
 });
 
-// This will set light / dark mode on page load...
-initializeTheme();
+// Force light mode for web pages (non-admin)
+if (!window.location.pathname.startsWith('/admin')) {
+    // Remove dark class immediately
+    document.documentElement.classList.remove('dark');
+
+    // Override any system preference for web pages
+    const style = document.createElement('style');
+    style.id = 'force-light-mode';
+    style.textContent = 'html { color-scheme: light !important; } html.dark { color-scheme: light !important; }';
+    document.head.appendChild(style);
+
+    // Prevent dark mode from being added - continuous monitoring
+    const preventDarkMode = () => {
+        if (document.documentElement.classList.contains('dark')) {
+            document.documentElement.classList.remove('dark');
+        }
+    };
+
+    // Run immediately
+    preventDarkMode();
+
+    // Set up aggressive observer
+    const observer = new MutationObserver(() => {
+        preventDarkMode();
+    });
+
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class']
+    });
+
+    // Periodic check as backup
+    setInterval(preventDarkMode, 100);
+} else {
+    // This will set light / dark mode on page load for admin pages...
+    initializeTheme();
+}

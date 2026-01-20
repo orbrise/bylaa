@@ -7,6 +7,12 @@ export function updateTheme(value: Appearance) {
         return;
     }
 
+    // Prevent dark mode for web pages (non-admin)
+    if (!window.location.pathname.startsWith('/admin')) {
+        document.documentElement.classList.remove('dark');
+        return;
+    }
+
     if (value === 'system') {
         const mediaQueryList = window.matchMedia(
             '(prefers-color-scheme: dark)',
@@ -49,6 +55,11 @@ const getStoredAppearance = () => {
 };
 
 const handleSystemThemeChange = () => {
+    // Don't handle system theme changes for web pages
+    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
+        return;
+    }
+    
     const currentAppearance = getStoredAppearance();
 
     updateTheme(currentAppearance || 'system');
@@ -56,6 +67,12 @@ const handleSystemThemeChange = () => {
 
 export function initializeTheme() {
     if (typeof window === 'undefined') {
+        return;
+    }
+
+    // Don't initialize theme for web pages (non-admin)
+    if (!window.location.pathname.startsWith('/admin')) {
+        document.documentElement.classList.remove('dark');
         return;
     }
 
