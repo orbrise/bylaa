@@ -258,9 +258,8 @@ const tips = [
             <!-- Right Column: Neutral Background Advice -->
             <div class="flex flex-col items-center justify-between pb-4">
                 <div class="w-full flex flex-col items-center gap-6">
-                    <div class="relative inline-block px-4 pb-1">
-                        <h3
-                            class="text-medium sm:text-large font-medium text-black-dark text-center underline decoration-blue-500 underline-offset-4">
+                    <div class="relative inline-block px-4 ">
+                        <h3 class="text-medium sm:text-large font-medium text-black-dark text-center ">
                             Neutral Background
                         </h3>
                     </div>

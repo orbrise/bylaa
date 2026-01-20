@@ -139,6 +139,14 @@
         background-color: #7b7bff;
     }
 
+    .custom-check-indicator {
+        @apply flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-xs border border-transparent bg-gray-200 transition-all;
+    }
+
+    .custom-check-indicator.active {
+        @apply bg-linear-to-r from-[#FF7262] to-[#FFA662] border-transparent;
+    }
+
     .bgc-user-btn {
         background-color: #1abcfe;
     }
@@ -538,6 +546,9 @@
     .myboxpd {
         padding: 0px 5.3125rem;
     }
+    .myboxpd2 {
+        padding: 0px 10.3125rem;
+    }
 
     .recent-heading {
         font-size: 1.3rem;
@@ -547,6 +558,9 @@
 
     @media (max-width: 768px) {
         .myboxpd {
+            padding: 0px 1rem;
+        }
+        .myboxpd2 {
             padding: 0px 1rem;
         }
     }

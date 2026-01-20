@@ -27,7 +27,7 @@ const handleSubmit = () => {
 </script>
 
 <template>
-    <div class="mt-8 flex justify-center">
+    <div class="my-8 flex justify-center">
         <button v-if="currentStep > 1" @click="handlePrevious"
             class="mr-4 rounded-md border border-gray-300 bg-white px-6 py-2 text-gray-700 hover:bg-gray-50">
             Previous
