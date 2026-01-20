@@ -19,7 +19,10 @@ class AdminAdController extends Controller
     public function index(Request $request): Response
     {
         $ads = Ad::query()
-            ->with(['user', 'category'])
+            ->with(['user', 'category', 'images' => function ($query) {
+                $query->orderBy('is_primary', 'desc')->orderBy('sort_order')->limit(1);
+            }])
+            ->withCount('images')
             ->when($request->search, function ($query, $search) {
                 $query->where('title', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%");
