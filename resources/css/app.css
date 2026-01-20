@@ -546,7 +546,7 @@
     .myboxpd {
         padding: 0px 5.3125rem;
     }
-    .myboxpd2 {
+    .pageboxpd {
         padding: 0px 10.3125rem;
     }
 
@@ -560,7 +560,7 @@
         .myboxpd {
             padding: 0px 1rem;
         }
-        .myboxpd2 {
+        .pageboxpd {
             padding: 0px 1rem;
         }
     }
