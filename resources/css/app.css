@@ -391,6 +391,10 @@
         border-color: #dbe6f0;
     }
 
+    .border-gray-darkest {
+        border-color: #BABABA;
+    }
+
     .border-orange {
         border-color: #ff7262;
     }
@@ -446,6 +450,7 @@
     .bgc-gray-light {
         background-color: #E7E7E7;
     }
+
 
     .bgc-black-light {
         background-color: #445f77;

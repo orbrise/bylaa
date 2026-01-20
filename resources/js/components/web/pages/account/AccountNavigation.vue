@@ -96,17 +96,24 @@ const isActive = (href: string) => {
 
     return false;
 };
+const adsCount = computed(() => {
+    // Try to get count from various possible Inertia prop locations
+    return page.props.ads_count ||
+        (page.props.ads as any)?.length ||
+        (page.props.pagination as any)?.total ||
+        0;
+});
 </script>
 
 <template>
     <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <nav class="">
             <Link v-for="item in menuItems" :key="item.href" :href="item.href"
-                class="flex gap-2 items-center justify-between px-4 py-2 transition-colors" :class="isActive(item.href)
+                class="flex gap-2 items-center  justify-between px-4 py-2 transition-colors" :class="isActive(item.href)
                     ? ' '
                     : 'text-black-light'
                     ">
-                <!-- Badge -->
+                <!-- Badge (Active Indicator) -->
                 <svg v-if="item.badge && isActive(item.href)" width="13" height="13" viewBox="0 0 14 15" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -220,7 +227,14 @@ const isActive = (href: string) => {
                             fill="currentColor" />
                     </svg>
 
-                    <span :class="isActive(item.href) ? 'text-orange text-nsmall' : 'text-black-light text-small'">{{ item.title }}</span>
+                    <span :class="isActive(item.href) ? 'text-orange text-nsmall' : 'text-black-light text-small'">{{
+                        item.title }}</span>
+                </div>
+
+                <!-- Ad Count Badge -->
+                <div v-if="item.title === 'My Ads' && adsCount > 0"
+                    class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
+                    {{ adsCount }}
                 </div>
             </Link>
         </nav>

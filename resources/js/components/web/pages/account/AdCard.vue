@@ -58,247 +58,190 @@ const handlePackageClick = (pkg: SimplePackage) => {
 </script>
 
 <template>
-    <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
-        <div class="flex flex-col lg:flex-row gap-6">
+    <div class="bg-white border border-gray-darkest rounded-lg overflow-hidden flex flex-col mb-4 p-4 ">
+        <!-- Main Ad Content (Image + Info) -->
+        <div class="flex flex-col xl:flex-row  ">
             <!-- Image Section -->
-            <div class="relative shrink-0">
-                <div class="w-full lg:w-48 h-48 bg-gray-100 rounded-lg overflow-hidden">
-                    <img
-                        :src="ad.image"
-                        :alt="ad.title"
-                        class="w-full h-full object-cover"
-                        onerror="this.src='https://via.placeholder.com/200'"
-                    />
-                </div>
-                <!-- Image Count Badge -->
-                <div
-                    class="absolute bottom-2 right-2 bg-gray-800 bg-opacity-75 text-white text-xs px-2 py-1 rounded-full flex items-center space-x-1"
-                >
-                    <svg
-                        class="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                    </svg>
-                    <span>{{ ad.imageCount }}</span>
+            <div class="relative h-full w-full xl:h-52 xl:w-64     ">
+                <div class="w-full h-full rounded-sm bg-gray-100 overflow-hidden">
+                    <img :src="ad.image" :alt="ad.title" class="w-full h-full "
+                        onerror="this.src='https://via.placeholder.com/200'" />
                 </div>
             </div>
 
             <!-- Content Section -->
-            <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between mb-2">
-                    <Link
-                        :href="`/ad/${ad.slug || ad.id}`"
-                        class="text-xl font-bold text-gray-900 hover:text-blue-600 transition-colors"
-                    >
+            <div class="flex-1 flex flex-col rounded-sm   ps-5 pe-2 py-2  min-w-0 bg-[#F5F8FC]/50">
+                <div class="flex justify-between  items-center xl:items-start mt-2 xl:mt-0 mb-3">
+                    <Link :href="`/ad/${ad.slug || ad.id}`"
+                        class="text-large font-medium text-black-light  xl:mt-6   uppercase line-clamp-1">
                         {{ ad.title }}
                     </Link>
-                    <button
-                        @click="showDetails = !showDetails"
-                        class="text-blue-600 hover:text-blue-700 font-medium flex items-center space-x-1 shrink-0 ml-4"
-                    >
-                        <span>Details</span>
-                        <svg
-                            class="w-4 h-4 transition-transform"
-                            :class="{ 'rotate-180': showDetails }"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
+                    <button class="bg-[#237CCA] text-white p-1 rounded-full  shrink-0 ml-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 9l-7 7-7-7"
-                            />
+                                d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
                         </svg>
                     </button>
                 </div>
 
-                <p class="text-gray-600 mb-3 line-clamp-2">
+                <p class="text-black-light mb-2 line-clamp-2 text-normal  leading-relaxed">
                     {{ ad.description }}
                 </p>
 
-                <div class="space-y-2 mb-4">
-                    <div class="text-sm text-gray-600">
-                        Category: {{ ad.category }}
-                    </div>
-                    <div class="flex items-center space-x-1 text-sm text-gray-600">
-                        <svg
-                            class="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                            />
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                        </svg>
-                        <span>{{ ad.location }}</span>
+                <div class="mb-auto">
+                    <div class="text-normal text-black-light  mb-4">
+                        Category {{ ad.category }}
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 mb-4">
-                    <span
-                        class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium"
-                    >
-                        Visibility: {{ ad.visibility }}
-                    </span>
-                    <span
-                        class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium"
-                    >
-                        Status: {{ ad.status }}
-                    </span>
-                </div>
+                <!-- Footer Section: Location, Stats and Details -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mt-2">
+                    <div class="flex items-center flex-wrap  gap-4">
+                        <!-- Location -->
+                        <div class="flex items-center space-x-1  text-black-light font-medium">
+                            <svg width="15" height="18" viewBox="0 0 15 18" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M15 14.375C15 16.25 11.6425 17.5 7.5 17.5C3.3575 17.5 0 16.25 0 14.375C0 12.5 3.3575 11.25 7.5 11.25C11.6425 11.25 15 12.5 15 14.375Z"
+                                    fill="url(#paint0_radial_1466_1746)" />
+                                <path
+                                    d="M7.5 0C5.8424 0 4.25269 0.65848 3.08058 1.83058C1.90848 3.00269 1.25 4.5924 1.25 6.25C1.25 7.68 2.0625 9.1875 2.99125 10.465C3.9375 11.7687 5.0875 12.9475 5.92375 13.74C6.34808 14.146 6.91272 14.3726 7.5 14.3726C8.08728 14.3726 8.65192 14.146 9.07625 13.74C9.9125 12.9475 11.0625 11.7687 12.0088 10.465C12.9363 9.1875 13.75 7.68 13.75 6.25C13.75 5.42924 13.5883 4.61651 13.2742 3.85823C12.9602 3.09994 12.4998 2.41095 11.9194 1.83058C11.3391 1.25022 10.6501 0.789845 9.89177 0.475753C9.13349 0.161661 8.32076 0 7.5 0Z"
+                                    fill="url(#paint1_linear_1466_1746)" />
+                                <path
+                                    d="M9.375 6.25C9.375 6.74728 9.17746 7.22419 8.82583 7.57583C8.47419 7.92746 7.99728 8.125 7.5 8.125C7.00272 8.125 6.52581 7.92746 6.17417 7.57583C5.82254 7.22419 5.625 6.74728 5.625 6.25C5.625 5.75272 5.82254 5.27581 6.17417 4.92417C6.52581 4.57254 7.00272 4.375 7.5 4.375C7.99728 4.375 8.47419 4.57254 8.82583 4.92417C9.17746 5.27581 9.375 5.75272 9.375 6.25Z"
+                                    fill="url(#paint2_linear_1466_1746)" />
+                                <defs>
+                                    <radialGradient id="paint0_radial_1466_1746" cx="0" cy="0" r="1"
+                                        gradientUnits="userSpaceOnUse"
+                                        gradientTransform="translate(6.9625 13.3325) rotate(-10.024) scale(11.9684 4.9956)">
+                                        <stop stop-color="#7B7BFF" />
+                                        <stop offset="0.502" stop-color="#A3A3FF" />
+                                        <stop offset="1" stop-color="#CEB0FF" />
+                                    </radialGradient>
+                                    <linearGradient id="paint1_linear_1466_1746" x1="-1.48375" y1="-4.10625"
+                                        x2="8.71125" y2="12.1687" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#F97DBD" />
+                                        <stop offset="1" stop-color="#D7257D" />
+                                    </linearGradient>
+                                    <linearGradient id="paint2_linear_1466_1746" x1="5.8425" y1="6.41625" x2="7.795"
+                                        y2="8.44625" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#FDFDFD" />
+                                        <stop offset="1" stop-color="#FECBE6" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
 
-                <!-- Statistics -->
-                <div class="flex items-center space-x-6 pt-4 border-t border-gray-200">
-                    <div class="flex items-center space-x-2 text-gray-600">
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                            />
-                        </svg>
-                        <span class="text-sm">{{ ad.views }}</span>
+                            <span class="text-base  ">{{ ad.location }}</span>
+                        </div>
+
+                        <!-- Stats Row -->
+                        <div class="flex items-center space-x-3">
+                            <!-- Views -->
+                            <div class="flex items-center space-x-1 bg-white px-3 py-1 rounded-full shadow-xs ">
+                                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                        d="M9.4973 0.188717C10.2381 0.0395399 10.994 -0.0215529 11.7491 0.00670936C11.9236 0.013488 12.089 0.0858227 12.2125 0.209267C12.3359 0.332712 12.4082 0.498179 12.415 0.672625C12.4323 1.08171 12.4344 1.9435 12.233 2.9246C12.1146 3.50327 11.4187 3.66014 11.035 3.27619L10.4812 2.72266C10.2656 2.91778 10.0525 3.11569 9.84194 3.31635C9.29566 3.83666 8.61043 4.52453 8.03238 5.21125C7.5407 5.79541 6.5975 5.79136 6.13586 5.1448C5.84395 4.73488 5.5407 4.33315 5.22646 3.94009C4.5811 4.38182 3.24126 5.39846 1.73503 7.12088C1.64143 7.22777 1.54745 7.33736 1.45308 7.44965C1.35436 7.56688 1.21311 7.64009 1.06042 7.65317C0.907725 7.66626 0.756087 7.61814 0.638864 7.51942C0.52164 7.42069 0.448435 7.27944 0.435352 7.12673C0.422268 6.97403 0.470378 6.82238 0.569098 6.70515C0.668474 6.58767 0.767079 6.47278 0.864914 6.36049C2.47977 4.51384 3.92331 3.42758 4.61836 2.95609C5.10455 2.62646 5.74241 2.74 6.09918 3.18144C6.43712 3.60249 6.76283 4.03323 7.07589 4.47311C7.07798 4.47574 7.08053 4.47799 7.0834 4.47975C7.09008 4.4826 7.09723 4.48417 7.10449 4.48438C7.11263 4.48494 7.1208 4.48367 7.1284 4.48067C7.136 4.47767 7.14283 4.47302 7.1484 4.46704C7.76545 3.7341 8.48477 3.0133 9.04462 2.4797C9.28526 2.2506 9.49817 2.05415 9.66312 1.90478L9.14602 1.3865C8.76209 1.00284 8.91896 0.307166 9.49759 0.188428M9.32079 11.9091C9.28266 11.3862 9.24453 10.4533 9.24453 8.81066C9.24453 7.16797 9.28266 6.2354 9.32079 5.71191C9.36297 5.13122 9.78705 4.67823 10.3902 4.64125C10.5821 4.62969 10.8227 4.6216 11.1223 4.6216C11.4218 4.6216 11.6625 4.62969 11.8543 4.64125C12.4575 4.67823 12.8816 5.13122 12.9237 5.71191C12.9619 6.2354 13 7.16797 13 8.81066C13 10.4533 12.9619 11.3859 12.9237 11.9094C12.8816 12.4901 12.4575 12.9431 11.8543 12.9801C11.6625 12.9916 11.4218 12.9997 11.1223 12.9997C10.8227 12.9997 10.5821 12.9916 10.3902 12.9801C9.78705 12.9431 9.36297 12.4898 9.32079 11.9091ZM0.04911 12.0669C0.0210884 11.7941 0 11.4012 0 10.8332C0 10.2653 0.0210884 9.87237 0.0488211 9.59964C0.106887 9.02473 0.568232 8.6951 1.07349 8.67805C1.34149 8.66976 1.60961 8.6659 1.87774 8.6665C2.22064 8.6665 2.48352 8.67141 2.68198 8.67805C3.18724 8.6951 3.64859 9.02473 3.70665 9.59964C3.73438 9.87237 3.75547 10.2653 3.75547 10.8332C3.75547 11.4012 3.73438 11.7941 3.70694 12.0669C3.64859 12.6418 3.18695 12.9714 2.68198 12.9884C2.48352 12.9951 2.22064 13 1.87774 13C1.53483 13 1.27195 12.9951 1.07349 12.9884C0.568232 12.9714 0.107175 12.6418 0.04911 12.0669ZM4.62212 9.96655C4.62212 10.952 4.65072 11.574 4.68365 11.9649C4.73334 12.5565 5.18631 12.9607 5.75829 12.9858C5.95011 12.9942 6.19335 13 6.49986 13C6.80636 13 7.0496 12.9942 7.24142 12.9856C7.8134 12.9607 8.26637 12.5565 8.31606 11.9649C8.34899 11.574 8.37759 10.952 8.37759 9.96655C8.37759 8.98111 8.34899 8.35911 8.31635 7.96822C8.26637 7.37656 7.81369 6.97238 7.24142 6.94725C7.0496 6.93887 6.80636 6.93309 6.49986 6.93309C6.19335 6.93309 5.95011 6.93887 5.75858 6.94754C5.18631 6.97238 4.73305 7.37656 4.68336 7.96822C4.65101 8.35911 4.62212 8.98111 4.62212 9.96655Z"
+                                        fill="#445F77" />
+                                </svg>
+
+                                <span class="text-sm font-medium text-[#445F77]">{{ ad.views }}</span>
+                            </div>
+                            <!-- Messages -->
+                            <div class="flex items-center space-x-1 bg-white px-3 py-1 rounded-full shadow-xs ">
+                                <svg width="15" height="13" viewBox="0 0 15 13" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M13.9505 0.973959C13.6237 0.664009 13.2348 0.418296 12.8062 0.251099C12.3777 0.0839027 11.9181 -0.00144426 11.4543 1.84885e-05H3.53074C3.06645 1.75033e-05 2.60671 0.0862313 2.17785 0.253724C1.749 0.421217 1.35944 0.6667 1.03148 0.976119C0.703525 1.28554 0.443609 1.65282 0.266614 2.05693C0.0896199 2.46104 -0.000977803 2.89406 7.95853e-06 3.33118V7.98915C-0.000977803 8.42627 0.0896199 8.85928 0.266614 9.2634C0.443609 9.66751 0.703525 10.0348 1.03148 10.3442C1.35944 10.6536 1.749 10.8991 2.17785 11.0666C2.60671 11.2341 3.06645 11.3203 3.53074 11.3203H5.27737L6.73914 12.6895C6.83434 12.7904 6.95203 12.8694 7.08396 12.9224C7.21515 12.9732 7.35458 13 7.49626 13C7.63918 12.9981 7.77662 12.9722 7.90855 12.9224C8.03083 12.8675 8.14235 12.7935 8.23839 12.7036L9.73763 11.2921H11.4843C11.9479 11.2924 12.4071 11.2065 12.8355 11.0394C13.2639 10.8722 13.653 10.6271 13.9805 10.3181C14.3015 10.0067 14.556 9.64015 14.7301 9.23833C14.9055 8.83253 14.9978 8.39849 15 7.96092V3.30295C14.9966 2.8688 14.9022 2.43955 14.7221 2.03987C14.542 1.64019 14.2798 1.27795 13.9505 0.973959ZM4.02549 6.73997C3.77938 6.73997 3.53879 6.67126 3.33415 6.54252C3.12952 6.41379 2.97002 6.23082 2.87584 6.01675C2.78165 5.80267 2.75701 5.56712 2.80503 5.33986C2.85304 5.1126 2.97156 4.90385 3.14559 4.74C3.31961 4.57616 3.54134 4.46458 3.78273 4.41937C4.02411 4.37417 4.27432 4.39737 4.5017 4.48604C4.72908 4.57472 4.92342 4.72488 5.06015 4.91754C5.19689 5.1102 5.26987 5.3367 5.26987 5.56842C5.2679 5.87856 5.13617 6.17547 4.90323 6.39478C4.67029 6.61409 4.35492 6.73811 4.02549 6.73997ZM7.49626 6.73997C7.33284 6.73997 7.17103 6.70966 7.02005 6.65079C6.86908 6.59191 6.7319 6.50561 6.61635 6.39683C6.5008 6.28804 6.40914 6.15889 6.3466 6.01675C6.28407 5.87461 6.25188 5.72227 6.25188 5.56842C6.25188 5.41457 6.28407 5.26222 6.3466 5.12008C6.40914 4.97794 6.5008 4.84879 6.61635 4.74C6.7319 4.63121 6.86908 4.54492 7.02005 4.48604C7.17103 4.42717 7.33284 4.39686 7.49626 4.39686C7.82629 4.39686 8.1428 4.52029 8.37616 4.74C8.60953 4.95971 8.74063 5.2577 8.74063 5.56842C8.74063 5.87913 8.60953 6.17712 8.37616 6.39683C8.1428 6.61653 7.82629 6.73997 7.49626 6.73997ZM10.9595 6.73997C10.7134 6.73997 10.4728 6.67126 10.2682 6.54252C10.0635 6.41379 9.90405 6.23082 9.80987 6.01675C9.71568 5.80267 9.69104 5.56712 9.73906 5.33986C9.78707 5.1126 9.90559 4.90385 10.0796 4.74C10.2536 4.57616 10.4754 4.46458 10.7168 4.41937C10.9581 4.37417 11.2083 4.39737 11.4357 4.48604C11.6631 4.57472 11.8575 4.72488 11.9942 4.91754C12.1309 5.1102 12.2039 5.3367 12.2039 5.56842C12.2019 5.87856 12.0702 6.17547 11.8373 6.39478C11.6043 6.61409 11.2889 6.73811 10.9595 6.73997Z"
+                                        fill="#445F77" />
+                                </svg>
+
+                                <span class="text-sm font-medium text-[#445F77]">{{ ad.messages }}</span>
+                            </div>
+                            <!-- Time/Favorites -->
+                            <div class="flex items-center space-x-1 bg-white px-3 py-1 rounded-full shadow-xs ">
+                                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M0 11.05C0 12.155 0.845 13 1.95 13H11.05C12.155 13 13 12.155 13 11.05V5.85H0V11.05ZM11.05 1.3H9.75V0.65C9.75 0.26 9.49 0 9.1 0C8.71 0 8.45 0.26 8.45 0.65V1.3H4.55V0.65C4.55 0.26 4.29 0 3.9 0C3.51 0 3.25 0.26 3.25 0.65V1.3H1.95C0.845 1.3 0 2.145 0 3.25V4.55H13V3.25C13 2.145 12.155 1.3 11.05 1.3Z"
+                                        fill="#445F77" />
+                                </svg>
+
+                                <span class="text-sm font-medium text-[#445F77]">{{ ad.favorites }}</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex items-center space-x-2 text-gray-600">
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                            />
+
+                    <!-- Details Button -->
+                    <button @click="showDetails = !showDetails"
+                        class="bgc-blue text-nsmall text-white px-2  rounded-full flex  items-center space-x-1 ">
+                        <span>Details</span>
+                        <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': showDetails }" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
-                        <span class="text-sm">{{ ad.messages }}</span>
-                    </div>
-                    <div class="flex items-center space-x-2 text-gray-600">
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-                            />
-                        </svg>
-                        <span class="text-sm">{{ ad.favorites }}</span>
-                    </div>
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Premium Features Banner -->
-        <div v-if="showPackages" class="mt-6 relative overflow-hidden rounded-xl" style="background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);">
+        <div v-if="showPackages" class="mt-10 relative overflow-hidden rounded-lg"
+            style="background: linear-gradient(135deg, #12596F 0%, #228FB0 100%);">
             <!-- Floating Icons (Top Right) -->
             <div v-if="packages.length > 0" class="absolute top-3 right-3 flex items-center gap-2">
-                <div
-                    v-for="(pkg, index) in packages.slice(0, 5)"
-                    :key="`floating-${pkg.id}`"
-                    class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center"
-                >
-                    <div 
-                        v-if="pkg.icon" 
+                <div v-for="(pkg, index) in packages.slice(0, 5)" :key="`floating-${pkg.id}`"
+                    class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                    <div v-if="pkg.icon"
                         class="w-4 h-4 text-white flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:fill-white [&>svg]:stroke-white"
-                        v-html="pkg.icon"
-                    ></div>
-                    <svg 
-                        v-else 
-                        class="w-4 h-4 text-white" 
-                        fill="none" 
-                        stroke="currentColor" 
-                        viewBox="0 0 24 24"
-                    >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        v-html="pkg.icon"></div>
+                    <svg v-else class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                     </svg>
                 </div>
             </div>
 
             <!-- Content -->
-            <div class="relative p-6">
+            <div class="relative px-4 py-3">
                 <!-- Header -->
-                <div class="mb-3 flex items-center gap-2">
-                    <h3 class="text-xl font-bold text-white">Get more views</h3>
-                    <div class="flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
-                        <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                <div class="mb-1 flex items-center gap-1">
+                    <h3 class="text-normal text-white">Get more views</h3>
+                    <div class="flex h-4 w-4 items-center justify-center rounded-full bg-white/20">
+                        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M8.5 0C10.7543 0 12.9163 0.895533 14.5104 2.48959C16.1045 4.08365 17 6.24566 17 8.5C17 10.7543 16.1045 12.9163 14.5104 14.5104C12.9163 16.1045 10.7543 17 8.5 17C6.24566 17 4.08365 16.1045 2.48959 14.5104C0.895533 12.9163 0 10.7543 0 8.5C0 6.24566 0.895533 4.08365 2.48959 2.48959C4.08365 0.895533 6.24566 0 8.5 0ZM9.77491 5.21863C10.4063 5.21863 10.9187 4.7803 10.9187 4.1307C10.9187 3.48111 10.4051 3.04278 9.77491 3.04278C9.14353 3.04278 8.63356 3.48111 8.63356 4.1307C8.63356 4.7803 9.14353 5.21863 9.77491 5.21863ZM9.99711 12.0509C9.99711 11.921 10.042 11.5835 10.0165 11.3916L9.01846 12.5402C8.81205 12.7576 8.55342 12.9081 8.432 12.8681C8.37692 12.8478 8.33087 12.8085 8.30216 12.7573C8.27344 12.7062 8.26395 12.6464 8.27537 12.5888L9.93883 7.33376C10.0748 6.66717 9.70084 6.05885 8.90797 5.98114C8.07139 5.98114 6.84019 6.82987 6.09103 7.90686C6.09103 8.03557 6.06675 8.35612 6.09224 8.54796L7.0891 7.39811C7.29552 7.1832 7.53593 7.03143 7.65735 7.07271C7.71717 7.09418 7.76619 7.13825 7.79388 7.19546C7.82158 7.25266 7.82574 7.31845 7.80548 7.37869L6.1566 12.6082C5.96597 13.2202 6.32658 13.82 7.20081 13.956C8.48786 13.956 9.24795 13.1279 9.99832 12.0509H9.99711Z"
+                                fill="white" />
                         </svg>
+
                     </div>
                 </div>
-                
+
                 <!-- Subtitle -->
-                <p class="mb-4 text-sm text-white/90">
+                <p class="mb-3 text-small  text-white">
                     Add a Premium Feature to stand out in the search results!
                 </p>
 
                 <!-- Feature Buttons -->
                 <div v-if="packages.length > 0" class="flex flex-wrap gap-3">
-                    <button
-                        v-for="(pkg, index) in packages"
-                        :key="pkg.id"
-                        class="group flex items-center gap-2 rounded-lg border-2 bg-white px-4 py-2.5 transition-all hover:bg-gray-50"
-                        :style="getPackageButtonStyle(pkg, index)"
-                        @click="handlePackageClick(pkg)"
-                    >
+                    <button v-for="(pkg, index) in packages" :key="pkg.id"
+                        class="group flex items-center gap-2 rounded-sm border bg-white w-40 py-1.5 justify-center transition-all hover:bg-gray-50"
+                        :style="getPackageButtonStyle(pkg, index)" @click="handlePackageClick(pkg)">
                         <!-- Icon from package data or fallback SVG -->
-                        <div 
-                            v-if="pkg.icon" 
-                            class="h-8 w-8 rounded flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 [&>svg]:fill-white [&>svg]:stroke-white"
-                            :style="getPackageIconStyle(pkg, index)"
-                            v-html="pkg.icon"
-                        ></div>
-                        <div 
-                            v-else 
-                            class="h-8 w-8 rounded flex items-center justify-center"
-                            :style="getPackageIconStyle(pkg, index)"
-                        >
-                            <svg 
-                                class="h-5 w-5" 
-                                fill="none" 
-                                stroke="white" 
-                                viewBox="0 0 24 24"
-                            >
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        <div v-if="pkg.icon"
+                            class="h-6 w-6 rounded flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 [&>svg]:fill-white [&>svg]:stroke-white"
+                            :style="getPackageIconStyle(pkg, index)" v-html="pkg.icon"></div>
+                        <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
+                            :style="getPackageIconStyle(pkg, index)">
+                            <svg class="h-4 w-4" fill="none" stroke="white" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                             </svg>
                         </div>
-                        <span class="text-sm font-medium text-gray-700">{{ pkg.title }}</span>
+                        <span class="text-small font-medium text-black-light">{{ pkg.title }}</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 </template>
-

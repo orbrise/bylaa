@@ -120,9 +120,9 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
 
         <!-- Navigation Tabs -->
         <div class="border-b border-gray-200 overflow-x-auto">
-            <nav class="flex space-x-4 min-w-max">
+            <nav class="flex  min-w-max">
                 <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id"
-                    class="px-4 py-3  text-small border-b-2 transition-colors" :class="activeTab === tab.id
+                    class="px-3 py-3  mx-auto md:mx-0 text-small border-b-2 transition-colors" :class="activeTab === tab.id
                         ? 'border-orange text-orange'
                         : 'border-transparent text-gray-light'
                         ">
@@ -136,12 +136,12 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
             <div class="text-black-dark text-small">
                 {{ totalAds }} Total ads
             </div>
-            <div class="flex items-center space-x-2 w-full sm:w-auto">
+            <div class="flex  items-center space-x-2 w-full sm:w-auto">
                 <!-- Search Bar -->
                 <div class="relative flex-1 sm:flex-initial">
                     <input v-model="searchQuery" type="text" placeholder="Search"
-                        class="pl-10 pr-4 py-1 border border-gray-lightest rounded-md w-full sm:w-64" />
-                    <svg class="w-4 h-4 text-gray-light absolute left-3 top-1/2 transform -translate-y-1/2" fill="none"
+                        class="pl-10 pr-4 py-1 border border-gray-lightest rounded-sm  w-40 md:w-48" />
+                    <svg class="w-5 h-5 text-gray-light absolute left-3 top-1/2 transform -translate-y-1/2" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -149,15 +149,16 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
                 </div>
 
                 <!-- Sort By -->
-                <button
-                    class="flex items-center space-x-2 px-4 md:px-10 py-2 border border-gray-lightest rounded-lg transition-colors">
-                    <svg class="w-5 h-5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
-                    </svg>
-                    <span class="text-small text-black-light">
+                <button class="flex items-center space-x-2  px-2 md:px-4 py-2   bgc-blue  rounded-sm transition-colors">
+                    <span class="text-small text-white">
                         Sort by default (oldest first)
                     </span>
+                    <svg width="15" height="15" viewBox="0 0 20 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M17 0V12H20L16 17L12 12H15V0H17ZM9 14V16H0V14H9ZM11 7V9H0V7H11ZM11 0V2H0V0H11Z"
+                            fill="white" />
+                    </svg>
+
+
                 </button>
             </div>
         </div>
