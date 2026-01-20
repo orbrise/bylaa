@@ -13,7 +13,7 @@
                 </Link>
             </div>
         </div>
-        <div class="container myboxpd2 mx-auto  ">
+        <div class="container pageboxpd mx-auto  ">
             <!-- Ad Summary Section -->
             <AdSummary :ad="ad" />
 
