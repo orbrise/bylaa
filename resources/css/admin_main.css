@@ -3,8 +3,49 @@
 @import 'tailwindcss';
 
 @variant hover (&:hover);
-@variant dark (&:where(.dark, .dark *));
+/* Dark mode permanently disabled - dark variant removed */
+/* @variant dark (&:where(.dark, .dark *)); */
 @variant group-hover (.group:hover &);
+
+/* Disable all dark mode styles - override any .dark selectors - AGGRESSIVE */
+@layer base {
+  html {
+    color-scheme: light !important;
+    background-color: white !important;
+  }
+
+  html.dark,
+  html.dark *,
+  html.dark body,
+  html.dark body * {
+    color-scheme: light !important;
+    background-color: white !important;
+  }
+}
+
+/* Override all .dark selectors to prevent dark mode styles - AGGRESSIVE */
+@layer utilities {
+
+  /* Make all .dark selectors completely ineffective */
+  html.dark,
+  html.dark *,
+  .dark,
+  .dark * {
+    color-scheme: light !important;
+    background-color: inherit !important;
+  }
+
+  /* Override specific dark mode utilities */
+  html.dark body {
+    background-color: white !important;
+    color: inherit !important;
+  }
+
+  /* Prevent any dark mode text colors */
+  html.dark * {
+    color: inherit !important;
+  }
+}
 
 @theme {
   --font-*: initial;

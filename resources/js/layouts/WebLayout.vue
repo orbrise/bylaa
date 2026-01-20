@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
 import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
 
@@ -25,19 +25,42 @@ const mainElementClasses = computed(() => {
 });
 
 // Force light mode for website
+let darkModeObserver: MutationObserver | null = null;
+let darkModeInterval: number | null = null;
+
 onMounted(() => {
-    // Remove dark class if present
-    document.documentElement.classList.remove('dark');
-    // Prevent dark mode from being applied
-    const observer = new MutationObserver(() => {
+    // Remove dark class immediately
+    const preventDarkMode = () => {
         if (document.documentElement.classList.contains('dark')) {
             document.documentElement.classList.remove('dark');
         }
+    };
+    
+    // Run immediately
+    preventDarkMode();
+    
+    // Prevent dark mode from being applied - aggressive observer
+    darkModeObserver = new MutationObserver(() => {
+        preventDarkMode();
     });
-    observer.observe(document.documentElement, {
+    darkModeObserver.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['class']
     });
+    
+    // Periodic check as backup
+    darkModeInterval = window.setInterval(preventDarkMode, 100);
+});
+
+onUnmounted(() => {
+    if (darkModeObserver) {
+        darkModeObserver.disconnect();
+        darkModeObserver = null;
+    }
+    if (darkModeInterval !== null) {
+        clearInterval(darkModeInterval);
+        darkModeInterval = null;
+    }
 });
 </script>
 

@@ -7,12 +7,14 @@ export function updateTheme(value: Appearance) {
         return;
     }
 
-    // Prevent dark mode for web pages (non-admin)
-    if (!window.location.pathname.startsWith('/admin')) {
-        document.documentElement.classList.remove('dark');
-        return;
-    }
-
+    // DARK MODE PERMANENTLY DISABLED FOR ALL PAGES
+    // Always remove dark class and ensure light mode
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
+    return;
+    
+    // Old code - disabled
+    /*
     if (value === 'system') {
         const mediaQueryList = window.matchMedia(
             '(prefers-color-scheme: dark)',
@@ -26,6 +28,7 @@ export function updateTheme(value: Appearance) {
     } else {
         document.documentElement.classList.toggle('dark', value === 'dark');
     }
+    */
 }
 
 const setCookie = (name: string, value: string, days = 365) => {
@@ -55,14 +58,20 @@ const getStoredAppearance = () => {
 };
 
 const handleSystemThemeChange = () => {
-    // Don't handle system theme changes for web pages
-    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
-        return;
+    // DARK MODE PERMANENTLY DISABLED FOR ALL PAGES
+    // Always force light mode - ignore system theme changes
+    if (typeof window !== 'undefined') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+        console.log('[useAppearance] System theme change ignored - forcing light mode');
     }
+    return;
     
+    // Old code - disabled
+    /*
     const currentAppearance = getStoredAppearance();
-
     updateTheme(currentAppearance || 'system');
+    */
 };
 
 export function initializeTheme() {
@@ -70,18 +79,18 @@ export function initializeTheme() {
         return;
     }
 
-    // Don't initialize theme for web pages (non-admin)
-    if (!window.location.pathname.startsWith('/admin')) {
-        document.documentElement.classList.remove('dark');
-        return;
-    }
-
-    // Initialize theme from saved preference or default to system...
+    // DARK MODE PERMANENTLY DISABLED FOR ALL PAGES
+    // Always force light mode
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('light');
+    return;
+    
+    // Old code - disabled
+    /*
     const savedAppearance = getStoredAppearance();
     updateTheme(savedAppearance || 'system');
-
-    // Set up system theme change listener...
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    */
 }
 
 const appearance = ref<Appearance>('system');

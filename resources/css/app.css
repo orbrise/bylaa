@@ -2,6 +2,46 @@
 
 @import 'tw-animate-css';
 
+/* Dark mode is permanently disabled - force light mode always - AGGRESSIVE */
+@layer base {
+    html {
+        color-scheme: light !important;
+        background-color: white !important;
+    }
+
+    html.dark,
+    html.dark *,
+    html.dark body,
+    html.dark body * {
+        color-scheme: light !important;
+        background-color: white !important;
+    }
+}
+
+/* Override all .dark selectors to prevent dark mode styles - AGGRESSIVE */
+@layer utilities {
+
+    /* Make all .dark selectors completely ineffective */
+    html.dark,
+    html.dark *,
+    .dark,
+    .dark * {
+        color-scheme: light !important;
+        background-color: inherit !important;
+    }
+
+    /* Override specific dark mode utilities */
+    html.dark body {
+        background-color: white !important;
+        color: inherit !important;
+    }
+
+    /* Prevent any dark mode text colors */
+    html.dark * {
+        color: inherit !important;
+    }
+}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -60,6 +100,7 @@
 
 /* Tailwind v4 border compatibility */
 @layer base {
+
     *,
     ::after,
     ::before,
@@ -277,8 +318,9 @@
     .text-lightest {
         color: #dbe6f0;
     }
-    .border-grey-lightest{
-        border-color:#DBE6F0;
+
+    .border-grey-lightest {
+        border-color: #DBE6F0;
     }
 
     .text-blue-darker {
@@ -302,15 +344,17 @@
     }
 
     .bgc-light-purple {
-        background-color:#7B7BFF;
+        background-color: #7B7BFF;
     }
 
     .border-orange {
         border-color: #ff7262;
     }
+
     .text-orange {
         color: #ff7262;
     }
+
     .bgc-orange {
         background-color: #ff1900;
     }
@@ -351,7 +395,7 @@
         color: #ff7262;
     }
 
-    .bgc-dark-red{
+    .bgc-dark-red {
         background-color: #FF2C2C;
     }
 
@@ -374,6 +418,7 @@
     .bgc-gray-light {
         background-color: #f5f8fc;
     }
+
     .bgc-gray-lighter {
         background-color: #f3f4f7;
     }
@@ -385,28 +430,35 @@
     .text-gray-lighter {
         color: #8b99a6;
     }
-    .text-grey-light{
-        color:#A9B3BF;
+
+    .text-grey-light {
+        color: #A9B3BF;
     }
-    .bgc-gray-light{
+
+    .bgc-gray-light {
         background-color: #E7E7E7;
     }
 
     .bgc-black-light {
         background-color: #445f77;
     }
+
     .text-black-light {
         color: #445f77;
     }
+
     .text-gray-light {
         color: #8596a6;
     }
+
     .text-gray-lighter {
         color: #778899;
     }
+
     .text-gray-normal {
         color: #727677;
     }
+
     .text-black-dark {
         color: #434343;
     }

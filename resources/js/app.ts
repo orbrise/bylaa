@@ -10,7 +10,8 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
-import { initializeTheme } from './composables/useAppearance';
+// Dark mode disabled - no longer importing initializeTheme
+// import { initializeTheme } from './composables/useAppearance';
 
 const appName = import.meta.env.VITE_APP_NAME || 'bylaa';
 
@@ -22,49 +23,112 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(App, props) })
+        const app = createApp({ render: () => h(App, props) })
             .use(plugin)
             .mount(el);
+
+        // Prevent dark mode on every Inertia page change
+        const preventDarkOnNavigate = () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                console.log('[app.ts] Dark mode prevented on page navigation');
+            }
+        };
+
+        // Watch for Inertia navigation events
+        window.addEventListener('popstate', preventDarkOnNavigate);
+
+        // Also check after a short delay to catch any async dark mode initialization
+        setTimeout(preventDarkOnNavigate, 100);
+        setTimeout(preventDarkOnNavigate, 500);
+        setTimeout(preventDarkOnNavigate, 1000);
+
+        return app;
     },
     progress: {
         color: '#4B5563',
     },
 });
 
-// Force light mode for web pages (non-admin)
-if (!window.location.pathname.startsWith('/admin')) {
-    // Remove dark class immediately
-    document.documentElement.classList.remove('dark');
+// Force light mode for ALL pages (dark mode permanently disabled)
+// This runs after DOM is ready as additional protection
 
-    // Override any system preference for web pages
-    const style = document.createElement('style');
-    style.id = 'force-light-mode';
-    style.textContent = 'html { color-scheme: light !important; } html.dark { color-scheme: light !important; }';
-    document.head.appendChild(style);
+// Override matchMedia again (in case it was reset)
+const originalMatchMedia = window.matchMedia;
+Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: function (query: string) {
+        if (query === '(prefers-color-scheme: dark)' || query.includes('prefers-color-scheme: dark')) {
+            return {
+                matches: false, // ALWAYS return false
+                media: query,
+                onchange: null,
+                addListener: function () { },
+                removeListener: function () { },
+                addEventListener: function () { },
+                removeEventListener: function () { },
+                dispatchEvent: function () { return false; }
+            };
+        }
+        return originalMatchMedia.call(window, query);
+    }
+});
 
-    // Prevent dark mode from being added - continuous monitoring
-    const preventDarkMode = () => {
+// Remove dark class immediately and add light class
+const preventDarkMode = () => {
+    if (document.documentElement) {
         if (document.documentElement.classList.contains('dark')) {
             document.documentElement.classList.remove('dark');
         }
-    };
+        if (!document.documentElement.classList.contains('light')) {
+            document.documentElement.classList.add('light');
+        }
+    }
+};
 
-    // Run immediately
+// Override any system preference with CSS
+const style = document.createElement('style');
+style.id = 'force-light-mode';
+style.textContent = `
+    html { 
+        color-scheme: light !important; 
+        background-color: white !important;
+    } 
+    html.dark { 
+        color-scheme: light !important; 
+        background-color: white !important;
+    }
+    .dark,
+    .dark * {
+        color-scheme: light !important;
+    }
+`;
+document.head.appendChild(style);
+
+// Run immediately
+preventDarkMode();
+
+// Set up aggressive observer with subtree watching
+const observer = new MutationObserver(() => {
     preventDarkMode();
+});
 
-    // Set up aggressive observer
-    const observer = new MutationObserver(() => {
-        preventDarkMode();
-    });
+observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+    subtree: true // Watch entire subtree
+});
 
-    observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class']
-    });
+// Periodic check as backup - very frequent
+setInterval(() => {
+    preventDarkMode();
+    // Console log for debugging (remove in production if needed)
+    if (document.documentElement.classList.contains('dark')) {
+        console.warn('[app.ts] Dark class detected and removed');
+    }
+}, 50);
 
-    // Periodic check as backup
-    setInterval(preventDarkMode, 100);
-} else {
-    // This will set light / dark mode on page load for admin pages...
-    initializeTheme();
-}
+// Console log for verification
+console.log('[app.ts] Dark mode prevention initialized - light mode enforced');

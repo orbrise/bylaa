@@ -7,31 +7,56 @@ import { ref, provide, onMounted, watch, computed } from 'vue'
 
 type Theme = 'light' | 'dark'
 
+// DARK MODE PERMANENTLY DISABLED - Always force light mode
 const theme = ref<Theme>('light')
 const isInitialized = ref(false)
 
-const isDarkMode = computed(() => theme.value === 'dark')
+const isDarkMode = computed(() => false) // Always return false - dark mode disabled
 
 const toggleTheme = () => {
-  theme.value = theme.value === 'light' ? 'dark' : 'light'
+  // Dark mode disabled - do nothing or force light
+  theme.value = 'light'
+  document.documentElement.classList.remove('dark')
+  document.documentElement.classList.add('light')
+  localStorage.setItem('theme', 'light')
+  console.log('[ThemeProvider] Dark mode disabled - forcing light mode')
 }
 
 onMounted(() => {
-  const savedTheme = localStorage.getItem('theme') as Theme | null
-  const initialTheme = savedTheme || 'light' // Default to light theme
-
-  theme.value = initialTheme
+  // Always force light mode - ignore saved theme
+  theme.value = 'light'
   isInitialized.value = true
+  
+  // Immediately remove dark class and ensure light
+  document.documentElement.classList.remove('dark')
+  document.documentElement.classList.add('light')
+  localStorage.setItem('theme', 'light')
+  
+  // Set up observer to prevent dark class
+  const observer = new MutationObserver(() => {
+    if (document.documentElement.classList.contains('dark')) {
+      document.documentElement.classList.remove('dark')
+      document.documentElement.classList.add('light')
+      console.log('[ThemeProvider] Prevented dark mode - removed dark class')
+    }
+  })
+  
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class']
+  })
+  
+  console.log('[ThemeProvider] Dark mode disabled - light mode enforced')
 })
 
 watch([theme, isInitialized], ([newTheme, newIsInitialized]) => {
   if (newIsInitialized) {
-    localStorage.setItem('theme', newTheme)
-    if (newTheme === 'dark') {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
+    // Always force light mode - ignore any theme changes
+    localStorage.setItem('theme', 'light')
+    document.documentElement.classList.remove('dark')
+    document.documentElement.classList.add('light')
+    theme.value = 'light' // Force back to light
+    console.log('[ThemeProvider] Theme change prevented - forcing light mode')
   }
 })
 
