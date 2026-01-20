@@ -274,11 +274,16 @@ const tips = [
                                 <img :src="badImage" alt="Bad Example" class="w-full h-full object-cover">
                             </div>
 
-                            <button @click="toggleBadImage"
-                                class="absolute -top-1 -right-1 h-6 w-6 rounded-full flex items-center justify-center text-white  transition-all "
-                                :class="isBadImageCrossed ? 'bgc-orange' : 'bg-[#FF6D6D]'">
-                                <span class="text-sm font-bold">✕</span>
+                            <button @click="toggleBadImage" class="absolute -top-1 -right-1 h-6 w-6 rounded-full
+           flex items-center justify-center transition-all
+           focus:outline-none" :class="isBadImageCrossed ? 'bgc-orange' : 'bg-[#FF6D6D]'">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
                             </button>
+
                         </div>
                         <!-- Good Example -->
                         <div class="relative h-36 w-36 sm:h-44 sm:w-44">
@@ -287,11 +292,15 @@ const tips = [
                                 <img :src="goodImage" alt="Good Example" class="w-full h-full object-cover">
                             </div>
 
-                            <button @click="toggleGoodImage"
-                                class="absolute -top-1 -right-1 h-6 w-6 rounded-full flex items-center justify-center text-white transition-all "
-                                :class="isGoodImageTicked ? 'bg-green-500' : 'bg-[#00C853]'">
-                                <span class="text-sm font-bold">✓</span>
+                            <button @click="toggleGoodImage" class="absolute -top-1 -right-1 h-6 w-6 rounded-full
+           flex items-center justify-center transition-all
+           focus:outline-none" :class="isGoodImageTicked ? 'bg-green-500' : 'bg-[#00C853]'">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
                             </button>
+
                         </div>
                     </div>
 
