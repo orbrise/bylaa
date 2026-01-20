@@ -157,9 +157,9 @@ const conditions = ['New', 'Used', 'For parts or not working'];
 
             <!-- Price Field -->
             <div class="space-y-1">
-                <label class="block text-small text-gray-dark">Price</label>
+                <label class="block text-small text-gray-dark">Price<span class="text-red-500">*</span></label>
                 <div class="relative">
-                    <input v-model="localData.price" type="text" placeholder="AED Price"
+                    <input v-model="localData.price" type="text" placeholder="AED Price" required
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
                 </div>
@@ -186,8 +186,8 @@ const conditions = ['New', 'Used', 'For parts or not working'];
 
             <!-- Phone Number Field -->
             <div class="space-y-1">
-                <label class="block text-small text-gray-dark">Phone number</label>
-                <input v-model="localData.phoneNumber" type="tel" placeholder="Phone number"
+                <label class="block text-small text-gray-dark">Phone number<span class="text-red-500">*</span></label>
+                <input v-model="localData.phoneNumber" type="tel" placeholder="Phone number" required
                     class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
             </div>
 

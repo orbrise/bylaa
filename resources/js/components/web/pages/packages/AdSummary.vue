@@ -4,7 +4,7 @@
         <!-- <h2 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white/90">Your Ad</h2> -->
         <div class="flex items-center  gap-4">
             <!-- Ad Image -->
-            <div v-if="ad.images && ad.images.length > 0" class="h-20 w-30 shrink-0 overflow-hidden rounded-lg">
+            <div v-if="ad.images && ad.images.length > 0" class="h-30 w-30 shrink-0 overflow-hidden rounded-lg">
                 <img :src="getImageUrl(ad.images[0])" :alt="ad.title" class="h-full w-full object-cover"
                     @error="handleImageError" />
             </div>

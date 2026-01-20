@@ -24,7 +24,7 @@
                     visibility</p> -->
 
                 <!-- Promotion Packages (2 in 1 row) -->
-                <div v-if="promotionPackages.length > 0" class="my-10 grid gap-4 md:grid-cols-2">
+                <div v-if="promotionPackages.length > 0" class="mb-4 mt-4 grid gap-4 md:grid-cols-2">
                     <div v-for="pkg in promotionPackages" :key="pkg.id" class="flex flex-col">
                         <!-- Package Card -->
                         <div
@@ -91,7 +91,7 @@
                 </div>
 
                 <!-- Simple Packages (3 in 1 row) -->
-                <div v-if="simplePackages.length > 0" class="mb-6 grid gap-4 md:grid-cols-3">
+                <div v-if="simplePackages.length > 0" class=" grid gap-4 md:grid-cols-3">
                     <div v-for="pkg in simplePackages" :key="pkg.id"
                         class="relative rounded-lg p-[1.5px] transition-all"
                         :style="{ background: getSimplePackageGradient(pkg.title) }">
@@ -152,7 +152,7 @@
                 </div>
 
                 <!-- Total Section -->
-                <div class="mt-4 flex items-center justify-between  px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
+                <div class=" flex items-center justify-between  px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
                     <span class="text-normal font-medium text-black-light dark:text-white/90">Total</span>
                     <span class="text-large font-medium text-black-light dark:text-white/90">
                         {{ formatPrice(totalPrice) }} {{ selectedCurrency || 'PKR' }}
@@ -165,7 +165,7 @@
                 </div>
 
                 <!-- Proceed Button -->
-                <div class="mt-10 mb-6 text-center">
+                <div class="mt-4 mb-4 text-center">
                     <button @click="openBoostModal" :disabled="!hasSelectedPackages"
                         class="rounded-sm w-52 py-1 text-normal font-medium text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                         :class="hasSelectedPackages ? 'bgc-light-purple hover:from-purple-700 hover:to-blue-700' : 'bg-gray-400'">

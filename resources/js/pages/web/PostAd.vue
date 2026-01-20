@@ -214,13 +214,50 @@ const isStepValid = (step: number): boolean => {
         case 4:
             return formData.value.uploadedImages.length > 0;
         case 5:
-            const baseValid = (
-                formData.value.price.length > 0 &&
-                formData.value.phoneNumber.length > 0
-            );
-            // Check required custom fields
+            // Check base required fields (price and phone number)
+            // Handle both string and number types for price
+            const priceStr = String(formData.value.price || '').trim();
+            const phoneStr = String(formData.value.phoneNumber || '').trim();
+            const priceValid = priceStr.length > 0;
+            const phoneValid = phoneStr.length > 0;
+            const baseValid = priceValid && phoneValid;
+            
+            // Debug logging
+            if (currentStep.value === 5) {
+                console.log('Step 5 Validation Debug:', {
+                    price: formData.value.price,
+                    phoneNumber: formData.value.phoneNumber,
+                    priceValid,
+                    phoneValid,
+                    baseValid,
+                    customFieldsCount: categoryCustomFields.value?.length || 0,
+                    customFields: categoryCustomFields.value
+                });
+            }
+            
+            // If base fields are not valid, return false immediately
+            if (!baseValid) {
+                return false;
+            }
+            
+            // Check required custom fields only if they exist
+            // If category has no custom fields or no required fields, skip this check
+            if (!categoryCustomFields.value || categoryCustomFields.value.length === 0) {
+                // No custom fields - only base fields required
+                console.log('Step 5: No custom fields - validation passed with base fields only');
+                return true;
+            }
+            
             const requiredFields = categoryCustomFields.value.filter(customField => customField.is_required);
-            const requiredCustomFieldsValid = requiredFields.length === 0 || requiredFields
+            
+            // If there are no required custom fields, only base validation is needed
+            if (requiredFields.length === 0) {
+                console.log('Step 5: No required custom fields - validation passed with base fields only');
+                return true;
+            }
+            
+            // Validate each required custom field
+            const requiredCustomFieldsValid = requiredFields
                 .every(customField => {
                     const value = formData.value.attributes[customField.slug];
                     // For boolean/checkbox fields, check if value is explicitly set (true or false)
@@ -236,7 +273,16 @@ const isStepValid = (step: number): boolean => {
                     // For other fields, check if value exists and is not empty
                     return value !== null && value !== undefined && value !== '';
                 });
-            return baseValid && requiredCustomFieldsValid;
+            
+            console.log('Step 5: Required custom fields validation:', {
+                requiredFieldsCount: requiredFields.length,
+                requiredCustomFieldsValid,
+                finalResult: baseValid && requiredCustomFieldsValid
+            });
+            
+            const finalResult = baseValid && requiredCustomFieldsValid;
+            console.log('Step 5 Final Validation Result:', finalResult);
+            return finalResult;
         case 6:
             const addressValid = (
                 formData.value.address.trim().length > 0 &&
@@ -263,8 +309,32 @@ const isStepCompleted = (step: number): boolean => {
 };
 
 // Computed property for current step validity (reactive)
+// Explicitly track all dependencies to ensure reactivity
 const currentStepValid = computed(() => {
-    return isStepValid(currentStep.value);
+    // Access step first
+    const step = currentStep.value;
+    
+    // For step 5, explicitly access all dependencies to ensure reactivity
+    if (step === 5) {
+        // Access all step 5 dependencies
+        const price = formData.value.price;
+        const phoneNumber = formData.value.phoneNumber;
+        const attributes = formData.value.attributes;
+        const customFields = categoryCustomFields.value;
+        
+        // Log for debugging
+        const isValid = isStepValid(step);
+        console.log('[currentStepValid computed] Step 5 validation:', {
+            step,
+            price,
+            phoneNumber,
+            customFieldsCount: customFields?.length || 0,
+            isValid
+        });
+        return isValid;
+    }
+    
+    return isStepValid(step);
 });
 
 // ============================================
@@ -705,17 +775,26 @@ watch(() => formData.value.categoryId, async (newCategoryId) => {
 });
 
 // Watch formData changes to ensure validation updates reactively
-watch(() => [
-    formData.value.address,
-    formData.value.city,
-    formData.value.postalCode,
-    formData.value.price,
-    formData.value.phoneNumber,
-    formData.value.attributes
+watch([
+    () => formData.value.address,
+    () => formData.value.city,
+    () => formData.value.postalCode,
+    () => formData.value.price,
+    () => formData.value.phoneNumber,
+    () => formData.value.attributes,
+    () => categoryCustomFields.value, // Add categoryCustomFields to trigger validation updates
+    () => currentStep.value // Also watch current step
 ], () => {
-    // Force reactivity update by accessing currentStepValid
+    // Force reactivity update - accessing currentStepValid will trigger re-evaluation
     // This ensures the Next button state updates when form data changes
-}, { deep: true });
+    if (currentStep.value === 5) {
+        console.log('Step 5: Form data changed, re-validating...', {
+            price: formData.value.price,
+            phoneNumber: formData.value.phoneNumber,
+            isValid: currentStepValid.value
+        });
+    }
+}, { deep: true, immediate: true });
 
 onMounted(async () => {
     await loadDraftData();
