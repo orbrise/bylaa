@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 interface Props {
     title?: string;
@@ -10,6 +10,20 @@ const props = withDefaults(defineProps<Props>(), {
     title: '',
     description: '',
 });
+
+// Image Comparison State
+const badImage = ref('https://placehold.co/400x400/eeeeee/999999?text=Bad+Example');
+const goodImage = ref('https://placehold.co/400x400/eeeeee/999999?text=Good+Example');
+const isBadImageCrossed = ref(false);
+const isGoodImageTicked = ref(false);
+
+const toggleBadImage = () => {
+    isBadImageCrossed.value = !isBadImageCrossed.value;
+};
+
+const toggleGoodImage = () => {
+    isGoodImageTicked.value = !isGoodImageTicked.value;
+};
 
 // Calculate visibility score based on title and description
 const visibilityScore = computed(() => {
@@ -200,14 +214,14 @@ const tips = [
                     <span class="text-[11px] font-medium text-gray-light">very high</span>
                 </div>
 
-                <p class="max-w-xs sm:max-w-sm mx-auto text-small text-gray-500 text-center">
+                <p class="md:max-w-md max-w-sm mx-auto text-small text-gray-500 text-start">
                     Your score affects your predicted position in the search results! To improve it, check the tips
                     below.
                 </p>
 
                 <!-- Tips List -->
                 <ul class="space-y-4 pt-2">
-                    <li v-for="(tip, index) in tips" :key="index" class="flex gap-4 items-start">
+                    <li v-for="(tip, index) in tips" :key="index" class="flex gap-2 items-start">
                         <div class=" pt-0.5">
                             <svg v-if="tip.icon === 'stack'" width="20" height="20" viewBox="0 0 24 24" fill="none"
                                 stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -245,27 +259,39 @@ const tips = [
             <div class="flex flex-col items-center justify-between pb-4">
                 <div class="w-full flex flex-col items-center gap-6">
                     <div class="relative inline-block px-4 pb-1">
-                        <h3 class="text-medium sm:text-large font-medium text-black-dark text-center">Neutral Background
+                        <h3
+                            class="text-medium sm:text-large font-medium text-black-dark text-center underline decoration-blue-500 underline-offset-4">
+                            Neutral Background
                         </h3>
                     </div>
 
                     <!-- Image Comparison -->
                     <div class="flex flex-col sm:flex-row gap-6 pt-4">
                         <!-- Bad Example -->
-                        <div
-                            class="relative h-36 w-36 sm:h-44 sm:w-44 rounded-lg bg-gray-100 flex items-center justify-center">
-                            <div
-                                class="absolute -top-3 -right-3 h-8 w-8 rounded-full bgc-orange flex items-center justify-center text-white border-4 border-white">
-                                <span class="text-lg font-bold">✕</span>
+                        <div class="relative h-36 w-36 sm:h-44 sm:w-44">
+                            <div class="w-full h-full rounded-sm bg-gray-100 flex items-center justify-center overflow-hidden"
+                                :class="{ 'opacity-50 grayscale': isBadImageCrossed }">
+                                <img :src="badImage" alt="Bad Example" class="w-full h-full object-cover">
                             </div>
+
+                            <button @click="toggleBadImage"
+                                class="absolute -top-1 -right-1 h-6 w-6 rounded-full flex items-center justify-center text-white  transition-all "
+                                :class="isBadImageCrossed ? 'bgc-orange' : 'bg-[#FF6D6D]'">
+                                <span class="text-sm font-bold">✕</span>
+                            </button>
                         </div>
                         <!-- Good Example -->
-                        <div
-                            class="relative h-36 w-36 sm:h-44 sm:w-44 rounded-lg bg-gray-100 flex items-center justify-center">
-                            <div
-                                class="absolute -top-3 -right-3 h-8 w-8 rounded-full bg-green-500 flex items-center justify-center text-white border-4 border-white">
-                                <span class="text-lg font-bold">✓</span>
+                        <div class="relative h-36 w-36 sm:h-44 sm:w-44">
+                            <div class="w-full h-full rounded-sm bg-gray-100 flex items-center justify-center overflow-hidden"
+                                :class="{ 'ring-2 ring-green-500': isGoodImageTicked }">
+                                <img :src="goodImage" alt="Good Example" class="w-full h-full object-cover">
                             </div>
+
+                            <button @click="toggleGoodImage"
+                                class="absolute -top-1 -right-1 h-6 w-6 rounded-full flex items-center justify-center text-white transition-all "
+                                :class="isGoodImageTicked ? 'bg-green-500' : 'bg-[#00C853]'">
+                                <span class="text-sm font-bold">✓</span>
+                            </button>
                         </div>
                     </div>
 
