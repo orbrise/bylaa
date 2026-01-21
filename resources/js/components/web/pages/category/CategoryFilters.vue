@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
 import { asset } from '@/lib/utils';
+import SearchFilters from './SearchFilters.vue';
 
 interface Props {
     resultsCount?: number;
@@ -56,7 +57,8 @@ onUnmounted(() => {
 <template>
     <div class="flex flex-col md:flex-row justify-evenly items-center gap-y-2">
         <!-- Left Side: Alert Button and Results -->
-        <div class="flex flex-row-reverse md:flex-row lg:flex-row   items-center w-full justify-between md:justify-start lg:justify-start gap-1">
+        <div
+            class="flex flex-row-reverse md:flex-row lg:flex-row   items-center w-full justify-between md:justify-start lg:justify-start gap-1">
             <!-- Set Search Alert Button -->
             <button
                 class="flex items-center gap-1 px-3 text-small text-blue bg-white border border-blue rounded-lg hover:bg-gray-50 transition-colors relative  justify-center md:justify-start py-2">
@@ -126,11 +128,14 @@ onUnmounted(() => {
                                     d="M5 13l4 4L19 7" />
                             </svg>
                             <span :class="{ 'ml-6': viewType !== option.value }" class="truncate">{{ option.label
-                                }}</span>
+                            }}</span>
                         </button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Search Filters Modal -->
+    <SearchFilters v-model="showFiltersModal" />
 </template>

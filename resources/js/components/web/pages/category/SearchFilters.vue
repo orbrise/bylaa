@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 interface Props {
     modelValue?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
     modelValue: false,
 });
 
@@ -52,77 +53,90 @@ const handleApplyFilters = () => {
 </script>
 
 <template>
-    <div class="bg-white rounded-3xl shadow-lg p-6 w-full max-w-sm">
-        <!-- Header -->
-        <h2 class="text-normal font-medium text-black-dark mb-6 border-b pb-3 border-gray-200">Adjust your search
-        </h2>
+    <Dialog :open="modelValue" @update:open="(val: boolean) => emit('update:modelValue', val)">
+        <DialogContent class="w-sm p-0 border-none bg-white rounded-2xl max-h-[95vh] overflow-hidden flex flex-col">
+            <div class="overflow-y-auto flex-1 p-6">
+                <!-- Header -->
+                <h2 class="text-normal font-medium text-black-dark mb-4 border-b pb-3 border-grey-dark">
+                    Adjust your search
+                </h2>
 
-        <!-- Ads with picture toggle -->
-        <div class="flex items-center justify-between mb-4 pb-4 border-b border-gray-200">
-            <span class="text-nsmall text-black-light">Ads with picture</span>
-            <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" v-model="adsWithPicture" class="sr-only peer">
-                <div class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 shadow-inner"
-                    :class="adsWithPicture ? 'bgc-green' : 'bg-gray-400'">
-                    <span class="inline-block h-4 w-4 transform rounded-full bg-white transition duration-200"
-                        :class="adsWithPicture ? 'translate-x-4.5' : 'translate-x-0.5'" />
+                <!-- Ads with picture toggle -->
+                <div class="flex items-center justify-between  pb-3 border-b border-grey-dark">
+                    <span class="text-nsmall text-black-light">Ads with picture</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" v-model="adsWithPicture" class="sr-only peer">
+                        <div class="relative inline-flex h-4.5 w-8 items-center rounded-full transition-colors duration-200 shadow-inner"
+                            :class="adsWithPicture ? 'bgc-green' : 'bg-gray-400'">
+                            <span
+                                class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition duration-200"
+                                :class="adsWithPicture ? 'translate-x-4' : 'translate-x-0.5'" />
+                        </div>
+                    </label>
                 </div>
-            </label>
-        </div>
 
-        <!-- Make filter -->
-        <button
-            class="w-full flex items-center justify-between py-3 text-left text-normal text-gray-700 hover:bg-gray-50 transition-colors">
-            <span>Make</span>
-            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-        </button>
-
-        <!-- Condition filter with tabs -->
-        <div class="py-3 border-t border-gray-100">
-            <div class="text-normal text-gray-700 mb-3">Condition</div>
-            <div class="flex gap-2">
-                <button v-for="option in conditionOptions" :key="option.id" @click="selectedCondition = option.id"
-                    class="flex-1 py-1.5 text-small rounded-md transition-colors"
-                    :class="selectedCondition === option.id ? 'bgc-green text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
-                    {{ option.label }}
+                <!-- Make filter -->
+                <button
+                    class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors">
+                    <span>Make</span>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
                 </button>
-            </div>
-        </div>
 
-        <!-- Other filter items -->
-        <button v-for="item in filterItems" :key="item.id"
-            class="w-full flex items-center justify-between py-3 text-left text-normal text-gray-700 hover:bg-gray-50 transition-colors border-t border-gray-100">
-            <span>{{ item.label }}</span>
-            <svg v-if="item.hasChevron" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-        </button>
+                <!-- Condition filter with tabs -->
+                <div class="py-3 border-t border-grey-dark">
+                    <div class="flex items-center justify-between mb-2 ">
+                        <p class="text-nsmall text-black-light ">Condition </p>
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                    <div class="flex gap-2">
+                        <button v-for="option in conditionOptions" :key="option.id"
+                            @click="selectedCondition = option.id"
+                            class="flex-1 py-1.5 text-small rounded-sm transition-colors"
+                            :class="selectedCondition === option.id ? 'bgc-green text-white' : ' border  border-grey-dark text-black-light '">
+                            {{ option.label }}
+                        </button>
+                    </div>
+                </div>
 
-        <!-- Transmission filter with tabs -->
-        <div class="py-3 border-t border-gray-100">
-            <div class="text-normal text-gray-700 mb-3">Transmission</div>
-            <div class="flex gap-2">
-                <button v-for="option in transmissionOptions" :key="option.id" @click="selectedTransmission = option.id"
-                    class="flex-1 py-1.5 text-small rounded-md transition-colors"
-                    :class="selectedTransmission === option.id ? 'bgc-green text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
-                    {{ option.label }}
+                <!-- Other filter items -->
+                <button v-for="item in filterItems" :key="item.id"
+                    class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors border-t border-grey-dark">
+                    <span>{{ item.label }}</span>
+                    <svg v-if="item.hasChevron" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
                 </button>
-            </div>
-        </div>
 
-        <!-- Action buttons -->
-        <div class="flex gap-3 mt-6 pt-4 border-t border-gray-200">
-            <button @click="handleReset"
-                class="flex-1 py-2.5 text-normal font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                Reset
-            </button>
-            <button @click="handleApplyFilters"
-                class="flex-1 py-2.5 text-normal font-medium text-white bg-blue rounded-lg hover:bg-blue-600 transition-colors">
-                Filters
-            </button>
-        </div>
-    </div>
+                <!-- Transmission filter with tabs -->
+                <div class="py-3 border-t border-grey-dark">
+                    <div class="text-nsmall text-black-light mb-2">Transmission</div>
+                    <div class="flex gap-2">
+                        <button v-for="option in transmissionOptions" :key="option.id"
+                            @click="selectedTransmission = option.id"
+                            class="flex-1 py-1.5 text-small rounded-sm transition-colors"
+                            :class="selectedTransmission === option.id ? 'bgc-green text-white' : ' border  border-grey-dark text-black-light '">
+                            {{ option.label }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="flex gap-3 mt-6 pt-5 pb-2 border-t border-grey-dark">
+                    <button @click="handleReset"
+                        class="flex-1 py-1.5 text-small  text-black-light bg-white border border-grey-dark rounded-sm hover:bg-gray-50 transition-colors">
+                        Reset
+                    </button>
+                    <button @click="handleApplyFilters"
+                        class="flex-1 py-1.5 text-small  text-white bgc-blue rounded-sm  transition-colors">
+                        Filters
+                    </button>
+                </div>
+            </div>
+        </DialogContent>
+    </Dialog>
 </template>

@@ -122,9 +122,9 @@ const sendQuestion = (question: string) => {
         </div>
 
         <!-- Seller Profile Card -->
-        <div class=" rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class=" rounded-xl border border-gray-200 bg-white ">
             <!-- Top gradient -->
-            <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200"></div>
+            <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200 rounded-t-xl "></div>
 
             <div class="-mt-12 px-6 pb-6 text-center">
                 <!-- Avatar -->
@@ -254,9 +254,9 @@ const sendQuestion = (question: string) => {
             </div>
         </div>
         <!-- Bottom Action Buttons (Duplicate) -->
-        <div class=" rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class=" rounded-xl border border-gray-200 bg-white ">
             <!-- Top gradient -->
-            <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200"></div>
+            <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200 rounded-t-xl "></div>
 
             <div class="-mt-12 px-6 pb-3 text-center">
                 <!-- Avatar -->

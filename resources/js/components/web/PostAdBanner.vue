@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-linear-to-r from-[#1ABCFE1A] to-[#F24E1E1A] rounded-xl p-6 md:p-8 lg:p-10 shadow-sm">
+    <div class="bg-linear-to-r from-[#1ABCFE1A] to-[#F24E1E1A] rounded-xl p-6 md:p-8 lg:p-10 ">
         <!-- Main Content -->
         <div class="flex flex-col text-start items-start gap-6 lg:gap-3 w-full">
             <!-- Left Section - Text Content -->

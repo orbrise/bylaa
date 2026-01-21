@@ -130,7 +130,7 @@ const tags = computed(() => {
 
 <template>
     <Link :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
-        class="block bg-white rounded-lg overflow-hidden hover:shadow-xl transition-shadow border border-gray-200">
+        class="block bg-white rounded-lg overflow-hidden   border-gray-200">
         <!-- Image Slider Section (Top) -->
         <div class="relative w-full h-80 bg-gray-200 overflow-hidden">
             <!-- Image Container -->

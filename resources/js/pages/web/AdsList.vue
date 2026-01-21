@@ -103,5 +103,6 @@ const showNotificationModal = ref(true);
         <CategoryDescription />
         <FloatingActionButtons />
         <NotificationAlertModal v-model="showNotificationModal" :category-name="categoryName" />
+
     </WebLayout>
 </template>

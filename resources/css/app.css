@@ -397,6 +397,9 @@
     .border-gray-darkest {
         border-color: #BABABA;
     }
+    .border-grey-dark {
+        border-color: #CDD1D6;
+    }
 
     .border-orange {
         border-color: #ff7262;
