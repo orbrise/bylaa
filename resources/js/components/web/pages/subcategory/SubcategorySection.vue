@@ -40,30 +40,26 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
         <div v-if="subcategories.length > 0" class="mb-8 grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             <Link v-for="subcategory in subcategories" :key="subcategory.id"
                 :href="route('categoryListing', { slug: subcategory.slug })"
-                class="group overflow-hidden rounded-md bg-white shadow-sm transition-all hover:shadow-lg">
-                <div class="relative h-50 md:h-52 lg:h-50 xl:h-64 overflow-hidden bg-cover bg-no-repeat bg-center" :style="{
-                    backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`,
-                }">
-                   
+                class="group overflow-hidden rounded-md bg-white  transition-all ">
+                <div class="relative h-50 md:h-52 lg:h-50 xl:h-64 overflow-hidden bg-cover bg-no-repeat bg-center"
+                    :style="{
+                        backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`,
+                    }">
+
 
                     <!-- Bottom Overlay -->
-                    <div class="absolute bottom-0 left-0 right-0 flex items-center gap-2 bg-[#e1dfe0] backdrop-blur-xs px-4 py-3">
+                    <div
+                        class="absolute bottom-0 left-0 right-0 flex items-center gap-1 hover:text-orange bg-[#FFFFFF]/30 backdrop-blur-xs px-4 py-2">
                         <div class="flex h-8 w-8 shrink-0 items-center justify-center">
                             <!-- Circular background with SVG icon -->
-                            <div 
-                                v-if="subcategory.icon" 
-                                class="flex h-8 w-8 items-center justify-center rounded-full bg-[#445F77]"
-                            >
-                                <div 
-                                    v-html="subcategory.icon" 
-                                    class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:m-auto [&>svg]:block"
-                                ></div>
+                            <div v-if="subcategory.icon"
+                                class="flex h-8 w-8 items-center justify-center rounded-full bg-[#445F77]">
+                                <div v-html="subcategory.icon"
+                                    class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:m-auto [&>svg]:block">
+                                </div>
                             </div>
                             <!-- Fallback icon with circular background -->
-                            <div 
-                                v-else 
-                                class="flex h-8 w-8 items-center justify-center rounded-full bg-[#445F77]"
-                            >
+                            <div v-else class="flex h-7 w-7 items-center justify-center rounded-full bg-[#445F77]">
                                 <svg width="16" height="16" viewBox="0 0 41 41" fill="none"
                                     xmlns="http://www.w3.org/2000/svg" class="block">
                                     <path
@@ -73,7 +69,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                             </div>
                         </div>
 
-                        <h3 class="flex-1 text-nlarge font-semibold text-black-dark group-hover:text-orange">
+                        <h3 class="flex-1 text-normal text-black-dark hover:text-orange">
                             {{ subcategory.name }}
                         </h3>
                     </div>
@@ -87,7 +83,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
             <p class="text-black-light">No subcategories available.</p>
         </div>
     </div>
-    
+
 </template>
 
 <style scoped>
@@ -103,7 +99,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
 :deep([class*="rounded-full"] svg) {
     display: block;
     margin: 0 auto;
-    width:70%;
+    width: 70%;
     height: 100%;
 }
 </style>
