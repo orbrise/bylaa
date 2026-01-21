@@ -182,6 +182,57 @@
                 </div>
             </div>
 
+
+
+
+
+
+
+            <!-- Attention Popup -->
+
+
+
+
+            <Dialog v-model:open="showAttentionModal">
+                <DialogContent class="w-md p-0 bg-white rounded-2xl border-none overflow-visible mt-12">
+                    <!-- Floating Icon -->
+                    <div
+                        class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24  flex items-center justify-center p-1">
+                        <svg width="133" height="133" viewBox="0 0 133 133" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="66.5" cy="66.5" r="66.5" fill="#FF7262" />
+                            <path
+                                d="M33 67C33 57.9826 36.5821 49.3346 42.9584 42.9584C49.3346 36.5821 57.9826 33 67 33C76.0174 33 84.6654 36.5821 91.0416 42.9584C97.4179 49.3346 101 57.9826 101 67C101 76.0174 97.4179 84.6654 91.0416 91.0416C84.6654 97.4179 76.0174 101 67 101C57.9826 101 49.3346 97.4179 42.9584 91.0416C36.5821 84.6654 33 76.0174 33 67ZM67 39.375C59.6734 39.375 52.6469 42.2855 47.4662 47.4662C42.2855 52.6469 39.375 59.6734 39.375 67C39.375 74.3266 42.2855 81.3531 47.4662 86.5338C52.6469 91.7145 59.6734 94.625 67 94.625C74.3266 94.625 81.3531 91.7145 86.5338 86.5338C91.7145 81.3531 94.625 74.3266 94.625 67C94.625 59.6734 91.7145 52.6469 86.5338 47.4662C81.3531 42.2855 74.3266 39.375 67 39.375ZM60.625 65.9375C60.625 65.0921 60.9608 64.2814 61.5586 63.6836C62.1564 63.0858 62.9671 62.75 63.8125 62.75H68.0625C68.9079 62.75 69.7186 63.0858 70.3164 63.6836C70.9142 64.2814 71.25 65.0921 71.25 65.9375V77.625H72.3125C73.1579 77.625 73.9686 77.9608 74.5664 78.5586C75.1642 79.1564 75.5 79.9671 75.5 80.8125C75.5 81.6579 75.1642 82.4686 74.5664 83.0664C73.9686 83.6642 73.1579 84 72.3125 84H63.8125C62.9671 84 62.1564 83.6642 61.5586 83.0664C60.9608 82.4686 60.625 81.6579 60.625 80.8125C60.625 79.9671 60.9608 79.1564 61.5586 78.5586C62.1564 77.9608 62.9671 77.625 63.8125 77.625H64.875V69.125H63.8125C62.9671 69.125 62.1564 68.7892 61.5586 68.1914C60.9608 67.5936 60.625 66.7829 60.625 65.9375ZM67 58.5C65.8728 58.5 64.7918 58.0522 63.9948 57.2552C63.1978 56.4582 62.75 55.3772 62.75 54.25C62.75 53.1228 63.1978 52.0418 63.9948 51.2448C64.7918 50.4478 65.8728 50 67 50C68.1272 50 69.2082 50.4478 70.0052 51.2448C70.8022 52.0418 71.25 53.1228 71.25 54.25C71.25 55.3772 70.8022 56.4582 70.0052 57.2552C69.2082 58.0522 68.1272 58.5 67 58.5Z"
+                                fill="white" />
+                        </svg>
+
+                    </div>
+
+                    <div class="pt-16 pb-6 px-6 flex flex-col items-center text-center">
+                        <h2 class="text-large font-bold text-orange tracking-widest uppercase mb-1">Attention</h2>
+
+                        <p class="text-normal font-medium text-black-dark mb-4 px-4">
+                            You have 1 free ad(s) remaining in this area for the next 24 hours.
+                        </p>
+
+                        <p class="text-small  text-black-dark mb-5 px-8 leading-relaxed">
+                            if you proceed without a Premium Feature, this ad will be deducted from your free daily
+                            limit
+                        </p>
+
+                        <div class="w-full h-[2px] bgc-gray-light mb-6"></div>
+
+                        <button @click="showAttentionModal = false"
+                            class="w-60 py-2 bgc-light-purple hover:bg-[#707DF0] transition-colors rounded-md text-white font-semibold text-normal">
+                            OK
+                        </button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+
+
+
             <!-- Boost Packages Modal -->
             <Teleport to="body">
                 <div v-if="showBoostModal"
@@ -303,11 +354,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import AdSummary from '@/components/web/pages/packages/AdSummary.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue';
+import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 
 const { route } = useRoute()
 
@@ -446,8 +499,13 @@ const selectedPromotionPackages = ref<Record<number, boolean>>({})
 const showBoostModal = ref(false)
 const selectedBoostPackages = ref<Record<number, boolean>>({})
 const selectedPackageTitle = ref('Package')
+const showAttentionModal = ref(false)
 
 // Helper functions for price calculation (must be defined before watch)
+
+onMounted(() => {
+    showAttentionModal.value = true;
+});
 const getOriginalPrice = (pkg: Package): number => {
     // Use original_price or cut_price from backend if available (total of simple packages)
     if (pkg.original_price !== undefined && pkg.original_price !== null) {

@@ -9,6 +9,7 @@ import { computed, ref } from 'vue';
 import type { Ad, AdCategory, Pagination } from '@/types';
 import CategoryDescription from '@/components/web/CategoryDescription.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
+import NotificationAlertModal from '@/components/web/pages/category/NotificationAlertModal.vue';
 
 interface Category {
     id: number;
@@ -61,6 +62,8 @@ const buttons = [
     { text: 'AWD/4WD' },
     { text: 'Premium Cars' }
 ];
+
+const showNotificationModal = ref(true);
 </script>
 
 <template>
@@ -99,5 +102,6 @@ const buttons = [
         </div>
         <CategoryDescription />
         <FloatingActionButtons />
+        <NotificationAlertModal v-model="showNotificationModal" :category-name="categoryName" />
     </WebLayout>
 </template>
