@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\Package;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -43,7 +44,7 @@ class AdminPackageController extends Controller
         $packages = $query
             ->with('country:id,name')
             ->with('options')
-            ->with('simplePackages:id,slug,title')
+            ->with('simplePackages:id,slug,title,icon,ribbon_color')
             ->orderBy('type')
             ->orderBy('sort_order', 'desc')
             ->orderBy('title')
@@ -154,6 +155,7 @@ class AdminPackageController extends Controller
                     'icon' => 'nullable|string',
                     'short_description' => 'nullable|string|max:500',
                     'options' => 'required|array|min:1',
+                    'options.*.id' => 'nullable|exists:package_options,id',
                     'options.*.duration_value' => 'required|integer|min:1',
                     'options.*.duration_type' => 'required|in:day,week,month,year',
                     'options.*.price' => 'required|numeric|min:0',
@@ -345,7 +347,7 @@ class AdminPackageController extends Controller
         $simplePackages = Package::simple()->active()->with('options')->orderBy('title')->get(['id', 'slug', 'title', 'icon']);
 
         if ($package->isPromotion()) {
-            $package->load('simplePackages:id,slug,title,icon');
+            $package->load('simplePackages:id,slug,title,icon,ribbon_color');
         }
 
         if ($package->isSimple()) {
@@ -446,6 +448,7 @@ class AdminPackageController extends Controller
                     'icon' => 'nullable|string',
                     'short_description' => 'nullable|string|max:500',
                     'options' => 'required|array|min:1',
+                    'options.*.id' => 'nullable|exists:package_options,id',
                     'options.*.duration_value' => 'required|integer|min:1',
                     'options.*.duration_type' => 'required|in:day,week,month,year',
                     'options.*.price' => 'required|numeric|min:0',
@@ -464,16 +467,61 @@ class AdminPackageController extends Controller
 
                 $package->update($validated);
 
-                // Delete existing options and create new ones
-                $package->options()->delete();
-                foreach ($options as $index => $option) {
-                    $package->options()->create([
-                        'duration_value' => $option['duration_value'],
-                        'duration_type' => $option['duration_type'],
-                        'price' => $option['price'],
-                        'currency' => $option['currency'],
-                        'sort_order' => $index,
-                    ]);
+                // Get existing options
+                $existingOptions = $package->options()->get()->keyBy('id');
+                $usedOptionIds = [];
+
+                // Update or create options
+                foreach ($options as $index => $optionData) {
+                    // Check if option has an ID and exists
+                    if (isset($optionData['id']) && $existingOptions->has($optionData['id'])) {
+                        // Update existing option
+                        $existingOptions[$optionData['id']]->update([
+                            'duration_value' => $optionData['duration_value'],
+                            'duration_type' => $optionData['duration_type'],
+                            'price' => $optionData['price'],
+                            'currency' => $optionData['currency'],
+                            'sort_order' => $index,
+                        ]);
+                        $usedOptionIds[] = $optionData['id'];
+                    } else {
+                        // Create new option
+                        $newOption = $package->options()->create([
+                            'duration_value' => $optionData['duration_value'],
+                            'duration_type' => $optionData['duration_type'],
+                            'price' => $optionData['price'],
+                            'currency' => $optionData['currency'],
+                            'sort_order' => $index,
+                        ]);
+                        $usedOptionIds[] = $newOption->id;
+                    }
+                }
+
+                // Delete options that are no longer in the request
+                $optionsToDelete = $existingOptions->keys()->diff($usedOptionIds);
+                if ($optionsToDelete->isNotEmpty()) {
+                    // Check if any promotion packages are using these options
+                    $promotionPackagesUsingOptions = DB::table('promotion_package')
+                        ->where('simple_package_id', $package->id)
+                        ->whereIn('package_option_id', $optionsToDelete)
+                        ->get();
+                    
+                    // Get the first remaining option ID to use as replacement
+                    $replacementOptionId = !empty($usedOptionIds) ? $usedOptionIds[0] : null;
+                    
+                    // Update promotion package pivot table if needed
+                    if ($promotionPackagesUsingOptions->isNotEmpty() && $replacementOptionId) {
+                        foreach ($promotionPackagesUsingOptions as $pivot) {
+                            DB::table('promotion_package')
+                                ->where('package_id', $pivot->package_id)
+                                ->where('simple_package_id', $pivot->simple_package_id)
+                                ->where('package_option_id', $pivot->package_option_id)
+                                ->update(['package_option_id' => $replacementOptionId]);
+                        }
+                    }
+                    
+                    // Now safe to delete the options
+                    $package->options()->whereIn('id', $optionsToDelete)->delete();
                 }
             } elseif ($type === 2) {
                 // Boost package - direct price, no options
@@ -502,9 +550,9 @@ class AdminPackageController extends Controller
                     'title' => 'required|string|max:255',
                     'icon' => 'nullable|string',
                     'short_description' => 'nullable|string|max:500',
-                    'simple_packages' => 'required|array|min:1',
-                    'simple_packages.*.id' => 'required|exists:packages,id',
-                    'simple_packages.*.package_option_id' => 'required|exists:package_options,id',
+                    'simple_packages' => 'nullable|array',
+                    'simple_packages.*.id' => 'required_with:simple_packages|exists:packages,id',
+                    'simple_packages.*.package_option_id' => 'required_with:simple_packages|exists:package_options,id',
                     'price' => 'nullable|numeric|min:0',
                     'currency' => 'nullable|string|max:3',
             'description' => 'nullable|string',
@@ -515,21 +563,21 @@ class AdminPackageController extends Controller
                     'ribbon_color' => 'nullable|string|max:255',
         ]);
 
-                $simplePackages = $validated['simple_packages'];
-                unset($validated['simple_packages']);
-
         $package->update($validated);
 
-                // Sync simple packages with selected options
-                $syncData = [];
-                foreach ($simplePackages as $index => $simplePackage) {
-                    $syncData[$simplePackage['id']] = [
-                        'package_option_id' => $simplePackage['package_option_id'],
-                        'sort_order' => $index,
-                    ];
+                // Only sync simple packages if they are provided and not empty
+                if ($request->has('simple_packages') && !empty($validated['simple_packages'])) {
+                    $simplePackages = $validated['simple_packages'];
+                    $syncData = [];
+                    foreach ($simplePackages as $index => $simplePackage) {
+                        $syncData[$simplePackage['id']] = [
+                            'package_option_id' => $simplePackage['package_option_id'],
+                            'sort_order' => $index,
+                        ];
+                    }
+                    $package->simplePackages()->sync($syncData);
                 }
-
-                $package->simplePackages()->sync($syncData);
+                // If simple_packages is not provided, preserve existing relationships (don't sync)
             }
 
             // Return JSON response for axios

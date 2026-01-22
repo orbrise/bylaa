@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
 
 interface UploadedImage {
@@ -104,6 +104,17 @@ const handleImageError = (event: Event, index: number) => {
     // Optionally set a placeholder image
     img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U1ZTdlYiIvPjx0ZXh0IHg9IjUwJSI yeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PC9zdmc+';
 };
+
+// Calculate image score based on number of images
+// 1 image = very low, 2 images = medium, 3 images = high, 4+ images = very high
+const imageScore = computed(() => {
+    const count = props.uploadedImages.length;
+    if (count === 0) return 0;
+    if (count === 1) return 10; // very low
+    if (count === 2) return 50; // medium
+    if (count === 3) return 70; // high
+    return 90; // very high (4+)
+});
 </script>
 
 <template>
@@ -181,7 +192,7 @@ const handleImageError = (event: Event, index: number) => {
             </div>
         </div>
         <div class="mt-8">
-            <AdVisibilityGuide :title="title" :description="description" />
+            <AdVisibilityGuide :title="title" :description="description" :image-score="imageScore" />
         </div>
     </div>
 </template>

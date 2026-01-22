@@ -347,7 +347,7 @@ class AdController extends Controller
         // Validate required fields
         $request->validate([
             'category_id' => 'required|exists:categories,id',
-            'title' => 'required|string|max:255',
+            'title' => 'required|string|max:70',
             'description' => 'required|string',
             'price' => 'nullable|numeric|min:0',
             'phone_number' => 'nullable|string|max:20',

@@ -73,6 +73,66 @@
               </div>
             </div>
           </div>
+
+          <!-- Packages -->
+          <div v-if="ad.packages && ad.packages.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Packages</h2>
+            <div class="space-y-4">
+              <div
+                v-for="pkg in ad.packages"
+                :key="pkg.id"
+                class="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800/50"
+              >
+                <div class="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">{{ pkg.title }}</h3>
+                    <p v-if="pkg.short_description" class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      {{ pkg.short_description }}
+                    </p>
+                  </div>
+                  <span
+                    :class="getPackageTypeClass(pkg.type)"
+                    class="px-2 py-1 text-xs font-medium rounded-full"
+                  >
+                    {{ getPackageTypeLabel(pkg.type) }}
+                  </span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  <div v-if="pkg.selected_option">
+                    <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Selected Option</label>
+                    <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
+                      {{ pkg.selected_option.formatted_duration || `${pkg.selected_option.duration_value} ${pkg.selected_option.duration_type}` }}
+                    </p>
+                  </div>
+                  <div v-if="pkg.selected_option">
+                    <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Option Price</label>
+                    <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
+                      {{ pkg.selected_option.currency || 'AED' }} {{ formatPrice(pkg.selected_option.price) }}
+                    </p>
+                  </div>
+                  <div v-if="pkg.pivot?.starts_at">
+                    <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Starts At</label>
+                    <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(pkg.pivot.starts_at) }}</p>
+                  </div>
+                  <div v-if="pkg.pivot?.expires_at">
+                    <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Expires At</label>
+                    <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(pkg.pivot.expires_at) }}</p>
+                  </div>
+                  <div v-if="pkg.price">
+                    <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Package Price</label>
+                    <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
+                      {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.price) }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Packages</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400">No packages assigned to this ad.</p>
+          </div>
         </div>
 
         <!-- Sidebar -->
@@ -124,7 +184,13 @@
               </div>
               <div>
                 <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">User</label>
-                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ ad.user?.name || '-' }}</p>
+                <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
+                  <span v-if="ad.user">{{ ad.user.name }}</span>
+                  <span v-else>-</span>
+                </p>
+                <p v-if="ad.user?.email" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  {{ ad.user.email }}
+                </p>
               </div>
             </div>
           </div>
@@ -221,12 +287,47 @@ interface AdCustomField {
   category_attribute?: CustomField // Backward compatibility
 }
 
+interface AdAttribute {
+  id: number
+  display_value: string
+  custom_field?: CustomField
+  category_attribute?: CustomField
+}
+
 interface AdImage {
   id: number
   image_path?: string
   image_url?: string
   is_primary: boolean
   alt_text?: string
+}
+
+interface PackageOption {
+  id: number
+  duration_value: number
+  duration_type: string
+  duration_in_days: number
+  formatted_duration: string
+  price: number
+  currency: string
+  formatted_price: string
+}
+
+interface Package {
+  id: number
+  type: number
+  slug: string
+  title: string
+  short_description?: string
+  description?: string
+  price?: number
+  currency?: string
+  selected_option?: PackageOption
+  pivot?: {
+    package_option_id?: number
+    starts_at?: string
+    expires_at?: string
+  }
 }
 
 interface Ad {
@@ -253,6 +354,7 @@ interface Ad {
   category?: Category
   images?: AdImage[]
   attributes?: AdAttribute[]
+  packages?: Package[]
 }
 
 interface Props {
@@ -289,6 +391,24 @@ const getStatusClass = (status: string) => {
     deleted: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
   }
   return classes[status as keyof typeof classes] || classes.draft
+}
+
+const getPackageTypeLabel = (type: number) => {
+  const types: Record<number, string> = {
+    0: 'Simple',
+    1: 'Promotion',
+    2: 'Boost',
+  }
+  return types[type] || 'Unknown'
+}
+
+const getPackageTypeClass = (type: number) => {
+  const classes: Record<number, string> = {
+    0: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
+    1: 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400',
+    2: 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400',
+  }
+  return classes[type] || 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
 }
 </script>
 

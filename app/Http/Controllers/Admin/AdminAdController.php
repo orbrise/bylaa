@@ -113,7 +113,25 @@ class AdminAdController extends Controller
      */
     public function show(Ad $ad): Response
     {
-        $ad->load(['user', 'category', 'images', 'customFields.customField']);
+        $ad->load([
+            'user',
+            'category',
+            'images',
+            'customFields.customField',
+            'packages' => function ($query) {
+                $query->withPivot('package_option_id', 'starts_at', 'expires_at')
+                    ->with(['options' => function ($query) {
+                        $query->orderBy('sort_order');
+                    }]);
+            }
+        ]);
+
+        // Load package options for packages that have package_option_id in pivot
+        $ad->packages->each(function ($package) {
+            if ($package->pivot->package_option_id) {
+                $package->selected_option = \App\Models\PackageOption::find($package->pivot->package_option_id);
+            }
+        });
 
         return Inertia::render('admin/Ads/Show', [
             'ad' => $ad,

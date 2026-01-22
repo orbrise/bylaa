@@ -171,7 +171,6 @@ const totalAds = computed(() => props.pagination?.total || formattedAds.value.le
             <p class="text-gray-500 text-lg">No ads found.</p>
         </div>
 
-        <!-- Premium Features Section -->
-        <PremiumFeatures />
+      
     </div>
 </template>

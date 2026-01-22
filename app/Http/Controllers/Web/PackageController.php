@@ -28,14 +28,13 @@ class PackageController extends Controller
         $promotionPackages = Package::promotion()
             ->active()
             ->recommended()
-            ->with(['simplePackages:id,slug,title', 'country:id,name'])
-            ->orderBy('sort_order', 'desc')
-            ->orderBy('title')
+            ->with(['simplePackages:id,slug,title,ribbon_color,icon', 'country:id,name'])
+            ->orderBy('sort_order')
             ->get()
             ->map(function ($package) {
                 // Calculate total price from included simple packages (cut price)
                 $totalPrice = 0;
-                $currency = 'PKR';
+                $currency = default_currency();
                 foreach ($package->simplePackages as $sp) {
                     if ($sp->pivot->package_option_id) {
                         $selectedOption = \App\Models\PackageOption::find($sp->pivot->package_option_id);
@@ -77,6 +76,7 @@ class PackageController extends Controller
                             'slug' => $sp->slug,
                             'title' => $sp->title,
                             'icon' => $sp->icon,
+                            'ribbon_color' => $sp->ribbon_color,
                             'selected_option' => $selectedOption ? [
                                 'id' => $selectedOption->id,
                                 'duration_value' => $selectedOption->duration_value,
@@ -97,9 +97,7 @@ class PackageController extends Controller
             ->active()
             ->recommended()
             ->with(['options', 'country:id,name'])
-            ->orderBy('sort_order', 'desc')
-            ->orderBy('title')
-            ->limit(3)
+            ->orderBy('sort_order', 'asc')
             ->get()
             ->map(function ($package) {
                 return [
@@ -151,17 +149,122 @@ class PackageController extends Controller
                     'sort_order' => $package->sort_order,
                     'recommended' => $package->recommended,
                     'price' => $package->price,
-                    'currency' => $package->currency ?? 'PKR',
+                    'currency' => $package->currency ?? default_currency(),
                 ];
             });
 
         // Combine: promotion packages first, then simple packages
         $packages = $promotionPackages->merge($simplePackages);
 
+        // Get default currency
+        $defaultCurrency = default_currency();
+
         return Inertia::render('web/Packages', [
             'ad' => $ad,
             'packages' => $packages,
             'boostPackages' => $boostPackages,
+            'defaultCurrency' => $defaultCurrency,
         ]);
+    }
+
+    /**
+     * Store selected packages for an ad.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'ad_id' => 'required|exists:ads,id',
+            'simple_packages' => 'nullable|array',
+            'simple_packages.*.package_id' => 'required|exists:packages,id',
+            'simple_packages.*.option_id' => 'required|exists:package_options,id',
+            'promotion_packages' => 'nullable|array',
+            'promotion_packages.*' => 'exists:packages,id',
+            'boost_packages' => 'nullable|array',
+            'boost_packages.*' => 'exists:packages,id',
+        ]);
+
+        $ad = Ad::findOrFail($request->ad_id);
+        $syncData = [];
+
+        // Handle simple packages (type 0) - need option_id
+        if ($request->has('simple_packages') && is_array($request->simple_packages)) {
+            foreach ($request->simple_packages as $simplePackage) {
+                $package = Package::find($simplePackage['package_id']);
+                if ($package && $package->type === 0) {
+                    $option = \App\Models\PackageOption::find($simplePackage['option_id']);
+                    if ($option && $option->package_id === $package->id) {
+                        $startsAt = now();
+                        $expiresAt = $option->duration_in_days 
+                            ? now()->addDays($option->duration_in_days) 
+                            : null;
+                        
+                        $syncData[$package->id] = [
+                            'package_option_id' => $option->id,
+                            'starts_at' => $startsAt,
+                            'expires_at' => $expiresAt,
+                        ];
+                    }
+                }
+            }
+        }
+
+        // Handle promotion packages (type 1) - no option_id needed
+        if ($request->has('promotion_packages') && is_array($request->promotion_packages)) {
+            foreach ($request->promotion_packages as $packageId) {
+                $package = Package::find($packageId);
+                if ($package && $package->type === 1) {
+                    // For promotion packages, calculate duration from included simple packages
+                    // The simple packages are linked via promotion_package table with their selected options
+                    $package->load(['simplePackages' => function ($query) {
+                        $query->withPivot('package_option_id');
+                    }]);
+                    $maxDays = 0;
+                    foreach ($package->simplePackages as $sp) {
+                        if ($sp->pivot->package_option_id) {
+                            $option = \App\Models\PackageOption::find($sp->pivot->package_option_id);
+                            if ($option && $option->duration_in_days > $maxDays) {
+                                $maxDays = $option->duration_in_days;
+                            }
+                        }
+                    }
+                    
+                    $startsAt = now();
+                    $expiresAt = $maxDays > 0 ? now()->addDays($maxDays) : null;
+                    
+                    $syncData[$package->id] = [
+                        'package_option_id' => null,
+                        'starts_at' => $startsAt,
+                        'expires_at' => $expiresAt,
+                    ];
+                }
+            }
+        }
+
+        // Handle boost packages (type 2) - no option_id, typically shorter duration
+        if ($request->has('boost_packages') && is_array($request->boost_packages)) {
+            foreach ($request->boost_packages as $packageId) {
+                $package = Package::find($packageId);
+                if ($package && $package->type === 2) {
+                    // Boost packages typically have a fixed duration (e.g., 7 days)
+                    // You can adjust this based on your business logic
+                    $startsAt = now();
+                    $expiresAt = now()->addDays(7); // Default 7 days for boost packages
+                    
+                    $syncData[$package->id] = [
+                        'package_option_id' => null,
+                        'starts_at' => $startsAt,
+                        'expires_at' => $expiresAt,
+                    ];
+                }
+            }
+        }
+
+        // Sync all packages to the ad (this will replace existing packages)
+        // If you want to add instead of replace, use attach() instead
+        $ad->packages()->sync($syncData);
+
+        // Redirect back with success message
+        // The frontend will handle showing the alert and redirecting to ad details
+        return redirect()->back()->with('success', 'Add promotion packages saved successfully!');
     }
 }

@@ -25,6 +25,32 @@ const value = computed({
 const isInputEmpty = computed(() => {
     return !props.modelValue || props.modelValue.trim() === '';
 });
+
+// Calculate visibility score based on character length
+const calculateScore = computed(() => {
+    const length = value.value.trim().length;
+    
+    // Score calculation based on character length:
+    // 0-10: very low (0-20 points)
+    // 10-20: low (20-40 points)
+    // 20-40: medium (40-60 points)
+    // 40-60: high (60-80 points)
+    // 60+: very high (80-100 points)
+    
+    if (length >= 60) {
+        return 90; // Very high
+    } else if (length >= 40) {
+        return 70; // High
+    } else if (length >= 20) {
+        return 50; // Medium
+    } else if (length >= 10) {
+        return 30; // Low
+    } else if (length > 0) {
+        return 10; // Very low
+    }
+    
+    return 0;
+});
 </script>
 
 <template>
@@ -52,12 +78,12 @@ const isInputEmpty = computed(() => {
                 </h2>
             </div>
             <div class="text-xsmall font-medium text-green">
-                Characters: {{ value.length }}
+                Characters: {{ value.length }} / 70
             </div>
         </div>
-        <input v-model="value" type="text" placeholder="Brand New Audi A5"
+        <input v-model="value" type="text" maxlength="70" placeholder="Brand New Audi A5"
             class="w-full rounded-sm border border-gray-normal bg-white px-4 py-1 text-normal text-black-dark focus:border-lavender focus:outline-none" />
         <!-- Ad Visibility Score -->
-        <AdVisibilityScore v-if="showVisibilityScore" :title="value" />
+        <AdVisibilityScore v-if="showVisibilityScore" :score="calculateScore" />
     </div>
 </template>

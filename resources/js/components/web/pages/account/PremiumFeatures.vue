@@ -3,31 +3,32 @@ import { Link } from '@inertiajs/vue3';
 import { ref, watch, onMounted } from 'vue';
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
+import {
+    isValidSvgIcon,
+    processSvgIcon,
+    getPackageButtonStyle,
+    getPackageIconStyle,
+} from '@/utils/packageUtils';
 
-const props = defineProps({
-    autoShow: {
-        type: Boolean,
-        default: false
-    }
+interface SimplePackage {
+    id: number
+    title: string
+    icon?: string
+    slug: string
+    ribbon_color?: string
+    type?: number
+}
+
+interface Props {
+    autoShow?: boolean
+    packages?: SimplePackage[]
+    adId?: number
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    autoShow: false,
+    packages: () => [],
 });
-
-const features = [
-    {
-        name: 'Top',
-        icon: 'thumb',
-        href: '/premium/top',
-    },
-    {
-        name: 'Gallery',
-        icon: 'gallery',
-        href: '/premium/gallery',
-    },
-    {
-        name: 'Premium',
-        icon: 'diamond',
-        href: '/premium',
-    },
-];
 
 const showWalletModal = ref(false);
 const walletStep = ref(1);
@@ -52,10 +53,77 @@ onMounted(() => {
         showWalletModal.value = true;
     }
 });
+
+const handlePackageClick = (pkg: SimplePackage) => {
+    // Navigate to packages page with the ad ID and package slug
+    if (props.adId) {
+        window.location.href = `/packages?adId=${props.adId}&package=${pkg.slug}`;
+    } else {
+        window.location.href = `/packages?package=${pkg.slug}`;
+    }
+};
 </script>
 
 <template>
-    <div class="rounded-lg p-4 text-white relative overflow-hidden"
+    <div v-if="packages && packages.length > 0" class="mt-10 relative overflow-hidden rounded-lg"
+        style="background: linear-gradient(135deg, #12596F 0%, #228FB0 100%);">
+        <!-- Floating Icons (Top Right) -->
+        <div class="absolute top-3 right-3 flex items-center gap-2">
+            <div v-for="(pkg, index) in packages.slice(0, 5)" :key="`floating-${pkg.id}`"
+                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                    class="w-4 h-4 text-white flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:fill-white [&>svg]:stroke-white"
+                    v-html="processSvgIcon(pkg.icon)"></div>
+                <svg v-else class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="relative px-4 py-3">
+            <!-- Header -->
+            <div class="mb-1 flex items-center gap-1">
+                <h3 class="text-normal text-white">Get more views</h3>
+                <div class="flex h-4 w-4 items-center justify-center rounded-full bg-white/20">
+                    <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M8.5 0C10.7543 0 12.9163 0.895533 14.5104 2.48959C16.1045 4.08365 17 6.24566 17 8.5C17 10.7543 16.1045 12.9163 14.5104 14.5104C12.9163 16.1045 10.7543 17 8.5 17C6.24566 17 4.08365 16.1045 2.48959 14.5104C0.895533 12.9163 0 10.7543 0 8.5C0 6.24566 0.895533 4.08365 2.48959 2.48959C4.08365 0.895533 6.24566 0 8.5 0ZM9.77491 5.21863C10.4063 5.21863 10.9187 4.7803 10.9187 4.1307C10.9187 3.48111 10.4051 3.04278 9.77491 3.04278C9.14353 3.04278 8.63356 3.48111 8.63356 4.1307C8.63356 4.7803 9.14353 5.21863 9.77491 5.21863ZM9.99711 12.0509C9.99711 11.921 10.042 11.5835 10.0165 11.3916L9.01846 12.5402C8.81205 12.7576 8.55342 12.9081 8.432 12.8681C8.37692 12.8478 8.33087 12.8085 8.30216 12.7573C8.27344 12.7062 8.26395 12.6464 8.27537 12.5888L9.93883 7.33376C10.0748 6.66717 9.70084 6.05885 8.90797 5.98114C8.07139 5.98114 6.84019 6.82987 6.09103 7.90686C6.09103 8.03557 6.06675 8.35612 6.09224 8.54796L7.0891 7.39811C7.29552 7.1832 7.53593 7.03143 7.65735 7.07271C7.71717 7.09418 7.76619 7.13825 7.79388 7.19546C7.82158 7.25266 7.82574 7.31845 7.80548 7.37869L6.1566 12.6082C5.96597 13.2202 6.32658 13.82 7.20081 13.956C8.48786 13.956 9.24795 13.1279 9.99832 12.0509H9.99711Z"
+                            fill="white" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Subtitle -->
+            <p class="mb-3 text-small text-white">
+                Add a Premium Feature to stand out in the search results!
+            </p>
+
+            <!-- Feature Buttons -->
+            <div class="flex flex-wrap gap-3">
+                <button v-for="(pkg, index) in packages" :key="pkg.id"
+                    class="group flex items-center gap-2 rounded-sm border bg-white w-40 py-1.5 justify-center transition-all hover:bg-gray-50"
+                    :style="getPackageButtonStyle(pkg, index)" @click="handlePackageClick(pkg)">
+                    <!-- Icon from package data or fallback SVG -->
+                    <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                        class="h-6 w-6 rounded flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 [&>svg]:fill-white [&>svg]:stroke-white"
+                        :style="getPackageIconStyle(pkg, index)" v-html="processSvgIcon(pkg.icon)"></div>
+                    <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
+                        :style="getPackageIconStyle(pkg, index)">
+                        <svg class="h-4 w-4" fill="none" stroke="white" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        </svg>
+                    </div>
+                    <span class="text-small font-medium text-black-light">{{ pkg.title }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Original Premium Features Section (fallback if no packages) -->
+    <div v-else class="rounded-lg p-4 text-white relative overflow-hidden"
         style="background: linear-gradient(135deg, #12596F 0%, #228FB0 100%);">
         <!-- Decorative Icons -->
         <div class="absolute right-4 ">

@@ -73,8 +73,8 @@ const handleImageError = (event: Event) => {
                     </div>
                     <!-- Show text value if no images or as fallback -->
                     <div v-if="!item.images || item.images.length === 0"
-                        class="text-small text-black-dark wrap-break-word">{{ item.value }}</div>
-                    <div v-else class="mt-2 text-small text-gray-600">{{ item.value }}</div>
+                        :class="['text-small text-black-dark ', item.name === 'Description' ? 'overflow-y-auto h-80' : '']">{{ item.value }}</div>
+                    <div v-else class="mt-2 text-small text-gray-600 ">{{ item.value }}</div>
                 </div>
             </div>
         </div>

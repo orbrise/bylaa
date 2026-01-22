@@ -87,8 +87,10 @@ const getAttributeLabel = (slug: string): string => {
 
             <div class="pt-4">
                 <h3 class="text-sm font-semibold text-gray-700 mb-2">Description</h3>
-                <p class="text-base text-gray-900 whitespace-pre-wrap">{{ reviewData.description || 'Not provided' }}
-                </p>
+                <div class="h-40 overflow-y-auto rounded-sm border border-gray-200 bg-gray-50 px-4 py-2">
+                    <p class="text-base text-gray-900 whitespace-pre-wrap">{{ reviewData.description || 'Not provided' }}
+                    </p>
+                </div>
             </div>
 
 

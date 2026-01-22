@@ -3,6 +3,7 @@ import Swal from 'sweetalert2'
 export interface SweetAlertOptions {
     title?: string
     text?: string
+    html?: string
     icon?: 'success' | 'error' | 'warning' | 'info' | 'question'
     confirmButtonText?: string
     cancelButtonText?: string
@@ -39,7 +40,7 @@ export function useSweetAlert() {
             ...defaultOptions,
             ...options,
             title,
-            text: message,
+            ...(options?.html ? { html: options.html } : { text: message }),
             icon: 'success',
             confirmButtonColor: '#10b981', // success-500
         })
@@ -53,7 +54,7 @@ export function useSweetAlert() {
             ...defaultOptions,
             ...options,
             title,
-            text: message,
+            ...(options?.html ? { html: options.html } : { text: message }),
             icon: 'error',
             confirmButtonColor: '#ef4444', // red-500
         })
@@ -67,7 +68,7 @@ export function useSweetAlert() {
             ...defaultOptions,
             ...options,
             title,
-            text: message,
+            ...(options?.html ? { html: options.html } : { text: message }),
             icon: 'warning',
             confirmButtonColor: '#f59e0b', // amber-500
         })
@@ -81,7 +82,7 @@ export function useSweetAlert() {
             ...defaultOptions,
             ...options,
             title,
-            text: message,
+            ...(options?.html ? { html: options.html } : { text: message }),
             icon: 'info',
             confirmButtonColor: '#3b82f6', // brand-500
         })

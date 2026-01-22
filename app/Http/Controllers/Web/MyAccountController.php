@@ -37,7 +37,6 @@ class MyAccountController extends Controller
         // Get simple packages for premium features banner
         $simplePackages = Package::simple()
             ->active()
-            ->recommended()
             ->with(['options'])
             ->orderBy('sort_order', 'desc')
             ->orderBy('title')

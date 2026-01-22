@@ -140,6 +140,14 @@
                 <td class="px-2 py-3 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link 
+                      :href="route('admin.ads.show', { ad: ad.id })" 
+                      class="px-3 py-1.5 text-xs text-white bg-brand-500 hover:bg-brand-600 rounded-lg transition-colors flex items-center gap-1.5"
+                      title="View"
+                    >
+                      <EyeIcon class="w-4 h-4" />
+                      View
+                    </Link>
+                    <Link 
                       :href="route('admin.ads.edit', { ad: ad.id })" 
                       class="px-3 py-1.5 text-xs text-white bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors flex items-center gap-1.5"
                       title="Edit"

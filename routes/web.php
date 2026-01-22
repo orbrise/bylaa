@@ -22,6 +22,7 @@ Route::get('/seller/{id}', [WebController::class, 'sellerProfile'])->name('selle
 Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');
 Route::get('/packages', [PackageController::class, 'index'])->middleware(['auth'])->name('packages');
+Route::post('/ad/packages/store', [PackageController::class, 'store'])->middleware(['auth'])->name('packages.store');
 
 // Static Pages
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('page.show');

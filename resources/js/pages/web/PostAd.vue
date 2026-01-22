@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import { ref, computed, watch, onMounted } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useRoute } from '@/composables/useRoute';
 import PreviousStepsSummary from '@/components/web/pages/postad/PreviousStepsSummary.vue';
@@ -15,6 +15,14 @@ import StepReview from '@/components/web/pages/postad/StepReview.vue';
 import StepNavigation from '@/components/web/pages/postad/StepNavigation.vue';
 
 const { route } = useRoute();
+const page = usePage();
+
+// Get user phone number if available
+const userPhoneNumber = computed(() => {
+    const user = (page.props as any).auth?.user;
+    // Check if user has phone number field (adjust field name based on your database schema)
+    return user?.phone_number || user?.phone || '';
+});
 
 // ============================================
 // TYPES & INTERFACES
@@ -67,6 +75,7 @@ const steps = [
 
 const currentStep = ref(1);
 const loading = ref(false);
+const stepDetailsRef = ref<InstanceType<typeof StepDetails> | null>(null);
 const categoryId = ref<number | null>(null);
 
 const selectedCategory = ref<Category | null>(null);
@@ -128,10 +137,7 @@ const completedStepsSummary = computed(() => {
                     value = formData.value.categoryPath || formData.value.category;
                     break;
                 case 'description':
-                    value =
-                        formData.value.description.length > 50
-                            ? formData.value.description.substring(0, 50) + '...'
-                            : formData.value.description;
+                    value = formData.value.description;
                     break;
                 case 'images':
                     value = `${formData.value.uploadedImages.length} image(s)`;
@@ -144,16 +150,58 @@ const completedStepsSummary = computed(() => {
                     break;
                 case 'details':
                     const detailsParts = [];
-                    if (formData.value.price) detailsParts.push(`Price: ${formData.value.price}`);
-                    if (formData.value.phoneNumber) detailsParts.push(`Phone: ${formData.value.phoneNumber}`);
-                    if (formData.value.website) detailsParts.push(`Website: ${formData.value.website}`);
+                    // Explicitly access all fields to ensure reactivity
+                    // Force reactivity by accessing formData properties directly
+                    const price = formData.value.price;
+                    const phoneNumber = formData.value.phoneNumber;
+                    const website = formData.value.website;
+                    const condition = formData.value.condition;
+                    
+                    if (price) detailsParts.push(`Price: ${price}`);
+                    if (phoneNumber) detailsParts.push(`Phone: ${phoneNumber}`);
+                    if (website) detailsParts.push(`Website: ${website}`);
+                    if (condition) detailsParts.push(`Condition: ${condition}`);
+                    
+                    // Access attributes object and iterate through all properties to ensure reactivity
+                    // This forces Vue to track all nested property changes
+                    const attributes = formData.value.attributes || {};
+                    const customFields = categoryCustomFields.value || [];
+                    
+                    // Force reactivity by accessing all keys
+                    const attributeKeys = Object.keys(attributes);
+                    
+                    if (attributeKeys.length > 0) {
+                        // Access all keys and values to ensure deep reactivity tracking
+                        attributeKeys.forEach(key => {
+                            // Access the value to trigger reactivity
+                            const attrValue = attributes[key];
+                            if (attrValue !== null && attrValue !== undefined && attrValue !== '') {
+                                // Try to get the custom field name from categoryCustomFields
+                                const customField = customFields.find(cf => cf.slug === key);
+                                const fieldName = customField?.name || key;
+                                if (typeof attrValue === 'boolean') {
+                                    if (attrValue === true) {
+                                        detailsParts.push(fieldName);
+                                    }
+                                } else {
+                                    detailsParts.push(`${fieldName}: ${attrValue}`);
+                                }
+                            }
+                        });
+                    }
+                    
                     value = detailsParts.length > 0 ? detailsParts.join(', ') : 'Details entered';
                     break;
                 case 'address':
                     const addressParts = [];
-                    if (formData.value.address) addressParts.push(formData.value.address);
-                    if (formData.value.city) addressParts.push(formData.value.city);
-                    if (formData.value.postalCode) addressParts.push(formData.value.postalCode);
+                    // Explicitly access all fields to ensure reactivity
+                    const address = formData.value.address;
+                    const city = formData.value.city;
+                    const postalCode = formData.value.postalCode;
+                    
+                    if (address) addressParts.push(address);
+                    if (city) addressParts.push(city);
+                    if (postalCode) addressParts.push(postalCode);
                     value = addressParts.length > 0 ? addressParts.join(', ') : 'Address entered';
                     break;
             }
@@ -174,14 +222,20 @@ const detailsData = computed({
         attributes: formData.value.attributes,
     }),
     set: (val) => {
-        formData.value.price = val.price;
-        formData.value.phoneNumber = val.phoneNumber;
-        formData.value.website = val.website;
-        formData.value.condition = val.condition;
-        formData.value.canShip = val.canShip;
-        formData.value.shippingCost = val.shippingCost;
-        // Ensure attributes object is properly updated for reactivity
-        formData.value.attributes = { ...val.attributes };
+        // Update each field individually to ensure reactivity
+        // Use nullish coalescing to preserve empty strings and false values
+        if (val.price !== undefined) formData.value.price = val.price ?? '';
+        if (val.phoneNumber !== undefined) formData.value.phoneNumber = val.phoneNumber ?? '';
+        if (val.website !== undefined) formData.value.website = val.website ?? '';
+        if (val.condition !== undefined) formData.value.condition = val.condition ?? '';
+        if (val.canShip !== undefined) formData.value.canShip = val.canShip ?? false;
+        if (val.shippingCost !== undefined) formData.value.shippingCost = val.shippingCost ?? '';
+        // Ensure attributes object is properly updated for reactivity - create new object reference
+        if (val.attributes !== undefined) {
+            formData.value.attributes = val.attributes && typeof val.attributes === 'object' 
+                ? { ...val.attributes } 
+                : {};
+        }
     },
 });
 
@@ -214,75 +268,42 @@ const isStepValid = (step: number): boolean => {
         case 4:
             return formData.value.uploadedImages.length > 0;
         case 5:
-            // Check base required fields (price and phone number)
-            // Handle both string and number types for price
+            // Validate StepDetails required fields
+            // Check price
             const priceStr = String(formData.value.price || '').trim();
-            const phoneStr = String(formData.value.phoneNumber || '').trim();
-            const priceValid = priceStr.length > 0;
-            const phoneValid = phoneStr.length > 0;
-            const baseValid = priceValid && phoneValid;
-            
-            // Debug logging
-            if (currentStep.value === 5) {
-                console.log('Step 5 Validation Debug:', {
-                    price: formData.value.price,
-                    phoneNumber: formData.value.phoneNumber,
-                    priceValid,
-                    phoneValid,
-                    baseValid,
-                    customFieldsCount: categoryCustomFields.value?.length || 0,
-                    customFields: categoryCustomFields.value
-                });
-            }
-            
-            // If base fields are not valid, return false immediately
-            if (!baseValid) {
+            if (priceStr.length === 0) {
                 return false;
             }
             
-            // Check required custom fields only if they exist
-            // If category has no custom fields or no required fields, skip this check
-            if (!categoryCustomFields.value || categoryCustomFields.value.length === 0) {
-                // No custom fields - only base fields required
-                console.log('Step 5: No custom fields - validation passed with base fields only');
-                return true;
+            // Check phone number
+            const phoneStr = String(formData.value.phoneNumber || '').trim();
+            if (phoneStr.length === 0) {
+                return false;
             }
             
-            const requiredFields = categoryCustomFields.value.filter(customField => customField.is_required);
+            // Check required custom fields
+            if (categoryCustomFields.value && categoryCustomFields.value.length > 0) {
+                const requiredFields = categoryCustomFields.value.filter(field => field.is_required);
             
-            // If there are no required custom fields, only base validation is needed
-            if (requiredFields.length === 0) {
-                console.log('Step 5: No required custom fields - validation passed with base fields only');
-                return true;
-            }
-            
-            // Validate each required custom field
-            const requiredCustomFieldsValid = requiredFields
-                .every(customField => {
-                    const value = formData.value.attributes[customField.slug];
-                    // For boolean/checkbox fields, check if value is explicitly set (true or false)
-                    // Note: unchecked checkboxes should be false, not undefined
+                for (const customField of requiredFields) {
+                    const value = formData.value.attributes?.[customField.slug];
+                    let isValid = false;
+                    
                     if (customField.type === 'boolean' || customField.type === 'checkbox') {
-                        // If required checkbox, it must be checked (true)
-                        return value === true;
+                        isValid = value === true;
+                    } else if (customField.type === 'number') {
+                        isValid = value !== null && value !== undefined && value !== '';
+                    } else {
+                        isValid = value !== null && value !== undefined && String(value).trim() !== '';
                     }
-                    // For number fields, check if value is not empty (0 is valid)
-                    if (customField.type === 'number') {
-                        return value !== null && value !== undefined && value !== '';
+                    
+                    if (!isValid) {
+                        return false;
                     }
-                    // For other fields, check if value exists and is not empty
-                    return value !== null && value !== undefined && value !== '';
-                });
+                }
+            }
             
-            console.log('Step 5: Required custom fields validation:', {
-                requiredFieldsCount: requiredFields.length,
-                requiredCustomFieldsValid,
-                finalResult: baseValid && requiredCustomFieldsValid
-            });
-            
-            const finalResult = baseValid && requiredCustomFieldsValid;
-            console.log('Step 5 Final Validation Result:', finalResult);
-            return finalResult;
+            return true;
         case 6:
             const addressValid = (
                 formData.value.address.trim().length > 0 &&
@@ -316,22 +337,47 @@ const currentStepValid = computed(() => {
     
     // For step 5, explicitly access all dependencies to ensure reactivity
     if (step === 5) {
-        // Access all step 5 dependencies
+        // Access all step 5 dependencies to ensure reactivity
         const price = formData.value.price;
         const phoneNumber = formData.value.phoneNumber;
-        const attributes = formData.value.attributes;
-        const customFields = categoryCustomFields.value;
+        const attributes = formData.value.attributes || {};
+        const customFields = categoryCustomFields.value || [];
         
-        // Log for debugging
-        const isValid = isStepValid(step);
-        console.log('[currentStepValid computed] Step 5 validation:', {
-            step,
-            price,
-            phoneNumber,
-            customFieldsCount: customFields?.length || 0,
-            isValid
-        });
-        return isValid;
+        // Validate price
+        const priceStr = String(price || '').trim();
+        if (priceStr.length === 0) {
+            return false;
+        }
+        
+        // Validate phone number
+        const phoneStr = String(phoneNumber || '').trim();
+        if (phoneStr.length === 0) {
+            return false;
+        }
+        
+        // Validate required custom fields
+        if (customFields.length > 0) {
+            const requiredFields = customFields.filter(field => field.is_required);
+            
+            for (const customField of requiredFields) {
+                const value = attributes[customField.slug];
+                let isValid = false;
+                
+                if (customField.type === 'boolean' || customField.type === 'checkbox') {
+                    isValid = value === true;
+                } else if (customField.type === 'number') {
+                    isValid = value !== null && value !== undefined && value !== '';
+                } else {
+                    isValid = value !== null && value !== undefined && String(value).trim() !== '';
+                }
+                
+                if (!isValid) {
+                    return false;
+                }
+            }
+        }
+        
+        return true;
     }
     
     return isStepValid(step);
@@ -353,57 +399,79 @@ const saveStepToSession = async (step?: number) => {
     try {
         // Use provided step or current step
         const stepToSave = step !== undefined ? step : currentStep.value;
+        // Always create a fresh object to avoid contamination
         const stepData: Record<string, any> = {};
 
         switch (stepToSave) {
             case 1:
-                stepData.title = formData.value.title;
+                stepData.title = formData.value.title || '';
                 break;
             case 2:
-                stepData.category = formData.value.category;
-                stepData.categoryId = formData.value.categoryId;
-                stepData.categoryPath = formData.value.categoryPath;
+                stepData.category = formData.value.category || '';
+                stepData.categoryId = formData.value.categoryId || null;
+                stepData.categoryPath = formData.value.categoryPath || '';
                 break;
             case 3:
-                stepData.description = formData.value.description;
+                stepData.description = formData.value.description || '';
                 break;
             case 4:
-                stepData.images = formData.value.uploadedImages;
+                stepData.images = formData.value.uploadedImages || [];
                 break;
             case 5:
-                stepData.price = formData.value.price;
-                stepData.phoneNumber = formData.value.phoneNumber;
-                stepData.website = formData.value.website;
-                stepData.condition = formData.value.condition;
-                stepData.canShip = formData.value.canShip;
-                stepData.shippingCost = formData.value.shippingCost;
-                stepData.attributes = formData.value.attributes;
+                // Only save step 5 (Details) fields - explicitly set each field
+                stepData.price = formData.value.price || '';
+                stepData.phoneNumber = formData.value.phoneNumber || '';
+                stepData.website = formData.value.website || '';
+                stepData.condition = formData.value.condition || '';
+                stepData.canShip = formData.value.canShip || false;
+                stepData.shippingCost = formData.value.shippingCost || '';
+                // Ensure attributes is always an object, even if empty
+                stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object' 
+                    ? { ...formData.value.attributes } 
+                    : {};
                 break;
             case 6:
-                stepData.address = formData.value.address;
-                stepData.city = formData.value.city;
-                stepData.postalCode = formData.value.postalCode;
+                // Only save step 6 (Address) fields
+                stepData.address = formData.value.address || '';
+                stepData.city = formData.value.city || '';
+                stepData.postalCode = formData.value.postalCode || '';
                 break;
             case 7:
                 // Review step - save all data
-                stepData.title = formData.value.title;
-                stepData.category = formData.value.category;
-                stepData.categoryId = formData.value.categoryId;
-                stepData.categoryPath = formData.value.categoryPath;
-                stepData.description = formData.value.description;
-                stepData.images = formData.value.uploadedImages;
-                stepData.price = formData.value.price;
-                stepData.phoneNumber = formData.value.phoneNumber;
-                stepData.website = formData.value.website;
-                stepData.condition = formData.value.condition;
-                stepData.canShip = formData.value.canShip;
-                stepData.shippingCost = formData.value.shippingCost;
-                stepData.attributes = formData.value.attributes;
-                stepData.address = formData.value.address;
-                stepData.city = formData.value.city;
-                stepData.postalCode = formData.value.postalCode;
+                stepData.title = formData.value.title || '';
+                stepData.category = formData.value.category || '';
+                stepData.categoryId = formData.value.categoryId || null;
+                stepData.categoryPath = formData.value.categoryPath || '';
+                stepData.description = formData.value.description || '';
+                stepData.images = formData.value.uploadedImages || [];
+                stepData.price = formData.value.price || '';
+                stepData.phoneNumber = formData.value.phoneNumber || '';
+                stepData.website = formData.value.website || '';
+                stepData.condition = formData.value.condition || '';
+                stepData.canShip = formData.value.canShip || false;
+                stepData.shippingCost = formData.value.shippingCost || '';
+                stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object' 
+                    ? { ...formData.value.attributes } 
+                    : {};
+                stepData.address = formData.value.address || '';
+                stepData.city = formData.value.city || '';
+                stepData.postalCode = formData.value.postalCode || '';
                 break;
         }
+        
+        console.log(`Saving step ${stepToSave}:`, {
+            stepData,
+            formDataSnapshot: {
+                price: formData.value.price,
+                phoneNumber: formData.value.phoneNumber,
+                website: formData.value.website,
+                condition: formData.value.condition,
+                attributes: formData.value.attributes,
+                address: formData.value.address,
+                city: formData.value.city,
+                postalCode: formData.value.postalCode,
+            }
+        });
 
         await axios.post(route('ads.save-step'), {
             step: stepToSave,
@@ -442,7 +510,10 @@ const loadDraftData = async () => {
             if (data.address) formData.value.address = data.address;
             if (data.city) formData.value.city = data.city;
             if (data.postalCode) formData.value.postalCode = data.postalCode;
-            if (data.attributes) formData.value.attributes = data.attributes;
+            if (data.attributes) {
+                // Create a new object reference to ensure reactivity
+                formData.value.attributes = { ...data.attributes };
+            }
 
             // Restore images
             if (data.images && Array.isArray(data.images) && data.images.length > 0) {
@@ -681,6 +752,14 @@ const removeImage = async (index: number) => {
 // ============================================
 
 const nextStep = async () => {
+    // For step 5 (StepDetails), validate required fields before proceeding
+    if (currentStep.value === 5 && stepDetailsRef.value) {
+        const isValid = stepDetailsRef.value.validateRequiredFields();
+        if (!isValid) {
+            return; // Stop navigation if validation fails
+        }
+    }
+    
     if (isStepValid(currentStep.value) && currentStep.value < steps.length) {
         // Save current step data before moving forward
         await saveStepToSession(currentStep.value);
@@ -718,8 +797,46 @@ const submitForm = async () => {
     try {
         loading.value = true;
 
-        // Save all data to session before submitting (especially important for step 7)
-        await saveStepToSession(currentStep.value);
+        // Ensure all step data is saved before submitting
+        // Save current step and all previous steps to ensure data is synced
+        for (let step = 1; step <= currentStep.value; step++) {
+            await saveStepToSession(step);
+        }
+
+        // Force sync by reading current values from detailsData/addressData and ensuring formData is updated
+        // This handles any cases where updates might not have propagated
+        if (currentStep.value >= 5) {
+            // Read current detailsData to ensure formData has latest values
+            const currentDetails = detailsData.value;
+            // Explicitly update formData with current values to ensure sync
+            formData.value.price = currentDetails.price ?? formData.value.price ?? '';
+            formData.value.phoneNumber = currentDetails.phoneNumber ?? formData.value.phoneNumber ?? '';
+            formData.value.website = currentDetails.website ?? formData.value.website ?? '';
+            formData.value.condition = currentDetails.condition ?? formData.value.condition ?? '';
+            formData.value.canShip = currentDetails.canShip ?? formData.value.canShip ?? false;
+            formData.value.shippingCost = currentDetails.shippingCost ?? formData.value.shippingCost ?? '';
+            if (currentDetails.attributes) {
+                formData.value.attributes = { ...currentDetails.attributes };
+            }
+        }
+        if (currentStep.value >= 6) {
+            // Read current addressData to ensure formData has latest values
+            const currentAddress = addressData.value;
+            formData.value.address = currentAddress.address ?? formData.value.address ?? '';
+            formData.value.city = currentAddress.city ?? formData.value.city ?? '';
+            formData.value.postalCode = currentAddress.postalCode ?? formData.value.postalCode ?? '';
+        }
+
+        console.log('Submitting form with data:', {
+            price: formData.value.price,
+            phoneNumber: formData.value.phoneNumber,
+            website: formData.value.website,
+            condition: formData.value.condition,
+            attributes: formData.value.attributes,
+            address: formData.value.address,
+            city: formData.value.city,
+            postalCode: formData.value.postalCode,
+        });
 
         const response = await axios.post(route('ads.store'), {
             category_id: formData.value.categoryId,
@@ -774,6 +891,51 @@ watch(() => formData.value.categoryId, async (newCategoryId) => {
     }
 });
 
+// Watch detailsData changes to ensure formData is always in sync
+// This handles cases where updates might not propagate immediately
+watch(() => detailsData.value, (newDetails) => {
+    // Only update if values actually changed to avoid infinite loops
+    if (formData.value.price !== newDetails.price) {
+        formData.value.price = newDetails.price ?? '';
+    }
+    if (formData.value.phoneNumber !== newDetails.phoneNumber) {
+        formData.value.phoneNumber = newDetails.phoneNumber ?? '';
+    }
+    if (formData.value.website !== newDetails.website) {
+        formData.value.website = newDetails.website ?? '';
+    }
+    if (formData.value.condition !== newDetails.condition) {
+        formData.value.condition = newDetails.condition ?? '';
+    }
+    if (formData.value.canShip !== newDetails.canShip) {
+        formData.value.canShip = newDetails.canShip ?? false;
+    }
+    if (formData.value.shippingCost !== newDetails.shippingCost) {
+        formData.value.shippingCost = newDetails.shippingCost ?? '';
+    }
+    // Deep compare attributes
+    const currentAttrs = JSON.stringify(formData.value.attributes || {});
+    const newAttrs = JSON.stringify(newDetails.attributes || {});
+    if (currentAttrs !== newAttrs) {
+        formData.value.attributes = newDetails.attributes && typeof newDetails.attributes === 'object' 
+            ? { ...newDetails.attributes } 
+            : {};
+    }
+}, { deep: true, immediate: false });
+
+// Debounce timer for auto-saving
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+// Debounced auto-save function
+const debouncedSave = (step: number, delay: number = 1000) => {
+    if (saveTimer) {
+        clearTimeout(saveTimer);
+    }
+    saveTimer = setTimeout(async () => {
+        await saveStepToSession(step);
+    }, delay);
+};
+
 // Watch formData changes to ensure validation updates reactively
 watch([
     () => formData.value.address,
@@ -793,11 +955,73 @@ watch([
             phoneNumber: formData.value.phoneNumber,
             isValid: currentStepValid.value
         });
+        // Auto-save StepDetails when data changes
+        debouncedSave(5);
+    } else if (currentStep.value === 6) {
+        // Auto-save StepAddress when data changes
+        debouncedSave(6);
     }
 }, { deep: true, immediate: true });
 
 onMounted(async () => {
     await loadDraftData();
+    
+    // Save data when page visibility changes (tab switch, minimize, etc.)
+    document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState === 'hidden') {
+            // Clear any pending debounced saves
+            if (saveTimer) {
+                clearTimeout(saveTimer);
+            }
+            // Save current step data immediately
+            if (currentStep.value === 5 || currentStep.value === 6) {
+                await saveStepToSession(currentStep.value);
+            }
+        }
+    });
+    
+    // Save data before page unload (refresh/close) - use synchronous XMLHttpRequest
+    window.addEventListener('beforeunload', () => {
+        // Clear any pending debounced saves
+        if (saveTimer) {
+            clearTimeout(saveTimer);
+        }
+        
+        const stepToSave = currentStep.value;
+        if (stepToSave !== 5 && stepToSave !== 6) return;
+        
+        // Always create a fresh object to avoid contamination
+        const stepData: Record<string, any> = {};
+        
+        if (stepToSave === 5) {
+            // Only save step 5 (Details) fields
+            stepData.price = formData.value.price || '';
+            stepData.phoneNumber = formData.value.phoneNumber || '';
+            stepData.website = formData.value.website || '';
+            stepData.condition = formData.value.condition || '';
+            stepData.canShip = formData.value.canShip || false;
+            stepData.shippingCost = formData.value.shippingCost || '';
+            stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object' 
+                ? { ...formData.value.attributes } 
+                : {};
+        } else if (stepToSave === 6) {
+            // Only save step 6 (Address) fields
+            stepData.address = formData.value.address || '';
+            stepData.city = formData.value.city || '';
+            stepData.postalCode = formData.value.postalCode || '';
+        }
+        
+        // Use synchronous XMLHttpRequest for reliable saving on page unload
+        try {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', route('ads.save-step'), false); // false = synchronous
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '');
+            xhr.send(JSON.stringify({ step: stepToSave, data: stepData }));
+        } catch (error) {
+            console.error('Failed to save on page unload:', error);
+        }
+    });
 });
 
 const reloadPage = () => {
@@ -903,8 +1127,8 @@ const discardAd = async () => {
                     :title="formData.title" :description="formData.description" @upload="handleImageUpload"
                     @remove="removeImage" />
 
-                <StepDetails v-if="currentStep === 5" v-model="detailsData" :custom-fields="categoryCustomFields"
-                    :is-completed="isStepCompleted(5)" />
+                <StepDetails ref="stepDetailsRef" v-if="currentStep === 5" v-model="detailsData" :custom-fields="categoryCustomFields"
+                    :is-completed="isStepCompleted(5)" :user-phone-number="userPhoneNumber" />
 
                 <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)" />
 

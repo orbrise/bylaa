@@ -21,6 +21,28 @@ const value = computed({
     get: () => props.modelValue,
     set: (val) => emit('update:modelValue', val),
 });
+
+// Calculate visibility score based on description character length
+const calculateScore = computed(() => {
+    const length = value.value.trim().length;
+    
+    // Description scoring based on character length:
+    // 250 = low, 500 = medium, 800 = high, 1000+ = very high
+    
+    if (length >= 1000) {
+        return 90; // Very high
+    } else if (length >= 800) {
+        return 70; // High
+    } else if (length >= 500) {
+        return 50; // Medium
+    } else if (length >= 250) {
+        return 30; // Low
+    } else if (length > 0) {
+        return 10; // Very low
+    }
+    
+    return 0;
+});
 </script>
 
 <template>
@@ -36,13 +58,13 @@ const value = computed({
         <div class="space-y-1">
             <div class="flex justify-start">
                 <div class="text-xsmall font-medium" :class="value.length > 0 ? 'text-green' : 'text-gray-light'">
-                    Characters: {{ value.length }} / 60
+                    Characters: {{ value.length }} / 2000
                 </div>
             </div>
-            <textarea v-model="value" rows="6" maxlength="60" placeholder="Enter detailed description"
-                class="w-full rounded-sm border border-gray-300 px-4 py-2 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"></textarea>
+            <textarea v-model="value" maxlength="2000" placeholder="Enter detailed description"
+                class="w-full h-80 resize-none rounded-sm border border-gray-300 px-4 py-2 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"></textarea>
         </div>
         <!-- Ad Visibility Score -->
-        <AdVisibilityScore :title="title" :description="value" />
+        <AdVisibilityScore :score="calculateScore" />
     </div>
 </template>

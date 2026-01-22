@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, watch, onMounted } from 'vue';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 
 interface CustomField {
     id: number;
@@ -25,16 +26,20 @@ interface Props {
     modelValue: DetailsData;
     customFields?: CustomField[];
     isCompleted?: boolean;
+    userPhoneNumber?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     customFields: () => [],
     isCompleted: false,
+    userPhoneNumber: '',
 });
 
 const emit = defineEmits<{
     'update:modelValue': [value: DetailsData];
 }>();
+
+const { warning } = useSweetAlert();
 
 const localData = computed({
     get: () => props.modelValue,
@@ -42,6 +47,29 @@ const localData = computed({
         emit('update:modelValue', val);
     },
 });
+
+// Helper functions to update individual fields and emit immediately
+// These ensure formData is updated immediately when inputs change
+const updatePrice = (value: string) => {
+    emit('update:modelValue', {
+        ...localData.value,
+        price: value
+    });
+};
+
+const updatePhoneNumber = (value: string) => {
+    emit('update:modelValue', {
+        ...localData.value,
+        phoneNumber: value
+    });
+};
+
+const updateWebsite = (value: string) => {
+    emit('update:modelValue', {
+        ...localData.value,
+        website: value
+    });
+};
 
 // Helper function to update a single attribute
 const updateAttribute = (slug: string, value: any) => {
@@ -55,7 +83,91 @@ const updateAttribute = (slug: string, value: any) => {
     });
 };
 
+// Validation function to check for missing required fields
+const validateRequiredFields = (): boolean => {
+    const missingFields: string[] = [];
+
+    // Check price
+    const priceStr = String(localData.value.price || '').trim();
+    if (priceStr.length === 0) {
+        missingFields.push('Price');
+    }
+
+    // Check phone number
+    const phoneStr = String(localData.value.phoneNumber || '').trim();
+    if (phoneStr.length === 0) {
+        missingFields.push('Phone number');
+    }
+
+    // Check required custom fields
+    if (props.customFields && props.customFields.length > 0) {
+        const requiredFields = props.customFields.filter(field => field.is_required);
+        
+        requiredFields.forEach(customField => {
+            const value = localData.value.attributes[customField.slug];
+            let isValid = false;
+
+            // For boolean/checkbox fields, check if value is explicitly true
+            if (customField.type === 'boolean' || customField.type === 'checkbox') {
+                isValid = value === true;
+            }
+            // For number fields, check if value is not empty (0 is valid)
+            else if (customField.type === 'number') {
+                isValid = value !== null && value !== undefined && value !== '';
+            }
+            // For other fields, check if value exists and is not empty
+            else {
+                isValid = value !== null && value !== undefined && value !== '';
+            }
+
+            if (!isValid) {
+                missingFields.push(customField.name);
+            }
+        });
+    }
+
+    // Show alert if there are missing fields
+    if (missingFields.length > 0) {
+        const fieldsList = missingFields.map(field => `• ${field}`).join('<br>');
+        warning(
+            '', // Empty message since we're using html
+            'Missing Required Fields',
+            {
+                html: `Please fill in the following required fields:<br><br>${fieldsList}`
+            }
+        );
+        return false;
+    }
+
+    return true;
+};
+
+// Expose validation function to parent component
+defineExpose({
+    validateRequiredFields
+});
+
 const conditions = ['New', 'Used', 'For parts or not working'];
+
+// Initialize phone number from user data if available and field is empty
+onMounted(() => {
+    if (props.userPhoneNumber && !localData.value.phoneNumber) {
+        emit('update:modelValue', {
+            ...localData.value,
+            phoneNumber: props.userPhoneNumber
+        });
+    }
+});
+
+// Watch for user phone number changes
+watch(() => props.userPhoneNumber, (newPhone) => {
+    if (newPhone && !localData.value.phoneNumber) {
+        emit('update:modelValue', {
+            ...localData.value,
+            phoneNumber: newPhone
+        });
+    }
+});
 </script>
 
 <template>
@@ -88,6 +200,34 @@ const conditions = ['New', 'Used', 'For parts or not working'];
 
         <!-- Form Grid -->
         <div class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+             <!-- Price Field -->
+             <div class="space-y-1">
+                <label class="block text-small text-gray-dark">Price<span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <input 
+                        :value="localData.price" 
+                        @input="updatePrice(($event.target as HTMLInputElement).value)"
+                        type="text" 
+                        placeholder="AED Price" 
+                        required
+                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
+                </div>
+            </div>
+
+             <!-- Phone Number Field -->
+             <div class="space-y-1">
+                <label class="block text-small text-gray-dark">Phone number<span class="text-red-500">* </span>  <span class="text-small text-gray-dark text-end">     &nbsp; &nbsp; &nbsp; This phone number will be shown on your ad.</span></label>
+                <input 
+                    :value="localData.phoneNumber" 
+                    @input="updatePhoneNumber(($event.target as HTMLInputElement).value)"
+                    type="tel" 
+                    :placeholder="props.userPhoneNumber ? props.userPhoneNumber : 'Phone number'" 
+                    required
+                    class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+
+          
 
             <!-- Custom Fields Loop (First) -->
             <template v-if="customFields && customFields.length > 0">
@@ -155,56 +295,20 @@ const conditions = ['New', 'Used', 'For parts or not working'];
                 </div>
             </template>
 
-            <!-- Price Field -->
-            <div class="space-y-1">
-                <label class="block text-small text-gray-dark">Price<span class="text-red-500">*</span></label>
-                <div class="relative">
-                    <input v-model="localData.price" type="text" placeholder="AED Price" required
-                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                    <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
-                </div>
-            </div>
+           
 
-            <!-- Condition Field -->
-            <div class="space-y-1">
-                <label class="block text-small text-gray-dark">Condition</label>
-                <div class="relative">
-                    <select v-model="localData.condition"
-                        class="w-full appearance-none rounded-sm border border-gray-normal bg-white px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                        <option value="" disabled>Select Condition</option>
-                        <option v-for="condition in conditions" :key="condition" :value="condition">
-                            {{ condition }}
-                        </option>
-                    </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Phone Number Field -->
-            <div class="space-y-1">
-                <label class="block text-small text-gray-dark">Phone number<span class="text-red-500">*</span></label>
-                <input v-model="localData.phoneNumber" type="tel" placeholder="Phone number" required
-                    class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
-            </div>
-
-            <!-- Info Box (Next to Phone Number or filling empty slot)-->
-            <div class="flex items-center rounded-md border border-blue-200 bg-blue-50 px-4 py-2">
-                <p class="text-small text-blue">
-                    This phone number will be shown on your ad.
-                </p>
-            </div>
 
             <!-- Website Field (Full Width) -->
             <div class="space-y-1 md:col-span-2">
                 <label class="block text-small text-gray-dark">Website</label>
                 <div class="relative">
-                    <input v-model="localData.website" type="url" placeholder="Website"
+                    <input 
+                        :value="localData.website" 
+                        @input="updateWebsite(($event.target as HTMLInputElement).value)"
+                        type="url" 
+                        placeholder="Website"
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                    <button v-if="localData.website" @click="localData.website = ''"
+                    <button v-if="localData.website" @click="updateWebsite('')"
                         class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
