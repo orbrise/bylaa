@@ -75,14 +75,15 @@
           </div>
 
           <!-- Packages -->
-          <div v-if="ad.packages && ad.packages.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
+          <div v-if="groupedPackages.length > 0" class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
             <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Packages</h2>
             <div class="space-y-4">
               <div
-                v-for="pkg in ad.packages"
+                v-for="pkg in groupedPackages"
                 :key="pkg.id"
                 class="rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800/50"
               >
+                <!-- Parent Package (Promotion or Standalone) -->
                 <div class="flex items-start justify-between mb-3">
                   <div>
                     <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">{{ pkg.title }}</h3>
@@ -119,11 +120,61 @@
                     <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Expires At</label>
                     <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(pkg.pivot.expires_at) }}</p>
                   </div>
-                  <div v-if="pkg.price">
+                  <div v-if="pkg.pivot?.price || pkg.price">
                     <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Package Price</label>
                     <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
-                      {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.price) }}
+                      {{ pkg.pivot?.currency || pkg.currency || 'AED' }} {{ formatPrice(pkg.pivot?.price || pkg.price) }}
                     </p>
+                  </div>
+                </div>
+
+                <!-- Child Simple Packages (nested under promotion package) -->
+                <div v-if="pkg.child_packages && pkg.child_packages.length > 0" class="mt-6 pt-6 border-t border-gray-300 dark:border-gray-600">
+                  <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Included Packages:</h4>
+                  <div class="space-y-4">
+                    <div
+                      v-for="childPkg in pkg.child_packages"
+                      :key="childPkg.id"
+                      class="rounded-lg border border-gray-300 dark:border-gray-600 p-4 bg-white dark:bg-gray-700/50"
+                    >
+                      <div class="flex items-start justify-between mb-3">
+                        <div>
+                          <h5 class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ childPkg.title }}</h5>
+                          <p v-if="childPkg.short_description" class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                            {{ childPkg.short_description }}
+                          </p>
+                        </div>
+                        <span
+                          :class="getPackageTypeClass(childPkg.type)"
+                          class="px-2 py-1 text-xs font-medium rounded-full"
+                        >
+                          {{ getPackageTypeLabel(childPkg.type) }}
+                        </span>
+                      </div>
+                      
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div v-if="childPkg.selected_option">
+                          <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Selected Option</label>
+                          <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
+                            {{ childPkg.selected_option.formatted_duration || `${childPkg.selected_option.duration_value} ${childPkg.selected_option.duration_type}` }}
+                          </p>
+                        </div>
+                        <div v-if="childPkg.selected_option">
+                          <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Option Price</label>
+                          <p class="mt-1 text-sm text-gray-800 dark:text-white/90">
+                            {{ childPkg.selected_option.currency || 'AED' }} {{ formatPrice(childPkg.selected_option.price) }}
+                          </p>
+                        </div>
+                        <div v-if="childPkg.pivot?.starts_at">
+                          <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Starts At</label>
+                          <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(childPkg.pivot.starts_at) }}</p>
+                        </div>
+                        <div v-if="childPkg.pivot?.expires_at">
+                          <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Expires At</label>
+                          <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ formatDate(childPkg.pivot.expires_at) }}</p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -258,6 +309,7 @@
 
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
+import { computed } from 'vue'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 
@@ -325,9 +377,15 @@ interface Package {
   selected_option?: PackageOption
   pivot?: {
     package_option_id?: number
+    parent_package_id?: number
+    duration_value?: number
+    duration_type?: string
+    price?: number
+    currency?: string
     starts_at?: string
     expires_at?: string
   }
+  child_packages?: Package[]
 }
 
 interface Ad {
@@ -362,6 +420,45 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+// Group packages: promotion packages with their child simple packages
+const groupedPackages = computed(() => {
+  if (!props.ad.packages || props.ad.packages.length === 0) {
+    return []
+  }
+
+  const packages = props.ad.packages
+  const promotionPackages: Package[] = []
+  const standalonePackages: Package[] = []
+  const childPackagesMap = new Map<number, Package[]>()
+
+  // First, separate packages by type and group children
+  packages.forEach((pkg) => {
+    const parentId = pkg.pivot?.parent_package_id
+
+    if (parentId) {
+      // This is a child simple package
+      if (!childPackagesMap.has(parentId)) {
+        childPackagesMap.set(parentId, [])
+      }
+      childPackagesMap.get(parentId)!.push(pkg)
+    } else if (pkg.type === 1) {
+      // This is a promotion package
+      promotionPackages.push(pkg)
+    } else {
+      // Standalone package (simple or boost without parent)
+      standalonePackages.push(pkg)
+    }
+  })
+
+  // Attach child packages to their parent promotion packages
+  promotionPackages.forEach((promoPkg) => {
+    promoPkg.child_packages = childPackagesMap.get(promoPkg.id) || []
+  })
+
+  // Return promotion packages first (with children), then standalone packages
+  return [...promotionPackages, ...standalonePackages]
+})
 
 const formatDate = (date: string) => {
   if (!date) return ''

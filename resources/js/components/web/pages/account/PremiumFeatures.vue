@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ref, watch, onMounted } from 'vue';
 import {
     isValidSvgIcon,
     processSvgIcon,
@@ -26,13 +25,6 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     autoShow: false,
     packages: () => [],
-});
-
-
-onMounted(() => {
-    if (props.autoShow) {
-        showWalletModal.value = true;
-    }
 });
 
 const handlePackageClick = (pkg: SimplePackage) => {

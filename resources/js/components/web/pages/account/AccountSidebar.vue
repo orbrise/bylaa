@@ -10,7 +10,7 @@ import PostAdButtons from './PostAdButtons.vue';
         <UserInfoCard />
 
         <!-- Section 2: Post Ad Buttons -->
-        <PostAdButtons />
+        <!-- <PostAdButtons /> -->
 
         <!-- Section 3: Account Navigation -->
         <AccountNavigation />
