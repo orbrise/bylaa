@@ -25,7 +25,7 @@ class CategoryAttributeSeeder extends Seeder
     private function seedClassesAttributes(): void
     {
         $classesCategory = Category::where('slug', 'classes')->first();
-        
+
         if (!$classesCategory) {
             return;
         }
@@ -86,7 +86,7 @@ class CategoryAttributeSeeder extends Seeder
     private function seedCommunityAttributes(): void
     {
         $communityCategory = Category::where('slug', 'community')->first();
-        
+
         if (!$communityCategory) {
             return;
         }
@@ -102,7 +102,7 @@ class CategoryAttributeSeeder extends Seeder
     private function seedVehiclesAttributes(): void
     {
         $vehiclesCategory = Category::where('slug', 'vehicles')->first();
-        
+
         if (!$vehiclesCategory) {
             return;
         }

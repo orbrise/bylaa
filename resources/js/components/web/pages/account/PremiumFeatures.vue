@@ -90,7 +90,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
                     <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
                         class="h-6 w-6 rounded flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 [&>svg]:fill-white [&>svg]:stroke-white"
                         :style="getPackageIconStyle(pkg, index)" v-html="processSvgIcon(pkg.icon)"></div>
-                    <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
+                    <div v-else class="h-6 w-6 rounded-full flex items-center justify-center"
                         :style="getPackageIconStyle(pkg, index)">
                         <svg class="h-4 w-4" fill="none" stroke="white" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

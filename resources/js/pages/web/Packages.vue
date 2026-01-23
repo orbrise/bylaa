@@ -51,11 +51,13 @@
                                 <!-- Price Display (Top Right) -->
                                 <div class="absolute top-4 right-4 text-right">
                                     <div class="text-large font-semibold text-black-light dark:text-white/90">
-                                        {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.price ?? pkg.promotion_price ?? 0) }}
+                                        {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.price ?? pkg.promotion_price ??
+                                            0) }}
                                     </div>
                                     <div v-if="(pkg.original_price ?? pkg.cut_price ?? 0) > 0 && (pkg.original_price ?? pkg.cut_price ?? 0) > (pkg.price ?? pkg.promotion_price ?? 0)"
                                         class="text-xs text-[#FF7262] line-through opacity-80">
-                                        {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.original_price ?? pkg.cut_price ?? 0) }}
+                                        {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.original_price ?? pkg.cut_price
+                                            ?? 0) }}
                                     </div>
                                 </div>
 
@@ -64,11 +66,14 @@
                                     <div v-for="sp in pkg.simple_packages" :key="sp.id" class="flex items-center gap-2">
                                         <!-- Icon Container -->
                                         <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
-                                                    :style="{ background: getSimplePackageIconBackground(sp) }">
-                                                
-                                                <span v-if="isValidSvgIcon(sp.icon)" v-html="processSvgIcon(sp.icon)" class="flex items-center justify-center w-4 h-4 [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto"></span>
-                                                <span v-else class="text-sm font-semibold flex items-center justify-center">{{ sp.title.charAt(0).toUpperCase() }}</span>
-                                            </div>
+                                            :style="{ background: getSimplePackageIconBackground(sp) }">
+
+                                            <span v-if="isValidSvgIcon(sp.icon)" v-html="processSvgIcon(sp.icon)"
+                                                class="flex items-center justify-center w-4 h-4 [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto"></span>
+                                            <span v-else
+                                                class="text-sm font-semibold flex items-center justify-center">{{
+                                                    sp.title.charAt(0).toUpperCase() }}</span>
+                                        </div>
 
                                         <!-- Package Details -->
                                         <div class="flex-1 pr-24">
@@ -102,9 +107,11 @@
                             <div class="mb-3 flex items-center gap-2">
                                 <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
                                     :style="{ background: getSimplePackageIconBackground(pkg) }">
-                                    
-                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)" class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
-                                    <span v-else class="text-sm font-semibold flex items-center justify-center">{{ pkg.title.charAt(0).toUpperCase() }}</span>
+
+                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                        class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
+                                    <span v-else class="text-sm font-semibold flex items-center justify-center">{{
+                                        pkg.title.charAt(0).toUpperCase() }}</span>
                                 </div>
                                 <h3 class="text-normal font-medium text-black-light dark:text-white/90">
                                     {{ pkg.title }}
@@ -116,7 +123,7 @@
                                 {{ pkg.short_description }}
                             </p>
 
-                            
+
 
                             <!-- Package Options (Radio Buttons) -->
                             <div v-if="pkg.options && pkg.options.length > 0" class="space-y-4">
@@ -236,17 +243,10 @@
 
 
             <!-- Boost Packages Modal -->
-            <BoostPackagesModal
-                :open="showBoostModal"
-                :selected-package-title="selectedPackageTitle"
-                :boost-packages="props.boostPackages"
-                :selected-boost-packages="selectedBoostPackages"
-                :total-price="modalTotalPrice"
-                :default-currency="props.defaultCurrency "
-                @close="closeBoostModal"
-                @toggle-boost="toggleBoostPackage"
-                @proceed="proceedWithPackages"
-            />
+            <BoostPackagesModal :open="showBoostModal" :selected-package-title="selectedPackageTitle"
+                :boost-packages="props.boostPackages" :selected-boost-packages="selectedBoostPackages"
+                :total-price="modalTotalPrice" :default-currency="props.defaultCurrency" @close="closeBoostModal"
+                @toggle-boost="toggleBoostPackage" @proceed="proceedWithPackages" />
         </div>
     </WebLayout>
 </template>
@@ -728,7 +728,7 @@ const processSvgIcon = (icon: string | undefined | null): string => {
         .replace(/fill="[^"]*"/gi, 'fill="white"')
         .replace(/fill='[^']*'/gi, "fill='white'")
         .replace(/fill:\s*[^;]*/gi, 'fill: white')
-    
+
     // If no fill attribute exists, add it to path and other elements
     if (!processedIcon.includes('fill=') && !processedIcon.includes('fill:')) {
         processedIcon = processedIcon.replace(/<path/gi, '<path fill="white"')
@@ -736,17 +736,17 @@ const processSvgIcon = (icon: string | undefined | null): string => {
         processedIcon = processedIcon.replace(/<rect/gi, '<rect fill="white"')
         processedIcon = processedIcon.replace(/<polygon/gi, '<polygon fill="white"')
     }
-    
+
     // Ensure stroke is white if it exists
     processedIcon = processedIcon.replace(/stroke="[^"]*"/gi, 'stroke="white"')
         .replace(/stroke='[^']*'/gi, "stroke='white'")
         .replace(/stroke:\s*[^;]*/gi, 'stroke: white')
-    
+
     // Ensure SVG has width and height for proper display
     if (!processedIcon.includes('width=') && !processedIcon.includes('width:')) {
         processedIcon = processedIcon.replace(/<svg/gi, '<svg width="100%" height="100%"')
     }
-    
+
     // Ensure SVG has display block style
     if (!processedIcon.includes('style=')) {
         processedIcon = processedIcon.replace(/<svg/gi, '<svg style="display: block; width: 100%; height: 100%;"')
@@ -761,7 +761,7 @@ const processSvgIcon = (icon: string | undefined | null): string => {
             return match
         })
     }
-    
+
     return processedIcon
 }
 
