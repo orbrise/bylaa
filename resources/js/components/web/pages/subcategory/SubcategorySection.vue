@@ -43,7 +43,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                 class="group overflow-hidden rounded-md bg-white  transition-all ">
                 <div class="relative h-50 md:h-52 lg:h-50 xl:h-64 overflow-hidden bg-cover bg-no-repeat bg-center"
                     :style="{
-                        backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`,
+                        backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`
                     }">
 
 
