@@ -110,9 +110,9 @@ const handleImageError = (event: Event, index: number) => {
 const imageScore = computed(() => {
     const count = props.uploadedImages.length;
     if (count === 0) return 0;
-    if (count === 1) return 10; // very low
-    if (count === 2) return 50; // medium
-    if (count === 3) return 70; // high
+    if (count >1 && count <= 2) return 10; // very low
+    if (count >2 && count <= 5) return 50; // medium
+    if (count >5 && count <= 10) return 70; // high
     return 90; // very high (4+)
 });
 </script>

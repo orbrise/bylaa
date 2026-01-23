@@ -37,22 +37,22 @@ export function processSvgIcon(icon: string | undefined | null): string {
         .replace(/fill="[^"]*"/gi, 'fill="white"')
         .replace(/fill='[^']*'/gi, "fill='white'")
         .replace(/fill:\s*[^;]*/gi, 'fill: white')
-    
+
     if (!processedIcon.includes('fill=') && !processedIcon.includes('fill:')) {
         processedIcon = processedIcon.replace(/<path/gi, '<path fill="white"')
         processedIcon = processedIcon.replace(/<circle/gi, '<circle fill="white"')
         processedIcon = processedIcon.replace(/<rect/gi, '<rect fill="white"')
         processedIcon = processedIcon.replace(/<polygon/gi, '<polygon fill="white"')
     }
-    
+
     processedIcon = processedIcon.replace(/stroke="[^"]*"/gi, 'stroke="white"')
         .replace(/stroke='[^']*'/gi, "stroke='white'")
         .replace(/stroke:\s*[^;]*/gi, 'stroke: white')
-    
+
     if (!processedIcon.includes('width=') && !processedIcon.includes('width:')) {
         processedIcon = processedIcon.replace(/<svg/gi, '<svg width="100%" height="100%"')
     }
-    
+
     if (!processedIcon.includes('style=')) {
         processedIcon = processedIcon.replace(/<svg/gi, '<svg style="display: block; width: 100%; height: 100%;"')
     } else {
@@ -66,7 +66,7 @@ export function processSvgIcon(icon: string | undefined | null): string {
             return match
         })
     }
-    
+
     return processedIcon
 }
 
