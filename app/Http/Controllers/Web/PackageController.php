@@ -8,6 +8,7 @@ use App\Services\PackageService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Package;
 
 class PackageController extends Controller
 {

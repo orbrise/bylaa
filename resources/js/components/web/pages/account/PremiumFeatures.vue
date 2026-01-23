@@ -288,5 +288,5 @@ const handlePackageClick = (pkg: SimplePackage) => {
 
 
 
-       
+
 </template>
