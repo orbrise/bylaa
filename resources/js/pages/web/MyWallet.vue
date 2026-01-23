@@ -2,12 +2,31 @@
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import Dialog from '@/components/ui/dialog/Dialog.vue';
+import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 
 const { route } = useRoute();
 const activeTab = ref('wallet');
 const balance = ref(0.0);
+const showWalletModal = ref(false);
+const walletStep = ref(1);
+
+const handleStepChange = () => {
+    if (walletStep.value === 1) {
+        walletStep.value = 2;
+    } else {
+        showWalletModal.value = false;
+        walletStep.value = 1;
+    }
+};
+
+watch(showWalletModal, (val) => {
+    if (!val) {
+        walletStep.value = 1;
+    }
+});
 
 const tabs = [
     { id: 'wallet', label: 'My Wallet' },
@@ -116,7 +135,7 @@ const walletActions = [
 
                             <!-- Right: Upload Action -->
                             <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-0">
-                                <button class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors">
+                                <button @click="showWalletModal = true" class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors">
                                     <svg class="h-4 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M12 4v16m8-8H4" />

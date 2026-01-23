@@ -609,18 +609,40 @@ const proceedWithPackages = () => {
     router.post(route('packages.store'), requestData, {
         preserveState: true,
         preserveScroll: true,
-        onSuccess: async () => {
+        onSuccess: () => {
             closeBoostModal()
-            // Show success alert
-            await success('Packages saved successfully!', 'Success!')
-            // Redirect to ad details page
-            skipPackages()
+            // Show success alert with auto-close
+            success('Packages saved successfully!', 'Success!', {
+                timer: 2000,
+                timerProgressBar: true,
+                showConfirmButton: false,
+            })
+            // Redirect to ad details page after a short delay
+            setTimeout(() => {
+                skipPackages()
+            }, 2000)
         },
         onError: (errors) => {
             console.error('Error saving packages:', errors)
-            // Show error message to the user
-            const errorMessage = errors?.message || 'Failed to save packages. Please try again.'
-            error(errorMessage, 'Error!')
+            // Show error message to the user with auto-close
+            let errorMessage = 'Failed to save packages. Please try again.'
+            
+            if (errors?.packages) {
+                errorMessage = errors.packages
+            } else if (errors?.message) {
+                errorMessage = errors.message
+            } else if (typeof errors === 'object' && Object.keys(errors).length > 0) {
+                // Format validation errors
+                const errorMessages = Object.values(errors).flat()
+                errorMessage = errorMessages.join('<br>')
+            }
+            
+            error(errorMessage, 'Validation Error', {
+                html: errorMessage,
+                timer: 4000,
+                timerProgressBar: true,
+                showConfirmButton: false,
+            })
         },
     })
 }

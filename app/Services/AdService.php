@@ -16,6 +16,22 @@ class AdService
      */
     public function formatAd(Ad $ad, bool $includeDetails = false): array
     {
+        // Get simple packages (where parent_package_id is null)
+        $simplePackages = [];
+        if ($ad->relationLoaded('packages')) {
+            $simplePackages = $ad->packages->filter(function ($package) {
+                return $package->type === 0 && $package->pivot->parent_package_id === null;
+            })->map(function ($package) {
+                return [
+                    'id' => $package->id,
+                    'title' => $package->title,
+                    'slug' => $package->slug,
+                    'icon' => $package->icon,
+                    'ribbon_color' => $package->ribbon_color,
+                ];
+            })->values()->toArray();
+        }
+
         $formatted = [
             'id' => $ad->id,
             'slug' => $ad->slug,
@@ -34,6 +50,7 @@ class AdService
             ] : null,
             'images' => $this->formatImages($ad->images),
             'attributes' => $this->formatAttributes($ad),
+            'simple_packages' => $simplePackages,
             'created_at' => $ad->created_at->toISOString(),
             'updated_at' => $ad->updated_at->toISOString(),
         ];
@@ -183,6 +200,10 @@ class AdService
             },
             'category',
             'user',
+            'packages' => function ($query) {
+                $query->select('packages.id', 'packages.type', 'packages.title', 'packages.icon', 'packages.ribbon_color', 'packages.slug')
+                    ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'starts_at', 'expires_at');
+            },
             'customFields.customField',
         ]);
 

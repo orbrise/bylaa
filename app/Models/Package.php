@@ -95,6 +95,7 @@ class Package extends Model
             ->withTimestamps();
     }
 
+
     /**
      * Scope a query to only include simple packages (type = 0).
      */

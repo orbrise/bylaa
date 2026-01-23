@@ -65,6 +65,7 @@ const formattedAds = computed((): FormattedAd[] => {
             messages: 0, // TODO: Add messages count
             favorites: 0, // TODO: Add favorites count
             price: ad.price ? `₹${ad.price.toLocaleString()}` : null,
+            simple_packages: ad.simple_packages || [], // Include simple packages
         };
     });
 });

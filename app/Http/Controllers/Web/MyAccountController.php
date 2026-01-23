@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Package;
 use App\Services\AdService;
+use App\Services\PackageService;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,7 +12,8 @@ use Inertia\Response;
 class MyAccountController extends Controller
 {
     public function __construct(
-        protected AdService $adService
+        protected AdService $adService,
+        protected PackageService $packageService
     ) {}
 
     /**
@@ -34,28 +35,10 @@ class MyAccountController extends Controller
             'user_id' => $user->id,
         ]);
 
-        // Get simple packages for premium features banner
-        $simplePackages = Package::simple()
-            ->active()
-            ->with(['options'])
-            ->orderBy('sort_order', 'desc')
-            ->orderBy('title')
-            ->limit(4)
-            ->get()
-            ->map(function ($package) {
-                return [
-                    'id' => $package->id,
-                    'title' => $package->title,
-                    'icon' => $package->icon,
-                    'slug' => $package->slug,
-                    'ribbon_color' => $package->ribbon_color,
-                ];
-            });
-
         return Inertia::render('web/MyAds', [
             'ads' => $this->adService->formatAds($ads),
             'pagination' => $this->adService->formatPagination($ads),
-            'simplePackages' => $simplePackages,
+            'simplePackages' => $this->packageService->getSimplePackagesForBanner(),
         ]);
     }
 

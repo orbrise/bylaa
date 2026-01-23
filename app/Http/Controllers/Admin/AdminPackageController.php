@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Package;
+use App\Services\AdminAdService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,9 @@ use Inertia\Response;
 
 class AdminPackageController extends Controller
 {
+    public function __construct(
+        protected AdminAdService $adminAdService
+    ) {}
     /**
      * Display a listing of packages.
      */
@@ -280,6 +284,12 @@ class AdminPackageController extends Controller
             }
             $package->load('options');
         }
+
+        // Get child packages (packages purchased as part of this promotion package)
+        $childPackages = [];
+        if ($package->isPromotion()) {
+            $childPackages = $this->adminAdService->getChildPackagesForPromotion($package->id);
+        }
         
         return Inertia::render('admin/Packages/Show', [
             'package' => [
@@ -332,6 +342,7 @@ class AdminPackageController extends Controller
                         ] : null,
                     ];
                 }) : null,
+                'child_packages' => $childPackages, // Packages purchased as part of this promotion
                 'created_at' => $package->created_at,
                 'updated_at' => $package->updated_at,
             ],

@@ -229,7 +229,7 @@ class Ad extends Model
     public function packages(): BelongsToMany
     {
         return $this->belongsToMany(Package::class, 'ad_package')
-            ->withPivot('package_option_id', 'starts_at', 'expires_at')
+            ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'starts_at', 'expires_at')
             ->withTimestamps();
     }
 

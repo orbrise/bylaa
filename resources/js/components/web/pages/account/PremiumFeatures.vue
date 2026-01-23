@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ref, watch, onMounted } from 'vue';
-import Dialog from '@/components/ui/dialog/Dialog.vue';
-import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 import {
     isValidSvgIcon,
     processSvgIcon,
@@ -30,23 +28,6 @@ const props = withDefaults(defineProps<Props>(), {
     packages: () => [],
 });
 
-const showWalletModal = ref(false);
-const walletStep = ref(1);
-
-const handleStepChange = () => {
-    if (walletStep.value === 1) {
-        walletStep.value = 2;
-    } else {
-        showWalletModal.value = false;
-        walletStep.value = 1;
-    }
-};
-
-watch(showWalletModal, (val) => {
-    if (!val) {
-        walletStep.value = 1;
-    }
-});
 
 onMounted(() => {
     if (props.autoShow) {
@@ -315,16 +296,6 @@ const handlePackageClick = (pkg: SimplePackage) => {
 
 
 
-    <!-- Wallet Popup -->
-
-
-    <div class="mt-4 flex justify-center">
-        <button @click="showWalletModal = true" class="text-xs text-gray-light hover:underline cursor-pointer">
-            Open Wallet Promo (Debug)
-        </button>
-    </div>
-
-    <Dialog v-model:open="showWalletModal">
         <DialogContent class="w-sm p-0 overflow-hidden bg-white rounded-3xl border-none shadow-2xl">
             <!-- Custom Close Button -->
             <button @click="showWalletModal = false"

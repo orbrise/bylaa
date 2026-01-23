@@ -113,36 +113,121 @@
           </div>
 
           <!-- Promotion Package Details -->
-          <div v-if="package.type === 1 && package.simple_packages" class="md:col-span-2 space-y-4">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Included Simple Packages</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div
-                v-for="(sp, index) in package.simple_packages"
-                :key="index"
-                class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
-              >
-                <h4 class="font-medium text-gray-800 dark:text-white/90 mb-3">{{ sp.title }}</h4>
-                <div v-if="sp.selected_option" class="space-y-2 text-sm">
-                  <div class="flex justify-between items-center">
-                    <span class="text-gray-500 dark:text-gray-400">Duration:</span>
-                    <span class="text-gray-800 dark:text-white/90 font-medium">
-                      {{ sp.selected_option.formatted_duration }}
-                      <span class="text-gray-500 dark:text-gray-400">
-                        ({{ sp.selected_option.duration_in_days }} days)
+          <div v-if="package.type === 1" class="md:col-span-2 space-y-6">
+            <!-- Included Simple Packages (from promotion_package table) -->
+            <div v-if="package.simple_packages && package.simple_packages.length > 0" class="space-y-4">
+              <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Included Simple Packages</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div
+                  v-for="(sp, index) in package.simple_packages"
+                  :key="index"
+                  class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
+                >
+                  <h4 class="font-medium text-gray-800 dark:text-white/90 mb-3">{{ sp.title }}</h4>
+                  <div v-if="sp.selected_option" class="space-y-2 text-sm">
+                    <div class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Duration:</span>
+                      <span class="text-gray-800 dark:text-white/90 font-medium">
+                        {{ sp.selected_option.formatted_duration }}
+                        <span class="text-gray-500 dark:text-gray-400">
+                          ({{ sp.selected_option.duration_in_days }} days)
+                        </span>
                       </span>
-                    </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Price:</span>
+                      <span class="font-semibold text-brand-600 dark:text-brand-400">
+                        {{ sp.selected_option.formatted_price }}
+                      </span>
+                    </div>
                   </div>
-                  <div class="flex justify-between items-center">
-                    <span class="text-gray-500 dark:text-gray-400">Price:</span>
-                    <span class="font-semibold text-brand-600 dark:text-brand-400">
-                      {{ sp.selected_option.formatted_price }}
-                    </span>
+                  <div v-else class="text-sm text-gray-400 italic">
+                    No option selected
                   </div>
                 </div>
-                <div v-else class="text-sm text-gray-400 italic">
-                  No option selected
+              </div>
             </div>
-            </div>
+
+            <!-- Child Packages (purchased as part of this promotion) -->
+            <div v-if="package.child_packages && package.child_packages.length > 0" class="space-y-4 border-t border-gray-200 dark:border-gray-700 pt-4">
+              <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                Purchased Packages ({{ package.child_packages.length }})
+              </h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                Simple packages that were purchased as part of this promotion package
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div
+                  v-for="(child, index) in package.child_packages"
+                  :key="index"
+                  class="p-4 border border-brand-200 dark:border-brand-700 rounded-lg bg-brand-50/50 dark:bg-brand-500/5"
+                >
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-medium text-gray-800 dark:text-white/90">{{ child.title }}</h4>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                      {{ child.ads_count }} ad(s)
+                    </span>
+                  </div>
+                  <div v-if="child.selected_option" class="space-y-2 text-sm">
+                    <div class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Duration:</span>
+                      <span class="text-gray-800 dark:text-white/90 font-medium">
+                        {{ child.selected_option.formatted_duration }}
+                        <span class="text-gray-500 dark:text-gray-400">
+                          ({{ child.selected_option.duration_in_days }} days)
+                        </span>
+                      </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Price (at purchase):</span>
+                      <span class="font-semibold text-brand-600 dark:text-brand-400">
+                        {{ child.price ? `${Number(child.price).toFixed(2)} ${child.currency}` : child.selected_option.formatted_price }}
+                      </span>
+                    </div>
+                    <div v-if="child.starts_at" class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Starts:</span>
+                      <span class="text-gray-800 dark:text-white/90 text-xs">
+                        {{ formatDate(child.starts_at) }}
+                      </span>
+                    </div>
+                    <div v-if="child.expires_at" class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Expires:</span>
+                      <span class="text-gray-800 dark:text-white/90 text-xs">
+                        {{ formatDate(child.expires_at) }}
+                      </span>
+                    </div>
+                  </div>
+                  <div v-else-if="child.duration_value" class="space-y-2 text-sm">
+                    <div class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Duration:</span>
+                      <span class="text-gray-800 dark:text-white/90 font-medium">
+                        {{ child.duration_value }} {{ child.duration_type }}(s)
+                      </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Price (at purchase):</span>
+                      <span class="font-semibold text-brand-600 dark:text-brand-400">
+                        {{ child.price ? `${Number(child.price).toFixed(2)} ${child.currency}` : '-' }}
+                      </span>
+                    </div>
+                    <div v-if="child.starts_at" class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Starts:</span>
+                      <span class="text-gray-800 dark:text-white/90 text-xs">
+                        {{ formatDate(child.starts_at) }}
+                      </span>
+                    </div>
+                    <div v-if="child.expires_at" class="flex justify-between items-center">
+                      <span class="text-gray-500 dark:text-gray-400">Expires:</span>
+                      <span class="text-gray-800 dark:text-white/90 text-xs">
+                        {{ formatDate(child.expires_at) }}
+                      </span>
+                    </div>
+                  </div>
+                  <div v-else class="text-sm text-gray-400 italic">
+                    No details available
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -252,6 +337,31 @@ interface Package {
       currency: string
       formatted_price: string
     }
+  }>
+  child_packages?: Array<{
+    id: number
+    slug: string
+    title: string
+    icon?: string
+    ribbon_color?: string
+    package_option_id?: number
+    duration_value?: number
+    duration_type?: string
+    price?: number
+    currency?: string
+    starts_at?: string
+    expires_at?: string
+    selected_option?: {
+      id: number
+      duration_value: number
+      duration_type: string
+      duration_in_days: number
+      formatted_duration: string
+      price: number
+      currency: string
+      formatted_price: string
+    }
+    ads_count: number
   }>
   created_at: string
   updated_at: string

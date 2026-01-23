@@ -3,6 +3,8 @@ import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
+import { isValidSvgIcon, processSvgIcon, darkenColor } from '@/utils/packageUtils';
+
 interface SimplePackage {
     id: number;
     title: string;
@@ -12,7 +14,9 @@ interface SimplePackage {
 }
 
 interface Props {
-    ad: FormattedAd;
+    ad: FormattedAd & {
+        simple_packages?: SimplePackage[];
+    };
     showPackages?: boolean;
     packages?: SimplePackage[];
 }
@@ -27,6 +31,22 @@ const showDetails = ref(false);
 
 <template>
     <div class="bg-white border border-gray-darkest rounded-lg overflow-hidden flex flex-col mb-4 p-4 ">
+        <!-- Simple Package Badge (Top) -->
+        <div v-if="ad.simple_packages && ad.simple_packages.length > 0" class="mb-3 flex flex-wrap gap-2">
+            <div 
+                v-for="(pkg, index) in ad.simple_packages" 
+                :key="index"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium text-white"
+                :style="{ 
+                    backgroundColor: pkg.ribbon_color || '#3b82f6'
+                }"
+            >
+                <span v-if="pkg.icon && isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)" class="w-4 h-4 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block"></span>
+                <span v-else-if="pkg.title" class="text-xs font-bold">{{ pkg.title.charAt(0).toUpperCase() }}</span>
+                <span class="text-white">{{ pkg.title }}</span>
+            </div>
+        </div>
+        
         <!-- Main Ad Content (Image + Info) -->
         <div class="flex flex-col xl:flex-row  ">
             <!-- Image Section -->
@@ -158,6 +178,6 @@ const showDetails = ref(false);
           <!-- <PremiumFeatures /> -->
           
         <!-- Premium Features Banner -->
-        <PremiumFeatures v-if="showPackages" :packages="packages" :ad-id="ad.id" />
+        <PremiumFeatures v-if="showPackages && (!ad.simple_packages || ad.simple_packages.length === 0)" :packages="packages" :ad-id="ad.id" />
     </div>
 </template>
