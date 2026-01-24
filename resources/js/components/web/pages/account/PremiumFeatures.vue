@@ -95,7 +95,7 @@ const walletActions = [
                     :style="getPackageButtonStyle(pkg, index)" @click="handlePackageClick(pkg)">
                     <!-- Icon from package data or fallback SVG -->
                     <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                        class="h-5 w-5 rounded flex items-center justify-center [&>svg]:w-2 [&>svg]:h-2 [&>svg]:fill-currentColor [&>svg]:stroke-currentColor"
+                        class="h-6 w-6 p-1 rounded-full flex items-center justify-center [&>svg]:w-2 [&>svg]:h-2 [&>svg]:fill-currentColor [&>svg]:stroke-currentColor"
                         :style="getPackageIconStyle(pkg, index)" v-html="processSvgIcon(pkg.icon)"></div>
                     <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
                         :style="getPackageIconStyle(pkg, index)">
@@ -251,32 +251,7 @@ const walletActions = [
         </div>
     </div>
 
-    <!-- Upgrade Account Section -->
-    <div class="mt-6 rounded-md px-6 py-8 bgc-gray-light">
-        <div class="flex items-center space-x-2 mb-8">
-            <div class="bgc-blue p-2 rounded-full shrink-0">
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M1 15C1 13.9391 1.42143 12.9217 2.17157 12.1716C2.92172 11.4214 3.93913 11 5 11H13C14.0609 11 15.0783 11.4214 15.8284 12.1716C16.5786 12.9217 17 13.9391 17 15C17 15.5304 16.7893 16.0391 16.4142 16.4142C16.0391 16.7893 15.5304 17 15 17H3C2.46957 17 1.96086 16.7893 1.58579 16.4142C1.21071 16.0391 1 15.5304 1 15Z"
-                        stroke="white" stroke-width="2" stroke-linejoin="round" />
-                    <path
-                        d="M9 7C10.6569 7 12 5.65685 12 4C12 2.34315 10.6569 1 9 1C7.34315 1 6 2.34315 6 4C6 5.65685 7.34315 7 9 7Z"
-                        stroke="white" stroke-width="2" />
-                </svg>
-            </div>
-            <div class="flex-1">
-                <h3 class="text-large font-medium text-gray-light">Upgrade your account</h3>
-                <p class="text-sm text-gray-light">Discover your account's full potential</p>
-            </div>
-        </div>
-        <div class="flex justify-center">
-            <Link :href="walletActions[0].href"
-                class="py-2.5 px-5 bg-white border border-gray-darker text-blue rounded-sm transition-colors">
-                {{ walletActions[0].buttonText }}
-            </Link>
-        </div>
-    </div>
-
+  
 
 
 
