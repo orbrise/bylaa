@@ -20,10 +20,10 @@
               v-model="generalSearch"
               type="text"
               placeholder="Search by email or name..."
-              class="w-230 h-9 rounded-lg border border-gray-300 bg-white px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+              class="w-100 h-9 rounded-lg border border-gray-300 bg-white px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               @input="handleGeneralSearch"
             />
-            <div v-if="generalSearchResults.length > 0" class="absolute  z-10 w-230 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+            <div v-if="generalSearchResults.length > 0" class="absolute  z-10 w-100 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg max-h-60 overflow-y-auto">
               <button
                 v-for="user in generalSearchResults"
                 :key="user.id"

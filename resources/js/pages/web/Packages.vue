@@ -245,7 +245,8 @@
             <!-- Boost Packages Modal -->
             <BoostPackagesModal :open="showBoostModal" :selected-package-title="selectedPackageTitle"
                 :boost-packages="props.boostPackages" :selected-boost-packages="selectedBoostPackages"
-                :total-price="modalTotalPrice" :default-currency="props.defaultCurrency" @close="closeBoostModal"
+                :total-price="modalTotalPrice" :default-currency="props.defaultCurrency" 
+                :validation-errors="validationErrors" @close="closeBoostModal"
                 @toggle-boost="toggleBoostPackage" @proceed="proceedWithPackages" />
         </div>
     </WebLayout>
@@ -263,7 +264,7 @@ import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 
 const { route } = useRoute()
-const { success, error } = useSweetAlert()
+const { success, error, toast } = useSweetAlert()
 
 interface Ad {
     id: number
@@ -394,6 +395,7 @@ const showBoostModal = ref(false)
 const selectedBoostPackages = ref<Record<number, boolean>>({})
 const selectedPackageTitle = ref('Package')
 const showAttentionModal = ref(false)
+const validationErrors = ref<string[]>([])
 
 // Helper functions for price calculation (must be defined before watch)
 
@@ -555,6 +557,8 @@ const openBoostModal = () => {
 
 const closeBoostModal = () => {
     showBoostModal.value = false
+    // Clear validation errors when closing modal
+    validationErrors.value = []
 }
 
 const toggleBoostPackage = (boostId: number) => {
@@ -624,34 +628,51 @@ const proceedWithPackages = () => {
         },
         onError: (errors) => {
             console.error('Error saving packages:', errors)
-            // Show error message to the user with auto-close
+            
+            // Collect all error messages
+            const errorMessages: string[] = []
             let errorMessage = 'Failed to save packages. Please try again.'
             
             if (errors?.wallet_balance) {
-                errorMessage = Array.isArray(errors.wallet_balance) 
+                const walletError = Array.isArray(errors.wallet_balance) 
                     ? errors.wallet_balance[0] 
                     : errors.wallet_balance
-                errorMessage += '<br><br><a href="' + route('my-account.wallet') + '" class="text-blue-600 hover:underline font-semibold">Go to Wallet to add funds</a>'
+                errorMessage = walletError
+                errorMessages.push(walletError)
             } else if (errors?.packages) {
-                errorMessage = errors.packages
+                const packagesError = Array.isArray(errors.packages) 
+                    ? errors.packages[0] 
+                    : errors.packages
+                errorMessage = packagesError
+                errorMessages.push(packagesError)
             } else if (errors?.payment) {
-                errorMessage = Array.isArray(errors.payment) 
+                const paymentError = Array.isArray(errors.payment) 
                     ? errors.payment[0] 
                     : errors.payment
+                errorMessage = paymentError
+                errorMessages.push(paymentError)
             } else if (errors?.message) {
                 errorMessage = errors.message
+                errorMessages.push(errors.message)
             } else if (typeof errors === 'object' && Object.keys(errors).length > 0) {
                 // Format validation errors
-                const errorMessages = Object.values(errors).flat()
-                errorMessage = errorMessages.join('<br>')
+                const formattedErrors = Object.values(errors).flat()
+                errorMessages.push(...formattedErrors)
+                errorMessage = formattedErrors.join('<br>')
             }
             
-            error(errorMessage, 'Validation Error', {
-                html: errorMessage,
+            // Set validation errors for modal display
+            validationErrors.value = errorMessages
+            
+            // Show toast notification on top right
+            toast(errorMessage, 'error', {
                 timer: 5000,
                 timerProgressBar: true,
                 showConfirmButton: false,
             })
+            
+            // Keep modal open to show errors
+            // Don't close the modal so user can see the errors
         },
     })
 }

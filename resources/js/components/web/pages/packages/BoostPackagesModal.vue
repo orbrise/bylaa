@@ -29,6 +29,28 @@
 
                 <!-- Modal Content -->
                 <div class="px-6 py-4">
+                    <!-- Validation Errors Alert -->
+                    <div v-if="validationErrors && validationErrors.length > 0" class="mb-4 rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-900/20">
+                        <div class="flex items-start gap-2">
+                            <svg class="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <div class="flex-1">
+                                <h3 class="text-sm font-semibold text-red-800 dark:text-red-300 mb-1">Validation Error</h3>
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li v-for="(error, index) in validationErrors" :key="index" class="text-xs text-red-700 dark:text-red-400">
+                                        {{ error }}
+                                    </li>
+                                </ul>
+                                <div v-if="hasWalletError" class="mt-2">
+                                    <a :href="walletLink" class="text-xs font-semibold text-red-800 underline hover:text-red-900 dark:text-red-300 dark:hover:text-red-200">
+                                        Go to Wallet to add funds
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Upgrade Message -->
                     <p class="mb-4 text-xsmall text-center text-black-dark dark:text-gray-300">
                         Upgrade your {{ selectedPackageTitle }} now and get an extra boost
@@ -113,6 +135,11 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from '@/composables/useRoute'
+
+const { route } = useRoute()
+
 interface BoostPackage {
     id: number
     type: number
@@ -137,11 +164,26 @@ interface Props {
     selectedBoostPackages: Record<number, boolean>
     totalPrice: number
     defaultCurrency?: string
+    validationErrors?: string[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
     boostPackages: () => [],
     defaultCurrency: 'AED',
+    validationErrors: () => [],
+})
+
+// Check if there's a wallet-related error
+const hasWalletError = computed(() => {
+    return props.validationErrors.some(error => 
+        error.toLowerCase().includes('wallet') || 
+        error.toLowerCase().includes('balance') ||
+        error.toLowerCase().includes('insufficient')
+    )
+})
+
+const walletLink = computed(() => {
+    return route('my-account.wallet')
 })
 
 defineEmits<{
