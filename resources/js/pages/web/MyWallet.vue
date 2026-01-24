@@ -252,6 +252,8 @@ const getTypeText = (type: number): string => {
             return 'Transfer';
         case 3:
             return 'Withdraw';
+            case 4:
+            return 'Purchase';            
         default:
             return 'Unknown';
     }
@@ -503,8 +505,8 @@ const formatDate = (date: string): string => {
                                                 </span>
                                             </td>
                                             <td class="px-4 py-2 text-sm">{{ formatCurrency(transaction.amount, currency) }}</td>
-                                            <td class="px-4 py-2 text-sm text-gray-600">{{ transaction.debit > 0 ? formatCurrency(transaction.debit, currency) : '—' }}</td>
-                                            <td class="px-4 py-2 text-sm text-green-600">{{ transaction.credit > 0 ? formatCurrency(transaction.credit, currency) : '—' }}</td>
+                                            <td class="px-4 py-2 text-sm text-green-600">{{ transaction.debit > 0 ? formatCurrency(transaction.debit, currency) : '—' }}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{ transaction.credit > 0 ? formatCurrency(transaction.credit, currency) : '—' }}</td>
                                             <td class="px-4 py-2">
                                                 <span :class="[
                                                     'px-2 py-1 text-xs font-medium rounded-full',
@@ -719,7 +721,7 @@ const formatDate = (date: string): string => {
 
     <!-- Upload Money Modal -->
     <Dialog v-model:open="showUploadModal">
-        <DialogContent class="w-full max-w-lg p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
+        <DialogContent class="w-sm p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
             <!-- Custom Close Button -->
             <button @click="closeUploadModal"
                 class="absolute top-3 right-3 z-50 p-1.5 bg-white rounded-full hover:bg-gray-50 transition-colors shadow-sm">
@@ -799,7 +801,7 @@ const formatDate = (date: string): string => {
                                 </div>
                             </div>
                             <div v-else class="relative inline-block">
-                                <img :src="slipImagePreview" alt="Slip preview" class="w-[150px] h-[150px] object-cover rounded-lg border-2 border-gray-200" />
+                                <img :src="slipImagePreview" alt="Slip preview" class="w-[100px] h-[100px] object-cover rounded-lg border-2 border-gray-200" />
                                 <button
                                     type="button"
                                     @click.stop="slipImage = null; slipImagePreview = null"
@@ -844,7 +846,7 @@ const formatDate = (date: string): string => {
                         <button
                             type="submit"
                             :disabled="isSubmitting || !uploadAmount || parseFloat(uploadAmount) <= 0"
-                            class="flex-1 px-4 py-2 text-sm font-semibold tex-black bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg disabled:shadow-none flex items-center justify-center gap-2"
+                            class="flex-1 px-4 py-2 text-sm font-semibold text-green-400 border-2 border-green-400 bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg disabled:shadow-none flex items-center justify-center gap-2"
                         >
                             <svg v-if="isSubmitting" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

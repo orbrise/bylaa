@@ -35,6 +35,8 @@ class WalletTransaction extends Model
     const TYPE_TRANSFER = 2;
     const TYPE_WITHDRAW = 3;
 
+    const TYPE_PURCHASE = 4;
+
     // Transaction statuses
     const STATUS_PENDING = 0;
     const STATUS_COMPLETED = 1;
@@ -58,6 +60,7 @@ class WalletTransaction extends Model
             self::TYPE_TOPUP => 'Topup',
             self::TYPE_TRANSFER => 'Transfer',
             self::TYPE_WITHDRAW => 'Withdraw',
+            self::TYPE_PURCHASE => 'Purchase',
             default => 'Unknown',
         };
     }

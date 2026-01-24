@@ -32,6 +32,36 @@ class WalletService
     }
 
     /**
+     * Credit to wallet (for purchases).
+     */
+    public function credit(int $walletId, float $amount, string $description = null, int $type = WalletTransaction::TYPE_GENERAL): WalletTransaction
+    {
+        return DB::transaction(function () use ($walletId, $amount, $description, $type) {
+            $wallet = Wallet::lockForUpdate()->findOrFail($walletId);
+             // Check if wallet has sufficient balance
+             if ($wallet->balance < $amount) {
+                return back()->withErrors([
+                    'wallet_balance' => "Insufficient wallet balance. You need {$currency} " . number_format($shortfall, 2) . " more. Your current balance is {$currency} " . number_format($wallet->balance, 2) . "."
+                ]);
+            }
+
+            $wallet->balance -= $amount;
+            $wallet->save();
+
+            $transaction = WalletTransaction::create([
+                'wallet_id' => $walletId,
+                'amount' => $amount,
+                'debit' => 0,
+                'credit' => $amount,
+                'type' => $type,
+                'status' => WalletTransaction::STATUS_COMPLETED,
+            ]);
+
+            return $transaction;
+        });
+    }
+
+    /**
      * Debit from wallet (for purchases).
      */
     public function debit(int $walletId, float $amount, string $description = null, int $type = WalletTransaction::TYPE_GENERAL): WalletTransaction
@@ -55,7 +85,8 @@ class WalletService
             ]);
 
             // Update wallet balance
-            $wallet->decrement('balance', $amount);
+            $wallet->balance += $amount;
+            $wallet->save();
 
             return $transaction;
         });

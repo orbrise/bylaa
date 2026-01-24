@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Package;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PackageController extends Controller
 {
@@ -181,7 +182,8 @@ class PackageController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        // Validate request data
+        $validated = $request->validate([
             'ad_id' => 'required|exists:ads,id',
             'simple_packages' => 'nullable|array',
             'simple_packages.*.package_id' => 'required|exists:packages,id',
@@ -193,15 +195,26 @@ class PackageController extends Controller
         ]);
 
         $user = $request->user();
-        $ad = Ad::findOrFail($request->ad_id);
+        $ad = Ad::findOrFail($validated['ad_id']);
 
-        // Check for duplicate packages first
+        // Validate that at least one package is selected
+        $hasSimplePackages = !empty($validated['simple_packages']);
+        $hasPromotionPackages = !empty($validated['promotion_packages']);
+        $hasBoostPackages = !empty($validated['boost_packages']);
+
+        if (!$hasSimplePackages && !$hasPromotionPackages && !$hasBoostPackages) {
+            return back()->withErrors([
+                'packages' => 'Please select at least one package to purchase.'
+            ]);
+        }
+
+        // Check for duplicate packages first (before any wallet operations)
         $existingPackageIds = $ad->packages()->pluck('packages.id')->toArray();
         $duplicatePackages = [];
 
         // Check simple packages for duplicates
-        if ($request->has('simple_packages') && is_array($request->simple_packages)) {
-            foreach ($request->simple_packages as $simplePackage) {
+        if ($hasSimplePackages) {
+            foreach ($validated['simple_packages'] as $simplePackage) {
                 if (in_array($simplePackage['package_id'], $existingPackageIds)) {
                     $package = Package::find($simplePackage['package_id']);
                     if ($package) {
@@ -212,8 +225,8 @@ class PackageController extends Controller
         }
 
         // Check promotion packages for duplicates
-        if ($request->has('promotion_packages') && is_array($request->promotion_packages)) {
-            foreach ($request->promotion_packages as $packageId) {
+        if ($hasPromotionPackages) {
+            foreach ($validated['promotion_packages'] as $packageId) {
                 if (in_array($packageId, $existingPackageIds)) {
                     $package = Package::find($packageId);
                     if ($package) {
@@ -224,8 +237,8 @@ class PackageController extends Controller
         }
 
         // Check boost packages for duplicates
-        if ($request->has('boost_packages') && is_array($request->boost_packages)) {
-            foreach ($request->boost_packages as $packageId) {
+        if ($hasBoostPackages) {
+            foreach ($validated['boost_packages'] as $packageId) {
                 if (in_array($packageId, $existingPackageIds)) {
                     $package = Package::find($packageId);
                     if ($package) {
@@ -243,41 +256,57 @@ class PackageController extends Controller
             ]);
         }
 
-        // Calculate total price
+        // Calculate total price (validate all packages exist before proceeding)
         $totalPrice = 0;
         $currency = default_currency();
 
         // Calculate simple packages total
-        if ($request->has('simple_packages') && is_array($request->simple_packages)) {
-            foreach ($request->simple_packages as $simplePackage) {
+        if ($hasSimplePackages) {
+            foreach ($validated['simple_packages'] as $simplePackage) {
                 $option = \App\Models\PackageOption::find($simplePackage['option_id']);
-                if ($option) {
-                    $totalPrice += $option->price;
-                    $currency = $option->currency ?? $currency;
+                if (!$option) {
+                    return back()->withErrors([
+                        'packages' => "Invalid package option selected."
+                    ]);
                 }
+                $totalPrice += $option->price;
+                $currency = $option->currency ?? $currency;
             }
         }
 
         // Calculate promotion packages total
-        if ($request->has('promotion_packages') && is_array($request->promotion_packages)) {
-            foreach ($request->promotion_packages as $packageId) {
+        if ($hasPromotionPackages) {
+            foreach ($validated['promotion_packages'] as $packageId) {
                 $package = Package::find($packageId);
-                if ($package && $package->type === 1) {
-                    $totalPrice += $package->price ?? 0;
-                    $currency = $package->currency ?? $currency;
+                if (!$package || $package->type !== 1) {
+                    return back()->withErrors([
+                        'packages' => "Invalid promotion package selected."
+                    ]);
                 }
+                $totalPrice += $package->price ?? 0;
+                $currency = $package->currency ?? $currency;
             }
         }
 
         // Calculate boost packages total
-        if ($request->has('boost_packages') && is_array($request->boost_packages)) {
-            foreach ($request->boost_packages as $packageId) {
+        if ($hasBoostPackages) {
+            foreach ($validated['boost_packages'] as $packageId) {
                 $package = Package::find($packageId);
-                if ($package && $package->type === 2) {
-                    $totalPrice += $package->price ?? 0;
-                    $currency = $package->currency ?? $currency;
+                if (!$package || $package->type !== 2) {
+                    return back()->withErrors([
+                        'packages' => "Invalid boost package selected."
+                    ]);
                 }
+                $totalPrice += $package->price ?? 0;
+                $currency = $package->currency ?? $currency;
             }
+        }
+
+        // Validate total price is greater than zero
+        if ($totalPrice <= 0) {
+            return back()->withErrors([
+                'packages' => "Invalid package selection. Total price must be greater than zero."
+            ]);
         }
 
         // Get or create wallet for user
@@ -286,7 +315,10 @@ class PackageController extends Controller
             $wallet = $this->walletService->createWallet($user->id, $currency);
         }
 
-        // Check wallet balance
+        // Check wallet balance BEFORE any database writes
+        // Refresh wallet to get latest balance
+        $wallet->refresh();
+        
         if ($wallet->balance < $totalPrice) {
             $shortfall = $totalPrice - $wallet->balance;
             return back()->withErrors([
@@ -295,20 +327,21 @@ class PackageController extends Controller
         }
 
         // Process payment and store packages in a transaction
+        // This ensures atomicity: either both succeed or both fail
         try {
             DB::beginTransaction();
 
-            // Debit wallet
+            // Debit wallet (this method uses lockForUpdate internally to prevent race conditions)
             if ($totalPrice > 0) {
-                $this->walletService->debit(
+                $this->walletService->credit(
                     $wallet->id,
                     $totalPrice,
                     "Package purchase for ad #{$ad->id}",
-                    WalletTransaction::TYPE_GENERAL
+                    WalletTransaction::TYPE_PURCHASE
                 );
             }
 
-            // Store packages
+            // Store packages (only after successful wallet debit)
             $this->packageService->storePackagesForAd($request, $ad);
 
             DB::commit();
@@ -316,6 +349,14 @@ class PackageController extends Controller
             return redirect()->back()->with('success', 'Packages purchased successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
+            
+            // Log the error for debugging
+            Log::error('Package purchase failed: ' . $e->getMessage(), [
+                'user_id' => $user->id,
+                'ad_id' => $ad->id,
+                'total_price' => $totalPrice,
+            ]);
+            
             return back()->withErrors([
                 'payment' => 'Failed to process payment: ' . $e->getMessage()
             ]);

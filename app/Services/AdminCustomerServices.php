@@ -34,14 +34,15 @@ class AdminCustomerServices
             $transaction = WalletTransaction::create([
                 'wallet_id' => $walletId,
                 'amount' => $amount,
-                'debit' => 0,
-                'credit' => $amount,
+                'debit' => $amount,
+                'credit' => 0,
                 'type' => WalletTransaction::TYPE_TOPUP,
                 'status' => WalletTransaction::STATUS_COMPLETED,
             ]);
 
             // Update wallet balance
-            $wallet->increment('balance', $amount);
+            $wallet->balance += $amount;
+            $wallet->save();
 
             return $transaction;
         });
@@ -62,8 +63,18 @@ class AdminCustomerServices
             }
 
             // Create debit transaction for sender
-            $debitTransaction = WalletTransaction::create([
+            $creditTransaction = WalletTransaction::create([
                 'wallet_id' => $fromWalletId,
+                'amount' => $amount,
+                'debit' =>  0,
+                'credit' =>$amount,
+                'type' => WalletTransaction::TYPE_TRANSFER,
+                'status' => WalletTransaction::STATUS_COMPLETED,
+            ]);
+
+            // Create credit transaction for receiver
+            $debitTransaction = WalletTransaction::create([
+                'wallet_id' => $toWalletId,
                 'amount' => $amount,
                 'debit' => $amount,
                 'credit' => 0,
@@ -71,19 +82,11 @@ class AdminCustomerServices
                 'status' => WalletTransaction::STATUS_COMPLETED,
             ]);
 
-            // Create credit transaction for receiver
-            $creditTransaction = WalletTransaction::create([
-                'wallet_id' => $toWalletId,
-                'amount' => $amount,
-                'debit' => 0,
-                'credit' => $amount,
-                'type' => WalletTransaction::TYPE_TRANSFER,
-                'status' => WalletTransaction::STATUS_COMPLETED,
-            ]);
-
             // Update balances
-            $fromWallet->decrement('balance', $amount);
-            $toWallet->increment('balance', $amount);
+            $fromWallet->balance -= $amount;
+            $fromWallet->save();
+            $toWallet->balance += $amount;
+            $toWallet->save();
 
             return [
                 'debit_transaction' => $debitTransaction,

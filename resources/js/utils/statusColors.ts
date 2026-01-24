@@ -61,6 +61,11 @@ export function getTransactionTypeColors(type: number): {
                 bg: 'bg-orange-100',
                 text: 'text-orange-800',
             };
+        case 4: // Purchase
+            return {
+                bg: 'bg-red-100',
+                text: 'text-red-800',
+            };
         default:
             return {
                 bg: 'bg-gray-100',

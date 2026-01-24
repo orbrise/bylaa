@@ -113,19 +113,20 @@
                         transaction.type === 1 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' : '',
                         transaction.type === 2 ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400' : '',
                         transaction.type === 3 ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400' : '',
+                        transaction.type === 4 ? 'bg-green-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' : '',
                       ]"
                     >
-                      {{ getTypeText(transaction.type) }}
-                    </span>
+                      {{ getTypeText(transaction.type)   }}   
+                    </span> 
                   </td>
                   <td class="px-4 py-1">
                     <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ formatCurrency(transaction.amount, transaction.wallet?.currency || defaultCurrency) }}</div>
                   </td>
                   <td class="px-4 py-1">
-                    <div class="text-sm text-gray-600 dark:text-gray-400">{{ transaction.debit > 0 ? formatCurrency(transaction.debit, transaction.wallet?.currency || defaultCurrency) : '—' }}</div>
+                    <div class="text-sm text-green-600 dark:text-green-400">{{ transaction.debit > 0 ? formatCurrency(transaction.debit, transaction.wallet?.currency || defaultCurrency) : '—' }}</div>
                   </td>
                   <td class="px-4 py-1">
-                    <div class="text-sm text-green-600 dark:text-green-400">{{ transaction.credit > 0 ? formatCurrency(transaction.credit, transaction.wallet?.currency || defaultCurrency) : '—' }}</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">{{ transaction.credit > 0 ? formatCurrency(transaction.credit, transaction.wallet?.currency || defaultCurrency) : '—' }}</div>
                   </td>
                   <td class="px-4 py-1 whitespace-nowrap">
                     <span
@@ -294,6 +295,8 @@ const getTypeText = (type: number): string => {
       return 'Transfer'
     case 3:
       return 'Withdraw'
+    case 4:
+      return 'Purchase'
     default:
       return 'Unknown'
   }

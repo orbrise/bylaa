@@ -115,4 +115,30 @@ class MyWalletController extends Controller
             'transactions' => $transactions,
         ]);
     }
+
+    /**
+     * Get wallet topup requests.
+     */
+    public function getTopupRequests(Request $request)
+    {
+        $user = $request->user();
+        
+        $wallet = $user->wallet;
+        if (!$wallet) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Wallet not found',
+            ], 404);
+        }
+
+        $perPage = $request->query('per_page', 15);
+        $topupRequests = WalletTransferRequest::where('wallet_id', $wallet->id)
+            ->orderBy('created_at', 'desc')
+            ->paginate((int)$perPage);
+
+        return response()->json([
+            'success' => true,
+            'requests' => $topupRequests,
+        ]);
+    }
 }

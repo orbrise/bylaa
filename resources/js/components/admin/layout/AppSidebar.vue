@@ -288,7 +288,7 @@ const menuGroups = [
         name: "Wallets",
         subItems: [
           { name: "Wallet", route: "admin.wallets.index", pro: false },
-          { name: "Transfer Request", route: "admin.transfer-requests.index", pro: false },
+          { name: "Topup Request", route: "admin.topup-requests.index", pro: false },
           { name: "Wallet Transaction", route: "admin.wallet-transactions.index", pro: false },
         ],
       },
