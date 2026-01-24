@@ -125,6 +125,16 @@ export function useSweetAlert() {
             didOpen: (toast) => {
                 toast.addEventListener('mouseenter', Swal.stopTimer)
                 toast.addEventListener('mouseleave', Swal.resumeTimer)
+                // Ensure toast appears above header (z-index: 100001)
+                const toastElement = toast as HTMLElement
+                if (toastElement) {
+                    toastElement.style.zIndex = '100001'
+                }
+                // Also set z-index on the container
+                const container = document.querySelector('.swal2-container')
+                if (container) {
+                    (container as HTMLElement).style.zIndex = '100001'
+                }
             },
         })
 

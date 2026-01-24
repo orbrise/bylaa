@@ -890,3 +890,12 @@
 .bg-message-active {
     background-color: #ff7262;
 }
+
+/* SweetAlert2 Toast - Ensure it appears above header */
+.swal2-container.swal2-top-end {
+    z-index: 100001 !important;
+}
+
+.swal2-toast.swal2-show {
+    z-index: 100001 !important;
+}

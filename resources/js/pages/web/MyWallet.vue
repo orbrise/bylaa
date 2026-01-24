@@ -1,17 +1,95 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
-import { Head, Link } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ref, watch, computed, onMounted } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
+import axios from 'axios';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import { formatCurrency } from '@/utils/currencyFormat';
+import { getTransactionStatusClasses, getTransactionTypeClasses, getTransferRequestStatusClasses } from '@/utils/statusColors';
 
 const { route } = useRoute();
+const { toast } = useSweetAlert();
+
+interface Wallet {
+    id: number;
+    user_id: number;
+    balance: number;
+    currency: string;
+    status: number;
+}
+
+interface WalletTransaction {
+    id: number;
+    wallet_id: number;
+    amount: number;
+    debit: number;
+    credit: number;
+    type: number;
+    status: number;
+    created_at: string;
+}
+
+interface WalletTransferRequest {
+    id: number;
+    wallet_id: number;
+    type: number;
+    amount: number;
+    slip_image: string | null;
+    reference_text: string | null;
+    status: number;
+    created_at: string;
+    updated_at: string;
+}
+
+interface Props {
+    wallet?: Wallet;
+    transactions?: {
+        data: WalletTransaction[];
+        links: Array<{ label: string; url: string | null; active: boolean }>;
+        from: number;
+        to: number;
+        total: number;
+    };
+    defaultCurrency: string;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    wallet: undefined,
+    transactions: undefined,
+    defaultCurrency: 'USD',
+});
+
 const activeTab = ref('wallet');
-const balance = ref(0.0);
-const showWalletModal = ref(false);
+const showWalletModal = ref(true);
 const walletStep = ref(1);
+const showUploadModal = ref(false);
+const uploadAmount = ref('');
+const slipImage = ref<File | null>(null);
+const slipImagePreview = ref<string | null>(null);
+const referenceText = ref('');
+const isSubmitting = ref(false);
+const transactions = ref(props.transactions);
+const topupRequests = ref<{
+    data: WalletTransferRequest[];
+    links: Array<{ label: string; url: string | null; active: boolean }>;
+    from: number;
+    to: number;
+    total: number;
+} | null>(null);
+const showImageModal = ref(false);
+const selectedImageUrl = ref<string | null>(null);
+
+const balance = computed(() => {
+    return props.wallet?.balance || 0.0;
+});
+
+const currency = computed(() => {
+    return props.wallet?.currency || props.defaultCurrency;
+});
 
 const handleStepChange = () => {
     if (walletStep.value === 1) {
@@ -30,7 +108,8 @@ watch(showWalletModal, (val) => {
 
 const tabs = [
     { id: 'wallet', label: 'My Wallet' },
-    { id: 'history', label: 'Wallet transaction history' },
+    { id: 'history', label: 'Wallet Transaction History' },
+    { id: 'topup-request', label: 'Topup Request' },
 ];
 
 const walletActions = [
@@ -40,7 +119,7 @@ const walletActions = [
         description: 'Get up to 10x more views',
         icon: 'upgrade-ads',
         buttonText: 'Upgrade your ad',
-        href: route('home'), // TODO: Update when ad upgrade route is available
+        href: route('my-account.my-ads'), 
     },
     {
         id: 'upgrade-account',
@@ -59,6 +138,170 @@ const walletActions = [
         href: route('home'), // TODO: Update when homepage creation route is available
     },
 ];
+
+const handleImageSelect = (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    if (target.files && target.files[0]) {
+        slipImage.value = target.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            slipImagePreview.value = e.target?.result as string;
+        };
+        reader.readAsDataURL(target.files[0]);
+    }
+};
+
+const closeUploadModal = () => {
+    showUploadModal.value = false;
+    uploadAmount.value = '';
+    slipImage.value = null;
+    slipImagePreview.value = null;
+    referenceText.value = '';
+};
+
+const submitTopupRequest = async () => {
+    if (!uploadAmount.value || parseFloat(uploadAmount.value) <= 0) {
+        return;
+    }
+
+    isSubmitting.value = true;
+
+    try {
+        const formData = new FormData();
+        formData.append('amount', uploadAmount.value);
+        if (slipImage.value) {
+            formData.append('slip_image', slipImage.value);
+        }
+        if (referenceText.value) {
+            formData.append('reference_text', referenceText.value);
+        }
+
+        const response = await axios.post(route('my-account.wallet.topup-request'), formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+
+        if (response.data.success) {
+            toast(response.data.message || 'Topup request submitted successfully!', 'success');
+            closeUploadModal();
+            // Reload wallet data and topup requests if on that tab
+            router.reload({ only: ['wallet'] });
+            if (activeTab.value === 'topup-request') {
+                loadTopupRequests();
+            }
+        }
+    } catch (err: any) {
+        toast(err.response?.data?.message || 'Failed to submit topup request.', 'error');
+    } finally {
+        isSubmitting.value = false;
+    }
+};
+
+const loadTransactions = async () => {
+    if (activeTab.value === 'history') {
+        try {
+            const response = await axios.get(route('my-account.wallet.transactions'));
+            if (response.data.success) {
+                transactions.value = response.data.transactions;
+            }
+        } catch (err) {
+            console.error('Failed to load transactions:', err);
+        }
+    }
+};
+
+const loadTopupRequests = async () => {
+    if (activeTab.value === 'topup-request') {
+        try {
+            const response = await axios.get(route('my-account.wallet.topup-requests'));
+            if (response.data.success) {
+                topupRequests.value = response.data.requests;
+            }
+        } catch (err) {
+            console.error('Failed to load topup requests:', err);
+        }
+    }
+};
+
+watch(activeTab, (newTab) => {
+    if (newTab === 'history' && (!transactions.value || transactions.value.data.length === 0)) {
+        loadTransactions();
+    } else if (newTab === 'topup-request' && (!topupRequests.value || topupRequests.value.data.length === 0)) {
+        loadTopupRequests();
+    }
+});
+
+// Load data on mount if tab is active
+onMounted(() => {
+    if (activeTab.value === 'history' && (!transactions.value || transactions.value.data.length === 0)) {
+        loadTransactions();
+    } else if (activeTab.value === 'topup-request' && (!topupRequests.value || topupRequests.value.data.length === 0)) {
+        loadTopupRequests();
+    }
+});
+
+
+const getTypeText = (type: number): string => {
+    switch (type) {
+        case 0:
+            return 'General';
+        case 1:
+            return 'Topup';
+        case 2:
+            return 'Transfer';
+        case 3:
+            return 'Withdraw';
+        default:
+            return 'Unknown';
+    }
+};
+
+const getStatusText = (status: number): string => {
+    switch (status) {
+        case 0:
+            return 'Pending';
+        case 1:
+            return 'Completed';
+        case 2:
+            return 'Rejected';
+        default:
+            return 'Unknown';
+    }
+};
+
+const getTransferRequestStatusText = (status: number): string => {
+    switch (status) {
+        case 0:
+            return 'Pending';
+        case 1:
+            return 'Accepted';
+        case 2:
+            return 'Rejected';
+        default:
+            return 'Unknown';
+    }
+};
+
+const openImageModal = (imagePath: string) => {
+    selectedImageUrl.value = `/storage/${imagePath}`;
+    showImageModal.value = true;
+};
+
+const closeImageModal = () => {
+    showImageModal.value = false;
+    selectedImageUrl.value = null;
+};
+
+const formatDate = (date: string): string => {
+    return new Date(date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+};
 </script>
 
 <template>
@@ -97,7 +340,7 @@ const walletActions = [
                     <div class="mb-5 border-b border-gray-200 overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'py-1 px-1 text-small transition-colors border-b-2 outline-none',
+                                'py-1 px-1 text-medium transition-colors border-b-2 outline-none',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
                                     : 'border-transparent text-black-light hover:text-gray-600 ',
@@ -117,7 +360,7 @@ const walletActions = [
                             <div
                                 class="flex-1 flex flex-col items-center justify-center border-b-2 md:border-b-0 md:border-r-2  border-green  p-2">
                                 <p class="text-large font-semibold text-green ">
-                                    AED {{ balance.toFixed(2) }}
+                                    {{ formatCurrency(balance, currency) }}
                                 </p>
                                 <div class="flex items-center space-x-1">
                                     <svg width="15" height="13" viewBox="0 0 17 15" fill="none"
@@ -135,7 +378,7 @@ const walletActions = [
 
                             <!-- Right: Upload Action -->
                             <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-0">
-                                <button @click="showWalletModal = true" class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors">
+                                <button @click="showUploadModal = true" class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors hover:bg-green-600">
                                     <svg class="h-4 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M12 4v16m8-8H4" />
@@ -168,7 +411,7 @@ const walletActions = [
                                     </div>
                                     <div class="flex justify-center">
                                         <Link :href="walletActions[0].href"
-                                            class="py-2.5 px-8 bg-white border border-gray-darker text-blue rounded-sm  transition-colors ">
+                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue  rounded-sm transition-colors ">
                                             {{ walletActions[0].buttonText }}
                                         </Link>
                                     </div>
@@ -236,7 +479,70 @@ const walletActions = [
 
                     <!-- Transaction History Tab -->
                     <div v-if="activeTab === 'history'" class="py-8">
-                        <div class="text-center">
+                        <div v-if="transactions && transactions.data && transactions.data.length > 0">
+                            <div class="rounded-lg border border-gray-200 bg-white overflow-hidden">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Debit</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Credit</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200">
+                                        <tr v-for="transaction in transactions.data" :key="transaction.id" class="hover:bg-gray-50">
+                                            <td class="px-4 py-2">
+                                                <span :class="[
+                                                    'px-2 py-1 text-xs font-medium rounded-full',
+                                                    getTransactionTypeClasses(transaction.type)
+                                                ]">
+                                                    {{ getTypeText(transaction.type) }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-2 text-sm">{{ formatCurrency(transaction.amount, currency) }}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{ transaction.debit > 0 ? formatCurrency(transaction.debit, currency) : '—' }}</td>
+                                            <td class="px-4 py-2 text-sm text-green-600">{{ transaction.credit > 0 ? formatCurrency(transaction.credit, currency) : '—' }}</td>
+                                            <td class="px-4 py-2">
+                                                <span :class="[
+                                                    'px-2 py-1 text-xs font-medium rounded-full',
+                                                    getTransactionStatusClasses(transaction.status)
+                                                ]">
+                                                    {{ getStatusText(transaction.status) }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{ formatDate(transaction.created_at) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <!-- Pagination -->
+                                <div v-if="transactions.links && transactions.links.length > 3" class="px-4 py-3 border-t border-gray-200">
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-sm text-gray-500">
+                                            Showing {{ transactions.from }} to {{ transactions.to }} of {{ transactions.total }} transactions
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <Link
+                                                v-for="link in transactions.links"
+                                                :key="link.label"
+                                                :href="link.url || '#'"
+                                                :class="[
+                                                    'px-3 py-2 text-sm rounded-lg',
+                                                    link.active
+                                                        ? 'bg-brand-500 text-white'
+                                                        : 'bg-white text-gray-700 hover:bg-gray-50',
+                                                    !link.url && 'opacity-50 cursor-not-allowed'
+                                                ]"
+                                                v-html="link.label"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="text-center">
                             <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -246,6 +552,86 @@ const walletActions = [
                             <p class="text-gray-400 text-sm">Your wallet transaction history will appear here</p>
                         </div>
                     </div>
+
+                    <!-- Topup Request Tab -->
+                    <div v-if="activeTab === 'topup-request'" class="py-8">
+                        <div v-if="topupRequests && topupRequests.data && topupRequests.data.length > 0">
+                            <div class="rounded-lg border border-gray-200 bg-white overflow-hidden">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Slip Image</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reference</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200">
+                                        <tr v-for="request in topupRequests.data" :key="request.id" class="hover:bg-gray-50">
+                                            <td class="px-4 py-2 text-sm font-semibold">{{ formatCurrency(request.amount, currency) }}</td>
+                                            <td class="px-4 py-2">
+                                                <button v-if="request.slip_image" 
+                                                   @click="openImageModal(request.slip_image)"
+                                                   class="text-blue-600 hover:text-blue-800 underline text-sm flex items-center gap-1 cursor-pointer">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                    </svg>
+                                                    View Image
+                                                </button>
+                                                <span v-else class="text-gray-400 text-sm">No image</span>
+                                            </td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">
+                                                {{ request.reference_text || '—' }}
+                                            </td>
+                                            <td class="px-4 py-2">
+                                                <span :class="[
+                                                    'px-2 py-1 text-xs font-medium rounded-full',
+                                                    getTransferRequestStatusClasses(request.status)
+                                                ]">
+                                                    {{ getTransferRequestStatusText(request.status) }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{ formatDate(request.created_at) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <!-- Pagination -->
+                                <div v-if="topupRequests.links && topupRequests.links.length > 3" class="px-4 py-3 border-t border-gray-200">
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-sm text-gray-500">
+                                            Showing {{ topupRequests.from }} to {{ topupRequests.to }} of {{ topupRequests.total }} requests
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <Link
+                                                v-for="link in topupRequests.links"
+                                                :key="link.label"
+                                                :href="link.url || '#'"
+                                                :class="[
+                                                    'px-3 py-2 text-sm rounded-lg',
+                                                    link.active
+                                                        ? 'bg-brand-500 text-white'
+                                                        : 'bg-white text-gray-700 hover:bg-gray-50',
+                                                    !link.url && 'opacity-50 cursor-not-allowed'
+                                                ]"
+                                                v-html="link.label"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="text-center">
+                            <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <p class="text-gray-500 text-lg mb-2">No topup requests</p>
+                            <p class="text-gray-400 text-sm">Your topup requests will appear here</p>
+                        </div>
+                    </div>
+                    
                 </div>
             </div>
         </div>
@@ -326,6 +712,174 @@ const walletActions = [
                     <div
                         :class="['rounded-full transition-all duration-300', walletStep === 2 ? 'w-8 h-2.5 bg-gray-300' : 'w-2.5 h-2.5 bg-gray-200']">
                     </div>
+                </div>
+            </div>
+        </DialogContent>
+    </Dialog>
+
+    <!-- Upload Money Modal -->
+    <Dialog v-model:open="showUploadModal">
+        <DialogContent class="w-full max-w-lg p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
+            <!-- Custom Close Button -->
+            <button @click="closeUploadModal"
+                class="absolute top-3 right-3 z-50 p-1.5 bg-white rounded-full hover:bg-gray-50 transition-colors shadow-sm">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="11" fill="#FF7D6B" />
+                    <path d="M15 9L9 15M9 9L15 15" stroke="white" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+
+            <!-- Header Section with Gradient -->
+            <div class="relative px-6 pt-6 pb-4 bg-gradient-to-br from-brand-500 to-brand-600">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm">
+                        <svg class="w-5 h-5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-black-light">Upload Money</h2>
+                </div>
+                <p class="text-xs text-black-light">Add funds to your wallet by uploading a payment slip</p>
+            </div>
+
+            <!-- Form Content -->
+            <div class="px-6 py-4">
+                <form @submit.prevent="submitTopupRequest" class="space-y-4">
+                    <!-- Amount Input -->
+                    <div>
+                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
+                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Amount <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-gray-500 text-sm font-medium">{{ currency }}</span>
+                            </div>
+                            <input
+                                v-model="uploadAmount"
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                required
+                                placeholder="0.00"
+                                class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/10 transition-all"
+                            />
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">Minimum amount: {{ formatCurrency(0.01, currency) }}</p>
+                    </div>
+
+                    <!-- Slip Image Upload -->
+                    <div>
+                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
+                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Payment Slip Image
+                        </label>
+                        <label class="block cursor-pointer">
+                            <div v-if="!slipImagePreview" 
+                                class="relative border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-brand-400 hover:bg-brand-50/50 transition-all group">
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    @change="handleImageSelect"
+                                    class="hidden"
+                                />
+                                <div class="flex flex-col items-center">
+                                    <div class="flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 group-hover:bg-brand-100 mb-2 transition-colors">
+                                        <svg class="w-6 h-6 text-gray-400 group-hover:text-brand-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-xs font-medium text-gray-700 mb-0.5">Click to upload or drag and drop</p>
+                                    <p class="text-xs text-gray-500">PNG, JPG, GIF up to 2MB</p>
+                                </div>
+                            </div>
+                            <div v-else class="relative inline-block">
+                                <img :src="slipImagePreview" alt="Slip preview" class="w-[150px] h-[150px] object-cover rounded-lg border-2 border-gray-200" />
+                                <button
+                                    type="button"
+                                    @click.stop="slipImage = null; slipImagePreview = null"
+                                    class="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors shadow-lg"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                                <div class="mt-1.5 text-center">
+                                    <span class="text-xs text-gray-600">{{ slipImage?.name }}</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Reference Text -->
+                    <div>
+                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
+                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                            </svg>
+                            Reference <span class="text-xs font-normal text-gray-500">(Optional)</span>
+                        </label>
+                        <textarea
+                            v-model="referenceText"
+                            rows="2"
+                            placeholder="Add any reference number or note about this payment..."
+                            class="w-full rounded-lg border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/10 transition-all resize-none"
+                        ></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2 pt-1">
+                        <button
+                            type="button"
+                            @click="closeUploadModal"
+                            class="flex-1 px-4 py-2 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="isSubmitting || !uploadAmount || parseFloat(uploadAmount) <= 0"
+                            class="flex-1 px-4 py-2 text-sm font-semibold tex-black bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg disabled:shadow-none flex items-center justify-center gap-2"
+                        >
+                            <svg v-if="isSubmitting" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span>{{ isSubmitting ? 'Submitting...' : 'Submit Request' }}</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </DialogContent>
+    </Dialog>
+
+    <!-- Image View Modal -->
+    <Dialog v-model:open="showImageModal">
+        <DialogContent class="w-full max-w-2xl p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
+            <!-- Custom Close Button -->
+            <button @click="closeImageModal"
+                class="absolute top-3 right-3 z-50 p-2 bg-white rounded-full hover:bg-gray-50 transition-colors shadow-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="11" fill="#FF7D6B" />
+                    <path d="M15 9L9 15M9 9L15 15" stroke="white" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+
+            <!-- Image Container -->
+            <div class="p-4">
+                <div class="relative w-full flex items-center justify-center bg-gray-100 rounded-lg overflow-hidden">
+                    <img 
+                        v-if="selectedImageUrl" 
+                        :src="selectedImageUrl" 
+                        alt="Payment slip" 
+                        class="max-w-full max-h-[70vh] object-contain"
+                    />
                 </div>
             </div>
         </DialogContent>

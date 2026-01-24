@@ -5,15 +5,19 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Services\PackageService;
+use App\Services\WalletService;
+use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Package;
+use Illuminate\Support\Facades\DB;
 
 class PackageController extends Controller
 {
     public function __construct(
-        protected PackageService $packageService
+        protected PackageService $packageService,
+        protected WalletService $walletService
     ) {}
 
     /**
@@ -188,70 +192,45 @@ class PackageController extends Controller
             'boost_packages.*' => 'exists:packages,id',
         ]);
 
+        $user = $request->user();
         $ad = Ad::findOrFail($request->ad_id);
 
-        // Check for duplicate packages
+        // Check for duplicate packages first
         $existingPackageIds = $ad->packages()->pluck('packages.id')->toArray();
         $duplicatePackages = [];
 
-        // Check simple packages
+        // Check simple packages for duplicates
         if ($request->has('simple_packages') && is_array($request->simple_packages)) {
             foreach ($request->simple_packages as $simplePackage) {
-                $package = Package::find($simplePackage['package_id']);
-                if ($package && $package->type === 0) {
-                    $option = \App\Models\PackageOption::find($simplePackage['option_id']);
-                    if ($option && $option->package_id === $package->id) {
-                        $startsAt = now();
-                        $expiresAt = $option->duration_in_days
-                            ? now()->addDays($option->duration_in_days)
-                            : null;
-
-                        $syncData[$package->id] = [
-                            'package_option_id' => $option->id,
-                            'starts_at' => $startsAt,
-                            'expires_at' => $expiresAt,
-                        ];
-                    }
-                }
-            }
-        }
-
-        // Check promotion packages
-        if ($request->has('promotion_packages') && is_array($request->promotion_packages)) {
-            foreach ($request->promotion_packages as $packageId) {
-                if (in_array($packageId, $existingPackageIds)) {
-                    $package = \App\Models\Package::find($packageId);
+                if (in_array($simplePackage['package_id'], $existingPackageIds)) {
+                    $package = Package::find($simplePackage['package_id']);
                     if ($package) {
                         $duplicatePackages[] = $package->title;
                     }
-
-                    $startsAt = now();
-                    $expiresAt = $maxDays > 0 ? now()->addDays($maxDays) : null;
-
-                    $syncData[$package->id] = [
-                        'package_option_id' => null,
-                        'starts_at' => $startsAt,
-                        'expires_at' => $expiresAt,
-                    ];
                 }
             }
         }
 
-        // Check boost packages
+        // Check promotion packages for duplicates
+        if ($request->has('promotion_packages') && is_array($request->promotion_packages)) {
+            foreach ($request->promotion_packages as $packageId) {
+                if (in_array($packageId, $existingPackageIds)) {
+                    $package = Package::find($packageId);
+                    if ($package) {
+                        $duplicatePackages[] = $package->title;
+                    }
+                }
+            }
+        }
+
+        // Check boost packages for duplicates
         if ($request->has('boost_packages') && is_array($request->boost_packages)) {
             foreach ($request->boost_packages as $packageId) {
-                $package = Package::find($packageId);
-                if ($package && $package->type === 2) {
-                    // Boost packages typically have a fixed duration (e.g., 7 days)
-                    // You can adjust this based on your business logic
-                    $startsAt = now();
-                    $expiresAt = now()->addDays(7); // Default 7 days for boost packages
-
-                    $syncData[$package->id] = [
-                        'package_option_id' => null,
-                        'starts_at' => $startsAt,
-                        'expires_at' => $expiresAt,
-                    ];
+                if (in_array($packageId, $existingPackageIds)) {
+                    $package = Package::find($packageId);
+                    if ($package) {
+                        $duplicatePackages[] = $package->title;
+                    }
                 }
             }
         }
@@ -264,8 +243,82 @@ class PackageController extends Controller
             ]);
         }
 
-        $this->packageService->storePackagesForAd($request, $ad);
+        // Calculate total price
+        $totalPrice = 0;
+        $currency = default_currency();
 
-        return redirect()->back()->with('success', 'Add promotion packages saved successfully!');
+        // Calculate simple packages total
+        if ($request->has('simple_packages') && is_array($request->simple_packages)) {
+            foreach ($request->simple_packages as $simplePackage) {
+                $option = \App\Models\PackageOption::find($simplePackage['option_id']);
+                if ($option) {
+                    $totalPrice += $option->price;
+                    $currency = $option->currency ?? $currency;
+                }
+            }
+        }
+
+        // Calculate promotion packages total
+        if ($request->has('promotion_packages') && is_array($request->promotion_packages)) {
+            foreach ($request->promotion_packages as $packageId) {
+                $package = Package::find($packageId);
+                if ($package && $package->type === 1) {
+                    $totalPrice += $package->price ?? 0;
+                    $currency = $package->currency ?? $currency;
+                }
+            }
+        }
+
+        // Calculate boost packages total
+        if ($request->has('boost_packages') && is_array($request->boost_packages)) {
+            foreach ($request->boost_packages as $packageId) {
+                $package = Package::find($packageId);
+                if ($package && $package->type === 2) {
+                    $totalPrice += $package->price ?? 0;
+                    $currency = $package->currency ?? $currency;
+                }
+            }
+        }
+
+        // Get or create wallet for user
+        $wallet = $user->wallet;
+        if (!$wallet) {
+            $wallet = $this->walletService->createWallet($user->id, $currency);
+        }
+
+        // Check wallet balance
+        if ($wallet->balance < $totalPrice) {
+            $shortfall = $totalPrice - $wallet->balance;
+            return back()->withErrors([
+                'wallet_balance' => "Insufficient wallet balance. You need {$currency} " . number_format($shortfall, 2) . " more. Your current balance is {$currency} " . number_format($wallet->balance, 2) . "."
+            ]);
+        }
+
+        // Process payment and store packages in a transaction
+        try {
+            DB::beginTransaction();
+
+            // Debit wallet
+            if ($totalPrice > 0) {
+                $this->walletService->debit(
+                    $wallet->id,
+                    $totalPrice,
+                    "Package purchase for ad #{$ad->id}",
+                    WalletTransaction::TYPE_GENERAL
+                );
+            }
+
+            // Store packages
+            $this->packageService->storePackagesForAd($request, $ad);
+
+            DB::commit();
+
+            return redirect()->back()->with('success', 'Packages purchased successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors([
+                'payment' => 'Failed to process payment: ' . $e->getMessage()
+            ]);
+        }
     }
 }

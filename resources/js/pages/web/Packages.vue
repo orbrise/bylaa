@@ -627,8 +627,17 @@ const proceedWithPackages = () => {
             // Show error message to the user with auto-close
             let errorMessage = 'Failed to save packages. Please try again.'
             
-            if (errors?.packages) {
+            if (errors?.wallet_balance) {
+                errorMessage = Array.isArray(errors.wallet_balance) 
+                    ? errors.wallet_balance[0] 
+                    : errors.wallet_balance
+                errorMessage += '<br><br><a href="' + route('my-account.wallet') + '" class="text-blue-600 hover:underline font-semibold">Go to Wallet to add funds</a>'
+            } else if (errors?.packages) {
                 errorMessage = errors.packages
+            } else if (errors?.payment) {
+                errorMessage = Array.isArray(errors.payment) 
+                    ? errors.payment[0] 
+                    : errors.payment
             } else if (errors?.message) {
                 errorMessage = errors.message
             } else if (typeof errors === 'object' && Object.keys(errors).length > 0) {
@@ -639,7 +648,7 @@ const proceedWithPackages = () => {
             
             error(errorMessage, 'Validation Error', {
                 html: errorMessage,
-                timer: 4000,
+                timer: 5000,
                 timerProgressBar: true,
                 showConfirmButton: false,
             })

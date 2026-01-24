@@ -237,6 +237,7 @@ import {
   LocationIcon,
   CreditCardIcon,
   BellIcon,
+  WalletIcon,
 } from "@/icons";
 import SidebarWidget from "./SidebarWidget.vue";
 import BoxCubeIcon from "@/icons/BoxCubeIcon.vue";
@@ -280,6 +281,15 @@ const menuGroups = [
         subItems: [
           { name: "Customers", route: "admin.customers.index", pro: false },
           { name: "Subscriptions", route: "admin.subscriptions.index", pro: false },
+        ],
+      },
+      {
+        icon: WalletIcon,
+        name: "Wallets",
+        subItems: [
+          { name: "Wallet", route: "admin.wallets.index", pro: false },
+          { name: "Transfer Request", route: "admin.transfer-requests.index", pro: false },
+          { name: "Wallet Transaction", route: "admin.wallet-transactions.index", pro: false },
         ],
       },
       {

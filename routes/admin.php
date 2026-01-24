@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminPackageController;
+use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,29 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::prefix('customers')->name('customers.')->group(function () {
         Route::get('/', [AdminCustomerController::class, 'index'])->name('index');
         Route::get('/{customer}', [AdminCustomerController::class, 'show'])->name('show');
+    });
+    
+    // Wallets Management
+    Route::prefix('wallets')->name('wallets.')->group(function () {
+        Route::get('/', [AdminWalletController::class, 'index'])->name('index');
+        Route::post('/topup', [AdminWalletController::class, 'topup'])->name('topup');
+        Route::post('/transfer', [AdminWalletController::class, 'transfer'])->name('transfer');
+        Route::get('/search-users', [AdminWalletController::class, 'searchUsers'])->name('search-users');
+        Route::get('/get-wallet-by-user', [AdminWalletController::class, 'getWalletByUserId'])->name('get-wallet-by-user');
+        Route::put('/{wallet}/toggle-status', [AdminWalletController::class, 'toggleStatus'])->name('toggle-status');
+        Route::get('/{wallet}/transactions', [AdminWalletController::class, 'transactions'])->name('transactions');
+    });
+    
+    // Transfer Requests
+    Route::prefix('transfer-requests')->name('transfer-requests.')->group(function () {
+        Route::get('/', [AdminWalletController::class, 'transferRequests'])->name('index');
+        Route::post('/{transferRequest}/accept', [AdminWalletController::class, 'acceptTransferRequest'])->name('accept');
+        Route::post('/{transferRequest}/reject', [AdminWalletController::class, 'rejectTransferRequest'])->name('reject');
+    });
+    
+    // Wallet Transactions (All)
+    Route::prefix('wallet-transactions')->name('wallet-transactions.')->group(function () {
+        Route::get('/', [AdminWalletController::class, 'allTransactions'])->name('index');
     });
     
     // Categories

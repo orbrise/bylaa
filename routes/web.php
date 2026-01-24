@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\ContactController;
+use App\Http\Controllers\Web\MyWalletController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -77,7 +78,10 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/upgrade', [MyAccountController::class, 'upgradeAccount'])->name('my-account.upgrade');
     Route::get('/notifications', [MyAccountController::class, 'notificationCentre'])->name('my-account.notifications');
     Route::get('/messages', [MyAccountController::class, 'messages'])->name('my-account.messages');
-    Route::get('/wallet', [MyAccountController::class, 'myWallet'])->name('my-account.wallet');
+    Route::get('/wallet', [MyWalletController::class, 'index'])->name('my-account.wallet');
+    Route::post('/wallet/topup-request', [MyWalletController::class, 'createTopupRequest'])->name('my-account.wallet.topup-request');
+    Route::get('/wallet/transactions', [MyWalletController::class, 'getTransactions'])->name('my-account.wallet.transactions');
+    Route::get('/wallet/topup-requests', [MyWalletController::class, 'getTopupRequests'])->name('my-account.wallet.topup-requests');
     Route::get('/reviews', [MyAccountController::class, 'myReviews'])->name('my-account.reviews');
     Route::get('/settings', [MyAccountController::class, 'settings'])->name('my-account.settings');
     Route::get('/wishlist', function () {
