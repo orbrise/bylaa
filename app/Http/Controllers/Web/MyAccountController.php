@@ -26,7 +26,7 @@ class MyAccountController extends Controller
     public function myAccount(): Response
     {
         try {
-            return Inertia::render('web/account/MyAccount');
+            return Inertia::render('web/accounts/MyAccount');
         } catch (\Exception $e) {
             Log::error('Error loading my account page: ' . $e->getMessage());
             return Inertia::render('web/account/MyAccount');

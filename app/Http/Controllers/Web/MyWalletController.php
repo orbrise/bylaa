@@ -38,7 +38,7 @@ class MyWalletController extends Controller
             $transactions = $this->walletService->getTransactions($wallet->id, (int)$perPage);
         }
 
-        return Inertia::render('web/MyWallet', [
+        return Inertia::render('web/accounts/MyWallet', [
             'wallet' => $wallet->load('user'),
             'transactions' => $transactions,
             'defaultCurrency' => default_currency(),

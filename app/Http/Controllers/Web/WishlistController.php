@@ -77,7 +77,7 @@ class WishlistController extends Controller
             return $ad;
         }, $formattedAds);
 
-        return Inertia::render('web/MyFavoriteAds', [
+        return Inertia::render('web/accounts/MyFavoriteAds', [
             'ads' => $formattedAds,
             'pagination' => $this->adService->formatPagination($ads),
         ]);
