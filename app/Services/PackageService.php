@@ -247,7 +247,7 @@ class PackageService
                     'expected_type' => 0,
                 ]);
                 
-                if ($package->type === 0) {
+                if ($package->type == 0) {
                     $option = \App\Models\PackageOption::find($simplePackage['option_id']);
                     
                     if (!$option) {
@@ -264,10 +264,10 @@ class PackageService
                         'package_id' => $package->id,
                         'option_id' => $option->id,
                         'option_package_id' => $option->package_id,
-                        'matches' => $option->package_id === $package->id,
+                        'matches' => $option->package_id == $package->id,
                     ]);
                     
-                    if ($option->package_id === $package->id) {
+                    if ($option->package_id == $package->id) {
                         $startsAt = now();
                         $expiresAt = $option->duration_in_days 
                             ? now()->addDays($option->duration_in_days) 
@@ -325,7 +325,7 @@ class PackageService
             
             foreach ($promotionPackages as $packageId) {
                 $package = Package::find($packageId);
-                if ($package && $package->type === 1) {
+                if ($package && $package->type == 1) {
                     // Load simple packages included in this promotion package
                     $package->load(['simplePackages' => function ($query) {
                         $query->withPivot('package_option_id');
@@ -350,7 +350,7 @@ class PackageService
                     foreach ($package->simplePackages as $sp) {
                         if ($sp->pivot->package_option_id) {
                             $option = \App\Models\PackageOption::find($sp->pivot->package_option_id);
-                            if ($option && $option->package_id === $sp->id) {
+                            if ($option && $option->package_id == $sp->id) {
                                 $simplePackageExpiresAt = $option->duration_in_days 
                                     ? now()->addDays($option->duration_in_days) 
                                     : null;
@@ -382,7 +382,7 @@ class PackageService
             
             foreach ($boostPackages as $packageId) {
                 $package = Package::find($packageId);
-                if ($package && $package->type === 2) {
+                if ($package && $package->type == 2) {
                     $startsAt = now();
                     $expiresAt = now()->addDays(7);
                     
