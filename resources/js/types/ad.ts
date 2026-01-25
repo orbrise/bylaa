@@ -45,6 +45,7 @@ export interface SimplePackage {
     icon?: string;
     slug: string;
     ribbon_color?: string;
+    type?: number; // 0 = simple, 1 = promotion, 2 = boost
 }
 
 /**

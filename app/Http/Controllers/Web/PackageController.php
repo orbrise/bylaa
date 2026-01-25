@@ -326,6 +326,19 @@ class PackageController extends Controller
             ]);
         }
 
+        // Log request data before processing
+        Log::info('Package purchase request received', [
+            'user_id' => $user->id,
+            'ad_id' => $ad->id,
+            'request_data' => [
+                'simple_packages' => $validated['simple_packages'] ?? null,
+                'promotion_packages' => $validated['promotion_packages'] ?? null,
+                'boost_packages' => $validated['boost_packages'] ?? null,
+            ],
+            'total_price' => $totalPrice,
+            'wallet_balance' => $wallet->balance,
+        ]);
+
         // Process payment and store packages in a transaction
         // This ensures atomicity: either both succeed or both fail
         try {
@@ -339,10 +352,42 @@ class PackageController extends Controller
                     "Package purchase for ad #{$ad->id}",
                     WalletTransaction::TYPE_PURCHASE
                 );
+                
+                Log::info('Wallet debited successfully', [
+                    'wallet_id' => $wallet->id,
+                    'new_balance' => $wallet->fresh()->balance,
+                ]);
             }
 
             // Store packages (only after successful wallet debit)
+            // Merge validated data into request to ensure service receives it
+            $request->merge([
+                'simple_packages' => $validated['simple_packages'] ?? [],
+                'promotion_packages' => $validated['promotion_packages'] ?? [],
+                'boost_packages' => $validated['boost_packages'] ?? [],
+            ]);
+            
+            Log::info('Storing packages for ad', [
+                'ad_id' => $ad->id,
+                'simple_packages' => $validated['simple_packages'] ?? null,
+                'promotion_packages' => $validated['promotion_packages'] ?? null,
+                'boost_packages' => $validated['boost_packages'] ?? null,
+                'request_after_merge' => [
+                    'simple_packages' => $request->input('simple_packages'),
+                    'promotion_packages' => $request->input('promotion_packages'),
+                    'boost_packages' => $request->input('boost_packages'),
+                ],
+            ]);
+            
             $this->packageService->storePackagesForAd($request, $ad);
+            
+            // Log what was actually saved
+            $savedPackages = $ad->fresh()->packages()->pluck('packages.id', 'packages.type')->toArray();
+            Log::info('Packages stored successfully', [
+                'ad_id' => $ad->id,
+                'saved_packages' => $savedPackages,
+                'package_count' => $ad->fresh()->packages()->count(),
+            ]);
 
             DB::commit();
 
@@ -351,10 +396,17 @@ class PackageController extends Controller
             DB::rollBack();
             
             // Log the error for debugging
-            Log::error('Package purchase failed: ' . $e->getMessage(), [
+            Log::error('Package purchase failed', [
                 'user_id' => $user->id,
                 'ad_id' => $ad->id,
                 'total_price' => $totalPrice,
+                'error_message' => $e->getMessage(),
+                'error_trace' => $e->getTraceAsString(),
+                'request_data' => [
+                    'simple_packages' => $validated['simple_packages'] ?? null,
+                    'promotion_packages' => $validated['promotion_packages'] ?? null,
+                    'boost_packages' => $validated['boost_packages'] ?? null,
+                ],
             ]);
             
             return back()->withErrors([

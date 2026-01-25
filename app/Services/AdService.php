@@ -16,11 +16,17 @@ class AdService
      */
     public function formatAd(Ad $ad, bool $includeDetails = false): array
     {
-        // Get simple packages (where parent_package_id is null)
+        // Get simple packages (type 0) and promotion packages (type 1)
+        // Include both even if ad has boost packages (type 2)
         $simplePackages = [];
         if ($ad->relationLoaded('packages')) {
             $simplePackages = $ad->packages->filter(function ($package) {
-                return $package->type === 0 && $package->pivot->parent_package_id === null;
+                // Include simple packages (type 0) where parent_package_id is null
+                // OR promotion packages (type 1)
+                return (
+                    ($package->type === 0 && $package->pivot->parent_package_id === null) ||
+                    ($package->type === 1)
+                );
             })->map(function ($package) {
                 return [
                     'id' => $package->id,
@@ -28,6 +34,7 @@ class AdService
                     'slug' => $package->slug,
                     'icon' => $package->icon,
                     'ribbon_color' => $package->ribbon_color,
+                    'type' => $package->type, // Include type for frontend reference
                 ];
             })->values()->toArray();
         }
