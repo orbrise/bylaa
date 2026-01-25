@@ -7,7 +7,6 @@ use App\Models\Package;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Facades\Log;
 
 class PackageService
 {
@@ -201,71 +200,21 @@ class PackageService
         $promotionPackages = $request->input('promotion_packages') ?? $request->get('promotion_packages') ?? ($request->has('promotion_packages') ? $request->promotion_packages : null);
         $boostPackages = $request->input('boost_packages') ?? $request->get('boost_packages') ?? ($request->has('boost_packages') ? $request->boost_packages : null);
 
-        Log::info('storePackagesForAd called', [
-            'ad_id' => $ad->id,
-            'request_has_simple_packages' => $request->has('simple_packages'),
-            'request_simple_packages_raw' => $request->input('simple_packages'),
-            'request_simple_packages_get' => $request->get('simple_packages'),
-            'request_simple_packages_property' => $request->simple_packages ?? 'not set',
-            'simple_packages_final' => $simplePackages,
-            'request_has_promotion_packages' => $request->has('promotion_packages'),
-            'request_promotion_packages' => $request->input('promotion_packages'),
-            'request_has_boost_packages' => $request->has('boost_packages'),
-            'request_boost_packages' => $request->input('boost_packages'),
-            'request_all' => $request->all(),
-            'request_json' => $request->json()->all() ?? 'not json',
-        ]);
-
         // Handle simple packages (type 0) - need option_id
         if (!empty($simplePackages) && is_array($simplePackages)) {
-            Log::info('Processing simple packages', [
-                'ad_id' => $ad->id,
-                'simple_packages_count' => count($simplePackages),
-                'simple_packages' => $simplePackages,
-            ]);
-            
-            foreach ($simplePackages as $index => $simplePackage) {
-                Log::info("Processing simple package #{$index}", [
-                    'ad_id' => $ad->id,
-                    'simple_package_data' => $simplePackage,
-                ]);
-                
+            foreach ($simplePackages as $simplePackage) {
                 $package = Package::find($simplePackage['package_id']);
                 
                 if (!$package) {
-                    Log::warning('Simple package not found', [
-                        'ad_id' => $ad->id,
-                        'package_id' => $simplePackage['package_id'] ?? 'missing',
-                    ]);
                     continue;
                 }
-                
-                Log::info('Simple package found', [
-                    'ad_id' => $ad->id,
-                    'package_id' => $package->id,
-                    'package_type' => $package->type,
-                    'expected_type' => 0,
-                ]);
                 
                 if ($package->type == 0) {
                     $option = \App\Models\PackageOption::find($simplePackage['option_id']);
                     
                     if (!$option) {
-                        Log::warning('Package option not found', [
-                            'ad_id' => $ad->id,
-                            'package_id' => $package->id,
-                            'option_id' => $simplePackage['option_id'] ?? 'missing',
-                        ]);
                         continue;
                     }
-                    
-                    Log::info('Package option found', [
-                        'ad_id' => $ad->id,
-                        'package_id' => $package->id,
-                        'option_id' => $option->id,
-                        'option_package_id' => $option->package_id,
-                        'matches' => $option->package_id == $package->id,
-                    ]);
                     
                     if ($option->package_id == $package->id) {
                         $startsAt = now();
@@ -283,46 +232,13 @@ class PackageService
                             'starts_at' => $startsAt,
                             'expires_at' => $expiresAt,
                         ];
-                        
-                        Log::info('Simple package added to sync data', [
-                            'ad_id' => $ad->id,
-                            'package_id' => $package->id,
-                            'sync_data' => $syncData[$package->id],
-                        ]);
-                    } else {
-                        Log::warning('Package option does not belong to package', [
-                            'ad_id' => $ad->id,
-                            'package_id' => $package->id,
-                            'option_id' => $option->id,
-                            'option_package_id' => $option->package_id,
-                        ]);
                     }
-                } else {
-                    Log::warning('Package type mismatch', [
-                        'ad_id' => $ad->id,
-                        'package_id' => $package->id,
-                        'package_type' => $package->type,
-                        'expected_type' => 0,
-                    ]);
                 }
             }
-        } else {
-            Log::warning('Simple packages not found in request', [
-                'ad_id' => $ad->id,
-                'has_simple_packages' => $request->has('simple_packages'),
-                'is_array' => is_array($request->simple_packages),
-                'simple_packages_value' => $request->input('simple_packages'),
-            ]);
         }
 
         // Handle promotion packages (type 1) - no option_id needed
         if (!empty($promotionPackages) && is_array($promotionPackages)) {
-            Log::info('Processing promotion packages', [
-                'ad_id' => $ad->id,
-                'promotion_packages_count' => count($promotionPackages),
-                'promotion_packages' => $promotionPackages,
-            ]);
-            
             foreach ($promotionPackages as $packageId) {
                 $package = Package::find($packageId);
                 if ($package && $package->type == 1) {
@@ -374,12 +290,6 @@ class PackageService
 
         // Handle boost packages (type 2) - no option_id, typically shorter duration
         if (!empty($boostPackages) && is_array($boostPackages)) {
-            Log::info('Processing boost packages', [
-                'ad_id' => $ad->id,
-                'boost_packages_count' => count($boostPackages),
-                'boost_packages' => $boostPackages,
-            ]);
-            
             foreach ($boostPackages as $packageId) {
                 $package = Package::find($packageId);
                 if ($package && $package->type == 2) {
@@ -396,51 +306,12 @@ class PackageService
                         'starts_at' => $startsAt,
                         'expires_at' => $expiresAt,
                     ];
-                    
-                    Log::info('Boost package added to sync data', [
-                        'ad_id' => $ad->id,
-                        'package_id' => $package->id,
-                        'sync_data' => $syncData[$package->id],
-                    ]);
-                } else {
-                    Log::warning('Boost package not found or wrong type', [
-                        'ad_id' => $ad->id,
-                        'package_id' => $packageId,
-                        'package_found' => $package !== null,
-                        'package_type' => $package ? $package->type : 'not found',
-                    ]);
                 }
             }
         }
 
-        // Log sync data before syncing
-        Log::info('Sync data prepared', [
-            'ad_id' => $ad->id,
-            'sync_data_keys' => array_keys($syncData),
-            'sync_data_count' => count($syncData),
-            'sync_data' => $syncData,
-        ]);
-
         // Sync all packages to the ad
         $ad->packages()->sync($syncData);
-        
-        // Log what was actually synced
-        $syncedPackages = $ad->fresh()->packages()->get();
-        Log::info('Packages synced to ad', [
-            'ad_id' => $ad->id,
-            'synced_count' => $syncedPackages->count(),
-            'synced_packages' => $syncedPackages->map(function ($pkg) {
-                return [
-                    'id' => $pkg->id,
-                    'type' => $pkg->type,
-                    'title' => $pkg->title,
-                    'pivot' => $pkg->pivot ? [
-                        'package_option_id' => $pkg->pivot->package_option_id,
-                        'parent_package_id' => $pkg->pivot->parent_package_id,
-                    ] : null,
-                ];
-            })->toArray(),
-        ]);
     }
 }
 

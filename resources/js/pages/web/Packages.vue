@@ -366,19 +366,7 @@ const promotionPackages = computed(() => {
 })
 
 const simplePackages = computed(() => {
-    const filtered = props.packages.filter((pkg: Package) => pkg.type === 0);
-    // Debug: Log first simple package to check icon and ribbon_color
-    if (filtered.length > 0) {
-        console.log('First simple package:', {
-            id: filtered[0].id,
-            title: filtered[0].title,
-            icon: filtered[0].icon,
-            ribbon_color: filtered[0].ribbon_color,
-            hasIcon: !!filtered[0].icon,
-            hasRibbonColor: !!filtered[0].ribbon_color
-        });
-    }
-    return filtered;
+    return props.packages.filter((pkg: Package) => pkg.type === 0);
 })
 
 // Track selected options for simple packages
