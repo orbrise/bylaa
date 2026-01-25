@@ -286,7 +286,7 @@ const savePassword = async () => {
                         </div>
                         <div class="flex gap-2">
                             <button type="button" @click="savePassword" :disabled="isSavingPassword"
-                                class="px-4 py-2 text-black-light text-small rounded-lg border border-gray-normal font-medium hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                class="px-4 py-2 text-gray-normal text-small rounded-lg border border-gray-normal font-medium hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
                                 {{ isSavingPassword ? 'Saving...' : 'Update Password' }}
                             </button>
                             <button type="button" @click="cancelPasswordEdit" :disabled="isSavingPassword"

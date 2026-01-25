@@ -159,7 +159,7 @@ const saveProfileDetails = async () => {
         <!-- Single Save Button -->
         <div class="pt-4">
             <button type="button" @click="saveProfileDetails" :disabled="isSaving"
-                class="px-6 py-2 text-gray-light text-small rounded-lg border border-gray-normal font-medium hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                class="px-6 py-2 text-gray-normal text-small rounded-lg border border-gray-normal font-medium hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
                 {{ isSaving ? 'Saving...' : 'Save Changes' }}
             </button>
         </div>
