@@ -38,7 +38,7 @@ class MyAccountController extends Controller
         return Inertia::render('web/MyAds', [
             'ads' => $this->adService->formatAds($ads),
             'pagination' => $this->adService->formatPagination($ads),
-            'simplePackages' => $this->packageService->getSimplePackagesForBanner(),
+            'simplePackages' => $this->packageService->getSimplePackagesForBanner()->toArray(),
         ]);
     }
 

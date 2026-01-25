@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, watch } from 'vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import MyAdsContent from '@/components/web/pages/account/MyAdsContent.vue';
@@ -24,6 +25,52 @@ const props = withDefaults(defineProps<Props>(), {
     pagination: undefined,
     simplePackages: () => [],
 });
+
+// Console log ads and their packages
+onMounted(() => {
+    console.log('=== MyAds Component Data ===');
+    console.log('Total ads:', props.ads?.length || 0);
+    console.log('Simple packages available:', props.simplePackages?.length || 0);
+    console.log('Simple packages:', props.simplePackages);
+    
+    if (props.ads && props.ads.length > 0) {
+        console.log('\n=== Ads with Packages ===');
+        props.ads.forEach((ad, index) => {
+            console.log(`\nAd #${index + 1} (ID: ${ad.id}):`, {
+                title: ad.title,
+                slug: ad.slug,
+                hasSimplePackages: !!(ad.simple_packages && ad.simple_packages.length > 0),
+                simplePackagesCount: ad.simple_packages?.length || 0,
+                simplePackages: ad.simple_packages,
+            });
+        });
+    } else {
+        console.log('No ads found');
+    }
+    
+    console.log('\n=== Full Props ===', {
+        ads: props.ads,
+        pagination: props.pagination,
+        simplePackages: props.simplePackages,
+    });
+});
+
+// Watch for changes in ads or packages
+watch(() => props.ads, (newAds) => {
+    console.log('Ads updated:', newAds?.length || 0, 'ads');
+    if (newAds && newAds.length > 0) {
+        newAds.forEach((ad) => {
+            if (ad.simple_packages && ad.simple_packages.length > 0) {
+                console.log(`Ad ${ad.id} (${ad.title}) has packages:`, ad.simple_packages);
+            }
+        });
+    }
+}, { deep: true });
+
+watch(() => props.simplePackages, (newPackages) => {
+    console.log('Simple packages updated:', newPackages?.length || 0, 'packages available');
+    console.log('Available packages:', newPackages);
+}, { deep: true });
 </script>
 
 <template>

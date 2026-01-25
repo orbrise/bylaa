@@ -23,7 +23,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    showPackages: false,
+    showPackages: true,
     packages: () => [],
 });
 
@@ -31,6 +31,21 @@ const showDetails = ref(false);
 
 const activePackage = computed(() => {
     return props.ad.simple_packages && props.ad.simple_packages.length > 0 ? props.ad.simple_packages[0] : null;
+});
+
+// Check if ad has any packages
+const hasPackages = computed(() => {
+    return !!(props.ad.simple_packages && Array.isArray(props.ad.simple_packages) && props.ad.simple_packages.length > 0);
+});
+
+// Check if packages are available to show
+const canShowPremiumFeatures = computed(() => {
+    return props.showPackages && 
+           props.packages && 
+           Array.isArray(props.packages) && 
+           props.packages.length > 0 && 
+           !hasPackages.value && 
+           !showDetails.value;
 });
 
 const cardStyle = computed(() => {
@@ -254,7 +269,9 @@ const contentStyle = computed(() => {
         <!-- <PremiumFeatures /> -->
 
         <!-- Premium Features Banner -->
-        <PremiumFeatures v-if="showPackages && (!ad.simple_packages || ad.simple_packages.length === 0) && !showDetails"
-            :packages="packages" :ad-id="ad.id" />
+        <PremiumFeatures 
+            v-if="canShowPremiumFeatures"
+            :packages="packages" 
+            :ad-id="ad.id" />
     </div>
 </template>

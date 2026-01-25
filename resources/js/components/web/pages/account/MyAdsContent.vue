@@ -101,6 +101,17 @@ const filteredAds = computed(() => {
 
 const totalAds = computed(() => props.pagination?.total || formattedAds.value.length);
 
+// Ensure simplePackages is always an array
+const availablePackages = computed(() => {
+    if (!props.simplePackages) {
+        return [];
+    }
+    if (Array.isArray(props.simplePackages)) {
+        return props.simplePackages;
+    }
+    return [];
+});
+
 const walletActions = [
     {
         id: 'upgrade-ads',
@@ -181,7 +192,13 @@ const walletActions = [
 
         <!-- Ad Listing -->
         <div v-if="filteredAds.length > 0" class="space-y-4">
-            <AdCard v-for="ad in filteredAds" :key="ad.id" :ad="ad" :show-packages="true" :packages="simplePackages" />
+            <AdCard 
+                v-for="ad in filteredAds" 
+                :key="ad.id" 
+                :ad="ad" 
+                :show-packages="true" 
+                :packages="availablePackages" 
+            />
         </div>
         <div v-else class="text-center py-12">
             <p class="text-gray-500 text-lg">No ads found.</p>

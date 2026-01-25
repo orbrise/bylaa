@@ -37,6 +37,17 @@ export interface AdSeller {
 }
 
 /**
+ * Simple Package type
+ */
+export interface SimplePackage {
+    id: number;
+    title: string;
+    icon?: string;
+    slug: string;
+    ribbon_color?: string;
+}
+
+/**
  * Base Ad type - matches backend response
  */
 export interface Ad {
@@ -52,6 +63,7 @@ export interface Ad {
     featured: boolean;
     category?: AdCategory | null;
     images?: AdImage[];
+    simple_packages?: SimplePackage[];
     created_at: string;
     updated_at?: string;
 }
@@ -112,6 +124,7 @@ export interface FormattedAd {
     views?: number;
     messages?: number;
     favorites?: number;
+    simple_packages?: SimplePackage[];
     attributes?: Record<string, { value: string | number | boolean | null; type: string }>;
 }
 
