@@ -61,16 +61,6 @@ Route::prefix('/ads')->middleware(['auth'])->group(function () {
 
 
 
-
-
-
-
-
-
-
-
-
-
 // My Account routes
 Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/', [MyAccountController::class, 'myAccount'])->name('my-account');
@@ -88,6 +78,17 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
         return redirect()->route('my-account.favorites');
     })->name('my-account.wishlist');
     Route::get('/favorites', [WishlistController::class, 'favorites'])->name('my-account.favorites');
+    
+    // Settings update routes
+    Route::post('/settings/account', [MyAccountController::class, 'updateAccount'])->name('my-account.settings.account');
+    Route::post('/settings/password', [MyAccountController::class, 'updatePassword'])->name('my-account.settings.password');
+    Route::post('/settings/profile', [MyAccountController::class, 'updateProfile'])->name('my-account.settings.profile');
+    Route::post('/settings/profile-image', [MyAccountController::class, 'uploadProfileImage'])->name('my-account.settings.profile-image');
+    Route::post('/settings/address', [MyAccountController::class, 'saveAddress'])->name('my-account.settings.address');
+    Route::delete('/settings/account', [MyAccountController::class, 'deleteAccount'])->name('my-account.settings.delete');
+    Route::get('/settings/categories', [MyAccountController::class, 'getCategories'])->name('my-account.settings.categories.get');
+    Route::post('/settings/categories', [MyAccountController::class, 'saveCategories'])->name('my-account.settings.categories');
+    Route::get('/settings/states', [MyAccountController::class, 'getStates'])->name('my-account.settings.states');
 });
 
 // Wishlist routes

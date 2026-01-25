@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Services\AdService;
+use App\Services\CustomerService;
 use App\Services\PackageService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -13,7 +16,8 @@ class MyAccountController extends Controller
 {
     public function __construct(
         protected AdService $adService,
-        protected PackageService $packageService
+        protected PackageService $packageService,
+        protected CustomerService $customerService
     ) {}
 
     /**
@@ -21,7 +25,12 @@ class MyAccountController extends Controller
      */
     public function myAccount(): Response
     {
-        return Inertia::render('web/MyAccount');
+        try {
+            return Inertia::render('web/account/MyAccount');
+        } catch (\Exception $e) {
+            Log::error('Error loading my account page: ' . $e->getMessage());
+            return Inertia::render('web/account/MyAccount');
+        }
     }
 
     /**
@@ -29,17 +38,27 @@ class MyAccountController extends Controller
      */
     public function myAds(): Response
     {
-        $user = Auth::user();
-        
-        $ads = $this->adService->loadAdsWithRelations([
-            'user_id' => $user->id,
-        ]);
+        try {
+            $user = Auth::user();
+            
+            // Load ads with packages for MyAds page
+            $ads = $this->adService->loadAdsWithRelations([
+                'user_id' => $user->id,
+            ], 20, true); // loadPackages = true
 
-        return Inertia::render('web/MyAds', [
-            'ads' => $this->adService->formatAds($ads),
-            'pagination' => $this->adService->formatPagination($ads),
-            'simplePackages' => $this->packageService->getSimplePackagesForBanner()->toArray(),
-        ]);
+            return Inertia::render('web/accounts/MyAds', [
+                'ads' => $this->adService->formatAds($ads, false, true), // loadPackages = true
+                'pagination' => $this->adService->formatPagination($ads),
+                'simplePackages' => $this->packageService->getSimplePackagesForBanner()->toArray(),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error loading my ads page: ' . $e->getMessage());
+            return Inertia::render('web/accounts/MyAds', [
+                'ads' => [],
+                'pagination' => null,
+                'simplePackages' => [],
+            ]);
+        }
     }
 
     /**
@@ -47,7 +66,12 @@ class MyAccountController extends Controller
      */
     public function upgradeAccount(): Response
     {
-        return Inertia::render('web/UpgradeAccount');
+        try {
+            return Inertia::render('web/UpgradeAccount');
+        } catch (\Exception $e) {
+            Log::error('Error loading upgrade account page: ' . $e->getMessage());
+            return Inertia::render('web/UpgradeAccount');
+        }
     }
 
     /**
@@ -55,7 +79,12 @@ class MyAccountController extends Controller
      */
     public function notificationCentre(): Response
     {
-        return Inertia::render('web/NotificationCentre');
+        try {
+            return Inertia::render('web/accounts/MyNotificationCentre');
+        } catch (\Exception $e) {
+            Log::error('Error loading notification centre page: ' . $e->getMessage());
+            return Inertia::render('web/accounts/MyNotificationCentre');
+        }
     }
 
     /**
@@ -63,7 +92,12 @@ class MyAccountController extends Controller
      */
     public function messages(): Response
     {
-        return Inertia::render('web/Messages');
+        try {
+            return Inertia::render('web/accounts/MyChat');
+        } catch (\Exception $e) {
+            Log::error('Error loading messages page: ' . $e->getMessage());
+            return Inertia::render('web/accounts/MyChat');
+        }
     }
 
     /**
@@ -71,7 +105,12 @@ class MyAccountController extends Controller
      */
     public function myWallet(): Response
     {
-        return Inertia::render('web/MyWallet');
+        try {
+            return Inertia::render('web/accounts/MyWallet');
+        } catch (\Exception $e) {
+            Log::error('Error loading my wallet page: ' . $e->getMessage());
+            return Inertia::render('web/accounts/MyWallet');
+        }
     }
 
     /**
@@ -79,7 +118,12 @@ class MyAccountController extends Controller
      */
     public function myReviews(): Response
     {
-        return Inertia::render('web/MyReviews');
+        try {
+            return Inertia::render('web/accounts/MyReviews');
+        } catch (\Exception $e) {
+            Log::error('Error loading my reviews page: ' . $e->getMessage());
+            return Inertia::render('web/accounts/MyReviews');
+        }
     }
 
     /**
@@ -87,7 +131,306 @@ class MyAccountController extends Controller
      */
     public function settings(): Response
     {
-        return Inertia::render('web/Settings');
+        try {
+            $user = Auth::user();
+            $address = $this->customerService->getAddress();
+            
+            $categories = $this->customerService->getMainCategories();
+            $selectedCategories = $this->customerService->getUserProfileCategories();
+            $countries = $this->customerService->getCountries();
+            $defaultCountry = $this->customerService->getDefaultCountry();
+            
+            return Inertia::render('web/accounts/MySettings', [
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'username' => $user->username,
+                    'form_of_address' => $user->form_of_address,
+                    'birthday' => $user->birthday,
+                    'company_name' => $user->company_name,
+                    'profile_image' => $user->profile_image ? asset('storage/' . $user->profile_image) : null,
+                    'about' => $user->about,
+                    'imprint' => $user->imprint,
+                    'display_european_dispute' => $user->display_european_dispute,
+                    'share_favorites' => $user->share_favorites,
+                    'two_factor_enabled' => $this->customerService->isTwoFactorEnabled(),
+                ],
+                'address' => $address ? [
+                    'street' => $address->street,
+                    'postcode' => $address->postcode,
+                    'city' => $address->city,
+                    'website' => $address->website,
+                    'country_id' => $address->country_id,
+                    'state_id' => $address->state_id,
+                    'phone_number' => $address->phone_number,
+                ] : null,
+                'categories' => $categories->map(function ($category) {
+                    return [
+                        'id' => $category->id,
+                        'name' => $category->name,
+                        'slug' => $category->slug,
+                    ];
+                })->toArray(),
+                'selectedCategories' => $selectedCategories,
+                'countries' => $countries->map(function ($country) {
+                    return [
+                        'id' => $country->id,
+                        'name' => $country->name,
+                        'iso_code' => $country->iso_code,
+                        'slug' => $country->slug,
+                    ];
+                })->toArray(),
+                'defaultCountryId' => $defaultCountry ? $defaultCountry->id : null,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error loading settings page: ' . $e->getMessage());
+            return Inertia::render('web/accounts/MySettings');
+        }
+    }
+
+    /**
+     * Update account information
+     */
+    public function updateAccount(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'form_of_address' => 'nullable|in:Mr,Mrs,Ms',
+                'first_name' => 'nullable|string|max:255',
+                'last_name' => 'nullable|string|max:255',
+                'birthday' => 'nullable|date',
+                'company_name' => 'nullable|string|max:255',
+            ]);
+
+            $user = $this->customerService->updateAccount($validated);
+
+            return back()->with('success', 'Account information updated successfully.');
+        } catch (\Exception $e) {
+            Log::error('Error updating account: ' . $e->getMessage());
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Update password
+     */
+    public function updatePassword(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'current_password' => 'required|string',
+                'new_password' => 'required|string|min:8|confirmed',
+            ]);
+
+            $this->customerService->updatePassword(
+                $validated['current_password'],
+                $validated['new_password']
+            );
+
+            return back()->with('success', 'Password updated successfully.');
+        } catch (\Exception $e) {
+            Log::error('Error updating password: ' . $e->getMessage());
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Update profile information
+     */
+    public function updateProfile(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'about' => 'nullable|string|max:250',
+                'imprint' => 'nullable|string',
+                'display_european_dispute' => 'nullable|boolean',
+                'share_favorites' => 'nullable|boolean',
+            ]);
+
+            $this->customerService->updateProfile($validated);
+
+            return back()->with('success', 'Profile updated successfully.');
+        } catch (\Exception $e) {
+            Log::error('Error updating profile: ' . $e->getMessage());
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Upload profile image
+     */
+    public function uploadProfileImage(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'profile_image' => 'required|image|mimes:jpeg,png,webp,svg|max:10240', // 10MB max
+            ]);
+
+            $imageUrl = $this->customerService->uploadProfileImage($request->file('profile_image'));
+            
+            // Get updated user data
+            $user = Auth::user()->fresh();
+            $profileImagePath = $user->profile_image ? asset('storage/' . $user->profile_image) : null;
+
+            // Return JSON response for axios requests
+            if ($request->expectsJson() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Profile image uploaded successfully.',
+                    'image_url' => $imageUrl,
+                    'profile_image' => $profileImagePath,
+                ]);
+            }
+
+            return back()->with('success', 'Profile image uploaded successfully.')->with('image_url', $imageUrl);
+        } catch (\Exception $e) {
+            Log::error('Error uploading profile image: ' . $e->getMessage());
+            
+            // Return JSON error for axios requests
+            if ($request->expectsJson() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                    'error' => $e->getMessage(),
+                ], 422);
+            }
+            
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Save address
+     */
+    public function saveAddress(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'street' => 'nullable|string|max:255',
+                'postcode' => 'nullable|string|max:20',
+                'city' => 'nullable|string|max:255',
+                'website' => 'nullable|url|max:255',
+                'country_id' => 'nullable|integer|exists:countries,id',
+                'state_id' => 'nullable|integer|exists:states,id',
+                'phone_number' => 'nullable|string|max:20',
+            ]);
+
+            $this->customerService->saveAddress($validated);
+
+            return back()->with('success', 'Address saved successfully.');
+        } catch (\Exception $e) {
+            Log::error('Error saving address: ' . $e->getMessage());
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Delete account
+     */
+    public function deleteAccount(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'password' => 'required|string',
+            ]);
+
+            $this->customerService->deleteAccount($validated['password']);
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            // For AJAX requests, return JSON response instead of redirect
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Your account has been deleted.',
+                    'redirect_url' => '/',
+                ], 200);
+            }
+
+            return redirect('/')->with('success', 'Your account has been deleted.');
+        } catch (\Exception $e) {
+            Log::error('Error deleting account: ' . $e->getMessage());
+            return back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Get categories for profile
+     */
+    public function getCategories()
+    {
+        try {
+            $categories = $this->customerService->getMainCategories();
+            $selectedCategories = $this->customerService->getUserProfileCategories();
+            
+            return response()->json([
+                'categories' => $categories->map(function ($category) {
+                    return [
+                        'id' => $category->id,
+                        'name' => $category->name,
+                        'slug' => $category->slug,
+                    ];
+                }),
+                'selected_categories' => $selectedCategories,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error loading categories: ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Save profile categories
+     */
+    public function saveCategories(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'category_ids' => 'nullable|array',
+                'category_ids.*' => 'integer|exists:categories,id',
+            ]);
+
+            $this->customerService->saveProfileCategories($validated['category_ids'] ?? []);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Profile categories updated successfully.',
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error saving categories: ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Get states by country ID
+     */
+    public function getStates(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'country_id' => 'required|integer|exists:countries,id',
+            ]);
+
+            $states = $this->customerService->getStatesByCountry($validated['country_id']);
+
+            return response()->json([
+                'states' => $states->map(function ($state) {
+                    return [
+                        'id' => $state->id,
+                        'name' => $state->name,
+                        'iso_code' => $state->iso_code,
+                        'slug' => $state->slug,
+                    ];
+                }),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error loading states: ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }
 

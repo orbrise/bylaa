@@ -42,20 +42,6 @@ class AdListingController extends Controller
         }
 
         $formattedAds = $this->adService->formatAds($ads);
-        
-        // Add wishlist status to each ad
-        if (Auth::check()) {
-            $wishlistedIds = $this->wishlistService->getWishlistedAdIds();
-            $formattedAds = array_map(function ($ad) use ($wishlistedIds) {
-                $ad['is_wishlisted'] = in_array($ad['id'], $wishlistedIds);
-                return $ad;
-            }, $formattedAds);
-        } else {
-            $formattedAds = array_map(function ($ad) {
-                $ad['is_wishlisted'] = false;
-                return $ad;
-            }, $formattedAds);
-        }
 
         // Load all categories with their children for sidebar
         $categories = Category::whereNull('parent_id')

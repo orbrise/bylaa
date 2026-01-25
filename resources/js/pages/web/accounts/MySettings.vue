@@ -5,11 +5,19 @@ import AccountTab from '@/components/web/pages/settings/AccountTab.vue';
 import ProfileTab from '@/components/web/pages/settings/ProfileTab.vue';
 import ContactTab from '@/components/web/pages/settings/ContactTab.vue';
 import SecurityTab from '@/components/web/pages/settings/SecurityTab.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { asset } from '@/lib/utils';
 
+const page = usePage();
 const activeTab = ref('account');
+
+// Get props from Inertia page
+const user = page.props.user as any;
+const address = page.props.address as any;
+const categories = page.props.categories as Array<{ id: number; name: string; slug: string }> | undefined;
+const selectedCategories = page.props.selectedCategories as number[] | undefined;
+const countries = page.props.countries as Array<{ id: number; name: string; iso_code: string; slug: string }> | undefined;
+const defaultCountryId = page.props.defaultCountryId as number | undefined;
 
 const tabs = [
     { id: 'account', label: 'Account', component: AccountTab },
@@ -69,7 +77,10 @@ const tabs = [
 
                     <!-- Tab Content -->
                     <div class="mt-6">
-                        <component :is="tabs.find(t => t.id === activeTab)?.component" />
+                        <AccountTab v-if="activeTab === 'account'" :user="user" :address="address" />
+                        <ProfileTab v-else-if="activeTab === 'profile'" :user="user" :categories="categories" :selected-categories="selectedCategories" />
+                        <ContactTab v-else-if="activeTab === 'contact'" :address="address" :countries="countries" :default-country-id="defaultCountryId" />
+                        <SecurityTab v-else-if="activeTab === 'security'" :user="user" />
                     </div>
                 </div>
             </div>

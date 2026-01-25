@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import LoginForm from './LoginForm.vue';
-import { ref } from 'vue';
+import TwoFactorChallengeModal from './TwoFactorChallengeModal.vue';
+import { onMounted, onUnmounted, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 
 const props = defineProps<{
     show: boolean;
@@ -12,6 +14,25 @@ const emit = defineEmits<{
 }>();
 
 const activeTab = ref<'login' | 'register'>('login');
+const showTwoFactorModal = ref(false);
+
+// Listen for custom event to show 2FA modal (from TwoFactorChallenge page)
+const handleShowTwoFactorModal = (event: CustomEvent) => {
+    console.log('Received show-two-factor-modal event:', event.detail);
+    showTwoFactorModal.value = true;
+    // If we're on the 2FA challenge page, go back
+    if (window.location.pathname.includes('two-factor-challenge')) {
+        window.history.replaceState({}, '', '/');
+    }
+};
+
+onMounted(() => {
+    window.addEventListener('show-two-factor-modal', handleShowTwoFactorModal as EventListener);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('show-two-factor-modal', handleShowTwoFactorModal as EventListener);
+});
 
 const closeModal = () => {
     emit('close');
@@ -34,6 +55,50 @@ const handleGoogleLogin = () => {
 const switchToRegister = () => {
     emit('switch-to-register');
 };
+
+const handleTwoFactorRequired = () => {
+    // Show 2FA modal popup
+    console.log('=== handleTwoFactorRequired CALLED ===');
+    console.log('Current showTwoFactorModal:', showTwoFactorModal.value);
+    console.log('Current pathname:', window.location.pathname);
+    
+    // Prevent navigation if we're on the 2FA challenge page
+    if (window.location.pathname.includes('two-factor-challenge')) {
+        // Replace the URL without navigating - go back to home
+        window.history.replaceState({}, '', '/');
+        console.log('Replaced URL to prevent 2FA page navigation');
+    }
+    
+    // Set modal to show immediately
+    showTwoFactorModal.value = true;
+    console.log('After setting, showTwoFactorModal:', showTwoFactorModal.value);
+    
+    // Force prevent any Inertia navigation that might be pending
+    try {
+        router.cancel();
+        console.log('Router cancelled');
+    } catch (e) {
+        console.log('Could not cancel router:', e);
+    }
+    
+    // Double check after a short delay
+    setTimeout(() => {
+        console.log('After timeout, showTwoFactorModal:', showTwoFactorModal.value);
+        if (!showTwoFactorModal.value) {
+            console.log('Modal still false, forcing to true');
+            showTwoFactorModal.value = true;
+        }
+    }, 100);
+};
+
+const handleTwoFactorSuccess = () => {
+    showTwoFactorModal.value = false;
+    emit('close');
+    // Reload to get authenticated state
+    setTimeout(() => {
+        window.location.reload();
+    }, 500);
+};
 </script>
 
 <template>
@@ -49,7 +114,7 @@ const switchToRegister = () => {
             <!-- Backdrop with opacity -->
             <div
                 v-if="show"
-                class="fixed inset-0 z-[9999] bg-black/50 bg-opacity-50 backdrop-blur-sm"
+                class="fixed inset-0 z-[9999] bg-black/50 "
                 @click.self="closeModal"
             >
                 <!-- Centered Modal -->
@@ -137,12 +202,12 @@ const switchToRegister = () => {
                                     </button>
                                 </div>
 
-                                <!-- Login Form -->
                                 <LoginForm
                                     @close="handleClose"
                                     @login-without-password="handleLoginWithoutPassword"
                                     @google-login="handleGoogleLogin"
                                     @switch-to-register="switchToRegister"
+                                    @two-factor-required="handleTwoFactorRequired"
                                 />
                             </div>
                         </div>
@@ -151,4 +216,11 @@ const switchToRegister = () => {
             </div>
         </Transition>
     </Teleport>
+
+    <!-- Two Factor Challenge Modal -->
+    <TwoFactorChallengeModal
+        :show="showTwoFactorModal"
+        @close="showTwoFactorModal = false"
+        @success="handleTwoFactorSuccess"
+    />
 </template>

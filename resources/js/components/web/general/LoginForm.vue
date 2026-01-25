@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, useForm, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { asset } from '@/lib/utils'
+import { asset } from '@/lib/utils';
+import axios from 'axios';
+import { usePage } from '@inertiajs/vue3';
 
 const showPassword = ref(false);
 
@@ -16,19 +18,99 @@ const emit = defineEmits<{
     'login-without-password': [];
     'google-login': [];
     'switch-to-register': [];
+    'two-factor-required': [];
 }>();
 
-const handleLogin = () => {
-    form.post('/login', {
-        preserveScroll: true,
-        onSuccess: () => {
-            emit('close');
-            form.reset();
-        },
-        onError: (errors) => {
-            console.log('Login errors:', errors);
-        },
-    });
+const handleLogin = async () => {
+    // Use axios to intercept the response before Inertia navigates
+    try {
+        const response = await axios.post('/login', {
+            email: form.email,
+            password: form.password,
+            remember: form.remember,
+        }, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                // DO NOT include X-Inertia headers - prevents Inertia from processing response
+            },
+            maxRedirects: 0, // Don't follow redirects - axios will throw error for 302/303
+            validateStatus: () => true, // Accept all status codes to inspect them
+        });
+        
+        // Check response body for 2FA requirement
+        // Backend returns {two_factor: true} when 2FA is required
+        console.log('Checking response data for 2FA:', response.data);
+        if (response.data && (response.data.two_factor === true || response.data.two_factor_required === true)) {
+            console.log('2FA required detected from JSON response:', response.data);
+            console.log('Emitting two-factor-required event');
+            emit('two-factor-required');
+            console.log('Event emitted, preventing navigation');
+            // Prevent any navigation
+            window.history.replaceState({}, '', window.location.pathname);
+            return;
+        }
+        
+        // Check response headers for redirect location (fallback)
+        // Note: Header names are case-insensitive, but axios normalizes them to lowercase
+        const location = response.headers?.['location'] || 
+                        response.headers?.['Location'] ||
+                        response.headers?.['x-inertia-location'];
+        const status = response.status;
+        
+        console.log('Login response status:', status, 'Location:', location, 'Data:', response.data);
+        
+        // Check if it's a redirect to 2FA challenge (status 302/303)
+        if ((status === 302 || status === 303) && location && location.includes('two-factor-challenge')) {
+            console.log('2FA required detected from redirect header');
+            emit('two-factor-required');
+            // Prevent any navigation
+            window.history.replaceState({}, '', window.location.pathname);
+            return;
+        }
+        
+        // If no 2FA, proceed with normal Inertia form submission
+        // This will handle successful login or validation errors
+        form.post('/login', {
+            preserveScroll: true,
+            onSuccess: () => {
+                emit('close');
+                form.reset();
+            },
+            onError: (errors) => {
+                console.log('Login errors:', errors);
+            },
+        });
+    } catch (error: any) {
+        console.log('Login axios error:', error);
+        
+        // Axios throws an error for redirects when maxRedirects: 0
+        // Check if it's a redirect to 2FA challenge
+        if (error.response) {
+            const status = error.response.status;
+            const location = error.response.headers?.['location'] || 
+                           error.response.headers?.['Location'] ||
+                           error.response.headers?.['x-inertia-location'];
+            
+            console.log('Error response status:', status, 'Location:', location, 'All headers:', Object.keys(error.response.headers || {}));
+            
+            if ((status === 302 || status === 303) && location && location.includes('two-factor-challenge')) {
+                console.log('2FA required detected from redirect error');
+                emit('two-factor-required');
+                // Prevent any navigation
+                window.history.replaceState({}, '', window.location.pathname);
+                return;
+            }
+        }
+        
+        // For validation errors or network errors, use Inertia form to show errors
+        form.post('/login', {
+            preserveScroll: true,
+            onError: (errors) => {
+                console.log('Login errors:', errors);
+            },
+        });
+    }
 };
 
 const handleLoginWithoutPassword = () => {

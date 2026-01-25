@@ -6,6 +6,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -13,7 +15,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -24,6 +26,15 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'username',
+        'form_of_address',
+        'birthday',
+        'company_name',
+        'profile_image',
+        'about',
+        'imprint',
+        'display_european_dispute',
+        'share_favorites',
     ];
 
     /**
@@ -82,5 +93,22 @@ class User extends Authenticatable
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class);
+    }
+
+    /**
+     * Get the user's address.
+     */
+    public function address(): HasOne
+    {
+        return $this->hasOne(UserAddress::class);
+    }
+
+    /**
+     * Get the categories that should be displayed on the user's profile.
+     */
+    public function profileCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'user_profile_categories', 'user_id', 'category_id')
+            ->withTimestamps();
     }
 }

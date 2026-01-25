@@ -6,6 +6,7 @@ use App\Models\Ad;
 use App\Models\Category;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -14,12 +15,13 @@ class AdService
     /**
      * Format a single ad for frontend display.
      */
-    public function formatAd(Ad $ad, bool $includeDetails = false): array
+    public function formatAd(Ad $ad, bool $includeDetails = false, bool $loadPackages = false): array
     {
         // Get simple packages (type 0) and promotion packages (type 1)
         // Include both even if ad has boost packages (type 2)
+        // Only load if $loadPackages is true
         $simplePackages = [];
-        if ($ad->relationLoaded('packages')) {
+        if ($loadPackages && $ad->relationLoaded('packages')) {
             $simplePackages = $ad->packages->filter(function ($package) {
                 // Include simple packages (type 0) where parent_package_id is null
                 // OR promotion packages (type 1)
@@ -37,6 +39,18 @@ class AdService
                     'type' => $package->type, // Include type for frontend reference
                 ];
             })->values()->toArray();
+        }
+
+        // Check if ad is wishlisted by current user
+        $isWishlisted = false;
+        if (Auth::check()) {
+            // Check if wishlist relation is loaded (more efficient)
+            if ($ad->relationLoaded('wishlistedBy')) {
+                $isWishlisted = $ad->wishlistedBy->isNotEmpty();
+            } else {
+                // Fallback to method call if relation not loaded
+                $isWishlisted = $ad->isWishlistedBy(Auth::id());
+            }
         }
 
         $formatted = [
@@ -58,6 +72,7 @@ class AdService
             'images' => $this->formatImages($ad->images),
             'attributes' => $this->formatAttributes($ad),
             'simple_packages' => $simplePackages,
+            'is_wishlisted' => $isWishlisted,
             'created_at' => $ad->created_at->toISOString(),
             'updated_at' => $ad->updated_at->toISOString(),
         ];
@@ -101,10 +116,10 @@ class AdService
     /**
      * Format a collection of ads for frontend display.
      */
-    public function formatAds(Collection|LengthAwarePaginator $ads, bool $includeDetails = false): array
+    public function formatAds(Collection|LengthAwarePaginator $ads, bool $includeDetails = false, bool $loadPackages = false): array
     {
-        return $ads->map(function ($ad) use ($includeDetails) {
-            return $this->formatAd($ad, $includeDetails);
+        return $ads->map(function ($ad) use ($includeDetails, $loadPackages) {
+            return $this->formatAd($ad, $includeDetails, $loadPackages);
         })->toArray();
     }
 
@@ -199,20 +214,35 @@ class AdService
     /**
      * Load ads with relationships.
      */
-    public function loadAdsWithRelations(array $filters = [], int $perPage = 20): LengthAwarePaginator
+    public function loadAdsWithRelations(array $filters = [], int $perPage = 20, bool $loadPackages = false): LengthAwarePaginator
     {
-        $query = Ad::with([
+        $userId = Auth::id();
+        
+        $withRelations = [
             'images' => function ($query) {
                 $query->orderBy('is_primary', 'desc')->orderBy('sort_order', 'asc');
             },
             'category',
             'user',
-            'packages' => function ($query) {
+            'customFields.customField',
+        ];
+
+        // Only load packages if $loadPackages is true
+        if ($loadPackages) {
+            $withRelations['packages'] = function ($query) {
                 $query->select('packages.id', 'packages.type', 'packages.title', 'packages.icon', 'packages.ribbon_color', 'packages.slug')
                     ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'starts_at', 'expires_at');
-            },
-            'customFields.customField',
-        ]);
+            };
+        }
+
+        // Eager load wishlist relationship for current user if authenticated
+        if ($userId) {
+            $withRelations['wishlistedBy'] = function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            };
+        }
+
+        $query = Ad::with($withRelations);
 
         // Apply filters
         if (isset($filters['user_id'])) {
@@ -246,7 +276,9 @@ class AdService
      */
     public function loadAdBySlug(string $slug): ?Ad
     {
-        return Ad::with([
+        $userId = Auth::id();
+        
+        $withRelations = [
             'images' => function ($query) {
                 $query->orderBy('is_primary', 'desc')->orderBy('sort_order', 'asc');
             },
@@ -254,11 +286,21 @@ class AdService
             'category.parent',
             'user',
             'customFields.customField',
-        ])->where('slug', $slug)->first();
+        ];
+
+        // Eager load wishlist relationship for current user if authenticated
+        if ($userId) {
+            $withRelations['wishlistedBy'] = function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            };
+        }
+
+        return Ad::with($withRelations)->where('slug', $slug)->first();
     }
 
     /**
      * Load ads for a category (including subcategories).
+     * Wishlist status is automatically included via loadAdsWithRelations.
      */
     public function loadAdsForCategory(string $categorySlug, int $perPage = 20): LengthAwarePaginator
     {
@@ -326,6 +368,86 @@ class AdService
         }
 
         return null; // Return null for invalid values, validation will handle it
+    }
+
+    /**
+     * Get the previous ad in the same category, or parent category if not found (only id and slug for performance).
+     */
+    public function getPreviousAd(Ad $currentAd): ?array
+    {
+        if (!$currentAd->category_id) {
+            return null;
+        }
+
+        // First, try to find in the same category
+        $previousAd = Ad::where('category_id', $currentAd->category_id)
+            ->where('status', 'active')
+            ->where('id', '<', $currentAd->id)
+            ->select('id', 'slug')
+            ->orderBy('id', 'desc')
+            ->first();
+
+        // If not found in same category, try parent category
+        if (!$previousAd) {
+            // Load category with parent if not already loaded
+            if (!$currentAd->relationLoaded('category')) {
+                $currentAd->load('category');
+            }
+
+            if ($currentAd->category && $currentAd->category->parent_id) {
+                $previousAd = Ad::where('category_id', $currentAd->category->parent_id)
+                    ->where('status', 'active')
+                    ->where('id', '<', $currentAd->id)
+                    ->select('id', 'slug')
+                    ->orderBy('id', 'desc')
+                    ->first();
+            }
+        }
+
+        return $previousAd ? [
+            'id' => $previousAd->id,
+            'slug' => $previousAd->slug,
+        ] : null;
+    }
+
+    /**
+     * Get the next ad in the same category, or parent category if not found (only id and slug for performance).
+     */
+    public function getNextAd(Ad $currentAd): ?array
+    {
+        if (!$currentAd->category_id) {
+            return null;
+        }
+
+        // First, try to find in the same category
+        $nextAd = Ad::where('category_id', $currentAd->category_id)
+            ->where('status', 'active')
+            ->where('id', '>', $currentAd->id)
+            ->select('id', 'slug')
+            ->orderBy('id', 'asc')
+            ->first();
+
+        // If not found in same category, try parent category
+        if (!$nextAd) {
+            // Load category with parent if not already loaded
+            if (!$currentAd->relationLoaded('category')) {
+                $currentAd->load('category');
+            }
+
+            if ($currentAd->category && $currentAd->category->parent_id) {
+                $nextAd = Ad::where('category_id', $currentAd->category->parent_id)
+                    ->where('status', 'active')
+                    ->where('id', '>', $currentAd->id)
+                    ->select('id', 'slug')
+                    ->orderBy('id', 'asc')
+                    ->first();
+            }
+        }
+
+        return $nextAd ? [
+            'id' => $nextAd->id,
+            'slug' => $nextAd->slug,
+        ] : null;
     }
 }
 

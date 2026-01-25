@@ -9,8 +9,8 @@ import {
 } from '@/components/ui/input-otp';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { store } from '@/routes/two-factor/login';
-import { Form, Head } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Form, Head, router } from '@inertiajs/vue3';
+import { computed, onMounted, ref } from 'vue';
 
 interface AuthConfigContent {
     title: string;
@@ -45,6 +45,35 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 };
 
 const code = ref<string>('');
+
+// If this page loads, it means 2FA is required
+// Try to show the modal instead of the full page
+onMounted(() => {
+    // Dispatch a custom event to show the 2FA modal
+    // This will be caught by WebHeader or LoginModal if they're listening
+    const event = new CustomEvent('show-two-factor-modal', {
+        detail: { fromPage: true }
+    });
+    window.dispatchEvent(event);
+    console.log('TwoFactorChallenge page mounted, dispatched show-two-factor-modal event');
+    
+    // Also try to redirect back and show modal
+    // But only if we can detect the login modal is available
+    setTimeout(() => {
+        // Check if we're coming from login
+        if (document.referrer.includes('/login') || sessionStorage.getItem('login_attempted')) {
+            // Go back to previous page and show modal
+            router.visit('/', {
+                preserveState: true,
+                preserveScroll: true,
+                onFinish: () => {
+                    // Dispatch event again after navigation
+                    window.dispatchEvent(event);
+                }
+            });
+        }
+    }, 100);
+});
 </script>
 
 <template>

@@ -109,11 +109,20 @@ class WebController extends Controller
             'title' => $ad->title,
         ];
 
+        // Get next and previous ads from the same category (only id and slug for performance)
+        $previousAd = $this->adService->getPreviousAd($ad);
+        $nextAd = $this->adService->getNextAd($ad);
+        $navigationAds = [
+            'previous' => $previousAd,
+            'next' => $nextAd,
+        ];
+
         return Inertia::render('web/AdDetails', [
             'ad' => $adData,
             'similarAds' => $similarAds,
             'lastViewedAds' => $similarAds, // Use same data for now as requested
             'breadcrumbs' => $breadcrumbs,
+            'navigationAds' => $navigationAds,
         ]);
     }
 
@@ -157,6 +166,7 @@ class WebController extends Controller
             'price' => $price,
             'postedDate' => $ad->created_at->diffForHumans(),
             'attributes' => $formatted['attributes'],
+            'is_wishlisted' => $formatted['is_wishlisted'] ?? false,
         ];
     }
 

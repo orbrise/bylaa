@@ -44,6 +44,7 @@ const formattedAds = computed((): FormattedAd[] => {
             image: imageUrl,
             imageCount: ad.images?.length || 0,
             images: ad.images || [],
+            is_wishlisted: ad.is_wishlisted || false,
             category: ad.category?.name || 'Uncategorized',
             postedDate: formatDate(ad.created_at),
             price: ad.price ? `PKR ${ad.price.toLocaleString()}` : null,

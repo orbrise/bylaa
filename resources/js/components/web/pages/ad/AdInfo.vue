@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import type { AdDetails } from '@/types';
 import WishlistButton from '@/components/web/WishlistButton.vue';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { asset } from '@/lib/utils';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import { useRoute } from '@/composables/useRoute';
+import axios from 'axios';
+
+const { route } = useRoute();
+const { toast } = useSweetAlert();
 
 interface Props {
     ad: AdDetails;
@@ -12,6 +18,38 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     isWishlisted: false,
 });
+
+// Local reactive state for wishlist status
+const isWishlisted = ref(props.isWishlisted);
+const isLoading = ref(false);
+
+// Watch for prop changes and update local state
+watch(() => props.isWishlisted, (newValue) => {
+    isWishlisted.value = newValue;
+});
+
+// Toggle wishlist
+const toggleWishlist = async () => {
+    if (isLoading.value || !props.ad?.id) return;
+    
+    isLoading.value = true;
+    
+    try {
+        const response = await axios.post(route('wishlist.toggle', { ad: props.ad.id }));
+        
+        if (response.data.success) {
+            isWishlisted.value = response.data.is_wishlisted;
+            toast(response.data.message, 'success');
+        } else {
+            toast(response.data.message || 'Failed to update wishlist', 'error');
+        }
+    } catch (error: any) {
+        const errorMessage = error.response?.data?.message || 'Failed to update wishlist';
+        toast(errorMessage, 'error');
+    } finally {
+        isLoading.value = false;
+    }
+};
 
 function formatAttributeName(key: string): string {
     // Convert snake_case to Title Case
@@ -31,10 +69,10 @@ function formatAttributeValue(value: any, attributeType?: string): string {
         if (typeof value === 'boolean') {
             return value ? 'Yes' : 'No';
         }
-        if (value === '1' || value === 1 || value === 'true' || value === true) {
+        if (value == '1' || value == 1 || value == 'true' || value == true) {
             return 'Yes';
         }
-        if (value === '0' || value === 0 || value === 'false' || value === false) {
+        if (value === '0' || value == 0 || value == 'false' || value == false) {
             return 'No';
         }
         return 'No';
@@ -221,19 +259,32 @@ const getMoreDetailsAttributes = () => {
             <!-- Right side - Posted, Save, Share buttons -->
             <div class="flex   gap-3 md:gap-5 lg:gap-6 items-center  ">
                 <button class="    text-black-light text-xsmall md:text-small ">
-                    Posted: {{ formatDate(ad.created_at) }}
+                    Posted: {{ ad.created_at ? formatDate(ad.created_at) : '' }}
                 </button>
 
 
-                <button class=" text-black-light flex items-center gap-1 md:gap-2">
-                    <!-- Save icon (bookmark) -->
-                    <svg width="13" height="12" viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <button 
+                    @click="toggleWishlist"
+                    :disabled="isLoading"
+                    class="text-black-light flex items-center gap-1 md:gap-2 hover:opacity-80 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
+                    <!-- Filled star icon (when wishlisted) -->
+                    <svg v-if="isWishlisted" width="13" height="12" viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M7.50628 0.547045C7.07178 -0.182348 5.92822 -0.182348 5.49305 0.547045C4.92079 1.5075 4.44905 2.51619 4.08425 3.55941C4.06705 3.60022 4.03678 3.63522 3.99749 3.65975C3.9582 3.68427 3.91175 3.69715 3.86434 3.69667C2.88669 3.72014 1.91222 3.80983 0.948779 3.96504C0.0577847 4.10845 -0.334733 5.09575 0.342343 5.70696C0.427644 5.78411 0.513833 5.86084 0.600911 5.93717C1.2532 6.50765 1.94387 7.03949 2.66879 7.52952C2.70172 7.54971 2.72667 7.57923 2.73989 7.61364C2.75311 7.64804 2.75389 7.68548 2.7421 7.72033C2.37613 8.73452 2.11462 9.77836 1.96106 10.8379C1.83444 11.7144 2.83939 12.2524 3.62376 11.8806C4.57598 11.4299 5.48648 10.9076 6.34606 10.3191C6.39108 10.2897 6.44486 10.2739 6.5 10.2739C6.55514 10.2739 6.60893 10.2897 6.65394 10.3191C7.513 10.9083 8.42357 11.4306 9.37624 11.8806C10.1606 12.2524 11.1656 11.7144 11.0389 10.8379C10.8856 9.77838 10.6243 8.73454 10.2586 7.72033C10.2468 7.68548 10.2476 7.64804 10.2608 7.61364C10.274 7.57923 10.2989 7.54971 10.3319 7.52952C11.1532 6.97425 11.9305 6.36538 12.6577 5.70758C13.3347 5.09575 12.9422 4.10845 12.0512 3.96504C11.0876 3.8098 10.1129 3.72011 9.135 3.69667C9.08769 3.69702 9.04139 3.68409 9.00223 3.65957C8.96307 3.63506 8.93291 3.60012 8.91575 3.55941C8.5521 2.51579 8.07965 1.50699 7.50628 0.547045Z"
                             fill="#445F77" />
                     </svg>
+                    <!-- Unfilled star icon (when not wishlisted) -->
+                    <svg v-else width="13" height="12" viewBox="0 0 13 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M7.50628 0.547045C7.07178 -0.182348 5.92822 -0.182348 5.49305 0.547045C4.92079 1.5075 4.44905 2.51619 4.08425 3.55941C4.06705 3.60022 4.03678 3.63522 3.99749 3.65975C3.9582 3.68427 3.91175 3.69715 3.86434 3.69667C2.88669 3.72014 1.91222 3.80983 0.948779 3.96504C0.0577847 4.10845 -0.334733 5.09575 0.342343 5.70696C0.427644 5.78411 0.513833 5.86084 0.600911 5.93717C1.2532 6.50765 1.94387 7.03949 2.66879 7.52952C2.70172 7.54971 2.72667 7.57923 2.73989 7.61364C2.75311 7.64804 2.75389 7.68548 2.7421 7.72033C2.37613 8.73452 2.11462 9.77836 1.96106 10.8379C1.83444 11.7144 2.83939 12.2524 3.62376 11.8806C4.57598 11.4299 5.48648 10.9076 6.34606 10.3191C6.39108 10.2897 6.44486 10.2739 6.5 10.2739C6.55514 10.2739 6.60893 10.2897 6.65394 10.3191C7.513 10.9083 8.42357 11.4306 9.37624 11.8806C10.1606 12.2524 11.1656 11.7144 11.0389 10.8379C10.8856 9.77838 10.6243 8.73454 10.2586 7.72033C10.2468 7.68548 10.2476 7.64804 10.2608 7.61364C10.274 7.57923 10.2989 7.54971 10.3319 7.52952C11.1532 6.97425 11.9305 6.36538 12.6577 5.70758C13.3347 5.09575 12.9422 4.10845 12.0512 3.96504C11.0876 3.8098 10.1129 3.72011 9.135 3.69667C9.08769 3.69702 9.04139 3.68409 9.00223 3.65957C8.96307 3.63506 8.93291 3.60012 8.91575 3.55941C8.5521 2.51579 8.07965 1.50699 7.50628 0.547045Z"
+                            fill="none"
+                            stroke="#445F77"
+                            stroke-width="0.5" />
+                    </svg>
 
-                    <p class=" text-xsmall md:small text-black-light ">Save</p>
+                    <p class="text-xsmall md:small text-black-light">
+                        {{ isWishlisted ? 'Saved' : 'Save' }}
+                    </p>
                 </button>
                 <button class="   text-black-light flex items-center gap-1 md:gap-2">
                     <svg width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg">

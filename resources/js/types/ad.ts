@@ -59,6 +59,7 @@ export interface Ad {
     price?: number | null;
     city?: string | null;
     address?: string | null;
+    is_wishlisted?: boolean;
     status: string;
     views: number;
     featured: boolean;
@@ -111,6 +112,7 @@ export interface FormattedAd {
     location: string;
     image: string;
     imageCount: number;
+    is_wishlisted?: boolean;
     images?: Array<{
         id: number;
         image_url: string;
