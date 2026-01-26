@@ -10,6 +10,7 @@ import type { Ad, AdCategory, Pagination } from '@/types';
 import CategoryDescription from '@/components/web/CategoryDescription.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
 import NotificationAlertModal from '@/components/web/pages/category/NotificationAlertModal.vue';
+import SpotlightSpace from '@/components/web/pages/account/SpotlightSpace.vue';
 
 interface Category {
     id: number;
@@ -92,6 +93,9 @@ const showNotificationModal = ref(true);
                                 {{ button.text }}
                             </button>
                         </div>
+                        <!--Spotlight-->
+                        <SpotlightSpace class="mb-6" />
+
                         <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
                     </div>
 

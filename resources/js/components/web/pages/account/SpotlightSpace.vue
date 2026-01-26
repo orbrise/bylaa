@@ -1,0 +1,189 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import { asset } from '@/lib/utils';
+import SpotlightYourAd from './SpotlightYourAd.vue';
+import SpotlightUnlocked from './SpotlightUnlocked.vue';
+
+interface SpotlightItem {
+    id: number;
+    title: string;
+    image: string;
+    link?: string;
+}
+
+interface SpotlightData {
+    icon: string;
+    title: string;
+    subtitle: string;
+    link?: string;
+}
+
+interface SpotlightModalData {
+    icon: string;
+    title: string;
+    description: string;
+    price: string;
+    buttonText: string;
+    cancelText: string;
+    buttonLink?: string;
+}
+
+interface SpotlightUnlockedData {
+    icon: string;
+    title: string;
+    subtitle: string;
+    description1: string;
+    description2: string;
+    laptopImage: string;
+    buttonText: string;
+    buttonLink?: string;
+}
+
+interface Props {
+    items?: SpotlightItem[];
+    spotlightData?: SpotlightData;
+    spotlightModalData?: SpotlightModalData;
+    spotlightUnlockedData?: SpotlightUnlockedData;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    items: () => [
+        {
+            id: 1,
+            title: 'Dodge Challenger',
+            image: '/assets/web/images/Dodge.png',
+            link: '#'
+        },
+        {
+            id: 2,
+            title: 'Mercedes G Class',
+            image: '/assets/web/images/Mercedes.png',
+            link: '#'
+        },
+        {
+            id: 3,
+            title: 'Chevrolet Tahoe',
+            image: '/assets/web/images/Chevrolet.png',
+            link: '#'
+        },
+        {
+            id: 4,
+            title: 'Range Rover',
+            image: '/assets/web/images/RangeRover.png',
+            link: '#'
+        },
+        {
+            id: 5,
+            title: 'Peugeot Rifter',
+            image: '/assets/web/images/Peugeot.png',
+            link: '#'
+        }
+
+    ],
+    spotlightData: () => ({
+        icon: 'web/images/spot-white.png',
+        title: 'Get maximum views now',
+        subtitle: 'Try now',
+        link: '#'
+    })
+});
+
+const handleItemClick = (item: SpotlightItem) => {
+    if (item.link) {
+        window.location.href = item.link;
+    }
+};
+
+const showSpotlightModal = ref(false);
+const showLearnMoreModal = ref(false);
+
+const handleSpotlightClick = () => {
+    showSpotlightModal.value = true;
+};
+
+const handleLearnMore = () => {
+    showLearnMoreModal.value = true;
+};
+
+
+</script>
+
+<template>
+    <div class="rounded-lg bg-white overflow-hidden">
+        <!-- Header with gradient background -->
+        <div class="bg-gradient-3 px-4 py-2">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1">
+                    <!-- Spotlight Icon -->
+                    <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center">
+                        <img :src="asset('web/images/spot.png')" alt="" class="w-4 h-4" />
+                    </div>
+                    <h2 class="text-normal font-medium text-white">Spotlight Space</h2>
+                </div>
+                <button @click="handleLearnMore"
+                    class="px-2 py-1.5 bg-white transition-colors rounded-sm text-orange text-xsmall ">
+                    Learn more
+                </button>
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-[#e8f8ff] to-[#fdede9] p-3 rounded-b-xl">
+            <!-- Card Body with gradient background -->
+            <div class="bg-white   pt-6 pb-1 rounded-lg  ">
+                <!-- Car Images Grid -->
+                <div>
+                    <div class="grid grid-cols-6 px-2 mb-8">
+                        <!-- Regular Car Items -->
+                        <div v-for="item in items" :key="item.id" @click="handleItemClick(item)"
+                            class="flex flex-col items-center cursor-pointer group">
+                            <!-- Circular Image Container -->
+                            <div
+                                class="w-22 h-22 rounded-full overflow-hidden p-1 border-2 border-[#E98ECB] mb-2  transition-colors">
+                                <img :src="item.image" :alt="item.title"
+                                    class="w-full h-full rounded-full object-cover group-hover:scale-110 transition-transform duration-200" />
+                            </div>
+                            <!-- Title -->
+                            <p
+                                class="text-xsmall text-center text-black-light group-hover:text-orange-600/80 transition-colors ">
+                                {{ item.title }}
+                            </p>
+                        </div>
+
+                        <!-- Spotlight Card -->
+                        <div @click="handleSpotlightClick" class="flex flex-col items-center cursor-pointer group">
+                            <!-- Spotlight Image Container with Gradient Background -->
+                            <div
+                                class="w-22 h-22 rounded-full drop-shadow-sm overflow-hidden p-1.5 border-2 border-[#E98ECB] mb-2  bg-gradient-to-br from-[#e799d0] to-[#c2aef8] transition-colors group-hover:border-[#FF6B9D]">
+                                <img :src="asset(spotlightData.icon)" alt="Spotlight"
+                                    class="w-8 h-8 mx-auto  mt-1     transition-transform duration-200" />
+                                <p class="text-xxsmall  text-center leading-0
+                                  text-white transition-colors ">
+                                    {{ spotlightData.title }}
+                                </p>
+                            </div>
+                            <!-- Title -->
+                            <p
+                                class="text-xsmall text-center text-black-light group-hover:text-orange-600/80 transition-colors ">
+                                {{ spotlightData.subtitle }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+
+
+        </div>
+
+        <!-- Spotlight Your Ad Modal -->
+        <SpotlightYourAd v-model="showSpotlightModal" :data="spotlightModalData" />
+
+        <!-- Spotlight Unlocked Modal -->
+        <SpotlightUnlocked v-model="showLearnMoreModal" :data="spotlightUnlockedData" />
+    </div>
+</template>
+
+<style scoped>
+/* Additional custom styles if needed */
+</style>
