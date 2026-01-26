@@ -327,8 +327,15 @@
         color: #dbe6f0;
     }
 
+    .text-grey-lighter {
+        color: #C5C8CE;
+    }
+
     .border-grey-lightest {
         border-color: #DBE6F0;
+    }
+    .bgc-grey-lightest{
+        background-color: #E9ECF1;
     }
 
     .text-blue-darker {
@@ -387,7 +394,7 @@
     }
 
     .border-gray-lightest {
-        border-color: #e7e7e7;
+        border-color: #E7E7E7;
     }
 
     .border-gray-darker {
@@ -431,6 +438,9 @@
 
     .bgc-grey-light {
         background-color: #f5f8fc;
+    }
+    .bgc-grey-lighter{
+        background-color: #CDD9E3;
     }
 
     .bgc-gray-light {
