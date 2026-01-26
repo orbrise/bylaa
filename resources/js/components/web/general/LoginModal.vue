@@ -118,7 +118,7 @@ const handleTwoFactorSuccess = () => {
                         leave-from-class="opacity-100 scale-100 translate-y-0"
                         leave-to-class="opacity-0 scale-95 translate-y-4">
                         <div v-if="show"
-                            class="bg-white rounded-4xl  shadow-2xl w-full max-w-md relative overflow-y-auto pointer-events-auto max-h-[calc(100vh-32px)]"
+                            class="bg-white rounded-3xl  shadow-2xl w-full max-w-md relative  pointer-events-auto max-h-[calc(100vh-32px)]"
                             @click.stop>
                             <!-- Close Button -->
                             <button @click="closeModal"
@@ -130,7 +130,7 @@ const handleTwoFactorSuccess = () => {
                             </button>
 
                             <!-- Modal Content -->
-                            <div class="py-6">
+                            <div class="py-6 max-h-[calc(100vh-60px)] overflow-y-auto scrollbar-hide">
                                 <!-- Header -->
                                 <div class=" text-center mb-6  ">
                                     <h2 class="text-xxlarge font-medium text-black-light">
@@ -142,10 +142,9 @@ const handleTwoFactorSuccess = () => {
                                 </div>
 
                                 <!-- Tabs -->
-                                <div class="flex  mb-6 items-center">
+                                <div class="flex  items-center">
                                     <button @click="activeTab = 'login'"
-                                        class="flex-1 pb-3 text-xlarge  font-medium transition-colors relative text-center"
-                                        :class="activeTab === 'login'
+                                        class="flex-1 pb-3 text-normal   transition-colors relative text-center" :class="activeTab === 'login'
                                             ? 'text-blue'
                                             : 'text-black-light'
                                             ">

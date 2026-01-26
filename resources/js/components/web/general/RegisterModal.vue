@@ -48,7 +48,7 @@ const switchToLogin = () => {
                         leave-from-class="opacity-100 scale-100 translate-y-0"
                         leave-to-class="opacity-0 scale-95 translate-y-4">
                         <div v-if="show"
-                            class="bg-white rounded-3xl shadow-2xl w-full max-w-md relative max-h-[90vh] overflow-y-auto  pointer-events-auto"
+                            class="bg-white rounded-3xl shadow-2xl w-full max-w-md relative max-h-[90vh]   pointer-events-auto"
                             @click.stop>
                             <!-- Close Button -->
                             <button @click="closeModal"
@@ -60,7 +60,7 @@ const switchToLogin = () => {
                             </button>
 
                             <!-- Modal Content -->
-                            <div class=" text-center  mx-auto py-6 ">
+                            <div class=" text-center  mx-auto py-6 max-h-[calc(100vh-60px)] overflow-y-auto scrollbar-hide ">
                                 <!-- Header -->
                                 <div class="mb-6">
                                     <h2 class="text-xxlarge font-medium text-black-light">
@@ -88,7 +88,7 @@ const switchToLogin = () => {
 
 
                                     <button @click="activeTab = 'register'"
-                                        class="flex-1 pb-3 text-xlarge font-medium transition-colors relative" :class="activeTab === 'register'
+                                        class="flex-1 pb-3 text-normal transition-colors relative" :class="activeTab === 'register'
                                             ? 'text-blue    '
                                             : 'text-black-light'
                                             ">
