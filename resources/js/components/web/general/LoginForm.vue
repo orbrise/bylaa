@@ -124,7 +124,7 @@ const handleGoogleLogin = () => {
 
 <template>
     <div class="w-[75%] md:w-[80%] mx-auto">
-        <div class="space-y-3">
+        <div class="space-y-2">
             <!-- Email/Username Field -->
             <div class="relative">
                 <input id="email" v-model="form.email" type="text"
