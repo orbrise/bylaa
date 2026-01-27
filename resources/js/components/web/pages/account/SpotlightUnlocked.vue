@@ -49,14 +49,14 @@ const handleClose = () => {
 <template>
     <Dialog :open="modelValue" @update:open="(val: boolean) => emit('update:modelValue', val)">
         <DialogContent class="w-full max-w-sm md:max-w-md lg:w-3xl border-none bg-white rounded-2xl overflow-visible">
-            <div class="flex flex-col lg:flex-row justify-center gap-4 lg:gap-4">
+            <div class="flex flex-col lg:flex-row justify-center gap-6 ">
                 <!-- Left Side - Laptop Image -->
                 <div class="flex justify-center lg:justify-start">
-                    <img :src="asset(data.laptopImage)" alt="Laptop" class="h-auto w-full max-w-xs lg:h-100vh" />
+                    <img :src="asset(data.laptopImage)" alt="Laptop" class="  " />
                 </div>
 
                 <!-- Right Side - Content -->
-                <div class=" pt-4 pb-2  flex flex-col px-4 lg:px-0">
+                <div class=" py-5 flex flex-col px-4 lg:px-0">
                     <!-- Icon and Title -->
                     <div class="flex items-center justify-center gap-2 mb-3">
                         <img :src="asset(data.icon)" alt="Spotlight" class="h-6 w-6 lg:h-7 lg:w-7" />

@@ -197,7 +197,7 @@ const canProceed = computed(() => {
                 </div>
                 <div class="flex justify-center mt-10 mx-auto">
                     <button @click="handleNext" :disabled="!canProceed"
-                        class="px-8 py-3 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-gray-700 font-medium rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center">
+                        class="px-8 py-3 bg-gray-200  disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-white bgc-green font-medium rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center">
                         Select this address
                     </button>
                 </div>

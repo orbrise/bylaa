@@ -108,7 +108,8 @@ const getFeatureIcon = (featureName: string) => {
                 <div class="col-span-6 md:col-span-3 px-8 md:px-0 lg:px-3 py-4 text-center pr-5">
                     <h3 class="font-medium  text-small md:text-normal text-black-light mb-2">Free Account</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
-                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }} 0.00</span>
+                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }}
+                            0.00</span>
                         <span class=" text-xsmall md:text-small text-gray-light">Forever</span>
                     </div>
                     <button
@@ -121,8 +122,9 @@ const getFeatureIcon = (featureName: string) => {
                 <div class="col-span-6 md:col-span-4 px-8 py-4 text-center bg-premium-column">
                     <h3 class="font-medium text-small md:text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
-                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }} {{
-                            currentPrice.toFixed(2)
+                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }}
+                            {{
+                                currentPrice.toFixed(2)
                             }}</span>
                         <span class=" text-xsmall md:text-small text-gray-light">/month</span>
                     </div>
@@ -157,7 +159,8 @@ const getFeatureIcon = (featureName: string) => {
                                                 :d="getFeatureIcon(feature.name)" />
                                         </svg>
                                     </div>
-                                    <span class="text-black-light text-xsmall md:text-normal lg:text-nlarge">{{ feature.name }}</span>
+                                    <span class="text-black-light text-xsmall md:text-normal lg:text-nlarge">{{
+                                        feature.name }}</span>
                                 </div>
                             </td>
 
@@ -172,7 +175,8 @@ const getFeatureIcon = (featureName: string) => {
                                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                 </span>
-                                <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{ feature.free }}</span>
+                                <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{
+                                    feature.free }}</span>
                             </td>
 
                             <!-- Premium Value -->
@@ -192,7 +196,8 @@ const getFeatureIcon = (featureName: string) => {
                                     </svg>
 
                                 </span>
-                                <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{ feature.premium
+                                <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{
+                                    feature.premium
                                     }}</span>
                             </td>
                         </tr>
