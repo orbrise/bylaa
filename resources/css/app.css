@@ -147,6 +147,14 @@
         @apply bg-linear-to-r from-[#FF7262] to-[#FFA662] border-transparent;
     }
 
+    .border-gradient {
+        @apply bg-gradient-to-r from-[#E98ECB] to-[#FF8D5D];
+    }
+    .bg-gradient-3 {
+        background: linear-gradient(90deg, #ffbaaf, #c2aef8, #a3dcff);
+    }
+
+
     .bgc-user-btn {
         background-color: #1abcfe;
     }
@@ -366,15 +374,15 @@
     }
 
     .border-orange {
-        border-color: #ff7262;
+        border-color: #FF7262;
     }
 
     .text-orange {
-        color: #ff7262;
+        color: #FF7262;
     }
 
     .bgc-orange {
-        background-color: #ff1900;
+        background-color: #FF1900;
     }
 
     .border-orange {
@@ -422,6 +430,10 @@
 
     .bgc-dark-red {
         background-color: #FF2C2C;
+    }
+
+    .text-light-green {
+        color: #11A96F;
     }
 
     .text-green {
@@ -590,6 +602,13 @@
 /* ============================================================
    Text Sizes
    ============================================================ */
+
+
+/* 10px */
+.text-xxsmall {
+    font-size: 0.625rem;
+    line-height: 1rem;
+}
 
 /* 12px */
 .text-xsmall {

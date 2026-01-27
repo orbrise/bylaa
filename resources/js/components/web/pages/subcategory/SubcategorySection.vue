@@ -50,16 +50,15 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                     <!-- Bottom Overlay -->
                     <div
                         class="absolute bottom-0 left-0 right-0 flex items-center gap-1 hover:text-orange bg-[#FFFFFF]/30 backdrop-blur-xs px-4 py-2">
-                        <div class="flex h-8 w-8 shrink-0 items-center justify-center">
+                        <div class="flex h-6 w-8 shrink-0 items-center justify-center">
                             <!-- Circular background with SVG icon -->
                             <div v-if="subcategory.icon"
                                 class="flex h-8 w-8 items-center justify-center rounded-full bg-[#445F77]">
                                 <div v-html="subcategory.icon"
-                                    class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:m-auto [&>svg]:block">
-                                </div>
+                                    class="flex items-center justify-center w-6 h-6 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></div>
                             </div>
                             <!-- Fallback icon with circular background -->
-                            <div v-else class="flex h-7 w-7 items-center justify-center rounded-full bg-[#445F77]">
+                            <div v-else class="flex h-8 w-8 items-center justify-center rounded-full bg-[#445F77]">
                                 <svg width="16" height="16" viewBox="0 0 41 41" fill="none"
                                     xmlns="http://www.w3.org/2000/svg" class="block">
                                     <path
