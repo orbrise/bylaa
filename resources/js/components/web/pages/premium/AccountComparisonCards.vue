@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 
@@ -8,10 +8,18 @@ interface Props {
     freeAccountFeatures: string[];
     premiumFeatures: string[];
     currentPrice: number;
+    freeSubscriptionFeatures?: Array<{ id: number; title: string; fav_ico: string | null; sort_order: number }>;
+    premiumSubscriptionFeatures?: Array<{ id: number; title: string; fav_ico: string | null; sort_order: number }>;
 }
 
 const props = defineProps<Props>();
 const { route } = useRoute();
+const page = usePage();
+const defaultCurrency = computed(() => (page.props as any).defaultCurrency || 'AED');
+
+const formatCurrency = (amount: number) => {
+    return `${defaultCurrency.value} ${amount.toFixed(2)}`;
+};
 </script>
 
 <template>
@@ -21,7 +29,7 @@ const { route } = useRoute();
             <h3 class="  text-large  md:text-large font-medium text-black-light mb-1">Free Account</h3>
             <p class=" text-xsmall  md:text-nsmall text-gray-light mb-1">Explore basic features</p>
             <div class=" text-xlarge md:text-xlarge font-semibold text-black-light ">
-                AED 0.00 <span class="  text-xsmall md:text-small  text-gray-light">Forever</span>
+                {{ formatCurrency(0) }} <span class="  text-xsmall md:text-small  text-gray-light">Forever</span>
             </div>
             <button
                 class="w-full  py-1.5  px-2 border-2 border-gray-300 rounded-lg  text-normal md:text-large text-black-light font-medium hover:bg-gray-50 transition-colors mb-4">
@@ -29,9 +37,10 @@ const { route } = useRoute();
             </button>
             <div class="space-y-2 mb-4">
                 <p class=" text-normal text-black-light mb-2">What you get:</p>
-                <div v-for="(feature, index) in freeAccountFeatures" :key="index"
+                <div v-for="(feature, index) in (freeSubscriptionFeatures || freeAccountFeatures.map(title => ({ id: index, title, fav_ico: null, sort_order: index })))" :key="feature.id || index"
                     class="flex items-center  gap-1 md:gap-2 text-xsmall  md:text-nsmall text-gray-light">
-                    <svg width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <div v-if="feature.fav_ico" class="w-[18px] h-[18px] flex-shrink-0" v-html="feature.fav_ico"></div>
+                    <svg v-else width="18" height="18" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M9.243 15.3141L5 11.0701L6.414 9.65615L9.243 12.4841L14.899 6.82715L16.314 8.24215L9.243 15.3141Z"
                             fill="#11A96F" />
@@ -40,7 +49,7 @@ const { route } = useRoute();
                             fill="#11A96F" />
                     </svg>
 
-                    <span>{{ feature }}</span>
+                    <span>{{ feature.title || feature }}</span>
                 </div>
             </div>
             <button href="#" class=" text-xsmall md:text-small text-blue hover:underline pt-17 ">View all
@@ -52,7 +61,7 @@ const { route } = useRoute();
             <h3 class=" text-large  md:text-large font-medium text-black-light mb-1">Premium</h3>
             <p class="text-xsmall  md:text-nsmall text-gray-light mb-1">Best for getting noticed</p>
             <div class="text-xlarge md:text-xlarge font-semibold text-black-light ">
-                AED {{ currentPrice.toFixed(2) }} <span class="text-xsmall md:text-small text-gray-light">/month</span>
+                {{ formatCurrency(currentPrice) }} <span class="text-xsmall md:text-small text-gray-light">/month</span>
             </div>
             <Link :href="route('cart')"
                 class="w-full py-1.5 px-2 rounded-lg text-normal md:text-large text-white font-medium bgc-blue transition-colors mb-4 inline-block text-center">
@@ -60,9 +69,10 @@ const { route } = useRoute();
             </Link>
             <div class="space-y-2 mb-4">
                 <p class="text-normal  text-black-light mb-2">All free benefits, plus:</p>
-                <div v-for="(feature, index) in premiumFeatures" :key="index"
+                <div v-for="(feature, index) in (premiumSubscriptionFeatures || premiumFeatures.map(title => ({ id: index, title, fav_ico: null, sort_order: index })))" :key="feature.id || index"
                     class="flex items-center gap-1 md:gap-2 text-xsmall  md:text-nsmall text-gray-light">
-                    <svg width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <div v-if="feature.fav_ico" class="w-[20px] h-[20px] flex-shrink-0" v-html="feature.fav_ico"></div>
+                    <svg v-else width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M9.243 15.3141L5 11.0701L6.414 9.65615L9.243 12.4841L14.899 6.82715L16.314 8.24215L9.243 15.3141Z"
                             fill="#11A96F" />
@@ -71,7 +81,7 @@ const { route } = useRoute();
                             fill="#11A96F" />
                     </svg>
 
-                    <span>{{ feature }}</span>
+                    <span>{{ feature.title || feature }}</span>
                 </div>
             </div>
             <a href="#" class="text-xsmall md:text-small text-blue hover:underline">View all benefit</a>

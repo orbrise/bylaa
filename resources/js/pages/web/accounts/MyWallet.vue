@@ -38,7 +38,7 @@ interface WalletTransferRequest {
     wallet_id: number;
     type: number;
     amount: number;
-    slip_image: string | null;
+    payment_method: string | null;
     reference_text: string | null;
     status: number;
     created_at: string;
@@ -68,8 +68,7 @@ const showWalletModal = ref(true);
 const walletStep = ref(1);
 const showUploadModal = ref(false);
 const uploadAmount = ref('');
-const slipImage = ref<File | null>(null);
-const slipImagePreview = ref<string | null>(null);
+const paymentMethod = ref<'whatsapp' | 'card'>('whatsapp');
 const referenceText = ref('');
 const isSubmitting = ref(false);
 const transactions = ref(props.transactions);
@@ -80,8 +79,6 @@ const topupRequests = ref<{
     to: number;
     total: number;
 } | null>(null);
-const showImageModal = ref(false);
-const selectedImageUrl = ref<string | null>(null);
 
 const balance = computed(() => {
     return props.wallet?.balance || 0.0;
@@ -139,23 +136,10 @@ const walletActions = [
     },
 ];
 
-const handleImageSelect = (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    if (target.files && target.files[0]) {
-        slipImage.value = target.files[0];
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            slipImagePreview.value = e.target?.result as string;
-        };
-        reader.readAsDataURL(target.files[0]);
-    }
-};
-
 const closeUploadModal = () => {
     showUploadModal.value = false;
     uploadAmount.value = '';
-    slipImage.value = null;
-    slipImagePreview.value = null;
+    paymentMethod.value = 'whatsapp';
     referenceText.value = '';
 };
 
@@ -169,9 +153,7 @@ const submitTopupRequest = async () => {
     try {
         const formData = new FormData();
         formData.append('amount', uploadAmount.value);
-        if (slipImage.value) {
-            formData.append('slip_image', slipImage.value);
-        }
+        formData.append('payment_method', paymentMethod.value);
         if (referenceText.value) {
             formData.append('reference_text', referenceText.value);
         }
@@ -185,6 +167,12 @@ const submitTopupRequest = async () => {
         if (response.data.success) {
             toast(response.data.message || 'Topup request submitted successfully!', 'success');
             closeUploadModal();
+            
+            // If WhatsApp, redirect to WhatsApp
+            if (response.data.redirect_url) {
+                window.open(response.data.redirect_url, '_blank');
+            }
+            
             // Reload wallet data and topup requests if on that tab
             router.reload({ only: ['wallet'] });
             if (activeTab.value === 'topup-request') {
@@ -285,15 +273,6 @@ const getTransferRequestStatusText = (status: number): string => {
     }
 };
 
-const openImageModal = (imagePath: string) => {
-    selectedImageUrl.value = `/storage/${imagePath}`;
-    showImageModal.value = true;
-};
-
-const closeImageModal = () => {
-    showImageModal.value = false;
-    selectedImageUrl.value = null;
-};
 
 const formatDate = (date: string): string => {
     return new Date(date).toLocaleDateString('en-US', {
@@ -563,7 +542,7 @@ const formatDate = (date: string): string => {
                                     <thead class="bg-gray-50">
                                         <tr>
                                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Slip Image</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Payment Method</th>
                                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reference</th>
                                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
@@ -573,15 +552,9 @@ const formatDate = (date: string): string => {
                                         <tr v-for="request in topupRequests.data" :key="request.id" class="hover:bg-gray-50">
                                             <td class="px-4 py-2 text-sm font-semibold">{{ formatCurrency(request.amount, currency) }}</td>
                                             <td class="px-4 py-2">
-                                                <button v-if="request.slip_image" 
-                                                   @click="openImageModal(request.slip_image)"
-                                                   class="text-blue-600 hover:text-blue-800 underline text-sm flex items-center gap-1 cursor-pointer">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                    </svg>
-                                                    View Image
-                                                </button>
-                                                <span v-else class="text-gray-400 text-sm">No image</span>
+                                                <span class="text-sm font-medium text-gray-700 capitalize">
+                                                    {{ request.payment_method || 'N/A' }}
+                                                </span>
                                             </td>
                                             <td class="px-4 py-2 text-sm text-gray-600">
                                                 {{ request.reference_text || '—' }}
@@ -773,49 +746,59 @@ const formatDate = (date: string): string => {
                         <p class="mt-1 text-xs text-gray-500">Minimum amount: {{ formatCurrency(0.01, currency) }}</p>
                     </div>
 
-                    <!-- Slip Image Upload -->
+                    <!-- Payment Method Selection -->
                     <div>
-                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
+                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-3">
                             <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
-                            Payment Slip Image
+                            Payment Method <span class="text-red-500">*</span>
                         </label>
-                        <label class="block cursor-pointer">
-                            <div v-if="!slipImagePreview" 
-                                class="relative border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-brand-400 hover:bg-brand-50/50 transition-all group">
+                        <div class="space-y-3">
+                            <!-- WhatsApp Option -->
+                            <label class="flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all"
+                                :class="paymentMethod === 'whatsapp' 
+                                    ? 'border-brand-500 bg-brand-50' 
+                                    : 'border-gray-200 hover:border-gray-300'">
                                 <input
-                                    type="file"
-                                    accept="image/*"
-                                    @change="handleImageSelect"
-                                    class="hidden"
+                                    type="radio"
+                                    v-model="paymentMethod"
+                                    value="whatsapp"
+                                    class="w-4 h-4 text-brand-500 focus:ring-brand-500"
                                 />
-                                <div class="flex flex-col items-center">
-                                    <div class="flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 group-hover:bg-brand-100 mb-2 transition-colors">
-                                        <svg class="w-6 h-6 text-gray-400 group-hover:text-brand-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                                        </svg>
-                                    </div>
-                                    <p class="text-xs font-medium text-gray-700 mb-0.5">Click to upload or drag and drop</p>
-                                    <p class="text-xs text-gray-500">PNG, JPG, GIF up to 2MB</p>
-                                </div>
-                            </div>
-                            <div v-else class="relative inline-block">
-                                <img :src="slipImagePreview" alt="Slip preview" class="w-[100px] h-[100px] object-cover rounded-lg border-2 border-gray-200" />
-                                <button
-                                    type="button"
-                                    @click.stop="slipImage = null; slipImagePreview = null"
-                                    class="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors shadow-lg"
-                                >
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                <div class="flex items-center gap-2 flex-1">
+                                    <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
                                     </svg>
-                                </button>
-                                <div class="mt-1.5 text-center">
-                                    <span class="text-xs text-gray-600">{{ slipImage?.name }}</span>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-800">WhatsApp</p>
+                                        <p class="text-xs text-gray-500">Contact us via WhatsApp to complete payment</p>
+                                    </div>
                                 </div>
-                            </div>
-                        </label>
+                            </label>
+
+                            <!-- Card Option -->
+                            <label class="flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all"
+                                :class="paymentMethod === 'card' 
+                                    ? 'border-brand-500 bg-brand-50' 
+                                    : 'border-gray-200 hover:border-gray-300'">
+                                <input
+                                    type="radio"
+                                    v-model="paymentMethod"
+                                    value="card"
+                                    class="w-4 h-4 text-brand-500 focus:ring-brand-500"
+                                />
+                                <div class="flex items-center gap-2 flex-1">
+                                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                    </svg>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-800">Card Payment</p>
+                                        <p class="text-xs text-gray-500">Card payment methods will be added later</p>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
                     </div>
 
                     <!-- Reference Text -->
@@ -860,30 +843,4 @@ const formatDate = (date: string): string => {
         </DialogContent>
     </Dialog>
 
-    <!-- Image View Modal -->
-    <Dialog v-model:open="showImageModal">
-        <DialogContent class="w-full max-w-2xl p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
-            <!-- Custom Close Button -->
-            <button @click="closeImageModal"
-                class="absolute top-3 right-3 z-50 p-2 bg-white rounded-full hover:bg-gray-50 transition-colors shadow-lg">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="12" cy="12" r="11" fill="#FF7D6B" />
-                    <path d="M15 9L9 15M9 9L15 15" stroke="white" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" />
-                </svg>
-            </button>
-
-            <!-- Image Container -->
-            <div class="p-4">
-                <div class="relative w-full flex items-center justify-center bg-gray-100 rounded-lg overflow-hidden">
-                    <img 
-                        v-if="selectedImageUrl" 
-                        :src="selectedImageUrl" 
-                        alt="Payment slip" 
-                        class="max-w-full max-h-[70vh] object-contain"
-                    />
-                </div>
-            </div>
-        </DialogContent>
-    </Dialog>
 </template>

@@ -8,10 +8,10 @@
         <div>
           <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Subscriptions</h1>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Manage user subscriptions
+            Manage subscription packages
           </p>
         </div>
-        <Link :href="route('admin.subscriptions.create')" class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600">
+        <Link :href="route('admin.subscriptions.create')" class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700">
           Add Subscription
         </Link>
       </div>
@@ -22,7 +22,7 @@
           <input
             v-model="search"
             type="text"
-            placeholder="Search by plan name or user..."
+            placeholder="Search by title or description..."
             class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
@@ -34,21 +34,18 @@
         >
           <option value="">All Status</option>
           <option value="active">Active</option>
-          <option value="cancelled">Cancelled</option>
-          <option value="expired">Expired</option>
-          <option value="pending">Pending</option>
-          <option value="suspended">Suspended</option>
+          <option value="inactive">Inactive</option>
         </select>
         <select
-          v-model="paymentStatusFilter"
+          v-model="durationTypeFilter"
           @change="handleFilter"
           class="h-9 rounded-lg border border-gray-300 bg-white px-4 py-1 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
         >
-          <option value="">All Payment Status</option>
-          <option value="paid">Paid</option>
-          <option value="pending">Pending</option>
-          <option value="failed">Failed</option>
-          <option value="refunded">Refunded</option>
+          <option value="">All Duration Types</option>
+          <option value="day">Day</option>
+          <option value="week">Week</option>
+          <option value="month">Month</option>
+          <option value="year">Year</option>
         </select>
       </div>
 
@@ -58,59 +55,47 @@
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">User</th>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Plan</th>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Price</th>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Payment</th>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Period</th>
-                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">TITLE</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">PRICE</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">DURATION</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">STATUS</th>
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">ACTIONS</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr v-for="subscription in subscriptions.data" :key="subscription.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
-                <td class="px-4 py-1 whitespace-nowrap">
-                  <div class="flex items-center">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
-                      <span class="text-sm font-medium text-gray-600 dark:text-gray-300">{{ getInitials(subscription.user?.name || 'N/A') }}</span>
-                    </div>
-                    <div class="ml-4">
-                      <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ subscription.user?.name || 'N/A' }}</div>
-                      <div class="text-sm text-gray-500 dark:text-gray-400">{{ subscription.user?.email || 'N/A' }}</div>
-                    </div>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <Link 
+                    :href="route('admin.subscriptions.show', { subscription: subscription.id })"
+                    class="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+                  >
+                    {{ subscription.title }}
+                  </Link>
+                  <div v-if="subscription.description" class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-1">
+                    {{ subscription.description }}
                   </div>
                 </td>
-                <td class="px-4 py-1 whitespace-nowrap">
-                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ subscription.plan_name }}</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">{{ subscription.plan_type }}</div>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">
+                    {{ formatCurrency(subscription.price) }}
+                  </div>
                 </td>
-                <td class="px-4 py-1 whitespace-nowrap">
-                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">${{ formatPrice(subscription.price) }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ subscription.billing_cycle }}</div>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="text-sm text-gray-800 dark:text-white/90">
+                    {{ subscription.duration_value }} {{ formatDurationType(subscription.duration_type, subscription.duration_value) }}
+                  </div>
                 </td>
-                <td class="px-4 py-1 whitespace-nowrap">
+                <td class="px-4 py-3 whitespace-nowrap">
                   <span :class="getStatusClass(subscription.status)" class="px-2 py-1 text-xs font-medium rounded-full">
                     {{ subscription.status }}
                   </span>
                 </td>
-                <td class="px-4 py-1 whitespace-nowrap">
-                  <span :class="getPaymentStatusClass(subscription.payment_status)" class="px-2 py-1 text-xs font-medium rounded-full">
-                    {{ subscription.payment_status }}
-                  </span>
-                </td>
-                <td class="px-4 py-1 whitespace-nowrap">
-                  <div class="text-sm text-gray-500 dark:text-gray-400">
-                    <div>{{ formatDate(subscription.start_date) }}</div>
-                    <div v-if="subscription.end_date" class="text-xs">to {{ formatDate(subscription.end_date) }}</div>
-                    <div v-else class="text-xs text-gray-400">No end date</div>
-                  </div>
-                </td>
-                <td class="px-4 py-1 whitespace-nowrap text-right">
+                <td class="px-4 py-3 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end gap-2">
                     <Link 
                       :href="route('admin.subscriptions.show', { subscription: subscription.id })" 
-                      class="p-2 text-brand-500 hover:text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10 rounded-lg transition-colors"
-                      title="View"
+                      class="p-2 text-purple-500 hover:text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-500/10 rounded-lg transition-colors"
+                      title="View Details"
                     >
                       <EyeIcon class="w-5 h-5" />
                     </Link>
@@ -123,7 +108,7 @@
                     </Link>
                     <button 
                       @click="deleteSubscription(subscription)"
-                      class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                      class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-lg transition-colors"
                       title="Delete"
                     >
                       <TrashIcon class="w-5 h-5" />
@@ -132,7 +117,7 @@
                 </td>
               </tr>
               <tr v-if="subscriptions.data.length === 0">
-                <td colspan="7" class="px-4 py-1 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="5" class="px-4 py-3 text-center text-gray-500 dark:text-gray-400">
                   No subscriptions found
                 </td>
               </tr>
@@ -141,7 +126,7 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="subscriptions.links && subscriptions.links.length > 3" class="px-4 py-1 border-t border-gray-200 dark:border-gray-800">
+        <div v-if="subscriptions.links && subscriptions.links.length > 3" class="px-4 py-3 border-t border-gray-200 dark:border-gray-800">
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">
               Showing {{ subscriptions.from }} to {{ subscriptions.to }} of {{ subscriptions.total }} subscriptions
@@ -170,33 +155,23 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Head, Link, router } from '@inertiajs/vue3'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
 import { EyeIcon, EditIcon, TrashIcon } from '@/icons'
 
 const { route } = useRoute()
-
-interface User {
-  id: number
-  name: string
-  email: string
-}
+const page = usePage()
 
 interface Subscription {
   id: number
-  user_id: number
-  plan_name: string
-  plan_type: string
-  price: string | number
+  title: string
+  description: string | null
+  price: number
+  duration_type: string
+  duration_value: number
   status: string
-  payment_status: string
-  billing_cycle: string
-  auto_renew: boolean
-  start_date: string
-  end_date: string | null
-  user?: User
 }
 
 interface Props {
@@ -210,7 +185,7 @@ interface Props {
   filters: {
     search?: string
     status?: string
-    payment_status?: string
+    duration_type?: string
   }
 }
 
@@ -218,13 +193,13 @@ const props = defineProps<Props>()
 
 const search = ref(props.filters.search || '')
 const statusFilter = ref(props.filters.status || '')
-const paymentStatusFilter = ref(props.filters.payment_status || '')
+const durationTypeFilter = ref(props.filters.duration_type || '')
 
 const handleSearch = useDebounceFn(() => {
   router.get(route('admin.subscriptions.index'), {
     search: search.value,
     status: statusFilter.value,
-    payment_status: paymentStatusFilter.value,
+    duration_type: durationTypeFilter.value,
   }, {
     preserveState: true,
     preserveScroll: true,
@@ -235,55 +210,38 @@ const handleFilter = () => {
   router.get(route('admin.subscriptions.index'), {
     search: search.value,
     status: statusFilter.value,
-    payment_status: paymentStatusFilter.value,
+    duration_type: durationTypeFilter.value,
   }, {
     preserveState: true,
     preserveScroll: true,
   })
 }
 
-const getInitials = (name: string) => {
-  if (!name || name === 'N/A') return 'N/A'
-  const parts = name.split(' ')
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase()
+const formatCurrency = (amount: number) => {
+  const currency = (page.props as any).defaultCurrency || 'AED'
+  return `${currency} ${Number(amount).toFixed(2)}`
+}
+
+const formatDurationType = (type: string, value: number) => {
+  const types: Record<string, string> = {
+    day: value === 1 ? 'day' : 'days',
+    week: value === 1 ? 'week' : 'weeks',
+    month: value === 1 ? 'month' : 'months',
+    year: value === 1 ? 'year' : 'years',
   }
-  return name.substring(0, 2).toUpperCase()
-}
-
-const formatDate = (date: string) => {
-  if (!date) return ''
-  const d = new Date(date)
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-}
-
-const formatPrice = (price: string | number) => {
-  return Number(price).toFixed(2)
+  return types[type] || type
 }
 
 const getStatusClass = (status: string) => {
   const classes: Record<string, string> = {
-    active: 'bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-400',
-    cancelled: 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400',
-    expired: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
-    pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400',
-    suspended: 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400',
-  }
-  return classes[status] || 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
-}
-
-const getPaymentStatusClass = (status: string) => {
-  const classes: Record<string, string> = {
-    paid: 'bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-400',
-    pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400',
-    failed: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
-    refunded: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
+    active: 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400',
+    inactive: 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400',
   }
   return classes[status] || 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
 }
 
 const deleteSubscription = (subscription: Subscription) => {
-  if (confirm(`Are you sure you want to delete subscription for "${subscription.plan_name}"? This action cannot be undone.`)) {
+  if (confirm(`Are you sure you want to delete subscription "${subscription.title}"? This action cannot be undone.`)) {
     router.delete(route('admin.subscriptions.destroy', { subscription: subscription.id }), {
       preserveScroll: true,
       onSuccess: () => {

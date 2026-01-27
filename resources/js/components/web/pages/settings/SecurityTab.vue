@@ -236,7 +236,7 @@ onMounted(() => {
                         :class="twoFactorEnabled ? 'text-green-600 bg-green-50' : 'text-gray-lighter bg-gray-100'">
                         {{ twoFactorEnabled ? 'Enabled' : 'Disabled' }}
                     </span>
-                </div>
+                        </div>
                 <div v-if="twoFactorEnabled">
                     <button 
                         @click="disableTwoFactor"
@@ -244,7 +244,7 @@ onMounted(() => {
                         class="px-5 py-2.5 bg-white border-2 border-red-500 text-red-600 text-small font-medium rounded-md hover:bg-red-50 hover:border-red-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-red-500 transition-all shadow-sm">
                         {{ isProcessing ? 'Disabling...' : 'Disable 2FA' }}
                     </button>
-                </div>
+                        </div>
                 <div v-else>
                     <button 
                         @click="enableTwoFactor"
@@ -252,7 +252,7 @@ onMounted(() => {
                         class="px-5 py-2.5 bg-orange text-blue-darker  border-2 border-blue-darker text-small font-medium rounded-md hover:bg-orange-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm">
                         {{ isProcessing ? 'Enabling...' : 'Enable 2FA' }}
                     </button>
-                </div>
+                    </div>
             </div>
         </div>
 

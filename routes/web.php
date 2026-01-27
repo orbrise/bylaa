@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [WebController::class, 'home'])->name('home');
+Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
 
 Route::get('/category/{slug}', [CategoryController::class, 'index'])->name('category');
 Route::get('/categoryListing/{slug?}/{subcategory?}', [AdListingController::class, 'index'])->name('categoryListing');

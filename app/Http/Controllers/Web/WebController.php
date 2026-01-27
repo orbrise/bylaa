@@ -260,5 +260,70 @@ class WebController extends Controller
             'seller' => $sellerData,
         ]);
     }
+
+    /**
+     * Display the sitemap page.
+     */
+    public function sitemap(): Response
+    {
+        // Load all active categories with their subcategories
+        $categories = \App\Models\Category::where('level', 1)
+            ->where('is_active', true)
+            ->with(['activeChildren' => function ($query) {
+                $query->orderBy('sort_order')
+                    ->with(['activeChildren' => function ($subQuery) {
+                        $subQuery->orderBy('sort_order');
+                    }]);
+            }])
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function ($category) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'slug' => $category->slug,
+                    'icon' => $category->icon,
+                    'color' => $category->color,
+                    'description' => $category->description,
+                    'subcategories' => $category->activeChildren->map(function ($subcategory) {
+                        return [
+                            'id' => $subcategory->id,
+                            'name' => $subcategory->name,
+                            'slug' => $subcategory->slug,
+                            'icon' => $subcategory->icon,
+                            'color' => $subcategory->color,
+                            'description' => $subcategory->description,
+                            'subcategories' => $subcategory->activeChildren->map(function ($nestedSubcategory) {
+                                return [
+                                    'id' => $nestedSubcategory->id,
+                                    'name' => $nestedSubcategory->name,
+                                    'slug' => $nestedSubcategory->slug,
+                                    'icon' => $nestedSubcategory->icon,
+                                    'color' => $nestedSubcategory->color,
+                                    'description' => $nestedSubcategory->description,
+                                ];
+                            }),
+                        ];
+                    }),
+                ];
+            });
+
+        // Load all active pages
+        $pages = \App\Models\Page::where('is_active', true)
+            ->orderBy('title')
+            ->get()
+            ->map(function ($page) {
+                return [
+                    'id' => $page->id,
+                    'title' => $page->title,
+                    'slug' => $page->slug,
+                ];
+            });
+
+        return Inertia::render('web/Sitemap', [
+            'categories' => $categories,
+            'pages' => $pages,
+        ]);
+    }
 }
 

@@ -45,6 +45,6 @@ const categories = computed(() => props.categories || []);
                 :categories="categories"
                 :selected-categories="props.selectedCategories || []" 
             />
-        </div>
+            </div>
     </div>
 </template>

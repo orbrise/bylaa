@@ -49,9 +49,12 @@ interface ComparisonFeature {
 interface Props {
     comparisonFeatures: ComparisonFeature[];
     currentPrice: number;
+    defaultCurrency?: string;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    defaultCurrency: 'AED',
+});
 
 // Helper to get icon path based on feature name
 const getFeatureIcon = (featureName: string) => {
@@ -105,7 +108,7 @@ const getFeatureIcon = (featureName: string) => {
                 <div class="col-span-6 md:col-span-3 px-8 md:px-0 lg:px-3 py-4 text-center pr-5">
                     <h3 class="font-medium  text-small md:text-normal text-black-light mb-2">Free Account</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
-                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">AED 0.00</span>
+                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }} 0.00</span>
                         <span class=" text-xsmall md:text-small text-gray-light">Forever</span>
                     </div>
                     <button
@@ -118,7 +121,7 @@ const getFeatureIcon = (featureName: string) => {
                 <div class="col-span-6 md:col-span-4 px-8 py-4 text-center bg-premium-column">
                     <h3 class="font-medium text-small md:text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
-                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">AED {{
+                        <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }} {{
                             currentPrice.toFixed(2)
                             }}</span>
                         <span class=" text-xsmall md:text-small text-gray-light">/month</span>

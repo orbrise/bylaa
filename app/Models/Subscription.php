@@ -3,40 +3,38 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Subscription extends Model
 {
     protected $fillable = [
-        'user_id',
-        'plan_name',
-        'plan_type',
+        'title',
+        'description',
+        'duration_type',
+        'duration_value',
         'price',
         'status',
-        'payment_status',
-        'billing_cycle',
-        'auto_renew',
-        'start_date',
-        'end_date',
-        'cancelled_at',
-        'cancellation_reason',
-        'notes',
     ];
 
     protected $casts = [
+        'duration_value' => 'integer',
         'price' => 'decimal:2',
-        'auto_renew' => 'boolean',
-        'start_date' => 'date',
-        'end_date' => 'date',
-        'cancelled_at' => 'datetime',
     ];
 
     /**
-     * Get the user that owns the subscription.
+     * Get the features for this subscription.
      */
-    public function user(): BelongsTo
+    public function features(): HasMany
     {
-        return $this->belongsTo(User::class);
+        return $this->hasMany(SubscriptionFeature::class)->orderBy('sort_order');
+    }
+
+    /**
+     * Get the user subscriptions for this subscription package.
+     */
+    public function userSubscriptions(): HasMany
+    {
+        return $this->hasMany(UserSubscription::class);
     }
 
     /**
@@ -44,15 +42,17 @@ class Subscription extends Model
      */
     public function isActive(): bool
     {
-        return $this->status === 'active' && 
-               ($this->end_date === null || $this->end_date->isFuture());
+        return $this->status === 'active';
     }
 
     /**
-     * Check if subscription is expired.
+     * Get formatted duration.
      */
-    public function isExpired(): bool
+    public function getFormattedDurationAttribute(): string
     {
-        return $this->end_date !== null && $this->end_date->isPast();
+        $value = $this->duration_value;
+        $type = $this->duration_type;
+        
+        return $value . ' ' . str($type)->plural($value);
     }
 }

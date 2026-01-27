@@ -41,5 +41,10 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             CitySeeder::class,
         ]);
+
+        // Seed subscriptions
+        $this->call([
+            SubscriptionSeeder::class,
+        ]);
     }
 }

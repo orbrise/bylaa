@@ -67,10 +67,35 @@ class MyAccountController extends Controller
     public function upgradeAccount(): Response
     {
         try {
-            return Inertia::render('web/UpgradeAccount');
+            $freeSubscription = \App\Models\Subscription::where('title', 'Free Account')
+                ->with('features')
+                ->first();
+
+            $premiumSubscriptions = \App\Models\Subscription::where('title', 'like', 'Premium%')
+                ->where('status', 'active')
+                ->with('features')
+                ->orderBy('duration_value')
+                ->get();
+
+            // Get user's current subscription if exists
+            $user = Auth::user();
+            $currentSubscription = null;
+            if ($user) {
+                $currentSubscription = $user->activeSubscription;
+            }
+
+            return Inertia::render('web/UpgradeAccount', [
+                'freeSubscription' => $freeSubscription,
+                'premiumSubscriptions' => $premiumSubscriptions,
+                'currentSubscription' => $currentSubscription,
+            ]);
         } catch (\Exception $e) {
             Log::error('Error loading upgrade account page: ' . $e->getMessage());
-            return Inertia::render('web/UpgradeAccount');
+            return Inertia::render('web/UpgradeAccount', [
+                'freeSubscription' => null,
+                'premiumSubscriptions' => [],
+                'currentSubscription' => null,
+            ]);
         }
     }
 

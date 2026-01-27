@@ -57,6 +57,8 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::prefix('customers')->name('customers.')->group(function () {
         Route::get('/', [AdminCustomerController::class, 'index'])->name('index');
         Route::get('/{customer}', [AdminCustomerController::class, 'show'])->name('show');
+        Route::get('/{customer}/edit', [AdminCustomerController::class, 'edit'])->name('edit');
+        Route::post('/{customer}/subscription', [AdminCustomerController::class, 'updateSubscription'])->name('update-subscription');
     });
     
     // Wallets Management
@@ -165,6 +167,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/{subscription}/edit', [AdminSubscriptionController::class, 'edit'])->name('edit');
         Route::put('/{subscription}', [AdminSubscriptionController::class, 'update'])->name('update');
         Route::delete('/{subscription}', [AdminSubscriptionController::class, 'destroy'])->name('destroy');
+        Route::post('/{subscription}/toggle-status', [AdminSubscriptionController::class, 'toggleStatus'])->name('toggle-status');
     });
     
     // Notifications Management

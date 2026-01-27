@@ -16,225 +16,225 @@
       <div>
         <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Create Subscription</h1>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Add a new subscription for a user
+          Add a new subscription package
         </p>
       </div>
 
       <!-- Form -->
       <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <form @submit.prevent="submit" class="space-y-6">
-          <!-- User -->
+          <!-- Title -->
           <div>
-            <label for="user_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              User (Customer) *
+            <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Title *
             </label>
-            <select
-              id="user_id"
-              v-model="form.user_id"
+            <input
+              id="title"
+              v-model="form.title"
+              type="text"
               required
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
-            >
-              <option value="">Select a user</option>
-              <option v-for="user in users" :key="user.id" :value="user.id">
-                {{ user.name }} ({{ user.email }})
-              </option>
-            </select>
-            <p v-if="form.errors.user_id" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.user_id }}
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="e.g., Premium Plan"
+            />
+            <p v-if="form.errors.title" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.title }}
             </p>
           </div>
 
-          <!-- Plan Details -->
+          <!-- Description -->
+          <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Description
+            </label>
+            <textarea
+              id="description"
+              v-model="form.description"
+              rows="4"
+              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="Describe the subscription package..."
+            />
+            <p v-if="form.errors.description" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.description }}
+            </p>
+          </div>
+
+          <!-- Duration -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="plan_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Plan Name *
-              </label>
-              <input
-                id="plan_name"
-                v-model="form.plan_name"
-                type="text"
-                required
-                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                placeholder="e.g., Premium Plan"
-              />
-              <p v-if="form.errors.plan_name" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.plan_name }}
-              </p>
-            </div>
-            <div>
-              <label for="plan_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Plan Type *
+              <label for="duration_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Duration Type *
               </label>
               <select
-                id="plan_type"
-                v-model="form.plan_type"
+                id="duration_type"
+                v-model="form.duration_type"
                 required
                 class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
               >
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
-                <option value="lifetime">Lifetime</option>
+                <option value="month">Month</option>
+                <option value="year">Year</option>
+                <option value="day">Day</option>
+                <option value="week">Week</option>
               </select>
-              <p v-if="form.errors.plan_type" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.plan_type }}
+              <p v-if="form.errors.duration_type" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                {{ form.errors.duration_type }}
+              </p>
+            </div>
+            <div>
+              <label for="duration_value" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Duration Value *
+              </label>
+              <input
+                id="duration_value"
+                v-model.number="form.duration_value"
+                type="number"
+                min="1"
+                required
+                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                placeholder="1"
+              />
+              <p v-if="form.errors.duration_value" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                {{ form.errors.duration_value }}
               </p>
             </div>
           </div>
 
-          <!-- Price & Billing -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="price" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Price *
-              </label>
-              <input
-                id="price"
-                v-model.number="form.price"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                placeholder="0.00"
-              />
-              <p v-if="form.errors.price" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.price }}
-              </p>
-            </div>
-            <div>
-              <label for="billing_cycle" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Billing Cycle *
-              </label>
-              <select
-                id="billing_cycle"
-                v-model="form.billing_cycle"
-                required
-                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
-              >
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
-              </select>
-              <p v-if="form.errors.billing_cycle" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.billing_cycle }}
-              </p>
-            </div>
+          <!-- Price -->
+          <div>
+            <label for="price" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Price *
+            </label>
+            <input
+              id="price"
+              v-model.number="form.price"
+              type="number"
+              step="0.01"
+              min="0"
+              required
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="0.00"
+            />
+            <p v-if="form.errors.price" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.price }}
+            </p>
           </div>
 
           <!-- Status -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Status *
-              </label>
-              <select
-                id="status"
-                v-model="form.status"
-                required
-                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
-              >
-                <option value="pending">Pending</option>
-                <option value="active">Active</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="expired">Expired</option>
-                <option value="suspended">Suspended</option>
-              </select>
-              <p v-if="form.errors.status" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.status }}
-              </p>
-            </div>
-            <div>
-              <label for="payment_status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Payment Status *
-              </label>
-              <select
-                id="payment_status"
-                v-model="form.payment_status"
-                required
-                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
-              >
-                <option value="pending">Pending</option>
-                <option value="paid">Paid</option>
-                <option value="failed">Failed</option>
-                <option value="refunded">Refunded</option>
-              </select>
-              <p v-if="form.errors.payment_status" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.payment_status }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Dates -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="start_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Start Date *
-              </label>
-              <input
-                id="start_date"
-                v-model="form.start_date"
-                type="date"
-                required
-                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
-              />
-              <p v-if="form.errors.start_date" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.start_date }}
-              </p>
-            </div>
-            <div>
-              <label for="end_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                End Date (optional)
-              </label>
-              <input
-                id="end_date"
-                v-model="form.end_date"
-                type="date"
-                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
-              />
-              <p v-if="form.errors.end_date" class="mt-1 text-sm text-red-600 dark:text-red-400">
-                {{ form.errors.end_date }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Auto Renew -->
-          <div class="flex items-center">
-            <input
-              id="auto_renew"
-              v-model="form.auto_renew"
-              type="checkbox"
-              class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
-            />
-            <label for="auto_renew" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-              Auto Renew
-            </label>
-          </div>
-
-          <!-- Cancellation Reason & Notes -->
           <div>
-            <label for="cancellation_reason" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Cancellation Reason (if cancelled)
+            <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Status *
             </label>
-            <textarea
-              id="cancellation_reason"
-              v-model="form.cancellation_reason"
-              rows="3"
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-              placeholder="Optional cancellation reason"
-            />
+            <select
+              id="status"
+              v-model="form.status"
+              required
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <p v-if="form.errors.status" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.status }}
+            </p>
           </div>
 
+          <!-- Features Section -->
           <div>
-            <label for="notes" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Notes
-            </label>
-            <textarea
-              id="notes"
-              v-model="form.notes"
-              rows="3"
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-              placeholder="Additional notes"
-            />
+            <div class="flex items-center justify-between mb-4">
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Features
+              </label>
+              <button
+                type="button"
+                @click="addFeature"
+                class="px-3 py-1.5 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
+              >
+                + Add Feature
+              </button>
+            </div>
+
+            <div v-if="form.features.length === 0" class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              No features added. Click "Add Feature" to add features to this subscription.
+            </div>
+
+            <div v-for="(feature, index) in form.features" :key="index" class="mb-4 p-4 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+              <div class="flex items-start justify-between mb-3">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Feature {{ index + 1 }}</span>
+                <button
+                  type="button"
+                  @click="removeFeature(index)"
+                  class="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label :for="`feature_title_${index}`" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                    Title *
+                  </label>
+                  <input
+                    :id="`feature_title_${index}`"
+                    v-model="feature.title"
+                    type="text"
+                    required
+                    class="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                    placeholder="e.g., Unlimited Ads"
+                  />
+                  <p v-if="form.errors[`features.${index}.title`]" class="mt-1 text-xs text-red-600 dark:text-red-400">
+                    {{ form.errors[`features.${index}.title`] }}
+                  </p>
+                </div>
+
+                <div>
+                  <label :for="`feature_fav_ico_${index}`" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                    SVG Icon Code (optional)
+                  </label>
+                  <div class="space-y-2">
+                    <textarea
+                      :id="`feature_fav_ico_${index}`"
+                      v-model="feature.fav_ico"
+                      rows="4"
+                      class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-mono text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                      placeholder='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="..."/></svg>'
+                    />
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                      Paste your SVG icon code here
+                    </p>
+                    <div v-if="feature.fav_ico" class="mt-2 p-2 border border-gray-200 dark:border-gray-700 rounded bg-white dark:bg-gray-800">
+                      <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">Preview:</p>
+                      <div class="flex items-center justify-center w-12 h-12 border border-gray-300 dark:border-gray-600 rounded bg-gray-50 dark:bg-gray-900" v-html="feature.fav_ico"></div>
+                    </div>
+                  </div>
+                  <p v-if="form.errors[`features.${index}.fav_ico`]" class="mt-1 text-xs text-red-600 dark:text-red-400">
+                    {{ form.errors[`features.${index}.fav_ico`] }}
+                  </p>
+                </div>
+
+                <div>
+                  <label :for="`feature_sort_order_${index}`" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                    Sort Order
+                  </label>
+                  <input
+                    :id="`feature_sort_order_${index}`"
+                    v-model.number="feature.sort_order"
+                    type="number"
+                    min="0"
+                    class="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                    placeholder="0"
+                  />
+                  <p v-if="form.errors[`features.${index}.sort_order`]" class="mt-1 text-xs text-red-600 dark:text-red-400">
+                    {{ form.errors[`features.${index}.sort_order`] }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <p v-if="form.errors.features" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.features }}
+            </p>
           </div>
 
           <!-- Error Messages -->
@@ -276,39 +276,49 @@
 
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3'
+import { ref } from 'vue'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 
 const { route } = useRoute()
 
-interface User {
-  id: number
-  name: string
-  email: string
+interface Feature {
+  title: string
+  fav_ico: string | null
+  sort_order: number
 }
-
-interface Props {
-  users: User[]
-}
-
-const props = defineProps<Props>()
 
 const form = useForm({
-  user_id: '',
-  plan_name: '',
-  plan_type: 'monthly',
-  price: null as number | null,
-  status: 'pending',
-  payment_status: 'pending',
-  billing_cycle: 'monthly',
-  auto_renew: true,
-  start_date: '',
-  end_date: '',
-  cancellation_reason: '',
-  notes: '',
+  title: '',
+  description: '',
+  duration_type: 'month',
+  duration_value: 1,
+  price: 0,
+  status: 'active',
+  features: [] as Feature[],
 })
 
+const addFeature = () => {
+  form.features.push({
+    title: '',
+    fav_ico: null,
+    sort_order: form.features.length,
+  })
+}
+
+const removeFeature = (index: number) => {
+  form.features.splice(index, 1)
+  // Update sort_order for remaining features
+  form.features.forEach((feature, idx) => {
+    feature.sort_order = idx
+  })
+}
+
 const submit = () => {
-  form.post(route('admin.subscriptions.store'))
+  form.post(route('admin.subscriptions.store'), {
+    onSuccess: () => {
+      // Success handled by Inertia redirect
+    },
+  })
 }
 </script>

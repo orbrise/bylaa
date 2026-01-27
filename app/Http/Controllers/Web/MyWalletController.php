@@ -60,28 +60,39 @@ class MyWalletController extends Controller
 
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.01'],
-            'slip_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'payment_method' => ['required', 'in:whatsapp,card'],
             'reference_text' => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
-            $slipImagePath = null;
-            if ($request->hasFile('slip_image')) {
-                $slipImagePath = $request->file('slip_image')->store('wallet-slips', 'public');
-            }
-
             $transferRequest = WalletTransferRequest::create([
                 'wallet_id' => $wallet->id,
                 'type' => WalletTransferRequest::TYPE_TOPUP,
                 'amount' => $validated['amount'],
-                'slip_image' => $slipImagePath,
+                'payment_method' => $validated['payment_method'],
                 'reference_text' => $validated['reference_text'] ?? null,
                 'status' => WalletTransferRequest::STATUS_PENDING,
             ]);
 
+            // If WhatsApp, return redirect URL
+            if ($validated['payment_method'] === 'whatsapp') {
+                $whatsappNumber = \App\Helpers\SettingsHelper::get('whatsapp_number', '1234567890');
+                // Remove any non-numeric characters from WhatsApp number
+                $whatsappNumber = preg_replace('/[^0-9]/', '', $whatsappNumber);
+                $message = urlencode("I want to top up {$validated['amount']} in my account {$user->email}");
+                $whatsappUrl = "https://wa.me/{$whatsappNumber}?text={$message}";
+                
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Topup request created. Redirecting to WhatsApp...',
+                    'request' => $transferRequest,
+                    'redirect_url' => $whatsappUrl,
+                ]);
+            }
+
             return response()->json([
                 'success' => true,
-                'message' => 'Topup request submitted successfully. It will be reviewed by admin.',
+                'message' => 'Topup request submitted successfully. Payment method will be added later.',
                 'request' => $transferRequest,
             ]);
         } catch (\Exception $e) {

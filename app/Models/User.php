@@ -111,4 +111,26 @@ class User extends Authenticatable
         return $this->belongsToMany(Category::class, 'user_profile_categories', 'user_id', 'category_id')
             ->withTimestamps();
     }
+
+    /**
+     * Get all user subscriptions.
+     */
+    public function userSubscriptions(): HasMany
+    {
+        return $this->hasMany(UserSubscription::class);
+    }
+
+    /**
+     * Get the active user subscription.
+     */
+    public function activeSubscription(): HasOne
+    {
+        return $this->hasOne(UserSubscription::class)
+            ->where('status', 'active')
+            ->where(function ($query) {
+                $query->whereNull('end_date')
+                    ->orWhere('end_date', '>=', now());
+            })
+            ->latest();
+    }
 }

@@ -11,15 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('subscriptions', function (Blueprint $table) {
+        Schema::create('user_subscriptions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('plan_name');
-            $table->string('plan_type')->default('monthly'); // monthly, yearly, lifetime
+            $table->unsignedBigInteger('subscription_id')->nullable(); // Will be added as foreign key later
             $table->decimal('price', 10, 2);
             $table->string('status')->default('pending'); // active, cancelled, expired, pending, suspended
             $table->string('payment_status')->default('pending'); // paid, pending, failed, refunded
-            $table->string('billing_cycle')->default('monthly'); // monthly, yearly
             $table->boolean('auto_renew')->default(true);
             $table->date('start_date');
             $table->date('end_date')->nullable();
@@ -35,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('subscriptions');
+        Schema::dropIfExists('user_subscriptions');
     }
 };

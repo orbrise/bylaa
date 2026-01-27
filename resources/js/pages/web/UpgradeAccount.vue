@@ -1,15 +1,114 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import DurationSelector from '@/components/web/pages/premium/DurationSelector.vue';
 import AccountComparisonCards from '@/components/web/pages/premium/AccountComparisonCards.vue';
 import ComparisonTable from '@/components/web/pages/premium/ComparisonTable.vue';
-import { usePremiumAccount } from '@/composables/usePremiumAccount';
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 
-const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, comparisonFeatures, durationPrices } =
-    usePremiumAccount();
+interface SubscriptionFeature {
+    id: number;
+    title: string;
+    fav_ico: string | null;
+    sort_order: number;
+}
+
+interface Subscription {
+    id: number;
+    title: string;
+    description: string;
+    duration_type: string;
+    duration_value: number;
+    price: number;
+    status: string;
+    features?: SubscriptionFeature[];
+}
+
+interface Props {
+    freeSubscription: Subscription | null;
+    premiumSubscriptions: Subscription[];
+    currentSubscription: any;
+}
+
+const props = defineProps<Props>();
+const page = usePage();
+const defaultCurrency = computed(() => (page.props as any).defaultCurrency || 'AED');
+
+// Get free account features
+const freeAccountFeatures = computed(() => {
+    if (!props.freeSubscription?.features) return [];
+    return props.freeSubscription.features.map(f => f.title);
+});
+
+// Get premium features (from first premium subscription, or combine all)
+const premiumFeatures = computed(() => {
+    if (!props.premiumSubscriptions || props.premiumSubscriptions.length === 0) return [];
+    // Use features from the first premium subscription
+    const firstPremium = props.premiumSubscriptions[0];
+    return firstPremium.features?.map(f => f.title) || [];
+});
+
+// Build duration prices from premium subscriptions
+const durationPrices = computed(() => {
+    const prices: Record<string, { price: number; label: string }> = {};
+    props.premiumSubscriptions.forEach(sub => {
+        const key = sub.duration_value.toString();
+        const type = sub.duration_type === 'month' ? 'month' : sub.duration_type;
+        prices[key] = {
+            price: parseFloat(sub.price.toString()),
+            label: `${sub.duration_value} ${type}${sub.duration_value > 1 ? 's' : ''}`
+        };
+    });
+    return prices;
+});
+
+// Selected duration (default to first available or '3')
+const selectedDuration = ref<'1' | '3' | '6'>('3');
+if (props.premiumSubscriptions.length > 0) {
+    const firstDuration = props.premiumSubscriptions[0].duration_value.toString();
+    if (['1', '3', '6'].includes(firstDuration)) {
+        selectedDuration.value = firstDuration as '1' | '3' | '6';
+    }
+}
+
+// Current price based on selected duration
+const currentPrice = computed(() => {
+    const key = selectedDuration.value;
+    return durationPrices.value[key]?.price || 0;
+});
+
+// Build comparison features from free and premium subscriptions
+const comparisonFeatures = computed(() => {
+    const features: Array<{ name: string; free: boolean | string; premium: boolean | string }> = [];
+    
+    // Get all unique feature titles from both subscriptions
+    const freeFeatureTitles = new Set(props.freeSubscription?.features?.map(f => f.title) || []);
+    const premiumFeatureTitles = new Set(
+        props.premiumSubscriptions.flatMap(sub => sub.features?.map(f => f.title) || [])
+    );
+    
+    const allFeatureTitles = new Set([...freeFeatureTitles, ...premiumFeatureTitles]);
+    
+    allFeatureTitles.forEach(title => {
+        const inFree = freeFeatureTitles.has(title);
+        const inPremium = premiumFeatureTitles.has(title);
+        
+        features.push({
+            name: title,
+            free: inFree ? true : false,
+            premium: inPremium ? true : false
+        });
+    });
+    
+    return features;
+});
+
+// Format currency helper
+const formatCurrency = (amount: number) => {
+    return `${defaultCurrency.value} ${amount.toFixed(2)}`;
+};
 </script>
 
 <template>
@@ -121,11 +220,18 @@ const { selectedDuration, currentPrice, freeAccountFeatures, premiumFeatures, co
                         <DurationSelector v-model="selectedDuration" :duration-prices="durationPrices" />
 
                         <!-- Account Comparison Cards -->
-                        <AccountComparisonCards :free-account-features="freeAccountFeatures"
-                            :premium-features="premiumFeatures" :current-price="currentPrice" />
+                        <AccountComparisonCards 
+                            :free-account-features="freeAccountFeatures"
+                            :premium-features="premiumFeatures" 
+                            :current-price="currentPrice"
+                            :free-subscription-features="freeSubscription?.features"
+                            :premium-subscription-features="premiumSubscriptions[0]?.features" />
 
                         <!-- Detailed Comparison Table -->
-                        <ComparisonTable :comparison-features="comparisonFeatures" :current-price="currentPrice" />
+                        <ComparisonTable 
+                            :comparison-features="comparisonFeatures" 
+                            :current-price="currentPrice"
+                            :default-currency="defaultCurrency" />
                     </div>
                 </div>
             </div>

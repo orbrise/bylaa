@@ -14,6 +14,7 @@ class WalletTransferRequest extends Model
         'wallet_id',
         'type',
         'amount',
+        'payment_method',
         'slip_image',
         'reference_text',
         'status',
