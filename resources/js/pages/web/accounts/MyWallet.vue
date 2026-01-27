@@ -73,13 +73,6 @@ const paymentMethod = ref<'whatsapp' | 'card'>('whatsapp');
 const referenceText = ref('');
 const isSubmitting = ref(false);
 const transactions = ref(props.transactions);
-const topupRequests = ref<{
-    data: WalletTransferRequest[];
-    links: Array<{ label: string; url: string | null; active: boolean }>;
-    from: number;
-    to: number;
-    total: number;
-} | null>(null);
 
 const balance = computed(() => {
     return props.wallet?.balance || 0.0;
@@ -173,11 +166,8 @@ const submitTopupRequest = async () => {
                 window.open(response.data.redirect_url, '_blank');
             }
             
-            // Reload wallet data and topup requests if on that tab
+            // Reload wallet data
             router.reload({ only: ['wallet'] });
-            if (activeTab.value === 'topup-request') {
-                loadTopupRequests();
-            }
         }
     } catch (err: any) {
         toast(err.response?.data?.message || 'Failed to submit topup request.', 'error');
@@ -199,24 +189,9 @@ const loadTransactions = async () => {
     }
 };
 
-const loadTopupRequests = async () => {
-    if (activeTab.value === 'topup-request') {
-        try {
-            const response = await axios.get(route('my-account.wallet.topup-requests'));
-            if (response.data.success) {
-                topupRequests.value = response.data.requests;
-            }
-        } catch (err) {
-            console.error('Failed to load topup requests:', err);
-        }
-    }
-};
-
 watch(activeTab, (newTab) => {
     if (newTab === 'history' && (!transactions.value || transactions.value.data.length === 0)) {
         loadTransactions();
-    } else if (newTab === 'topup-request' && (!topupRequests.value || topupRequests.value.data.length === 0)) {
-        loadTopupRequests();
     }
 });
 
@@ -224,8 +199,6 @@ watch(activeTab, (newTab) => {
 onMounted(() => {
     if (activeTab.value === 'history' && (!transactions.value || transactions.value.data.length === 0)) {
         loadTransactions();
-    } else if (activeTab.value === 'topup-request' && (!topupRequests.value || topupRequests.value.data.length === 0)) {
-        loadTopupRequests();
     }
 });
 
@@ -533,79 +506,6 @@ const formatDate = (date: string): string => {
                             <p class="text-gray-400 text-sm">Your wallet transaction history will appear here</p>
                         </div>
                     </div>
-
-                    <!-- Topup Request Tab -->
-                    <div v-if="activeTab === 'topup-request'" class="py-8">
-                        <div v-if="topupRequests && topupRequests.data && topupRequests.data.length > 0">
-                            <div class="rounded-lg border border-gray-200 bg-white overflow-hidden">
-                                <table class="w-full">
-                                    <thead class="bg-gray-50">
-                                        <tr>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Payment Method</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Reference</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-200">
-                                        <tr v-for="request in topupRequests.data" :key="request.id" class="hover:bg-gray-50">
-                                            <td class="px-4 py-2 text-sm font-semibold">{{ formatCurrency(request.amount, currency) }}</td>
-                                            <td class="px-4 py-2">
-                                                <span class="text-sm font-medium text-gray-700 capitalize">
-                                                    {{ request.payment_method || 'N/A' }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-2 text-sm text-gray-600">
-                                                {{ request.reference_text || '—' }}
-                                            </td>
-                                            <td class="px-4 py-2">
-                                                <span :class="[
-                                                    'px-2 py-1 text-xs font-medium rounded-full',
-                                                    getTransferRequestStatusClasses(request.status)
-                                                ]">
-                                                    {{ getTransferRequestStatusText(request.status) }}
-                                                </span>
-                                            </td>
-                                            <td class="px-4 py-2 text-sm text-gray-600">{{ formatDate(request.created_at) }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <!-- Pagination -->
-                                <div v-if="topupRequests.links && topupRequests.links.length > 3" class="px-4 py-3 border-t border-gray-200">
-                                    <div class="flex items-center justify-between">
-                                        <div class="text-sm text-gray-500">
-                                            Showing {{ topupRequests.from }} to {{ topupRequests.to }} of {{ topupRequests.total }} requests
-                                        </div>
-                                        <div class="flex gap-2">
-                                            <Link
-                                                v-for="link in topupRequests.links"
-                                                :key="link.label"
-                                                :href="link.url || '#'"
-                                                :class="[
-                                                    'px-3 py-2 text-sm rounded-lg',
-                                                    link.active
-                                                        ? 'bg-brand-500 text-white'
-                                                        : 'bg-white text-gray-700 hover:bg-gray-50',
-                                                    !link.url && 'opacity-50 cursor-not-allowed'
-                                                ]"
-                                                v-html="link.label"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div v-else class="text-center">
-                            <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            <p class="text-gray-500 text-lg mb-2">No topup requests</p>
-                            <p class="text-gray-400 text-sm">Your topup requests will appear here</p>
-                        </div>
-                    </div>
                     
                 </div>
             </div>
@@ -631,8 +531,8 @@ const formatDate = (date: string): string => {
 
                 <!-- Wallet Logo & Title -->
                 <div class="flex items-center space-x-1 mb-4">
-                    <div class="rounded-2xl bg-[#E7E7E7] p-2">
-                        <img :src="asset('images/wallet icon.png')" alt="Wallet" class="w-10 h-10" />
+                    <div class="rounded-2xl bg-[#E7E7E7]">
+                        <img :src="asset('images/wallet icon.png')" alt="Wallet" class="w-10 h-10 p-2" />
                     </div>
                     <h2 class="text-4xlarge font-semibold text-blue tracking-tight">Wallet</h2>
                 </div>
