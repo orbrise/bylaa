@@ -28,10 +28,10 @@ export function useRoute() {
     /**
      * Get route URL by name (similar to Laravel's route() helper)
      * @param name Route name (e.g., 'admin.dashboard', 'ad.details')
-     * @param params Optional route parameters
+     * @param params Optional route parameters (can be object or single value)
      * @returns Route URL
      */
-    const route = (name: string, params: Record<string, any> = {}): string => {
+    const route = (name: string, params: Record<string, any> | string | number = {}): string => {
         const routeTemplate = routes.value[name]
 
         if (!routeTemplate) {
@@ -50,11 +50,27 @@ export function useRoute() {
             url = '/' + url
         }
 
-        // Handle parameters
-        Object.keys(params).forEach(key => {
-            const value = params[key]
+        // Handle parameters - support both object and single value
+        let paramsObj: Record<string, any> = {}
+
+        if (typeof params === 'string' || typeof params === 'number') {
+            // If a single value is passed, try to find the parameter name from the route template
+            const paramMatch = url.match(/\{(\w+)\}/)
+            if (paramMatch) {
+                paramsObj[paramMatch[1]] = params
+            } else {
+                // Fallback: if no parameter found, just append (shouldn't happen)
+                console.warn(`Route "${name}" doesn't have parameters but value was provided`)
+            }
+        } else {
+            paramsObj = params
+        }
+
+        // Replace parameters in URL
+        Object.keys(paramsObj).forEach(key => {
+            const value = paramsObj[key]
             if (value !== null && value !== undefined) {
-                // Replace required parameters {id}
+                // Replace required parameters {id}, {subscription}, etc.
                 url = url.replace(`{${key}}`, String(value))
                 // Replace optional parameters {slug?}
                 url = url.replace(`{${key}?}`, String(value))

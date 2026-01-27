@@ -41,12 +41,24 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        $user = $request->user();
+        
+        // Only load subscription for regular users (not admins)
+        if ($user && $user instanceof \App\Models\User) {
+            try {
+                $user->load('activeSubscription.subscription');
+            } catch (\Exception $e) {
+                // If loading fails, continue without subscription
+                Log::warning('Failed to load user subscription: ' . $e->getMessage());
+            }
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
                 'admin' => $request->user('admin'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

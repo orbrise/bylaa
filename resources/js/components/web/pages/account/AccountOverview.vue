@@ -1,17 +1,43 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import AccountCard from './AccountCard.vue';
 import { asset } from '@/lib/utils';
+import { computed } from 'vue';
+import { formatCurrency } from '@/utils/currencyFormat';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 interface Props {
     user?: {
         name?: string;
         email?: string;
-        email_verified_at?: string;
+        email_verified_at?: string | null;
     };
+    adsCount?: number;
+    walletBalance?: number;
+    walletCurrency?: string;
 }
 
-defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    adsCount: 0,
+    walletBalance: 0.0,
+    walletCurrency: 'AED',
+});
+
+const page = usePage();
+const defaultCurrency = computed(() => (page.props as any).defaultCurrency || props.walletCurrency);
+
+const formattedBalance = computed(() => {
+    return formatCurrency(props.walletBalance, defaultCurrency.value);
+});
+
+const adsCountText = computed(() => {
+    if (props.adsCount === 0) {
+        return "You don't have any ads posted!";
+    }
+    return `You have ${props.adsCount} ${props.adsCount === 1 ? 'ad' : 'ads'} posted`;
+});
 </script>
 
 <template>
@@ -59,10 +85,10 @@ defineProps<Props>();
         <!-- Account Cards Section -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <AccountCard title="My Wallet" icon="wallet" content="" button-text="Go to My Wallet"
-                button-href="/my-account/my-wallet" balance="AED 0" status="Active" />
+                :button-href="route('my-account.wallet')" :balance="formattedBalance" status="Active" />
 
-            <AccountCard title="My Ads" icon="megaphone" content="You don't have any ads posted!"
-                button-text="Go to My Ads" button-href="/my-account/my-ads" />
+            <AccountCard title="My Ads" icon="megaphone" :content="adsCountText"
+                button-text="Go to My Ads" :button-href="route('my-account.my-ads')" :count="adsCount" />
 
             <AccountCard title="Messages" icon="messages" content="No new messages" button-text="Go to messages"
                 button-href="/my-account/messages" />

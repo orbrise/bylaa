@@ -17,7 +17,8 @@ class MyAccountController extends Controller
     public function __construct(
         protected AdService $adService,
         protected PackageService $packageService,
-        protected CustomerService $customerService
+        protected CustomerService $customerService,
+        protected \App\Services\WalletService $walletService
     ) {}
 
     /**
@@ -26,10 +27,37 @@ class MyAccountController extends Controller
     public function myAccount(): Response
     {
         try {
-            return Inertia::render('web/accounts/MyAccount');
+            $user = Auth::user();
+            
+            // Get ads count
+            $adsCount = $user ? $user->ads()->count() : 0;
+            
+            // Get or create wallet
+            $wallet = null;
+            $walletBalance = 0.0;
+            $walletCurrency = default_currency();
+            
+            if ($user) {
+                $wallet = $user->wallet;
+                if (!$wallet) {
+                    $wallet = $this->walletService->createWallet($user->id);
+                }
+                $walletBalance = $wallet ? $wallet->balance : 0.0;
+                $walletCurrency = $wallet ? $wallet->currency : default_currency();
+            }
+            
+            return Inertia::render('web/accounts/MyAccount', [
+                'adsCount' => $adsCount,
+                'walletBalance' => $walletBalance,
+                'walletCurrency' => $walletCurrency,
+            ]);
         } catch (\Exception $e) {
             Log::error('Error loading my account page: ' . $e->getMessage());
-            return Inertia::render('web/account/MyAccount');
+            return Inertia::render('web/account/MyAccount', [
+                'adsCount' => 0,
+                'walletBalance' => 0.0,
+                'walletCurrency' => default_currency(),
+            ]);
         }
     }
 

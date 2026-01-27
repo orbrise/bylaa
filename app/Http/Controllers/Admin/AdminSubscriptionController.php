@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Subscription;
-use App\Services\AdminSubscriptionService;
+use App\Services\AdminCustomerServices;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,7 +12,7 @@ use Inertia\Response;
 class AdminSubscriptionController extends Controller
 {
     public function __construct(
-        protected AdminSubscriptionService $subscriptionService
+        protected AdminCustomerServices $subscriptionService
     ) {}
 
     /**

@@ -160,9 +160,11 @@ import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
 import { EyeIcon, EditIcon, TrashIcon } from '@/icons'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 
 const { route } = useRoute()
 const page = usePage()
+const { confirm, toast } = useSweetAlert()
 
 interface Subscription {
   id: number
@@ -240,12 +242,20 @@ const getStatusClass = (status: string) => {
   return classes[status] || 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
 }
 
-const deleteSubscription = (subscription: Subscription) => {
-  if (confirm(`Are you sure you want to delete subscription "${subscription.title}"? This action cannot be undone.`)) {
+const deleteSubscription = async (subscription: Subscription) => {
+  const result = await confirm(
+    `Are you sure you want to delete subscription "${subscription.title}"? This action cannot be undone.`,
+    'Delete Subscription?'
+  )
+
+  if (result.isConfirmed) {
     router.delete(route('admin.subscriptions.destroy', { subscription: subscription.id }), {
       preserveScroll: true,
       onSuccess: () => {
-        router.reload()
+        toast('Subscription deleted successfully', 'success')
+      },
+      onError: (errors) => {
+        toast(errors.message || 'Failed to delete subscription', 'error')
       },
     })
   }

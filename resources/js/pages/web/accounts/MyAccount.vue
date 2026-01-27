@@ -8,6 +8,18 @@ import { asset } from '@/lib/utils';
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
+
+interface Props {
+    adsCount?: number;
+    walletBalance?: number;
+    walletCurrency?: string;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    adsCount: 0,
+    walletBalance: 0.0,
+    walletCurrency: 'AED',
+});
 </script>
 
 <template>
@@ -45,7 +57,11 @@ const user = computed(() => page.props.auth?.user);
 
 
                     <!-- Account Content -->
-                    <AccountOverview :user="user" />
+                    <AccountOverview 
+                        :user="user" 
+                        :ads-count="adsCount"
+                        :wallet-balance="walletBalance"
+                        :wallet-currency="walletCurrency" />
                 </div>
             </div>
         </div>

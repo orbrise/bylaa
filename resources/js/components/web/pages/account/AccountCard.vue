@@ -10,6 +10,7 @@ interface Props {
     buttonHref: string;
     balance?: string;
     status?: string;
+    count?: number;
 }
 
 defineProps<Props>();
@@ -88,7 +89,15 @@ defineProps<Props>();
                         {{ balance }}
                     </p>
                 </template>
-
+                <template v-else-if="count !== undefined">
+                    <p class=" text-small text-bgc-lighter">Total {{ title }}</p>
+                    <p class="mt-1 text-normal font-semibold text-blue-darker">
+                        {{ count }}
+                    </p>
+                    <p class="mt-1 text-small text-gray-light">
+                        {{ content }}
+                    </p>
+                </template>
                 <p v-else class="text-small text-gray-light">
                     {{ content }}
                 </p>
