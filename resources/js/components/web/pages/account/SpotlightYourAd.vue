@@ -49,7 +49,7 @@ const handleCancel = () => {
     <Dialog :open="modelValue" @update:open="(val: boolean) => emit('update:modelValue', val)">
         <DialogContent class="w-sm  border-none bg-white rounded-2xl overflow-visible">
             <!-- Floating Megaphone Icon -->
-            <img :src="asset(data.icon)" alt="Spotlight" class=" h-10 w-10 mx-auto" />
+            <img :src="asset(data.icon)" alt="Spotlight" class=" h-12 w-12 mx-auto" />
 
             <div class="px-6  text-center bg-white ">
                 <!-- Title -->

@@ -128,7 +128,7 @@ const handleLearnMore = () => {
         </div>
         <div class="bg-gradient-to-br from-[#e8f8ff] to-[#fdede9] p-3 rounded-b-xl">
             <!-- Card Body with gradient background -->
-            <div class="bg-white   pt-6 pb-1 rounded-lg  ">
+            <div class="bg-white  pt-6 pb-0.5   rounded-lg  ">
                 <!-- Car Images Grid -->
                 <div>
                     <div class="grid grid-cols-6 px-2 mb-8">
@@ -150,22 +150,33 @@ const handleLearnMore = () => {
 
                         <!-- Spotlight Card -->
                         <div @click="handleSpotlightClick" class="flex flex-col items-center cursor-pointer group">
-                            <!-- Spotlight Image Container with Gradient Background -->
-                            <div
-                                class="w-22 h-22 rounded-full drop-shadow-sm overflow-hidden p-1.5 border-2 border-[#E98ECB] mb-2  bg-gradient-to-br from-[#e799d0] to-[#c2aef8] transition-colors group-hover:border-[#FF6B9D]">
-                                <img :src="asset(spotlightData.icon)" alt="Spotlight"
-                                    class="w-8 h-8 mx-auto  mt-1     transition-transform duration-200" />
-                                <p class="text-xxsmall  text-center leading-0
-                                  text-white transition-colors ">
-                                    {{ spotlightData.title }}
-                                </p>
+
+                            <!-- OUTER CIRCLE (border only) -->
+                            <div class="w-22 h-22 rounded-full border-2 border-[#E98ECB] p-1 mb-2
+                            group-hover:border-[#FF6B9D] transition-colors">
+
+                                <!-- INNER CIRCLE (gradient) -->
+                                <div class="w-full h-full rounded-full bg-gradient-to-br
+                                     from-[#e799d0] to-[#c2aef8]
+                                     flex flex-col items-center justify-center  group-hover:scale-110 transition-transform duration-200 ">
+
+                                    <img :src="asset(spotlightData.icon)" alt="Spotlight"
+                                        class="w-7 h-7 transition-transform duration-200" />
+
+                                    <p class="text-xxsmall text-white text-center leading-none">
+                                        {{ spotlightData.title }}
+                                    </p>
+
+                                </div>
                             </div>
+
                             <!-- Title -->
-                            <p
-                                class="text-xsmall text-center text-black-light group-hover:text-orange-600/80 transition-colors ">
+                            <p class="text-xsmall text-center text-black-light
+                            group-hover:text-orange-600/80 transition-colors">
                                 {{ spotlightData.subtitle }}
                             </p>
                         </div>
+
                     </div>
                 </div>
 
