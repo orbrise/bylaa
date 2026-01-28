@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\SettingsHelper;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -44,9 +45,12 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         
         // Only load subscription for regular users (not admins)
+        $profileCompletion = null;
         if ($user && $user instanceof \App\Models\User) {
             try {
-                $user->load('activeSubscription.subscription');
+                $user->load('activeSubscription.subscription', 'address');
+                // Calculate profile completion for authenticated users
+                $profileCompletion = ProfileCompletionHelper::calculate($user);
             } catch (\Exception $e) {
                 // If loading fails, continue without subscription
                 Log::warning('Failed to load user subscription: ' . $e->getMessage());
@@ -64,6 +68,7 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'routes' => $this->getRoutes(),
             'defaultCurrency' => SettingsHelper::getDefaultCurrency(),
+            'profileCompletion' => $profileCompletion,
         ];
     }
 

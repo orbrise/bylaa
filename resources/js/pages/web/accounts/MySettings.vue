@@ -5,19 +5,35 @@ import AccountTab from '@/components/web/pages/settings/AccountTab.vue';
 import ProfileTab from '@/components/web/pages/settings/ProfileTab.vue';
 import ContactTab from '@/components/web/pages/settings/ContactTab.vue';
 import SecurityTab from '@/components/web/pages/settings/SecurityTab.vue';
+import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
+import ProfileProgressBar from '@/components/web/pages/settings/ProfileProgressBar.vue';
 import { Head, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 
 const page = usePage();
 const activeTab = ref('account');
+const showBanner = ref(true);
 
 // Get props from Inertia page
 const user = page.props.user as any;
 const address = page.props.address as any;
+const profileCompletion = page.props.profileCompletion as any;
 const categories = page.props.categories as Array<{ id: number; name: string; slug: string }> | undefined;
 const selectedCategories = page.props.selectedCategories as number[] | undefined;
 const countries = page.props.countries as Array<{ id: number; name: string; iso_code: string; slug: string }> | undefined;
 const defaultCountryId = page.props.defaultCountryId as number | undefined;
+
+// Check URL hash for tab navigation
+onMounted(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash && ['account', 'profile', 'contact', 'security'].includes(hash)) {
+        activeTab.value = hash;
+        // Scroll to top after tab change
+        setTimeout(() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 100);
+    }
+});
 
 const tabs = [
     { id: 'account', label: 'Account', component: AccountTab },
@@ -40,6 +56,13 @@ const tabs = [
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container  rounded-[5px] mx-auto  py-4">
+                    <!-- Profile Progress Bar -->
+                    <ProfileProgressBar
+                        v-if="profileCompletion"
+                        :profile-completion="profileCompletion"
+                        @navigate="(tab) => { activeTab = tab; window.scrollTo({ top: 0, behavior: 'smooth' }); }"
+                    />
+                    
                     <!-- Page Header -->
                     <div
                         class="mb-3 flex flex-col md:flex-row bg-slate-50 py-2 px-4 rounded-md items-center  space-y-4 md:space-y-0 md:space-x-2">

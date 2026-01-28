@@ -1,7 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { usePage, router } from '@inertiajs/vue3';
 import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
+import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
+import { useRoute } from '@/composables/useRoute';
+
+const page = usePage();
+const { route } = useRoute();
+const showBanner = ref(true);
 
 const props = withDefaults(defineProps<{
     mainClass?: string;
@@ -62,6 +69,20 @@ onUnmounted(() => {
         darkModeInterval = null;
     }
 });
+
+// Get profile completion from shared props
+const profileCompletion = computed(() => (page.props as any).profileCompletion);
+
+// Handle navigation to settings page with specific tab
+const handleNavigate = (tab: string) => {
+    router.visit(route('my-account.settings') + `#${tab}`, {
+        preserveScroll: false,
+        onSuccess: () => {
+            // Scroll to top after navigation
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+};
 </script>
 
 
@@ -71,6 +92,18 @@ onUnmounted(() => {
             :show-navbar="showNavbar"
             :show-search="showSearch"
         />
+        
+        <!-- Profile Completion Banner - Show on all pages after header -->
+        <div class="w-full">
+            <ProfileCompletionBanner
+                v-if="profileCompletion && showBanner && profileCompletion.percentage < 100"
+                :profile-completion="profileCompletion"
+                @close="showBanner = false"
+                @navigate="handleNavigate"
+                class="mx-auto max-w-7xl px-4 py-2"
+            />
+        </div>
+        
         <div class="flex-1 flex">
             <main :class="[mainElementClasses, mainClasses]">
                 <slot />

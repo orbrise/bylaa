@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\ProfileCompletionHelper;
 use App\Services\AdService;
 use App\Services\CustomerService;
 use App\Services\PackageService;
@@ -186,6 +187,9 @@ class MyAccountController extends Controller
     {
         try {
             $user = Auth::user();
+            // Load address relationship for profile completion calculation
+            $user->load('address');
+            
             $address = $this->customerService->getAddress();
             
             $categories = $this->customerService->getMainCategories();
@@ -193,7 +197,11 @@ class MyAccountController extends Controller
             $countries = $this->customerService->getCountries();
             $defaultCountry = $this->customerService->getDefaultCountry();
             
+            // Calculate profile completion
+            $profileCompletion = ProfileCompletionHelper::calculate($user);
+            
             return Inertia::render('web/accounts/MySettings', [
+                'profileCompletion' => $profileCompletion,
                 'user' => [
                     'id' => $user->id,
                     'name' => $user->name,

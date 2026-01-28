@@ -95,6 +95,14 @@ const selectMethod = (methodId: string) => {
     selectedMethod.value = methodId;
     selectedCard.value = ''; // Reset card selection when changing method
     emit('update:formData', { paymentMethod: methodId, selectedCard: '' });
+    
+    // If wallet is selected, automatically proceed to next step
+    if (methodId === 'wallet') {
+        // Small delay to ensure form data is updated
+        setTimeout(() => {
+            emit('next');
+        }, 100);
+    }
 };
 
 const selectCard = (methodId: string, cardId: string) => {

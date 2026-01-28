@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\AuthenticatedLoginResponse;
 use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\RegisteredUserResponse;
 use App\Actions\Fortify\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\RegisterResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -26,6 +28,12 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(
             \Laravel\Fortify\Contracts\LoginResponse::class,
             \App\Actions\Fortify\AuthenticatedLoginResponse::class
+        );
+        
+        // Bind custom register response to redirect to settings
+        $this->app->singleton(
+            \Laravel\Fortify\Contracts\RegisterResponse::class,
+            \App\Actions\Fortify\RegisteredUserResponse::class
         );
     }
 
