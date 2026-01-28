@@ -114,25 +114,61 @@ const currentPrice = computed(() => {
     return durationPrices.value[key]?.price || 0;
 });
 
+// Current duration value and type based on selected duration
+const currentDurationValue = computed(() => {
+    if (hasDynamicData.value && props.premiumSubscriptions) {
+        const selectedSub = props.premiumSubscriptions.find(
+            sub => sub.duration_value.toString() === selectedDuration.value.toString()
+        );
+        return selectedSub?.duration_value || null;
+    }
+    return null;
+});
+
+const currentDurationType = computed(() => {
+    if (hasDynamicData.value && props.premiumSubscriptions) {
+        const selectedSub = props.premiumSubscriptions.find(
+            sub => sub.duration_value.toString() === selectedDuration.value.toString()
+        );
+        return selectedSub?.duration_type || null;
+    }
+    return null;
+});
+
 const comparisonFeatures = computed(() => {
     if (hasDynamicData.value) {
-        const features: Array<{ name: string; free: boolean | string; premium: boolean | string }> = [];
+        const features: Array<{ name: string; free: boolean | string; premium: boolean | string; fav_ico?: string | null }> = [];
         
-        const freeFeatureTitles = new Set(props.freeSubscription?.features?.map(f => f.title) || []);
-        const premiumFeatureTitles = new Set(
-            props.premiumSubscriptions.flatMap(sub => sub.features?.map(f => f.title) || [])
-        );
+        // Create maps of features by title for easy lookup
+        const freeFeaturesMap = new Map<string, SubscriptionFeature>();
+        props.freeSubscription?.features?.forEach(f => {
+            freeFeaturesMap.set(f.title, f);
+        });
         
-        const allFeatureTitles = new Set([...freeFeatureTitles, ...premiumFeatureTitles]);
+        const premiumFeaturesMap = new Map<string, SubscriptionFeature>();
+        props.premiumSubscriptions.forEach(sub => {
+            sub.features?.forEach(f => {
+                if (!premiumFeaturesMap.has(f.title)) {
+                    premiumFeaturesMap.set(f.title, f);
+                }
+            });
+        });
+        
+        // Get all unique feature titles
+        const allFeatureTitles = new Set([...freeFeaturesMap.keys(), ...premiumFeaturesMap.keys()]);
         
         allFeatureTitles.forEach(title => {
-            const inFree = freeFeatureTitles.has(title);
-            const inPremium = premiumFeatureTitles.has(title);
+            const freeFeature = freeFeaturesMap.get(title);
+            const premiumFeature = premiumFeaturesMap.get(title);
+            
+            // Use icon from premium feature if available, otherwise from free feature
+            const icon = premiumFeature?.fav_ico || freeFeature?.fav_ico || null;
             
             features.push({
                 name: title,
-                free: inFree ? true : false,
-                premium: inPremium ? true : false
+                free: freeFeature ? true : false,
+                premium: premiumFeature ? true : false,
+                fav_ico: icon,
             });
         });
         
@@ -166,6 +202,8 @@ const comparisonFeatures = computed(() => {
                 :free-account-features="freeAccountFeatures"
                 :premium-features="premiumFeatures"
                 :current-price="currentPrice"
+                :duration-value="currentDurationValue"
+                :duration-type="currentDurationType"
                 :free-subscription-features="freeSubscription?.features"
                 :premium-subscription-features="premiumSubscriptions[0]?.features" />
 

@@ -38,12 +38,18 @@ class AdminSettingsController extends Controller
             'from_name' => SettingsHelper::get('from_name'),
         ];
 
+        $paymentMethods = SettingsHelper::get('payment_methods', []);
+        if (!is_array($paymentMethods)) {
+            $paymentMethods = [];
+        }
+
         $currencies = config('currencies.currencies', []);
 
         return Inertia::render('admin/Settings/Index', [
             'countries' => $countries,
             'settings' => $settings,
             'emailSettings' => $emailSettings,
+            'paymentMethods' => $paymentMethods,
             'currencies' => $currencies,
         ]);
     }
@@ -158,6 +164,29 @@ class AdminSettingsController extends Controller
 
         return redirect()->route('admin.settings.index')
             ->with('success', 'Email settings updated successfully.');
+    }
+
+    /**
+     * Update payment methods settings.
+     */
+    public function updatePaymentMethods(Request $request)
+    {
+        $validated = $request->validate([
+            'payment_methods' => ['nullable', 'array'],
+            'payment_methods.*' => ['string', 'in:wallet,card'],
+        ]);
+
+        $paymentMethods = $validated['payment_methods'] ?? [];
+
+        // Store payment methods as array
+        if (empty($paymentMethods)) {
+            SettingsHelper::delete('payment_methods');
+        } else {
+            SettingsHelper::set('payment_methods', $paymentMethods, true);
+        }
+
+        return redirect()->route('admin.settings.index')
+            ->with('success', 'Payment methods updated successfully.');
     }
 
     /**

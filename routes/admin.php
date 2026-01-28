@@ -197,6 +197,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
     Route::put('/settings/email', [AdminSettingsController::class, 'updateEmail'])->name('settings.update-email');
+    Route::put('/settings/payment-methods', [AdminSettingsController::class, 'updatePaymentMethods'])->name('settings.update-payment-methods');
     Route::post('/settings/clear-cache', [AdminSettingsController::class, 'clearCache'])->name('settings.clear-cache');
 });
 

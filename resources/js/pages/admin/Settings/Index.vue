@@ -134,6 +134,83 @@
             </form>
           </div>
 
+          <!-- Payment Methods Tab -->
+          <div v-show="activeTab === 'payment'">
+            <form @submit.prevent="submitPaymentMethods">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-4">
+                    Select Payment Methods
+                  </label>
+                  <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    Choose which payment methods are available on your site.
+                  </p>
+                  
+                  <div class="space-y-3">
+                    <!-- Wallet Checkbox -->
+                    <label class="flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all"
+                      :class="paymentMethodsForm.payment_methods.includes('wallet')
+                        ? 'border-brand-500 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10'
+                        : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'">
+                      <input
+                        type="checkbox"
+                        :checked="paymentMethodsForm.payment_methods.includes('wallet')"
+                        @change="togglePaymentMethod('wallet')"
+                        class="w-4 h-4 text-brand-500 rounded focus:ring-brand-500 focus:ring-2"
+                      />
+                      <div class="flex items-center gap-2 flex-1">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                        <div class="flex-1">
+                          <p class="text-sm font-medium text-gray-800 dark:text-white/90">Wallet</p>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">Allow users to pay using their wallet balance</p>
+                        </div>
+                      </div>
+                    </label>
+
+                    <!-- Card Checkbox -->
+                    <label class="flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all"
+                      :class="paymentMethodsForm.payment_methods.includes('card')
+                        ? 'border-brand-500 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10'
+                        : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'">
+                      <input
+                        type="checkbox"
+                        :checked="paymentMethodsForm.payment_methods.includes('card')"
+                        @change="togglePaymentMethod('card')"
+                        class="w-4 h-4 text-brand-500 rounded focus:ring-brand-500 focus:ring-2"
+                      />
+                      <div class="flex items-center gap-2 flex-1">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                        <div class="flex-1">
+                          <p class="text-sm font-medium text-gray-800 dark:text-white/90">Card Payment</p>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">Allow users to pay using credit/debit cards</p>
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div v-if="paymentMethodsForm.errors.payment_methods" class="mt-2 text-sm text-red-600 dark:text-red-400">
+                    {{ paymentMethodsForm.errors.payment_methods }}
+                  </div>
+                </div>
+
+                <div>
+                  <button
+                    type="submit"
+                    :disabled="paymentMethodsForm.processing"
+                    class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span v-if="paymentMethodsForm.processing">Saving...</span>
+                    <span v-else>Save Payment Methods</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
           <!-- Email Tab -->
           <div v-show="activeTab === 'email'">
             <form @submit.prevent="submitEmail">
@@ -336,6 +413,7 @@ interface Props {
     from_email?: string | null
     from_name?: string | null
   }
+  paymentMethods?: string[]
 }
 
 const props = defineProps<Props>()
@@ -345,6 +423,7 @@ const activeTab = ref('general')
 const tabs = [
   { id: 'general', name: 'General' },
   { id: 'email', name: 'Email' },
+  { id: 'payment', name: 'Payment Methods' },
   { id: 'other', name: 'Other Settings' },
 ]
 
@@ -364,6 +443,10 @@ const emailForm = useForm({
   smtp_encryption: props.emailSettings?.smtp_encryption || 'tls',
   from_email: props.emailSettings?.from_email || '',
   from_name: props.emailSettings?.from_name || '',
+})
+
+const paymentMethodsForm = useForm({
+  payment_methods: props.paymentMethods || [],
 })
 
 const submit = () => {
@@ -386,6 +469,27 @@ const submitEmail = () => {
     },
     onError: () => {
       toast('Failed to update email settings. Please check the form.', 'error')
+    },
+  })
+}
+
+const togglePaymentMethod = (method: string) => {
+  const currentMethods = paymentMethodsForm.payment_methods as string[]
+  if (currentMethods.includes(method)) {
+    paymentMethodsForm.payment_methods = currentMethods.filter(m => m !== method)
+  } else {
+    paymentMethodsForm.payment_methods = [...currentMethods, method]
+  }
+}
+
+const submitPaymentMethods = () => {
+  paymentMethodsForm.put(route('admin.settings.update-payment-methods'), {
+    preserveScroll: true,
+    onSuccess: () => {
+      toast('Payment methods updated successfully!', 'success')
+    },
+    onError: () => {
+      toast('Failed to update payment methods. Please check the form.', 'error')
     },
   })
 }

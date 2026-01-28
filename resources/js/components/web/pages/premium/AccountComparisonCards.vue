@@ -8,6 +8,8 @@ interface Props {
     freeAccountFeatures: string[];
     premiumFeatures: string[];
     currentPrice: number;
+    durationValue?: number;
+    durationType?: string;
     freeSubscriptionFeatures?: Array<{ id: number; title: string; fav_ico: string | null; sort_order: number }>;
     premiumSubscriptionFeatures?: Array<{ id: number; title: string; fav_ico: string | null; sort_order: number }>;
 }
@@ -61,7 +63,7 @@ const formatCurrency = (amount: number) => {
             <h3 class=" text-large  md:text-large font-medium text-black-light mb-1">Premium</h3>
             <p class="text-xsmall  md:text-nsmall text-gray-light mb-1">Best for getting noticed</p>
             <div class="text-xlarge md:text-xlarge font-semibold text-black-light ">
-                {{ formatCurrency(currentPrice) }} <span class="text-xsmall md:text-small text-gray-light">/month</span>
+                {{ formatCurrency(currentPrice) }} <span class="text-xsmall md:text-small text-gray-light" v-if="durationValue && durationType">/ per {{ durationValue }} {{ durationType }}{{ durationValue > 1 ? 's' : '' }}</span>
             </div>
             <Link :href="route('cart')"
                 class="w-full py-1.5 px-2 rounded-lg text-normal md:text-large text-white font-medium bgc-blue transition-colors mb-4 inline-block text-center">
