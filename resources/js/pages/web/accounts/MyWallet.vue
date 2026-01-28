@@ -628,7 +628,7 @@ const formatDate = (date: string): string => {
                                 min="0.01"
                                 required
                                 placeholder="0.00"
-                                class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/10 transition-all"
+                                class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all"
                             />
                         </div>
                         <p class="mt-1 text-xs text-gray-500">Minimum amount: {{ formatCurrency(0.01, currency) }}</p>
@@ -701,7 +701,7 @@ const formatDate = (date: string): string => {
                             v-model="referenceText"
                             rows="2"
                             placeholder="Add any reference number or note about this payment..."
-                            class="w-full rounded-lg border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/10 transition-all resize-none"
+                            class="w-full rounded-lg border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all resize-none"
                         ></textarea>
                     </div>
 

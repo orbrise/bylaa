@@ -28,7 +28,7 @@
                                             </label>
                                             <input v-model="form.email" type="email" id="email" name="email"
                                                 placeholder="info@gmail.com" required
-                                                class="dark:bg-dark-900 h-10 w-full rounded-md border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-light   focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                                                class="dark:bg-dark-900 h-10 w-full rounded-md border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-light   focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                                                 :class="{ 'border-red-500': form.errors.email }" />
                                             <p v-if="form.errors.email" class="mt-1 text-sm text-red-500">{{
                                                 form.errors.email }}</p>
@@ -43,7 +43,7 @@
                                                 <input v-model="form.password"
                                                     :type="showPassword ? 'text' : 'password'" id="password"
                                                     name="password" placeholder="Enter your password" required
-                                                    class="dark:bg-dark-900 h-10 w-full rounded-md border border-gray-300 bg-transparent py-2.5 pl-4 pr-11 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+                                                    class="dark:bg-dark-900 h-10 w-full rounded-md border border-gray-300 bg-transparent py-2.5 pl-4 pr-11 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
                                                     :class="{ 'border-red-500': form.errors.password }" />
                                                 <span @click="togglePasswordVisibility"
                                                     class="absolute z-30 text-gray-500 -translate-y-1/2 cursor-pointer right-4 top-1/2 dark:text-gray-400">

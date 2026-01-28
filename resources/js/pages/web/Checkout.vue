@@ -40,6 +40,15 @@ interface Props {
         emirate?: string;
         country: string;
     }>;
+    adProduct?: {
+        title: string;
+        image: string;
+        packages: Array<{
+            id: number;
+            title: string;
+            price: number;
+        }>;
+    };
 }
 
 const props = defineProps<Props>();
@@ -55,6 +64,17 @@ const checkoutData = ref({
     contactInfo: {},
     addressInfo: {},
     paymentMethod: '',
+});
+
+// Dummy ad product data for verification
+const adProduct = computed(() => props.adProduct || {
+    title: 'Iphone Airpod pro',
+    image: '/assets/web/images/image 26.png',
+    packages: [
+        { id: 1, title: 'Top Ad', price: 190 },
+        { id: 2, title: 'Pole Position', price: 290 },
+        { id: 3, title: 'Gallery Ad', price: 190 }
+    ]
 });
 
 const orderSummary = computed(() => {
@@ -121,9 +141,9 @@ const stepTitles = [
     <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="bg-white">
         <div class="min-h-screen">
             <!-- Page Header with Gradient Background -->
-            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-5">
+            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
                 <div class="max-w-4xl mx-auto text-center">
-                    <h1 class=" text-2xlarge font-medium text-black-light ">Complete your purchase</h1>
+                    <h1 class=" text-xlarge font-medium text-black-light ">Complete your purchase</h1>
                     <!-- <Link :href="route('home')" class="text-nlarge text-gray-normal transition-colors inline-block">
                         Continue Shopping
                     </Link> -->
@@ -177,13 +197,21 @@ const stepTitles = [
                 <!-- Step 3: Payment Method -->
                 <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
                     :cart-items="cartItems" :total="total" :currency="currency"
-                    :address-info="checkoutData.addressInfo as any" @update:form-data="handlePaymentMethodUpdate"
-                    @next="nextStep" @back="prevStep" @change-address="prevStep" />
+                    :address-info="checkoutData.addressInfo as any" :ad-product="adProduct"
+                    @update:form-data="handlePaymentMethodUpdate" @next="nextStep" @back="prevStep"
+                    @change-address="prevStep" />
 
                 <!-- Step 4: Complete Order -->
-                <CompleteOrderStep v-if="currentStep === 4 && orderSummary" :order-summary="orderSummary"
-                    :contact-info="checkoutData.contactInfo as any" :address-info="checkoutData.addressInfo as any"
-                    :payment-method="checkoutData.paymentMethod" />
+                <CompleteOrderStep v-if="currentStep === 4" :ad-product="{
+                    id: '678493073',
+                    title: 'NISSAN KICKS 2019 USA FOR SALE',
+                    image: '/assets/web/images/image 26.png',
+                    price: 25000.00,
+                    description: 'Peugeot Rifter 2023 – Like New | Family \u0026 Business Ready\nImmaculate condition – barely used Spacious 7-seater\nideal for family',
+                    category: { name: 'Vehicles', url: '#' }
+                }" :selected-packages="[
+                    { id: 1, type: 'gallery', title: 'Gallery ad', duration: '1 Week', price: 47.70 }
+                ]" :total="47.70" :expiry-date="'13/04/26'" />
             </div>
         </div>
     </WebLayout>

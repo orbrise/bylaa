@@ -34,7 +34,7 @@ watch(code, (newValue) => {
             type="text" 
             maxlength="6"
             placeholder="000000"
-            class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent"
+            class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent"
             @keyup.enter="$emit('confirm')" />
     </div>
 </template>

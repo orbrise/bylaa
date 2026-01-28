@@ -28,15 +28,15 @@ const handleChange = () => {
 <template>
     <div class="bg-white rounded border border-gray-lightest overflow-hidden">
         <!-- Header -->
-        <div class="bg-premium-column px-4 py-3 flex items-center justify-between border-b border-gray-lightest">
-            <h3 class="text-nlarge font-semibold text-black-light">Billing address</h3>
+        <div class="bg-premium-column px-4 py-2 flex items-center justify-between border-b border-gray-lightest">
+            <h3 class="text-normal font-medium text-black-light">Billing address</h3>
             <button @click="handleChange" class="text-nsmall text-blue-darker hover:underline font-medium">
                 Change
             </button>
         </div>
 
         <!-- Content -->
-        <div class="p-4">
+        <div class="p-3">
             <div v-if="address" class="text-nsmall text-black-light space-y-1">
                 <p v-if="address.company" class="font-semibold">{{ address.company }}</p>
                 <p v-if="address.firstName || address.lastName" class="font-semibold">

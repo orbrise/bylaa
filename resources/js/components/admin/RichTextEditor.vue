@@ -32,7 +32,7 @@
       v-else
       :value="modelValue"
       @input="handleSourceUpdate"
-      class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 font-mono text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+      class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 font-mono text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
       style="min-height: 300px;"
       placeholder="Enter HTML code..."
     />

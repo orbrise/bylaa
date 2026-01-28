@@ -2,7 +2,7 @@
   <div class="relative" ref="selectRef">
     <div
       @click="toggleDropdown"
-      class="dark:bg-dark-900 h-11 flex items-center w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 cursor-pointer"
+      class="dark:bg-dark-900 h-11 flex items-center w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 cursor-pointer"
       :class="{ 
         'text-gray-800 dark:text-white/90': selectedOption,
         'border-brand-500 dark:border-brand-400': isOpen
@@ -51,7 +51,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="Search..."
-            class="w-full h-9 px-3 text-sm rounded-md border border-gray-300 bg-white text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+            class="w-full h-9 px-3 text-sm rounded-md border border-gray-300 bg-white text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
             @click.stop
             @keydown.enter.prevent="selectFirstFilteredOption"
             @keydown.escape="closeDropdown"

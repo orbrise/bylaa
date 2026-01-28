@@ -115,12 +115,14 @@ const props = withDefaults(defineProps<Props>(), {
                 <table class="w-full">
                     <tbody>
                         <tr v-for="(feature, index) in comparisonFeatures" :key="index"
-                            class="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
+                            class="border-b border-gray-100 last:border-0 transition-colors">
                             <!-- Feature Name + Icon -->
-                            <td class="py-2 px-2 lg:px-3  w-5/12 align-middle">
+                            <td class="py-3 px-2 lg:px-3  w-5/12 align-middle">
                                 <div class="flex items-center gap-2">
-                                    <div v-if="feature.fav_ico" class="w-4 h-6 shrink-0 text-black-light" v-html="feature.fav_ico"></div>
-                                    <span class="text-black-light text-xsmall md:text-normal lg:text-nlarge">{{ feature.name }}</span>
+                                    <div v-if="feature.fav_ico" class="w-4 h-6 shrink-0 text-black-light"
+                                        v-html="feature.fav_ico"></div>
+                                    <span class="text-black-light text-xsmall md:text-normal ">{{
+                                        feature.name }}</span>
                                 </div>
                             </td>
 
@@ -158,7 +160,7 @@ const props = withDefaults(defineProps<Props>(), {
                                 </span>
                                 <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{
                                     feature.premium
-                                    }}</span>
+                                }}</span>
                             </td>
                         </tr>
                     </tbody>

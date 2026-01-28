@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import AdProductAccount from '@/components/web/AdProductAccount.vue';
 
 const { route } = useRoute();
-const page = usePage();
 
 interface CartItem {
     id: number;
@@ -39,6 +39,17 @@ const emptyCart = () => {
     // TODO: Implement empty cart logic
     console.log('Empty cart');
 };
+
+const dummyAdProduct = {
+    title: 'Iphone Airpod pro',
+    image: 'https://images.unsplash.com/photo-1588423770574-91023ad665e5?q=80&w=300&auto=format&fit=crop', // Placeholder image matching the vibe
+};
+
+const dummyPackages = [
+    { id: 1, type: 'top', title: 'Top Ad', duration: '1 Week', price: 190 },
+    { id: 2, type: 'pole', title: 'Pole Position', price: 290 },
+    { id: 3, type: 'gallery', title: 'Gallery Ad', duration: '1 Week', price: 190 },
+] as any[];
 </script>
 
 <template>
@@ -47,10 +58,10 @@ const emptyCart = () => {
     <WebLayout :show-navbar="false" :show-search="false" main-class="bg-white" :box="false">
         <div class="min-h-screen">
             <!-- Page Header with Gradient Background -->
-            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-5">
+            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
                 <div class="max-w-4xl mx-auto text-center">
-                    <h1 class=" text-2xlarge font-medium text-black-light ">Complete your purchase</h1>
-                    <Link :href="route('home')" class="text-nlarge text-gray-normal transition-colors inline-block">
+                    <h1 class=" text-xlarge font-medium text-black-light ">Complete your purchase</h1>
+                    <Link :href="route('home')" class="text-normal text-gray-normal transition-colors inline-block">
                         Continue Shopping
                     </Link>
                 </div>
@@ -63,29 +74,29 @@ const emptyCart = () => {
                 <div class="max-w-3xl mx-auto bg-white rounded-sm  border border-gray-200 overflow-hidden">
                     <!-- Cart Header -->
                     <div class="flex items-center justify-between px-4 py-2.5 border-gray-200 bg-premium-column">
-                        <h2 class="text-large font-medium text-black-light">Shopping cart</h2>
-                        <button @click="router.visit(route('home'))"
-                            class="w-7 h-7 flex items-center justify-center rounded-full bgc-orange transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                        <h2 class="text-normal font-medium text-black-light">Shopping cart</h2>
+                        <!-- <button @click="router.visit(route('home'))"
+                            class="w-7 h-7 flex items-center justify-center rounded-full bgc-orange transition-colors focus:outline-none focus:ring-1 focus:ring-red-500 focus:ring-offset-2"
                             aria-label="Close cart">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                     d="M6 18L18 6M6 6l12 12" />
                             </svg>
-                        </button>
+                        </button> -->
                     </div>
 
                     <!-- Cart Items -->
                     <div v-if="cartItems.length > 0" class="px-8 pt-4  ">
                         <div v-for="item in cartItems" :key="item.id" class=" bg-premium-column p-2 mb-6 last:mb-0">
                             <!-- Item Title -->
-                            <h3 class="text-large font-medium text-black-light mb-2 ">{{ item.title }}</h3>
+                            <h3 class="text-normal text-black-light mb-2 ">{{ item.title }}</h3>
 
                             <!-- Item Details Row -->
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center space-x-2">
                                     <!-- Premium Icon -->
                                     <div v-if="item.icon === 'premium'"
-                                        class="w-8 h-8 flex items-center justify-center rounded-full bgc-blue shrink-0 shadow-sm">
+                                        class="w-7 h-7 flex items-center justify-center rounded-full bgc-blue shrink-0 shadow-sm">
                                         <svg width="13" height="17" viewBox="0 0 13 17" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
                                             <path
@@ -96,15 +107,15 @@ const emptyCart = () => {
                                     </div>
 
                                     <!-- Item Description -->
-                                    <p class="text-normal text-gray-normal ">{{ item.description }}</p>
+                                    <p class="text-nsmall text-gray-normal ">{{ item.description }}</p>
                                 </div>
 
                                 <!-- Price and Remove Button -->
                                 <div class="flex items-center space-x-3 ml-6  ">
-                                    <span class="text-large font-medium text-black-light whitespace-nowrap">{{
+                                    <span class="text-normal font-medium text-black-light whitespace-nowrap">{{
                                         formatPrice(item.price) }}</span>
                                     <button @click="removeItem(item.id)"
-                                        class="w-7 h-7 flex items-center justify-center rounded-full bgc-gray-dark transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
+                                        class="w-6 h-6 flex items-center justify-center rounded-full bgc-gray-dark transition-colors focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2"
                                         aria-label="Remove item">
                                         <svg class="w-5 h-5 text-white" fill="none" stroke="white" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -129,21 +140,26 @@ const emptyCart = () => {
                         </Link>
                     </div>
 
+                    <!-- Ad Product Account (New Component) -->
+                    <div class="px-8 mt-4">
+                        <AdProductAccount :product="dummyAdProduct" :packages="dummyPackages" currency="₹" />
+                    </div>
+
                     <!-- Cart Footer -->
                     <div v-if="cartItems.length > 0" class="p-6">
                         <!-- Total -->
                         <div class="flex items-center justify-between mb-8 px-8">
-                            <span class="text-large font-medium text-black-light">Total:</span>
+                            <span class="text-normal font-medium text-black-light">Total:</span>
                             <div class="text-right">
-                                <span class="text-xlarge font-medium text-blue">{{ formatPrice(total) }}</span>
-                                <p class="text-xsmall text-gray-dark mt-1 ">Additional taxes may apply.</p>
+                                <span class="text-normal font-medium text-blue">{{ formatPrice(total) }}</span>
+                                <p class="text-xxsmall text-gray-dark  ">Additional taxes may apply.</p>
                             </div>
                         </div>
 
                         <!-- Empty Cart Button -->
                         <div class="flex items-center justify-end ">
                             <button @click="emptyCart"
-                                class="px-6 py-1.5 border-2 border-light-blue text-light-blue font-medium rounded-sm  transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                class="px-4 py-1.5 border border-light-blue text-small text-light-blue font-medium rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart
                             </button>
                         </div>
@@ -153,7 +169,7 @@ const emptyCart = () => {
                 <!-- Go to Checkout Button -->
                 <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8 text-center">
                     <Link :href="route('checkout')"
-                        class="inline-block px-16 py-2.5 bgc-green  text-white  rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                        class="inline-block px-16 py-2.5 bgc-green  text-white  rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
                         Go to checkout
                     </Link>
                 </div>

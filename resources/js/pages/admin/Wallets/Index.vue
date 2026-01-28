@@ -20,7 +20,7 @@
               v-model="generalSearch"
               type="text"
               placeholder="Search by email or name..."
-              class="w-100 h-9 rounded-lg border border-gray-300 bg-white px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+              class="w-100 h-9 rounded-lg border border-gray-300 bg-white px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
               @input="handleGeneralSearch"
             />
             <div v-if="generalSearchResults.length > 0" class="absolute  z-10 w-100 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg max-h-60 overflow-y-auto">
@@ -64,7 +64,7 @@
             id="per-page"
             v-model="perPage"
             @change="handlePerPageChange"
-            class="h-8 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+            class="h-8 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
           >
             <option :value="10">10</option>
             <option :value="20">20</option>
@@ -79,7 +79,7 @@
             v-model="search"
             type="text"
             placeholder="Search by email or name..."
-            class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+            class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
         </div>
@@ -90,7 +90,7 @@
             id="status-filter"
             v-model="statusFilter"
             @change="handleStatusChange"
-            class="h-9 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+            class="h-9 rounded-lg border border-gray-300 bg-white px-3 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
           >
             <option value="">All</option>
             <option value="1">Active</option>
@@ -242,7 +242,7 @@
               step="0.01"
               min="0.01"
               placeholder="0.00"
-              class="w-full h-11 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400 transition-colors"
+              class="w-full h-11 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400 transition-colors"
             />
           </div>
 
@@ -304,7 +304,7 @@
                 v-model="transferSearch"
                 type="text"
                 placeholder="Search by email or name..."
-                class="w-full h-11 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-purple-400 transition-colors"
+                class="w-full h-11 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-purple-400 transition-colors"
                 @input="handleTransferSearch"
               />
               <div v-if="transferSearchResults.length > 0" class="absolute z-10 w-full mt-2 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
@@ -337,7 +337,7 @@
               step="0.01"
               min="0.01"
               placeholder="0.00"
-              class="w-full h-11 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-800 placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-purple-400 transition-colors"
+              class="w-full h-11 rounded-lg border-2 border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-800 placeholder:text-gray-400 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-purple-400 transition-colors"
             />
           </div>
 

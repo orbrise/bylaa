@@ -20,7 +20,7 @@
                 <!-- Input Field -->
                 <div class="flex-1 lg:flex-initial w-full">
                     <input type="text" placeholder="Enter your title and post your ad"
-                        class="w-full px-4 py-3 bg-white rounded-md border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none text-small placeholder-slate-600/50" />
+                        class="w-full px-4 py-3 bg-white rounded-md border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-200 focus:outline-none text-small placeholder-slate-600/50" />
                 </div>
 
                 <!-- Post Free Ad Button -->

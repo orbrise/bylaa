@@ -182,12 +182,12 @@ const savePassword = async () => {
                 <div>
                     <label for="firstName" class="block text-small font-medium text-black-dark mb-2">First name</label>
                     <input id="firstName" v-model="firstName" type="text"
-                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <div>
                     <label for="lastName" class="block text-small font-medium text-black-dark mb-2">Last name</label>
                     <input id="lastName" v-model="lastName" type="text"
-                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
             </div>
 
@@ -198,7 +198,7 @@ const savePassword = async () => {
                     <label for="birthday" class="block text-small font-medium text-black-dark mb-2">Birthday</label>
                     <div class="relative">
                         <input id="birthday" v-model="birthday" type="date"
-                            class="w-full px-2 py-1.5   border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                            class="w-full px-2 py-1.5   border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                       
                     </div>
                 </div>
@@ -206,7 +206,7 @@ const savePassword = async () => {
             <div>
                 <label for="companyName" class="block text-small font-medium text-black-dark mb-2">Company name</label>
                 <input id="companyName" v-model="companyName" type="text"
-                    class="w-full px-4 py-1.5 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                    class="w-full px-4 py-1.5 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
             </div>
             </div>
 
@@ -216,7 +216,7 @@ const savePassword = async () => {
                     <label for="email" class="block text-small font-medium text-black-dark mb-2">Email</label>
                     <div class="relative">
                         <input id="email" v-model="email" type="email" disabled
-                            class="w-full px-2 py-1.5  pl-10 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent disabled:bg-gray-100" />
+                            class="w-full px-2 py-1.5  pl-10 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent disabled:bg-gray-100" />
                         <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-black-light"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -234,7 +234,7 @@ const savePassword = async () => {
                     <div v-if="!isPasswordEditable" class="relative">
                         <input id="password" type="password" value="••••••••" disabled
                             placeholder="Create password"
-                            class="w-full px-2 py-1.5  pl-10  border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent disabled:bg-gray-100" />
+                            class="w-full px-2 py-1.5  pl-10  border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent disabled:bg-gray-100" />
                         <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-black-light"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -255,7 +255,7 @@ const savePassword = async () => {
                             <label for="currentPassword" class="block text-xsmall font-medium text-black-dark mb-1">Current Password</label>
                             <input id="currentPassword" v-model="currentPassword" type="password"
                                 placeholder="Enter current password"
-                                class="w-full px-2 py-1.5  pl-6 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                                class="w-full px-2 py-1.5  pl-6 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                             <svg class="absolute left-1 top-10 transform -translate-y-1/2 h-5 w-5 text-black-light"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -266,7 +266,7 @@ const savePassword = async () => {
                             <label for="newPassword" class="block text-xsmall font-medium text-black-dark mb-1">New Password</label>
                             <input id="newPassword" v-model="newPassword" type="password"
                                 placeholder="Enter new password"
-                                class="w-full px-2 py-1.5  pl-6 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                                class="w-full px-2 py-1.5  pl-6 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                             <svg class="absolute left-1 top-10 transform -translate-y-1/2 h-5 w-5 text-black-light"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -277,7 +277,7 @@ const savePassword = async () => {
                             <label for="confirmPassword" class="block text-xsmall font-medium text-black-dark mb-1">Confirm Password</label>
                             <input id="confirmPassword" v-model="confirmPassword" type="password"
                                 placeholder="Confirm new password"
-                                class="w-full px-2 py-1.5  pl-6 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                                class="w-full px-2 py-1.5  pl-6 border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                             <svg class="absolute left-1 top-10 transform -translate-y-1/2 h-5 w-5 text-black-light"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

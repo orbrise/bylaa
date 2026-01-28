@@ -62,7 +62,7 @@ const calculateScore = computed(() => {
                 </div>
             </div>
             <textarea v-model="value" maxlength="2000" placeholder="Enter detailed description"
-                class="w-full h-80 resize-none rounded-sm border border-gray-300 px-4 py-2 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"></textarea>
+                class="w-full h-80 resize-none rounded-sm border border-gray-300 px-4 py-2 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"></textarea>
         </div>
         <!-- Ad Visibility Score -->
         <AdVisibilityScore :score="calculateScore" />

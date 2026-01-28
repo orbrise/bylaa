@@ -45,6 +45,11 @@ interface Props {
     total?: number;
     currency?: string;
     addressInfo?: AddressInfo;
+    adProduct?: {
+        title: string;
+        image: string;
+        packages: any[];
+    };
     errors?: Record<string, string>;
 }
 
@@ -95,7 +100,7 @@ const selectMethod = (methodId: string) => {
     selectedMethod.value = methodId;
     selectedCard.value = ''; // Reset card selection when changing method
     emit('update:formData', { paymentMethod: methodId, selectedCard: '' });
-    
+
     // If wallet is selected, automatically proceed to next step
     if (methodId === 'wallet') {
         // Small delay to ensure form data is updated
@@ -138,8 +143,8 @@ const canProceed = computed(() => {
             <div class="lg:col-span-2 space-y-6">
                 <!-- Payment Method Selection -->
                 <div class="bg-white rounded-xl border border-gray-light overflow-hidden">
-                    <div class="bg-premium-column px-6 py-4 border-b border-gray-light">
-                        <h2 class="text-nlarge font-semibold text-black-light">Select payment method</h2>
+                    <div class="bg-premium-column px-6 py-3 border-b border-gray-light">
+                        <h2 class="text-normal font-medium text-black-light">Select payment method</h2>
                     </div>
 
                     <div class="p-6">
@@ -149,9 +154,9 @@ const canProceed = computed(() => {
                                 <div @click="selectMethod('wallet')" class="cursor-pointer flex items-center mb-4">
                                     <h3 class="text-black-light text-normal flex-1">My Wallet</h3>
                                 </div>
-                                <div v-if="selectedMethod === 'wallet'" class="pl-0 mb-4 transition-all duration-300">
+                                <div class="pl-0 mb-4 transition-all duration-300">
                                     <div
-                                        class="bg-blue-50 p-4 rounded-lg flex items-center justify-center my-5 w-20 h-20">
+                                        class="bg-blue-50 p-2 rounded-lg flex items-center justify-center my-4 w-16 h-16">
                                         <!-- Wallet SVG -->
                                         <img :src="asset('web/images/WALLET.png')" alt="wallet" />
 
@@ -166,14 +171,13 @@ const canProceed = computed(() => {
                                     <h3 class="text-black-light text-normal flex-1">Credit card</h3>
                                 </div>
 
-                                <div v-if="selectedMethod === 'credit_card'"
-                                    class="pl-0 mb-4 transition-all duration-300">
-                                    <div class="flex space-x-8 my-5 ">
+                                <div class="pl-0 mb-4 transition-all duration-300">
+                                    <div class="flex space-x-6 my-4 ">
                                         <!-- Mastercard Selection -->
                                         <div @click.stop="selectCard('credit_card', 'mastercard')"
                                             class="cursor-pointer flex flex-col items-center space-y-2">
                                             <div
-                                                :class="['w-20 h-20 flex items-center justify-center rounded-xl transition-all', selectedCard === 'mastercard' ? 'bg-orange-50 border-2 border-orange-200' : 'bg-gray-50 border border-gray-100']">
+                                                :class="['w-16 h-16 flex items-center justify-center rounded-xl transition-all', selectedCard === 'mastercard' ? 'bg-orange-50 border-2 border-orange-200' : 'bg-gray-50 border border-gray-100']">
                                                 <!-- Mastercard SVG -->
                                                 <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none"
                                                     xmlns="http://www.w3.org/2000/svg">
@@ -188,7 +192,7 @@ const canProceed = computed(() => {
                                         <div @click.stop="selectCard('credit_card', 'visa')"
                                             class="cursor-pointer flex flex-col items-center space-y-2">
                                             <div
-                                                :class="['w-20 h-20 flex items-center justify-center rounded-xl transition-all', selectedCard === 'visa' ? 'bg-blue-50 border-2 border-blue-200' : 'bg-gray-50 border border-gray-100']">
+                                                :class="['w-16 h-16 flex items-center justify-center rounded-xl transition-all', selectedCard === 'visa' ? 'bg-blue-50 border-2 border-blue-200' : 'bg-gray-50 border border-gray-100']">
                                                 <!-- Visa SVG -->
                                                 <img :src="asset('web/images/visa.png')" alt="" />
 
@@ -206,14 +210,13 @@ const canProceed = computed(() => {
                                     <h3 class="text-black-light text-normal flex-1">Debit card</h3>
                                 </div>
 
-                                <div v-if="selectedMethod === 'debit_card'"
-                                    class="pl-0 mb-4 transition-all duration-300">
-                                    <div class="flex space-x-8 my-5">
+                                <div class="pl-0 mb-4 transition-all duration-300">
+                                    <div class="flex space-x-8 my-4">
                                         <!-- Mastercard Selection -->
                                         <div @click.stop="selectCard('debit_card', 'debit_mastercard')"
                                             class="cursor-pointer flex flex-col items-center space-y-2">
                                             <div
-                                                :class="['w-20 h-20 flex items-center justify-center rounded-xl transition-all', selectedCard === 'debit_mastercard' ? 'bg-orange-50 border-2 border-orange-200' : 'bg-gray-50 border border-gray-100']">
+                                                :class="['w-16 h-16 flex items-center justify-center rounded-xl transition-all', selectedCard === 'debit_mastercard' ? 'bg-orange-50 border-2 border-orange-200' : 'bg-gray-50 border border-gray-100']">
                                                 <!-- Mastercard SVG -->
                                                 <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none"
                                                     xmlns="http://www.w3.org/2000/svg">
@@ -230,7 +233,7 @@ const canProceed = computed(() => {
                                         <div @click.stop="selectCard('debit_card', 'visa_debit')"
                                             class="cursor-pointer flex flex-col items-center space-y-2">
                                             <div
-                                                :class="['w-20 h-20 flex items-center justify-center rounded-xl transition-all', selectedCard === 'visa_debit' ? 'bg-blue-50 border-2 border-blue-200' : 'bg-gray-50 border border-gray-100']">
+                                                :class="['w-16 h-16 flex items-center justify-center rounded-xl transition-all', selectedCard === 'visa_debit' ? 'bg-blue-50 border-2 border-blue-200' : 'bg-gray-50 border border-gray-100']">
                                                 <!-- Visa SVG -->
                                                 <img :src="asset('web/images/visa.png')" alt="" />
 
@@ -247,7 +250,7 @@ const canProceed = computed(() => {
                         <!-- Pay Now Button -->
                         <div class="mt-12 mb-5 flex justify-center">
                             <button @click="handleNext" :disabled="!canProceed"
-                                class="px-25 py-3 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-black-light font-semibold rounded-md transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2">
+                                class=" w-48 py-1.5 bg-gray-200   disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed bgc-green text-white font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2">
                                 Pay now
                             </button>
                         </div>
@@ -265,7 +268,7 @@ const canProceed = computed(() => {
 
             <!-- Right Column - Shopping Cart -->
             <div class="lg:col-span-1">
-                <CartSummary :items="cartItems" :total="total" :currency="currency" />
+                <CartSummary :items="cartItems" :total="total" :currency="currency" :adProduct="adProduct" />
             </div>
         </div>
     </div>

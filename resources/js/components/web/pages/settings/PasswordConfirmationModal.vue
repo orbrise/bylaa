@@ -87,7 +87,7 @@ watch(() => props.isOpen, (newValue) => {
                         v-model="password" 
                         type="password" 
                         placeholder="Enter your password"
-                        class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent"
+                        class="w-full px-4 py-2.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent"
                         @keyup.enter="confirmPassword"
                         autofocus />
                     <p v-if="error" class="mt-1 text-xsmall text-red-500">{{ error }}</p>

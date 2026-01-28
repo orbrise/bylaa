@@ -4,6 +4,20 @@ import { useRoute } from '@/composables/useRoute';
 
 const { route } = useRoute();
 
+interface AdPackage {
+    id: number;
+    type: 'top' | 'pole' | 'gallery';
+    title: string;
+    duration?: string;
+    price: number;
+}
+
+interface AdProduct {
+    title: string;
+    image: string;
+    packages: AdPackage[];
+}
+
 interface CartItem {
     id: number;
     title: string;
@@ -16,6 +30,7 @@ interface Props {
     items?: CartItem[];
     total?: number;
     currency?: string;
+    adProduct?: AdProduct;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -32,20 +47,20 @@ const formatPrice = (price: number) => {
 <template>
     <div class="space-y-4 lg:w-sm md:w-full w-full">
         <div class="bg-white rounded-xl border border-gray-lightest overflow-hidden">
-            <div class="bg-premium-column p-6 border-b border-gray-lightest flex items-center justify-between">
-                <h3 class="text-nlarge font-semibold text-black-light">Shopping Cart</h3>
+            <div class="bg-premium-column p-3 border-b border-gray-lightest flex items-center justify-between">
+                <h3 class="text-normal font-medium text-black-light">Shopping Cart</h3>
                 <Link :href="route('cart')" class="text-small text-black-light hover:text-gray-900">
                     Edit
                 </Link>
             </div>
 
-            <div class="p-6">
+            <div class="p-4">
                 <div class="space-y-4 mb-6">
                     <div v-for="item in items" :key="item.id" class="flex items-start justify-between">
-                        <div class="flex items-start space-x-3 flex-1">
+                        <div class="flex items-start space-x-2 flex-1">
                             <!-- Premium Icon -->
                             <div
-                                class="w-8 h-8 flex items-center justify-center rounded-full bg-blue text-white shrink-0 mt-0.5">
+                                class="w-6 h-6 flex items-center justify-center rounded-full bg-blue text-white shrink-0 mt-0.5">
                                 <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
                                     xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                                     <rect width="35" height="35" rx="17.5" fill="#237CCA" />
@@ -54,18 +69,41 @@ const formatPrice = (price: number) => {
                                         fill="white" />
                                 </svg>
                             </div>
-                            <p class="text-sm text-black-light pt-1">{{ item.description || item.title }}
+                            <p class="text-xsmall w-48 text-black-light pt-1">{{ item.description || item.title }}
                             </p>
                         </div>
-                        <span class="text-normal font-bold text-light-blue ml-4 pt-1">{{ formatPrice(item.price)
+                        <span class="text-nsmall font-medium text-light-blue ml-4 pt-1">{{ formatPrice(item.price)
                             }}</span>
                     </div>
+
+                    <!-- Compact Ad Product Summary -->
+                    <div v-if="adProduct" class="mt-4 pt-4 border-t border-gray-lightest">
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-16 h-16 bg-white border border-gray-100 rounded-sm overflow-hidden shrink-0 flex items-center justify-center">
+                                <img :src="adProduct.image" :alt="adProduct.title"
+                                    class="max-w-full max-h-full object-contain" />
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xsmall font-medium text-black-light truncate mb-1">"{{ adProduct.title
+                                }}"</p>
+                                <div class="space-y-0.5">
+                                    <p v-for="pkg in adProduct.packages" :key="pkg.id"
+                                        class="text-xxsmall text-gray-normal flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-blue"></span>
+                                        {{ pkg.title }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="pt-6 border-t border-gray-lightest">
                     <div class="flex items-center justify-between">
-                        <span class="text-nlarge font-semibold text-black-light">Total</span>
-                        <span class="text-nlarge font-bold text-light-blue">{{ formatPrice(total) }}</span>
+                        <span class="text-normal font-medium text-black-light">Total</span>
+                        <span class="text-nsmall font-semibold text-light-blue">{{ formatPrice(total) }}</span>
                     </div>
                 </div>
             </div>

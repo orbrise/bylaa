@@ -26,28 +26,28 @@
                             <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-8">
                                 <div class="w-full md:w-92">
                                     <input v-model="form.name" type="text" placeholder="Enter your name" required
-                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-black-dark placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20" />
                                 </div>
 
                                 <div class="w-full md:w-92">
                                     <input v-model="form.enquiry" type="text" placeholder="Enquiry about" required
-                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-black-dark placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20" />
                                 </div>
                             </div>
                             <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-8">
                                 <div class="w-full md:w-92">
                                     <input v-model="form.email" type="email" placeholder="Enter your email" required
-                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-black-dark placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20" />
                                 </div>
                                 <div class="w-full md:w-92">
                                     <input v-model="form.phone" type="tel" placeholder="Enter your contact number"
                                         required
-                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                                        class="w-full rounded-sm border border-grey-lightest bg-white px-3 py-1.5 text-black-dark placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20" />
                                 </div>
                             </div>
                             <div class="w-full max-w-3xl mx-auto">
                                 <textarea v-model="form.message" rows="6" placeholder="Enter your message" required
-                                    class="w-full rounded-sm border border-grey-lightest bg-white px-4 py-2 text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 resize-none"></textarea>
+                                    class="w-full rounded-sm border border-grey-lightest bg-white px-4 py-2 text-black-dark placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 resize-none"></textarea>
                             </div>
 
                         </form>
@@ -85,10 +85,10 @@
                                             </svg>
 
                                         </div>
-                                        <div>
+                                        <div class="leading-0">
                                             <p class="text-nsmall text-black-dark">Hotline:</p>
                                             <a href="tel:+971557648438"
-                                                class="text-small font-medium text-black-light hover:text-brand-600">
+                                                class="text-small text-black-light hover:text-blue">
                                                 +971 55 764 8438
                                             </a>
                                         </div>
@@ -107,10 +107,10 @@
                                             </svg>
 
                                         </div>
-                                        <div>
+                                        <div class="leading-0">
                                             <p class="text-nsmall text-black-dark">SMS / Whatsapp:</p>
                                             <a href="https://wa.me/971557648438" target="_blank"
-                                                class="text-small font-medium text-black-light hover:text-brand-600">
+                                                class="text-small  text-black-light hover:text-blue">
                                                 +971 55 764 8438
                                             </a>
                                         </div>
@@ -128,10 +128,10 @@
                                             </svg>
 
                                         </div>
-                                        <div>
+                                        <div class="leading-0">
                                             <p class="text-nsmall text-black-dark">Email:</p>
                                             <a href="mailto:support@bylaa.com"
-                                                class="text-small font-medium text-black-light hover:text-brand-600">
+                                                class="text-small text-black-light hover:text-blue">
                                                 support@bylaa.com
                                             </a>
                                         </div>

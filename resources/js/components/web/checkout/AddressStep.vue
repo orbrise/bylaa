@@ -197,7 +197,7 @@ const canProceed = computed(() => {
                 </div>
                 <div class="flex justify-center mt-10 mx-auto">
                     <button @click="handleNext" :disabled="!canProceed"
-                        class="px-8 py-3 bg-gray-200  disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-white bgc-green font-medium rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center">
+                        class="px-8 py-3 bg-gray-200  disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-white bgc-green font-medium rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center">
                         Select this address
                     </button>
                 </div>
@@ -248,7 +248,7 @@ const canProceed = computed(() => {
                             </Label>
                             <select id="emirate" v-model="form.emirate"
                                 @change="updateField('emirate', ($event.target as HTMLSelectElement).value)"
-                                class="w-full h-10 rounded-sm  text-gray-light border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-[3px] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
+                                class="w-full h-10 rounded-sm  text-gray-light border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-1 appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
                                 <option value="">Please select</option>
                                 <option v-for="emirate in emirates" :key="emirate.id" :value="emirate.name">
                                     {{ emirate.name }}
@@ -300,7 +300,7 @@ const canProceed = computed(() => {
                             </Label>
                             <select id="country" v-model="form.country"
                                 @change="updateField('country', ($event.target as HTMLSelectElement).value)"
-                                class="w-full h-10 rounded-sm border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-[3px] appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
+                                class="w-full h-10 rounded-sm border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-1 appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
                                 <option v-for="country in countries" :key="country.id" :value="country.name">
                                     {{ country.name }}
                                 </option>
@@ -313,7 +313,7 @@ const canProceed = computed(() => {
                 <!-- Next Button -->
                 <div class="mt-9 flex justify-center">
                     <button @click="handleNext" :disabled="!canProceed"
-                        class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                        class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
                         Select payment method
                     </button>
                 </div>

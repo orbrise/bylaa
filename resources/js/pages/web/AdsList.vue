@@ -64,8 +64,13 @@ const buttons = [
     { text: 'Premium Cars' }
 ];
 
+const isCarsSubcategory = computed(() => {
+    return props.slug === 'cars' || props.category?.slug === 'cars';
+});
+
 const showNotificationModal = ref(true);
 </script>
+
 
 <template>
     <WebLayout>
@@ -94,7 +99,8 @@ const showNotificationModal = ref(true);
                             </button>
                         </div>
                         <!--Spotlight-->
-                        <SpotlightSpace class="mb-6" />
+                        <SpotlightSpace v-if="isCarsSubcategory" class="mb-6" />
+
 
                         <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
                     </div>

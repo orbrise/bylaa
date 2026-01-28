@@ -64,7 +64,7 @@ const saveAbout = async () => {
             </span>
         </div>
         <textarea v-model="aboutText" :maxlength="maxChars" rows="3"
-            class="w-full px-4 py-2.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent resize-none"></textarea>
+            class="w-full px-4 py-2.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent resize-none"></textarea>
         <p class="text-xsmall text-gray-lighter mt-2">
             This info is shown on your public profile "About Omerkhalid"
         </p>

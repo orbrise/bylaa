@@ -152,7 +152,7 @@ const saveAddress = async () => {
             <div>
                 <label for="street" class="block text-nsmall font-medium text-black-light mb-2">Street</label>
                 <input id="street" v-model="street" type="text"
-                    class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                    class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
             </div>
 
             <!-- Postcode and City -->
@@ -160,13 +160,13 @@ const saveAddress = async () => {
                 <div>
                     <label for="postcode" class="block text-nsmall font-medium text-black-light mb-2">Postcode</label>
                     <input id="postcode" v-model="postcode" type="text"
-                        class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                        class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <div>
                     <label for="city" class="block text-nsmall font-medium text-black-light mb-2">City</label>
                     <div class="relative">
                         <input id="city" v-model="city" type="text"
-                            class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                            class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                         <button type="button" @click="useCurrentLocation"
                             class="absolute right-3 top-1/2 -translate-y-1/2 text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5">
                             Use current location
@@ -189,7 +189,7 @@ const saveAddress = async () => {
                 <div>
                     <label for="country" class="block text-nsmall font-medium text-black-light mb-2">Country</label>
                     <select id="country" v-model="countryId"
-                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent">
+                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent">
                         <option :value="null">Select Country</option>
                         <option v-for="country in props.countries" :key="country.id" :value="country.id">
                             {{ country.name }}
@@ -199,7 +199,7 @@ const saveAddress = async () => {
                 <div>
                     <label for="state" class="block text-nsmall font-medium text-black-light mb-2">State</label>
                     <select id="state" v-model="stateId" :disabled="!countryId || isLoadingStates"
-                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed">
                         <option :value="null">Select State</option>
                         <option v-for="state in states" :key="state.id" :value="state.id">
                             {{ state.name }}
@@ -212,14 +212,14 @@ const saveAddress = async () => {
             <div>
                 <label for="website" class="block text-nsmall font-medium text-black-light mb-2">Website</label>
                 <input id="website" v-model="website" type="url"
-                    class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                    class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
             </div>
 
             <!-- Contact Number -->
             <div>
                 <label for="phone_number" class="block text-nsmall font-medium text-black-light mb-2">Contact Number</label>
                 <input id="phone_number" v-model="phoneNumber" type="tel"
-                    class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent"
+                    class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent"
                     placeholder="Enter your contact number" />
             </div>
 

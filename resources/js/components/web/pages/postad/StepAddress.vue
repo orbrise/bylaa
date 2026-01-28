@@ -50,20 +50,20 @@ const localData = computed({
                 <input :value="localData.address"
                     @input="updateField('address', ($event.target as HTMLInputElement).value)" type="text"
                     placeholder="e.g., 56989, Boma, street 1"
-                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200" />
             </div>
             <div>
                 <label class="block text-small text-gray-dark">City</label>
                 <input :value="localData.city" @input="updateField('city', ($event.target as HTMLInputElement).value)"
                     type="text" placeholder="Enter city"
-                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200" />
             </div>
             <div>
                 <label class="block text-small text-gray-dark">Postal Code</label>
                 <input :value="localData.postalCode"
                     @input="updateField('postalCode', ($event.target as HTMLInputElement).value)" type="text"
                     placeholder="Enter postal code"
-                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200" />
             </div>
             <p class=" mt-2 text-small text-gray-dark">
                 Please ensure the city is correct. You cannot change it later, even with a Premium Feature.

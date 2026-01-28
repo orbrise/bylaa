@@ -65,7 +65,7 @@ const saveImprint = async () => {
         <div class="space-y-4">
             <div class="mb-3">
                 <textarea id="imprintName" v-model="imprintName" type="text" rows="2"
-                    class="w-full px-4 py-2.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-2 focus:ring-orange focus:border-transparent" />
+                    class="w-full px-4 py-2.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
             </div>
             <p class="text-xsmall text-gray-lighter">
                 Your imprint information is publicly visible on your profile page<br> What should I take note of
