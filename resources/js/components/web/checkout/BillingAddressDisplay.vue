@@ -37,9 +37,9 @@ const handleChange = () => {
 
         <!-- Content -->
         <div class="p-3">
-            <div v-if="address" class="text-nsmall text-black-light space-y-1">
-                <p v-if="address.company" class="font-semibold">{{ address.company }}</p>
-                <p v-if="address.firstName || address.lastName" class="font-semibold">
+            <div v-if="address" class="text-nsmall text-black-dark space-y-1">
+                <p v-if="address.company" class="">{{ address.company }}</p>
+                <p v-if="address.firstName || address.lastName" class="">
                     {{ address.firstName }} {{ address.lastName }}
                 </p>
                 <p v-if="address.street">{{ address.street }}</p>

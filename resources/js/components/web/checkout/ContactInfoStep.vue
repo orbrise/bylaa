@@ -78,45 +78,45 @@ const canProceed = computed(() => {
             <div class="space-y-4">
                 <!-- Company Name -->
                 <div>
-                    <Label for="companyName" class="text-sm  text-black-light mb-2 block">
+                    <Label for="companyName" class="text-sm  text-black-dark mb-1 block ">
                         Company name
                     </Label>
                     <Input id="companyName" v-model="form.companyName"
                         @update:model-value="updateField('companyName', $event)" type="text"
-                        class="w-full rounded-sm  border-gray-normal text-gray-light" placeholder="" />
+                        class="w-full rounded-sm  border-gray-normal text-black-dark" placeholder="" />
                     <InputError :message="errors?.companyName" />
                 </div>
 
                 <!-- Last Name -->
                 <div>
-                    <Label for="lastName" class="text-sm  text-black-light mb-2 block">
+                    <Label for="lastName" class="text-sm  text-black-dark mb-1 block">
                         Last name<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="lastName" v-model="form.lastName" @update:model-value="updateField('lastName', $event)"
-                        type="text" required class="w-full rounded-sm  border-gray-normal text-gray-light"
+                        type="text" required class="w-full rounded-sm  border-gray-normal text-black-dark"
                         placeholder="" />
                     <InputError :message="errors?.lastName" />
                 </div>
 
                 <!-- Postcode -->
                 <div>
-                    <Label for="postcode" class="text-sm  text-black-light mb-2 block">
+                    <Label for="postcode" class="text-sm  text-black-dark mb-1 block">
                         Postcode<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="postcode" v-model="form.postcode" @update:model-value="updateField('postcode', $event)"
-                        type="text" required class="w-full rounded-sm  border-gray-normal text-gray-light "
+                        type="text" required class="w-full rounded-sm  border-gray-normal text-black-dark "
                         placeholder="" />
                     <InputError :message="errors?.postcode" />
                 </div>
 
                 <!-- Emirate -->
                 <div>
-                    <Label for="emirate" class="text-sm  text-black-light mb-2 block">
+                    <Label for="emirate" class="text-sm  text-black-dark mb-1 block">
                         Emirate
                     </Label>
                     <select id="emirate" v-model="form.emirate"
                         @change="updateField('emirate', ($event.target as HTMLSelectElement).value)"
-                        class="w-full h-10 rounded-sm  text-gray-light border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-1 appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
+                        class="w-full h-10 rounded-sm  text-black-dark border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-black-500/50 focus-visible:ring-1 appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
                         <option value="">Please select</option>
                         <option v-for="emirate in emirates" :key="emirate.id" :value="emirate.name">
                             {{ emirate.name }}
@@ -130,44 +130,44 @@ const canProceed = computed(() => {
             <div class="space-y-4">
                 <!-- First Name -->
                 <div>
-                    <Label for="firstName" class="text-sm  text-black-light mb-2 block">
+                    <Label for="firstName" class="text-sm  text-black-dark mb-1 block">
                         First name<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="firstName" v-model="form.firstName"
                         @update:model-value="updateField('firstName', $event)" type="text" required
-                        class="w-full rounded-sm  border-gray-normal text-gray-light" placeholder="" />
+                        class="w-full rounded-sm  border-gray-normal text-black-dark" placeholder="" />
                     <InputError :message="errors?.firstName" />
                 </div>
 
                 <!-- Street, house number -->
                 <div>
-                    <Label for="street" class="text-sm text-black-light mb-2 block">
+                    <Label for="street" class="text-sm text-black-dark mb-1 block">
                         Street, house number<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="street" v-model="form.street" @update:model-value="updateField('street', $event)"
-                        type="text" required class="w-full rounded-sm  border-gray-normal text-gray-light "
+                        type="text" required class="w-full rounded-sm  border-gray-normal text-black-dark "
                         placeholder="" />
                     <InputError :message="errors?.street" />
                 </div>
 
                 <!-- City -->
                 <div>
-                    <Label for="city" class="text-sm text-black-light mb-2 block">
+                    <Label for="city" class="text-sm text-black-dark mb-1 block">
                         City<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="city" v-model="form.city" @update:model-value="updateField('city', $event)" type="text"
-                        required class="w-full rounded-sm  border-gray-normal text-gray-light " placeholder="" />
+                        required class="w-full rounded-sm  border-gray-normal text-black-dark " placeholder="" />
                     <InputError :message="errors?.city" />
                 </div>
 
                 <!-- Country -->
                 <div>
-                    <Label for="country" class="text-sm  text-black-light mb-2 block">
+                    <Label for="country" class="text-sm  text-black-dark mb-1 block">
                         Country
                     </Label>
                     <select id="country" v-model="form.country"
                         @change="updateField('country', ($event.target as HTMLSelectElement).value)"
-                        class="w-full h-10 rounded-sm border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-blue-500/50 focus-visible:ring-1 appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
+                        class="w-full h-10 rounded-sm border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none  focus-visible:ring-black-500/50 focus-visible:ring-1 appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2%204L6%208L10%204%22%20stroke%3D%22%23374151%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-[length:12px_12px] bg-[right_12px_center] bg-no-repeat pr-10">
                         <option v-for="country in countries" :key="country.id" :value="country.name">
                             {{ country.name }}
                         </option>

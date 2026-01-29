@@ -206,27 +206,27 @@ const selectCountry = (country: string) => {
                 </div>
 
                 <!-- Right: Login / User (small) -->
-                <div class="flex w-1/3 items-center justify-end gap-2">
+                <div class="flex w-1/3 items-center justify-end gap-2 ">
                     <!-- Cart icon (when logged in) -->
                     <Link v-if="isLoggedIn" :href="route('cart')"
-                        class="relative flex h-8 w-8 items-center justify-center rounded-md border border-gray-light text-gray-700 transition-colors hover:bg-gray-50"
+                        class="relative flex h-8 w-8 items-center justify-center rounded-md border border-gray-light text-white transition-colors bgc-orange"
                         :aria-label="`Cart (${cartCount} item${cartCount !== 1 ? 's' : ''})`">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
                         <span v-if="cartCount > 0"
-                            class="absolute -right-1 -top-1 z-10 flex h-4 min-w-4 bg-blue-600 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white"
-                            >
+                            class="absolute -right-1 -top-1 z-10 flex h-4 min-w-4 bg-blue-600 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white">
                             {{ cartCount > 99 ? '99+' : cartCount }}
                         </span>
                     </Link>
                     <div v-if="isLoggedIn" class="relative">
                         <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                             class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-small px-2 py-1">
-                            <div class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold text-sm">
+                            <div
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold text-sm">
                                 {{ userAvatarInitial }}
-                                
+
                             </div>
                             <svg class="h-3 w-3 text-gray-700 transition-transform"
                                 :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
@@ -234,15 +234,11 @@ const selectCountry = (country: string) => {
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 9l-7 7-7-7" />
                             </svg>
-                           
+
                         </button>
-                        <UserDropdownMenu 
-                            :is-open="isUserMenuOpen"
-                            :user-name="userName"
-                            :user-avatar-initial="userAvatarInitial"
-                            :user-email="userEmail"
-                            @close="isUserMenuOpen = false"
-                        />
+                        <UserDropdownMenu :is-open="isUserMenuOpen" :user-name="userName"
+                            :user-avatar-initial="userAvatarInitial" :user-email="userEmail"
+                            @close="isUserMenuOpen = false" />
                     </div>
 
                     <div v-else class="flex items-center">
@@ -273,7 +269,7 @@ const selectCountry = (country: string) => {
                 <div class="flex items-center gap-5">
                     <!-- Cart icon (when logged in) -->
                     <Link v-if="isLoggedIn" :href="route('cart')"
-                        class="relative flex h-9 w-9 items-center justify-center rounded-md border border-gray-light text-gray-700 transition-colors hover:bg-gray-50"
+                        class="relative flex h-9 w-10 items-center justify-center rounded-md border border-gray-light text-white transition-colors bgc-orange"
                         :aria-label="`Cart (${cartCount} item${cartCount !== 1 ? 's' : ''})`">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -289,7 +285,7 @@ const selectCountry = (country: string) => {
                     <div v-if="isLoggedIn" class="relative" ref="userMenuRef">
                         <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                             class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium px-2 py-1">
-                           
+
                             <span class="text-medium hidden  text-gray-700 md:block">{{ userName }}</span>
                             <svg class="h-4 w-4 text-gray-700 transition-transform"
                                 :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
@@ -298,13 +294,9 @@ const selectCountry = (country: string) => {
                                     d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <UserDropdownMenu 
-                            :is-open="isUserMenuOpen"
-                            :user-name="userName"
-                            :user-avatar-initial="userAvatarInitial"
-                            :user-email="userEmail"
-                            @close="isUserMenuOpen = false"
-                        />
+                        <UserDropdownMenu :is-open="isUserMenuOpen" :user-name="userName"
+                            :user-avatar-initial="userAvatarInitial" :user-email="userEmail"
+                            @close="isUserMenuOpen = false" />
                     </div>
 
                     <!-- Login Button (when not logged in) -->

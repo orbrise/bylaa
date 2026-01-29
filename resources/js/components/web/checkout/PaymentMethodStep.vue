@@ -166,25 +166,25 @@ const canProceed = computed(() => {
                     <div class="p-6">
                         <div class="space-y-6">
                             <!-- My Wallet -->
-                            <div class="group rounded-xl border-2 p-4 transition-all"
-                                :class="selectedMethod === 'wallet' ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/50' : 'border-transparent'">
+                            <div class="group rounded-xl border  p-4 transition-all"
+                                :class="selectedMethod === 'wallet' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
                                 <div class=" flex items-center mb-4">
                                     <h3 class="text-black-light text-normal flex-1">My Wallet</h3>
-                                    
+
                                 </div>
                                 <div class="pl-0 mb-4 transition-all duration-300">
                                     <div class="cursor-pointer" @click="selectMethod('wallet')">
-                                    <div
-                                        class="relative bg-blue-50 p-2 rounded-lg flex items-center justify-center my-4 w-16 h-16">
-                                        <!-- Wallet SVG -->
-                                        <img :src="asset('web/images/WALLET.png')" alt="wallet" />
-                                        <!-- Balance badge over wallet image -->
-                                        <span
-                                            class="absolute -bottom-1 left-1/2 -translate-x-1/2 min-w-[3.5rem] px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-white bg-blue-600 shadow-sm whitespace-nowrap">
-                                            {{ formatPrice(walletBalanceDisplay, walletCurrencyDisplay) }}
-                                        </span>
+                                        <div
+                                            class="relative bg-blue-50 p-2 rounded-lg flex items-center justify-center my-4 w-16 h-16">
+                                            <!-- Wallet SVG -->
+                                            <img :src="asset('web/images/WALLET.png')" alt="wallet" />
+                                            <!-- Balance badge over wallet image -->
+                                            <span
+                                                class="absolute -top-2 right-0  translate-x-1/2 min-w-[3.5rem] px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-white bg-blue-600 shadow-sm whitespace-nowrap">
+                                                {{ formatPrice(walletBalanceDisplay, walletCurrencyDisplay) }}
+                                            </span>
+                                        </div>
                                     </div>
-                                      </div>
                                     <p v-if="walletInsufficient" class="text-xsmall text-amber-600 mt-2">
                                         Your wallet balance is less than the order total. Top up to pay with wallet.
                                     </p>
@@ -193,8 +193,8 @@ const canProceed = computed(() => {
                             </div>
 
                             <!-- Credit Card -->
-                            <div class="group rounded-xl border-2 p-4 transition-all"
-                                :class="selectedMethod === 'credit_card' ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/50' : 'border-transparent'">
+                            <div class="group rounded-xl border p-4 transition-all"
+                                :class="selectedMethod === 'credit_card' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
                                 <div @click="selectMethod('credit_card')" class="cursor-pointer flex items-center pt-2">
                                     <h3 class="text-black-light text-normal flex-1">Credit card</h3>
                                 </div>
@@ -233,8 +233,8 @@ const canProceed = computed(() => {
                             </div>
 
                             <!-- Debit Card -->
-                            <div class="group rounded-xl border-2 p-4 transition-all"
-                                :class="selectedMethod === 'debit_card' ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/50' : 'border-transparent'">
+                            <div class="group rounded-xl border p-4 transition-all"
+                                :class="selectedMethod === 'debit_card' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
                                 <div @click="selectMethod('debit_card')" class="cursor-pointer flex items-center pt-2">
                                     <h3 class="text-black-light text-normal flex-1">Debit card</h3>
                                 </div>
@@ -278,13 +278,12 @@ const canProceed = computed(() => {
 
                         <!-- Pay Now Button (enabled only when payment method selected and valid) -->
                         <div class="mt-12 mb-5 flex justify-center">
-                            <button @click="handleNext" :disabled="!canProceed"
-                                :class="[
-                                    'w-48 py-1.5 font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2',
-                                    canProceed
-                                        ? 'bgc-green text-white focus:ring-green-500 cursor-pointer'
-                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed focus:ring-gray-300'
-                                ]">
+                            <button @click="handleNext" :disabled="!canProceed" :class="[
+                                'w-48 py-1.5 font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-offset-2',
+                                canProceed
+                                    ? 'bgc-green text-white focus:ring-green-500 cursor-pointer'
+                                    : 'bg-gray-200 text-gray-400 cursor-not-allowed focus:ring-gray-300'
+                            ]">
                                 Pay now
                             </button>
                         </div>
