@@ -120,7 +120,7 @@ const processedPackages = computed(() => {
         <div class="border-t border-gray-lightest pt-4 flex gap-3">
             <!-- Product Image Section -->
             <div
-                class="relative w-36 h-36 bg-white rounded-sm  flex items-center justify-center overflow-hidden shrink-0">
+                class="relative w-34 h-34 bg-white rounded-sm  flex items-center justify-center overflow-hidden shrink-0">
                 <img :src="product.image" :alt="product.title" class="max-w-full max-h-full object-contain" />
 
                 <!-- Navigation Arrows (Static for UI) -->
@@ -139,22 +139,21 @@ const processedPackages = computed(() => {
             </div>
 
             <!-- Package List Section -->
-            <div class="grow space-y-8">
+            <div class="grow space-y-8 py-2">
                 <div v-for="(item, idx) in processedPackages" :key="idx"
                     class="border-b border-gray-lightest last:border-b">
                     <template v-if="item.isGroup">
                         <div v-for="pkg in item.items" :key="pkg.id"
-                            :class="[pkg.type === 'pole' ? 'py-0.5' : 'py-1', 'flex items-center justify-between']">
+                            :class="[pkg.type === 'pole' ? 'py-0.5' : 'pb-4', 'flex items-center justify-between']">
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
-                                <div
-                                    :style="getPackageIconStyle(pkg)"
+                                <div :style="getPackageIconStyle(pkg)"
                                     :class="[pkg.type === 'pole' ? 'w-4 h-4 ml-1.5' : 'w-7 h-7', 'rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden']">
                                     <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
                                         class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
-                                    <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
-                                        class="w-full h-full object-contain" />
-                                    <span v-else class="font-semibold leading-none"
+                                    <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)"
+                                        :alt="pkg.title" class="w-full h-full object-contain" />
+                                    <span v-else class="text-large font-semibold leading-none"
                                         :class="pkg.type === 'pole' ? 'text-[8px]' : 'text-[10px]'">
                                         {{ firstLetter(pkg.title) }}
                                     </span>
@@ -170,16 +169,13 @@ const processedPackages = computed(() => {
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3">
-                                <span class="text-nsmall  text-black-light">
+                            <div class="flex items-center gap-2">
+                                <span class="text-nsmall   text-black-light">
                                     {{ pkg.type === 'pole' ? '+' : '' }} {{ formatPrice(pkg.price) }}
                                 </span>
-                                <button
-                                    v-if="onRemovePackage"
-                                    type="button"
-                                    class="w-5 h-5 rounded-full bgc-gray-dark flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
-                                    aria-label="Remove package"
-                                    @click="onRemovePackage(pkg)">
+                                <button v-if="onRemovePackage" type="button"
+                                    class="w-5 h-5 rounded-full bgc-orange flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
+                                    aria-label="Remove package" @click="onRemovePackage(pkg)">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M6 18L18 6M6 6l12 12" />
@@ -192,13 +188,12 @@ const processedPackages = computed(() => {
                         <div class="flex items-center justify-between pb-4">
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
-                                <div
-                                    :style="getPackageIconStyle(item.pkg)"
+                                <div :style="getPackageIconStyle(item.pkg)"
                                     class="w-7 h-7 rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
                                     <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="processSvgIcon(item.pkg.icon)"
-                                        class="flex items-center justify-center w-full h-full [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto" />
-                                    <img v-else-if="packageIconUrl(item.pkg.icon)" :src="packageIconUrl(item.pkg.icon)" :alt="item.pkg.title"
-                                        class="w-full h-full object-contain" />
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-5 [&>svg]:h-5  [&>svg]:block [&>svg]:m-auto" />
+                                    <img v-else-if="packageIconUrl(item.pkg.icon)" :src="packageIconUrl(item.pkg.icon)"
+                                        :alt="item.pkg.title" class="w-full h-full object-contain" />
                                     <span v-else class="font-semibold text-[10px] leading-none">
                                         {{ firstLetter(item.pkg.title) }}
                                     </span>
@@ -214,16 +209,13 @@ const processedPackages = computed(() => {
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2">
                                 <span class="text-nsmall  text-black-light">
                                     {{ formatPrice(item.pkg.price) }}
                                 </span>
-                                <button
-                                    v-if="onRemovePackage"
-                                    type="button"
-                                    class="w-5 h-5 rounded-full bgc-gray-dark flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
-                                    aria-label="Remove package"
-                                    @click="onRemovePackage(item.pkg)">
+                                <button v-if="onRemovePackage" type="button"
+                                    class="w-5 h-5 rounded-full bgc-orange flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
+                                    aria-label="Remove package" @click="onRemovePackage(item.pkg)">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M6 18L18 6M6 6l12 12" />

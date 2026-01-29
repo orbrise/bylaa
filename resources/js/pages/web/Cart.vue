@@ -103,28 +103,26 @@ const subscriptionCartItems = computed(() =>
                     <!-- Cart Header -->
                     <div class="flex items-center justify-between px-4 py-2.5 border-gray-200 bg-premium-column">
                         <h2 class="text-normal font-medium text-black-light">Shopping cart</h2>
-                       
+
                     </div>
 
                     <!-- Cart Items: ad_package → AdProductAccount design -->
                     <div v-if="adPackageCartItems.length > 0" class="px-8 pt-4 space-y-6">
-                        <AdProductAccount
-                            v-for="item in adPackageCartItems"
-                            :key="item.id"
-                            :product="item.product!"
-                            :packages="item.packages!"
-                            :currency="item.currency || currency"
-                            :on-remove-package="item.ad_id ? (pkg) => removePackage(item, pkg) : undefined"
-                        />
+                        <AdProductAccount v-for="item in adPackageCartItems" :key="item.id" :product="item.product!"
+                            :packages="item.packages!" :currency="item.currency || currency"
+                            :on-remove-package="item.ad_id ? (pkg) => removePackage(item, pkg) : undefined" />
                     </div>
 
                     <!-- Subscription (upgrade) items → card design with premium icon -->
-                    <div v-if="subscriptionCartItems.length > 0" class="px-8 pt-4" :class="{ 'mt-4': adPackageCartItems.length > 0 }">
-                        <div v-for="item in subscriptionCartItems" :key="item.id" class="bg-premium-column p-2 mb-6 last:mb-0">
+                    <div v-if="subscriptionCartItems.length > 0" class="px-8 pt-4"
+                        :class="{ 'mt-4': adPackageCartItems.length > 0 }">
+                        <div v-for="item in subscriptionCartItems" :key="item.id"
+                            class="bg-premium-column p-2 mb-6 last:mb-0">
                             <h3 class="text-normal text-black-light mb-2">{{ item.title }}</h3>
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center space-x-2">
-                                    <div class="w-7 h-7 flex items-center justify-center rounded-full bgc-blue shrink-0 shadow-sm">
+                                    <div
+                                        class="w-7 h-7 flex items-center justify-center rounded-full bgc-blue shrink-0 shadow-sm">
                                         <svg width="13" height="17" viewBox="0 0 13 17" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
                                             <path
@@ -135,7 +133,8 @@ const subscriptionCartItems = computed(() =>
                                     <p class="text-nsmall text-gray-normal">{{ item.description }}</p>
                                 </div>
                                 <div class="flex items-center space-x-3 ml-6">
-                                    <span class="text-normal font-medium text-black-light whitespace-nowrap">{{ formatPrice(item.price) }}</span>
+                                    <span class="text-normal font-medium text-black-light whitespace-nowrap">{{
+                                        formatPrice(item.price) }}</span>
                                     <button @click="removeItem(item.id)"
                                         class="w-6 h-6 flex items-center justify-center rounded-full bgc-gray-dark transition-colors focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2"
                                         aria-label="Remove item">
