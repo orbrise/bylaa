@@ -164,13 +164,15 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
                         <div class="flex items-center gap-2">
                             <div
                                 class="w-7 h-7 rounded-full bg-blue flex items-center justify-center text-white shrink-0">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                                    <rect width="35" height="35" rx="17.5" fill="#237CCA" />
                                     <path
-                                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                        d="M15.3203 19.1429L16.1406 16.4286L13.9844 14.6667H16.6563L17.5 12L18.3438 14.6667H21.0156L18.8359 16.4286L19.6562 19.1429L17.5 17.4524L15.3203 19.1429ZM11.875 28V20.6429C11.2812 19.9762 10.8203 19.2143 10.4922 18.3571C10.1641 17.5 10 16.5873 10 15.619C10 13.4921 10.7266 11.6905 12.1797 10.2143C13.6328 8.7381 15.4062 8 17.5 8C19.5938 8 21.3672 8.7381 22.8203 10.2143C24.2734 11.6905 25 13.4921 25 15.619C25 16.5873 24.8359 17.5 24.5078 18.3571C24.1797 19.2143 23.7188 19.9762 23.125 20.6429V28L17.5 26.0952L11.875 28ZM17.5 21.3333C19.0625 21.3333 20.3906 20.7778 21.4844 19.6667C22.5781 18.5556 23.125 17.2063 23.125 15.619C23.125 14.0317 22.5781 12.6825 21.4844 11.5714C20.3906 10.4603 19.0625 9.90476 17.5 9.90476C15.9375 9.90476 14.6094 10.4603 13.5156 11.5714C12.4219 12.6825 11.875 14.0317 11.875 15.619C11.875 17.2063 12.4219 18.5556 13.5156 19.6667C14.6094 20.7778 15.9375 21.3333 17.5 21.3333ZM13.75 25.1667L17.5 24.1905L21.25 25.1667V22.2143C20.7031 22.5317 20.1131 22.7819 19.48 22.9648C18.8469 23.1476 18.1869 23.2387 17.5 23.2381C16.8131 23.2375 16.1528 23.146 15.5191 22.9638C14.8853 22.7816 14.2956 22.5321 13.75 22.2152V25.1667Z"
+                                        fill="white" />
                                 </svg>
                             </div>
-                            <span class="text-nsmall font-medium text-black-light">{{ item.title || item.description
-                                }}</span>
+                            <span class="text-nsmall font-medium text-black-light">{{ item.title }}</span>
                         </div>
                         <span class="text-nsmall font-medium text-light-blue">{{ formatPrice(item.price) }}</span>
                     </div>
@@ -189,14 +191,14 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-nsmall font-medium text-black-light">"{{ item.product!.title }}"</p>
-                                <div class="space-y-1.5 mt-1">
+                                <div class="space-y-2 mt-1">
                                     <div v-for="pkg in item.packages" :key="pkg.id"
                                         class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2 min-w-0">
+                                        <div class="flex items-center gap-1.5 min-w-0">
                                             <span :style="packageIconStyle(pkg)"
-                                                class="w-6 h-6 min-w-6 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
+                                                class="w-5 h-5 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
                                                 <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                                    class="flex items-center justify-center w-full h-full [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto" />
+                                                    class="flex items-center justify-center w-full h-full [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:block [&>svg]:m-auto" />
                                                 <img v-else-if="packageIconUrl(pkg.icon)"
                                                     :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
                                                     class="w-full h-full   object-contain" />
@@ -204,9 +206,9 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
                                                     {{ packageFirstLetter(pkg.title) }}
                                                 </span>
                                             </span>
-                                            <span class="text-xxsmall text-black-light truncate">{{ pkg.title }}</span>
+                                            <span class="text-nsmall text-black-light truncate">{{ pkg.title }}</span>
                                             <span v-if="pkg.duration"
-                                                class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase shrink-0">{{
+                                                class="px-1 py-0.5 bgc-green text-white text-[8px] font-medium rounded-sm uppercase shrink-0">{{
                                                     pkg.duration }}</span>
                                         </div>
                                         <!-- <span class="text-xxsmall font-medium text-light-blue shrink-0">{{
@@ -278,7 +280,7 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
                         <img :src="firstAdProduct.image" :alt="firstAdProduct.title"
                             class="w-full h-full object-cover" />
                     </div>
-                    <div class="flex-1 py-4">
+                    <div class="flex-1 py-4 ">
                         <h4 class="text-normal font-medium text-black-light mb-2 uppercase tracking-wide">{{
                             firstAdProduct.title }}</h4>
                         <p v-if="firstAdProduct?.description"

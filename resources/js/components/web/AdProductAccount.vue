@@ -150,7 +150,8 @@ const processedPackages = computed(() => {
                                 <div :style="getPackageIconStyle(pkg)"
                                     :class="[pkg.type === 'pole' ? 'w-4 h-4 ml-1.5' : 'w-7 h-7', 'rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden']">
                                     <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                        class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
+                                        class="flex items-center justify-center w-full h-full [&>svg]:block [&>svg]:m-auto"
+                                        :class="pkg.type === 'pole' ? '[&>svg]:w-3 [&>svg]:h-3' : '[&>svg]:w-5 [&>svg]:h-5'" />
                                     <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)"
                                         :alt="pkg.title" class="w-full h-full object-contain" />
                                     <span v-else class="text-large font-semibold leading-none"
