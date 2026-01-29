@@ -36,7 +36,7 @@ const goToStep = (stepKey: string) => {
         'profileInfo': 'profile',
         'contactInfo': 'contact',
     };
-    
+
     const tab = stepMap[stepKey];
     if (tab) {
         emit('navigate', tab);
@@ -50,47 +50,31 @@ const goToStep = (stepKey: string) => {
             <h3 class="text-sm font-semibold text-gray-800">Profile Completion</h3>
             <span class="text-sm font-medium text-gray-600">{{ profileCompletion.percentage }}%</span>
         </div>
-        
+
         <!-- Progress Bar -->
-        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+        <!-- <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
             <div
                 class="bg-gradient-to-r from-orange-500 to-orange-600 h-2.5 rounded-full transition-all duration-300"
                 :style="{ width: `${profileCompletion.percentage}%` }"
             ></div>
-        </div>
-        
+        </div> -->
+
         <!-- Steps -->
         <div class="grid grid-cols-4 gap-2">
-            <button
-                v-for="step in progressSteps"
-                :key="step.key"
-                @click="goToStep(step.key)"
-                :class="[
-                    'flex flex-col items-center p-2 rounded-md transition-colors text-xs',
-                    step.completed
-                        ? 'bg-green-50 text-green-700 hover:bg-green-100'
-                        : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
-                ]"
-                :title="step.label"
-            >
+            <button v-for="step in progressSteps" :key="step.key" @click="goToStep(step.key)" :class="[
+                'flex flex-col items-center p-2 rounded-md transition-colors text-xs',
+                step.completed
+                    ? 'bg-green-50 text-green-700 hover:bg-green-100'
+                    : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
+            ]" :title="step.label">
                 <div class="mb-1">
-                    <svg
-                        v-if="step.completed"
-                        class="w-5 h-5 text-green-600"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
+                    <svg v-if="step.completed" class="w-5 h-5 text-green-600" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    <svg
-                        v-else
-                        class="w-5 h-5 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg v-else class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
                 <span class="font-medium">{{ step.percentage }}%</span>
@@ -99,4 +83,3 @@ const goToStep = (stepKey: string) => {
         </div>
     </div>
 </template>
-
