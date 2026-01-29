@@ -46,6 +46,7 @@ Route::post('/contact-us', [ContactController::class, 'submit'])->name('contact.
 Route::middleware(['auth'])->group(function () {
     Route::get('/cart', [CheckoutController::class, 'cart'])->name('cart');
     Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('checkout.place-order');
     Route::post('/checkout/confirm-payment', [CheckoutController::class, 'confirmOrderPayment'])->name('checkout.confirm-payment');
     Route::post('/cart/remove', [CheckoutController::class, 'removeCartItem'])->name('cart.remove');
     Route::post('/cart/remove-package', [CheckoutController::class, 'removePackageFromCart'])->name('cart.remove-package');

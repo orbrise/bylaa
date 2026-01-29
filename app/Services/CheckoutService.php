@@ -9,6 +9,8 @@ use App\Models\OrderPayment;
 use App\Models\Ad;
 use App\Models\Package;
 use App\Models\Subscription;
+use App\Models\Wallet;
+use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -552,6 +554,61 @@ class CheckoutService
             ]);
 
             return $order;
+        });
+    }
+
+    /**
+     * Place order with wallet: create order from cart, check balance, deduct, persist ad_packages/subscriptions, empty cart.
+     * Returns order summary for flash so thanks page can show last purchase.
+     *
+     * @param array $contactInfo e.g. ['email' => ..., 'phone' => ...]
+     * @throws \InvalidArgumentException if cart empty or wallet insufficient
+     */
+    public function placeOrderWithWallet(int $userId, array $contactInfo, ?int $userAddressId): array
+    {
+        $cartData = $this->getCartForDisplay($userId);
+        $cartItems = $cartData['cartItems'];
+        $total = (float) $cartData['total'];
+        $currency = $cartData['currency'];
+
+        if (empty($cartItems)) {
+            throw new \InvalidArgumentException('Cart is empty.');
+        }
+
+        $wallet = Wallet::where('user_id', $userId)->first();
+        if (! $wallet) {
+            throw new \InvalidArgumentException('No wallet found.');
+        }
+        $balance = (float) $wallet->balance;
+        if ($balance < $total) {
+            throw new \InvalidArgumentException('Insufficient wallet balance.');
+        }
+
+        return DB::transaction(function () use ($userId, $contactInfo, $userAddressId, $total, $currency, $wallet) {
+            $order = $this->createOrder(
+                $userId,
+                $contactInfo,
+                $userAddressId,
+                Order::PAYMENT_METHOD_WALLET,
+                $total,
+                0,
+                $total,
+                $currency
+            );
+
+            $wallet->decrement('balance', $total);
+            WalletTransaction::create([
+                'wallet_id' => $wallet->id,
+                'amount' => $total,
+                'debit' => $total,
+                'credit' => 0,
+                'type' => WalletTransaction::TYPE_PURCHASE,
+                'status' => WalletTransaction::STATUS_COMPLETED,
+            ]);
+
+            $this->markOrderPaid($order);
+
+            return $this->getOrderSummaryForDisplay($order->fresh());
         });
     }
 

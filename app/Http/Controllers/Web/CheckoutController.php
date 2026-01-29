@@ -269,6 +269,35 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Place order with wallet: create order, deduct balance, persist ad_packages/subscriptions, empty cart, redirect to thanks step.
+     */
+    public function placeOrder(Request $request)
+    {
+        $validated = $request->validate([
+            'payment_method' => 'required|string|in:wallet',
+            'contact_info' => 'required|array',
+            'contact_info.email' => 'nullable|email',
+            'contact_info.phone' => 'nullable|string|max:50',
+            'user_address_id' => 'nullable|integer|exists:user_addresses,id',
+        ]);
+        $user = Auth::user();
+        $contactInfo = $validated['contact_info'];
+        $userAddressId = isset($validated['user_address_id']) ? (int) $validated['user_address_id'] : null;
+
+        try {
+            $summary = $this->checkoutService->placeOrderWithWallet(
+                $user->id,
+                $contactInfo,
+                $userAddressId
+            );
+        } catch (\InvalidArgumentException $e) {
+            return redirect()->route('checkout', ['step' => 3])->withErrors(['payment' => $e->getMessage()]);
+        }
+
+        return redirect()->route('checkout', ['step' => 4])->with('completedOrder', $summary);
+    }
+
+    /**
      * Mark order as paid and redirect to checkout step 4 with completed order data (flash).
      * Call this after payment success; flashes order summary so Complete Order step shows data when cart is empty.
      */

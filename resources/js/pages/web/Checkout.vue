@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, computed, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import ContactInfoStep from '@/components/web/checkout/ContactInfoStep.vue';
@@ -9,6 +9,7 @@ import PaymentMethodStep from '@/components/web/checkout/PaymentMethodStep.vue';
 import CompleteOrderStep from '@/components/web/checkout/CompleteOrderStep.vue';
 
 const { route } = useRoute();
+const page = usePage();
 
 /** Completed order summary (flash data) – used when cart is empty after payment (same shape as cart items) */
 interface CompletedOrderItem {
@@ -224,6 +225,28 @@ const nextStep = () => {
     }
 };
 
+/** When on step 3 (payment) and user clicks Pay now with wallet: place order via API, then server redirects to thanks (step 4). */
+const handlePaymentStepNext = () => {
+    if (currentStep.value !== 3) {
+        nextStep();
+        return;
+    }
+    if (checkoutData.value.paymentMethod === 'wallet') {
+        const addr = checkoutData.value.addressInfo as Record<string, unknown>;
+        const contact = checkoutData.value.contactInfo as Record<string, unknown>;
+        const email = String(props.userContactInfo?.email ?? contact?.email ?? '');
+        const phone = String(props.userContactInfo?.phone ?? addr?.phone_number ?? contact?.phone ?? '');
+        const userAddressId = addr?.selectedAddressId ?? addr?.id;
+        router.post(route('checkout.place-order'), {
+            payment_method: 'wallet',
+            contact_info: { email, phone },
+            user_address_id: userAddressId != null ? Number(userAddressId) : null,
+        });
+        return;
+    }
+    nextStep();
+};
+
 const prevStep = () => {
     if (currentStep.value > 1) {
         currentStep.value--;
@@ -297,12 +320,13 @@ const stepTitles = [
                     :countries="countries || []" @update:form-data="handleAddressUpdate" @next="nextStep"
                     @back="prevStep" @delete-address="handleDeleteAddress" />
 
-                <!-- Step 3: Payment Method -->
+                <!-- Step 3: Payment Method (wallet: Pay now places order and redirects to thanks) -->
                 <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
                     :cart-items="cartItems" :total="total" :currency="currency"
                     :wallet-balance="walletBalance" :wallet-currency="walletCurrency"
                     :address-info="checkoutData.addressInfo as any" :ad-product="adProduct"
-                    @update:form-data="handlePaymentMethodUpdate" @next="nextStep" @back="prevStep"
+                    :errors="(page.props as any).errors || {}"
+                    @update:form-data="handlePaymentMethodUpdate" @next="handlePaymentStepNext" @back="prevStep"
                     @change-address="prevStep" />
 
                 <!-- Step 4: Complete Order (uses completedOrder flash when cart empty after payment) -->

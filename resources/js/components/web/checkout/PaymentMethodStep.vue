@@ -123,14 +123,6 @@ const selectMethod = (methodId: string) => {
     selectedMethod.value = methodId;
     selectedCard.value = ''; // Reset card selection when changing method
     emit('update:formData', { paymentMethod: methodId, selectedCard: '' });
-
-    // If wallet is selected, automatically proceed to next step
-    if (methodId === 'wallet') {
-        // Small delay to ensure form data is updated
-        setTimeout(() => {
-            emit('next');
-        }, 100);
-    }
 };
 
 const selectCard = (methodId: string, cardId: string) => {
@@ -151,6 +143,7 @@ const handleChangeAddress = () => {
 
 const canProceed = computed(() => {
     if (!selectedMethod.value) return false;
+    if (selectedMethod.value === 'wallet' && walletInsufficient.value) return false;
     const method = paymentMethods.value.find(m => m.id === selectedMethod.value);
     if (method?.cards && method.cards.length > 0) {
         return selectedCard.value !== '';
@@ -173,7 +166,8 @@ const canProceed = computed(() => {
                     <div class="p-6">
                         <div class="space-y-6">
                             <!-- My Wallet -->
-                            <div class="group">
+                            <div class="group rounded-xl border-2 p-4 transition-all"
+                                :class="selectedMethod === 'wallet' ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/50' : 'border-transparent'">
                                 <div class=" flex items-center mb-4">
                                     <h3 class="text-black-light text-normal flex-1">My Wallet</h3>
                                     
@@ -199,7 +193,8 @@ const canProceed = computed(() => {
                             </div>
 
                             <!-- Credit Card -->
-                            <div class="group">
+                            <div class="group rounded-xl border-2 p-4 transition-all"
+                                :class="selectedMethod === 'credit_card' ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/50' : 'border-transparent'">
                                 <div @click="selectMethod('credit_card')" class="cursor-pointer flex items-center pt-2">
                                     <h3 class="text-black-light text-normal flex-1">Credit card</h3>
                                 </div>
@@ -238,7 +233,8 @@ const canProceed = computed(() => {
                             </div>
 
                             <!-- Debit Card -->
-                            <div class="group">
+                            <div class="group rounded-xl border-2 p-4 transition-all"
+                                :class="selectedMethod === 'debit_card' ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/50' : 'border-transparent'">
                                 <div @click="selectMethod('debit_card')" class="cursor-pointer flex items-center pt-2">
                                     <h3 class="text-black-light text-normal flex-1">Debit card</h3>
                                 </div>
@@ -278,12 +274,17 @@ const canProceed = computed(() => {
                             </div>
                         </div>
 
-                        <InputError :message="errors?.paymentMethod" />
+                        <InputError :message="errors?.paymentMethod || errors?.payment" />
 
-                        <!-- Pay Now Button -->
+                        <!-- Pay Now Button (enabled only when payment method selected and valid) -->
                         <div class="mt-12 mb-5 flex justify-center">
                             <button @click="handleNext" :disabled="!canProceed"
-                                class=" w-48 py-1.5 bg-gray-200   disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed bgc-green text-white font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2">
+                                :class="[
+                                    'w-48 py-1.5 font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2',
+                                    canProceed
+                                        ? 'bgc-green text-white focus:ring-green-500 cursor-pointer'
+                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed focus:ring-gray-300'
+                                ]">
                                 Pay now
                             </button>
                         </div>
