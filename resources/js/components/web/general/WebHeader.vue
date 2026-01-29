@@ -62,7 +62,15 @@ const switchToLogin = () => {
     isRegisterModalOpen.value = false;
     isLoginModalOpen.value = true;
 };
-const cartCount = ref(1);
+// Cart count: from shared Inertia props (HandleInertiaRequests), always non-negative integer
+const cartCount = computed(() => {
+    const props = page.props as Record<string, unknown> | undefined;
+    if (!props || typeof props !== 'object') return 0;
+    const raw = props.cartCount;
+    if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, Math.floor(raw));
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+});
 const location = ref('+0 km');
 const selectedCountry = ref('Pakistan');
 const countryMenuRef = ref<HTMLElement | null>(null);
@@ -198,7 +206,21 @@ const selectCountry = (country: string) => {
                 </div>
 
                 <!-- Right: Login / User (small) -->
-                <div class="flex w-1/3 items-center justify-end ">
+                <div class="flex w-1/3 items-center justify-end gap-2">
+                    <!-- Cart icon (when logged in) -->
+                    <Link v-if="isLoggedIn" :href="route('cart')"
+                        class="relative flex h-8 w-8 items-center justify-center rounded-md border border-gray-light text-gray-700 transition-colors hover:bg-gray-50"
+                        :aria-label="`Cart (${cartCount} item${cartCount !== 1 ? 's' : ''})`">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        <span
+                            class="absolute -right-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white"
+                            :class="cartCount > 0 ? 'bg-blue-600' : 'bg-gray-400'">
+                            {{ cartCount > 99 ? '99+' : cartCount }}
+                        </span>
+                    </Link>
                     <div v-if="isLoggedIn" class="relative">
                         <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                             class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-small px-2 py-1">
@@ -249,9 +271,20 @@ const selectCountry = (country: string) => {
 
                 <!-- Right Side Actions -->
                 <div class="flex items-center gap-5">
-
-                    <!-- Post Free Ad Button -->
-
+                    <!-- Cart icon (when logged in) -->
+                    <Link v-if="isLoggedIn" :href="route('cart')"
+                        class="relative flex h-9 w-9 items-center justify-center rounded-md border border-gray-light text-gray-700 transition-colors hover:bg-gray-50"
+                        :aria-label="`Cart (${cartCount} item${cartCount !== 1 ? 's' : ''})`">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        <span
+                            class="absolute -right-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white"
+                            :class="cartCount > 0 ? 'bg-blue-600' : 'bg-gray-400'">
+                            {{ cartCount > 99 ? '99+' : cartCount }}
+                        </span>
+                    </Link>
 
                     <!-- User Profile (when logged in) -->
                     <div v-if="isLoggedIn" class="relative" ref="userMenuRef">

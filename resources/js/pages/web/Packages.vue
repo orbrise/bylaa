@@ -597,22 +597,17 @@ const proceedWithPackages = () => {
         boost_packages: boostPackagesData,
     }
 
-    // Call the API to save packages
-    router.post(route('packages.store'), requestData, {
-        preserveState: true,
-        preserveScroll: true,
+    // Add ad package selection to cart (not saved to ad_package until after payment)
+    router.post(route('cart.add-ad-packages'), requestData, {
+        preserveState: false,
+        preserveScroll: false,
         onSuccess: () => {
             closeBoostModal()
-            // Show success alert with auto-close
-            success('Packages saved successfully!', 'Success!', {
+            success('Packages added to cart.', 'Success!', {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
             })
-            // Redirect to ad details page after a short delay
-            setTimeout(() => {
-                skipPackages()
-            }, 2000)
         },
         onError: (errors) => {
             console.error('Error saving packages:', errors)

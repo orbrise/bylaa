@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { asset } from '@/lib/utils';
 
 interface AdPackage {
     id: number;
@@ -7,6 +8,12 @@ interface AdPackage {
     title: string;
     duration?: string;
     price: number;
+    icon?: string | null;
+    ribbon_color?: string | null;
+    /** For simple packages: send with remove to identify selection entry */
+    option_id?: number;
+    /** For promotion gallery child: send as package_id when removing (removes whole promotion) */
+    remove_package_id?: number;
 }
 
 interface Product {
@@ -18,6 +25,8 @@ const props = defineProps<{
     product: Product;
     packages: AdPackage[];
     currency?: string;
+    /** When set, show remove button per package and call on remove */
+    onRemovePackage?: (pkg: AdPackage) => void;
 }>();
 
 const currencySymbol = computed(() => props.currency || '₹');
@@ -34,6 +43,50 @@ const getIconClass = (type: string) => {
         default: return 'bg-gray-400';
     }
 };
+
+/** Background for package icon: ribbon_color if set, else type-based fallback (always visible) */
+const getPackageIconStyle = (pkg: AdPackage): Record<string, string> => {
+    const c = pkg.ribbon_color;
+    if (c && typeof c === 'string' && c.trim() !== '') {
+        const bg = c.startsWith('#') ? c : `#${c}`;
+        return { backgroundColor: bg };
+    }
+    const fallback: Record<string, string> = {
+        top: '#FF9933',
+        pole: '#00C97C',
+        gallery: '#00B8D4',
+    };
+    return { backgroundColor: fallback[pkg.type] || '#9ca3af' };
+};
+const isValidSvgIcon = (icon: string | undefined | null): boolean => {
+    if (!icon || typeof icon !== 'string') return false;
+    const t = icon.trim();
+    return t.includes('<svg') || t.includes('<SVG');
+};
+const processSvgIcon = (icon: string | undefined | null): string => {
+    if (!icon || !isValidSvgIcon(icon)) return '';
+    let out = icon
+        .replace(/fill="[^"]*"/gi, 'fill="white"')
+        .replace(/fill='[^']*'/gi, "fill='white'")
+        .replace(/fill:\s*[^;]*/gi, 'fill: white');
+    if (!out.includes('fill=') && !out.includes('fill:')) {
+        out = out.replace(/<path/gi, '<path fill="white"').replace(/<circle/gi, '<circle fill="white"')
+            .replace(/<rect/gi, '<rect fill="white"').replace(/<polygon/gi, '<polygon fill="white"');
+    }
+    out = out.replace(/stroke="[^"]*"/gi, 'stroke="white"').replace(/stroke:\s*[^;]*/gi, 'stroke: white');
+    if (!out.includes('width=') && !out.includes('width:')) {
+        out = out.replace(/<svg/gi, '<svg width="100%" height="100%"');
+    }
+    return out;
+};
+const packageIconUrl = (icon: string | null | undefined): string => {
+    if (!icon || typeof icon !== 'string') return '';
+    const t = icon.trim();
+    if (t.startsWith('http') || t.startsWith('/')) return t;
+    if (t.includes('<svg') || t.includes('<SVG')) return ''; // SVG string, not URL
+    return asset(t);
+};
+const firstLetter = (title: string) => (title ? title.charAt(0).toUpperCase() : '');
 
 const formatPrice = (price: number) => {
     return `${currencySymbol.value}${price}`;
@@ -93,21 +146,18 @@ const processedPackages = computed(() => {
                         <div v-for="pkg in item.items" :key="pkg.id"
                             :class="[pkg.type === 'pole' ? 'py-0.5' : 'py-1', 'flex items-center justify-between']">
                             <div class="flex items-center gap-1">
-                                <!-- Icon -->
+                                <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div
-                                    :class="[getIconClass(pkg.type), pkg.type === 'pole' ? 'w-4 h-4 ml-1.5' : 'w-7 h-7', 'rounded-full flex items-center justify-center shadow-sm shrink-0']">
-                                    <!-- Top Ad Thumb -->
-                                    <svg v-if="pkg.type === 'top'" class="w-4 h-4 text-white" fill="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path
-                                            d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" />
-                                    </svg>
-                                    <!-- Pole Position Plus -->
-                                    <svg v-else-if="pkg.type === 'pole'" class="w-2.5 h-2.5 text-white" fill="none"
-                                        stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="5"
-                                            d="M12 4v16m8-8H4" />
-                                    </svg>
+                                    :style="getPackageIconStyle(pkg)"
+                                    :class="[pkg.type === 'pole' ? 'w-4 h-4 ml-1.5' : 'w-7 h-7', 'rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden']">
+                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
+                                    <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
+                                        class="w-full h-full object-contain" />
+                                    <span v-else class="font-semibold leading-none"
+                                        :class="pkg.type === 'pole' ? 'text-[8px]' : 'text-[10px]'">
+                                        {{ firstLetter(pkg.title) }}
+                                    </span>
                                 </div>
 
                                 <!-- Title & Duration -->
@@ -125,7 +175,11 @@ const processedPackages = computed(() => {
                                     {{ pkg.type === 'pole' ? '+' : '' }} {{ formatPrice(pkg.price) }}
                                 </span>
                                 <button
-                                    class="w-5 h-5 rounded-full bgc-gray-dark flex items-center justify-center text-white  transition-colors">
+                                    v-if="onRemovePackage"
+                                    type="button"
+                                    class="w-5 h-5 rounded-full bgc-gray-dark flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
+                                    aria-label="Remove package"
+                                    @click="onRemovePackage(pkg)">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M6 18L18 6M6 6l12 12" />
@@ -137,15 +191,17 @@ const processedPackages = computed(() => {
                     <template v-else>
                         <div class="flex items-center justify-between pb-4">
                             <div class="flex items-center gap-1">
-                                <!-- Icon -->
+                                <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div
-                                    :class="[getIconClass(item.pkg.type), 'w-7 h-7 rounded-full flex items-center justify-center shadow-sm shrink-0']">
-                                    <!-- Gallery Ad Image -->
-                                    <svg v-if="item.pkg.type === 'gallery'" class="w-5 h-5 text-white" fill="none"
-                                        stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                    </svg>
+                                    :style="getPackageIconStyle(item.pkg)"
+                                    class="w-7 h-7 rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
+                                    <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="processSvgIcon(item.pkg.icon)"
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto" />
+                                    <img v-else-if="packageIconUrl(item.pkg.icon)" :src="packageIconUrl(item.pkg.icon)" :alt="item.pkg.title"
+                                        class="w-full h-full object-contain" />
+                                    <span v-else class="font-semibold text-[10px] leading-none">
+                                        {{ firstLetter(item.pkg.title) }}
+                                    </span>
                                 </div>
 
                                 <!-- Title & Duration -->
@@ -163,7 +219,11 @@ const processedPackages = computed(() => {
                                     {{ formatPrice(item.pkg.price) }}
                                 </span>
                                 <button
-                                    class="w-5 h-5 rounded-full bgc-gray-dark flex items-center justify-center text-white  transition-colors">
+                                    v-if="onRemovePackage"
+                                    type="button"
+                                    class="w-5 h-5 rounded-full bgc-gray-dark flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
+                                    aria-label="Remove package"
+                                    @click="onRemovePackage(item.pkg)">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                             d="M6 18L18 6M6 6l12 12" />

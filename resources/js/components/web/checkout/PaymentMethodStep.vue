@@ -17,12 +17,23 @@ interface PaymentMethod {
     }>;
 }
 
+interface AdPackageItem {
+    id: number;
+    type?: string;
+    title: string;
+    duration?: string;
+    price: number;
+}
+
 interface CartItem {
     id: number;
+    type?: 'ad_package' | 'subscription';
     title: string;
     description: string;
     price: number;
     icon?: string;
+    product?: { title: string; image: string };
+    packages?: AdPackageItem[];
 }
 
 interface AddressInfo {
@@ -44,6 +55,8 @@ interface Props {
     cartItems?: CartItem[];
     total?: number;
     currency?: string;
+    walletBalance?: number;
+    walletCurrency?: string;
     addressInfo?: AddressInfo;
     adProduct?: {
         title: string;
@@ -58,9 +71,19 @@ const props = withDefaults(defineProps<Props>(), {
     cartItems: () => [],
     total: 0,
     currency: 'AED',
+    walletBalance: 0,
+    walletCurrency: 'AED',
     addressInfo: () => ({}),
     errors: () => ({}),
 });
+
+const walletBalanceDisplay = computed(() => props.walletBalance ?? 0);
+const walletCurrencyDisplay = computed(() => props.walletCurrency ?? props.currency ?? 'AED');
+const walletInsufficient = computed(
+    () => (props.total ?? 0) > 0 && (props.walletBalance ?? 0) < (props.total ?? 0)
+);
+const formatPrice = (amount: number, curr?: string) =>
+    `${curr ?? walletCurrencyDisplay.value} ${Number(amount).toFixed(2)}`;
 
 const emit = defineEmits<{
     (e: 'update:formData', value: Record<string, any>): void;
@@ -151,16 +174,26 @@ const canProceed = computed(() => {
                         <div class="space-y-6">
                             <!-- My Wallet -->
                             <div class="group">
-                                <div @click="selectMethod('wallet')" class="cursor-pointer flex items-center mb-4">
+                                <div class=" flex items-center mb-4">
                                     <h3 class="text-black-light text-normal flex-1">My Wallet</h3>
+                                    
                                 </div>
                                 <div class="pl-0 mb-4 transition-all duration-300">
+                                    <div class="cursor-pointer" @click="selectMethod('wallet')">
                                     <div
-                                        class="bg-blue-50 p-2 rounded-lg flex items-center justify-center my-4 w-16 h-16">
+                                        class="relative bg-blue-50 p-2 rounded-lg flex items-center justify-center my-4 w-16 h-16">
                                         <!-- Wallet SVG -->
                                         <img :src="asset('web/images/WALLET.png')" alt="wallet" />
-
+                                        <!-- Balance badge over wallet image -->
+                                        <span
+                                            class="absolute -bottom-1 left-1/2 -translate-x-1/2 min-w-[3.5rem] px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-white bg-blue-600 shadow-sm whitespace-nowrap">
+                                            {{ formatPrice(walletBalanceDisplay, walletCurrencyDisplay) }}
+                                        </span>
                                     </div>
+                                      </div>
+                                    <p v-if="walletInsufficient" class="text-xsmall text-amber-600 mt-2">
+                                        Your wallet balance is less than the order total. Top up to pay with wallet.
+                                    </p>
                                 </div>
                                 <div class="border-b border-gray-100"></div>
                             </div>

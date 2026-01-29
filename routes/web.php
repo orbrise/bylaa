@@ -42,9 +42,17 @@ Route::get('/contact-us', function () {
 })->name('contact');
 Route::post('/contact-us', [ContactController::class, 'submit'])->name('contact.submit');
 
-// Cart and Checkout routes
-Route::get('/cart', [CheckoutController::class, 'cart'])->name('cart');
-Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+// Cart and Checkout routes (auth required)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/cart', [CheckoutController::class, 'cart'])->name('cart');
+    Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout/confirm-payment', [CheckoutController::class, 'confirmOrderPayment'])->name('checkout.confirm-payment');
+    Route::post('/cart/remove', [CheckoutController::class, 'removeCartItem'])->name('cart.remove');
+    Route::post('/cart/remove-package', [CheckoutController::class, 'removePackageFromCart'])->name('cart.remove-package');
+    Route::post('/cart/empty', [CheckoutController::class, 'emptyCart'])->name('cart.empty');
+    Route::post('/cart/add-subscription', [CheckoutController::class, 'addSubscription'])->name('cart.add-subscription');
+    Route::post('/cart/add-ad-packages', [CheckoutController::class, 'addAdPackageSelection'])->name('cart.add-ad-packages');
+});
 
 // Ad creation routes
 Route::prefix('/ads')->middleware(['auth'])->group(function () {

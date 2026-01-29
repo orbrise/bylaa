@@ -1,0 +1,715 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Cart;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OrderPayment;
+use App\Models\Ad;
+use App\Models\Package;
+use App\Models\Subscription;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class CheckoutService
+{
+    public function __construct(
+        protected PackageService $packageService
+    ) {}
+
+    /**
+     * Add ad package batch to user's cart (used after payment when persisting from order_item selection).
+     */
+    public function addAdPackageBatchToCart(int $userId, string $adPackageBatchId, float $price, ?string $currency = null): Cart
+    {
+        $currency = $currency ?? default_currency();
+        return Cart::create([
+            'user_id' => $userId,
+            'ad_package_batch_id' => $adPackageBatchId,
+            'subscription_id' => null,
+            'price' => $price,
+            'currency' => $currency,
+        ]);
+    }
+
+    /**
+     * Add ad package selection to cart (pending; not saved to ad_package until after payment).
+     *
+     * @param array $selection ['simple_packages' => [['package_id'=>x,'option_id'=>y]], 'promotion_packages' => [id], 'boost_packages' => [id]]
+     */
+    public function addAdPackageSelectionToCart(int $userId, int $adId, array $selection, float $price, ?string $currency = null): Cart
+    {
+        $currency = $currency ?? default_currency();
+        return Cart::create([
+            'user_id' => $userId,
+            'ad_id' => $adId,
+            'selection' => $selection,
+            'ad_package_batch_id' => null,
+            'subscription_id' => null,
+            'price' => $price,
+            'currency' => $currency,
+        ]);
+    }
+
+    /**
+     * Add subscription (upgrade) to user's cart.
+     */
+    public function addSubscriptionToCart(int $userId, int $subscriptionId, float $price, ?string $currency = null): Cart
+    {
+        $currency = $currency ?? default_currency();
+        return Cart::create([
+            'user_id' => $userId,
+            'ad_package_batch_id' => null,
+            'subscription_id' => $subscriptionId,
+            'price' => $price,
+            'currency' => $currency,
+        ]);
+    }
+
+    /**
+     * Get cart items with display data (title, description, icon) for cart/checkout pages.
+     */
+    public function getCartForDisplay(int $userId): array
+    {
+        $carts = Cart::where('user_id', $userId)->orderBy('id')->get();
+        $items = [];
+        $total = 0;
+        $currency = default_currency();
+
+        foreach ($carts as $cart) {
+            if ($cart->ad_id && $cart->selection) {
+                $display = $this->getAdPackageSelectionDisplay($cart->ad_id, $cart->selection);
+                $detail = $this->getAdPackageSelectionDetail($cart->ad_id, $cart->selection);
+                $items[] = [
+                    'id' => $cart->id,
+                    'type' => 'ad_package',
+                    'title' => $display['title'],
+                    'description' => $display['description'],
+                    'price' => (float) $cart->price,
+                    'currency' => $cart->currency ?? $currency,
+                    'icon' => $display['icon'] ?? null,
+                    'ad_id' => $cart->ad_id,
+                    'selection' => $cart->selection,
+                    'product' => $detail['product'],
+                    'packages' => $detail['packages'],
+                ];
+                $total += (float) $cart->price;
+                if ($cart->currency) {
+                    $currency = $cart->currency;
+                }
+            } elseif ($cart->ad_package_batch_id) {
+                $display = $this->getAdPackageBatchDisplay($cart->ad_package_batch_id);
+                $detail = $this->getAdPackageBatchDetail($cart->ad_package_batch_id);
+                $items[] = [
+                    'id' => $cart->id,
+                    'type' => 'ad_package',
+                    'title' => $display['title'],
+                    'description' => $display['description'],
+                    'price' => (float) $cart->price,
+                    'currency' => $cart->currency ?? $currency,
+                    'icon' => $display['icon'] ?? null,
+                    'ad_package_batch_id' => $cart->ad_package_batch_id,
+                    'product' => $detail['product'],
+                    'packages' => $detail['packages'],
+                ];
+                $total += (float) $cart->price;
+                if ($cart->currency) {
+                    $currency = $cart->currency;
+                }
+            } elseif ($cart->subscription_id) {
+                $display = $this->getSubscriptionDisplay($cart->subscription_id);
+                $items[] = [
+                    'id' => $cart->id,
+                    'type' => 'subscription',
+                    'title' => $display['title'],
+                    'description' => $display['description'],
+                    'price' => (float) $cart->price,
+                    'currency' => $cart->currency ?? $currency,
+                    'icon' => 'premium',
+                    'subscription_id' => $cart->subscription_id,
+                ];
+                $total += (float) $cart->price;
+                if ($cart->currency) {
+                    $currency = $cart->currency;
+                }
+            }
+        }
+
+        return [
+            'cartItems' => $items,
+            'total' => round($total, 2),
+            'currency' => $currency,
+        ];
+    }
+
+    /**
+     * Get title/description/icon for an ad_package selection (from cart selection, not yet saved).
+     */
+    protected function getAdPackageSelectionDisplay(int $adId, array $selection): array
+    {
+        $ad = Ad::find($adId);
+        $packageTitles = [];
+        $firstIcon = null;
+        $simplePackages = $selection['simple_packages'] ?? [];
+        foreach ($simplePackages as $sp) {
+            $pkg = Package::find($sp['package_id'] ?? null);
+            if ($pkg) {
+                $packageTitles[] = $pkg->title;
+                if (!$firstIcon) {
+                    $firstIcon = $pkg->icon;
+                }
+            }
+        }
+        $promotionPackages = $selection['promotion_packages'] ?? [];
+        foreach ($promotionPackages as $id) {
+            $pkg = Package::find($id);
+            if ($pkg) {
+                $packageTitles[] = $pkg->title;
+                if (!$firstIcon) {
+                    $firstIcon = $pkg->icon;
+                }
+            }
+        }
+        $boostPackages = $selection['boost_packages'] ?? [];
+        foreach ($boostPackages as $id) {
+            $pkg = Package::find($id);
+            if ($pkg) {
+                $packageTitles[] = $pkg->title;
+                if (!$firstIcon) {
+                    $firstIcon = $pkg->icon;
+                }
+            }
+        }
+        $description = implode(', ', array_unique($packageTitles)) ?: 'Package selection for your ad';
+        return [
+            'title' => $ad ? "Packages for: {$ad->title}" : 'Ad packages',
+            'description' => $description,
+            'icon' => $firstIcon,
+        ];
+    }
+
+    /**
+     * Get full ad + packages detail for AdProductAccount from selection (ad_id + selection JSON).
+     * Loads ad, expands simple/promotion/boost packages with options and prices.
+     */
+    public function getAdPackageSelectionDetail(int $adId, array $selection): array
+    {
+        $ad = Ad::with(['images' => fn ($q) => $q->orderBy('is_primary', 'desc')->orderBy('sort_order')])->find($adId);
+        $productImage = null;
+        if ($ad && $ad->relationLoaded('images') && $ad->images->isNotEmpty()) {
+            $img = $ad->images->first();
+            $productImage = $img->image_url ?? ($img->image_path ? \Illuminate\Support\Facades\Storage::url($img->image_path) : null);
+        }
+        if (!$productImage && $ad) {
+            $productImage = 'https://via.placeholder.com/300x200?text=No+Image';
+        }
+        $product = [
+            'title' => $ad ? $ad->title : 'Ad packages',
+            'image' => $productImage,
+        ];
+        $typeMap = [0 => 'gallery', 1 => 'pole', 2 => 'top'];
+        $packages = [];
+
+        $simplePackages = $selection['simple_packages'] ?? [];
+        foreach ($simplePackages as $sp) {
+            $packageId = $sp['package_id'] ?? null;
+            $optionId = $sp['option_id'] ?? null;
+            if (!$packageId || !$optionId) {
+                continue;
+            }
+            $pkg = Package::find($packageId);
+            $option = \App\Models\PackageOption::find($optionId);
+            if (!$pkg || !$option || $option->package_id != $pkg->id) {
+                continue;
+            }
+            $duration = $option->duration_value . ' ' . \Illuminate\Support\Str::plural($option->duration_type ?? 'days', (int) $option->duration_value);
+            $packages[] = [
+                'id' => $pkg->id,
+                'type' => $typeMap[$pkg->type] ?? 'gallery',
+                'title' => $pkg->title,
+                'duration' => $duration,
+                'price' => (float) ($option->price ?? 0),
+                'option_id' => $optionId,
+                'icon' => $pkg->icon,
+                'ribbon_color' => $pkg->ribbon_color,
+            ];
+        }
+
+        $promotionPackages = $selection['promotion_packages'] ?? [];
+        foreach ($promotionPackages as $packageId) {
+            $pkg = Package::with(['simplePackages' => fn ($q) => $q->withPivot('package_option_id')])->find($packageId);
+            if (!$pkg || $pkg->type != 1) {
+                continue;
+            }
+            $packages[] = [
+                'id' => $pkg->id,
+                'type' => 'pole',
+                'title' => $pkg->title,
+                'duration' => null,
+                'price' => (float) ($pkg->price ?? 0),
+                'icon' => $pkg->icon,
+                'ribbon_color' => $pkg->ribbon_color,
+            ];
+            foreach ($pkg->simplePackages as $sp) {
+                $optionId = $sp->pivot->package_option_id ?? null;
+                if (!$optionId) {
+                    continue;
+                }
+                $option = \App\Models\PackageOption::find($optionId);
+                if (!$option || $option->package_id != $sp->id) {
+                    continue;
+                }
+                $duration = $option->duration_value . ' ' . \Illuminate\Support\Str::plural($option->duration_type ?? 'days', (int) $option->duration_value);
+                $packages[] = [
+                    'id' => $sp->id,
+                    'type' => 'gallery',
+                    'title' => $sp->title,
+                    'duration' => $duration,
+                    'price' => (float) ($option->price ?? 0),
+                    'remove_package_id' => $packageId,
+                    'icon' => $sp->icon,
+                    'ribbon_color' => $sp->ribbon_color,
+                ];
+            }
+        }
+
+        $boostPackages = $selection['boost_packages'] ?? [];
+        foreach ($boostPackages as $packageId) {
+            $pkg = Package::find($packageId);
+            if (!$pkg || $pkg->type != 2) {
+                continue;
+            }
+            $packages[] = [
+                'id' => $pkg->id,
+                'type' => 'top',
+                'title' => $pkg->title,
+                'duration' => '7 days',
+                'price' => (float) ($pkg->price ?? 0),
+                'icon' => $pkg->icon,
+                'ribbon_color' => $pkg->ribbon_color,
+            ];
+        }
+
+        return ['product' => $product, 'packages' => $packages];
+    }
+
+    /**
+     * Get title/description/icon for an ad_package batch (from ad_package table by batch_id).
+     */
+    protected function getAdPackageBatchDisplay(string $batchId): array
+    {
+        $rows = DB::table('ad_package')->where('batch_id', $batchId)->get();
+        if ($rows->isEmpty()) {
+            return ['title' => 'Ad packages', 'description' => 'Package selection for your ad', 'icon' => null];
+        }
+        $adId = $rows->first()->ad_id;
+        $ad = Ad::find($adId);
+        $packageIds = $rows->pluck('package_id')->unique();
+        $packages = \App\Models\Package::whereIn('id', $packageIds)->get(['id', 'title', 'icon']);
+        $packageTitles = $packages->pluck('title')->implode(', ');
+        $firstIcon = $packages->first()?->icon;
+        return [
+            'title' => $ad ? "Packages for: {$ad->title}" : 'Ad packages',
+            'description' => $packageTitles ?: 'Package selection for your ad',
+            'icon' => $firstIcon,
+        ];
+    }
+
+    /**
+     * Get full ad + packages detail for AdProductAccount (product + packages list with type, duration, price).
+     * Returns product { title, image } and packages [ { id, type, title, duration, price } ].
+     * Package type is mapped: 0 simple -> gallery, 1 promotion -> pole, 2 boost -> top.
+     */
+    public function getAdPackageBatchDetail(string $batchId): array
+    {
+        $rows = DB::table('ad_package')->where('batch_id', $batchId)->get();
+        if ($rows->isEmpty()) {
+            return ['product' => ['title' => 'Ad packages', 'image' => null], 'packages' => []];
+        }
+        $adId = $rows->first()->ad_id;
+        $ad = Ad::with(['images' => fn ($q) => $q->orderBy('is_primary', 'desc')->orderBy('sort_order')])->find($adId);
+        $productImage = null;
+        if ($ad && $ad->relationLoaded('images') && $ad->images->isNotEmpty()) {
+            $img = $ad->images->first();
+            $productImage = $img->image_url ?? ($img->image_path ? \Illuminate\Support\Facades\Storage::url($img->image_path) : null);
+        }
+        if (!$productImage && $ad) {
+            $productImage = 'https://via.placeholder.com/300x200?text=No+Image';
+        }
+        $product = [
+            'title' => $ad ? $ad->title : 'Ad packages',
+            'image' => $productImage,
+        ];
+
+        $packageIds = $rows->pluck('package_id')->unique();
+        $packagesModels = \App\Models\Package::whereIn('id', $packageIds)->get();
+        $packages = [];
+        foreach ($rows as $row) {
+            $pkg = $packagesModels->firstWhere('id', $row->package_id);
+            if (!$pkg) {
+                continue;
+            }
+            $duration = null;
+            if (!empty($row->duration_value) && !empty($row->duration_type)) {
+                $duration = $row->duration_value . ' ' . \Illuminate\Support\Str::plural($row->duration_type, $row->duration_value);
+            }
+            $typeMap = [0 => 'gallery', 1 => 'pole', 2 => 'top'];
+            $packages[] = [
+                'id' => $pkg->id,
+                'type' => $typeMap[$pkg->type] ?? 'gallery',
+                'title' => $pkg->title,
+                'duration' => $duration,
+                'price' => (float) ($row->price ?? $pkg->price ?? 0),
+                'icon' => $pkg->icon,
+                'ribbon_color' => $pkg->ribbon_color,
+            ];
+        }
+        return ['product' => $product, 'packages' => $packages];
+    }
+
+    /**
+     * Get title/description for a subscription.
+     */
+    protected function getSubscriptionDisplay(int $subscriptionId): array
+    {
+        $sub = Subscription::find($subscriptionId);
+        if (!$sub) {
+            return ['title' => 'Account upgrade', 'description' => 'Subscription'];
+        }
+        return [
+            'title' => $sub->title,
+            'description' => $sub->description ?? $sub->getFormattedDurationAttribute(),
+        ];
+    }
+
+    /**
+     * Compute total price and currency for an ad package selection.
+     */
+    public function computeSelectionTotal(int $adId, array $selection): array
+    {
+        $total = 0.0;
+        $currency = default_currency();
+        $simple = $selection['simple_packages'] ?? [];
+        foreach ($simple as $sp) {
+            $option = \App\Models\PackageOption::find($sp['option_id'] ?? null);
+            if ($option && ($option->package_id ?? 0) == ($sp['package_id'] ?? 0)) {
+                $total += (float) $option->price;
+                $currency = $option->currency ?? $currency;
+            }
+        }
+        foreach ($selection['promotion_packages'] ?? [] as $id) {
+            $pkg = Package::find($id);
+            if ($pkg && $pkg->type === 1) {
+                $total += (float) ($pkg->price ?? 0);
+                $currency = $pkg->currency ?? $currency;
+            }
+        }
+        foreach ($selection['boost_packages'] ?? [] as $id) {
+            $pkg = Package::find($id);
+            if ($pkg && $pkg->type === 2) {
+                $total += (float) ($pkg->price ?? 0);
+                $currency = $pkg->currency ?? $currency;
+            }
+        }
+        return ['total' => $total, 'currency' => $currency];
+    }
+
+    /**
+     * Remove a single package from an ad-package cart item (ad_id + selection). Updates selection and price; deletes cart if empty.
+     *
+     * @param int $packageId Package id to remove (for simple: use package_id; for promotion/boost: use package id; for promotion gallery child use promotion package id via frontend remove_package_id)
+     * @param int|null $optionId If set, remove from simple_packages; otherwise remove from promotion_packages and boost_packages
+     */
+    public function removePackageFromCart(int $userId, int $cartId, int $packageId, ?int $optionId = null): bool
+    {
+        $cart = Cart::where('user_id', $userId)->where('id', $cartId)->first();
+        if (!$cart || !$cart->ad_id || !$cart->selection) {
+            return false;
+        }
+        $selection = $cart->selection;
+        if ($optionId !== null) {
+            $simple = $selection['simple_packages'] ?? [];
+            $selection['simple_packages'] = array_values(array_filter($simple, function ($sp) use ($packageId, $optionId) {
+                return (int) ($sp['package_id'] ?? 0) !== $packageId || (int) ($sp['option_id'] ?? 0) !== $optionId;
+            }));
+        } else {
+            $promo = $selection['promotion_packages'] ?? [];
+            $selection['promotion_packages'] = array_values(array_filter($promo, fn ($id) => (int) $id !== $packageId));
+            $boost = $selection['boost_packages'] ?? [];
+            $selection['boost_packages'] = array_values(array_filter($boost, fn ($id) => (int) $id !== $packageId));
+        }
+        $computed = $this->computeSelectionTotal($cart->ad_id, $selection);
+        if ($computed['total'] <= 0) {
+            return $cart->delete();
+        }
+        $cart->selection = $selection;
+        $cart->price = $computed['total'];
+        $cart->currency = $computed['currency'];
+        $cart->save();
+        return true;
+    }
+
+    /**
+     * Remove a cart item (by cart id); ensure it belongs to user.
+     */
+    public function removeCartItem(int $userId, int $cartId): bool
+    {
+        return Cart::where('user_id', $userId)->where('id', $cartId)->delete() > 0;
+    }
+
+    /**
+     * Empty user's cart.
+     */
+    public function emptyCart(int $userId): int
+    {
+        return Cart::where('user_id', $userId)->delete();
+    }
+
+    /**
+     * Create order from current cart with contact, address, payment method, subtotal, discount, total.
+     * Creates order_items from cart and order_payment record; does not clear cart (caller may clear after payment success).
+     */
+    public function createOrder(
+        int $userId,
+        array $contactInfo,
+        ?int $userAddressId,
+        string $paymentMethod,
+        float $subtotal,
+        float $discount,
+        float $total,
+        string $currency = null
+    ): Order {
+        $currency = $currency ?? default_currency();
+        $cartItems = Cart::where('user_id', $userId)->get();
+        if ($cartItems->isEmpty()) {
+            throw new \InvalidArgumentException('Cart is empty.');
+        }
+
+        return DB::transaction(function () use ($userId, $contactInfo, $userAddressId, $paymentMethod, $subtotal, $discount, $total, $currency, $cartItems) {
+            $order = Order::create([
+                'user_id' => $userId,
+                'user_address_id' => $userAddressId,
+                'contact_email' => $contactInfo['email'] ?? null,
+                'contact_phone' => $contactInfo['phone'] ?? null,
+                'payment_method' => $paymentMethod,
+                'subtotal' => $subtotal,
+                'discount' => $discount,
+                'total' => $total,
+                'currency' => $currency,
+                'order_status' => Order::ORDER_STATUS_PENDING,
+                'payment_status' => Order::PAYMENT_STATUS_PENDING,
+            ]);
+
+            foreach ($cartItems as $cart) {
+                $title = null;
+                if ($cart->ad_id && $cart->selection) {
+                    $display = $this->getAdPackageSelectionDisplay($cart->ad_id, $cart->selection);
+                    $title = $display['title'];
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'type' => OrderItem::TYPE_AD_PACKAGE_SELECTION,
+                        'ad_id' => $cart->ad_id,
+                        'selection' => $cart->selection,
+                        'ad_package_batch_id' => null,
+                        'subscription_id' => null,
+                        'title' => $title,
+                        'price' => $cart->price,
+                        'currency' => $cart->currency ?? $currency,
+                    ]);
+                } elseif ($cart->ad_package_batch_id) {
+                    $display = $this->getAdPackageBatchDisplay($cart->ad_package_batch_id);
+                    $title = $display['title'];
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'type' => OrderItem::TYPE_AD_PACKAGE_BATCH,
+                        'ad_package_batch_id' => $cart->ad_package_batch_id,
+                        'subscription_id' => null,
+                        'title' => $title,
+                        'price' => $cart->price,
+                        'currency' => $cart->currency ?? $currency,
+                    ]);
+                } elseif ($cart->subscription_id) {
+                    $display = $this->getSubscriptionDisplay($cart->subscription_id);
+                    $title = $display['title'];
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'type' => OrderItem::TYPE_SUBSCRIPTION,
+                        'subscription_id' => $cart->subscription_id,
+                        'title' => $title,
+                        'price' => $cart->price,
+                        'currency' => $cart->currency ?? $currency,
+                    ]);
+                }
+            }
+
+            OrderPayment::create([
+                'order_id' => $order->id,
+                'amount' => $total,
+                'payment_method' => $paymentMethod,
+                'status' => OrderPayment::STATUS_PENDING,
+                'reference' => null,
+            ]);
+
+            return $order;
+        });
+    }
+
+    /**
+     * Mark order and payment as complete (e.g. after successful wallet/card charge).
+     * Persists ad_package_selection order items to ad_package table via PackageService.
+     * Links subscription order items to user via user_subscriptions table.
+     * Empties the user's cart (carts table) after payment.
+     */
+    public function markOrderPaid(Order $order): void
+    {
+        $order->update([
+            'order_status' => Order::ORDER_STATUS_COMPLETE,
+            'payment_status' => Order::PAYMENT_STATUS_COMPLETE,
+        ]);
+        $order->orderPayments()->update(['status' => OrderPayment::STATUS_COMPLETED]);
+        $this->processOrderAdPackageSelections($order);
+        $this->processOrderSubscriptions($order);
+        $this->emptyCart($order->user_id);
+    }
+
+    /**
+     * Build order summary for display (same shape as getCartForDisplay).
+     * Use after order is completed to show items/total on Complete Order step when cart is empty.
+     * Call before or after markOrderPaid; if after, ad_package items will be TYPE_AD_PACKAGE_BATCH.
+     */
+    public function getOrderSummaryForDisplay(Order $order): array
+    {
+        $order->load('orderItems');
+        $items = [];
+        $currency = $order->currency ?? default_currency();
+
+        foreach ($order->orderItems as $item) {
+            if ($item->type === OrderItem::TYPE_AD_PACKAGE_SELECTION && $item->ad_id && is_array($item->selection)) {
+                $display = $this->getAdPackageSelectionDisplay($item->ad_id, $item->selection);
+                $detail = $this->getAdPackageSelectionDetail($item->ad_id, $item->selection);
+                $items[] = [
+                    'id' => $item->id,
+                    'type' => 'ad_package',
+                    'title' => $display['title'],
+                    'description' => $display['description'],
+                    'price' => (float) $item->price,
+                    'currency' => $item->currency ?? $currency,
+                    'icon' => $display['icon'] ?? null,
+                    'product' => $detail['product'],
+                    'packages' => $detail['packages'],
+                ];
+            } elseif ($item->type === OrderItem::TYPE_AD_PACKAGE_BATCH && $item->ad_package_batch_id) {
+                $display = $this->getAdPackageBatchDisplay($item->ad_package_batch_id);
+                $detail = $this->getAdPackageBatchDetail($item->ad_package_batch_id);
+                $items[] = [
+                    'id' => $item->id,
+                    'type' => 'ad_package',
+                    'title' => $display['title'],
+                    'description' => $display['description'],
+                    'price' => (float) $item->price,
+                    'currency' => $item->currency ?? $currency,
+                    'icon' => $display['icon'] ?? null,
+                    'product' => $detail['product'],
+                    'packages' => $detail['packages'],
+                ];
+            } elseif ($item->type === OrderItem::TYPE_SUBSCRIPTION && $item->subscription_id) {
+                $display = $this->getSubscriptionDisplay($item->subscription_id);
+                $items[] = [
+                    'id' => $item->id,
+                    'type' => 'subscription',
+                    'title' => $display['title'],
+                    'description' => $display['description'],
+                    'price' => (float) $item->price,
+                    'currency' => $item->currency ?? $currency,
+                    'icon' => 'premium',
+                ];
+            }
+        }
+
+        return [
+            'cartItems' => $items,
+            'total' => round((float) $order->total, 2),
+            'currency' => $currency,
+        ];
+    }
+
+    /**
+     * For each order item that is ad_package_selection (ad_id + selection), persist to ad_package table and set batch_id.
+     */
+    protected function processOrderAdPackageSelections(Order $order): void
+    {
+        $items = $order->orderItems()
+            ->where('type', OrderItem::TYPE_AD_PACKAGE_SELECTION)
+            ->whereNotNull('ad_id')
+            ->whereNotNull('selection')
+            ->get();
+        foreach ($items as $item) {
+            $ad = Ad::find($item->ad_id);
+            if (!$ad || !is_array($item->selection)) {
+                continue;
+            }
+            $request = new Request([
+                'simple_packages' => $item->selection['simple_packages'] ?? [],
+                'promotion_packages' => $item->selection['promotion_packages'] ?? [],
+                'boost_packages' => $item->selection['boost_packages'] ?? [],
+            ]);
+            $batchId = $this->packageService->storePackagesForAd($request, $ad);
+            $item->update([
+                'type' => OrderItem::TYPE_AD_PACKAGE_BATCH,
+                'ad_package_batch_id' => $batchId,
+                'ad_id' => null,
+                'selection' => null,
+            ]);
+        }
+    }
+
+    /**
+     * For each order item that is a subscription, create user_subscription (link subscription to user).
+     */
+    protected function processOrderSubscriptions(Order $order): void
+    {
+        $items = $order->orderItems()
+            ->where('type', OrderItem::TYPE_SUBSCRIPTION)
+            ->whereNotNull('subscription_id')
+            ->get();
+        $userId = $order->user_id;
+        foreach ($items as $item) {
+            $sub = Subscription::find($item->subscription_id);
+            if (!$sub) {
+                continue;
+            }
+            $startDate = now();
+            $endDate = $this->computeSubscriptionEndDate($startDate, $sub->duration_value, $sub->duration_type);
+            \App\Models\UserSubscription::create([
+                'user_id' => $userId,
+                'subscription_id' => $sub->id,
+                'plan_name' => $sub->title,
+                'price' => $item->price,
+                'status' => 'active',
+                'payment_status' => 'completed',
+                'auto_renew' => false,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+            ]);
+        }
+    }
+
+    /**
+     * Compute end date from start date + duration (e.g. 1 month, 12 months).
+     */
+    protected function computeSubscriptionEndDate(\DateTimeInterface $start, ?int $value, ?string $type): ?\Carbon\Carbon
+    {
+        if ($value === null || $value <= 0 || !$type) {
+            return null;
+        }
+        $carbon = \Carbon\Carbon::instance($start instanceof \Carbon\Carbon ? $start : \Carbon\Carbon::parse($start));
+        return match (strtolower((string) $type)) {
+            'day', 'days' => $carbon->copy()->addDays($value),
+            'week', 'weeks' => $carbon->copy()->addWeeks($value),
+            'month', 'months' => $carbon->copy()->addMonths($value),
+            'year', 'years' => $carbon->copy()->addYears($value),
+            default => $carbon->copy()->addMonths($value),
+        };
+    }
+}

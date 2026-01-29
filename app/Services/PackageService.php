@@ -7,6 +7,7 @@ use App\Models\Package;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Str;
 
 class PackageService
 {
@@ -189,10 +190,13 @@ class PackageService
     }
 
     /**
-     * Store selected packages for an ad.
+     * Store selected packages for an ad. Assigns a batch_id to all pivot rows and returns it for cart.
+     *
+     * @return string The batch_id (UUID) assigned to this set of ad_package rows
      */
-    public function storePackagesForAd(Request $request, Ad $ad): void
+    public function storePackagesForAd(Request $request, Ad $ad): string
     {
+        $batchId = (string) Str::uuid();
         $syncData = [];
 
         // Get data from request - try multiple methods to ensure we get the data
@@ -223,6 +227,7 @@ class PackageService
                             : null;
                         
                         $syncData[$package->id] = [
+                            'batch_id' => $batchId,
                             'package_option_id' => $option->id,
                             'parent_package_id' => null,
                             'duration_value' => $option->duration_value,
@@ -251,6 +256,7 @@ class PackageService
                     
                     // Save the promotion package itself - only price and currency
                     $syncData[$package->id] = [
+                        'batch_id' => $batchId,
                         'package_option_id' => null,
                         'parent_package_id' => null,
                         'duration_value' => null,
@@ -272,6 +278,7 @@ class PackageService
                                     : null;
                                 
                                 $syncData[$sp->id] = [
+                                    'batch_id' => $batchId,
                                     'package_option_id' => $option->id,
                                     'parent_package_id' => $package->id,
                                     'duration_value' => $option->duration_value,
@@ -297,6 +304,7 @@ class PackageService
                     $expiresAt = now()->addDays(7);
                     
                     $syncData[$package->id] = [
+                        'batch_id' => $batchId,
                         'package_option_id' => null,
                         'parent_package_id' => null,
                         'duration_value' => 7,
@@ -312,6 +320,8 @@ class PackageService
 
         // Sync all packages to the ad
         $ad->packages()->sync($syncData);
+
+        return $batchId;
     }
 }
 

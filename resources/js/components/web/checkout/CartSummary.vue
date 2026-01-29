@@ -1,36 +1,38 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 
 const { route } = useRoute();
 
-interface AdPackage {
+interface AdPackageItem {
     id: number;
-    type: 'top' | 'pole' | 'gallery';
+    type?: string;
     title: string;
     duration?: string;
     price: number;
-}
-
-interface AdProduct {
-    title: string;
-    image: string;
-    packages: AdPackage[];
+    icon?: string | null;
+    ribbon_color?: string | null;
 }
 
 interface CartItem {
     id: number;
+    type?: 'ad_package' | 'subscription';
     title: string;
     description: string;
     price: number;
     icon?: string;
+    product?: { title: string; image: string };
+    packages?: AdPackageItem[];
 }
 
 interface Props {
     items?: CartItem[];
     total?: number;
     currency?: string;
-    adProduct?: AdProduct;
+    /** @deprecated Use items with type ad_package (product + packages) instead */
+    adProduct?: { title: string; image: string; packages: AdPackageItem[] };
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -42,6 +44,57 @@ const props = withDefaults(defineProps<Props>(), {
 const formatPrice = (price: number) => {
     return `${props.currency} ${price.toFixed(2)}`;
 };
+
+/** Subscription (upgrade) items – show with premium icon, title, price */
+const subscriptionItems = computed(() =>
+    (props.items || []).filter((item: CartItem) => item.type === 'subscription')
+);
+
+/** Ad package items – show with ad product image + packages list */
+const adPackageItems = computed(() =>
+    (props.items || []).filter(
+        (item: CartItem) => item.type === 'ad_package' && item.product && item.packages && item.packages.length > 0
+    )
+);
+
+const isValidSvgIcon = (icon: string | undefined | null): boolean => {
+    if (!icon || typeof icon !== 'string') return false;
+    const t = icon.trim();
+    return t.includes('<svg') || t.includes('<SVG');
+};
+const processSvgIcon = (icon: string | undefined | null): string => {
+    if (!icon || !isValidSvgIcon(icon)) return '';
+    let out = icon
+        .replace(/fill="[^"]*"/gi, 'fill="white"')
+        .replace(/fill='[^']*'/gi, "fill='white'")
+        .replace(/fill:\s*[^;]*/gi, 'fill: white');
+    if (!out.includes('fill=') && !out.includes('fill:')) {
+        out = out.replace(/<path/gi, '<path fill="white"').replace(/<circle/gi, '<circle fill="white"')
+            .replace(/<rect/gi, '<rect fill="white"').replace(/<polygon/gi, '<polygon fill="white"');
+    }
+    out = out.replace(/stroke="[^"]*"/gi, 'stroke="white"').replace(/stroke:\s*[^;]*/gi, 'stroke: white');
+    if (!out.includes('width=') && !out.includes('width:')) {
+        out = out.replace(/<svg/gi, '<svg width="100%" height="100%"');
+    }
+    return out;
+};
+const packageIconUrl = (icon: string | null | undefined): string => {
+    if (!icon || typeof icon !== 'string') return '';
+    const t = icon.trim();
+    if (t.startsWith('http') || t.startsWith('/')) return t;
+    if (t.includes('<svg') || t.includes('<SVG')) return '';
+    return asset(t);
+};
+const packageFirstLetter = (title: string) => (title ? title.charAt(0).toUpperCase() : '');
+/** Always return a background so the icon circle is visible */
+const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
+    const c = pkg.ribbon_color;
+    if (c && typeof c === 'string' && c.trim() !== '') {
+        return { backgroundColor: c.startsWith('#') ? c : `#${c}` };
+    }
+    return { backgroundColor: '#237CCA' };
+};
+const packageIconClass = () => '';
 </script>
 
 <template>
@@ -56,9 +109,9 @@ const formatPrice = (price: number) => {
 
             <div class="p-4">
                 <div class="space-y-4 mb-6">
-                    <div v-for="item in items" :key="item.id" class="flex items-start justify-between">
+                    <!-- Subscription items: premium icon + description + price -->
+                    <div v-for="item in subscriptionItems" :key="item.id" class="flex items-start justify-between">
                         <div class="flex items-start space-x-2 flex-1">
-                            <!-- Premium Icon -->
                             <div
                                 class="w-6 h-6 flex items-center justify-center rounded-full bg-blue text-white shrink-0 mt-0.5">
                                 <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
@@ -69,15 +122,44 @@ const formatPrice = (price: number) => {
                                         fill="white" />
                                 </svg>
                             </div>
-                            <p class="text-xsmall w-48 text-black-light pt-1">{{ item.description || item.title }}
-                            </p>
+                            <p class="text-xsmall w-48 text-black-light pt-1">{{ item.description || item.title }}</p>
                         </div>
-                        <span class="text-nsmall font-medium text-light-blue ml-4 pt-1">{{ formatPrice(item.price)
-                            }}</span>
+                        <span class="text-nsmall font-medium text-light-blue ml-4 pt-1">{{ formatPrice(item.price) }}</span>
                     </div>
 
-                    <!-- Compact Ad Product Summary -->
-                    <div v-if="adProduct" class="mt-4 pt-4 border-t border-gray-lightest">
+                    <!-- Ad package items: ad product image + packages list -->
+                    <template v-for="item in adPackageItems" :key="item.id">
+                        <div class="flex items-start gap-4" :class="{ 'mt-4 pt-4 border-t border-gray-lightest': subscriptionItems.length > 0 || adPackageItems.indexOf(item) > 0 }">
+                            <div
+                                class="w-16 h-16 bg-white border border-gray-100 rounded-sm overflow-hidden shrink-0 flex items-center justify-center">
+                                <img :src="item.product!.image" :alt="item.product!.title"
+                                    class="max-w-full max-h-full object-contain" />
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xsmall font-medium text-black-light truncate mb-1">"{{ item.product!.title }}"</p>
+                                <div class="space-y-0.5">
+                                    <p v-for="pkg in item.packages" :key="pkg.id"
+                                        class="text-xxsmall text-gray-normal flex items-center gap-1.5">
+                                        <span
+                                            :style="packageIconStyle(pkg)"
+                                            class="w-4 h-4 min-w-4 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
+                                            <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                                class="flex items-center justify-center w-full h-full [&>svg]:w-3 [&>svg]:h-3 [&>svg]:block [&>svg]:m-auto" />
+                                            <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
+                                                class="w-full h-full object-contain" />
+                                            <span v-else class="font-semibold text-[8px] leading-none">
+                                                {{ packageFirstLetter(pkg.title) }}
+                                            </span>
+                                        </span>
+                                        {{ pkg.title }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Fallback: legacy single adProduct prop -->
+                    <div v-if="adProduct && adPackageItems.length === 0" class="mt-4 pt-4 border-t border-gray-lightest">
                         <div class="flex items-start gap-4">
                             <div
                                 class="w-16 h-16 bg-white border border-gray-100 rounded-sm overflow-hidden shrink-0 flex items-center justify-center">
@@ -85,12 +167,21 @@ const formatPrice = (price: number) => {
                                     class="max-w-full max-h-full object-contain" />
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-xsmall font-medium text-black-light truncate mb-1">"{{ adProduct.title
-                                }}"</p>
+                                <p class="text-xsmall font-medium text-black-light truncate mb-1">"{{ adProduct.title }}"</p>
                                 <div class="space-y-0.5">
                                     <p v-for="pkg in adProduct.packages" :key="pkg.id"
-                                        class="text-xxsmall text-gray-normal flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-blue"></span>
+                                        class="text-xxsmall text-gray-normal flex items-center gap-1.5">
+                                        <span
+                                            :style="packageIconStyle(pkg)"
+                                            class="w-4 h-4 min-w-4 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
+                                            <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                                class="flex items-center justify-center w-full h-full [&>svg]:w-3 [&>svg]:h-3 [&>svg]:block [&>svg]:m-auto" />
+                                            <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
+                                                class="w-full h-full object-contain" />
+                                            <span v-else class="font-semibold text-[8px] leading-none">
+                                                {{ packageFirstLetter(pkg.title) }}
+                                            </span>
+                                        </span>
                                         {{ pkg.title }}
                                     </p>
                                 </div>

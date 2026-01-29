@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Services\PackageService;
-use App\Services\WalletService;
-use App\Models\WalletTransaction;
+use App\Services\CheckoutService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,7 +17,7 @@ class PackageController extends Controller
 {
     public function __construct(
         protected PackageService $packageService,
-        protected WalletService $walletService
+        protected CheckoutService $checkoutService
     ) {}
 
     /**
@@ -178,7 +177,10 @@ class PackageController extends Controller
     }
 
     /**
-     * Store selected packages for an ad.
+     * Store selected packages for an ad and add batch to cart (legacy flow).
+     * When user pays from cart (e.g. wallet), ad packages are persisted to ad_package in
+     * CheckoutService::markOrderPaid (processOrderAdPackageSelections uses PackageService::storePackagesForAd);
+     * subscriptions are linked in user_subscriptions via processOrderSubscriptions.
      */
     public function store(Request $request)
     {
@@ -309,108 +311,32 @@ class PackageController extends Controller
             ]);
         }
 
-        // Get or create wallet for user
-        $wallet = $user->wallet;
-        if (!$wallet) {
-            $wallet = $this->walletService->createWallet($user->id, $currency);
-        }
-
-        // Check wallet balance BEFORE any database writes
-        // Refresh wallet to get latest balance
-        $wallet->refresh();
-        
-        if ($wallet->balance < $totalPrice) {
-            $shortfall = $totalPrice - $wallet->balance;
-            return back()->withErrors([
-                'wallet_balance' => "Insufficient wallet balance. You need {$currency} " . number_format($shortfall, 2) . " more. Your current balance is {$currency} " . number_format($wallet->balance, 2) . "."
-            ]);
-        }
-
-        // Log request data before processing
-        Log::info('Package purchase request received', [
-            'user_id' => $user->id,
-            'ad_id' => $ad->id,
-            'request_data' => [
-                'simple_packages' => $validated['simple_packages'] ?? null,
-                'promotion_packages' => $validated['promotion_packages'] ?? null,
-                'boost_packages' => $validated['boost_packages'] ?? null,
-            ],
-            'total_price' => $totalPrice,
-            'wallet_balance' => $wallet->balance,
-        ]);
-
-        // Process payment and store packages in a transaction
-        // This ensures atomicity: either both succeed or both fail
         try {
             DB::beginTransaction();
 
-            // Debit wallet (this method uses lockForUpdate internally to prevent race conditions)
-            if ($totalPrice > 0) {
-                $this->walletService->credit(
-                    $wallet->id,
-                    $totalPrice,
-                    "Package purchase for ad #{$ad->id}",
-                    WalletTransaction::TYPE_PURCHASE
-                );
-                
-                Log::info('Wallet debited successfully', [
-                    'wallet_id' => $wallet->id,
-                    'new_balance' => $wallet->fresh()->balance,
-                ]);
-            }
-
-            // Store packages (only after successful wallet debit)
-            // Merge validated data into request to ensure service receives it
             $request->merge([
                 'simple_packages' => $validated['simple_packages'] ?? [],
                 'promotion_packages' => $validated['promotion_packages'] ?? [],
                 'boost_packages' => $validated['boost_packages'] ?? [],
             ]);
-            
-            Log::info('Storing packages for ad', [
-                'ad_id' => $ad->id,
-                'simple_packages' => $validated['simple_packages'] ?? null,
-                'promotion_packages' => $validated['promotion_packages'] ?? null,
-                'boost_packages' => $validated['boost_packages'] ?? null,
-                'request_after_merge' => [
-                    'simple_packages' => $request->input('simple_packages'),
-                    'promotion_packages' => $request->input('promotion_packages'),
-                    'boost_packages' => $request->input('boost_packages'),
-                ],
-            ]);
-            
-            $this->packageService->storePackagesForAd($request, $ad);
-            
-            // Log what was actually saved
-            $savedPackages = $ad->fresh()->packages()->pluck('packages.id', 'packages.type')->toArray();
-            Log::info('Packages stored successfully', [
-                'ad_id' => $ad->id,
-                'saved_packages' => $savedPackages,
-                'package_count' => $ad->fresh()->packages()->count(),
-            ]);
+
+            $batchId = $this->packageService->storePackagesForAd($request, $ad);
+            $this->checkoutService->addAdPackageBatchToCart($user->id, $batchId, (float) $totalPrice, $currency);
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Packages purchased successfully!');
+            return redirect()->route('cart')->with('success', 'Packages added to cart.');
         } catch (\Exception $e) {
             DB::rollBack();
-            
-            // Log the error for debugging
-            Log::error('Package purchase failed', [
+            Log::error('Add packages to cart failed', [
                 'user_id' => $user->id,
                 'ad_id' => $ad->id,
                 'total_price' => $totalPrice,
                 'error_message' => $e->getMessage(),
                 'error_trace' => $e->getTraceAsString(),
-                'request_data' => [
-                    'simple_packages' => $validated['simple_packages'] ?? null,
-                    'promotion_packages' => $validated['promotion_packages'] ?? null,
-                    'boost_packages' => $validated['boost_packages'] ?? null,
-                ],
             ]);
-            
             return back()->withErrors([
-                'payment' => 'Failed to process payment: ' . $e->getMessage()
+                'packages' => 'Failed to add packages to cart: ' . $e->getMessage(),
             ]);
         }
     }

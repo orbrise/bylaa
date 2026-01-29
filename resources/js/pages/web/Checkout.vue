@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import ContactInfoStep from '@/components/web/checkout/ContactInfoStep.vue';
 import AddressStep from '@/components/web/checkout/AddressStep.vue';
@@ -9,6 +9,22 @@ import PaymentMethodStep from '@/components/web/checkout/PaymentMethodStep.vue';
 import CompleteOrderStep from '@/components/web/checkout/CompleteOrderStep.vue';
 
 const { route } = useRoute();
+
+/** Completed order summary (flash data) – used when cart is empty after payment (same shape as cart items) */
+interface CompletedOrderItem {
+    id: number;
+    type?: 'ad_package' | 'subscription';
+    title: string;
+    description: string;
+    price: number;
+    product?: { id?: string | number; title: string; image: string; description?: string };
+    packages?: Array<{ id: number; type?: string; title: string; duration?: string; price: number; icon?: string | null; ribbon_color?: string | null }>;
+}
+interface CompletedOrder {
+    cartItems?: CompletedOrderItem[];
+    total?: number;
+    currency?: string;
+}
 
 interface Props {
     cartItems?: Array<{
@@ -19,6 +35,13 @@ interface Props {
     }>;
     total?: number;
     currency?: string;
+    /** Flash: order summary after payment so Complete Order step shows data when cart is empty */
+    completedOrder?: CompletedOrder | null;
+    /** Initial step when landing (e.g. 4 after redirect from payment) */
+    initialStep?: number;
+    walletBalance?: number;
+    walletCurrency?: string;
+    defaultCurrency?: string;
     emirates?: Array<{
         id: number;
         name: string;
@@ -39,7 +62,29 @@ interface Props {
         city: string;
         emirate?: string;
         country: string;
+        phone_number?: string;
     }>;
+    /** Contact info from user profile (Settings) – pre-fills Step 1 */
+    userContactInfo?: {
+        companyName?: string;
+        firstName?: string;
+        lastName?: string;
+        email?: string;
+        phone?: string;
+    };
+    /** Default address from profile – pre-fills Step 1 & 2 */
+    defaultAddress?: {
+        id?: number;
+        companyName?: string;
+        firstName?: string;
+        lastName?: string;
+        street?: string;
+        postcode?: string;
+        city?: string;
+        emirate?: string;
+        country?: string;
+        phone_number?: string;
+    };
     adProduct?: {
         title: string;
         image: string;
@@ -53,16 +98,75 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const currentStep = ref(1);
 const totalSteps = 4;
+const currentStep = ref(
+    typeof props.initialStep === 'number' && props.initialStep >= 1 && props.initialStep <= totalSteps
+        ? props.initialStep
+        : 1
+);
+
+// Sync step when landing with initialStep (e.g. redirect after payment)
+watch(
+    () => props.initialStep,
+    (step) => {
+        if (typeof step === 'number' && step >= 1 && step <= totalSteps) {
+            currentStep.value = step;
+        }
+    },
+    { immediate: true }
+);
 
 const cartItems = computed(() => props.cartItems || []);
 const total = computed(() => props.total || 0);
-const currency = computed(() => props.currency || 'AED');
+const currency = computed(() => props.currency || props.defaultCurrency || 'AED');
 
+/** For Complete Order step: use flash completed order when cart is empty after payment */
+const completeOrderItems = computed((): CompletedOrderItem[] | Array<{ id: number; title: string; description: string; price: number }> => {
+    const completed = props.completedOrder?.cartItems;
+    if (completed && Array.isArray(completed) && completed.length > 0) {
+        return completed as CompletedOrderItem[];
+    }
+    return props.cartItems || [];
+});
+const completeOrderTotal = computed(() => {
+    if (props.completedOrder && typeof props.completedOrder.total === 'number') {
+        return props.completedOrder.total;
+    }
+    return props.total || 0;
+});
+const completeOrderCurrency = computed(() => {
+    if (props.completedOrder?.currency) {
+        return props.completedOrder.currency;
+    }
+    return props.currency || props.defaultCurrency || 'AED';
+});
+const walletBalance = computed(() => props.walletBalance ?? 0);
+const walletCurrency = computed(() => props.walletCurrency ?? props.currency ?? props.defaultCurrency ?? 'AED');
+
+// Pre-fill from user profile and address (same data as MySettings / Contact tab)
 const checkoutData = ref({
-    contactInfo: {},
-    addressInfo: {},
+    contactInfo: (() => {
+        const contact = props.userContactInfo || {};
+        const addr = props.defaultAddress || {};
+        return {
+            companyName: contact.companyName ?? addr.companyName ?? '',
+            firstName: contact.firstName ?? addr.firstName ?? '',
+            lastName: contact.lastName ?? addr.lastName ?? '',
+            street: addr.street ?? '',
+            postcode: addr.postcode ?? '',
+            city: addr.city ?? '',
+            emirate: addr.emirate ?? '',
+            country: addr.country ?? 'United Arab Emirates',
+        };
+    })(),
+    addressInfo: (() => {
+        const addr = props.defaultAddress || {};
+        const out: Record<string, any> = { ...addr };
+        if (addr?.id) {
+            out.selectedAddressId = addr.id;
+        }
+        return out;
+    })(),
     paymentMethod: '',
 });
 
@@ -88,15 +192,14 @@ const orderSummary = computed(() => {
         })),
         subtotal: props.total || 0,
         total: props.total || 0,
-        currency: props.currency || 'AED',
+        currency: props.currency || props.defaultCurrency || 'AED',
     };
 });
 
 const handleContactInfoUpdate = (data: Record<string, any>) => {
-    // Split contact and address data
+    // Step 1 form has both contact and address fields; keep full shape for ContactInfoStep
     const { companyName, firstName, lastName, ...addressData } = data;
-    checkoutData.value.contactInfo = { companyName, firstName, lastName };
-    // Also update address info if provided in step 1
+    checkoutData.value.contactInfo = { ...checkoutData.value.contactInfo, companyName, firstName, lastName, ...addressData };
     if (Object.keys(addressData).length > 0) {
         checkoutData.value.addressInfo = { ...checkoutData.value.addressInfo, ...addressData };
     }
@@ -197,21 +300,14 @@ const stepTitles = [
                 <!-- Step 3: Payment Method -->
                 <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
                     :cart-items="cartItems" :total="total" :currency="currency"
+                    :wallet-balance="walletBalance" :wallet-currency="walletCurrency"
                     :address-info="checkoutData.addressInfo as any" :ad-product="adProduct"
                     @update:form-data="handlePaymentMethodUpdate" @next="nextStep" @back="prevStep"
                     @change-address="prevStep" />
 
-                <!-- Step 4: Complete Order -->
-                <CompleteOrderStep v-if="currentStep === 4" :ad-product="{
-                    id: '678493073',
-                    title: 'NISSAN KICKS 2019 USA FOR SALE',
-                    image: '/assets/web/images/image 26.png',
-                    price: 25000.00,
-                    description: 'Peugeot Rifter 2023 – Like New | Family \u0026 Business Ready\nImmaculate condition – barely used Spacious 7-seater\nideal for family',
-                    category: { name: 'Vehicles', url: '#' }
-                }" :selected-packages="[
-                    { id: 1, type: 'gallery', title: 'Gallery ad', duration: '1 Week', price: 47.70 }
-                ]" :total="47.70" :expiry-date="'13/04/26'" />
+                <!-- Step 4: Complete Order (uses completedOrder flash when cart empty after payment) -->
+                <CompleteOrderStep v-if="currentStep === 4" :items="completeOrderItems" :total="completeOrderTotal"
+                    :currency="completeOrderCurrency" :expiry-date="'13/04/26'" />
             </div>
         </div>
     </WebLayout>

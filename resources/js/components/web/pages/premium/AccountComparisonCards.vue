@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 
@@ -12,15 +12,40 @@ interface Props {
     durationType?: string;
     freeSubscriptionFeatures?: Array<{ id: number; title: string; fav_ico: string | null; sort_order: number }>;
     premiumSubscriptionFeatures?: Array<{ id: number; title: string; fav_ico: string | null; sort_order: number }>;
+    /** When set, "Get Started" adds this subscription to cart then redirects to cart */
+    subscriptionId?: number;
+    /** Price for the subscription (required when subscriptionId is set) */
+    price?: number;
+    /** Currency code (optional, uses default from page when not set) */
+    currency?: string;
 }
 
 const props = defineProps<Props>();
 const { route } = useRoute();
 const page = usePage();
 const defaultCurrency = computed(() => (page.props as any).defaultCurrency || 'AED');
+const currency = computed(() => props.currency || defaultCurrency.value);
 
 const formatCurrency = (amount: number) => {
     return `${defaultCurrency.value} ${amount.toFixed(2)}`;
+};
+
+const addingToCart = ref(false);
+
+const addSubscriptionToCart = () => {
+    if (props.subscriptionId == null || props.price == null || props.price < 0) {
+        router.visit(route('cart'));
+        return;
+    }
+    addingToCart.value = true;
+    router.post(route('cart.add-subscription'), {
+        subscription_id: props.subscriptionId,
+        price: props.price,
+        currency: currency.value,
+    }, {
+        preserveScroll: false,
+        onFinish: () => { addingToCart.value = false; },
+    });
 };
 </script>
 
@@ -65,7 +90,15 @@ const formatCurrency = (amount: number) => {
             <div class="text-xlarge md:text-xlarge font-semibold text-black-light ">
                 {{ formatCurrency(currentPrice) }} <span class="text-xsmall md:text-small text-gray-light" v-if="durationValue && durationType">/ per {{ durationValue }} {{ durationType }}{{ durationValue > 1 ? 's' : '' }}</span>
             </div>
-            <Link :href="route('cart')"
+            <button
+                v-if="subscriptionId != null && price != null"
+                type="button"
+                :disabled="addingToCart"
+                @click="addSubscriptionToCart"
+                class="w-full py-1.5 px-2 rounded-lg text-normal md:text-large text-white font-medium bgc-blue transition-colors mb-4 inline-block text-center disabled:opacity-70">
+                {{ addingToCart ? 'Adding…' : 'Get Started' }}
+            </button>
+            <Link v-else :href="route('cart')"
                 class="w-full py-1.5 px-2 rounded-lg text-normal md:text-large text-white font-medium bgc-blue transition-colors mb-4 inline-block text-center">
                 Get Started
             </Link>

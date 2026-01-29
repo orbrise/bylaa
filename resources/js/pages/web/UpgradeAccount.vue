@@ -94,6 +94,13 @@ const currentDurationType = computed(() => {
     return selectedSub?.duration_type || null;
 });
 
+// Current subscription (for selected duration) – used to add to cart
+const currentSubscription = computed(() => {
+    return props.premiumSubscriptions.find(
+        sub => sub.duration_value.toString() === selectedDuration.value.toString()
+    ) ?? null;
+});
+
 // Build comparison features from free and premium subscriptions
 const comparisonFeatures = computed(() => {
     const features: Array<{ name: string; free: boolean | string; premium: boolean | string; fav_ico?: string | null }> = [];
@@ -197,7 +204,10 @@ const formatCurrency = (amount: number) => {
                             :duration-value="currentDurationValue ?? undefined"
                             :duration-type="currentDurationType ?? undefined"
                             :free-subscription-features="freeSubscription?.features"
-                            :premium-subscription-features="premiumSubscriptions[0]?.features" />
+                            :premium-subscription-features="premiumSubscriptions[0]?.features"
+                            :subscription-id="currentSubscription?.id"
+                            :price="currentPrice"
+                            :currency="defaultCurrency" />
 
                         <!-- Detailed Comparison Table -->
                         <ComparisonTable :comparison-features="comparisonFeatures" :current-price="currentPrice"

@@ -1,46 +1,123 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 
 const { route } = useRoute();
 
-interface AdPackage {
+interface AdPackageItem {
     id: number;
-    type: 'top' | 'pole' | 'gallery';
+    type?: string;
     title: string;
     duration?: string;
     price: number;
+    icon?: string | null;
+    ribbon_color?: string | null;
+}
+
+interface CartItem {
+    id: number;
+    type?: 'ad_package' | 'subscription';
+    title: string;git 
+    description: string;
+    price: number;
+    product?: { id?: string | number; title: string; image: string; description?: string };
+    packages?: AdPackageItem[];
 }
 
 interface AdProduct {
-    id: string | number;
+    id?: string | number;
     title: string;
     image: string;
-    price: number;
-    description: string;
-    category?: {
-        name: string;
-        url: string;
-    };
+    price?: number;
+    description?: string;
+    category?: { name: string; url: string };
 }
 
 interface Props {
-    adProduct?: AdProduct;
-    selectedPackages?: AdPackage[];
+    /** Cart/order items: subscription + ad package (preferred over legacy adProduct/selectedPackages) */
+    items?: CartItem[];
     total?: number;
     currency?: string;
     expiryDate?: string;
+    /** @deprecated Use items instead */
+    adProduct?: AdProduct;
+    /** @deprecated Use items (ad_package items with packages) instead */
+    selectedPackages?: AdPackageItem[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
+    items: () => [],
     total: 0,
     currency: 'AED',
     expiryDate: '13/04/26',
     selectedPackages: () => [],
 });
 
+const subscriptionItems = computed(() =>
+    (props.items || []).filter((item: CartItem) => item.type === 'subscription')
+);
+const adPackageItems = computed(() =>
+    (props.items || []).filter(
+        (item: CartItem) => item.type === 'ad_package' && item.product && item.packages && item.packages.length > 0
+    )
+);
+const hasItems = computed(() => props.items?.length > 0);
+const firstAdProduct = computed(() =>
+    adPackageItems.value.length > 0 ? adPackageItems.value[0].product : props.adProduct
+);
+const allPackagesFromItems = computed(() => {
+    const list: AdPackageItem[] = [];
+    adPackageItems.value.forEach((item) => item.packages && list.push(...item.packages));
+    return list.length > 0 ? list : (props.selectedPackages || []);
+});
+
+const orderSubtotal = computed(() => {
+    const items = props.items || [];
+    return items.reduce((sum: number, item: CartItem) => sum + (item.price || 0), 0);
+});
+
 const formatPrice = (price: number) => {
     return `${props.currency} ${price.toFixed(2)}`;
+};
+
+// Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color (same as CartSummary)
+const isValidSvgIcon = (icon: string | undefined | null): boolean => {
+    if (!icon || typeof icon !== 'string') return false;
+    const t = icon.trim();
+    return t.includes('<svg') || t.includes('<SVG');
+};
+const processSvgIcon = (icon: string | undefined | null): string => {
+    if (!icon || !isValidSvgIcon(icon)) return '';
+    let out = icon
+        .replace(/fill="[^"]*"/gi, 'fill="white"')
+        .replace(/fill='[^']*'/gi, "fill='white'")
+        .replace(/fill:\s*[^;]*/gi, 'fill: white');
+    if (!out.includes('fill=') && !out.includes('fill:')) {
+        out = out.replace(/<path/gi, '<path fill="white"').replace(/<circle/gi, '<circle fill="white"')
+            .replace(/<rect/gi, '<rect fill="white"').replace(/<polygon/gi, '<polygon fill="white"');
+    }
+    out = out.replace(/stroke="[^"]*"/gi, 'stroke="white"').replace(/stroke:\s*[^;]*/gi, 'stroke: white');
+    if (!out.includes('width=') && !out.includes('width:')) {
+        out = out.replace(/<svg/gi, '<svg width="100%" height="100%"');
+    }
+    return out;
+};
+const packageIconUrl = (icon: string | null | undefined): string => {
+    if (!icon || typeof icon !== 'string') return '';
+    const t = icon.trim();
+    if (t.startsWith('http') || t.startsWith('/')) return t;
+    if (t.includes('<svg') || t.includes('<SVG')) return '';
+    return asset(t);
+};
+const packageFirstLetter = (title: string) => (title ? title.charAt(0).toUpperCase() : '');
+const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
+    const c = pkg.ribbon_color;
+    if (c && typeof c === 'string' && c.trim() !== '') {
+        return { backgroundColor: c.startsWith('#') ? c : `#${c}` };
+    }
+    return { backgroundColor: '#237CCA' };
 };
 </script>
 
@@ -49,7 +126,6 @@ const formatPrice = (price: number) => {
         <!-- Success Header -->
         <div class="text-center mb-10">
             <div class="flex justify-center mb-3">
-                <!-- Check Badge Icon -->
                 <svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <mask id="mask0_1412_1697" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0"
                         width="76" height="76">
@@ -61,75 +137,142 @@ const formatPrice = (price: number) => {
                             fill="#0BC47D" />
                     </g>
                 </svg>
-
             </div>
             <h2 class="text-3xlarge font-semibold text-green mb-3">Thank you for your purchase!</h2>
-            <p class="text-black-light text-small  leading-relaxed">
-                You have successfully purchased a Bylaa Premium account. Your Premium account will remain active until
-                <span class="text-black-dark">{{ expiryDate }}</span>
+            <p class="text-black-light text-small leading-relaxed">
+                <template v-if="subscriptionItems.length > 0">
+                    Your Premium account will remain active until
+                    <span class="text-black-dark">{{ expiryDate }}</span>.
+                </template>
+                <template v-else>
+                    Your order has been completed successfully.
+                </template>
             </p>
         </div>
 
         <!-- Order Details Card -->
-        <div class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-6 ">
+        <div class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-6">
             <div class="bg-premium-column px-4 py-3 border-b border-gray-normal flex justify-between items-center">
                 <h3 class="text-normal font-semibold text-black-light">Order details</h3>
                 <span class="text-nsmall font-bold text-light-blue">{{ formatPrice(total) }}</span>
             </div>
 
             <div class="px-4 py-6">
-                <div class=" mb-5">
-                    <div v-for="pkg in selectedPackages" :key="pkg.id" class="flex items-center gap-2">
-                        <div
-                            class="w-7 h-7 rounded-full bg-[#3FAEC5] flex items-center justify-center text-white shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
+                <!-- Subscription items -->
+                <div v-if="subscriptionItems.length > 0" class="mb-5 space-y-3">
+                    <div v-for="item in subscriptionItems" :key="item.id" class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-blue flex items-center justify-center text-white shrink-0">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                </svg>
+                            </div>
+                            <span class="text-nsmall font-medium text-black-light">{{ item.title || item.description }}</span>
                         </div>
-                        <div class="flex items-center gap-1">
-                            <span class="text-nsmall font-medium text-black-light">{{ pkg.title }}</span>
-                            <span v-if="pkg.duration"
-                                class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase">{{
-                                    pkg.duration }}</span>
-                        </div>
+                        <span class="text-nsmall font-medium text-light-blue">{{ formatPrice(item.price) }}</span>
                     </div>
                 </div>
 
-                <p class="text-small w-xl text-black-light leading-relaxed">
-                    Your ad will appear within <span class="font-medium text-black-dark">60 Minutes</span> as a
-                    Gallery-Ad in the <Link v-if="adProduct?.category" :href="adProduct.category.url"
-                        class="text-orange-500">
-                        {{ adProduct.category.name }}</Link> category.
-                    Please reload the <Link v-if="adProduct?.category" :href="adProduct.category.url"
-                        class="text-orange-500">{{ adProduct.category.name }}</Link> page to see your ad.
+                <!-- Ad package items: product + packages list + price -->
+                <template v-if="adPackageItems.length > 0">
+                    <div v-for="item in adPackageItems" :key="item.id"
+                        :class="{ 'mt-4 pt-4 border-t border-gray-lightest': subscriptionItems.length > 0 }"
+                        class="flex items-start justify-between gap-4">
+                        <div class="flex items-start gap-3 flex-1 min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-sm border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center bg-white">
+                                <img :src="item.product!.image" :alt="item.product!.title"
+                                    class="max-w-full max-h-full object-contain" />
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-nsmall font-medium text-black-light">"{{ item.product!.title }}"</p>
+                                <div class="space-y-1.5 mt-1">
+                                    <div v-for="pkg in item.packages" :key="pkg.id" class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span
+                                                :style="packageIconStyle(pkg)"
+                                                class="w-6 h-6 min-w-6 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
+                                                <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                                    class="flex items-center justify-center w-full h-full [&>svg]:w-3 [&>svg]:h-3 [&>svg]:block [&>svg]:m-auto" />
+                                                <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
+                                                    class="w-full h-full object-contain" />
+                                                <span v-else class="font-semibold text-[8px] leading-none">
+                                                    {{ packageFirstLetter(pkg.title) }}
+                                                </span>
+                                            </span>
+                                            <span class="text-xxsmall text-black-light truncate">{{ pkg.title }}</span>
+                                            <span v-if="pkg.duration"
+                                                class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase shrink-0">{{
+                                                    pkg.duration }}</span>
+                                        </div>
+                                        <span class="text-xxsmall font-medium text-light-blue shrink-0">{{ formatPrice(pkg.price) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="text-nsmall font-medium text-light-blue shrink-0">{{ formatPrice(item.price) }}</span>
+                    </div>
+                </template>
+
+                <!-- Legacy: single ad product + selected packages (when no items) -->
+                <template v-if="!hasItems && (adProduct || selectedPackages?.length)">
+                    <div class="mb-5">
+                        <div v-for="pkg in allPackagesFromItems" :key="pkg.id" class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    :style="packageIconStyle(pkg)"
+                                    class="w-7 h-7 min-w-7 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
+                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto" />
+                                    <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
+                                        class="w-full h-full object-contain" />
+                                    <span v-else class="font-semibold text-[10px] leading-none">{{ packageFirstLetter(pkg.title) }}</span>
+                                </span>
+                                <span class="text-nsmall font-medium text-black-light">{{ pkg.title }}</span>
+                                <span v-if="pkg.duration"
+                                    class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase">{{
+                                        pkg.duration }}</span>
+                            </div>
+                            <span v-if="typeof pkg.price === 'number'" class="text-nsmall font-medium text-light-blue">{{ formatPrice(pkg.price) }}</span>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Subtotal & Total -->
+                <div class="mt-5 pt-4 border-t border-gray-lightest space-y-1">
+                    <div class="flex justify-between text-nsmall">
+                        <span class="text-black-light">Subtotal</span>
+                        <span class="font-medium text-black-dark">{{ formatPrice(orderSubtotal) }}</span>
+                    </div>
+                    <div class="flex justify-between text-normal font-semibold">
+                        <span class="text-black-light">Total</span>
+                        <span class="text-light-blue">{{ formatPrice(total) }}</span>
+                    </div>
+                </div>
+
+                <p v-if="adPackageItems.length > 0" class="text-small w-xl text-black-light leading-relaxed mt-4">
+                    Your ad(s) will appear within <span class="font-medium text-black-dark">60 Minutes</span>.
+                    Please reload the category page to see your ad.
                 </p>
             </div>
         </div>
 
-        <!-- Ad Details Card -->
-        <div class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-12 ">
+        <!-- Ad Details Card (only when we have ad product from items or legacy) -->
+        <div v-if="firstAdProduct" class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-12">
             <div class="bg-premium-column px-4 py-3 border-b border-gray-normal flex justify-between items-center">
                 <h3 class="text-normal font-semibold text-black-light">Ad details</h3>
-                <span v-if="adProduct?.id" class="text-nsmall font-semibold text-black-light ">(ID. {{
-                    adProduct.id }})</span>
+                <span v-if="firstAdProduct?.id != null" class="text-nsmall font-semibold text-black-light">(ID. {{ firstAdProduct.id }})</span>
             </div>
-
             <div class="px-6 py-8">
-                <div v-if="adProduct" class="flex flex-col md:flex-row gap-6">
-                    <!-- Ad Image -->
+                <div class="flex flex-col md:flex-row gap-6">
                     <div class="w-full md:w-52 h-40 bg-gray-50 rounded-md overflow-hidden shrink-0">
-                        <img :src="adProduct.image" :alt="adProduct.title" class="w-full h-full object-cover" />
+                        <img :src="firstAdProduct.image" :alt="firstAdProduct.title" class="w-full h-full object-cover" />
                     </div>
-
-                    <!-- Ad Metadata -->
                     <div class="flex-1 py-4">
-                        <h4 class="text-normal font-medium text-black-light mb-2 uppercase tracking-wide">{{
-                            adProduct.title }}</h4>
-                        <div class="text-xlarge font-medium text-blue mb-3">{{ formatPrice(adProduct.price) }}
-                        </div>
-                        <p class="text-small text-black-light leading-relaxed whitespace-pre-line">
-                            {{ adProduct.description }}
+                        <h4 class="text-normal font-medium text-black-light mb-2 uppercase tracking-wide">{{ firstAdProduct.title }}</h4>
+                        <p v-if="firstAdProduct?.description" class="text-small text-black-light leading-relaxed whitespace-pre-line">
+                            {{ firstAdProduct.description }}
                         </p>
                     </div>
                 </div>
@@ -139,8 +282,8 @@ const formatPrice = (price: number) => {
         <!-- Footer Button -->
         <div class="flex justify-center mb-20">
             <Link :href="route('home')"
-                class="  w-48  py-1.5 bgc-green text-white font-medium   rounded-sm transition-all  text-center  text-small">
-                Go to My Ads
+                class="w-48 py-1.5 bgc-green text-white font-medium rounded-sm transition-all text-center text-small">
+                Go to Home
             </Link>
         </div>
     </div>

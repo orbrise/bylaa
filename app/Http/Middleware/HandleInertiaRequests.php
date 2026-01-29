@@ -43,7 +43,13 @@ class HandleInertiaRequests extends Middleware
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
         $user = $request->user();
-        
+
+        // Number of items in the user's cart (one row = one item: subscription, ad batch, or ad selection)
+        $cartCount = 0;
+        if ($user && $user instanceof \App\Models\User) {
+            $cartCount = (int) \App\Models\Cart::where('user_id', $user->id)->count();
+        }
+
         // Only load subscription for regular users (not admins)
         $profileCompletion = null;
         if ($user && $user instanceof \App\Models\User) {
@@ -65,6 +71,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user,
                 'admin' => $request->user('admin'),
             ],
+            'cartCount' => $cartCount,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'routes' => $this->getRoutes(),
             'defaultCurrency' => SettingsHelper::getDefaultCurrency(),
