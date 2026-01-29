@@ -128,9 +128,9 @@ const walletActions = [
     <div class="space-y-6">
         <!-- Header Section -->
         <div
-            class="mb-2 flex flex-col md:flex-row bg-slate-50 py-4 px-4 items-center rounded-md md:items-center space-y-4 md:space-y-0 md:space-x-2">
-            <div class="bgc-blue p-2 rounded-full shrink-0">
-                <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            class="mb-2 flex flex-col md:flex-row bg-slate-50 py-4 px-2 items-center rounded-md md:items-center space-y-4 md:space-y-0 md:space-x-3">
+            <div class="bgc-blue p-1.5 rounded-full shrink-0">
+                <svg width="17" height="17" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         d="M9.50596 14.2664L4.2524 17L5.25596 11.2101L1 7.11004L6.87322 6.26763L9.5 1L12.1268 6.26763L18 7.11004L13.744 11.2101L14.7476 17L9.50596 14.2664Z"
                         stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -192,13 +192,8 @@ const walletActions = [
 
         <!-- Ad Listing -->
         <div v-if="filteredAds.length > 0" class="space-y-4">
-            <AdCard 
-                v-for="ad in filteredAds" 
-                :key="ad.id" 
-                :ad="ad" 
-                :show-packages="true" 
-                :packages="availablePackages" 
-            />
+            <AdCard v-for="ad in filteredAds" :key="ad.id" :ad="ad" :show-packages="true"
+                :packages="availablePackages" />
         </div>
         <div v-else class="text-center py-12">
             <p class="text-gray-500 text-lg">No ads found.</p>

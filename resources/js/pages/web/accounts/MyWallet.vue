@@ -109,7 +109,7 @@ const walletActions = [
         description: 'Get up to 10x more views',
         icon: 'upgrade-ads',
         buttonText: 'Upgrade your ad',
-        href: route('my-account.my-ads'), 
+        href: route('my-account.my-ads'),
     },
     {
         id: 'upgrade-account',
@@ -160,12 +160,12 @@ const submitTopupRequest = async () => {
         if (response.data.success) {
             toast(response.data.message || 'Topup request submitted successfully!', 'success');
             closeUploadModal();
-            
+
             // If WhatsApp, redirect to WhatsApp
             if (response.data.redirect_url) {
                 window.open(response.data.redirect_url, '_blank');
             }
-            
+
             // Reload wallet data
             router.reload({ only: ['wallet'] });
         }
@@ -213,8 +213,8 @@ const getTypeText = (type: number): string => {
             return 'Transfer';
         case 3:
             return 'Withdraw';
-            case 4:
-            return 'Purchase';            
+        case 4:
+            return 'Purchase';
         default:
             return 'Unknown';
     }
@@ -273,7 +273,7 @@ const formatDate = (date: string): string => {
                 <div class="container  mx-auto  py-4">
                     <!-- Page Header -->
                     <div
-                        class="mb-6 flex flex-col md:flex-row bg-slate-50 py-2 px-4 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
+                        class="mb-6 flex flex-col md:flex-row bg-slate-50 py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
                         <div class="bgc-blue p-1.5 rounded-full shrink-0">
                             <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -332,7 +332,8 @@ const formatDate = (date: string): string => {
 
                             <!-- Right: Upload Action -->
                             <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-0">
-                                <button @click="showUploadModal = true" class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors hover:bg-green-600">
+                                <button @click="showUploadModal = true"
+                                    class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors">
                                     <svg class="h-4 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M12 4v16m8-8H4" />
@@ -349,7 +350,7 @@ const formatDate = (date: string): string => {
                                 <!-- Upgrade your ads -->
                                 <div class=" rounded-md px-6 py-8 bgc-gray-light">
                                     <div class="flex items-center space-x-2 mb-8">
-                                        <div class="bgc-blue p-2 rounded-full flex-shrink-0">
+                                        <div class="bgc-blue p-1.5 rounded-full flex-shrink-0">
                                             <svg width="17" height="17" viewBox="0 0 17 17" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path
@@ -359,13 +360,13 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-large font-medium text-gray-light ">Upgrade your ads</h3>
-                                            <p class="text-sm text-gray-light">Get up to 10x more views</p>
+                                            <h3 class="text-nlarge font-medium text-gray-light ">Upgrade your ads</h3>
+                                            <p class="text-small text-gray-light">Get up to 10x more views</p>
                                         </div>
                                     </div>
                                     <div class="flex justify-center">
                                         <Link :href="walletActions[0].href"
-                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue  rounded-sm transition-colors ">
+                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue text-nsmall  rounded-sm transition-colors ">
                                             {{ walletActions[0].buttonText }}
                                         </Link>
                                     </div>
@@ -374,7 +375,7 @@ const formatDate = (date: string): string => {
                                 <!-- Upgrade your account -->
                                 <div class=" rounded-md px-6 py-8 bgc-gray-light">
                                     <div class="flex items-center space-x-2 mb-8">
-                                        <div class="bgc-blue p-2 rounded-full flex-shrink-0">
+                                        <div class="bgc-blue p-1.5 rounded-full flex-shrink-0">
                                             <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path
@@ -387,15 +388,15 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-large font-medium text-gray-light ">Upgrade your account
+                                            <h3 class="text-nlarge font-medium text-gray-light ">Upgrade your account
                                             </h3>
-                                            <p class="text-sm text-gray-light">Discover your account's full potential
+                                            <p class="text-small text-gray-light">Discover your account's full potential
                                             </p>
                                         </div>
                                     </div>
                                     <div class="flex justify-center">
                                         <Link :href="walletActions[1].href"
-                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue  rounded-sm transition-colors ">
+                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue text-nsmall rounded-sm transition-colors ">
                                             {{ walletActions[1].buttonText }}
                                         </Link>
                                     </div>
@@ -415,14 +416,14 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-large font-medium text-gray-light ">Create a home page
+                                            <h3 class="text-nlarge font-medium text-gray-light ">Create a home page
                                             </h3>
-                                            <p class="text-sm text-gray-light">Boost your business growth</p>
+                                            <p class="text-small text-gray-light">Boost your business growth</p>
                                         </div>
                                     </div>
                                     <div class="flex justify-center">
                                         <Link :href="walletActions[2].href"
-                                            class="py-2.5 px-8 bg-white border border-gray-darker text-blue   rounded-sm  transition-colors ">
+                                            class="py-2.5 px-8 bg-white border border-gray-darker text-blue text-nsmall rounded-sm  transition-colors ">
                                             {{ walletActions[2].buttonText }}
                                         </Link>
                                     </div>
@@ -438,16 +439,23 @@ const formatDate = (date: string): string => {
                                 <table class="w-full">
                                     <thead class="bg-gray-50">
                                         <tr>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Debit</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Credit</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Type</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Amount</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Debit</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Credit</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Status</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Date</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-200">
-                                        <tr v-for="transaction in transactions.data" :key="transaction.id" class="hover:bg-gray-50">
+                                        <tr v-for="transaction in transactions.data" :key="transaction.id"
+                                            class="hover:bg-gray-50">
                                             <td class="px-4 py-2">
                                                 <span :class="[
                                                     'px-2 py-1 text-xs font-medium rounded-full',
@@ -456,9 +464,12 @@ const formatDate = (date: string): string => {
                                                     {{ getTypeText(transaction.type) }}
                                                 </span>
                                             </td>
-                                            <td class="px-4 py-2 text-sm">{{ formatCurrency(transaction.amount, currency) }}</td>
-                                            <td class="px-4 py-2 text-sm text-green-600">{{ transaction.debit > 0 ? formatCurrency(transaction.debit, currency) : '—' }}</td>
-                                            <td class="px-4 py-2 text-sm text-gray-600">{{ transaction.credit > 0 ? formatCurrency(transaction.credit, currency) : '—' }}</td>
+                                            <td class="px-4 py-2 text-sm">{{ formatCurrency(transaction.amount,
+                                                currency) }}</td>
+                                            <td class="px-4 py-2 text-sm text-green-600">{{ transaction.debit > 0 ?
+                                                formatCurrency(transaction.debit, currency) : '—' }}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{ transaction.credit > 0 ?
+                                                formatCurrency(transaction.credit, currency) : '—' }}</td>
                                             <td class="px-4 py-2">
                                                 <span :class="[
                                                     'px-2 py-1 text-xs font-medium rounded-full',
@@ -467,30 +478,28 @@ const formatDate = (date: string): string => {
                                                     {{ getStatusText(transaction.status) }}
                                                 </span>
                                             </td>
-                                            <td class="px-4 py-2 text-sm text-gray-600">{{ formatDate(transaction.created_at) }}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{
+                                                formatDate(transaction.created_at) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                                 <!-- Pagination -->
-                                <div v-if="transactions.links && transactions.links.length > 3" class="px-4 py-3 border-t border-gray-200">
+                                <div v-if="transactions.links && transactions.links.length > 3"
+                                    class="px-4 py-3 border-t border-gray-200">
                                     <div class="flex items-center justify-between">
                                         <div class="text-sm text-gray-500">
-                                            Showing {{ transactions.from }} to {{ transactions.to }} of {{ transactions.total }} transactions
+                                            Showing {{ transactions.from }} to {{ transactions.to }} of {{
+                                                transactions.total }} transactions
                                         </div>
                                         <div class="flex gap-2">
-                                            <Link
-                                                v-for="link in transactions.links"
-                                                :key="link.label"
-                                                :href="link.url || '#'"
-                                                :class="[
+                                            <Link v-for="link in transactions.links" :key="link.label"
+                                                :href="link.url || '#'" :class="[
                                                     'px-3 py-2 text-sm rounded-lg',
                                                     link.active
                                                         ? 'bg-brand-500 text-white'
                                                         : 'bg-white text-gray-700 hover:bg-gray-50',
                                                     !link.url && 'opacity-50 cursor-not-allowed'
-                                                ]"
-                                                v-html="link.label"
-                                            />
+                                                ]" v-html="link.label" />
                                         </div>
                                     </div>
                                 </div>
@@ -506,7 +515,7 @@ const formatDate = (date: string): string => {
                             <p class="text-gray-400 text-sm">Your wallet transaction history will appear here</p>
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
         </div>
@@ -612,8 +621,10 @@ const formatDate = (date: string): string => {
                     <!-- Amount Input -->
                     <div>
                         <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             Amount <span class="text-red-500">*</span>
                         </label>
@@ -621,15 +632,9 @@ const formatDate = (date: string): string => {
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <span class="text-gray-500 text-sm font-medium">{{ currency }}</span>
                             </div>
-                            <input
-                                v-model="uploadAmount"
-                                type="number"
-                                step="0.01"
-                                min="0.01"
-                                required
+                            <input v-model="uploadAmount" type="number" step="0.01" min="0.01" required
                                 placeholder="0.00"
-                                class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all"
-                            />
+                                class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all" />
                         </div>
                         <p class="mt-1 text-xs text-gray-500">Minimum amount: {{ formatCurrency(0.01, currency) }}</p>
                     </div>
@@ -637,26 +642,25 @@ const formatDate = (date: string): string => {
                     <!-- Payment Method Selection -->
                     <div>
                         <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-3">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
                             Payment Method <span class="text-red-500">*</span>
                         </label>
                         <div class="space-y-3">
                             <!-- WhatsApp Option -->
                             <label class="flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all"
-                                :class="paymentMethod === 'whatsapp' 
-                                    ? 'border-brand-500 bg-brand-50' 
+                                :class="paymentMethod === 'whatsapp'
+                                    ? 'border-brand-500 bg-brand-50'
                                     : 'border-gray-200 hover:border-gray-300'">
-                                <input
-                                    type="radio"
-                                    v-model="paymentMethod"
-                                    value="whatsapp"
-                                    class="w-4 h-4 text-brand-500 focus:ring-brand-500"
-                                />
+                                <input type="radio" v-model="paymentMethod" value="whatsapp"
+                                    class="w-4 h-4 text-brand-500 focus:ring-brand-500" />
                                 <div class="flex items-center gap-2 flex-1">
                                     <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                        <path
+                                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
                                     </svg>
                                     <div class="flex-1">
                                         <p class="text-sm font-medium text-gray-800">WhatsApp</p>
@@ -667,18 +671,16 @@ const formatDate = (date: string): string => {
 
                             <!-- Card Option -->
                             <label class="flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all"
-                                :class="paymentMethod === 'card' 
-                                    ? 'border-brand-500 bg-brand-50' 
+                                :class="paymentMethod === 'card'
+                                    ? 'border-brand-500 bg-brand-50'
                                     : 'border-gray-200 hover:border-gray-300'">
-                                <input
-                                    type="radio"
-                                    v-model="paymentMethod"
-                                    value="card"
-                                    class="w-4 h-4 text-brand-500 focus:ring-brand-500"
-                                />
+                                <input type="radio" v-model="paymentMethod" value="card"
+                                    class="w-4 h-4 text-brand-500 focus:ring-brand-500" />
                                 <div class="flex items-center gap-2 flex-1">
-                                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                                     </svg>
                                     <div class="flex-1">
                                         <p class="text-sm font-medium text-gray-800">Card Payment</p>
@@ -692,36 +694,32 @@ const formatDate = (date: string): string => {
                     <!-- Reference Text -->
                     <div>
                         <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                             </svg>
                             Reference <span class="text-xs font-normal text-gray-500">(Optional)</span>
                         </label>
-                        <textarea
-                            v-model="referenceText"
-                            rows="2"
+                        <textarea v-model="referenceText" rows="2"
                             placeholder="Add any reference number or note about this payment..."
-                            class="w-full rounded-lg border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all resize-none"
-                        ></textarea>
+                            class="w-full rounded-lg border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all resize-none"></textarea>
                     </div>
 
                     <!-- Action Buttons -->
                     <div class="flex gap-2 pt-1">
-                        <button
-                            type="button"
-                            @click="closeUploadModal"
-                            class="flex-1 px-4 py-2 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all"
-                        >
+                        <button type="button" @click="closeUploadModal"
+                            class="flex-1 px-4 py-2 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all">
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            :disabled="isSubmitting || !uploadAmount || parseFloat(uploadAmount) <= 0"
-                            class="flex-1 px-4 py-2 text-sm font-semibold text-green-400 border-2 border-green-400 bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg disabled:shadow-none flex items-center justify-center gap-2"
-                        >
+                        <button type="submit" :disabled="isSubmitting || !uploadAmount || parseFloat(uploadAmount) <= 0"
+                            class="flex-1 px-4 py-2 text-sm font-semibold text-green-400 border-2 border-green-400 bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg disabled:shadow-none flex items-center justify-center gap-2">
                             <svg v-if="isSubmitting" class="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                </path>
                             </svg>
                             <span>{{ isSubmitting ? 'Submitting...' : 'Submit Request' }}</span>
                         </button>

@@ -34,8 +34,8 @@ const props = withDefaults(defineProps<Props>(), {
             <div class="flex-1 min-w-0 bg-white ">
                 <div class="container  mx-auto py-4">
                     <!-- Page Header -->
-                    <div class="mb-3 flex bg-gray-50 py-3 px-1 rounded-md  items-center space-x-3">
-                        <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <div class="mb-3 flex bg-gray-50 p-1.5 rounded-md  items-center space-x-3">
+                        <svg width="30" height="30" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect width="35" height="35" rx="17.5" fill="#237CCA" />
                             <path
                                 d="M12.6953 17.7499C12.6953 19.0907 13.2279 20.3766 14.1761 21.3247C15.1242 22.2728 16.4101 22.8054 17.7509 22.8054C19.0917 22.8054 20.3776 22.2728 21.3257 21.3247C22.2738 20.3766 22.8064 19.0907 22.8064 17.7499C22.8064 16.4091 22.2738 15.1232 21.3257 14.1751C20.3776 13.227 19.0917 12.6943 17.7509 12.6943C16.4101 12.6943 15.1242 13.227 14.1761 14.1751C13.2279 15.1232 12.6953 16.4091 12.6953 17.7499Z"
@@ -57,10 +57,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 
                     <!-- Account Content -->
-                    <AccountOverview 
-                        :user="user" 
-                        :ads-count="adsCount"
-                        :wallet-balance="walletBalance"
+                    <AccountOverview :user="user" :ads-count="adsCount" :wallet-balance="walletBalance"
                         :wallet-currency="walletCurrency" />
                 </div>
             </div>

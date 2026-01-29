@@ -56,13 +56,14 @@ const walletActions = [
     <div v-if="packages && packages.length > 0" class="mt-10 relative overflow-hidden rounded-lg"
         style="background: linear-gradient(135deg, #12596F 0%, #228FB0 100%);">
         <!-- Floating Icons (Top Right) -->
-        <div class="absolute top-3 right-3 flex items-center gap-2">
+        <div class="absolute top-3 right-3  flex items-center gap-2">
             <div v-for="(pkg, index) in packages.slice(0, 5)" :key="`floating-${pkg.id}`"
-                class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                class="w-6 h-6 rounded-full flex items-center justify-center shadow-xs"
+                :style="getPackageIconStyle(pkg, index)">
                 <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                    class="w-4 h-4 text-white flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:fill-white [&>svg]:stroke-white"
+                    class="w-3.5 h-3.5 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                     v-html="processSvgIcon(pkg.icon)"></div>
-                <svg v-else class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg v-else class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                 </svg>
@@ -95,7 +96,7 @@ const walletActions = [
                     :style="getPackageButtonStyle(pkg, index)" @click="handlePackageClick(pkg)">
                     <!-- Icon from package data or fallback SVG -->
                     <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                        class="h-6 w-6 p-1 rounded-full flex items-center justify-center [&>svg]:w-2 [&>svg]:h-2 [&>svg]:fill-currentColor [&>svg]:stroke-currentColor"
+                        class="h-6 w-6  p-1 rounded-full flex items-center justify-center [&>svg]:w-2 [&>svg]:h-2 [&>svg]:fill-currentColor [&>svg]:stroke-currentColor"
                         :style="getPackageIconStyle(pkg, index)" v-html="processSvgIcon(pkg.icon)"></div>
                     <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
                         :style="getPackageIconStyle(pkg, index)">
@@ -251,7 +252,7 @@ const walletActions = [
         </div>
     </div>
 
-  
+
 
 
 

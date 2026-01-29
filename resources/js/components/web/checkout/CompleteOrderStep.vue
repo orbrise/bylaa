@@ -218,7 +218,7 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
                             </div>
                         </div>
                         <span class="text-nsmall font-medium text-light-blue shrink-0">{{ formatPrice(item.price)
-                            }}</span>
+                        }}</span>
                     </div>
                 </template>
 

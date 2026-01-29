@@ -44,20 +44,20 @@ const adsCountText = computed(() => {
     <div class="space-y-2  ">
 
         <!-- Bylaa Updates Section -->
-        <div class=" border border-gray-200 rounded-sm space-y-4 pb-5">
-            <h3 class="text-normal font-medium text-bgc-light pt-2 px-6 ">Bylaa Updates</h3>
+        <div class=" border border-gray-200 rounded-sm space-y-2 pb-5">
+            <h3 class="text-nsmall font-medium text-bgc-light pt-2 px-6 ">Bylaa Updates</h3>
 
             <!-- Two-Factor Authentication Card -->
             <div class=" ms-6 mr-2 bg-red-50 rounded-sm py-1 border border-red-400 relative px-5">
                 <!-- New Badge -->
-                <div class="absolute top-7 left-12 bg-red-500 text-white text-[9px] font-medium px-1  rounded">
+                <div class="absolute top-7 left-11 bg-red-500 text-white text-[8px] font-medium px-1  rounded">
                     new
                 </div>
 
-                <div class="flex items-center space-x-2 pt-2 ">
+                <div class="flex items-center space-x-2 py-0.5 ">
                     <!-- Shield Icon -->
-                    <div class="h-10 w-10 bg-red-400 rounded-full flex items-center justify-center shrink-0">
-                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <div class="h-9 w-9 bg-red-400 rounded-full flex items-center justify-center shrink-0">
+                        <svg width="40" height="40" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect width="44" height="44" rx="22" fill="#FF7262" />
                             <path
                                 d="M23.5018 24.29C23.5748 23.464 24.0883 22.805 24.9093 22.689C25.6283 22.5875 26.7323 22.5 28.4043 22.5C30.0763 22.5 31.1803 22.5875 31.8993 22.689C32.7203 22.805 33.2343 23.464 33.3063 24.29C33.3709 25.0249 33.4036 25.7623 33.4043 26.5C33.4043 28.757 32.2128 30.869 30.2063 31.902C29.5358 32.247 28.8813 32.5 28.4043 32.5C27.9273 32.5 27.2728 32.247 26.6023 31.902C24.5953 30.869 23.4043 28.757 23.4043 26.5C23.4043 25.646 23.4498 24.8835 23.5018 24.29Z"
@@ -69,7 +69,7 @@ const adsCountText = computed(() => {
 
                     </div>
 
-                    <div class="flex items-center pl-5">
+                    <div class="flex items-center pl-4">
                         <p class="text-small text-bgc-light ">
                             Make your account even more secure!
                         </p>
@@ -87,8 +87,8 @@ const adsCountText = computed(() => {
             <AccountCard title="My Wallet" icon="wallet" content="" button-text="Go to My Wallet"
                 :button-href="route('my-account.wallet')" :balance="formattedBalance" status="Active" />
 
-            <AccountCard title="My Ads" icon="megaphone" :content="adsCountText"
-                button-text="Go to My Ads" :button-href="route('my-account.my-ads')" :count="adsCount" />
+            <AccountCard title="My Ads" icon="megaphone" :content="adsCountText" button-text="Go to My Ads"
+                :button-href="route('my-account.my-ads')" :count="adsCount" />
 
             <AccountCard title="Messages" icon="messages" content="No new messages" button-text="Go to messages"
                 button-href="/my-account/messages" />

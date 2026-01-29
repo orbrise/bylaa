@@ -60,11 +60,11 @@ const notificationSettings = [
                 <div class="container mt-4  rounded-[5px] mx-auto  ">
                     <!-- Page Header -->
 
-                    <div class="mb-5 flex bg-slate-50 p-3 rounded-md items-center ">
+                    <div class="mb-5 flex bg-slate-50 p-3 gap-1 rounded-md items-center ">
 
-                        <div class=" p-2 rounded-full flex-shrink-0">
+                        <div class=" p-1 rounded-full flex-shrink-0">
                             <!-- Bell Icon -->
-                            <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
+                            <svg width="32" height="32" viewBox="0 0 35 35" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
                                 <rect width="35" height="35" rx="17.5" fill="#237CCA" />
                                 <path
@@ -74,9 +74,9 @@ const notificationSettings = [
 
                         </div>
                         <div>
-                            <h1 class="text-large  text-black-light">Notification Centre</h1>
+                            <h1 class="text-nlarge  text-black-light">Notification Centre</h1>
 
-                            <p class="text-sm text-gray-lighter">
+                            <p class="text-small text-gray-lighter">
                                 Manage which emails and push notifications you receive.
                             </p>
                         </div>
@@ -85,9 +85,9 @@ const notificationSettings = [
                     <!-- Push Notifications Disabled Warning -->
                     <div class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
                         <div class="flex flex-col">
-                            <p class="  text-large text-black-light ">Push notifications disabled</p>
+                            <p class="  text-normal text-black-light ">Push notifications disabled</p>
 
-                            <p class="text-sm text-gray-lighter">
+                            <p class="text-small text-gray-lighter">
                                 To get notifications: Browser settings > Allow notifications from Bylaa
                             </p>
                         </div>
@@ -95,9 +95,9 @@ const notificationSettings = [
 
                     <!-- Tabs -->
                     <div class="mb-5 border-b border-gray-200 overflow-x-auto">
-                        <nav class="flex space-x-8 min-w-max">
+                        <nav class="flex space-x-4 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'py-4 px-3 text-md  transition-colors border-b-2',
+                                'py-4 px-3 text-normal transition-colors border-b-2',
                                 activeTab === tab.id
                                     ? 'border-message-active text-message-active'
                                     : 'border-transparent text-black-light ',
@@ -114,8 +114,8 @@ const notificationSettings = [
                             <div v-for="setting in notificationSettings" :key="setting.id"
                                 class="rounded-sm border border-gray-normal bg-white px-4 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-4">
                                 <div class="flex-1">
-                                    <h3 class="text-large font-medium text-black-light mb-1">{{ setting.title }}</h3>
-                                    <p class="text-nsmall text-gray-normal">{{ setting.description }}</p>
+                                    <h3 class="text-normal font-medium text-black-light mb-1">{{ setting.title }}</h3>
+                                    <p class="text-small text-gray-normal">{{ setting.description }}</p>
 
                                 </div>
 
