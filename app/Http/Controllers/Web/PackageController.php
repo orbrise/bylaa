@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Services\PackageService;
 use App\Services\CheckoutService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,9 +24,10 @@ class PackageController extends Controller
     /**
      * Display packages page with ad information.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
-        $adId = $request->query('adId');
+        try {
+            $adId = $request->query('adId');
         $ad = null;
         if ($adId) {
             $ad = Ad::with(['category', 'images' => function ($query) {
@@ -174,6 +176,10 @@ class PackageController extends Controller
             'boostPackages' => $this->packageService->getBoostPackages(),
             'defaultCurrency' => default_currency(),
         ]);
+        } catch (\Throwable $e) {
+            Log::error('Packages page failed: ' . $e->getMessage());
+            return redirect()->route('home')->withErrors(['packages' => 'Failed to load packages.']);
+        }
     }
 
     /**

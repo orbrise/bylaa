@@ -309,6 +309,11 @@ const menuGroups = [
         ],
       },
       {
+        icon: TableIcon,
+        name: "Orders",
+        route: "admin.orders.index",
+      },
+      {
         icon: PageIcon,
         name: "Pages",
         route: "admin.pages.index",

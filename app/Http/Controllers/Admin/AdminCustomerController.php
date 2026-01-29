@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\AdminCustomerServices;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,63 +21,69 @@ class AdminCustomerController extends Controller
     /**
      * Display a listing of customers (website users).
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
-        $customers = User::query()
-            ->withCount('ads')
-            ->when($request->search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            })
-            ->latest()
-            ->paginate(15)
-            ->withQueryString();
-
-        return Inertia::render('admin/Customers/Index', [
-            'customers' => $customers,
-            'filters' => $request->only(['search']),
-        ]);
+        try {
+            $customers = User::query()
+                ->withCount('ads')
+                ->when($request->search, function ($query, $search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                })
+                ->latest()
+                ->paginate(15)
+                ->withQueryString();
+            return Inertia::render('admin/Customers/Index', [
+                'customers' => $customers,
+                'filters' => $request->only(['search']),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Admin customers index failed: ' . $e->getMessage());
+            return redirect()->route('admin.dashboard')->withErrors(['customers' => 'Failed to load customers.']);
+        }
     }
 
     /**
      * Display the specified customer.
      */
-    public function show(User $customer): Response
+    public function show(User $customer): Response|RedirectResponse
     {
-        $customer->loadCount('ads');
-        $customer->load(['userSubscriptions.subscription', 'activeSubscription.subscription']);
-        
-        $ads = $customer->ads()
-            ->with('category')
-            ->latest()
-            ->paginate(10);
-
-        $subscriptions = Subscription::where('status', 'active')
-            ->orderBy('price')
-            ->get(['id', 'title', 'price', 'duration_type', 'duration_value']);
-
-        return Inertia::render('admin/Customers/Show', [
-            'customer' => $customer,
-            'ads' => $ads,
-            'subscriptions' => $subscriptions,
-        ]);
+        try {
+            $customer->loadCount('ads');
+            $customer->load(['userSubscriptions.subscription', 'activeSubscription.subscription']);
+            $ads = $customer->ads()->with('category')->latest()->paginate(10);
+            $subscriptions = Subscription::where('status', 'active')
+                ->orderBy('price')
+                ->get(['id', 'title', 'price', 'duration_type', 'duration_value']);
+            return Inertia::render('admin/Customers/Show', [
+                'customer' => $customer,
+                'ads' => $ads,
+                'subscriptions' => $subscriptions,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Admin customer show failed: ' . $e->getMessage(), ['customer_id' => $customer->id]);
+            return redirect()->route('admin.customers.index')->withErrors(['customer' => 'Failed to load customer.']);
+        }
     }
 
     /**
      * Show the form for editing the specified customer.
      */
-    public function edit(User $customer): Response
+    public function edit(User $customer): Response|RedirectResponse
     {
-        $customer->load(['activeSubscription.subscription']);
-        
-        $subscriptions = Subscription::where('status', 'active')
-            ->orderBy('price')
-            ->get(['id', 'title', 'price', 'duration_type', 'duration_value']);
-
-        return Inertia::render('admin/Customers/Edit', [
-            'customer' => $customer,
-            'subscriptions' => $subscriptions,
-        ]);
+        try {
+            $customer->load(['activeSubscription.subscription']);
+            $subscriptions = Subscription::where('status', 'active')
+                ->orderBy('price')
+                ->get(['id', 'title', 'price', 'duration_type', 'duration_value']);
+            return Inertia::render('admin/Customers/Edit', [
+                'customer' => $customer,
+                'subscriptions' => $subscriptions,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Admin customer edit failed: ' . $e->getMessage(), ['customer_id' => $customer->id]);
+            return redirect()->route('admin.customers.index')->withErrors(['customer' => 'Failed to load customer.']);
+        }
     }
 
     /**
@@ -138,7 +145,8 @@ class AdminCustomerController extends Controller
 
             return redirect()->route('admin.customers.show', $customer)
                 ->with('success', 'Customer and subscription updated successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::warning('Admin customer update subscription failed: ' . $e->getMessage(), ['customer_id' => $customer->id]);
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }

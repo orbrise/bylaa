@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Subscription;
 use App\Services\AdminCustomerServices;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,25 +20,34 @@ class AdminSubscriptionController extends Controller
     /**
      * Display a listing of subscriptions.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
-        $subscriptions = $this->subscriptionService->getAllSubscriptions(
-            $request->only(['search', 'status', 'duration_type']),
-            15
-        );
-
-        return Inertia::render('admin/Subscriptions/Index', [
-            'subscriptions' => $subscriptions,
-            'filters' => $request->only(['search', 'status', 'duration_type']),
-        ]);
+        try {
+            $subscriptions = $this->subscriptionService->getAllSubscriptions(
+                $request->only(['search', 'status', 'duration_type']),
+                15
+            );
+            return Inertia::render('admin/Subscriptions/Index', [
+                'subscriptions' => $subscriptions,
+                'filters' => $request->only(['search', 'status', 'duration_type']),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Admin subscriptions index failed: ' . $e->getMessage());
+            return redirect()->route('admin.dashboard')->withErrors(['subscriptions' => 'Failed to load subscriptions.']);
+        }
     }
 
     /**
      * Show the form for creating a new subscription.
      */
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
-        return Inertia::render('admin/Subscriptions/Create');
+        try {
+            return Inertia::render('admin/Subscriptions/Create');
+        } catch (\Throwable $e) {
+            Log::error('Admin subscriptions create failed: ' . $e->getMessage());
+            return redirect()->route('admin.subscriptions.index')->withErrors(['error' => 'Failed to load form.']);
+        }
     }
 
     /**
@@ -65,7 +76,8 @@ class AdminSubscriptionController extends Controller
 
             return redirect()->route('admin.subscriptions.show', $subscription)
                 ->with('success', 'Subscription created successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::warning('Admin subscription store failed: ' . $e->getMessage());
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -73,25 +85,29 @@ class AdminSubscriptionController extends Controller
     /**
      * Display the specified subscription.
      */
-    public function show(Subscription $subscription): Response
+    public function show(Subscription $subscription): Response|RedirectResponse
     {
-        $subscription = $this->subscriptionService->getSubscriptionWithFeatures($subscription->id);
-
-        return Inertia::render('admin/Subscriptions/Show', [
-            'subscription' => $subscription,
-        ]);
+        try {
+            $subscription = $this->subscriptionService->getSubscriptionWithFeatures($subscription->id);
+            return Inertia::render('admin/Subscriptions/Show', ['subscription' => $subscription]);
+        } catch (\Throwable $e) {
+            Log::error('Admin subscription show failed: ' . $e->getMessage(), ['id' => $subscription->id]);
+            return redirect()->route('admin.subscriptions.index')->withErrors(['error' => 'Failed to load subscription.']);
+        }
     }
 
     /**
      * Show the form for editing the specified subscription.
      */
-    public function edit(Subscription $subscription): Response
+    public function edit(Subscription $subscription): Response|RedirectResponse
     {
-        $subscription = $this->subscriptionService->getSubscriptionWithFeatures($subscription->id);
-
-        return Inertia::render('admin/Subscriptions/Edit', [
-            'subscription' => $subscription,
-        ]);
+        try {
+            $subscription = $this->subscriptionService->getSubscriptionWithFeatures($subscription->id);
+            return Inertia::render('admin/Subscriptions/Edit', ['subscription' => $subscription]);
+        } catch (\Throwable $e) {
+            Log::error('Admin subscription edit failed: ' . $e->getMessage(), ['id' => $subscription->id]);
+            return redirect()->route('admin.subscriptions.index')->withErrors(['error' => 'Failed to load subscription.']);
+        }
     }
 
     /**
@@ -121,7 +137,8 @@ class AdminSubscriptionController extends Controller
 
             return redirect()->route('admin.subscriptions.show', $subscription)
                 ->with('success', 'Subscription updated successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::warning('Admin subscription update failed: ' . $e->getMessage(), ['id' => $subscription->id]);
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -129,14 +146,13 @@ class AdminSubscriptionController extends Controller
     /**
      * Remove the specified subscription.
      */
-    public function destroy(Subscription $subscription)
+    public function destroy(Subscription $subscription): RedirectResponse
     {
         try {
             $this->subscriptionService->deleteSubscription($subscription->id);
-
-            return redirect()->route('admin.subscriptions.index')
-                ->with('success', 'Subscription deleted successfully.');
-        } catch (\Exception $e) {
+            return redirect()->route('admin.subscriptions.index')->with('success', 'Subscription deleted successfully.');
+        } catch (\Throwable $e) {
+            Log::warning('Admin subscription destroy failed: ' . $e->getMessage(), ['id' => $subscription->id]);
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -144,13 +160,13 @@ class AdminSubscriptionController extends Controller
     /**
      * Toggle subscription status.
      */
-    public function toggleStatus(Subscription $subscription)
+    public function toggleStatus(Subscription $subscription): RedirectResponse
     {
         try {
-            $subscription = $this->subscriptionService->toggleStatus($subscription->id);
-
+            $this->subscriptionService->toggleStatus($subscription->id);
             return back()->with('success', 'Subscription status updated successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::warning('Admin subscription toggle status failed: ' . $e->getMessage(), ['id' => $subscription->id]);
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }

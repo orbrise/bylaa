@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,7 +18,8 @@ class AdminCategoryController extends Controller
      */
     public function index(Request $request): Response|RedirectResponse
     {
-        $parentId = $request->query('parent');
+        try {
+            $parentId = $request->query('parent');
         $parent = null;
         $breadcrumbs = [];
 
@@ -77,6 +79,10 @@ class AdminCategoryController extends Controller
             })->toArray(),
             'filters' => $request->only(['search', 'parent', 'per_page', 'status']),
         ]);
+        } catch (\Throwable $e) {
+            Log::error('Admin categories index failed: ' . $e->getMessage());
+            return redirect()->route('admin.dashboard')->withErrors(['categories' => 'Failed to load categories.']);
+        }
     }
 
     /**

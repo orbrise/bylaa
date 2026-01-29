@@ -9,6 +9,10 @@ use App\Models\OrderPayment;
 use App\Models\Ad;
 use App\Models\Package;
 use App\Models\Subscription;
+use App\Models\User;
+use App\Models\UserAddress;
+use App\Models\State;
+use App\Models\Country;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
@@ -143,6 +147,150 @@ class CheckoutService
             'total' => round($total, 2),
             'currency' => $currency,
         ];
+    }
+
+    /**
+     * Get full checkout page data (cart, wallet, addresses, emirates, countries, flash).
+     */
+    public function getCheckoutPageData(int $userId, int $initialStep = 1, ?array $completedOrder = null): array
+    {
+        $cartData = $this->getCartForDisplay($userId);
+        $user = User::find($userId);
+        $wallet = $user?->wallet;
+        $currency = $cartData['currency'];
+
+        $emirates = State::whereHas('country', fn ($q) => $q->where('iso_code', 'AE'))
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn ($state) => ['id' => $state->id, 'name' => $state->name, 'iso_code' => $state->iso_code]);
+
+        $countries = Country::orderBy('sort_order')
+            ->get()
+            ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'iso_code' => $c->iso_code]);
+
+        $walletBalance = $wallet ? (float) $wallet->balance : 0.0;
+        $walletCurrency = $wallet ? ($wallet->currency ?? $currency) : $currency;
+
+        $existingAddresses = [];
+        $userContactInfo = [];
+        $defaultAddress = null;
+        if ($user) {
+            $nameParts = explode(' ', trim($user->name ?? ''), 2);
+            $userContactInfo = [
+                'companyName' => $user->company_name ?? '',
+                'firstName' => $nameParts[0] ?? '',
+                'lastName' => $nameParts[1] ?? '',
+                'email' => $user->email ?? '',
+                'phone' => '',
+            ];
+            $addresses = UserAddress::where('user_id', $user->id)->with(['country', 'state'])->get();
+            $existingAddresses = $addresses->map(function ($addr) use ($user) {
+                return [
+                    'id' => $addr->id,
+                    'company' => $user->company_name ?? null,
+                    'firstName' => (explode(' ', trim($user->name ?? ''), 2))[0] ?? '',
+                    'lastName' => (explode(' ', trim($user->name ?? ''), 2))[1] ?? '',
+                    'street' => $addr->street,
+                    'postcode' => $addr->postcode,
+                    'city' => $addr->city,
+                    'emirate' => $addr->state?->name,
+                    'country' => $addr->country?->name ?? '',
+                    'phone_number' => $addr->phone_number,
+                ];
+            })->toArray();
+            if (! empty($existingAddresses)) {
+                $first = $existingAddresses[0];
+                $userContactInfo['phone'] = $first['phone_number'] ?? '';
+                $defaultAddress = [
+                    'id' => $first['id'],
+                    'companyName' => $first['company'] ?? '',
+                    'firstName' => $first['firstName'] ?? '',
+                    'lastName' => $first['lastName'] ?? '',
+                    'street' => $first['street'] ?? '',
+                    'postcode' => $first['postcode'] ?? '',
+                    'city' => $first['city'] ?? '',
+                    'emirate' => $first['emirate'] ?? '',
+                    'country' => $first['country'] ?? '',
+                    'phone_number' => $first['phone_number'] ?? '',
+                ];
+            }
+        }
+
+        return [
+            'cartItems' => $cartData['cartItems'],
+            'total' => $cartData['total'],
+            'currency' => $cartData['currency'],
+            'walletBalance' => $walletBalance,
+            'walletCurrency' => $walletCurrency,
+            'defaultCurrency' => default_currency(),
+            'emirates' => $emirates,
+            'countries' => $countries,
+            'existingAddresses' => $existingAddresses,
+            'userContactInfo' => $userContactInfo,
+            'defaultAddress' => $defaultAddress,
+            'completedOrder' => $completedOrder,
+            'initialStep' => $initialStep,
+        ];
+    }
+
+    /**
+     * Validate and compute total/currency for ad package selection. Returns selection + total + currency; throws on invalid.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function computeAndValidateAdPackageSelection(array $validated): array
+    {
+        $hasSimple = ! empty($validated['simple_packages']);
+        $hasPromotion = ! empty($validated['promotion_packages']);
+        $hasBoost = ! empty($validated['boost_packages']);
+        if (! $hasSimple && ! $hasPromotion && ! $hasBoost) {
+            throw new \InvalidArgumentException('Please select at least one package.');
+        }
+
+        $ad = Ad::findOrFail($validated['ad_id']);
+        $totalPrice = 0.0;
+        $currency = default_currency();
+
+        if ($hasSimple) {
+            foreach ($validated['simple_packages'] as $sp) {
+                $option = \App\Models\PackageOption::find($sp['option_id'] ?? null);
+                if (! $option || (int) $option->package_id !== (int) ($sp['package_id'] ?? 0)) {
+                    throw new \InvalidArgumentException('Invalid package option selected.');
+                }
+                $totalPrice += (float) $option->price;
+                $currency = $option->currency ?? $currency;
+            }
+        }
+        if ($hasPromotion) {
+            foreach ($validated['promotion_packages'] as $id) {
+                $pkg = Package::find($id);
+                if (! $pkg || $pkg->type !== 1) {
+                    throw new \InvalidArgumentException('Invalid promotion package.');
+                }
+                $totalPrice += (float) ($pkg->price ?? 0);
+                $currency = $pkg->currency ?? $currency;
+            }
+        }
+        if ($hasBoost) {
+            foreach ($validated['boost_packages'] as $id) {
+                $pkg = Package::find($id);
+                if (! $pkg || $pkg->type !== 2) {
+                    throw new \InvalidArgumentException('Invalid boost package.');
+                }
+                $totalPrice += (float) ($pkg->price ?? 0);
+                $currency = $pkg->currency ?? $currency;
+            }
+        }
+        if ($totalPrice <= 0) {
+            throw new \InvalidArgumentException('Invalid selection. Total must be greater than zero.');
+        }
+
+        $selection = [
+            'simple_packages' => $validated['simple_packages'] ?? [],
+            'promotion_packages' => $validated['promotion_packages'] ?? [],
+            'boost_packages' => $validated['boost_packages'] ?? [],
+        ];
+        return ['selection' => $selection, 'totalPrice' => $totalPrice, 'currency' => $currency];
     }
 
     /**
@@ -689,6 +837,18 @@ class CheckoutService
             'total' => round((float) $order->total, 2),
             'currency' => $currency,
         ];
+    }
+
+    /**
+     * Confirm order payment for user: find order by id (must belong to user), mark paid, return summary for flash.
+     *
+     * @throws \Illuminate\Database\Eloquent\ModelNotFoundException if order not found or not owned by user
+     */
+    public function confirmOrderPaymentForUser(int $userId, int $orderId): array
+    {
+        $order = Order::where('id', $orderId)->where('user_id', $userId)->firstOrFail();
+        $this->markOrderPaid($order);
+        return $this->getOrderSummaryForDisplay($order->fresh());
     }
 
     /**
