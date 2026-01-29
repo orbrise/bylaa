@@ -11,6 +11,7 @@ use App\Models\Package;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserAddress;
+use App\Models\UserSubscription;
 use App\Models\State;
 use App\Models\Country;
 use App\Models\Wallet;
@@ -60,9 +61,23 @@ class CheckoutService
 
     /**
      * Add subscription (upgrade) to user's cart.
+     * Does not add if the user already has an active subscription.
+     *
+     * @throws \InvalidArgumentException if user already has an active subscription
      */
     public function addSubscriptionToCart(int $userId, int $subscriptionId, float $price, ?string $currency = null): Cart
     {
+        $hasActive = UserSubscription::where('user_id', $userId)
+            ->where('status', 'active')
+            ->where(function ($q) {
+                $q->whereNull('end_date')->orWhere('end_date', '>=', now());
+            })
+            ->exists();
+
+        if ($hasActive) {
+            throw new \InvalidArgumentException('You have already active this subscription');
+        }
+
         $currency = $currency ?? default_currency();
         return Cart::create([
             'user_id' => $userId,

@@ -77,6 +77,31 @@ const formatRemainingTime = computed(() => {
 
     return parts.join(', ');
 });
+
+// Format subscription end date and time: "02 feb 2025 12:00 AM"
+const formattedEndDate = computed(() => {
+    if (!activeSubscription.value?.end_date) {
+        return '—';
+    }
+
+    const endDate = new Date(activeSubscription.value.end_date);
+    
+    // Format: "02 feb 2025 12:00 AM"
+    const day = endDate.getDate().toString().padStart(2, '0');
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const month = monthNames[endDate.getMonth()];
+    const year = endDate.getFullYear();
+    
+    // Format time as 12-hour with AM/PM
+    let hours = endDate.getHours();
+    const minutes = endDate.getMinutes().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // 0 should be 12
+    const time = `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    
+    return `${day} ${month} ${year} ${time}`;
+});
 </script>
 
 <template>
@@ -93,7 +118,7 @@ const formatRemainingTime = computed(() => {
             </div>
             <div class="text-center mt-2">
                 <p class="text-xsmall text-white">
-                    Remaining: {{ formatRemainingTime }}
+                    Expires at: {{ formattedEndDate }}
                 </p>
             </div>
         </div>

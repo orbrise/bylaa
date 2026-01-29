@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 
 interface Props {
     freeAccountFeatures: string[];
@@ -23,6 +24,7 @@ interface Props {
 const props = defineProps<Props>();
 const { route } = useRoute();
 const page = usePage();
+const { toast } = useSweetAlert();
 const defaultCurrency = computed(() => (page.props as any).defaultCurrency || 'AED');
 const currency = computed(() => props.currency || defaultCurrency.value);
 
@@ -45,6 +47,10 @@ const addSubscriptionToCart = () => {
     }, {
         preserveScroll: false,
         onFinish: () => { addingToCart.value = false; },
+        onError: (errors) => {
+            const errorMessage = errors.cart || 'You have already active this subscription';
+            toast(errorMessage, 'error');
+        },
     });
 };
 </script>

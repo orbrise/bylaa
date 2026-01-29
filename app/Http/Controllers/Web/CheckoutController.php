@@ -116,6 +116,8 @@ class CheckoutController extends Controller
                 $validated['currency'] ?? null
             );
             return redirect()->route('cart')->with('success', 'Subscription added to cart.');
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['cart' => $e->getMessage()]);
         } catch (\Throwable $e) {
             Log::warning('Add subscription to cart failed: ' . $e->getMessage());
             return back()->withErrors(['cart' => 'Could not add subscription.']);
