@@ -326,7 +326,7 @@ const canProceed = computed(() => {
                 <!-- Next Button -->
                 <div class="mt-9 flex justify-center">
                     <button @click="handleNext" :disabled="!canProceed"
-                        class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
+                        class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all  focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
                         Select payment method
                     </button>
                 </div>
