@@ -463,7 +463,7 @@
         background-color: #f3f4f7;
     }
 
-    .bgc-gray-dark {
+    .bgc-gray-darker {
         background-color: #cdd1d6;
     }
 
@@ -519,6 +519,9 @@
 
     .text-gray-light {
         color: #8596a6;
+    }
+    .bgc-gray-d{
+        background-color: #8596a6;
     }
 
     .text-gray-lighter {
