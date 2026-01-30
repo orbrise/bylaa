@@ -71,10 +71,10 @@ const adsCountText = computed(() => {
 
                     <div class="flex items-center pl-4">
                         <p class="text-small text-bgc-light ">
-                            Make your account even more secure!
+                            Make your account even more secure!  
                         </p>
-                        <Link href="/settings/security" class="text-light-blue text-small inline-flex items-center">
-                            Set up two-factor authentication now
+                        <Link :href="route('my-account.settings') + '#security'" class="text-light-blue text-small inline-flex items-center">
+                           Set up two-factor authentication now
                         </Link>
                     </div>
                 </div>

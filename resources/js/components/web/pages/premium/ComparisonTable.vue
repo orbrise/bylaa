@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { Link, router, usePage } from '@inertiajs/vue3'
+import { useRoute } from '@/composables/useRoute'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 import FloatingActionButtons from '../ad/FloatingActionButtons.vue';
 
 const activeIndex = ref<number | null>(0)
@@ -51,11 +54,66 @@ interface Props {
     comparisonFeatures: ComparisonFeature[];
     currentPrice: number;
     defaultCurrency?: string;
+    /** Duration value (e.g. 3 for 3 months) – when set, price label shows "per X months" */
+    durationValue?: number;
+    /** Duration type (e.g. "month") */
+    durationType?: string;
+    /** Subscription id for add to cart – when set, Get Started posts to cart */
+    subscriptionId?: number;
+    /** Currency code */
+    currency?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     defaultCurrency: 'AED',
 });
+
+const { route } = useRoute();
+const page = usePage();
+const { toast } = useSweetAlert();
+const currency = computed(() => props.currency || props.defaultCurrency || 'AED');
+const addingToCart = ref(false);
+
+const durationLabel = computed(() => {
+    if (props.durationValue != null && props.durationType) {
+        const type = props.durationType.toLowerCase();
+        const plural = props.durationValue !== 1 ? 's' : '';
+        return `/ per ${props.durationValue} ${type}${plural}`;
+    }
+    return '/month';
+});
+
+const addSubscriptionToCart = () => {
+    if (props.subscriptionId == null || props.currentPrice < 0) {
+        router.visit(route('cart'));
+        return;
+    }
+    addingToCart.value = true;
+    router.post(route('cart.add-subscription'), {
+        subscription_id: props.subscriptionId,
+        price: props.currentPrice,
+        currency: currency.value,
+    }, {
+        preserveScroll: false,
+        onFinish: () => { addingToCart.value = false; },
+        onError: (errors) => {
+            const msg = (errors as Record<string, string>)?.cart ?? '';
+            if (msg && /already.*active.*subscription/i.test(msg)) {
+                toast('You already have an active subscription.', 'error');
+            }
+        },
+    });
+};
+
+watch(
+    () => (page.props as any).errors?.cart,
+    (cartError) => {
+        if (cartError && /already.*active.*subscription/i.test(String(cartError))) {
+            toast('You already have an active subscription.', 'error');
+        }
+    },
+    { immediate: true },
+);
 
 </script>
 
@@ -89,15 +147,23 @@ const props = withDefaults(defineProps<Props>(), {
                     <h3 class="font-medium text-small md:text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
                         <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }}
-                            {{
-                                currentPrice.toFixed(2)
-                            }}</span>
-                        <span class=" text-xsmall md:text-small text-gray-light">/month</span>
+                            {{ currentPrice.toFixed(2) }}</span>
+                        <span class=" text-xsmall md:text-small text-gray-light">{{ durationLabel }}</span>
                     </div>
                     <button
-                        class="w-full py-2   px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm">
-                        Get Started
+                        v-if="subscriptionId != null"
+                        type="button"
+                        :disabled="addingToCart"
+                        @click="addSubscriptionToCart"
+                        class="w-full py-2 px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm disabled:opacity-70">
+                        {{ addingToCart ? 'Adding…' : 'Get Started' }}
                     </button>
+                    <Link
+                        v-else
+                        :href="route('cart')"
+                        class="w-full py-2 px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm inline-block text-center">
+                        Get Started
+                    </Link>
                 </div>
             </div>
 

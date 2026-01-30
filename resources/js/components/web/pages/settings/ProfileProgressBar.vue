@@ -23,10 +23,10 @@ const emit = defineEmits<{
 }>();
 
 const progressSteps = computed(() => [
-    { key: 'userInfo', label: 'User Info', percentage: 10, completed: props.profileCompletion.steps.userInfo.completed },
-    { key: 'profileImage', label: 'Profile Image', percentage: 30, completed: props.profileCompletion.steps.profileImage.completed },
-    { key: 'profileInfo', label: 'Profile Info', percentage: 60, completed: props.profileCompletion.steps.profileInfo.completed },
-    { key: 'contactInfo', label: 'Contact Info', percentage: 100, completed: props.profileCompletion.steps.contactInfo.completed },
+    { key: 'userInfo', label: 'User Info', completed: props.profileCompletion.steps.userInfo.completed },
+    { key: 'profileImage', label: 'Profile Image', completed: props.profileCompletion.steps.profileImage.completed },
+    { key: 'profileInfo', label: 'Profile Info', completed: props.profileCompletion.steps.profileInfo.completed },
+    { key: 'contactInfo', label: 'Contact Info', completed: props.profileCompletion.steps.contactInfo.completed },
 ]);
 
 const goToStep = (stepKey: string) => {
@@ -59,7 +59,7 @@ const goToStep = (stepKey: string) => {
             ></div>
         </div> -->
 
-        <!-- Steps -->
+        <!-- Steps: green = complete, gray = incomplete (no per-step percentage) -->
         <div class="grid grid-cols-4 gap-2">
             <button v-for="step in progressSteps" :key="step.key" @click="goToStep(step.key)" :class="[
                 'flex flex-col items-center p-2 rounded-md transition-colors text-xs',
@@ -77,8 +77,7 @@ const goToStep = (stepKey: string) => {
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
-                <span class="font-medium">{{ step.percentage }}%</span>
-                <span class="text-[10px] mt-0.5 text-center">{{ step.label }}</span>
+                <span class="text-[10px] mt-0.5 text-center font-medium">{{ step.label }}</span>
             </button>
         </div>
     </div>

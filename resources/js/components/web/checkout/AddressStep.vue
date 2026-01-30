@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/default/InputError.vue';
@@ -59,10 +59,23 @@ const emit = defineEmits<{
     (e: 'next'): void;
     (e: 'back'): void;
     (e: 'deleteAddress', addressId: number): void;
+    (e: 'save-new-address', form: Record<string, string>): void;
 }>();
 
 const activeTab = ref<'existing' | 'new'>('existing');
-const selectedAddressId = ref<number | null>(props.formData?.selectedAddressId || null);
+const selectedAddressId = ref<number | null>(props.formData?.selectedAddressId ?? null);
+
+// Default-select first existing address when list has items and nothing is selected
+watch(
+    () => props.existingAddresses?.length ?? 0,
+    (len) => {
+        if (len > 0 && selectedAddressId.value == null) {
+            const first = props.existingAddresses![0];
+            selectExistingAddress(first);
+        }
+    },
+    { immediate: true }
+);
 
 const form = ref({
     companyName: props.formData?.companyName || '',
@@ -107,7 +120,7 @@ const handleNext = () => {
     if (activeTab.value === 'existing' && selectedAddressId.value) {
         emit('next');
     } else if (activeTab.value === 'new' && form.value.street && form.value.postcode && form.value.city) {
-        emit('next');
+        emit('save-new-address', { ...form.value });
     }
 };
 
@@ -158,10 +171,10 @@ const canProceed = computed(() => {
                     <div v-if="existingAddresses.length > 0" class="space-y-4 mb-12">
                         <div v-for="address in existingAddresses" :key="address.id"
                             @click="selectExistingAddress(address)" :class="[
-                                'relative border rounded-lg transition-all cursor-pointer bg-light-blue/20',
+                                'relative border-2 rounded-lg transition-all cursor-pointer bg-light-blue/20',
                                 selectedAddressId === address.id
-                                    ? 'border-gray-light'
-                                    : 'border-gray-light hover:border-gray-300'
+                                    ? 'border-blue-500'
+                                    : 'border-gray-200 hover:border-gray-300'
                             ]">
                             <!-- Note: bg-light-blue/20 is a guess, if not present I might need to check app.css or use a known one. Reference image background looks very light gray/blue/white.
                               Actually reference shows bg-[#F9FBFC] or similar. Let's stick to border and standard bg for now unless specified.

@@ -134,8 +134,8 @@ const saveAddress = async () => {
         
         toast('Address saved successfully', 'success');
         
-        // Reload page to get updated data
-        router.reload({ only: ['address'] });
+        // Reload page to get updated data and refresh profile completion banner
+        router.reload({ only: ['address', 'profileCompletion'] });
     } catch (error: any) {
         const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Failed to save address';
         toast(errorMessage, 'error');

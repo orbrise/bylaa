@@ -60,8 +60,8 @@ const saveCategories = async () => {
         
         toast('Profile categories updated successfully', 'success');
         
-        // Reload page to get updated data
-        router.reload({ only: ['user', 'categories', 'selectedCategories'] });
+        // Reload page to get updated data and refresh profile completion banner
+        router.reload({ only: ['user', 'categories', 'selectedCategories', 'profileCompletion'] });
     } catch (error: any) {
         const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Failed to update profile categories';
         toast(errorMessage, 'error');

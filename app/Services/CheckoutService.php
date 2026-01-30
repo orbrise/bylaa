@@ -75,7 +75,7 @@ class CheckoutService
             ->exists();
 
         if ($hasActive) {
-            throw new \InvalidArgumentException('You have already active this subscription');
+            throw new \InvalidArgumentException('You already have an active subscription.');
         }
 
         $currency = $currency ?? default_currency();
@@ -245,6 +245,49 @@ class CheckoutService
             'defaultAddress' => $defaultAddress,
             'completedOrder' => $completedOrder,
             'initialStep' => $initialStep,
+        ];
+    }
+
+    /**
+     * Create a new user address and return it in the same shape as existingAddresses.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function createAddress(int $userId, array $data): array
+    {
+        $user = User::findOrFail($userId);
+        $country = Country::where('name', $data['country'] ?? '')->first();
+        if (! $country) {
+            throw new \InvalidArgumentException('Invalid country.');
+        }
+        $stateId = null;
+        if (! empty($data['emirate'] ?? '')) {
+            $state = State::where('name', $data['emirate'])->where('country_id', $country->id)->first();
+            $stateId = $state?->id;
+        }
+        $addr = UserAddress::create([
+            'user_id' => $userId,
+            'street' => $data['street'] ?? null,
+            'postcode' => $data['postcode'] ?? null,
+            'city' => $data['city'] ?? null,
+            'country_id' => $country->id,
+            'state_id' => $stateId,
+            'phone_number' => $data['phone_number'] ?? null,
+        ]);
+        $addr->load(['country', 'state']);
+        $nameParts = explode(' ', trim($user->name ?? ''), 2);
+
+        return [
+            'id' => $addr->id,
+            'company' => $user->company_name ?? null,
+            'firstName' => $nameParts[0] ?? '',
+            'lastName' => $nameParts[1] ?? '',
+            'street' => $addr->street,
+            'postcode' => $addr->postcode,
+            'city' => $addr->city,
+            'emirate' => $addr->state?->name,
+            'country' => $addr->country?->name ?? '',
+            'phone_number' => $addr->phone_number,
         ];
     }
 
@@ -789,6 +832,8 @@ class CheckoutService
         ]);
         $order->orderPayments()->update(['status' => OrderPayment::STATUS_COMPLETED]);
         $this->processOrderAdPackageSelections($order);
+        // Reload order with items so subscription order items are present
+        $order->load('orderItems');
         $this->processOrderSubscriptions($order);
         $this->emptyCart($order->user_id);
     }
@@ -905,19 +950,24 @@ class CheckoutService
             ->where('type', OrderItem::TYPE_SUBSCRIPTION)
             ->whereNotNull('subscription_id')
             ->get();
-        $userId = $order->user_id;
+
+        $userId = (int) $order->user_id;
         foreach ($items as $item) {
-            $sub = Subscription::find($item->subscription_id);
-            if (!$sub) {
+            $subscriptionId = $item->subscription_id ? (int) $item->subscription_id : null;
+            if (! $subscriptionId) {
+                continue;
+            }
+            $sub = Subscription::find($subscriptionId);
+            if (! $sub) {
                 continue;
             }
             $startDate = now();
             $endDate = $this->computeSubscriptionEndDate($startDate, $sub->duration_value, $sub->duration_type);
-            \App\Models\UserSubscription::create([
+            UserSubscription::create([
                 'user_id' => $userId,
                 'subscription_id' => $sub->id,
-                'plan_name' => $sub->title,
-                'price' => $item->price,
+                'plan_name' => $sub->title ?? '',
+                'price' => $item->price ?? 0,
                 'status' => 'active',
                 'payment_status' => 'completed',
                 'auto_renew' => false,

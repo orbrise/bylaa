@@ -6,70 +6,68 @@ use App\Models\User;
 
 class ProfileCompletionHelper
 {
+    /** Total number of profile fields used for completion */
+    private const TOTAL_FIELDS = 11;
+
     /**
-     * Calculate profile completion percentage
-     * 
+     * Calculate profile completion from total fields vs filled fields.
+     * Steps: User Info (5), Profile Image (1), Profile Info (1), Contact Info (4).
+     *
      * @param User $user
-     * @return array
+     * @return array{percentage: int, steps: array, nextStep: string|null}
      */
     public static function calculate(User $user): array
     {
-        $completion = 0;
         $steps = [];
-        
-        // Step 1: User Info (10%) - form_of_address, name (with both first and last), birthday, company_name
-        $nameParts = !empty($user->name) ? explode(' ', trim($user->name)) : [];
-        $hasFullName = count($nameParts) >= 2; // At least first and last name
-        
-        $userInfoComplete = !empty($user->form_of_address) 
-            && $hasFullName
-            && !empty($user->birthday) 
-            && !empty($user->company_name);
-        
-        if ($userInfoComplete) {
-            $completion += 10;
-            $steps['userInfo'] = ['completed' => true, 'percentage' => 10];
-        } else {
-            $steps['userInfo'] = ['completed' => false, 'percentage' => 10];
-        }
-        
-        // Step 2: Profile Image (30%) - profile_image
+
+        // Step 1: User Info – form_of_address, first name, last name, birthday, company_name (5 fields).
+        // Excluded (optional toggles, do not affect percentage): display_european_dispute, share_favorites.
+        $nameParts = !empty($user->name) ? array_filter(explode(' ', trim($user->name))) : [];
+        $hasFirstName = count($nameParts) >= 1;
+        $hasLastName = count($nameParts) >= 2;
+        $userInfoFilled = (
+            (!empty($user->form_of_address) ? 1 : 0) +
+            ($hasFirstName ? 1 : 0) +
+            ($hasLastName ? 1 : 0) +
+            (!empty($user->birthday) ? 1 : 0) +
+            (!empty($user->company_name) ? 1 : 0)
+        );
+        $userInfoComplete = $userInfoFilled === 5;
+        $steps['userInfo'] = ['completed' => $userInfoComplete, 'percentage' => 0];
+
+        // Step 2: Profile Image (1 field)
         $profileImageComplete = !empty($user->profile_image);
-        
-        if ($profileImageComplete) {
-            $completion += 30;
-            $steps['profileImage'] = ['completed' => true, 'percentage' => 30];
-        } else {
-            $steps['profileImage'] = ['completed' => false, 'percentage' => 30];
-        }
-        
-        // Step 3: Profile Info (60%) - about
-        $profileInfoComplete = !empty($user->about);
-        
-        if ($profileInfoComplete) {
-            $completion += 60;
-            $steps['profileInfo'] = ['completed' => true, 'percentage' => 60];
-        } else {
-            $steps['profileInfo'] = ['completed' => false, 'percentage' => 60];
-        }
-        
-        // Step 4: Contact Info (100%) - address with street, postcode, city, country_id
+        $steps['profileImage'] = ['completed' => $profileImageComplete, 'percentage' => 0];
+
+        // Step 3: Profile Info – about (1 field)
+        $profileInfoComplete = !empty(trim((string) ($user->about ?? '')));
+        $steps['profileInfo'] = ['completed' => $profileInfoComplete, 'percentage' => 0];
+
+        // Step 4: Contact Info – street, postcode, city, country_id (4 fields, from primary address)
         $address = $user->address;
-        $contactInfoComplete = $address 
-            && !empty($address->street) 
-            && !empty($address->postcode) 
-            && !empty($address->city) 
-            && !empty($address->country_id);
-        
-        if ($contactInfoComplete) {
-            $completion = 100;
-            $steps['contactInfo'] = ['completed' => true, 'percentage' => 100];
-        } else {
-            $steps['contactInfo'] = ['completed' => false, 'percentage' => 100];
+        $contactFilled = 0;
+        if ($address) {
+            $contactFilled += !empty(trim((string) ($address->street ?? ''))) ? 1 : 0;
+            $contactFilled += !empty(trim((string) ($address->postcode ?? ''))) ? 1 : 0;
+            $contactFilled += !empty(trim((string) ($address->city ?? ''))) ? 1 : 0;
+            $contactFilled += !empty($address->country_id) ? 1 : 0;
         }
-        
+        $contactInfoComplete = $contactFilled === 4;
+        $steps['contactInfo'] = ['completed' => $contactInfoComplete, 'percentage' => 0];
+
+        // Total filled = user info (up to 5) + profile image (0 or 1) + profile info (0 or 1) + contact (up to 4)
+        $totalFilled = $userInfoFilled
+            + ($profileImageComplete ? 1 : 0)
+            + ($profileInfoComplete ? 1 : 0)
+            + $contactFilled;
+
+        $percentage = self::TOTAL_FIELDS > 0
+            ? (int) round(($totalFilled / self::TOTAL_FIELDS) * 100)
+            : 0;
+        $percentage = min(100, max(0, $percentage));
+
         return [
-            'percentage' => $completion,
+            'percentage' => $percentage,
             'steps' => $steps,
             'nextStep' => self::getNextIncompleteStep($steps),
         ];

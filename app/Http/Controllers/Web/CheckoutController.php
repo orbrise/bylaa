@@ -182,6 +182,31 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Save a new address for the current user (JSON response for checkout).
+     */
+    public function storeAddress(Request $request)
+    {
+        $validated = $request->validate([
+            'street' => 'required|string|max:255',
+            'postcode' => 'required|string|max:50',
+            'city' => 'required|string|max:100',
+            'country' => 'required|string|max:100',
+            'emirate' => 'nullable|string|max:100',
+            'phone_number' => 'nullable|string|max:50',
+        ]);
+        $user = Auth::user();
+        try {
+            $address = $this->checkoutService->createAddress($user->id, $validated);
+            return response()->json(['address' => $address]);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            Log::error('Save address failed: ' . $e->getMessage());
+            return response()->json(['message' => 'Failed to save address.'], 500);
+        }
+    }
+
+    /**
      * Place order with wallet and redirect to thanks step.
      */
     public function placeOrder(Request $request): RedirectResponse

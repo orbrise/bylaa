@@ -3,6 +3,8 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, computed, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import axios from 'axios';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 import ContactInfoStep from '@/components/web/checkout/ContactInfoStep.vue';
 import AddressStep from '@/components/web/checkout/AddressStep.vue';
 import PaymentMethodStep from '@/components/web/checkout/PaymentMethodStep.vue';
@@ -10,6 +12,7 @@ import CompleteOrderStep from '@/components/web/checkout/CompleteOrderStep.vue';
 
 const { route } = useRoute();
 const page = usePage();
+const { toast } = useSweetAlert();
 
 /** Completed order summary (flash data) – used when cart is empty after payment (same shape as cart items) */
 interface CompletedOrderItem {
@@ -117,6 +120,17 @@ watch(
     { immediate: true }
 );
 
+// Success toast (top-right) when order is complete after Pay now
+watch(
+    () => [props.initialStep, props.completedOrder?.cartItems?.length],
+    ([step, itemsLength]) => {
+        if (step === 4 && itemsLength && itemsLength > 0) {
+            toast('Order placed successfully!', 'success');
+        }
+    },
+    { immediate: true }
+);
+
 const cartItems = computed(() => props.cartItems || []);
 const total = computed(() => props.total || 0);
 const currency = computed(() => props.currency || props.defaultCurrency || 'AED');
@@ -143,6 +157,9 @@ const completeOrderCurrency = computed(() => {
 });
 const walletBalance = computed(() => props.walletBalance ?? 0);
 const walletCurrency = computed(() => props.walletCurrency ?? props.currency ?? props.defaultCurrency ?? 'AED');
+
+/** Address list: starts from props, can be appended when user saves a new address */
+const existingAddressesList = ref([...(props.existingAddresses || [])]);
 
 // Pre-fill from user profile and address (same data as MySettings / Contact tab)
 const checkoutData = ref({
@@ -208,6 +225,30 @@ const handleContactInfoUpdate = (data: Record<string, any>) => {
 
 const handleAddressUpdate = (data: Record<string, any>) => {
     checkoutData.value.addressInfo = data;
+};
+
+const handleSaveNewAddress = async (form: Record<string, string>) => {
+    try {
+        const { data } = await axios.post(route('checkout.save-address'), {
+            street: form.street,
+            postcode: form.postcode,
+            city: form.city,
+            country: form.country,
+            emirate: form.emirate || null,
+        });
+        const newAddress = data.address;
+        if (newAddress?.id) {
+            existingAddressesList.value = [...existingAddressesList.value, newAddress];
+            checkoutData.value.addressInfo = {
+                ...form,
+                selectedAddressId: newAddress.id,
+            };
+            nextStep();
+        }
+    } catch (err: any) {
+        const message = err?.response?.data?.message || 'Failed to save address.';
+        console.error('Save address failed:', message, err);
+    }
 };
 
 const handlePaymentMethodUpdate = (data: Record<string, any>) => {
@@ -316,9 +357,10 @@ const stepTitles = [
 
                 <!-- Step 2: Address -->
                 <AddressStep v-if="currentStep === 2" :form-data="checkoutData.addressInfo"
-                    :existing-addresses="existingAddresses || []" :emirates="emirates || []"
+                    :existing-addresses="existingAddressesList" :emirates="emirates || []"
                     :countries="countries || []" @update:form-data="handleAddressUpdate" @next="nextStep"
-                    @back="prevStep" @delete-address="handleDeleteAddress" />
+                    @back="prevStep" @delete-address="handleDeleteAddress"
+                    @save-new-address="handleSaveNewAddress" />
 
                 <!-- Step 3: Payment Method (wallet: Pay now places order and redirects to thanks) -->
                 <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"

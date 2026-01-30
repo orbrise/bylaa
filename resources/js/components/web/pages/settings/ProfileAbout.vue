@@ -41,8 +41,8 @@ const saveAbout = async () => {
         
         toast('About section updated successfully', 'success');
         
-        // Reload page to get updated data
-        router.reload({ only: ['user'] });
+        // Reload page to get updated data and refresh profile completion banner
+        router.reload({ only: ['user', 'profileCompletion'] });
     } catch (error: any) {
         const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Failed to update about section';
         toast(errorMessage, 'error');

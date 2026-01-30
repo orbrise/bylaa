@@ -8,20 +8,20 @@ import SecurityTab from '@/components/web/pages/settings/SecurityTab.vue';
 import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
 import ProfileProgressBar from '@/components/web/pages/settings/ProfileProgressBar.vue';
 import { Head, usePage } from '@inertiajs/vue3';
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 
 const page = usePage();
 const activeTab = ref('account');
 const showBanner = ref(true);
 
-// Get props from Inertia page
-const user = page.props.user as any;
-const address = page.props.address as any;
-const profileCompletion = page.props.profileCompletion as any;
-const categories = page.props.categories as Array<{ id: number; name: string; slug: string }> | undefined;
-const selectedCategories = page.props.selectedCategories as number[] | undefined;
-const countries = page.props.countries as Array<{ id: number; name: string; iso_code: string; slug: string }> | undefined;
-const defaultCountryId = page.props.defaultCountryId as number | undefined;
+// Reactive props so Profile Progress Bar and tabs update after partial reload (e.g. after save)
+const user = computed(() => (page.props as any).user);
+const address = computed(() => (page.props as any).address);
+const profileCompletion = computed(() => (page.props as any).profileCompletion);
+const categories = computed(() => (page.props as any).categories as Array<{ id: number; name: string; slug: string }> | undefined);
+const selectedCategories = computed(() => (page.props as any).selectedCategories as number[] | undefined);
+const countries = computed(() => (page.props as any).countries as Array<{ id: number; name: string; iso_code: string; slug: string }> | undefined);
+const defaultCountryId = computed(() => (page.props as any).defaultCountryId as number | undefined);
 
 // Check URL hash for tab navigation
 onMounted(() => {
@@ -57,8 +57,7 @@ const tabs = [
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container  rounded-[5px] mx-auto  py-4">
                     <!-- Profile Progress Bar -->
-                    <ProfileProgressBar v-if="profileCompletion" :profile-completion="profileCompletion"
-                        @navigate="(tab) => { activeTab = tab; window.scrollTo({ top: 0, behavior: 'smooth' }); }" />
+                    
 
                     <!-- Page Header -->
                     <div
@@ -80,7 +79,9 @@ const tabs = [
                             </p>
                         </div>
                     </div>
-
+                    <ProfileProgressBar v-if="profileCompletion" :profile-completion="profileCompletion"
+                    @navigate="(tab) => { activeTab = tab; window.scrollTo({ top: 0, behavior: 'smooth' }); }" />
+                    
                     <!-- Tabs -->
                     <div class="mb-4 border-b border-gray-200">
                         <nav class="flex space-x-2 md:space-x-8 lg:space-x-8">

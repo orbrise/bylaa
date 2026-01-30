@@ -210,8 +210,14 @@ const formatCurrency = (amount: number) => {
                             :currency="defaultCurrency" />
 
                         <!-- Detailed Comparison Table -->
-                        <ComparisonTable :comparison-features="comparisonFeatures" :current-price="currentPrice"
-                            :default-currency="defaultCurrency" />
+                        <ComparisonTable
+                            :comparison-features="comparisonFeatures"
+                            :current-price="currentPrice"
+                            :default-currency="defaultCurrency"
+                            :duration-value="currentDurationValue ?? undefined"
+                            :duration-type="currentDurationType ?? undefined"
+                            :subscription-id="currentSubscription?.id"
+                            :currency="defaultCurrency" />
                     </div>
                 </div>
             </div>

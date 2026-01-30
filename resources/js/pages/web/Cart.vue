@@ -117,25 +117,11 @@ const subscriptionCartItems = computed(() =>
                     <div v-if="subscriptionCartItems.length > 0" class="px-8 pt-4"
                         :class="{ 'mt-4': adPackageCartItems.length > 0 }">
                         <div v-for="item in subscriptionCartItems" :key="item.id"
-                            class="bg-premium-column  p-2 mb-6 last:mb-0">
-                            <div class="flex items-center gap-2 mb-1">
-                                <div
-                                    class="w-6 h-6 flex items-center justify-center rounded-full bgc-blue shrink-0 shadow-sm">
-                                    <svg width="12" height="16" viewBox="0 0 13 17" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            d="M4.61094 9.47143L5.32188 7.16429L3.45312 5.66667H5.76875L6.5 3.4L7.23125 5.66667H9.54688L7.65781 7.16429L8.36875 9.47143L6.5 8.03452L4.61094 9.47143ZM1.625 17V10.7464C1.11042 10.1798 0.710938 9.53214 0.426563 8.80357C0.142188 8.075 0 7.29921 0 6.47619C0 4.66825 0.629687 3.1369 1.88906 1.88214C3.14844 0.627381 4.68542 0 6.5 0C8.31458 0 9.85156 0.627381 11.1109 1.88214C12.3703 3.1369 13 4.66825 13 6.47619C13 7.29921 12.8578 8.075 12.5734 8.80357C12.2891 9.53214 11.8896 10.1798 11.375 10.7464V17L6.5 15.381L1.625 17ZM6.5 11.3333C7.85417 11.3333 9.00521 10.8611 9.95312 9.91667C10.901 8.97222 11.375 7.8254 11.375 6.47619C11.375 5.12698 10.901 3.98016 9.95312 3.03571C9.00521 2.09127 7.85417 1.61905 6.5 1.61905C5.14583 1.61905 3.99479 2.09127 3.04688 3.03571C2.09896 3.98016 1.625 5.12698 1.625 6.47619C1.625 7.8254 2.09896 8.97222 3.04688 9.91667C3.99479 10.8611 5.14583 11.3333 6.5 11.3333ZM3.25 14.5917L6.5 13.7619L9.75 14.5917V12.0821C9.27604 12.352 8.76471 12.5646 8.216 12.72C7.66729 12.8755 7.09529 12.9529 6.5 12.9524C5.90471 12.9518 5.33244 12.8741 4.78319 12.7192C4.23394 12.5643 3.72288 12.3523 3.25 12.083V14.5917Z"
-                                            fill="white" />
-                                    </svg>
-                                </div>
-
-                                <div>
-                                    <h3 class="text-normal text-black-light ">{{ item.title }}</h3>
-                                </div>
-                            </div>
+                            class="bg-premium-column p-2 mb-6 last:mb-0">
+                            <h3 class="text-normal text-black-light mb-2">{{ item.title }}</h3>
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center space-x-2">
-                                    <!-- <div
+                                    <div
                                         class="w-7 h-7 flex items-center justify-center rounded-full bgc-blue shrink-0 shadow-sm">
                                         <svg width="13" height="17" viewBox="0 0 13 17" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
@@ -143,16 +129,16 @@ const subscriptionCartItems = computed(() =>
                                                 d="M4.61094 9.47143L5.32188 7.16429L3.45312 5.66667H5.76875L6.5 3.4L7.23125 5.66667H9.54688L7.65781 7.16429L8.36875 9.47143L6.5 8.03452L4.61094 9.47143ZM1.625 17V10.7464C1.11042 10.1798 0.710938 9.53214 0.426563 8.80357C0.142188 8.075 0 7.29921 0 6.47619C0 4.66825 0.629687 3.1369 1.88906 1.88214C3.14844 0.627381 4.68542 0 6.5 0C8.31458 0 9.85156 0.627381 11.1109 1.88214C12.3703 3.1369 13 4.66825 13 6.47619C13 7.29921 12.8578 8.075 12.5734 8.80357C12.2891 9.53214 11.8896 10.1798 11.375 10.7464V17L6.5 15.381L1.625 17ZM6.5 11.3333C7.85417 11.3333 9.00521 10.8611 9.95312 9.91667C10.901 8.97222 11.375 7.8254 11.375 6.47619C11.375 5.12698 10.901 3.98016 9.95312 3.03571C9.00521 2.09127 7.85417 1.61905 6.5 1.61905C5.14583 1.61905 3.99479 2.09127 3.04688 3.03571C2.09896 3.98016 1.625 5.12698 1.625 6.47619C1.625 7.8254 2.09896 8.97222 3.04688 9.91667C3.99479 10.8611 5.14583 11.3333 6.5 11.3333ZM3.25 14.5917L6.5 13.7619L9.75 14.5917V12.0821C9.27604 12.352 8.76471 12.5646 8.216 12.72C7.66729 12.8755 7.09529 12.9529 6.5 12.9524C5.90471 12.9518 5.33244 12.8741 4.78319 12.7192C4.23394 12.5643 3.72288 12.3523 3.25 12.083V14.5917Z"
                                                 fill="white" />
                                         </svg>
-                                    </div> -->
-                                    <p class="px-2 text-nsmall text-gray-normal">{{ item.description }}</p>
+                                    </div>
+                                    <p class="text-nsmall text-gray-normal">{{ item.description }}</p>
                                 </div>
-                                <div class="flex items-center space-x-2 ml-6">
+                                <div class="flex items-center space-x-3 ml-6">
                                     <span class="text-normal font-medium text-black-light whitespace-nowrap">{{
                                         formatPrice(item.price) }}</span>
                                     <button @click="removeItem(item.id)"
-                                        class="w-5 h-5 flex items-center justify-center rounded-full bgc-orange transition-colors focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2"
+                                        class="w-6 h-6 flex items-center justify-center rounded-full bgc-gray-dark transition-colors focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2"
                                         aria-label="Remove item">
-                                        <svg class="w-4 h-4 text-white" fill="none" stroke="white" viewBox="0 0 24 24">
+                                        <svg class="w-5 h-5 text-white" fill="none" stroke="white" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                                 d="M6 18L18 6M6 6l12 12" />
                                         </svg>
@@ -189,7 +175,7 @@ const subscriptionCartItems = computed(() =>
                         <!-- Empty Cart Button -->
                         <div class="flex items-center justify-end ">
                             <button @click="emptyCart"
-                                class="px-4 py-1.5 border border-light-blue text-small text-light-blue font-medium rounded-sm  transition-all ">
+                                class="px-4 py-1.5 border border-light-blue text-small text-light-blue font-medium rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart
                             </button>
                         </div>

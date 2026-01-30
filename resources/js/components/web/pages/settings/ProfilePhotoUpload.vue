@@ -157,10 +157,10 @@ const uploadProfileImage = async () => {
                 profilePhotoPreview.value = response.data.image_url;
             }
             
-            // Small delay to ensure database update is complete, then reload
+            // Small delay to ensure database update is complete, then reload (including profile completion)
             setTimeout(() => {
                 router.reload({ 
-                    only: ['user'],
+                    only: ['user', 'profileCompletion'],
                 });
             }, 100);
         } else {

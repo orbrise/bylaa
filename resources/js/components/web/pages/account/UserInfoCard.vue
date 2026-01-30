@@ -88,7 +88,7 @@ const formattedEndDate = computed(() => {
     
     // Format: "02 feb 2025 12:00 AM"
     const day = endDate.getDate().toString().padStart(2, '0');
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const month = monthNames[endDate.getMonth()];
     const year = endDate.getFullYear();
     

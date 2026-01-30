@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
@@ -48,11 +48,24 @@ const addSubscriptionToCart = () => {
         preserveScroll: false,
         onFinish: () => { addingToCart.value = false; },
         onError: (errors) => {
-            const errorMessage = errors.cart || 'You have already active this subscription';
-            toast(errorMessage, 'error');
+            const msg = (errors as Record<string, string>)?.cart ?? '';
+            if (msg && /already.*active.*subscription/i.test(msg)) {
+                toast('You already have an active subscription.', 'error');
+            }
         },
     });
 };
+
+// Show toast when page loads with active-subscription error (e.g. after redirect back)
+watch(
+    () => (page.props as any).errors?.cart,
+    (cartError) => {
+        if (cartError && /already.*active.*subscription/i.test(String(cartError))) {
+            toast('You already have an active subscription.', 'error');
+        }
+    },
+    { immediate: true },
+);
 </script>
 
 <template>
