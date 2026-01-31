@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Route;
 
 // Admin Auth Routes (Public)
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminLoginController::class, 'showLoginForm'])->name('login');
+    Route::get('/', [AdminLoginController::class, 'showLoginForm'])->name('index');
     Route::get('/login', [AdminLoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminLoginController::class, 'login'])->name('login.store');
     Route::post('/logout', [AdminLoginController::class, 'logout'])->name('logout');
