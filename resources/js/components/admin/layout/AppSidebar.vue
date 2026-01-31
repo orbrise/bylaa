@@ -326,7 +326,11 @@ const menuGroups = [
       {
         icon: LocationIcon,
         name: "Locations",
-        route: "admin.locations.countries.index",
+        subItems: [
+          { name: "Countries", route: "admin.locations.countries.index", pro: false },
+          { name: "States", route: "admin.locations.states.hub", pro: false },
+          { name: "Cities", route: "admin.locations.cities.hub", pro: false },
+        ],
       },
       {
         icon: PlugInIcon,

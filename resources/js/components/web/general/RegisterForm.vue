@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { asset } from '@/lib/utils'
+import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
 
+const { route } = useRoute();
 const showPassword = ref(false);
 const showPasswordConfirmation = ref(false);
 
@@ -33,7 +35,7 @@ const handleRegister = () => {
 };
 
 const handleGoogleLogin = () => {
-    emit('google-login');
+    window.location.href = route('auth.google');
 };
 </script>
 

@@ -3,8 +3,9 @@ import { Link, useForm, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { asset } from '@/lib/utils';
 import axios from 'axios';
-import { usePage } from '@inertiajs/vue3';
+import { useRoute } from '@/composables/useRoute';
 
+const { route } = useRoute();
 const showPassword = ref(false);
 
 const form = useForm({
@@ -118,7 +119,7 @@ const handleLoginWithoutPassword = () => {
 };
 
 const handleGoogleLogin = () => {
-    emit('google-login');
+    window.location.href = route('auth.google');
 };
 </script>
 

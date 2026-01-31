@@ -137,21 +137,38 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::prefix('locations')->name('locations.')->group(function () {
         // Countries
         Route::get('/countries', [AdminLocationController::class, 'countriesIndex'])->name('countries.index');
+        Route::get('/countries/create', [AdminLocationController::class, 'createCountry'])->name('countries.create');
         Route::post('/countries', [AdminLocationController::class, 'storeCountry'])->name('countries.store');
+        Route::get('/countries/{country}/edit', [AdminLocationController::class, 'editCountry'])->name('countries.edit');
         Route::put('/countries/{country}', [AdminLocationController::class, 'updateCountry'])->name('countries.update');
         Route::delete('/countries/{country}', [AdminLocationController::class, 'destroyCountry'])->name('countries.destroy');
-        
+
         // States
+        Route::get('/states', [AdminLocationController::class, 'statesHub'])->name('states.hub');
         Route::get('/countries/{country}/states', [AdminLocationController::class, 'statesIndex'])->name('states.index');
+        Route::get('/countries/{country}/states/create', [AdminLocationController::class, 'createState'])->name('states.create');
         Route::post('/countries/{country}/states', [AdminLocationController::class, 'storeState'])->name('states.store');
+        Route::get('/countries/{country}/states/{state}/edit', [AdminLocationController::class, 'editState'])->name('states.edit');
         Route::put('/countries/{country}/states/{state}', [AdminLocationController::class, 'updateState'])->name('states.update');
         Route::delete('/countries/{country}/states/{state}', [AdminLocationController::class, 'destroyState'])->name('states.destroy');
-        
+
         // Cities
+        Route::get('/cities', [AdminLocationController::class, 'citiesHub'])->name('cities.hub');
         Route::get('/countries/{country}/states/{state}/cities', [AdminLocationController::class, 'citiesIndex'])->name('cities.index');
+        Route::get('/countries/{country}/states/{state}/cities/create', [AdminLocationController::class, 'createCity'])->name('cities.create');
         Route::post('/countries/{country}/states/{state}/cities', [AdminLocationController::class, 'storeCity'])->name('cities.store');
+        Route::post('/countries/{country}/states/{state}/cities/import', [AdminLocationController::class, 'importCities'])->name('cities.import');
+        Route::get('/countries/{country}/states/{state}/cities/{city}/edit', [AdminLocationController::class, 'editCity'])->name('cities.edit');
         Route::put('/countries/{country}/states/{state}/cities/{city}', [AdminLocationController::class, 'updateCity'])->name('cities.update');
         Route::delete('/countries/{country}/states/{state}/cities/{city}', [AdminLocationController::class, 'destroyCity'])->name('cities.destroy');
+
+        // City Areas
+        Route::get('/countries/{country}/states/{state}/cities/{city}/areas', [AdminLocationController::class, 'cityAreasIndex'])->name('city-areas.index');
+        Route::get('/countries/{country}/states/{state}/cities/{city}/areas/create', [AdminLocationController::class, 'createCityArea'])->name('city-areas.create');
+        Route::post('/countries/{country}/states/{state}/cities/{city}/areas', [AdminLocationController::class, 'storeCityArea'])->name('city-areas.store');
+        Route::get('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}/edit', [AdminLocationController::class, 'editCityArea'])->name('city-areas.edit');
+        Route::put('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'updateCityArea'])->name('city-areas.update');
+        Route::delete('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'destroyCityArea'])->name('city-areas.destroy');
     });
     
     // Pages Management

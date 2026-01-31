@@ -51,11 +51,11 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        Auth::logout();
+        Auth::guard('web')->logout();
 
         $user->delete();
 
-        $request->session()->invalidate();
+        // Only regenerate CSRF token - do not invalidate() to avoid logging out admin
         $request->session()->regenerateToken();
 
         return redirect('/');

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch, computed, onMounted } from 'vue';
+/// <reference types="google.maps" />
+import { ref, watch, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
@@ -34,12 +35,14 @@ interface Props {
     };
     countries?: Country[];
     defaultCountryId?: number;
+    googlePlaceApiKey?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     address: () => ({}),
     countries: () => [],
     defaultCountryId: undefined,
+    googlePlaceApiKey: undefined,
 });
 
 const street = ref(props.address?.street || '');
@@ -52,6 +55,117 @@ const phoneNumber = ref(props.address?.phone_number || '');
 const states = ref<State[]>([]);
 const isLoadingStates = ref(false);
 const isSaving = ref(false);
+const addressSearchInput = ref<HTMLInputElement | null>(null);
+const isLocating = ref(false);
+let autocompleteInstance: google.maps.places.Autocomplete | null = null;
+
+// Load Google Maps script once (shared promise)
+let googleMapsLoadPromise: Promise<void> | null = null;
+
+function loadGoogleMapsScript(apiKey: string): Promise<void> {
+    if (!apiKey || apiKey.trim() === '') {
+        return Promise.reject(new Error('Google Maps API key is not configured'));
+    }
+    if (typeof window !== 'undefined' && (window as any).google?.maps?.places) {
+        return Promise.resolve();
+    }
+    if (googleMapsLoadPromise) return googleMapsLoadPromise;
+    googleMapsLoadPromise = new Promise((resolve, reject) => {
+        googleMapsLoadReject = reject;
+        // Handle Google Maps auth failure (InvalidKeyMapError, etc.)
+        (window as any).gm_authFailure = () => {
+            googleMapsLoadPromise = null;
+            reject(new Error('Google Maps API key is invalid or expired. Check your GOOGLE_PLACE_API_KEY in .env'));
+        };
+        (window as any).__googleMapsLoaded = () => resolve();
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=__googleMapsLoaded`;
+        script.async = true;
+        script.defer = true;
+        script.onerror = () => reject(new Error('Failed to load Google Maps'));
+        document.head.appendChild(script);
+    });
+    return googleMapsLoadPromise;
+}
+
+// Get address component by type from Google place
+function getComponent(
+    components: google.maps.GeocoderAddressComponent[],
+    type: string,
+    useShort = false
+): string {
+    const c = components.find((x) => x.types.includes(type));
+    return c ? (useShort ? c.short_name : c.long_name) : '';
+}
+
+// Fill form from Google Place result (Autocomplete place details)
+async function fillFromPlace(place: google.maps.places.PlaceResult) {
+    if (!place.address_components) return;
+    const ac = place.address_components;
+
+    const streetNumber = getComponent(ac, 'street_number');
+    const route = getComponent(ac, 'route');
+    street.value = [streetNumber, route].filter(Boolean).join(' ') || (place.name || '');
+
+    city.value = getComponent(ac, 'locality') || getComponent(ac, 'administrative_area_level_2') || '';
+    postcode.value = getComponent(ac, 'postal_code') || '';
+
+    const countryShort = getComponent(ac, 'country', true);
+    const countryLong = getComponent(ac, 'country');
+    const matchedCountry = props.countries?.find(
+        (c) =>
+            c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
+            c.name?.toLowerCase() === countryLong?.toLowerCase()
+    );
+    if (matchedCountry) {
+        countryId.value = matchedCountry.id;
+        await loadStates(matchedCountry.id);
+        const stateName = getComponent(ac, 'administrative_area_level_1');
+        const stateShort = getComponent(ac, 'administrative_area_level_1', true);
+        const matchedState = states.value.find(
+            (s) =>
+                s.name?.toLowerCase() === stateName?.toLowerCase() ||
+                s.iso_code?.toUpperCase() === stateShort?.toUpperCase()
+        );
+        stateId.value = matchedState?.id ?? null;
+    } else {
+        countryId.value = null;
+        stateId.value = null;
+    }
+}
+
+// Fill form from Geocoder result (reverse geocode)
+async function fillFromAddressComponents(ac: google.maps.GeocoderAddressComponent[]) {
+    const streetNumber = getComponent(ac, 'street_number');
+    const route = getComponent(ac, 'route');
+    street.value = [streetNumber, route].filter(Boolean).join(' ') || '';
+
+    city.value = getComponent(ac, 'locality') || getComponent(ac, 'administrative_area_level_2') || '';
+    postcode.value = getComponent(ac, 'postal_code') || '';
+
+    const countryShort = getComponent(ac, 'country', true);
+    const countryLong = getComponent(ac, 'country');
+    const matchedCountry = props.countries?.find(
+        (c) =>
+            c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
+            c.name?.toLowerCase() === countryLong?.toLowerCase()
+    );
+    if (matchedCountry) {
+        countryId.value = matchedCountry.id;
+        await loadStates(matchedCountry.id);
+        const stateName = getComponent(ac, 'administrative_area_level_1');
+        const stateShort = getComponent(ac, 'administrative_area_level_1', true);
+        const matchedState = states.value.find(
+            (s) =>
+                s.name?.toLowerCase() === stateName?.toLowerCase() ||
+                s.iso_code?.toUpperCase() === stateShort?.toUpperCase()
+        );
+        stateId.value = matchedState?.id ?? null;
+    } else {
+        countryId.value = null;
+        stateId.value = null;
+    }
+}
 
 // Define loadStates function first before it's used in watch
 const loadStates = async (countryIdValue: number) => {
@@ -95,22 +209,108 @@ watch(countryId, async (newCountryId) => {
     }
 }, { immediate: true });
 
-// Load states on mount if country is already selected
+// Load states on mount if country is already selected; init Google Places when key is present
 onMounted(async () => {
     if (countryId.value) {
         await loadStates(countryId.value);
     }
+    if (props.googlePlaceApiKey) {
+        await nextTick();
+        initGooglePlaces();
+    }
 });
 
+onUnmounted(() => {
+    autocompleteInstance = null;
+});
+
+// Use browser geolocation + reverse geocode to fill form
 const useCurrentLocation = () => {
-    // Implement geolocation logic here
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((position) => {
-            // You can use a reverse geocoding API to get the city name
-            console.log('Location:', position.coords.latitude, position.coords.longitude);
-        });
+    if (!props.googlePlaceApiKey) {
+        toast('Location search is not configured', 'error');
+        return;
     }
+    if (!navigator.geolocation) {
+        toast('Geolocation is not supported by your browser', 'error');
+        return;
+    }
+    isLocating.value = true;
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            try {
+                await loadGoogleMapsScript(props.googlePlaceApiKey!);
+                const geocoder = new google.maps.Geocoder();
+                const result = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
+                    geocoder.geocode(
+                        {
+                            location: {
+                                lat: position.coords.latitude,
+                                lng: position.coords.longitude,
+                            },
+                        },
+                        (results: google.maps.GeocoderResult[] | null, status: google.maps.GeocoderStatus) => {
+                            if (status === 'OK' && results?.length) resolve(results);
+                            else resolve(null);
+                        }
+                    );
+                });
+                if (result?.[0]?.address_components) {
+                    await fillFromAddressComponents(result[0].address_components);
+                    toast('Location applied', 'success');
+                } else {
+                    toast('Could not resolve address for this location', 'error');
+                }
+            } catch (e: any) {
+                const msg = e?.message?.includes('invalid') || e?.message?.includes('API key')
+                    ? 'Google Maps API key is invalid. Please configure GOOGLE_PLACE_API_KEY in .env'
+                    : 'Failed to get address from location';
+                toast(msg, 'error');
+            } finally {
+                isLocating.value = false;
+            }
+        },
+        () => {
+            toast('Could not get your location. Check permissions.', 'error');
+            isLocating.value = false;
+        }
+    );
 };
+
+// Initialize Google Places Autocomplete when script is loaded
+async function initGooglePlaces() {
+    if (!props.googlePlaceApiKey || !addressSearchInput.value) return;
+    try {
+        await loadGoogleMapsScript(props.googlePlaceApiKey);
+        const input = addressSearchInput.value;
+        autocompleteInstance = new google.maps.places.Autocomplete(input, {
+            types: ['address'],
+            fields: ['address_components', 'place_id', 'name'],
+        });
+        autocompleteInstance.addListener('place_changed', async () => {
+            const place = autocompleteInstance?.getPlace();
+            const placeId = place?.place_id;
+            if (!placeId) return;
+            const service = new google.maps.places.PlacesService(document.createElement('div'));
+            await new Promise<void>((resolve, reject) => {
+                service.getDetails(
+                    { placeId, fields: ['address_components', 'name'] },
+                    (detail: google.maps.places.PlaceResult | null, status: google.maps.places.PlacesServiceStatus) => {
+                        if (status === 'OK' && detail?.address_components) {
+                            fillFromPlace(detail).then(resolve).catch(reject);
+                        } else {
+                            resolve();
+                        }
+                    }
+                );
+            });
+        });
+    } catch (e: any) {
+        const msg = e?.message?.includes('invalid') || e?.message?.includes('API key')
+            ? 'Google Maps API key is invalid. Please configure GOOGLE_PLACE_API_KEY in .env'
+            : 'Failed to load address search';
+        toast(msg, 'error');
+    }
+}
 
 const saveAddress = async () => {
     if (isSaving.value) return;
@@ -148,6 +348,14 @@ const saveAddress = async () => {
 <template>
     <div class="max-w-3xl">
         <form class="space-y-3" @submit.prevent="saveAddress">
+            <!-- Address search (Google Places) -->
+            <div v-if="googlePlaceApiKey">
+                <label for="address-search" class="block text-nsmall font-medium text-black-light mb-2">Search address</label>
+                <input id="address-search" ref="addressSearchInput" type="text" autocomplete="off"
+                    placeholder="Type an address to search and auto-fill"
+                    class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+            </div>
+
             <!-- Street -->
             <div>
                 <label for="street" class="block text-nsmall font-medium text-black-light mb-2">Street</label>
@@ -167,9 +375,9 @@ const saveAddress = async () => {
                     <div class="relative">
                         <input id="city" v-model="city" type="text"
                             class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
-                        <button type="button" @click="useCurrentLocation"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5">
-                            Use current location
+                        <button type="button" @click="useCurrentLocation" :disabled="!googlePlaceApiKey || isLocating"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                            {{ isLocating ? 'Locating...' : 'Use current location' }}
                             <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
                                 <path

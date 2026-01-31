@@ -243,6 +243,7 @@ class MyAccountController extends Controller
                     ];
                 })->toArray(),
                 'defaultCountryId' => $defaultCountry ? $defaultCountry->id : null,
+                'googlePlaceApiKey' => config('services.google.place_api_key'),
             ]);
         } catch (\Exception $e) {
             Log::error('Error loading settings page: ' . $e->getMessage());
@@ -398,8 +399,8 @@ class MyAccountController extends Controller
 
             $this->customerService->deleteAccount($validated['password']);
 
-            Auth::logout();
-            $request->session()->invalidate();
+            Auth::guard('web')->logout();
+            // Only regenerate CSRF token - do not invalidate() to avoid logging out admin
             $request->session()->regenerateToken();
 
             // For AJAX requests, return JSON response instead of redirect

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\WebController;
 use App\Http\Controllers\Web\MyAccountController;
 use App\Http\Controllers\Web\AdController;
@@ -16,6 +17,10 @@ use Inertia\Inertia;
 
 Route::get('/', [WebController::class, 'home'])->name('home');
 Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
+
+// Google OAuth (login / register)
+Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 
 Route::get('/category/{slug}', [CategoryController::class, 'index'])->name('category');
 Route::get('/categoryListing/{slug?}/{subcategory?}', [AdListingController::class, 'index'])->name('categoryListing');

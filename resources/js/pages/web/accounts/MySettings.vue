@@ -22,6 +22,7 @@ const categories = computed(() => (page.props as any).categories as Array<{ id: 
 const selectedCategories = computed(() => (page.props as any).selectedCategories as number[] | undefined);
 const countries = computed(() => (page.props as any).countries as Array<{ id: number; name: string; iso_code: string; slug: string }> | undefined);
 const defaultCountryId = computed(() => (page.props as any).defaultCountryId as number | undefined);
+const googlePlaceApiKey = computed(() => (page.props as any).googlePlaceApiKey as string | undefined);
 
 // Check URL hash for tab navigation
 onMounted(() => {
@@ -102,7 +103,7 @@ const tabs = [
                         <ProfileTab v-else-if="activeTab === 'profile'" :user="user" :categories="categories"
                             :selected-categories="selectedCategories" />
                         <ContactTab v-else-if="activeTab === 'contact'" :address="address" :countries="countries"
-                            :default-country-id="defaultCountryId" />
+                            :default-country-id="defaultCountryId" :google-place-api-key="googlePlaceApiKey" />
                         <SecurityTab v-else-if="activeTab === 'security'" :user="user" />
                     </div>
                 </div>

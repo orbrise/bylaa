@@ -67,7 +67,7 @@ class AdminLoginController extends Controller
     {
         Auth::guard('admin')->logout();
 
-        $request->session()->invalidate();
+        // Only regenerate CSRF token - do not invalidate() to avoid logging out web users
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');
