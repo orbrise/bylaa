@@ -71,7 +71,6 @@ function loadGoogleMapsScript(apiKey: string): Promise<void> {
     }
     if (googleMapsLoadPromise) return googleMapsLoadPromise;
     googleMapsLoadPromise = new Promise((resolve, reject) => {
-        googleMapsLoadReject = reject;
         // Handle Google Maps auth failure (InvalidKeyMapError, etc.)
         (window as any).gm_authFailure = () => {
             googleMapsLoadPromise = null;
@@ -278,11 +277,21 @@ const useCurrentLocation = () => {
 
 // Initialize Google Places Autocomplete when script is loaded
 async function initGooglePlaces() {
-    if (!props.googlePlaceApiKey || !addressSearchInput.value) return;
+    if (!props.googlePlaceApiKey) return;
+    const input = addressSearchInput.value;
+    if (!input) {
+        // Input may not be in DOM yet (e.g. tab just switched); retry after short delay
+        await new Promise((r) => setTimeout(r, 100));
+        if (!addressSearchInput.value) {
+            toast('Address search is not ready. Please try again.', 'error');
+            return;
+        }
+    }
     try {
         await loadGoogleMapsScript(props.googlePlaceApiKey);
-        const input = addressSearchInput.value;
-        autocompleteInstance = new google.maps.places.Autocomplete(input, {
+        const inputEl = addressSearchInput.value;
+        if (!inputEl) return;
+        autocompleteInstance = new google.maps.places.Autocomplete(inputEl, {
             types: ['address'],
             fields: ['address_components', 'place_id', 'name'],
         });
@@ -307,7 +316,7 @@ async function initGooglePlaces() {
     } catch (e: any) {
         const msg = e?.message?.includes('invalid') || e?.message?.includes('API key')
             ? 'Google Maps API key is invalid. Please configure GOOGLE_PLACE_API_KEY in .env'
-            : 'Failed to load address search';
+            : e?.message || 'Failed to load address search';
         toast(msg, 'error');
     }
 }
