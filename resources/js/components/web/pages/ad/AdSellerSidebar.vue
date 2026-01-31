@@ -3,6 +3,9 @@ import { Link } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import type { AdSeller } from '@/types';
 import { asset } from '@/lib/utils';
+import MakeOfferModal from './MakeOfferModal.vue';
+import ContactSellerModal from './ContactSellerModal.vue';
+
 
 interface Props {
     seller: AdSeller;
@@ -71,6 +74,9 @@ const sendQuestion = (question: string) => {
     // Handle sending question
     console.log('Sending question:', question);
 };
+
+const showOfferModal = ref(false);
+const showContactModal = ref(false);
 </script>
 
 <template>
@@ -78,13 +84,13 @@ const sendQuestion = (question: string) => {
         <!-- Action Buttons -->
         <div class="space-y-2 rounded-lg border border-gray-300 bg-white px-5 py-3">
             <!-- AED Offer Button -->
-            <button
+            <button @click="showOfferModal = true"
                 class="flex w-full items-center justify-center rounded-lg bgc-aed-btn px-2 py-3 text-small font-medium text-white transition-colors hover:bgc-aed-btn">
                 AED Offer
             </button>
 
             <!-- Contact Button -->
-            <button
+            <button @click="showContactModal = true"
                 class="flex w-full items-center justify-center gap-2 rounded-lg bgc-aed-btn px-2 py-3 text-small font-medium text-white transition-colors hover:bgc-aed-btn">
                 <svg width="18" height="17" viewBox="0 0 18 17" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -282,13 +288,13 @@ const sendQuestion = (question: string) => {
 
                 <div class="space-y-3 rounded-lg bg-white px-4 py-1">
                     <!-- AED Offer Button -->
-                    <button
+                    <button @click="showOfferModal = true"
                         class="flex w-full items-center justify-center rounded-lg bgc-aed-btn px-4 py-3 text-small text-white transition-colors hover:bgc-aed-btn">
                         AED Offer
                     </button>
 
                     <!-- Contact Button -->
-                    <button
+                    <button @click="showContactModal = true"
                         class="flex w-full items-center justify-center gap-2 rounded-lg bgc-aed-btn px-4 py-3 text-small text-white transition-colors hover:bgc-aed-btn">
                         <svg width="18" height="17" viewBox="0 0 18 17" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path
@@ -328,4 +334,8 @@ const sendQuestion = (question: string) => {
             </div>
         </div>
     </div>
+    <MakeOfferModal v-model:open="showOfferModal" :seller-name="seller?.name"
+        @send="(amount, notify) => console.log('Offer sent:', amount, notify)" />
+    <ContactSellerModal v-model:open="showContactModal" :seller-name="seller?.name"
+        @send="(message, notify) => console.log('Message sent:', message, notify)" />
 </template>
