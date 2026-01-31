@@ -46,5 +46,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SubscriptionSeeder::class,
         ]);
+
+        // Seed packages and pages
+        $this->call([
+            PackageSeeder::class,
+            PageSeeder::class,
+        ]);
     }
 }
