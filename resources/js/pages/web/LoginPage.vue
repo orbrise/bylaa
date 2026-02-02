@@ -36,13 +36,14 @@ const handleTwoFactorSuccess = () => {
 </script>
 
 <template>
-    <WebLayout :show-navbar="true" :show-search="true">
+    <WebLayout :show-navbar="false" :show-search="false">
+
         <Head title="Log in" />
 
-        <div class="min-h-[60vh] flex items-center justify-center py-12 px-4">
-            <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-6 sm:p-8">
+        <div class="min-h-[60vh] flex items-center justify-center  px-4">
+            <div class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8">
                 <div class="text-center mb-6">
-                    <h1 class="text-2xl font-semibold text-black-light">Welcome back!</h1>
+                    <h1 class="text-2xl font-semibold text-black-light">Welcome!</h1>
                     <p class="text-base text-black-light mt-1">Log in to your account</p>
                 </div>
 
@@ -50,20 +51,13 @@ const handleTwoFactorSuccess = () => {
                     {{ flashError }}
                 </div>
 
-                <LoginForm
-                    @close="handleClose"
-                    @login-without-password="handleLoginWithoutPassword"
-                    @google-login="() => {}"
-                    @switch-to-register="handleSwitchToRegister"
-                    @two-factor-required="handleTwoFactorRequired"
-                />
+                <LoginForm @close="handleClose" @login-without-password="handleLoginWithoutPassword"
+                    @google-login="() => { }" @switch-to-register="handleSwitchToRegister"
+                    @two-factor-required="handleTwoFactorRequired" />
             </div>
         </div>
 
-        <TwoFactorChallengeModal
-            :show="showTwoFactorModal"
-            @close="showTwoFactorModal = false"
-            @success="handleTwoFactorSuccess"
-        />
+        <TwoFactorChallengeModal :show="showTwoFactorModal" @close="showTwoFactorModal = false"
+            @success="handleTwoFactorSuccess" />
     </WebLayout>
 </template>

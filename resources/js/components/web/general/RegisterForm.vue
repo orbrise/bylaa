@@ -40,14 +40,13 @@ const handleGoogleLogin = () => {
 </script>
 
 <template>
-    <div class=" w-[80%] md:w-[90%] mx-auto">
+    <div class=" w-[80%] md:w-full mx-auto">
 
         <!-- Google Sign-in Button -->
         <button @click="handleGoogleLogin"
-            class=" w-[90%] mx-auto  bgc-green text-white py-0.5 rounded-sm font-medium text-normal transition-colors flex items-center justify-between space-x-1">
-            <img :src="asset('assets/web/images/Google.png')" class=" bg-white ms-0.5 p-1 rounded-md " alt="Google" />
-            <span class="flex-1 text-center">Continue with Google</span>
-            <div class="w-5 h-5"></div>
+            class=" w-[90%] mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-1.5">
+            <img :src="asset('assets/web/images/Google.png')" class=" h-4.5 w-4.5 " alt="Google" />
+            <span class=" text-center">Continue with Google</span>
         </button>
 
         <!-- Separator -->
@@ -64,10 +63,10 @@ const handleGoogleLogin = () => {
         <!-- Name Input Field -->
         <div class="mb-2 relative w-full sm:w-[88%] mx-auto">
             <input id="register-name" v-model="form.name" type="text"
-                class="block w-full text-left pl-0 pr-0 pt-6 sm:pt-8 pb-0 leading-tight border-b-2  border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.name }" placeholder=" " />
             <label for="register-name"
-                class="absolute left-0  text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-0 peer-focus:text-sm"
+                class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.name }">
                 Name
             </label>
@@ -86,7 +85,7 @@ const handleGoogleLogin = () => {
                 :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.email }">
                 Email
             </label>
-            <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">
+            <p v-if="form.errors.email" class="mt-1 text-small text-red-600">
                 {{ form.errors.email }}
             </p>
         </div>
@@ -102,7 +101,7 @@ const handleGoogleLogin = () => {
                 Password
             </label>
             <button @click="showPassword = !showPassword" type="button"
-                class="absolute right-0 top-5 text-gray-500 hover:text-gray-700 transition-colors">
+                class="absolute right-0 top-6 text-gray-500 hover:text-gray-700 transition-colors">
                 <svg v-if="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -130,7 +129,7 @@ const handleGoogleLogin = () => {
                 Confirm Password
             </label>
             <button @click="showPasswordConfirmation = !showPasswordConfirmation" type="button"
-                class="absolute right-0 top-5 text-gray-500 hover:text-gray-700 transition-colors">
+                class="absolute right-0 top-6 text-gray-500 hover:text-gray-700 transition-colors">
 
                 <svg v-if="!showPasswordConfirmation" class="w-5 h-5" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">
@@ -148,7 +147,7 @@ const handleGoogleLogin = () => {
 
         <!-- Register Button -->
         <button @click="handleRegister" :disabled="form.processing"
-            class="w-full sm:w-[88%] mx-auto  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="w-full sm:w-[88%] mx-auto  flex items-center justify-center  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
             <span v-if="form.processing">Registering...</span>
             <span v-else>Register now</span>
         </button>

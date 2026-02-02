@@ -134,7 +134,7 @@ const handleGoogleLogin = () => {
                 <label for="email"
                     class="absolute left-0 top-1 text-small text-grey-lighter  transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
                     :class="{ 'text-red-500 peer-focus:text-red-500': form.errors.email }">
-                    Email/Username
+                    Email
                 </label>
                 <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">
                     {{ form.errors.email }}
@@ -152,7 +152,7 @@ const handleGoogleLogin = () => {
                     Password
                 </label>
                 <button @click="showPassword = !showPassword" type="button"
-                    class="absolute right-0 top-5 text-gray-500 hover:text-gray-700 transition-colors">
+                    class="absolute right-0 top-6 text-gray-500 hover:text-gray-700 transition-colors">
                     <svg v-if="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -187,33 +187,28 @@ const handleGoogleLogin = () => {
 
             <!-- Login Without Password Button -->
             <button @click="handleLoginWithoutPassword"
-                class="w-full mx-auto  bgc-grey-lightest text-pcity py-2 rounded-sm text-nsmall hover:bg-gray-200 transition-colors mb-2 flex items-center justify-center space-x-2">
-                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span>Log in without password</span>
+                class="w-full mx-auto  bgc-grey-lightest text-pcity py-2 rounded-sm text-nsmall hover:bg-gray-200 transition-colors mb-2">
+                Log in without password
             </button>
         </div>
 
         <!-- Separator -->
         <div class="py-2 flex items-center  w-full mx-auto ">
-            <div class="flex-1 border-t-2 border-gray-darkest"></div>
+            <div class="flex-1 border-t-2 border-gray-lightest"></div>
 
             <span class="mx-3 text-small text-black-light bg-white">
                 or
             </span>
 
-            <div class="flex-1 border-t-2 border-gray-darkest"></div>
+            <div class="flex-1 border-t-2 border-gray-lightest"></div>
         </div>
 
 
         <!-- Google Login Button -->
         <button @click="handleGoogleLogin"
-            class="w-full mx-auto  bgc-green text-white py-0.5 rounded-sm  font-medium text-nsmall transition-colors flex items-center justify-between space-x-1">
-            <img :src="asset('assets/web/images/Google.png')" class=" bg-white ms-0.5 p-1 rounded-md " alt="Google" />
-            <span class="flex-1 text-center">Continue with Google</span>
-            <div class="w-5 h-5"></div>
+            class="w-full mx-auto border border-gray-lightest  bgc-white text-black-light py-2 rounded-sm  text-nsmall transition-colors flex items-center justify-center  gap-1.5">
+            <img :src="asset('assets/web/images/Google.png')" class="  h-4.5 w-4.5 " alt="Google" />
+            <span class="text-center">Continue with Google</span>
         </button>
 
         <!-- Links -->

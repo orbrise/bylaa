@@ -35,15 +35,14 @@ const sizeClasses = computed(() =>
 
 <template>
     <Link v-if="showCart" :href="route('cart')"
-        class="relative flex items-center justify-center rounded-md border border-gray-light text-gray-700 transition-colors"
-        :class="sizeClasses"
-        :aria-label="`Cart (${cartCount} item${cartCount !== 1 ? 's' : ''})`">
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        class="relative flex items-center justify-center rounded-md  text-gray-600 transition-colors"
+        :class="sizeClasses" :aria-label="`Cart (${cartCount} item${cartCount !== 1 ? 's' : ''})`">
+        <svg class="h-5.5 w-5.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
         </svg>
         <span v-if="cartCount > 0"
-            class="absolute -right-1 -top-1 z-10 flex h-4 min-w-4 bgc-orange items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white">
+            class="absolute right-1 top-0 z-10 flex h-3.5 w-3.5 bgc-orange items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white">
             {{ cartCount > 99 ? '99+' : cartCount }}
         </span>
     </Link>

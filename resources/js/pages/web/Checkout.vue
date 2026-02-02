@@ -357,17 +357,15 @@ const stepTitles = [
 
                 <!-- Step 2: Address -->
                 <AddressStep v-if="currentStep === 2" :form-data="checkoutData.addressInfo"
-                    :existing-addresses="existingAddressesList" :emirates="emirates || []"
-                    :countries="countries || []" @update:form-data="handleAddressUpdate" @next="nextStep"
-                    @back="prevStep" @delete-address="handleDeleteAddress"
-                    @save-new-address="handleSaveNewAddress" />
+                    :existing-addresses="existingAddressesList" :emirates="emirates || []" :countries="countries || []"
+                    @update:form-data="handleAddressUpdate" @next="nextStep" @back="prevStep"
+                    @delete-address="handleDeleteAddress" @save-new-address="handleSaveNewAddress" />
 
                 <!-- Step 3: Payment Method (wallet: Pay now places order and redirects to thanks) -->
                 <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
-                    :cart-items="cartItems" :total="total" :currency="currency"
-                    :wallet-balance="walletBalance" :wallet-currency="walletCurrency"
-                    :address-info="checkoutData.addressInfo as any" :ad-product="adProduct"
-                    :errors="(page.props as any).errors || {}"
+                    :cart-items="cartItems" :total="total" :currency="currency" :wallet-balance="walletBalance"
+                    :wallet-currency="walletCurrency" :address-info="checkoutData.addressInfo as any"
+                    :ad-product="adProduct" :errors="(page.props as any).errors || {}"
                     @update:form-data="handlePaymentMethodUpdate" @next="handlePaymentStepNext" @back="prevStep"
                     @change-address="prevStep" />
 

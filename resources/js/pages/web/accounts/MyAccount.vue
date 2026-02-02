@@ -32,9 +32,9 @@ const props = withDefaults(defineProps<Props>(), {
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white ">
-                <div class="container  mx-auto py-4">
+                <div class="container  mx-auto  py-4">
                     <!-- Page Header -->
-                    <div class="mb-3 flex bg-gray-50 p-1.5 rounded-md  items-center space-x-3">
+                    <div class="mb-3 px-4 flex bg-gray-50 p-1.5 rounded-md  items-center space-x-3">
                         <svg width="30" height="30" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect width="35" height="35" rx="17.5" fill="#237CCA" />
                             <path

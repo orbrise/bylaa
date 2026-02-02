@@ -4,6 +4,7 @@ import { usePage, router } from '@inertiajs/vue3';
 import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
 import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
+import MobileNavigation from '@/components/web/general/MobileNavigation.vue';
 import { useRoute } from '@/composables/useRoute';
 
 const page = usePage();
@@ -42,10 +43,10 @@ onMounted(() => {
             document.documentElement.classList.remove('dark');
         }
     };
-    
+
     // Run immediately
     preventDarkMode();
-    
+
     // Prevent dark mode from being applied - aggressive observer
     darkModeObserver = new MutationObserver(() => {
         preventDarkMode();
@@ -54,7 +55,7 @@ onMounted(() => {
         attributes: true,
         attributeFilter: ['class']
     });
-    
+
     // Periodic check as backup
     darkModeInterval = window.setInterval(preventDarkMode, 100);
 });
@@ -88,28 +89,21 @@ const handleNavigate = (tab: string) => {
 
 <template>
     <div class=" container mx-auto min-h-screen flex flex-col bg-white">
-        <WebHeader 
-            :show-navbar="showNavbar"
-            :show-search="showSearch"
-        />
-        
+        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" />
+
         <!-- Profile Completion Banner - Show on all pages after header -->
         <div class="w-full">
-            <ProfileCompletionBanner
-                v-if="profileCompletion && showBanner && profileCompletion.percentage < 100"
-                :profile-completion="profileCompletion"
-                @close="showBanner = false"
-                @navigate="handleNavigate"
-                class="px-4 py-2"
-            />
+            <ProfileCompletionBanner v-if="profileCompletion && showBanner && profileCompletion.percentage < 100"
+                :profile-completion="profileCompletion" @close="showBanner = false" @navigate="handleNavigate"
+                class="px-4 py-2" />
         </div>
-        
+
         <div class="flex-1 flex">
             <main :class="[mainElementClasses, mainClasses]">
                 <slot />
             </main>
         </div>
-        <WebFooter />
+        <WebFooter class="md:block hidden" />
+        <MobileNavigation />
     </div>
 </template>
-

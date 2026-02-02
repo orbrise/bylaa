@@ -199,6 +199,19 @@
         background-color: #707df0;
     }
 
+    .bgc-maroon {
+        background-color: #D7257D;
+    }
+    .border-maroon {
+        border-color: #D7257D;
+    }
+    .bgc-light-yellow {
+        background-color: #FEA71A;
+    }
+    .border-light-yellow {
+        border-color:#FEA71A;
+    }
+
     .text-lavender {
         color: #818cf8;
     }
@@ -366,8 +379,18 @@
         border-color: #d9d9d9;
     }
 
+    .bgc-light-green {
+        background-color: #3AB887;
+    }
+    .border-light-green{
+        border-color: #3AB887;
+    }
+
     .bgc-light-purple {
         background-color: #7B7BFF;
+    }
+    .border-light-purple{
+        border-color: #7B7BFF;
     }
     .text-dark-purple{
         color: #A259FF;
