@@ -47,14 +47,14 @@ const goToNextStep = () => {
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <p class="text-sm text-orange-700 ">
+                    <p class="text-sm text-orange-00 ">
                         Your profile is {{ profileCompletion.percentage }}% complete. Complete your profile to get
                         the
                         most
                         out of Bylaa!
                     </p>
                     <button @click="goToNextStep"
-                        class=" text-orange-600 underline hover:opacity-90 text-sm font-medium rounded-sm  transition-colors">
+                        class=" text-orange-800 underline hover:opacity-90 text-sm font-medium rounded-sm  transition-colors">
                         Complete Profile
                     </button>
                 </div>

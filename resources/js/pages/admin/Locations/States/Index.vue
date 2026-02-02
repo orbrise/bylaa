@@ -51,7 +51,12 @@
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr v-for="state in states.data" :key="state.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
                 <td class="px-4 py-1 whitespace-nowrap">
-                  <div class="text-sm font-medium text-gray-800 dark:text-white/90">{{ state.name }}</div>
+                  <Link
+                    :href="route('admin.locations.cities.index', { country: country.id, state: state.id })"
+                    class="text-sm font-medium text-gray-800 dark:text-white/90 hover:text-brand-500 hover:underline"
+                  >
+                    {{ state.name }}
+                  </Link>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ state.iso_code || '—' }}</div>

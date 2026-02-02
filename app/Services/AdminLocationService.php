@@ -466,4 +466,73 @@ class AdminLocationService
             ->orderBy('name')
             ->get(['id', 'name']);
     }
+
+    /**
+     * Get all cities for a country (for city areas manage page).
+     */
+    public function getCitiesByCountry(Country $country): \Illuminate\Database\Eloquent\Collection
+    {
+        return City::where('country_id', $country->id)
+            ->orderBy('name')
+            ->get(['id', 'name', 'state_id', 'country_id']);
+    }
+
+    /**
+     * Get all areas for a city (no pagination, for bulk edit).
+     */
+    public function getAreasByCity(City $city): \Illuminate\Database\Eloquent\Collection
+    {
+        return CityArea::where('city_id', $city->id)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Import city areas from CSV. User selects city first.
+     * CSV format: area_name or area_name,slug (one per line).
+     */
+    public function importCityAreasFromCsv(City $city, $file): array
+    {
+        $content = file_get_contents($file->getRealPath());
+        $lines = array_filter(array_map('trim', explode("\n", $content)));
+        $imported = 0;
+        $errors = [];
+
+        foreach ($lines as $lineNum => $line) {
+            $lineNumber = $lineNum + 1;
+            $parts = str_getcsv($line);
+            if (count($parts) < 1) {
+                continue;
+            }
+
+            $areaName = trim($parts[0] ?? '');
+            $slug = isset($parts[1]) ? trim($parts[1]) : Str::slug($areaName);
+
+            if (empty($areaName)) {
+                continue;
+            }
+
+            try {
+                $slugValue = $slug ?: Str::slug($areaName);
+                CityArea::firstOrCreate(
+                    [
+                        'city_id' => $city->id,
+                        'slug' => $slugValue,
+                    ],
+                    [
+                        'name' => $areaName,
+                        'slug' => $slugValue,
+                        'sort_order' => 0,
+                        'is_popular' => false,
+                    ]
+                );
+                $imported++;
+            } catch (\Exception $e) {
+                $errors[] = "Line {$lineNumber}: {$e->getMessage()}";
+            }
+        }
+
+        return ['imported' => $imported, 'errors' => $errors];
+    }
 }

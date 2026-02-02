@@ -330,6 +330,7 @@ const menuGroups = [
           { name: "Countries", route: "admin.locations.countries.index", pro: false },
           { name: "States", route: "admin.locations.states.hub", pro: false },
           { name: "Cities", route: "admin.locations.cities.hub", pro: false },
+          { name: "City Areas", route: "admin.locations.city-areas.manage", pro: false },
         ],
       },
       {

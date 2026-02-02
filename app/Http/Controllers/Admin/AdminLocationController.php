@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\SettingsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\City;
+use App\Models\CityArea;
 use App\Models\Country;
 use App\Models\State;
 use App\Services\AdminLocationService;
@@ -335,7 +337,7 @@ class AdminLocationController extends Controller
     /**
      * Show form to edit a city area.
      */
-    public function editCityArea(Country $country, State $state, City $city, \App\Models\CityArea $cityArea): Response
+    public function editCityArea(Country $country, State $state, City $city, CityArea $cityArea): Response
     {
         if ($cityArea->city_id !== $city->id) {
             abort(404);
@@ -352,7 +354,7 @@ class AdminLocationController extends Controller
     /**
      * Update the specified city area.
      */
-    public function updateCityArea(Request $request, Country $country, State $state, City $city, \App\Models\CityArea $cityArea)
+    public function updateCityArea(Request $request, Country $country, State $state, City $city, CityArea $cityArea)
     {
         $validated = $this->locationService->validateCityArea($request->all());
         try {
@@ -409,7 +411,7 @@ class AdminLocationController extends Controller
     /**
      * Remove the specified city area.
      */
-    public function destroyCityArea(Country $country, State $state, City $city, \App\Models\CityArea $cityArea)
+    public function destroyCityArea(Country $country, State $state, City $city, CityArea $cityArea)
     {
         if ($cityArea->city_id !== $city->id) {
             abort(404);
@@ -419,5 +421,135 @@ class AdminLocationController extends Controller
 
         return redirect()->route('admin.locations.city-areas.index', [$country, $state, $city])
             ->with('success', 'City area deleted successfully.');
+    }
+
+    /**
+     * City Areas Manage - hub page (import, add single, search & edit).
+     */
+    public function cityAreasManage(): Response
+    {
+        $defaultCountry = $this->getDefaultCountry();
+        $cities = $defaultCountry
+            ? $this->locationService->getCitiesByCountry($defaultCountry)
+            : collect();
+
+        return Inertia::render('admin/Locations/CityAreas/Manage', [
+            'defaultCountry' => $defaultCountry,
+            'cities' => $cities,
+        ]);
+    }
+
+    /**
+     * Import city areas from CSV.
+     */
+    public function importCityAreas(Request $request)
+    {
+        $request->validate([
+            'city_id' => ['required', 'exists:cities,id'],
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:5120'],
+        ]);
+
+        $city = City::findOrFail($request->city_id);
+        $result = $this->locationService->importCityAreasFromCsv($city, $request->file('file'));
+
+        $message = "Imported {$result['imported']} areas successfully.";
+        if (count($result['errors']) > 0) {
+            $message .= ' ' . count($result['errors']) . ' errors occurred.';
+        }
+
+        return back()->with('success', $message)->with('import_errors', $result['errors']);
+    }
+
+    /**
+     * Store a single city area (from manage page).
+     */
+    public function storeSingleCityArea(Request $request)
+    {
+        $request->validate([
+            'city_id' => ['required', 'exists:cities,id'],
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $city = City::findOrFail($request->city_id);
+        $slug = \Illuminate\Support\Str::slug($request->name);
+        $this->locationService->createCityArea($city, [
+            'name' => $request->name,
+            'slug' => $slug,
+            'is_popular' => false,
+            'sort_order' => 0,
+        ]);
+
+        return back()->with('success', 'Area added successfully.');
+    }
+
+    /**
+     * Get areas for a city (for search/edit section).
+     */
+    public function searchCityAreas(Request $request)
+    {
+        $request->validate(['city_id' => ['required', 'exists:cities,id']]);
+        $city = City::with('state', 'country')->findOrFail($request->city_id);
+        $areas = $this->locationService->getAreasByCity($city);
+
+        return response()->json(['areas' => $areas, 'city' => $city]);
+    }
+
+    /**
+     * Update a city area (from manage page - simplified route).
+     */
+    public function updateCityAreaManage(Request $request, CityArea $cityArea)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $city = $cityArea->city;
+        $slug = \Illuminate\Support\Str::slug($request->name);
+        try {
+            $this->locationService->updateCityArea($cityArea, $city, [
+                'name' => $request->name,
+                'slug' => $slug,
+                'is_popular' => $cityArea->is_popular,
+                'sort_order' => $cityArea->sort_order,
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['success' => false, 'errors' => $e->errors()], 422);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Delete a city area (from manage page - simplified route).
+     */
+    public function destroyCityAreaManage(CityArea $cityArea)
+    {
+        $cityArea->delete();
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Download sample CSV for city areas import.
+     */
+    public function downloadCityAreasSample()
+    {
+        $content = "area_name,slug\nLahore,lahore\nRahim Yar Khan,rahim-yar-khan\n";
+        $filename = 'city_areas_import_sample.csv';
+
+        return response($content, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+
+    protected function getDefaultCountry(): ?Country
+    {
+        $id = SettingsHelper::get('country_id') ?? config('app.default_country_id');
+        if ($id) {
+            return Country::find((int) $id);
+        }
+
+        return Country::orderBy('sort_order')->orderBy('name')->first();
     }
 }

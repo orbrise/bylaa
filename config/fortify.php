@@ -112,7 +112,11 @@ return [
     | every email and IP address combination. However, if you would like to
     | specify a custom rate limiter to call then you may specify it here.
     |
+    | login_rate_limit: Max login attempts per minute per email+IP (default: 10).
+    |
     */
+
+    'login_rate_limit' => (int) env('LOGIN_RATE_LIMIT', 10),
 
     'limiters' => [
         'login' => 'login',

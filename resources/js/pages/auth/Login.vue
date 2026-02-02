@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import InputError from '@/components/default/InputError.vue';
 import TextLink from '@/components/default/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -17,6 +19,8 @@ defineProps<{
     canResetPassword: boolean;
     canRegister: boolean;
 }>();
+
+const flashError = computed(() => (usePage().props.flash as { error?: string })?.error);
 </script>
 
 <template>
@@ -31,6 +35,13 @@ defineProps<{
             class="mb-4 text-center text-sm font-medium text-green-600"
         >
             {{ status }}
+        </div>
+
+        <div
+            v-if="flashError"
+            class="mb-4 text-center text-sm font-medium text-red-600"
+        >
+            {{ flashError }}
         </div>
 
         <Form

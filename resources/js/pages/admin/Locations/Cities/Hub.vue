@@ -38,13 +38,14 @@
           </select>
         </div>
 
-        <Link
+        <button
           v-if="selectedCountryId && selectedStateId"
-          :href="route('admin.locations.cities.index', { country: selectedCountryId, state: selectedStateId })"
-          class="inline-flex px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600"
+          type="button"
+          @click="goToCities"
+          class="inline-flex px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 cursor-pointer"
         >
           View Cities
-        </Link>
+        </button>
       </div>
     </div>
   </AdminLayout>
@@ -71,6 +72,14 @@ const onCountryChange = () => {
   selectedStateId.value = ''
   if (selectedCountryId.value) {
     router.get(route('admin.locations.cities.hub'), { country_id: selectedCountryId.value }, { preserveState: true })
+  }
+}
+
+const goToCities = () => {
+  const countryId = Number(selectedCountryId.value)
+  const stateId = Number(selectedStateId.value)
+  if (countryId && stateId) {
+    router.visit(route('admin.locations.cities.index', { country: countryId, state: stateId }))
   }
 }
 

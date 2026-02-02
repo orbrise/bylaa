@@ -39,5 +39,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->renderable(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, $request) {
+            if (str_starts_with($request->path(), 'admin')) {
+                return redirect()->route('admin.login')
+                    ->with('error', 'Too many login attempts. Please wait a minute and try again.');
+            }
+            if (str_contains($request->path(), 'login') || $request->routeIs('login')) {
+                return redirect()->route('login')
+                    ->with('error', 'Too many login attempts. Please wait a minute and try again.');
+            }
+        });
     })->create();

@@ -61,7 +61,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
+        Fortify::loginView(fn (Request $request) => Inertia::render('web/LoginPage', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'canRegister' => Features::enabled(Features::registration()),
             'status' => $request->session()->get('status'),
@@ -80,7 +80,7 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::registerView(fn () => Inertia::render('auth/Register'));
+        Fortify::registerView(fn () => Inertia::render('web/RegisterPage'));
 
         Fortify::twoFactorChallengeView(function (Request $request) {
             // If it's an AJAX request without Inertia headers, return JSON instead of rendering
@@ -111,8 +111,9 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $maxAttempts = (int) (config('fortify.login_rate_limit') ?? 10);
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return Limit::perMinute($maxAttempts)->by($throttleKey);
         });
     }
 }
