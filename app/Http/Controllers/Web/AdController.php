@@ -252,8 +252,12 @@ class AdController extends Controller
             ];
         }
 
+        // Get current count for sort_order
+        $existingImages = $draft['data']['images'] ?? [];
+        $currentCount = count($existingImages);
+
         if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
+            foreach ($request->file('images') as $index => $image) {
                 $path = $image->store('ad-drafts', 'public');
                 $uploadedImages[] = [
                     'path' => $path,
@@ -261,12 +265,12 @@ class AdController extends Controller
                     'name' => $image->getClientOriginalName(),
                     'size' => $image->getSize(),
                     'mime_type' => $image->getMimeType(),
+                    'sort_order' => $currentCount + $index,
                 ];
             }
         }
 
         // Merge with existing images
-        $existingImages = $draft['data']['images'] ?? [];
         $allImages = array_merge($existingImages, $uploadedImages);
 
         $draft['data']['images'] = $allImages;
@@ -306,12 +310,52 @@ class AdController extends Controller
                 Storage::disk('public')->delete($images[$index]['path']);
             }
             unset($images[$index]);
-            $draft['data']['images'] = array_values($images); // Re-index array
+            $images = array_values($images); // Re-index array
+            
+            // Reassign sort_order to maintain order
+            foreach ($images as $i => $image) {
+                $images[$i]['sort_order'] = $i;
+            }
+            
+            $draft['data']['images'] = $images;
         }
 
         $request->session()->put('ad_draft', $draft);
 
         return response()->json(['success' => true, 'images' => $draft['data']['images']]);
+    }
+
+    /**
+     * Reorder images in draft.
+     */
+    public function reorderImages(Request $request)
+    {
+        $request->validate([
+            'images' => 'required|array',
+            'images.*.path' => 'required|string',
+        ]);
+
+        $newOrder = $request->input('images');
+        $draft = $request->session()->get('ad_draft', [
+            'user_id' => Auth::id(),
+            'step' => 1,
+            'data' => [],
+        ]);
+
+        // Ensure user_id matches
+        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        // Reassign sort_order based on new order
+        foreach ($newOrder as $index => $image) {
+            $newOrder[$index]['sort_order'] = $index;
+        }
+
+        $draft['data']['images'] = $newOrder;
+        $request->session()->put('ad_draft', $draft);
+
+        return response()->json(['success' => true, 'images' => $newOrder]);
     }
 
     /**

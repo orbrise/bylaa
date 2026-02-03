@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminPackageController;
 use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
+use App\Http\Controllers\Admin\CarModelController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -232,5 +233,16 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::put('/settings/email', [AdminSettingsController::class, 'updateEmail'])->name('settings.update-email');
     Route::put('/settings/payment-methods', [AdminSettingsController::class, 'updatePaymentMethods'])->name('settings.update-payment-methods');
     Route::post('/settings/clear-cache', [AdminSettingsController::class, 'clearCache'])->name('settings.clear-cache');
+
+    // Car Models Management
+    Route::prefix('car-models')->name('car-models.')->group(function () {
+        Route::get('/manage', [CarModelController::class, 'index'])->name('manage');
+        Route::post('/', [CarModelController::class, 'store'])->name('store');
+        Route::get('/search', [CarModelController::class, 'search'])->name('search');
+        Route::put('/{carModel}', [CarModelController::class, 'update'])->name('update');
+        Route::delete('/{carModel}', [CarModelController::class, 'destroy'])->name('destroy');
+        Route::post('/import', [CarModelController::class, 'import'])->name('import');
+        Route::get('/sample-csv', [CarModelController::class, 'downloadSample'])->name('sample-csv');
+    });
 });
 

@@ -71,6 +71,7 @@ Route::prefix('/ads')->middleware(['auth'])->group(function () {
     Route::get('/category-attributes', [AdController::class, 'getCategoryCustomFields'])->name('ads.category-attributes'); // Backward compatibility
     Route::post('/upload-images', [AdController::class, 'uploadImages'])->name('ads.upload-images');
     Route::post('/remove-image', [AdController::class, 'removeImage'])->name('ads.remove-image');
+    Route::post('/reorder-images', [AdController::class, 'reorderImages'])->name('ads.reorder-images');
     Route::post('/store', [AdController::class, 'store'])->name('ads.store');
 });
 
