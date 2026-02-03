@@ -31,14 +31,12 @@
         <form @submit.prevent="submitImport" class="flex flex-wrap items-end gap-3">
           <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Company</label>
-            <select
+            <SearchableSelect
               v-model="importForm.car_company_id"
-              required
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              <option value="">Select a company</option>
-              <option v-for="c in (companies || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="companyOptions"
+              placeholder="Select a company"
+              class="w-full"
+            />
           </div>
           <div class="min-w-[140px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Choose File</label>
@@ -74,14 +72,12 @@
         <form @submit.prevent="submitAddSingle" class="flex flex-wrap items-end gap-3">
           <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Company</label>
-            <select
+            <SearchableSelect
               v-model="addSingleForm.car_company_id"
-              required
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              <option value="">Select a company</option>
-              <option v-for="c in (companies || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="companyOptions"
+              placeholder="Select a company"
+              class="w-full"
+            />
           </div>
           <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Model Name</label>
@@ -107,15 +103,14 @@
       <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Search Models for Edit</h2>
         <div class="flex flex-wrap items-end gap-4 mb-6">
-          <div class="min-w-[200px]">
+          <div class="min-w-[200px] flex-1 max-w-sm">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Company</label>
-            <select
+            <SearchableSelect
               v-model="searchCompanyId"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              <option value="">Select a company</option>
-              <option v-for="c in (companies || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="companyOptions"
+              placeholder="Select a company"
+              class="w-full"
+            />
           </div>
           <button
             type="button"
@@ -175,6 +170,7 @@ import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useSweetAlert } from '@/composables/useSweetAlert'
 import axios from 'axios'
+import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
 
 const { route } = useRoute()
 const { toast, confirm } = useSweetAlert()
@@ -185,6 +181,11 @@ const importFileInput = ref<HTMLInputElement | null>(null)
 const props = defineProps<{
   companies: Array<{ id: number; name: string }>
 }>()
+
+const companyOptions = computed(() => 
+  props.companies.map(c => ({ value: c.id, label: c.name }))
+)
+
 
 const importErrors = computed(() => (page.props.flash as { import_errors?: string[] })?.import_errors || [])
 
@@ -286,6 +287,7 @@ const loadModels = async () => {
     searchLoading.value = false
   }
 }
+
 
 const updateModel = async (model: { id: number; _editName: string; _saving?: boolean }) => {
   if (!model._editName.trim()) return
