@@ -113,7 +113,7 @@ const walletActions = [
                     <!-- Icon logic: Show Loader if loading, else show Icon -->
                     <template v-if="loadingPackageId === pkg.id">
                         <div class="h-6 w-6 p-1 rounded-full flex items-center justify-center">
-                            <Loader style="transform: scale(0.6);" />
+                            <Loader style="transform: scale(0.6); color: #FF7262;" />
                         </div>
                     </template>
                     <template v-else>

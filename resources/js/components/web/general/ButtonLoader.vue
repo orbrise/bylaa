@@ -10,9 +10,12 @@
 
     /* Thick white line, no background */
     border: 3px solid transparent;
-    border-top: 3px solid #ffffff;
-    border-right: 3px solid #ffffff;
-    border-bottom: 3px solid #ffffff;
+    border-top: 3px solid currentColor;
+    border-right: 3px solid currentColor;
+    border-bottom: 3px solid currentColor;
+
+    color: #ffffff;
+    /* Default color */
 
     border-radius: 50%;
 
