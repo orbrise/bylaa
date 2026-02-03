@@ -16,6 +16,8 @@ class UserAddress extends Model
         'country_id',
         'state_id',
         'phone_number',
+        'latitude',
+        'longitude',
     ];
 
     /**

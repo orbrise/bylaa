@@ -32,6 +32,8 @@ interface Props {
         country_id?: number;
         state_id?: number;
         phone_number?: string;
+        latitude?: number | null;
+        longitude?: number | null;
     };
     countries?: Country[];
     defaultCountryId?: number;
@@ -52,11 +54,18 @@ const website = ref(props.address?.website || '');
 const countryId = ref<number | null>(props.address?.country_id || props.defaultCountryId || null);
 const stateId = ref<number | null>(props.address?.state_id || null);
 const phoneNumber = ref(props.address?.phone_number || '');
+const latitude = ref<number | null>(
+    props.address?.latitude != null ? Number(props.address.latitude) : null
+);
+const longitude = ref<number | null>(
+    props.address?.longitude != null ? Number(props.address.longitude) : null
+);
 const states = ref<State[]>([]);
 const isLoadingStates = ref(false);
 const isSaving = ref(false);
 const addressSearchInput = ref<HTMLInputElement | null>(null);
 const isLocating = ref(false);
+const isFillingFromApi = ref(false); // Prevents country watch from resetting state during API fill
 let autocompleteInstance: google.maps.places.Autocomplete | null = null;
 
 // Load Google Maps script once (shared promise)
@@ -97,17 +106,114 @@ function getComponent(
     return c ? (useShort ? c.short_name : c.long_name) : '';
 }
 
+// Try multiple component types (Google uses different types by region)
+function getComponentMulti(
+    components: google.maps.GeocoderAddressComponent[],
+    types: string[],
+    useShort = false
+): string {
+    for (const type of types) {
+        const val = getComponent(components, type, useShort);
+        if (val) return val;
+    }
+    return '';
+}
+
+// Extract postcode (postal_code, postal_code_prefix, postal_code_prefix+_suffix)
+function getPostcode(components: google.maps.GeocoderAddressComponent[]): string {
+    const code = getComponent(components, 'postal_code');
+    if (code) return code;
+    const prefix = getComponent(components, 'postal_code_prefix');
+    const suffix = getComponent(components, 'postal_code_suffix');
+    return [prefix, suffix].filter(Boolean).join(' ').trim();
+}
+
+// Extract state/province (administrative_area_level_1 or level_2 in some regions)
+function getStateComponent(components: google.maps.GeocoderAddressComponent[]): { name: string; short: string } {
+    const name = getComponentMulti(components, ['administrative_area_level_1', 'administrative_area_level_2']);
+    const short = getComponentMulti(components, ['administrative_area_level_1', 'administrative_area_level_2'], true);
+    return { name, short };
+}
+
+// When postcode is missing from place result, hit Geocoder API to fetch it
+async function fetchPostcodeFromCoordinates(lat: number, lng: number, address?: string): Promise<string> {
+    if (!props.googlePlaceApiKey) return '';
+    try {
+        await loadGoogleMapsScript(props.googlePlaceApiKey);
+        const geocoder = new google.maps.Geocoder();
+
+        // Try reverse geocode (lat/lng) first
+        const reverseResults = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
+            geocoder.geocode(
+                { location: { lat, lng } },
+                (r: google.maps.GeocoderResult[] | null, s: google.maps.GeocoderStatus) =>
+                    s === 'OK' && r?.length ? resolve(r) : resolve(null)
+            );
+        });
+        if (reverseResults) {
+            for (const r of reverseResults) {
+                const code = getPostcode(r.address_components || []);
+                if (code) return code;
+            }
+        }
+
+        // Fallback: forward geocode by address string (sometimes returns postcode)
+        if (address?.trim()) {
+            const forwardResults = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
+                geocoder.geocode(
+                    { address: address.trim() },
+                    (r: google.maps.GeocoderResult[] | null, s: google.maps.GeocoderStatus) =>
+                        s === 'OK' && r?.length ? resolve(r) : resolve(null)
+                );
+            });
+            if (forwardResults) {
+                for (const r of forwardResults) {
+                    const code = getPostcode(r.address_components || []);
+                    if (code) return code;
+                }
+            }
+        }
+    } catch {
+        /* ignore */
+    }
+    return '';
+}
+
 // Fill form from Google Place result (Autocomplete place details)
 async function fillFromPlace(place: google.maps.places.PlaceResult) {
     if (!place.address_components) return;
-    const ac = place.address_components;
+    isFillingFromApi.value = true;
+    try {
+        const ac = place.address_components;
 
-    const streetNumber = getComponent(ac, 'street_number');
+        const streetNumber = getComponent(ac, 'street_number');
     const route = getComponent(ac, 'route');
-    street.value = [streetNumber, route].filter(Boolean).join(' ') || (place.name || '');
+    const fullAddress =
+        place.formatted_address ||
+        [streetNumber, route].filter(Boolean).join(' ') ||
+        place.name ||
+        street.value;
 
-    city.value = getComponent(ac, 'locality') || getComponent(ac, 'administrative_area_level_2') || '';
-    postcode.value = getComponent(ac, 'postal_code') || '';
+    street.value = fullAddress;
+
+    // Capture coordinates from place geometry if available
+    if (place.geometry?.location) {
+        latitude.value = place.geometry.location.lat();
+        longitude.value = place.geometry.location.lng();
+    }
+
+    city.value = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']);
+    postcode.value = getPostcode(ac);
+
+    // If postcode missing (e.g. Pakistan), hit Geocoder API with coordinates and address
+    if (!postcode.value && place.geometry?.location) {
+        const pc = await fetchPostcodeFromCoordinates(
+            place.geometry.location.lat(),
+            place.geometry.location.lng(),
+            place.formatted_address || street.value
+        );
+        if (pc) postcode.value = pc;
+    }
 
     const countryShort = getComponent(ac, 'country', true);
     const countryLong = getComponent(ac, 'country');
@@ -119,28 +225,47 @@ async function fillFromPlace(place: google.maps.places.PlaceResult) {
     if (matchedCountry) {
         countryId.value = matchedCountry.id;
         await loadStates(matchedCountry.id);
-        const stateName = getComponent(ac, 'administrative_area_level_1');
-        const stateShort = getComponent(ac, 'administrative_area_level_1', true);
+        const { name: stateName, short: stateShort } = getStateComponent(ac);
         const matchedState = states.value.find(
             (s) =>
-                s.name?.toLowerCase() === stateName?.toLowerCase() ||
-                s.iso_code?.toUpperCase() === stateShort?.toUpperCase()
+                (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
+                (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
+                (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
+                (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
         );
         stateId.value = matchedState?.id ?? null;
     } else {
         countryId.value = null;
         stateId.value = null;
     }
+    } finally {
+        isFillingFromApi.value = false;
+    }
 }
 
-// Fill form from Geocoder result (reverse geocode)
-async function fillFromAddressComponents(ac: google.maps.GeocoderAddressComponent[]) {
+// Fill form from Geocoder result (reverse geocode or manual verification)
+async function fillFromGeocoderResult(result: google.maps.GeocoderResult) {
+    isFillingFromApi.value = true;
+    try {
+        const ac = result.address_components || [];
+
     const streetNumber = getComponent(ac, 'street_number');
     const route = getComponent(ac, 'route');
-    street.value = [streetNumber, route].filter(Boolean).join(' ') || '';
+    const fullAddress =
+        result.formatted_address ||
+        [streetNumber, route].filter(Boolean).join(' ') ||
+        street.value;
+    street.value = fullAddress;
 
-    city.value = getComponent(ac, 'locality') || getComponent(ac, 'administrative_area_level_2') || '';
-    postcode.value = getComponent(ac, 'postal_code') || '';
+    city.value = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']) || city.value;
+    postcode.value = getPostcode(ac) || postcode.value;
+
+    // If postcode missing, hit Geocoder API with coordinates and address
+    if (!postcode.value && result.geometry?.location) {
+        const loc = result.geometry.location;
+        const pc = await fetchPostcodeFromCoordinates(loc.lat(), loc.lng(), result.formatted_address || street.value);
+        if (pc) postcode.value = pc;
+    }
 
     const countryShort = getComponent(ac, 'country', true);
     const countryLong = getComponent(ac, 'country');
@@ -152,17 +277,27 @@ async function fillFromAddressComponents(ac: google.maps.GeocoderAddressComponen
     if (matchedCountry) {
         countryId.value = matchedCountry.id;
         await loadStates(matchedCountry.id);
-        const stateName = getComponent(ac, 'administrative_area_level_1');
-        const stateShort = getComponent(ac, 'administrative_area_level_1', true);
+        const { name: stateName, short: stateShort } = getStateComponent(ac);
         const matchedState = states.value.find(
             (s) =>
-                s.name?.toLowerCase() === stateName?.toLowerCase() ||
-                s.iso_code?.toUpperCase() === stateShort?.toUpperCase()
+                (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
+                (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
+                (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
+                (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
         );
         stateId.value = matchedState?.id ?? null;
     } else {
         countryId.value = null;
         stateId.value = null;
+    }
+
+    // If geometry is available, capture coordinates
+    if (result.geometry?.location) {
+        latitude.value = result.geometry.location.lat();
+        longitude.value = result.geometry.location.lng();
+    }
+    } finally {
+        isFillingFromApi.value = false;
     }
 }
 
@@ -193,18 +328,26 @@ watch(() => props.address, (newAddress) => {
         countryId.value = newAddress.country_id || props.defaultCountryId || null;
         stateId.value = newAddress.state_id || null;
         phoneNumber.value = newAddress.phone_number || '';
+        latitude.value = newAddress.latitude != null ? Number(newAddress.latitude) : null;
+        longitude.value = newAddress.longitude != null ? Number(newAddress.longitude) : null;
     }
 }, { immediate: true, deep: true });
 
-// Load states when country changes
-watch(countryId, async (newCountryId) => {
+// Load states when country changes (don't reset state when filling from API or if state is valid)
+watch(countryId, async (newCountryId, oldCountryId) => {
     if (newCountryId) {
+        const currentStateId = stateId.value;
         await loadStates(newCountryId);
-        // Reset state when country changes
-        stateId.value = null;
+        // Only reset state if: not filling from API AND (country actually changed OR current state is not in new states)
+        if (!isFillingFromApi.value && newCountryId !== oldCountryId) {
+            const isStateValid = currentStateId && states.value.some(s => s.id === currentStateId);
+            if (!isStateValid) {
+                stateId.value = null;
+            }
+        }
     } else {
         states.value = [];
-        stateId.value = null;
+        if (!isFillingFromApi.value) stateId.value = null;
     }
 }, { immediate: true });
 
@@ -237,6 +380,10 @@ const useCurrentLocation = () => {
     navigator.geolocation.getCurrentPosition(
         async (position) => {
             try {
+                // Save raw coordinates from browser geolocation
+                latitude.value = position.coords.latitude;
+                longitude.value = position.coords.longitude;
+
                 await loadGoogleMapsScript(props.googlePlaceApiKey!);
                 const geocoder = new google.maps.Geocoder();
                 const result = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
@@ -253,8 +400,8 @@ const useCurrentLocation = () => {
                         }
                     );
                 });
-                if (result?.[0]?.address_components) {
-                    await fillFromAddressComponents(result[0].address_components);
+                if (result?.[0]) {
+                    await fillFromGeocoderResult(result[0]);
                     toast('Location applied', 'success');
                 } else {
                     toast('Could not resolve address for this location', 'error');
@@ -293,19 +440,45 @@ async function initGooglePlaces() {
         if (!inputEl) return;
         autocompleteInstance = new google.maps.places.Autocomplete(inputEl, {
             types: ['address'],
-            fields: ['address_components', 'place_id', 'name'],
+            fields: ['address_components', 'place_id', 'name', 'geometry', 'formatted_address'],
         });
         autocompleteInstance.addListener('place_changed', async () => {
             const place = autocompleteInstance?.getPlace();
             const placeId = place?.place_id;
             if (!placeId) return;
+
+            // Capture coordinates from selected place if available
+            if (place?.geometry?.location) {
+                latitude.value = place.geometry.location.lat();
+                longitude.value = place.geometry.location.lng();
+            }
             const service = new google.maps.places.PlacesService(document.createElement('div'));
-            await new Promise<void>((resolve, reject) => {
+            await new Promise<void>((resolve) => {
                 service.getDetails(
-                    { placeId, fields: ['address_components', 'name'] },
-                    (detail: google.maps.places.PlaceResult | null, status: google.maps.places.PlacesServiceStatus) => {
-                        if (status === 'OK' && detail?.address_components) {
-                            fillFromPlace(detail).then(resolve).catch(reject);
+                    { placeId, fields: ['address_components', 'name', 'formatted_address', 'geometry'] },
+                    async (detail: google.maps.places.PlaceResult | null, status: google.maps.places.PlacesServiceStatus) => {
+                        if (status === 'OK' && detail?.address_components?.length) {
+                            await fillFromPlace(detail);
+                            resolve();
+                        } else if (place?.geometry?.location && props.googlePlaceApiKey) {
+                            // Fallback: reverse geocode for complete address_components (postcode, state)
+                            try {
+                                const geocoder = new google.maps.Geocoder();
+                                const loc = place.geometry!.location!;
+                                const results = await new Promise<google.maps.GeocoderResult[] | null>((res) => {
+                                    geocoder.geocode(
+                                        { location: { lat: loc.lat(), lng: loc.lng() } },
+                                        (r: google.maps.GeocoderResult[] | null, s: google.maps.GeocoderStatus) =>
+                                            (s === 'OK' && r?.length ? res(r) : res(null))
+                                    );
+                                });
+                                if (results?.[0]) {
+                                    await fillFromGeocoderResult(results[0]);
+                                }
+                            } catch {
+                                // Keep place data we have
+                            }
+                            resolve();
                         } else {
                             resolve();
                         }
@@ -323,10 +496,40 @@ async function initGooglePlaces() {
 
 const saveAddress = async () => {
     if (isSaving.value) return;
-    
+
     isSaving.value = true;
-    
+
     try {
+        // Only verify with Google when we already have coordinates (data came from API).
+        // Manual entry: save as-is, lat/lng stay null.
+        if (props.googlePlaceApiKey && latitude.value != null && longitude.value != null && (street.value || city.value || postcode.value)) {
+            try {
+                await loadGoogleMapsScript(props.googlePlaceApiKey);
+                const geocoder = new google.maps.Geocoder();
+                const query = [street.value, postcode.value, city.value]
+                    .filter((v) => v && v.toString().trim().length > 0)
+                    .join(', ');
+
+                if (query.trim().length > 0) {
+                    const result = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
+                        geocoder.geocode(
+                            { address: query },
+                            (results: google.maps.GeocoderResult[] | null, status: google.maps.GeocoderStatus) => {
+                                if (status === 'OK' && results?.length) resolve(results);
+                                else resolve(null);
+                            }
+                        );
+                    });
+
+                    if (result?.[0]) {
+                        await fillFromGeocoderResult(result[0]);
+                    }
+                }
+            } catch (e) {
+                // If Google verification fails, keep current form data
+            }
+        }
+
         const response = await axios.post(route('my-account.settings.address'), {
             street: street.value,
             postcode: postcode.value,
@@ -335,6 +538,8 @@ const saveAddress = async () => {
             country_id: countryId.value,
             state_id: stateId.value,
             phone_number: phoneNumber.value,
+            latitude: latitude.value,
+            longitude: longitude.value,
         }, {
             headers: {
                 'Accept': 'application/json',
@@ -357,47 +562,48 @@ const saveAddress = async () => {
 <template>
     <div class="max-w-3xl">
         <form class="space-y-3" @submit.prevent="saveAddress">
-            <!-- Address search (Google Places) -->
-            <div v-if="googlePlaceApiKey">
-                <label for="address-search" class="block text-nsmall font-medium text-black-light mb-2">Search address</label>
-                <input id="address-search" ref="addressSearchInput" type="text" autocomplete="off"
-                    placeholder="Type an address to search and auto-fill"
-                    class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
-            </div>
-
             <!-- Street -->
             <div>
                 <label for="street" class="block text-nsmall font-medium text-black-light mb-2">Street</label>
-                <input id="street" v-model="street" type="text"
-                    class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                <div class="relative">
+                    <input id="street" v-model="street" type="text" ref="addressSearchInput" autocomplete="off"
+                        placeholder="Search address (postcode & city auto-fill)"
+                        class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                    <button type="button" @click="useCurrentLocation" :disabled="!googlePlaceApiKey || isLocating"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                        {{ isLocating ? 'Locating...' : 'Use current location' }}
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M13.5 7H12.0556M12.0556 7C12.0556 8.34093 11.5233 9.62659 10.5751 10.5748C9.62693 11.5229 8.34093 12.0556 7 12.0556M12.0556 7C12.0556 5.65907 11.5233 4.37272 10.5751 3.42454C9.62693 2.47637 8.34093 1.94437 7 1.94437M7 0.5V1.94437M7 1.94437C5.65916 1.94437 4.37324 2.47633 3.42513 3.42444C2.47701 4.37256 1.94437 5.65848 1.94437 6.99932C1.94437 8.34015 2.47701 9.62607 3.42513 10.5742C4.37324 11.5223 5.65916 12.0556 7 12.0556M0.5 7H1.94437M7 13.5V12.0556"
+                                stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
+                            <path
+                                d="M6.99811 9.8888C7.76425 9.8888 8.49901 9.58445 9.04076 9.04271C9.5825 8.50097 9.88685 7.76621 9.88685 7.00007C9.88685 6.23392 9.5825 5.49916 9.04076 4.95742C8.49901 4.41568 7.76425 4.11133 6.99811 4.11133C6.23197 4.11133 5.49721 4.41568 4.95547 4.95742C4.41372 5.49916 4.10938 6.23392 4.10938 7.00007C4.10938 7.76621 4.41372 8.50097 4.95547 9.04271C5.49721 9.58445 6.23197 9.8888 6.99811 9.8888Z"
+                                stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+                <p v-if="googlePlaceApiKey" class="mt-1 text-xs text-gray-lighter">
+                    Search or use current location to auto-fill postcode, city and coordinates.
+                </p>
+                <p v-if="latitude != null && longitude != null" class="mt-1 text-xs text-gray-lighter">
+                    Coordinates: {{ latitude?.toFixed(5) }}, {{ longitude?.toFixed(5) }} (saved with address)
+                </p>
             </div>
 
-            <!-- Postcode and City -->
+            <!-- Postcode and City (auto-filled from Google API or enter manually) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label for="postcode" class="block text-nsmall font-medium text-black-light mb-2">Postcode</label>
                     <input id="postcode" v-model="postcode" type="text"
+                        placeholder="Auto-filled or enter manually"
                         class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <div>
                     <label for="city" class="block text-nsmall font-medium text-black-light mb-2">City</label>
-                    <div class="relative">
-                        <input id="city" v-model="city" type="text"
-                            class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
-                        <button type="button" @click="useCurrentLocation" :disabled="!googlePlaceApiKey || isLocating"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
-                            {{ isLocating ? 'Locating...' : 'Use current location' }}
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M13.5 7H12.0556M12.0556 7C12.0556 8.34093 11.5233 9.62659 10.5751 10.5748C9.62693 11.5229 8.34093 12.0556 7 12.0556M12.0556 7C12.0556 5.65907 11.5233 4.37272 10.5751 3.42454C9.62693 2.47637 8.34093 1.94437 7 1.94437M7 0.5V1.94437M7 1.94437C5.65916 1.94437 4.37324 2.47633 3.42513 3.42444C2.47701 4.37256 1.94437 5.65848 1.94437 6.99932C1.94437 8.34015 2.47701 9.62607 3.42513 10.5742C4.37324 11.5223 5.65916 12.0556 7 12.0556M0.5 7H1.94437M7 13.5V12.0556"
-                                    stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
-                                <path
-                                    d="M6.99811 9.8888C7.76425 9.8888 8.49901 9.58445 9.04076 9.04271C9.5825 8.50097 9.88685 7.76621 9.88685 7.00007C9.88685 6.23392 9.5825 5.49916 9.04076 4.95742C8.49901 4.41568 7.76425 4.11133 6.99811 4.11133C6.23197 4.11133 5.49721 4.41568 4.95547 4.95742C4.41372 5.49916 4.10938 6.23392 4.10938 7.00007C4.10938 7.76621 4.41372 8.50097 4.95547 9.04271C5.49721 9.58445 6.23197 9.8888 6.99811 9.8888Z"
-                                    stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
-                            </svg>
-                        </button>
-                    </div>
+                    <input id="city" v-model="city" type="text"
+                        placeholder="Auto-filled or enter manually"
+                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
             </div>
 
