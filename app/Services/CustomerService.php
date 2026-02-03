@@ -164,6 +164,8 @@ class CustomerService
                 'country_id' => $data['country_id'] ?? null,
                 'state_id' => $data['state_id'] ?? null,
                 'phone_number' => $data['phone_number'] ?? null,
+                'latitude' => $data['latitude'] ?? null,
+                'longitude' => $data['longitude'] ?? null,
             ]
         );
     }

@@ -35,6 +35,27 @@ const birthday = ref((userData.value as any)?.birthday || '');
 const email = ref(userData.value?.email || '');
 const companyName = ref((userData.value as any)?.company_name || '');
 
+// Computed max birthday date (user must be at least 16 years old)
+const maxBirthday = computed(() => {
+    const today = new Date();
+    today.setFullYear(today.getFullYear() - 16);
+    return today.toISOString().split('T')[0];
+});
+
+const isAtLeast16 = (dateString: string) => {
+    const selected = new Date(dateString);
+    if (isNaN(selected.getTime())) return false;
+
+    const today = new Date();
+    const sixteenYearsAgo = new Date(
+        today.getFullYear() - 16,
+        today.getMonth(),
+        today.getDate()
+    );
+
+    return selected <= sixteenYearsAgo;
+};
+
 // Password fields
 const isPasswordEditable = ref(false);
 const currentPassword = ref('');
@@ -43,7 +64,7 @@ const confirmPassword = ref('');
 const isSavingAccount = ref(false);
 const isSavingPassword = ref(false);
 
-// Watch for prop changes
+// Watch for prop changes (immediate: true so saved data shows on mount / after partial reload)
 watch(() => props.user, (newUser) => {
     if (newUser) {
         formOfAddress.value = (newUser as any).form_of_address || '';
@@ -55,7 +76,7 @@ watch(() => props.user, (newUser) => {
         email.value = newUser.email || '';
         companyName.value = (newUser as any).company_name || '';
     }
-}, { deep: true });
+}, { deep: true, immediate: true });
 
 const editUsername = () => {
     // Username cannot be changed - show message
@@ -78,7 +99,13 @@ const cancelPasswordEdit = () => {
 
 const saveAccount = async () => {
     if (isSavingAccount.value) return;
-    
+
+    // Frontend validation: birthday must be at least 16 years ago
+    if (birthday.value && !isAtLeast16(birthday.value)) {
+        toast('You must be at least 16 years old.', 'error');
+        return;
+    }
+
     isSavingAccount.value = true;
     
     try {
@@ -197,7 +224,7 @@ const savePassword = async () => {
                 <div>
                     <label for="birthday" class="block text-small font-medium text-black-dark mb-2">Birthday</label>
                     <div class="relative">
-                        <input id="birthday" v-model="birthday" type="date"
+                        <input id="birthday" v-model="birthday" type="date" :max="maxBirthday"
                             class="w-full px-2 py-1.5   border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                       
                     </div>

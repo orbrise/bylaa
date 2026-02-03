@@ -225,6 +225,8 @@ class MyAccountController extends Controller
                     'country_id' => $address->country_id,
                     'state_id' => $address->state_id,
                     'phone_number' => $address->phone_number,
+                    'latitude' => $address->latitude,
+                    'longitude' => $address->longitude,
                 ] : null,
                 'categories' => $categories->map(function ($category) {
                     return [
@@ -247,7 +249,58 @@ class MyAccountController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Error loading settings page: ' . $e->getMessage());
-            return Inertia::render('web/accounts/MySettings');
+            try {
+                $user = Auth::user();
+                $address = $this->customerService->getAddress();
+                $countries = $this->customerService->getCountries();
+                $defaultCountry = $this->customerService->getDefaultCountry();
+                return Inertia::render('web/accounts/MySettings', [
+                    'profileCompletion' => ['percentage' => 0, 'missing' => []],
+                    'user' => $user ? [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'username' => $user->username,
+                        'form_of_address' => $user->form_of_address,
+                        'birthday' => $user->birthday,
+                        'company_name' => $user->company_name,
+                        'profile_image' => $user->profile_image ? asset('storage/' . $user->profile_image) : null,
+                        'about' => $user->about,
+                        'imprint' => $user->imprint,
+                        'display_european_dispute' => $user->display_european_dispute,
+                        'share_favorites' => $user->share_favorites,
+                        'two_factor_enabled' => $this->customerService->isTwoFactorEnabled(),
+                    ] : null,
+                    'address' => $address ? [
+                        'street' => $address->street,
+                        'postcode' => $address->postcode,
+                        'city' => $address->city,
+                        'website' => $address->website,
+                        'country_id' => $address->country_id,
+                        'state_id' => $address->state_id,
+                        'phone_number' => $address->phone_number,
+                        'latitude' => $address->latitude ?? null,
+                        'longitude' => $address->longitude ?? null,
+                    ] : null,
+                    'categories' => [],
+                    'selectedCategories' => [],
+                    'countries' => $countries->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'iso_code' => $c->iso_code, 'slug' => $c->slug])->toArray(),
+                    'defaultCountryId' => $defaultCountry?->id,
+                    'googlePlaceApiKey' => config('services.google.place_api_key'),
+                ]);
+            } catch (\Throwable $fallback) {
+                Log::error('Error in settings fallback: ' . $fallback->getMessage());
+                return Inertia::render('web/accounts/MySettings', [
+                    'profileCompletion' => ['percentage' => 0, 'missing' => []],
+                    'user' => null,
+                    'address' => null,
+                    'categories' => [],
+                    'selectedCategories' => [],
+                    'countries' => [],
+                    'defaultCountryId' => null,
+                    'googlePlaceApiKey' => config('services.google.place_api_key'),
+                ]);
+            }
         }
     }
 
@@ -261,7 +314,7 @@ class MyAccountController extends Controller
                 'form_of_address' => 'nullable|in:Mr,Mrs,Ms',
                 'first_name' => 'nullable|string|max:255',
                 'last_name' => 'nullable|string|max:255',
-                'birthday' => 'nullable|date',
+                'birthday' => 'nullable|date|before_or_equal:' . now()->subYears(16)->toDateString(),
                 'company_name' => 'nullable|string|max:255',
             ]);
 
@@ -376,6 +429,8 @@ class MyAccountController extends Controller
                 'country_id' => 'nullable|integer|exists:countries,id',
                 'state_id' => 'nullable|integer|exists:states,id',
                 'phone_number' => 'nullable|string|max:20',
+                'latitude' => 'nullable|numeric',
+                'longitude' => 'nullable|numeric',
             ]);
 
             $this->customerService->saveAddress($validated);
