@@ -135,6 +135,15 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     
     // Locations Management
     Route::prefix('locations')->name('locations.')->group(function () {
+        // City Areas Manage (standalone hub - must be before routes that could match /city-areas/*)
+        Route::get('/city-areas/manage', [AdminLocationController::class, 'cityAreasManage'])->name('city-areas.manage');
+        Route::get('/city-areas/search', [AdminLocationController::class, 'searchCityAreas'])->name('city-areas.search');
+        Route::get('/city-areas/sample-csv', [AdminLocationController::class, 'downloadCityAreasSample'])->name('city-areas.sample-csv');
+        Route::post('/city-areas/import', [AdminLocationController::class, 'importCityAreas'])->name('city-areas.import');
+        Route::post('/city-areas', [AdminLocationController::class, 'storeSingleCityArea'])->name('city-areas.store-single');
+        Route::put('/city-areas/{cityArea}', [AdminLocationController::class, 'updateCityAreaManage'])->name('city-areas.update-manage');
+        Route::delete('/city-areas/{cityArea}', [AdminLocationController::class, 'destroyCityAreaManage'])->name('city-areas.destroy-manage');
+
         // Countries
         Route::get('/countries', [AdminLocationController::class, 'countriesIndex'])->name('countries.index');
         Route::get('/countries/create', [AdminLocationController::class, 'createCountry'])->name('countries.create');
@@ -169,15 +178,6 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}/edit', [AdminLocationController::class, 'editCityArea'])->name('city-areas.edit');
         Route::put('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'updateCityArea'])->name('city-areas.update');
         Route::delete('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'destroyCityArea'])->name('city-areas.destroy');
-
-        // City Areas Manage (standalone hub: import, add single, search & edit)
-        Route::get('/city-areas/manage', [AdminLocationController::class, 'cityAreasManage'])->name('city-areas.manage');
-        Route::post('/city-areas/import', [AdminLocationController::class, 'importCityAreas'])->name('city-areas.import');
-        Route::post('/city-areas', [AdminLocationController::class, 'storeSingleCityArea'])->name('city-areas.store-single');
-        Route::get('/city-areas/search', [AdminLocationController::class, 'searchCityAreas'])->name('city-areas.search');
-        Route::put('/city-areas/{cityArea}', [AdminLocationController::class, 'updateCityAreaManage'])->name('city-areas.update-manage');
-        Route::delete('/city-areas/{cityArea}', [AdminLocationController::class, 'destroyCityAreaManage'])->name('city-areas.destroy-manage');
-        Route::get('/city-areas/sample-csv', [AdminLocationController::class, 'downloadCityAreasSample'])->name('city-areas.sample-csv');
     });
     
     // Pages Management

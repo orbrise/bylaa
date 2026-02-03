@@ -149,25 +149,87 @@
                     "
                   >
                     <ul class="mt-2 space-y-1 ml-9">
-                      <li v-for="subItem in item.subItems" :key="subItem.name">
-                        <Link
-                          :href="route(subItem.route)"
-                          :class="[
-                            'menu-dropdown-item',
-                            {
-                              'menu-dropdown-item-active': isActive(
-                                subItem.route
-                              ),
-                              'menu-dropdown-item-inactive': !isActive(
-                                subItem.route
-                              ),
-                            },
-                            !isExpanded && !isHovered
-                              ? 'lg:justify-center'
-                              : 'lg:justify-start',
+                      <template v-for="subItem in item.subItems" :key="subItem.name">
+                        <template v-if="subItem.subItems">
+                          <li class="mt-2">
+                            <button
+                              type="button"
+                              @click="toggleNestedSubmenu(getNestedSubmenuKey(groupIndex, index, subItem.name))"
+                              class="menu-dropdown-item w-full flex items-center gap-1.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300 cursor-pointer py-1"
+                            >
+                              {{ subItem.name }}
+                              <ChevronDownIcon
+                                :class="[
+                                  'ml-auto w-4 h-4 transition-transform duration-200',
+                                  {
+                                    'rotate-180': isNestedSubmenuOpen(groupIndex, index, subItem),
+                                  },
+                                ]"
+                              />
+                            </button>
+                          </li>
+                          <li>
+                            <transition
+                              enter-active-class="transition-all duration-200 ease-out"
+                              enter-from-class="opacity-0 max-h-0 overflow-hidden"
+                              enter-to-class="opacity-100 max-h-[500px]"
+                              leave-active-class="transition-all duration-200 ease-in"
+                              leave-from-class="opacity-100 max-h-[500px]"
+                              leave-to-class="opacity-0 max-h-0 overflow-hidden"
+                            >
+                              <ul v-if="isNestedSubmenuOpen(groupIndex, index, subItem)" class="ml-4 mt-1 space-y-1">
+                                <li v-for="nested in subItem.subItems" :key="nested.name">
+                            <Link
+                              :href="getSubItemHref(nested)"
+                              :class="[
+                                'menu-dropdown-item',
+                                {
+                                  'menu-dropdown-item-active': isActive(
+                                    nested.route,
+                                    nested.path
+                                  ),
+                                  'menu-dropdown-item-inactive': !isActive(
+                                    nested.route,
+                                    nested.path
+                                  ),
+                                },
+                                !isExpanded && !isHovered
+                                  ? 'lg:justify-center'
+                                  : 'lg:justify-start',
+                              ]"
+                            >
+                              {{ nested.name }}
+                              <span class="flex items-center gap-1 ml-auto">
+                                <span v-if="nested.new" class="menu-dropdown-badge" :class="isActive(nested.route, nested.path) ? 'menu-dropdown-badge-active' : 'menu-dropdown-badge-inactive'">new</span>
+                                <span v-if="nested.pro" class="menu-dropdown-badge" :class="isActive(nested.route, nested.path) ? 'menu-dropdown-badge-active' : 'menu-dropdown-badge-inactive'">pro</span>
+                              </span>
+                            </Link>
+                                </li>
+                              </ul>
+                            </transition>
+                          </li>
+                        </template>
+                        <li v-else>
+                          <Link
+                            :href="getSubItemHref(subItem)"
+                            :class="[
+                              'menu-dropdown-item',
+                              {
+                                'menu-dropdown-item-active': isActive(
+                                  subItem.route,
+                                  subItem.path
+                                ),
+                                'menu-dropdown-item-inactive': !isActive(
+                                  subItem.route,
+                                  subItem.path
+                                ),
+                              },
+                              !isExpanded && !isHovered
+                                ? 'lg:justify-center'
+                                : 'lg:justify-start',
                             ]"
-                        >
-                          {{ subItem.name }}
+                          >
+                            {{ subItem.name }}
                           <span class="flex items-center gap-1 ml-auto">
                             <span
                               v-if="subItem.new"
@@ -204,6 +266,7 @@
                           </span>
                         </Link>
                       </li>
+                      </template>
                     </ul>
                   </div>
                 </transition>
@@ -249,13 +312,30 @@ const page = usePage();
 
 const { isExpanded, isMobileOpen, isHovered, openSubmenu } = useSidebar();
 const { route } = useRoute();
+const openNestedSubmenu = ref(null);
 
 // Removed getAdminPath - using route() directly in template
 
-const isActive = (routeName) => {
+const isActive = (routeName, fallbackPath) => {
   const currentPath = page.url;
-  const routePath = route(routeName);
-  return currentPath === routePath || currentPath.startsWith(routePath + '/');
+  const routePath = fallbackPath || route(routeName);
+  return routePath !== '#' && (currentPath === routePath || currentPath.startsWith(routePath + '/'));
+};
+
+const getSubItemHref = (subItem) => subItem.path || route(subItem.route);
+
+const getNestedSubmenuKey = (groupIndex, itemIndex, subItemName) =>
+  `nested-${groupIndex}-${itemIndex}-${subItemName}`;
+
+const toggleNestedSubmenu = (key) => {
+  openNestedSubmenu.value = openNestedSubmenu.value === key ? null : key;
+};
+
+const isNestedSubmenuOpen = (groupIndex, itemIndex, subItem) => {
+  const key = getNestedSubmenuKey(groupIndex, itemIndex, subItem.name);
+  const isOpen = openNestedSubmenu.value === key;
+  const hasActiveRoute = subItem.subItems?.some((n) => isActive(n.route, n.path));
+  return isOpen || hasActiveRoute;
 };
 
 const menuGroups = [
@@ -324,19 +404,20 @@ const menuGroups = [
         route: "admin.notifications.index",
       },
       {
-        icon: LocationIcon,
-        name: "Locations",
-        subItems: [
-          { name: "Countries", route: "admin.locations.countries.index", pro: false },
-          { name: "States", route: "admin.locations.states.hub", pro: false },
-          { name: "Cities", route: "admin.locations.cities.hub", pro: false },
-          { name: "City Areas", route: "admin.locations.city-areas.manage", pro: false },
-        ],
-      },
-      {
         icon: PlugInIcon,
         name: "Settings",
-        route: "admin.settings.index",
+        subItems: [
+          { name: "Settings", route: "admin.settings.index", pro: false },
+          {
+            name: "Locations",
+            subItems: [
+              { name: "Countries", route: "admin.locations.countries.index", pro: false },
+              { name: "States", route: "admin.locations.states.hub", pro: false },
+              { name: "Cities", route: "admin.locations.cities.hub", pro: false },
+              { name: "City Areas", route: "admin.locations.city-areas.manage", path: "/admin/locations/city-areas/manage", pro: false },
+            ],
+          },
+        ],
       },
     ],
   },
@@ -347,23 +428,29 @@ const toggleSubmenu = (groupIndex, itemIndex) => {
   openSubmenu.value = openSubmenu.value === key ? null : key;
 };
 
+const isSubItemRouteActive = (subItem) => {
+  if (subItem.subItems) {
+    return subItem.subItems.some((nested) => isActive(nested.route, nested.path));
+  }
+  return isActive(subItem.route, subItem.path);
+};
+
 const isAnySubmenuRouteActive = computed(() => {
   return menuGroups.some((group) =>
     group.items.some(
       (item) =>
-        item.subItems && item.subItems.some((subItem) => isActive(subItem.route))
+        item.subItems && item.subItems.some((subItem) => isSubItemRouteActive(subItem))
     )
   );
 });
 
 const isSubmenuOpen = (groupIndex, itemIndex) => {
   const key = `${groupIndex}-${itemIndex}`;
+  const item = menuGroups[groupIndex]?.items[itemIndex];
   return (
     openSubmenu.value === key ||
     (isAnySubmenuRouteActive.value &&
-      menuGroups[groupIndex].items[itemIndex].subItems?.some((subItem) =>
-        isActive(subItem.route)
-      ))
+      item?.subItems?.some((subItem) => isSubItemRouteActive(subItem)))
   );
 };
 

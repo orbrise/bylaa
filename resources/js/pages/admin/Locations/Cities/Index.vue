@@ -194,14 +194,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 import { ViewListIcon, EditIcon, TrashIcon } from '@/icons'
 
 const { route } = useRoute()
+const { toast, confirm } = useSweetAlert()
 
 interface City {
   id: number
@@ -247,17 +249,31 @@ const submitImport = () => {
       selectedFile.value = null
       if (fileInput.value) fileInput.value.value = ''
     },
+    onError: (errors) => {
+      const msg = Object.values(errors).flat().join(' ')
+      toast(msg || 'Import failed', 'error')
+    },
   })
 }
+
+onMounted(() => {
+  const flash = page.props.flash as { success?: string; import_errors?: string[] } | undefined
+  if (flash?.success) toast(flash.success, 'success')
+  if (flash?.import_errors?.length) toast(`Import completed with ${flash.import_errors.length} error(s)`, 'warning')
+})
 
 const handleSearch = useDebounceFn(() => {
   router.get(route('admin.locations.cities.index', { country: props.country.id, state: props.state.id }), { search: search.value }, { preserveState: true, preserveScroll: true })
 }, 300)
 
-const deleteCity = (city: City) => {
-  if (confirm(`Are you sure you want to delete ${city.name}?`)) {
-    router.delete(route('admin.locations.cities.destroy', { country: props.country.id, state: props.state.id, city: city.id }), { preserveScroll: true })
-  }
+const deleteCity = async (city: City) => {
+  const { isConfirmed } = await confirm(`Are you sure you want to delete ${city.name}?`)
+  if (!isConfirmed) return
+  router.delete(route('admin.locations.cities.destroy', { country: props.country.id, state: props.state.id, city: city.id }), {
+    preserveScroll: true,
+    onSuccess: () => toast('City deleted successfully', 'success'),
+    onError: () => toast('Failed to delete city', 'error'),
+  })
 }
 
 const formatDate = (date: string) => {

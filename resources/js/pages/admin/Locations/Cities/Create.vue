@@ -94,8 +94,10 @@
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 
 const { route } = useRoute()
+const { toast } = useSweetAlert()
 
 const props = defineProps<{
   country: { id: number; name: string }
@@ -112,6 +114,12 @@ const form = useForm({
 })
 
 const submit = () => {
-  form.post(route('admin.locations.cities.store', { country: props.country.id, state: props.state.id }))
+  form.post(route('admin.locations.cities.store', { country: props.country.id, state: props.state.id }), {
+    onSuccess: () => toast('City created successfully', 'success'),
+    onError: (errors) => {
+      const msg = Object.values(errors).flat().join(' ')
+      toast(msg || 'Failed to create city', 'error')
+    },
+  })
 }
 </script>

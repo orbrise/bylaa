@@ -28,8 +28,8 @@
       <!-- Section 1: Import Areas from CSV -->
       <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Import Areas from CSV</h2>
-        <form @submit.prevent="submitImport" class="space-y-4 max-w-md">
-          <div>
+        <form @submit.prevent="submitImport" class="flex flex-wrap items-end gap-3">
+          <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select City</label>
             <select
               v-model="importForm.city_id"
@@ -37,10 +37,11 @@
               class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             >
               <option value="">Select a city</option>
-              <option v-for="c in cities" :key="c.id" :value="c.id">{{ c.name }}</option>
+              <option v-for="c in (cities || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
           </div>
-          <div>
+          <div class="min-w-[140px] flex-1">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Choose File</label>
             <input
               ref="importFileInput"
               type="file"
@@ -49,17 +50,17 @@
               @change="onImportFileSelect"
             />
           </div>
-          <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2 shrink-0">
             <button
               type="submit"
               :disabled="!importForm.city_id || !importForm.file"
-              class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-4 py-2 h-11 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Import CSV
             </button>
             <a
               :href="route('admin.locations.city-areas.sample-csv')"
-              class="text-sm text-brand-500 hover:text-brand-600 hover:underline"
+              class="px-4 py-2 h-11 flex items-center text-sm text-brand-500 hover:text-brand-600 hover:underline shrink-0"
             >
               Download Sample
             </a>
@@ -70,8 +71,8 @@
       <!-- Section 2: Add Single Area -->
       <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <h2 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Add Single Area</h2>
-        <form @submit.prevent="submitAddSingle" class="space-y-4 max-w-md">
-          <div>
+        <form @submit.prevent="submitAddSingle" class="flex flex-wrap items-end gap-3">
+          <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select City</label>
             <select
               v-model="addSingleForm.city_id"
@@ -79,10 +80,10 @@
               class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             >
               <option value="">Select a city</option>
-              <option v-for="c in cities" :key="c.id" :value="c.id">{{ c.name }}</option>
+              <option v-for="c in (cities || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
           </div>
-          <div>
+          <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Area Name</label>
             <input
               v-model="addSingleForm.name"
@@ -95,7 +96,7 @@
           <button
             type="submit"
             :disabled="addSingleForm.processing"
-            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50"
+            class="px-4 py-2 h-11 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 shrink-0"
           >
             {{ addSingleForm.processing ? 'Adding...' : 'Add Now' }}
           </button>
@@ -113,7 +114,7 @@
               class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             >
               <option value="">Select a city</option>
-              <option v-for="c in cities" :key="c.id" :value="c.id">{{ c.name }}</option>
+              <option v-for="c in (cities || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
           </div>
           <button
@@ -250,6 +251,7 @@ const submitAddSingle = async () => {
     name: addSingleForm.value.name.trim(),
   }, {
     onSuccess: () => {
+      toast('Area saved successfully', 'success')
       addSingleForm.value.name = ''
       if (searchCityId.value === addSingleForm.value.city_id) {
         loadAreas()
