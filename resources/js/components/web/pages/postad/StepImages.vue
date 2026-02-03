@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import draggable from 'vuedraggable';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
 
 interface UploadedImage {
     path: string;
     url: string;
     name: string;
+    sort_order?: number;
 }
 
 interface Props {
@@ -26,9 +28,20 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
     upload: [files: File[]];
     remove: [index: number];
+    reorder: [images: UploadedImage[]];
 }>();
 
 const fileInput = ref<HTMLInputElement | null>(null);
+const localImages = ref<UploadedImage[]>([...props.uploadedImages]);
+const isDragging = ref(false);
+
+// Watch for changes from parent
+const internalImages = computed({
+    get: () => props.uploadedImages,
+    set: (value: UploadedImage[]) => {
+        emit('reorder', value);
+    }
+});
 
 const triggerUpload = () => {
     fileInput.value?.click();
@@ -102,7 +115,15 @@ const handleImageError = (event: Event, index: number) => {
     const img = event.target as HTMLImageElement;
     console.error(`Failed to load image at index ${index}:`, props.uploadedImages[index]);
     // Optionally set a placeholder image
-    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U1ZTdlYiIvPjx0ZXh0IHg9IjUwJSI yeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PC9zdmc+';
+    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U1ZTdlYiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5Y2EzYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5JbWFnZSBub3QgZm91bmQ8L3RleHQ+PC9zdmc+';
+};
+
+const handleDragEnd = () => {
+    isDragging.value = false;
+};
+
+const handleDragStart = () => {
+    isDragging.value = true;
 };
 
 // Calculate image score based on number of images
@@ -151,26 +172,62 @@ const imageScore = computed(() => {
                 Uploading images...
             </div>
 
-            <!-- Image Grid -->
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5 ">
-                <!-- Existing Images -->
-                <div v-for="(image, index) in uploadedImages" :key="index"
-                    class="relative aspect-square bg-gray-100 p-2 rounded-sm">
-                    <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
-                        class="h-full w-full rounded-sm object-cover bg-gray-100"
-                        @error="handleImageError($event, index)" />
-                    <button @click="handleRemove(index)"
-                        class="absolute right-1 top-1 rounded-full bg-red-500/80 p-1 text-white hover:bg-red-600 transition-colors"
-                        title="Remove image">
-                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
+            <!-- Image Grid with Drag and Drop -->
+            <draggable
+                v-model="internalImages"
+                item-key="path"
+                class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5"
+                :animation="200"
+                @start="handleDragStart"
+                @end="handleDragEnd"
+                ghost-class="opacity-50"
+            >
+                <template #item="{ element: image, index }">
+                    <div class="relative aspect-square bg-gray-100 p-2 rounded-sm group cursor-move">
+                        <!-- Main Image Badge -->
+                        <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
+                            Main Image
+                        </div>
 
-                <!-- Single Add Image Button -->
-                <div v-if="uploadedImages.length < 20" @click="triggerUpload"
+                        <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
+                            class="h-full w-full rounded-sm object-cover bg-gray-100"
+                            @error="handleImageError($event, index)" />
+                        
+                        <button @click="handleRemove(index)"
+                            class="absolute right-1 top-1 rounded-full bg-red-500/80 p-1 text-white hover:bg-red-600 transition-colors z-10"
+                            title="Remove image">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </template>
+            </draggable>
+
+            <!-- Single Add Image Button -->
+            <div v-if="uploadedImages.length < 20 && uploadedImages.length > 0" @click="triggerUpload"
+                class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
+                <div class="relative mb-2">
+                    <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M27.75 16.4118C27.75 19.5118 25.345 21.8824 22.2 21.8824C19.055 21.8824 16.65 19.5118 16.65 16.4118C16.65 13.3118 19.055 10.9412 22.2 10.9412C25.345 10.9412 27.75 13.3118 27.75 16.4118ZM37 7.29412V27.3529C37 29.3588 35.335 31 33.3 31H3.7C1.665 31 0 29.3588 0 27.3529V7.29412C0 5.28824 1.665 3.64706 3.7 3.64706V1.82353H11.1V3.64706H14.8L16.65 0H27.75L29.6 3.64706H33.3C35.335 3.64706 37 5.28824 37 7.29412ZM10.175 10.9412C10.175 9.48235 8.88 8.20588 7.4 8.20588C5.92 8.20588 4.625 9.48235 4.625 10.9412C4.625 12.4 5.92 13.6765 7.4 13.6765C8.88 13.6765 10.175 12.4 10.175 10.9412ZM31.45 16.4118C31.45 11.3059 27.38 7.29412 22.2 7.29412C17.02 7.29412 12.95 11.3059 12.95 16.4118C12.95 21.5176 17.02 25.5294 22.2 25.5294C27.38 25.5294 31.45 21.5176 31.45 16.4118Z"
+                            fill="#B2B9BB" />
+                    </svg>
+
+                    <div class="absolute -bottom-1 -right-1 rounded-full bgc-green text-white p-0.5">
+                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
+                                d="M12 4v16m8-8H4" />
+                        </svg>
+                    </div>
+                </div>
+                <span class="text-xsmall text-black-light ">Add Image</span>
+            </div>
+
+            <!-- Show add button when no images -->
+            <div v-if="uploadedImages.length === 0" class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
+                <div @click="triggerUpload"
                     class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
                     <div class="relative mb-2">
                         <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -188,8 +245,8 @@ const imageScore = computed(() => {
                     </div>
                     <span class="text-xsmall text-black-light ">Add Image</span>
                 </div>
-
             </div>
+
         </div>
         <div class="mt-8">
             <AdVisibilityGuide :title="title" :description="description" :image-score="imageScore" />

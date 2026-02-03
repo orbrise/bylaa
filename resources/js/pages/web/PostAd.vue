@@ -90,7 +90,7 @@ const formData = ref({
     description: '',
     images: [] as File[],
     imagePreviews: [] as string[],
-    uploadedImages: [] as Array<{ path: string; url: string; name: string }>,
+    uploadedImages: [] as Array<{ path: string; url: string; name: string; sort_order?: number }>,
     price: '',
     phoneNumber: '',
     website: '',
@@ -747,6 +747,26 @@ const removeImage = async (index: number) => {
     }
 };
 
+const reorderImages = async (newOrder: Array<{ path: string; url: string; name: string }>) => {
+    try {
+        // Update local state immediately for better UX
+        formData.value.uploadedImages = newOrder;
+        
+        // Persist the new order to the backend
+        const response = await axios.post(route('ads.reorder-images'), {
+            images: newOrder,
+        });
+        
+        if (response.data.success) {
+            // Update with the response to ensure sort_order is synced
+            formData.value.uploadedImages = response.data.images;
+        }
+    } catch (error) {
+        console.error('Failed to reorder images:', error);
+        // Optionally show an error message to the user
+    }
+};
+
 // ============================================
 // NAVIGATION
 // ============================================
@@ -1125,7 +1145,7 @@ const discardAd = async () => {
 
                 <StepImages v-if="currentStep === 4" :uploaded-images="formData.uploadedImages" :loading="loading"
                     :title="formData.title" :description="formData.description" @upload="handleImageUpload"
-                    @remove="removeImage" />
+                    @remove="removeImage" @reorder="reorderImages" />
 
                 <StepDetails ref="stepDetailsRef" v-if="currentStep === 5" v-model="detailsData" :custom-fields="categoryCustomFields"
                     :is-completed="isStepCompleted(5)" :user-phone-number="userPhoneNumber" />
