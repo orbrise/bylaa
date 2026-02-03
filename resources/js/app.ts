@@ -46,9 +46,10 @@ createInertiaApp({
 
         return app;
     },
-    progress: {
-        color: '#4B5563',
-    },
+    // progress: {
+    //     color: '#4B5563',
+    // },
+    progress: false,
 });
 
 // Force light mode for ALL pages (dark mode permanently disabled)
@@ -92,12 +93,12 @@ const preventDarkMode = () => {
 const style = document.createElement('style');
 style.id = 'force-light-mode';
 style.textContent = `
-    html { 
-        color-scheme: light !important; 
+    html {
+        color-scheme: light !important;
         background-color: white !important;
-    } 
-    html.dark { 
-        color-scheme: light !important; 
+    }
+    html.dark {
+        color-scheme: light !important;
         background-color: white !important;
     }
     .dark,

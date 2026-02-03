@@ -88,11 +88,21 @@
 
                         <!-- Select Button - Separate from card -->
                         <button @click="selectPackage(pkg)"
-                            class="mt-6 w-full rounded-xs py-1.5 text-large text-center font-semibold text-white transition-all hover:opacity-90"
-                            :class="{
-                                'ring-2 ring-brand-500 ring-offset-2': selectedPromotionPackages[pkg.id]
+                            class="mt-6 w-full rounded-xs py-1.5 text-large text-center font-semibold text-white transition-all hover:opacity-90 relative overflow-hidden flex items-center justify-center min-h-[40px] gap-2"
+                            :disabled="loadingPackageId === pkg.id" :class="{
+                                'ring-2 ring-brand-500 ring-offset-2': selectedPromotionPackages[pkg.id],
+                                'cursor-not-allowed opacity-80': loadingPackageId === pkg.id
                             }" :style="getPackageButtonStyle(pkg)">
-                            {{ selectedPromotionPackages[pkg.id] ? 'Selected' : pkg.title }}
+
+                            <!-- Show Loader ONLY when loading (which implies unselected) -->
+                            <div v-if="loadingPackageId === pkg.id">
+                                <ButtonLoader color="#fff" style="transform: scale(0.6);" />
+                            </div>
+
+                            <!-- Text -->
+                            <span>
+                                {{ selectedPromotionPackages[pkg.id] ? 'Selected' : pkg.title }}
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -245,9 +255,9 @@
             <!-- Boost Packages Modal -->
             <BoostPackagesModal :open="showBoostModal" :selected-package-title="selectedPackageTitle"
                 :boost-packages="props.boostPackages" :selected-boost-packages="selectedBoostPackages"
-                :total-price="modalTotalPrice" :default-currency="props.defaultCurrency" 
-                :validation-errors="validationErrors" @close="closeBoostModal"
-                @toggle-boost="toggleBoostPackage" @proceed="proceedWithPackages" />
+                :total-price="modalTotalPrice" :default-currency="props.defaultCurrency"
+                :validation-errors="validationErrors" @close="closeBoostModal" @toggle-boost="toggleBoostPackage"
+                @proceed="proceedWithPackages" />
         </div>
     </WebLayout>
 </template>
@@ -262,6 +272,7 @@ import AdSummary from '@/components/web/pages/packages/AdSummary.vue'
 import BoostPackagesModal from '@/components/web/pages/packages/BoostPackagesModal.vue'
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 
 const { route } = useRoute()
 const { success, error, toast } = useSweetAlert()
@@ -384,6 +395,7 @@ const selectedBoostPackages = ref<Record<number, boolean>>({})
 const selectedPackageTitle = ref('Package')
 const showAttentionModal = ref(false)
 const validationErrors = ref<string[]>([])
+const loadingPackageId = ref<number | null>(null);
 
 // Helper functions for price calculation (must be defined before watch)
 
@@ -520,19 +532,34 @@ const handleOptionChange = (packageId: number, optionId: number) => {
 
 
 const selectPackage = (pkg: Package) => {
-    // Toggle selection
-    selectedPromotionPackages.value[pkg.id] = !selectedPromotionPackages.value[pkg.id]
+    // If already loading this package, do nothing
+    if (loadingPackageId.value === pkg.id) return;
 
-    // Initialize price if not set
-    if (!promotionPrices.value[pkg.id]) {
-        promotionPrices.value[pkg.id] = pkg.price ?? pkg.promotion_price ?? 0
+    // If ALREADY SELECTED, just toggle off immediately (no loading)
+    if (selectedPromotionPackages.value[pkg.id]) {
+        selectedPromotionPackages.value[pkg.id] = false;
+        return;
     }
 
-    // Open boost modal if package is selected
-    if (selectedPromotionPackages.value[pkg.id]) {
+    // Set loading state causing spinner to show
+    loadingPackageId.value = pkg.id;
+
+    setTimeout(() => {
+        // Build logic for selecting
+        selectedPromotionPackages.value[pkg.id] = true;
+
+        // Initialize price if not set
+        if (!promotionPrices.value[pkg.id]) {
+            promotionPrices.value[pkg.id] = pkg.price ?? pkg.promotion_price ?? 0
+        }
+
+        // Open boost modal
         selectedPackageTitle.value = pkg.title
         showBoostModal.value = true
-    }
+
+        // Reset loading state
+        loadingPackageId.value = null;
+    }, 600); // 600ms delay to show loader
 }
 
 const openBoostModal = () => {
@@ -611,26 +638,26 @@ const proceedWithPackages = () => {
         },
         onError: (errors) => {
             console.error('Error saving packages:', errors)
-            
+
             // Collect all error messages
             const errorMessages: string[] = []
             let errorMessage = 'Failed to save packages. Please try again.'
-            
+
             if (errors?.wallet_balance) {
-                const walletError = Array.isArray(errors.wallet_balance) 
-                    ? errors.wallet_balance[0] 
+                const walletError = Array.isArray(errors.wallet_balance)
+                    ? errors.wallet_balance[0]
                     : errors.wallet_balance
                 errorMessage = walletError
                 errorMessages.push(walletError)
             } else if (errors?.packages) {
-                const packagesError = Array.isArray(errors.packages) 
-                    ? errors.packages[0] 
+                const packagesError = Array.isArray(errors.packages)
+                    ? errors.packages[0]
                     : errors.packages
                 errorMessage = packagesError
                 errorMessages.push(packagesError)
             } else if (errors?.payment) {
-                const paymentError = Array.isArray(errors.payment) 
-                    ? errors.payment[0] 
+                const paymentError = Array.isArray(errors.payment)
+                    ? errors.payment[0]
                     : errors.payment
                 errorMessage = paymentError
                 errorMessages.push(paymentError)
@@ -643,17 +670,17 @@ const proceedWithPackages = () => {
                 errorMessages.push(...formattedErrors)
                 errorMessage = formattedErrors.join('<br>')
             }
-            
+
             // Set validation errors for modal display
             validationErrors.value = errorMessages
-            
+
             // Show toast notification on top right
             toast(errorMessage, 'error', {
                 timer: 5000,
                 timerProgressBar: true,
                 showConfirmButton: false,
             })
-            
+
             // Keep modal open to show errors
             // Don't close the modal so user can see the errors
         },

@@ -5,11 +5,13 @@ import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
 import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
 import MobileNavigation from '@/components/web/general/MobileNavigation.vue';
+import PageLoader from '@/components/web/general/PageLoader.vue';
 import { useRoute } from '@/composables/useRoute';
 
 const page = usePage();
 const { route } = useRoute();
 const showBanner = ref(true);
+const isLoading = ref(false);
 
 const props = withDefaults(defineProps<{
     mainClass?: string;
@@ -35,8 +37,19 @@ const mainElementClasses = computed(() => {
 // Force light mode for website
 let darkModeObserver: MutationObserver | null = null;
 let darkModeInterval: number | null = null;
+let removeStartListener: (() => void) | null = null;
+let removeFinishListener: (() => void) | null = null;
 
 onMounted(() => {
+    // Global Loader Events
+    removeStartListener = router.on('start', () => {
+        isLoading.value = true;
+    });
+
+    removeFinishListener = router.on('finish', () => {
+        isLoading.value = false;
+    });
+
     // Remove dark class immediately
     const preventDarkMode = () => {
         if (document.documentElement.classList.contains('dark')) {
@@ -61,6 +74,9 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    if (removeStartListener) removeStartListener();
+    if (removeFinishListener) removeFinishListener();
+
     if (darkModeObserver) {
         darkModeObserver.disconnect();
         darkModeObserver = null;
@@ -89,6 +105,11 @@ const handleNavigate = (tab: string) => {
 
 <template>
     <div class=" container mx-auto min-h-screen flex flex-col bg-white">
+        <!-- Global Page Loader Overlay -->
+        <div v-if="isLoading" class="fixed inset-0 z-[9999] flex items-center justify-center bg-white/80">
+            <PageLoader />
+        </div>
+
         <WebHeader :show-navbar="showNavbar" :show-search="showSearch" />
 
         <!-- Profile Completion Banner - Show on all pages after header -->

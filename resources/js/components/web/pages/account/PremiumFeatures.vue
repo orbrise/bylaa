@@ -8,6 +8,8 @@ import {
     getPackageButtonStyle,
     getPackageIconStyle,
 } from '@/utils/packageUtils';
+import { ref } from 'vue';
+import Loader from '@/components/web/general/ButtonLoader.vue';
 
 const { route } = useRoute();
 
@@ -31,13 +33,27 @@ const props = withDefaults(defineProps<Props>(), {
     packages: () => [],
 });
 
+const loadingPackageId = ref<number | null>(null);
+
 const handlePackageClick = (pkg: SimplePackage) => {
-    // Navigate to packages page with the ad ID and package slug
-    if (props.adId) {
-        window.location.href = `/packages?adId=${props.adId}&package=${pkg.slug}`;
-    } else {
-        window.location.href = `/packages?package=${pkg.slug}`;
-    }
+    // If already loading, do nothing
+    if (loadingPackageId.value === pkg.id) return;
+
+    // Set loading state
+    loadingPackageId.value = pkg.id;
+
+    // Simulate loading delay before navigation
+    setTimeout(() => {
+        // Navigate to packages page with the ad ID and package slug
+        if (props.adId) {
+            window.location.href = `/packages?adId=${props.adId}&package=${pkg.slug}`;
+        } else {
+            window.location.href = `/packages?package=${pkg.slug}`;
+        }
+        // Note: loadingPackageId reset is not strictly necessary as page will unload/redirect,
+        // but good practice if navigation was SPA or failed.
+        // loadingPackageId.value = null;
+    }, 600);
 };
 
 const walletActions = [
@@ -94,17 +110,25 @@ const walletActions = [
                 <button v-for="(pkg, index) in packages" :key="pkg.id"
                     class="group flex items-center gap-2 rounded-sm border bg-white w-40 py-1.5 justify-center transition-all hover:bg-gray-50"
                     :style="getPackageButtonStyle(pkg, index)" @click="handlePackageClick(pkg)">
-                    <!-- Icon from package data or fallback SVG -->
-                    <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                        class="h-6 w-6  p-1 rounded-full flex items-center justify-center [&>svg]:w-2 [&>svg]:h-2 [&>svg]:fill-currentColor [&>svg]:stroke-currentColor"
-                        :style="getPackageIconStyle(pkg, index)" v-html="processSvgIcon(pkg.icon)"></div>
-                    <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
-                        :style="getPackageIconStyle(pkg, index)">
-                        <svg class="h-5 w-5" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                        </svg>
-                    </div>
+                    <!-- Icon logic: Show Loader if loading, else show Icon -->
+                    <template v-if="loadingPackageId === pkg.id">
+                        <div class="h-6 w-6 p-1 rounded-full flex items-center justify-center">
+                            <Loader style="transform: scale(0.6);" />
+                        </div>
+                    </template>
+                    <template v-else>
+                        <!-- Icon from package data or fallback SVG -->
+                        <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                            class="h-6 w-6  p-1 rounded-full flex items-center justify-center [&>svg]:w-2 [&>svg]:h-2 [&>svg]:fill-currentColor [&>svg]:stroke-currentColor"
+                            :style="getPackageIconStyle(pkg, index)" v-html="processSvgIcon(pkg.icon)"></div>
+                        <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
+                            :style="getPackageIconStyle(pkg, index)">
+                            <svg class="h-5 w-5" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
+                        </div>
+                    </template>
                     <span class="text-small font-medium text-black-light">{{ pkg.title }}</span>
                 </button>
             </div>
