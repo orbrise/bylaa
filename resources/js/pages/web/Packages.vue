@@ -260,8 +260,8 @@
             <BoostPackagesModal :open="showBoostModal" :selected-package-title="selectedPackageTitle"
                 :boost-packages="props.boostPackages" :selected-boost-packages="selectedBoostPackages"
                 :total-price="modalTotalPrice" :default-currency="props.defaultCurrency"
-                :validation-errors="validationErrors" @close="closeBoostModal" @toggle-boost="toggleBoostPackage"
-                @proceed="proceedWithPackages" />
+                :validation-errors="validationErrors" :loading="isModalLoading" @close="closeBoostModal"
+                @toggle-boost="toggleBoostPackage" @proceed="proceedWithPackages" />
         </div>
     </WebLayout>
 </template>
@@ -395,6 +395,7 @@ const selectedPromotionPackages = ref<Record<number, boolean>>({})
 
 // Boost packages modal
 const isProceedLoading = ref(false)
+const isModalLoading = ref(false)
 const showBoostModal = ref(false)
 const selectedBoostPackages = ref<Record<number, boolean>>({})
 const selectedPackageTitle = ref('Package')
@@ -633,11 +634,14 @@ const proceedWithPackages = () => {
         boost_packages: boostPackagesData,
     }
 
+    isModalLoading.value = true
+
     // Add ad package selection to cart (not saved to ad_package until after payment)
     router.post(route('cart.add-ad-packages'), requestData, {
         preserveState: false,
         preserveScroll: false,
         onSuccess: () => {
+            isModalLoading.value = false
             closeBoostModal()
             success('Packages added to cart.', 'Success!', {
                 timer: 2000,
@@ -693,6 +697,9 @@ const proceedWithPackages = () => {
             // Keep modal open to show errors
             // Don't close the modal so user can see the errors
         },
+        onFinish: () => {
+            isModalLoading.value = false
+        }
     })
 }
 

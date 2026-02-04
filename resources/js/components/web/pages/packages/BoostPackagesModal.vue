@@ -129,9 +129,10 @@
                 <!-- Modal Footer -->
                 <div
                     class="rounded-b-3xl mt-3 pb-5 flex items-center justify-center py-2 dark:border-gray-700 bg-white">
-                    <button @click="$emit('proceed')"
-                        class="w-52 rounded-sm bgc-light-purple px-6 py-2 text-sm font-semibold text-white transition-all hover:from-purple-700 hover:to-blue-700">
-                        Proceed
+                    <button @click="$emit('proceed')" :disabled="loading"
+                        class="w-52 rounded-sm bgc-light-purple px-6 py-2 text-sm font-semibold text-white transition-all hover:from-purple-700 hover:to-blue-700 flex items-center justify-center gap-2">
+                        <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                        <span>Proceed</span>
                     </button>
                 </div>
             </div>
@@ -142,6 +143,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from '@/composables/useRoute'
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue'
 
 const { route } = useRoute()
 
@@ -170,12 +172,14 @@ interface Props {
     totalPrice: number
     defaultCurrency?: string
     validationErrors?: string[]
+    loading?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
     boostPackages: () => [],
     defaultCurrency: 'AED',
     validationErrors: () => [],
+    loading: false,
 })
 
 // Check if there's a wallet-related error

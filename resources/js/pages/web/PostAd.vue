@@ -156,20 +156,20 @@ const completedStepsSummary = computed(() => {
                     const phoneNumber = formData.value.phoneNumber;
                     const website = formData.value.website;
                     const condition = formData.value.condition;
-                    
+
                     if (price) detailsParts.push(`Price: ${price}`);
                     if (phoneNumber) detailsParts.push(`Phone: ${phoneNumber}`);
                     if (website) detailsParts.push(`Website: ${website}`);
                     if (condition) detailsParts.push(`Condition: ${condition}`);
-                    
+
                     // Access attributes object and iterate through all properties to ensure reactivity
                     // This forces Vue to track all nested property changes
                     const attributes = formData.value.attributes || {};
                     const customFields = categoryCustomFields.value || [];
-                    
+
                     // Force reactivity by accessing all keys
                     const attributeKeys = Object.keys(attributes);
-                    
+
                     if (attributeKeys.length > 0) {
                         // Access all keys and values to ensure deep reactivity tracking
                         attributeKeys.forEach(key => {
@@ -189,7 +189,7 @@ const completedStepsSummary = computed(() => {
                             }
                         });
                     }
-                    
+
                     value = detailsParts.length > 0 ? detailsParts.join(', ') : 'Details entered';
                     break;
                 case 'address':
@@ -198,7 +198,7 @@ const completedStepsSummary = computed(() => {
                     const address = formData.value.address;
                     const city = formData.value.city;
                     const postalCode = formData.value.postalCode;
-                    
+
                     if (address) addressParts.push(address);
                     if (city) addressParts.push(city);
                     if (postalCode) addressParts.push(postalCode);
@@ -232,8 +232,8 @@ const detailsData = computed({
         if (val.shippingCost !== undefined) formData.value.shippingCost = val.shippingCost ?? '';
         // Ensure attributes object is properly updated for reactivity - create new object reference
         if (val.attributes !== undefined) {
-            formData.value.attributes = val.attributes && typeof val.attributes === 'object' 
-                ? { ...val.attributes } 
+            formData.value.attributes = val.attributes && typeof val.attributes === 'object'
+                ? { ...val.attributes }
                 : {};
         }
     },
@@ -274,21 +274,21 @@ const isStepValid = (step: number): boolean => {
             if (priceStr.length === 0) {
                 return false;
             }
-            
+
             // Check phone number
             const phoneStr = String(formData.value.phoneNumber || '').trim();
             if (phoneStr.length === 0) {
                 return false;
             }
-            
+
             // Check required custom fields
             if (categoryCustomFields.value && categoryCustomFields.value.length > 0) {
                 const requiredFields = categoryCustomFields.value.filter(field => field.is_required);
-            
+
                 for (const customField of requiredFields) {
                     const value = formData.value.attributes?.[customField.slug];
                     let isValid = false;
-                    
+
                     if (customField.type === 'boolean' || customField.type === 'checkbox') {
                         isValid = value === true;
                     } else if (customField.type === 'number') {
@@ -296,13 +296,13 @@ const isStepValid = (step: number): boolean => {
                     } else {
                         isValid = value !== null && value !== undefined && String(value).trim() !== '';
                     }
-                    
+
                     if (!isValid) {
                         return false;
                     }
                 }
             }
-            
+
             return true;
         case 6:
             const addressValid = (
@@ -334,7 +334,7 @@ const isStepCompleted = (step: number): boolean => {
 const currentStepValid = computed(() => {
     // Access step first
     const step = currentStep.value;
-    
+
     // For step 5, explicitly access all dependencies to ensure reactivity
     if (step === 5) {
         // Access all step 5 dependencies to ensure reactivity
@@ -342,27 +342,27 @@ const currentStepValid = computed(() => {
         const phoneNumber = formData.value.phoneNumber;
         const attributes = formData.value.attributes || {};
         const customFields = categoryCustomFields.value || [];
-        
+
         // Validate price
         const priceStr = String(price || '').trim();
         if (priceStr.length === 0) {
             return false;
         }
-        
+
         // Validate phone number
         const phoneStr = String(phoneNumber || '').trim();
         if (phoneStr.length === 0) {
             return false;
         }
-        
+
         // Validate required custom fields
         if (customFields.length > 0) {
             const requiredFields = customFields.filter(field => field.is_required);
-            
+
             for (const customField of requiredFields) {
                 const value = attributes[customField.slug];
                 let isValid = false;
-                
+
                 if (customField.type === 'boolean' || customField.type === 'checkbox') {
                     isValid = value === true;
                 } else if (customField.type === 'number') {
@@ -370,16 +370,16 @@ const currentStepValid = computed(() => {
                 } else {
                     isValid = value !== null && value !== undefined && String(value).trim() !== '';
                 }
-                
+
                 if (!isValid) {
                     return false;
                 }
             }
         }
-        
+
         return true;
     }
-    
+
     return isStepValid(step);
 });
 
@@ -426,8 +426,8 @@ const saveStepToSession = async (step?: number) => {
                 stepData.canShip = formData.value.canShip || false;
                 stepData.shippingCost = formData.value.shippingCost || '';
                 // Ensure attributes is always an object, even if empty
-                stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object' 
-                    ? { ...formData.value.attributes } 
+                stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object'
+                    ? { ...formData.value.attributes }
                     : {};
                 break;
             case 6:
@@ -450,15 +450,15 @@ const saveStepToSession = async (step?: number) => {
                 stepData.condition = formData.value.condition || '';
                 stepData.canShip = formData.value.canShip || false;
                 stepData.shippingCost = formData.value.shippingCost || '';
-                stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object' 
-                    ? { ...formData.value.attributes } 
+                stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object'
+                    ? { ...formData.value.attributes }
                     : {};
                 stepData.address = formData.value.address || '';
                 stepData.city = formData.value.city || '';
                 stepData.postalCode = formData.value.postalCode || '';
                 break;
         }
-        
+
         console.log(`Saving step ${stepToSave}:`, {
             stepData,
             formDataSnapshot: {
@@ -751,12 +751,12 @@ const reorderImages = async (newOrder: Array<{ path: string; url: string; name: 
     try {
         // Update local state immediately for better UX
         formData.value.uploadedImages = newOrder;
-        
+
         // Persist the new order to the backend
         const response = await axios.post(route('ads.reorder-images'), {
             images: newOrder,
         });
-        
+
         if (response.data.success) {
             // Update with the response to ensure sort_order is synced
             formData.value.uploadedImages = response.data.images;
@@ -779,19 +779,29 @@ const nextStep = async () => {
             return; // Stop navigation if validation fails
         }
     }
-    
+
     if (isStepValid(currentStep.value) && currentStep.value < steps.length) {
-        // Save current step data before moving forward
-        await saveStepToSession(currentStep.value);
-        currentStep.value++;
+        loading.value = true;
+        try {
+            // Save current step data before moving forward
+            await saveStepToSession(currentStep.value);
+            currentStep.value++;
+        } finally {
+            loading.value = false;
+        }
     }
 };
 
 const previousStep = async () => {
     if (currentStep.value > 1) {
-        // Save current step data before going back (in case user made changes)
-        await saveStepToSession(currentStep.value);
-        currentStep.value--;
+        loading.value = true;
+        try {
+            // Save current step data before going back (in case user made changes)
+            await saveStepToSession(currentStep.value);
+            currentStep.value--;
+        } finally {
+            loading.value = false;
+        }
     }
 };
 
@@ -937,8 +947,8 @@ watch(() => detailsData.value, (newDetails) => {
     const currentAttrs = JSON.stringify(formData.value.attributes || {});
     const newAttrs = JSON.stringify(newDetails.attributes || {});
     if (currentAttrs !== newAttrs) {
-        formData.value.attributes = newDetails.attributes && typeof newDetails.attributes === 'object' 
-            ? { ...newDetails.attributes } 
+        formData.value.attributes = newDetails.attributes && typeof newDetails.attributes === 'object'
+            ? { ...newDetails.attributes }
             : {};
     }
 }, { deep: true, immediate: false });
@@ -985,7 +995,7 @@ watch([
 
 onMounted(async () => {
     await loadDraftData();
-    
+
     // Save data when page visibility changes (tab switch, minimize, etc.)
     document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'hidden') {
@@ -999,20 +1009,20 @@ onMounted(async () => {
             }
         }
     });
-    
+
     // Save data before page unload (refresh/close) - use synchronous XMLHttpRequest
     window.addEventListener('beforeunload', () => {
         // Clear any pending debounced saves
         if (saveTimer) {
             clearTimeout(saveTimer);
         }
-        
+
         const stepToSave = currentStep.value;
         if (stepToSave !== 5 && stepToSave !== 6) return;
-        
+
         // Always create a fresh object to avoid contamination
         const stepData: Record<string, any> = {};
-        
+
         if (stepToSave === 5) {
             // Only save step 5 (Details) fields
             stepData.price = formData.value.price || '';
@@ -1021,8 +1031,8 @@ onMounted(async () => {
             stepData.condition = formData.value.condition || '';
             stepData.canShip = formData.value.canShip || false;
             stepData.shippingCost = formData.value.shippingCost || '';
-            stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object' 
-                ? { ...formData.value.attributes } 
+            stepData.attributes = formData.value.attributes && typeof formData.value.attributes === 'object'
+                ? { ...formData.value.attributes }
                 : {};
         } else if (stepToSave === 6) {
             // Only save step 6 (Address) fields
@@ -1030,7 +1040,7 @@ onMounted(async () => {
             stepData.city = formData.value.city || '';
             stepData.postalCode = formData.value.postalCode || '';
         }
-        
+
         // Use synchronous XMLHttpRequest for reliable saving on page unload
         try {
             const xhr = new XMLHttpRequest();
@@ -1147,8 +1157,9 @@ const discardAd = async () => {
                     :title="formData.title" :description="formData.description" @upload="handleImageUpload"
                     @remove="removeImage" @reorder="reorderImages" />
 
-                <StepDetails ref="stepDetailsRef" v-if="currentStep === 5" v-model="detailsData" :custom-fields="categoryCustomFields"
-                    :is-completed="isStepCompleted(5)" :user-phone-number="userPhoneNumber" />
+                <StepDetails ref="stepDetailsRef" v-if="currentStep === 5" v-model="detailsData"
+                    :custom-fields="categoryCustomFields" :is-completed="isStepCompleted(5)"
+                    :user-phone-number="userPhoneNumber" />
 
                 <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)" />
 
@@ -1172,7 +1183,7 @@ const discardAd = async () => {
 
                 <!-- Navigation -->
                 <StepNavigation :current-step="currentStep" :total-steps="steps.length" :is-valid="currentStepValid"
-                    @previous="previousStep" @next="nextStep" @submit="submitForm" />
+                    :loading="loading" @previous="previousStep" @next="nextStep" @submit="submitForm" />
             </div>
         </div>
     </WebLayout>
