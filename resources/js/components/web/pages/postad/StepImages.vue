@@ -32,7 +32,6 @@ const emit = defineEmits<{
 }>();
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const localImages = ref<UploadedImage[]>([...props.uploadedImages]);
 const isDragging = ref(false);
 
 // Watch for changes from parent
@@ -172,42 +171,45 @@ const imageScore = computed(() => {
                 Uploading images...
             </div>
 
-            <!-- Image Grid with Drag and Drop -->
-            <draggable
-                v-model="internalImages"
-                item-key="path"
-                class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5"
-                :animation="200"
-                @start="handleDragStart"
-                @end="handleDragEnd"
-                ghost-class="opacity-50"
-            >
-                <template #item="{ element: image, index }">
-                    <div class="relative aspect-square bg-gray-100 p-2 rounded-sm group cursor-move">
-                        <!-- Main Image Badge -->
-                        <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
-                            Main Image
+            <!-- One grid: draggable images + Add Image (same layout at upload and edit); drag to reorder anytime -->
+            <div v-if="uploadedImages.length > 0" class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
+                <draggable
+                    v-model="internalImages"
+                    item-key="path"
+                    tag="div"
+                    class="contents"
+                    :animation="200"
+                    @start="handleDragStart"
+                    @end="handleDragEnd"
+                    ghost-class="opacity-50"
+                >
+                    <template #item="{ element: image, index }">
+                        <div class="relative aspect-square bg-gray-100 p-2 rounded-sm group cursor-move select-none"
+                            title="Drag to reorder">
+                            <!-- Main Image Badge -->
+                            <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
+                                Main Image
+                            </div>
+
+                            <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
+                                class="h-full w-full rounded-sm object-cover bg-gray-100 pointer-events-none"
+                                @error="handleImageError($event, index)" />
+
+                            <button type="button" @click.stop="handleRemove(index)"
+                                class="absolute right-1 top-1 rounded-full bg-red-500/80 p-1 text-white hover:bg-red-600 transition-colors z-10"
+                                title="Remove image">
+                                <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
                         </div>
+                    </template>
+                </draggable>
 
-                        <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
-                            class="h-full w-full rounded-sm object-cover bg-gray-100"
-                            @error="handleImageError($event, index)" />
-                        
-                        <button @click="handleRemove(index)"
-                            class="absolute right-1 top-1 rounded-full bg-red-500/80 p-1 text-white hover:bg-red-600 transition-colors z-10"
-                            title="Remove image">
-                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                </template>
-            </draggable>
-
-            <!-- Single Add Image Button -->
-            <div v-if="uploadedImages.length < 20 && uploadedImages.length > 0" @click="triggerUpload"
-                class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
+                <!-- Add Image cell in same grid (when 1–19 images) -->
+                <div v-if="uploadedImages.length < 20 && uploadedImages.length > 0" @click="triggerUpload"
+                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
                 <div class="relative mb-2">
                     <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
@@ -223,6 +225,7 @@ const imageScore = computed(() => {
                     </div>
                 </div>
                 <span class="text-xsmall text-black-light ">Add Image</span>
+                </div>
             </div>
 
             <!-- Show add button when no images -->
