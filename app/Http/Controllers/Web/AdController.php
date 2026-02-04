@@ -7,6 +7,7 @@ use App\Models\Ad;
 use App\Models\Category;
 use App\Models\CustomField;
 use App\Services\AdService;
+use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,8 @@ use Inertia\Response;
 class AdController extends Controller
 {
     public function __construct(
-        protected AdService $adService
+        protected AdService $adService,
+        protected SubscriptionLimitService $subscriptionLimitService
     ) {}
     /**
      * Initialize ad creation session.
@@ -236,7 +238,7 @@ class AdController extends Controller
             'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:5120', // 5MB max
         ]);
 
-        $uploadedImages = [];
+        $user = Auth::user();
         $draft = $request->session()->get('ad_draft', [
             'user_id' => Auth::id(),
             'step' => 1,
@@ -252,9 +254,22 @@ class AdController extends Controller
             ];
         }
 
-        // Get current count for sort_order
         $existingImages = $draft['data']['images'] ?? [];
         $currentCount = count($existingImages);
+        $addingCount = $request->hasFile('images') ? count($request->file('images')) : 0;
+
+        if ($addingCount > 0 && ! $this->subscriptionLimitService->canAddImages($user, $currentCount, $addingCount)) {
+            $limits = $this->subscriptionLimitService->getAdLimits($user);
+            $maxImages = $limits['images_per_ad'] ?? 5;
+            return response()->json([
+                'success' => false,
+                'message' => "Your plan allows up to {$maxImages} image(s) per ad. Upgrade to Premium for more images per ad.",
+                'limit_exceeded' => true,
+                'upgrade_url' => route('my-account.upgrade'),
+            ], 403);
+        }
+
+        $uploadedImages = [];
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $image) {
@@ -363,6 +378,18 @@ class AdController extends Controller
      */
     public function store(Request $request)
     {
+        $user = Auth::user();
+        if (! $this->subscriptionLimitService->canCreateAd($user)) {
+            $limits = $this->subscriptionLimitService->getAdLimits($user);
+            $maxPosts = $limits['posts_per_account'] ?? 1;
+            return response()->json([
+                'success' => false,
+                'message' => "Your plan allows up to {$maxPosts} ad(s). Upgrade to Premium for unlimited ads.",
+                'limit_exceeded' => true,
+                'upgrade_url' => route('my-account.upgrade'),
+            ], 403);
+        }
+
         $draft = $request->session()->get('ad_draft', [
             'user_id' => Auth::id(),
             'step' => 1,

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { router } from '@inertiajs/vue3';
+import Swal from 'sweetalert2';
 import draggable from 'vuedraggable';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
 
@@ -15,6 +17,10 @@ interface Props {
     loading?: boolean;
     title?: string;
     description?: string;
+    /** Max images per ad from subscription (null = unlimited). */
+    maxImages?: number | null;
+    /** URL to redirect when user chooses to upgrade. */
+    upgradeUrl?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -22,6 +28,8 @@ const props = withDefaults(defineProps<Props>(), {
     loading: false,
     title: '',
     description: '',
+    maxImages: undefined,
+    upgradeUrl: '',
 });
 
 
@@ -46,63 +54,77 @@ const triggerUpload = () => {
     fileInput.value?.click();
 };
 
-const handleFileChange = (event: Event) => {
+const handleFileChange = async (event: Event) => {
     const target = event.target as HTMLInputElement;
-    if (target.files && target.files.length > 0) {
-        const files = Array.from(target.files);
-        // Combine current images count with new files count to check limit
-        const totalImages = props.uploadedImages.length + files.length;
-        if (totalImages > 20) {
-            alert(`You can only upload a maximum of 20 images. You are trying to upload ${totalImages}.`);
-            target.value = ''; // Reset
-            return;
+    if (target.files && target.files.length === 0) return;
+    const files = Array.from(target.files!);
+    const totalImages = props.uploadedImages.length + files.length;
+    const limit = props.maxImages != null ? props.maxImages : 20;
+    if (totalImages > limit) {
+        target.value = '';
+        if (props.upgradeUrl) {
+            const result = await Swal.fire({
+                title: 'Image limit reached',
+                text: `Your plan allows up to ${limit} image(s) per ad. Upgrade to Premium for more images per ad.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Upgrade plan',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#6b7280',
+            });
+            if (result.isConfirmed) {
+                router.visit(props.upgradeUrl);
+            }
+        } else {
+            Swal.fire({
+                title: 'Limit reached',
+                text: `You can upload a maximum of ${limit} images per ad. You are trying to upload ${totalImages}.`,
+                icon: 'warning',
+            });
         }
+        return;
+    }
 
-        const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp', '.gif'];
-        const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-        const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
+    const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp', '.gif'];
+    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
 
-        // Filter files to only allow specified extensions and size
-        const validFiles = files.filter(file => {
+    const validFiles = files.filter(file => {
+        const fileName = file.name.toLowerCase();
+        const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
+        const isValidExtension = allowedExtensions.includes(fileExtension);
+        const isValidMimeType = allowedMimeTypes.includes(file.type);
+        const isValidSize = file.size <= maxFileSize;
+        return (isValidExtension || isValidMimeType) && isValidSize;
+    });
+
+    if (validFiles.length < files.length) {
+        const reasons: string[] = [];
+        files.forEach(file => {
             const fileName = file.name.toLowerCase();
             const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
             const isValidExtension = allowedExtensions.includes(fileExtension);
             const isValidMimeType = allowedMimeTypes.includes(file.type);
             const isValidSize = file.size <= maxFileSize;
-
-            return (isValidExtension || isValidMimeType) && isValidSize;
+            if (!isValidExtension && !isValidMimeType) {
+                reasons.push(`${file.name} (invalid format)`);
+            } else if (!isValidSize) {
+                reasons.push(`${file.name} (file too large, max 5MB)`);
+            }
         });
+        Swal.fire({
+            title: 'Some files removed',
+            text: `${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to 5MB are allowed.`,
+            icon: 'warning',
+        });
+    }
 
-        // If some files were filtered out, show a warning
-        if (validFiles.length < files.length) {
-            const removedCount = files.length - validFiles.length;
-            const reasons: string[] = [];
-            files.forEach(file => {
-                const fileName = file.name.toLowerCase();
-                const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
-                const isValidExtension = allowedExtensions.includes(fileExtension);
-                const isValidMimeType = allowedMimeTypes.includes(file.type);
-                const isValidSize = file.size <= maxFileSize;
-                
-                if (!isValidExtension && !isValidMimeType) {
-                    reasons.push(`${file.name} (invalid format)`);
-                } else if (!isValidSize) {
-                    reasons.push(`${file.name} (file too large, max 5MB)`);
-                }
-            });
-            alert(`Some files were removed:\n${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to 5MB are allowed.`);
-        }
-
-        // Emit the valid files directly
-        if (validFiles.length > 0) {
-            // Emit the valid files array directly
-            emit('upload', validFiles);
-            // Reset input after emitting to allow selecting the same files again if needed
-            target.value = '';
-        } else {
-            // Reset input if no valid files
-            target.value = '';
-        }
+    if (validFiles.length > 0) {
+        emit('upload', validFiles);
+        target.value = '';
+    } else {
+        target.value = '';
     }
 };
 
