@@ -173,7 +173,7 @@ import axios from 'axios'
 import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
 
 const { route } = useRoute()
-const { toast, confirm } = useSweetAlert()
+const { success, error: showError, confirm } = useSweetAlert()
 const page = usePage()
 
 const importFileInput = ref<HTMLInputElement | null>(null)
@@ -191,7 +191,7 @@ const importErrors = computed(() => (page.props.flash as { import_errors?: strin
 
 onMounted(() => {
   const flash = page.props.flash as { success?: string } | undefined
-  if (flash?.success) toast(flash.success, 'success')
+  if (flash?.success) success(flash.success)
 })
 
 const importForm = ref({
@@ -238,7 +238,7 @@ const submitImport = async () => {
       }
     },
     onError: (errors) => {
-      toast(Object.values(errors).flat().join(' '), 'error')
+      showError(Object.values(errors).flat().join(' '))
     },
   })
 }
@@ -251,14 +251,14 @@ const submitAddSingle = async () => {
     name: addSingleForm.value.name.trim(),
   }, {
     onSuccess: () => {
-      toast('Model saved successfully', 'success')
+      success('Model saved successfully')
       addSingleForm.value.name = ''
       if (searchCompanyId.value === addSingleForm.value.car_company_id) {
         loadModels()
       }
     },
     onError: (errors) => {
-      toast(Object.values(errors).flat().join(' '), 'error')
+      showError(Object.values(errors).flat().join(' '))
     },
     onFinish: () => {
       addSingleForm.value.processing = false
@@ -282,7 +282,7 @@ const loadModels = async () => {
     }))
     searchDone.value = true
   } catch (e: any) {
-    toast(e?.response?.data?.message || 'Failed to load models', 'error')
+    showError(e?.response?.data?.message || 'Failed to load models')
   } finally {
     searchLoading.value = false
   }
@@ -297,12 +297,12 @@ const updateModel = async (model: { id: number; _editName: string; _saving?: boo
       name: model._editName.trim(),
     })
     if (data?.success) {
-      toast('Model updated successfully', 'success')
+      success('Model updated successfully')
       model.name = model._editName.trim()
     }
   } catch (e: any) {
     const msg = e?.response?.data?.errors?.name?.[0] || e?.response?.data?.message || 'Failed to update'
-    toast(msg, 'error')
+    showError(msg)
   } finally {
     model._saving = false
   }
@@ -314,10 +314,10 @@ const deleteModel = async (model: { id: number; name: string; _deleting?: boolea
   model._deleting = true
   try {
     await axios.delete(route('admin.car-models.destroy', { carModel: model.id }))
-    toast('Model deleted successfully', 'success')
+    success('Model deleted successfully')
     editingModels.value = editingModels.value.filter((m) => m.id !== model.id)
   } catch (e: any) {
-    toast(e?.response?.data?.message || 'Failed to delete', 'error')
+    showError(e?.response?.data?.message || 'Failed to delete')
   } finally {
     model._deleting = false
   }

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Country;
 use App\Services\AdService;
+use App\Services\SubscriptionLimitService;
 use App\Services\WishlistService;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -13,7 +15,8 @@ class WebController extends Controller
 {
     public function __construct(
         protected AdService $adService,
-        protected WishlistService $wishlistService
+        protected WishlistService $wishlistService,
+        protected SubscriptionLimitService $subscriptionLimitService
     ) {}
 
     /**
@@ -223,8 +226,29 @@ class WebController extends Controller
                 ];
             });
 
+        $countries = Country::orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'iso_code', 'slug']);
+
+        $user = Auth::user();
+        $adLimits = [
+            'posts_limit' => null,
+            'images_per_ad_limit' => null,
+            'current_posts_count' => 0,
+            'can_create_ad' => true,
+            'upgrade_url' => route('my-account.upgrade'),
+        ];
+        if ($user) {
+            $limits = $this->subscriptionLimitService->getAdLimits($user);
+            $adLimits['posts_limit'] = $limits['posts_per_account'];
+            $adLimits['images_per_ad_limit'] = $limits['images_per_ad'];
+            $adLimits['current_posts_count'] = $user->ads()->count();
+            $adLimits['can_create_ad'] = $this->subscriptionLimitService->canCreateAd($user);
+        }
+
         return Inertia::render('web/PostAd', [
             'categories' => $categories,
+            'countries' => $countries->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'iso_code' => $c->iso_code, 'slug' => $c->slug])->toArray(),
+            'googlePlaceApiKey' => config('services.google.place_api_key'),
+            'adLimits' => $adLimits,
         ]);
     }
 

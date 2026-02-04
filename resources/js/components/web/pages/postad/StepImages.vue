@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { router } from '@inertiajs/vue3';
+import Swal from 'sweetalert2';
 import draggable from 'vuedraggable';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
 
@@ -15,6 +17,10 @@ interface Props {
     loading?: boolean;
     title?: string;
     description?: string;
+    /** Max images per ad from subscription (null = unlimited). */
+    maxImages?: number | null;
+    /** URL to redirect when user chooses to upgrade. */
+    upgradeUrl?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -22,6 +28,8 @@ const props = withDefaults(defineProps<Props>(), {
     loading: false,
     title: '',
     description: '',
+    maxImages: undefined,
+    upgradeUrl: '',
 });
 
 
@@ -32,7 +40,6 @@ const emit = defineEmits<{
 }>();
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const localImages = ref<UploadedImage[]>([...props.uploadedImages]);
 const isDragging = ref(false);
 
 // Watch for changes from parent
@@ -47,63 +54,77 @@ const triggerUpload = () => {
     fileInput.value?.click();
 };
 
-const handleFileChange = (event: Event) => {
+const handleFileChange = async (event: Event) => {
     const target = event.target as HTMLInputElement;
-    if (target.files && target.files.length > 0) {
-        const files = Array.from(target.files);
-        // Combine current images count with new files count to check limit
-        const totalImages = props.uploadedImages.length + files.length;
-        if (totalImages > 20) {
-            alert(`You can only upload a maximum of 20 images. You are trying to upload ${totalImages}.`);
-            target.value = ''; // Reset
-            return;
+    if (target.files && target.files.length === 0) return;
+    const files = Array.from(target.files!);
+    const totalImages = props.uploadedImages.length + files.length;
+    const limit = props.maxImages != null ? props.maxImages : 20;
+    if (totalImages > limit) {
+        target.value = '';
+        if (props.upgradeUrl) {
+            const result = await Swal.fire({
+                title: 'Image limit reached',
+                text: `Your plan allows up to ${limit} image(s) per ad. Upgrade to Premium for more images per ad.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Upgrade plan',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#6b7280',
+            });
+            if (result.isConfirmed) {
+                router.visit(props.upgradeUrl);
+            }
+        } else {
+            Swal.fire({
+                title: 'Limit reached',
+                text: `You can upload a maximum of ${limit} images per ad. You are trying to upload ${totalImages}.`,
+                icon: 'warning',
+            });
         }
+        return;
+    }
 
-        const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp', '.gif'];
-        const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-        const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
+    const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp', '.gif'];
+    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
 
-        // Filter files to only allow specified extensions and size
-        const validFiles = files.filter(file => {
+    const validFiles = files.filter(file => {
+        const fileName = file.name.toLowerCase();
+        const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
+        const isValidExtension = allowedExtensions.includes(fileExtension);
+        const isValidMimeType = allowedMimeTypes.includes(file.type);
+        const isValidSize = file.size <= maxFileSize;
+        return (isValidExtension || isValidMimeType) && isValidSize;
+    });
+
+    if (validFiles.length < files.length) {
+        const reasons: string[] = [];
+        files.forEach(file => {
             const fileName = file.name.toLowerCase();
             const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
             const isValidExtension = allowedExtensions.includes(fileExtension);
             const isValidMimeType = allowedMimeTypes.includes(file.type);
             const isValidSize = file.size <= maxFileSize;
-
-            return (isValidExtension || isValidMimeType) && isValidSize;
+            if (!isValidExtension && !isValidMimeType) {
+                reasons.push(`${file.name} (invalid format)`);
+            } else if (!isValidSize) {
+                reasons.push(`${file.name} (file too large, max 5MB)`);
+            }
         });
+        Swal.fire({
+            title: 'Some files removed',
+            text: `${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to 5MB are allowed.`,
+            icon: 'warning',
+        });
+    }
 
-        // If some files were filtered out, show a warning
-        if (validFiles.length < files.length) {
-            const removedCount = files.length - validFiles.length;
-            const reasons: string[] = [];
-            files.forEach(file => {
-                const fileName = file.name.toLowerCase();
-                const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
-                const isValidExtension = allowedExtensions.includes(fileExtension);
-                const isValidMimeType = allowedMimeTypes.includes(file.type);
-                const isValidSize = file.size <= maxFileSize;
-                
-                if (!isValidExtension && !isValidMimeType) {
-                    reasons.push(`${file.name} (invalid format)`);
-                } else if (!isValidSize) {
-                    reasons.push(`${file.name} (file too large, max 5MB)`);
-                }
-            });
-            alert(`Some files were removed:\n${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to 5MB are allowed.`);
-        }
-
-        // Emit the valid files directly
-        if (validFiles.length > 0) {
-            // Emit the valid files array directly
-            emit('upload', validFiles);
-            // Reset input after emitting to allow selecting the same files again if needed
-            target.value = '';
-        } else {
-            // Reset input if no valid files
-            target.value = '';
-        }
+    if (validFiles.length > 0) {
+        emit('upload', validFiles);
+        target.value = '';
+    } else {
+        target.value = '';
     }
 };
 
@@ -172,42 +193,45 @@ const imageScore = computed(() => {
                 Uploading images...
             </div>
 
-            <!-- Image Grid with Drag and Drop -->
-            <draggable
-                v-model="internalImages"
-                item-key="path"
-                class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5"
-                :animation="200"
-                @start="handleDragStart"
-                @end="handleDragEnd"
-                ghost-class="opacity-50"
-            >
-                <template #item="{ element: image, index }">
-                    <div class="relative aspect-square bg-gray-100 p-2 rounded-sm group cursor-move">
-                        <!-- Main Image Badge -->
-                        <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
-                            Main Image
+            <!-- One grid: draggable images + Add Image (same layout at upload and edit); drag to reorder anytime -->
+            <div v-if="uploadedImages.length > 0" class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
+                <draggable
+                    v-model="internalImages"
+                    item-key="path"
+                    tag="div"
+                    class="contents"
+                    :animation="200"
+                    @start="handleDragStart"
+                    @end="handleDragEnd"
+                    ghost-class="opacity-50"
+                >
+                    <template #item="{ element: image, index }">
+                        <div class="relative aspect-square bg-gray-100 p-2 rounded-sm group cursor-move select-none"
+                            title="Drag to reorder">
+                            <!-- Main Image Badge -->
+                            <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
+                                Main Image
+                            </div>
+
+                            <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
+                                class="h-full w-full rounded-sm object-cover bg-gray-100 pointer-events-none"
+                                @error="handleImageError($event, index)" />
+
+                            <button type="button" @click.stop="handleRemove(index)"
+                                class="absolute right-1 top-1 rounded-full bg-red-500/80 p-1 text-white hover:bg-red-600 transition-colors z-10"
+                                title="Remove image">
+                                <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
                         </div>
+                    </template>
+                </draggable>
 
-                        <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
-                            class="h-full w-full rounded-sm object-cover bg-gray-100"
-                            @error="handleImageError($event, index)" />
-                        
-                        <button @click="handleRemove(index)"
-                            class="absolute right-1 top-1 rounded-full bg-red-500/80 p-1 text-white hover:bg-red-600 transition-colors z-10"
-                            title="Remove image">
-                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                </template>
-            </draggable>
-
-            <!-- Single Add Image Button -->
-            <div v-if="uploadedImages.length < 20 && uploadedImages.length > 0" @click="triggerUpload"
-                class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
+                <!-- Add Image cell in same grid (when 1–19 images) -->
+                <div v-if="uploadedImages.length < 20 && uploadedImages.length > 0" @click="triggerUpload"
+                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
                 <div class="relative mb-2">
                     <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
@@ -223,6 +247,7 @@ const imageScore = computed(() => {
                     </div>
                 </div>
                 <span class="text-xsmall text-black-light ">Add Image</span>
+                </div>
             </div>
 
             <!-- Show add button when no images -->

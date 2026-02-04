@@ -12,10 +12,13 @@ class SubscriptionFeature extends Model
         'title',
         'fav_ico',
         'sort_order',
+        'limit_key',
+        'limit_value',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
+        'limit_value' => 'integer',
     ];
 
     /**

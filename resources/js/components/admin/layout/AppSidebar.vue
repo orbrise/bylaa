@@ -399,6 +399,11 @@ const menuGroups = [
         route: "admin.pages.index",
       },
       {
+        icon: DocsIcon,
+        name: "Content",
+        route: "admin.content.default",
+      },
+      {
         icon: BellIcon,
         name: "Notifications",
         route: "admin.notifications.index",

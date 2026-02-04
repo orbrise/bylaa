@@ -13,8 +13,17 @@ class SubscriptionSeeder extends Seeder
      */
     public function run(): void
     {
+        // Sync limit_key/limit_value on existing subscriptions (for DBs already seeded)
+        $freeSubscription = Subscription::where('title', 'Free Account')->first();
+        if ($freeSubscription) {
+            $this->syncLimitKeysForFreeAccount($freeSubscription);
+        }
+        Subscription::where('title', 'like', 'Premium%')->get()->each(function (Subscription $sub) {
+            $this->syncLimitKeysForPremium($sub);
+        });
+
         // Check if subscriptions already exist to prevent duplicates
-        if (Subscription::where('title', 'Free Account')->exists()) {
+        if ($freeSubscription) {
             return;
         }
 
@@ -46,11 +55,15 @@ class SubscriptionSeeder extends Seeder
                 'title' => '5 Image per ad',
                 'fav_ico' => '<svg class="w-4 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M1.52734 15.2107L6.23261 10.5054C6.40953 10.3285 6.61959 10.1881 6.85077 10.0923C7.08195 9.99656 7.32974 9.94727 7.57998 9.94727C7.83021 9.94727 8.078 9.99656 8.30918 10.0923C8.54037 10.1881 8.75042 10.3285 8.92734 10.5054L13.1063 14.6844M13.1063 14.6844L14.6852 16.2633M13.1063 14.6844L15.18 12.6107C15.3569 12.4337 15.567 12.2934 15.7981 12.1976C16.0293 12.1018 16.2771 12.0525 16.5273 12.0525C16.7776 12.0525 17.0254 12.1018 17.2566 12.1976C17.4877 12.2934 17.6978 12.4337 17.8747 12.6107L20.4747 15.2107 M11 1C6.54737 1 4.32105 1 2.84526 2.26105C2.63474 2.4407 2.44 2.63544 2.26105 2.84526C1 4.32105 1 6.54737 1 11C1 15.4526 1 17.6789 2.26105 19.1547C2.4407 19.3653 2.63544 19.56 2.84526 19.7389C4.32105 21 6.54737 21 11 21C15.4526 21 17.6789 21 19.1547 19.7389C19.3653 19.5593 19.56 19.3646 19.7389 19.1547C21 17.6789 21 15.4526 21 11M14.6842 4.15789C15.3053 3.51895 16.9579 1 17.8421 1C18.7263 1 20.3789 3.51895 21 4.15789M17.8421 1.52632V8.36842"/></svg>',
                 'sort_order' => 2,
+                'limit_key' => 'images_per_ad',
+                'limit_value' => 5,
             ],
             [
                 'title' => '1 Post ad',
                 'fav_ico' => '<svg class="w-4 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.4 13.6343H13.6M9.4 7.31715H13.6M11.5 5.21143V9.42287M22 15.74C22 16.2985 21.7787 16.8341 21.3849 17.229C20.9911 17.6239 20.457 17.8457 19.9 17.8457H6.0694C5.51249 17.8459 4.97843 18.0678 4.5847 18.4627L2.2726 20.7811C2.16834 20.8856 2.03551 20.9568 1.89091 20.9856C1.74631 21.0145 1.59643 20.9997 1.46022 20.9431C1.32401 20.8865 1.20759 20.7907 1.12567 20.6678C1.04375 20.5449 1.00002 20.4004 1 20.2526V3.10572C1 2.54725 1.22125 2.01165 1.61508 1.61675C2.0089 1.22185 2.54305 1 3.1 1H19.9C20.457 1 20.9911 1.22185 21.3849 1.61675C21.7787 2.01165 22 2.54725 22 3.10572V15.74Z"/></svg>',
                 'sort_order' => 3,
+                'limit_key' => 'posts_per_account',
+                'limit_value' => 1,
             ],
         ];
 
@@ -62,9 +75,12 @@ class SubscriptionSeeder extends Seeder
                     'title' => $feature['title'],
                     'fav_ico' => $feature['fav_ico'],
                     'sort_order' => $feature['sort_order'],
+                    'limit_key' => $feature['limit_key'] ?? null,
+                    'limit_value' => $feature['limit_value'] ?? null,
                 ]);
             }
         }
+        $this->syncLimitKeysForFreeAccount($freeSubscription);
 
         // Premium Subscriptions (only 3 packages: 1, 3, 6 months)
         $premiumPackages = [
@@ -141,6 +157,8 @@ class SubscriptionSeeder extends Seeder
                 'title' => '15 Image per ad',
                 'fav_ico' => '<svg class="w-4 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M1.52734 15.2107L6.23261 10.5054C6.40953 10.3285 6.61959 10.1881 6.85077 10.0923C7.08195 9.99656 7.32974 9.94727 7.57998 9.94727C7.83021 9.94727 8.078 9.99656 8.30918 10.0923C8.54037 10.1881 8.75042 10.3285 8.92734 10.5054L13.1063 14.6844M13.1063 14.6844L14.6852 16.2633M13.1063 14.6844L15.18 12.6107C15.3569 12.4337 15.567 12.2934 15.7981 12.1976C16.0293 12.1018 16.2771 12.0525 16.5273 12.0525C16.7776 12.0525 17.0254 12.1018 17.2566 12.1976C17.4877 12.2934 17.6978 12.4337 17.8747 12.6107L20.4747 15.2107 M11 1C6.54737 1 4.32105 1 2.84526 2.26105C2.63474 2.4407 2.44 2.63544 2.26105 2.84526C1 4.32105 1 6.54737 1 11C1 15.4526 1 17.6789 2.26105 19.1547C2.4407 19.3653 2.63544 19.56 2.84526 19.7389C4.32105 21 6.54737 21 11 21C15.4526 21 17.6789 21 19.1547 19.7389C19.3653 19.5593 19.56 19.3646 19.7389 19.1547C21 17.6789 21 15.4526 21 11M14.6842 4.15789C15.3053 3.51895 16.9579 1 17.8421 1C18.7263 1 20.3789 3.51895 21 4.15789M17.8421 1.52632V8.36842"/></svg>',
                 'sort_order' => 9,
+                'limit_key' => 'images_per_ad',
+                'limit_value' => 15,
             ],
         ];
 
@@ -165,9 +183,38 @@ class SubscriptionSeeder extends Seeder
                         'title' => $feature['title'],
                         'fav_ico' => $feature['fav_ico'],
                         'sort_order' => $feature['sort_order'],
+                        'limit_key' => $feature['limit_key'] ?? null,
+                        'limit_value' => $feature['limit_value'] ?? null,
                     ]);
                 }
             }
+            $this->syncLimitKeysForPremium($premiumSubscription);
         }
+    }
+
+    /**
+     * Sync limit_key/limit_value on existing Free Account features (for DBs already seeded).
+     */
+    private function syncLimitKeysForFreeAccount(Subscription $freeSubscription): void
+    {
+        $freeSubscription->features()->where('title', '5 Image per ad')->update([
+            'limit_key' => 'images_per_ad',
+            'limit_value' => 5,
+        ]);
+        $freeSubscription->features()->where('title', '1 Post ad')->update([
+            'limit_key' => 'posts_per_account',
+            'limit_value' => 1,
+        ]);
+    }
+
+    /**
+     * Sync limit_key/limit_value on existing Premium features (for DBs already seeded).
+     */
+    private function syncLimitKeysForPremium(Subscription $premiumSubscription): void
+    {
+        $premiumSubscription->features()->where('title', '15 Image per ad')->update([
+            'limit_key' => 'images_per_ad',
+            'limit_value' => 15,
+        ]);
     }
 }

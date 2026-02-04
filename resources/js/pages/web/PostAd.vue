@@ -3,7 +3,9 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { ref, computed, watch, onMounted } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
+import Swal from 'sweetalert2';
 import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 import PreviousStepsSummary from '@/components/web/pages/postad/PreviousStepsSummary.vue';
 import StepTitle from '@/components/web/pages/postad/StepTitle.vue';
 import StepCategory from '@/components/web/pages/postad/StepCategory.vue';
@@ -16,6 +18,7 @@ import StepNavigation from '@/components/web/pages/postad/StepNavigation.vue';
 
 const { route } = useRoute();
 const page = usePage();
+const { toast } = useSweetAlert();
 
 // Get user phone number if available
 const userPhoneNumber = computed(() => {
@@ -47,8 +50,19 @@ interface CustomField {
     help_text?: string;
 }
 
+interface AdLimits {
+    posts_limit: number | null;
+    images_per_ad_limit: number | null;
+    current_posts_count: number;
+    can_create_ad: boolean;
+    upgrade_url: string;
+}
+
 interface Props {
     categories?: Category[];
+    countries?: Array<{ id: number; name: string; iso_code: string; slug: string }>;
+    googlePlaceApiKey?: string;
+    adLimits?: AdLimits;
 }
 
 // ============================================
@@ -57,7 +71,33 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
     categories: () => [],
+    countries: () => [],
+    googlePlaceApiKey: undefined,
+    adLimits: () => ({
+        posts_limit: null,
+        images_per_ad_limit: null,
+        current_posts_count: 0,
+        can_create_ad: true,
+        upgrade_url: '',
+    }),
 });
+
+function showUpgradePopup(message: string, upgradeUrl: string) {
+    return Swal.fire({
+        title: 'Limit reached',
+        text: message,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Upgrade plan',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3b82f6',
+        cancelButtonColor: '#6b7280',
+    }).then((result) => {
+        if (result.isConfirmed && upgradeUrl) {
+            router.visit(upgradeUrl);
+        }
+    });
+}
 
 const steps = [
     { id: 1, name: 'Title', key: 'title' },
@@ -707,8 +747,12 @@ const handleImageUpload = async (files: File[]) => {
         }
     } catch (error: any) {
         console.error('Failed to upload images:', error);
+        const data = error.response?.data;
+        if (data?.limit_exceeded && data?.upgrade_url) {
+            await showUpgradePopup(data.message || 'Your plan limits the number of images per ad. Upgrade for more.', data.upgrade_url);
+            return;
+        }
         let errorMessage = 'Failed to upload images. Please try again.';
-
         if (error.response?.data?.errors) {
             const errors = error.response.data.errors;
             if (errors.images) {
@@ -721,8 +765,7 @@ const handleImageUpload = async (files: File[]) => {
         } else if (error.response?.data?.message) {
             errorMessage = error.response.data.message;
         }
-
-        alert(errorMessage);
+        toast(errorMessage, 'error');
     } finally {
         loading.value = false;
     }
@@ -889,10 +932,15 @@ const submitForm = async () => {
         }
     } catch (error: any) {
         console.error('Failed to submit ad:', error);
+        const data = error.response?.data;
+        if (data?.limit_exceeded && data?.upgrade_url) {
+            await showUpgradePopup(data.message || 'Your plan limits the number of ads. Upgrade for unlimited ads.', data.upgrade_url);
+            return;
+        }
         if (error.response?.data?.message) {
-            alert(error.response.data.message);
+            toast(error.response.data.message, 'error');
         } else {
-            alert('Failed to create ad. Please try again.');
+            toast('Failed to create ad. Please try again.', 'error');
         }
     } finally {
         loading.value = false;
@@ -994,6 +1042,15 @@ watch([
 }, { deep: true, immediate: true });
 
 onMounted(async () => {
+    const limits = props.adLimits;
+    if (limits && !limits.can_create_ad && limits.upgrade_url) {
+        await showUpgradePopup(
+            `You can post up to ${limits.posts_limit ?? 1} ad(s) on your current plan. Upgrade to Premium for unlimited ads.`,
+            limits.upgrade_url
+        );
+        router.visit(limits.upgrade_url);
+        return;
+    }
     await loadDraftData();
 
     // Save data when page visibility changes (tab switch, minimize, etc.)
@@ -1154,14 +1211,18 @@ const discardAd = async () => {
                     :is-completed="isStepCompleted(3)" />
 
                 <StepImages v-if="currentStep === 4" :uploaded-images="formData.uploadedImages" :loading="loading"
-                    :title="formData.title" :description="formData.description" @upload="handleImageUpload"
+                    :title="formData.title" :description="formData.description"
+                    :max-images="adLimits?.images_per_ad_limit ?? undefined"
+                    :upgrade-url="adLimits?.upgrade_url ?? ''"
+                    @upload="handleImageUpload"
                     @remove="removeImage" @reorder="reorderImages" />
 
                 <StepDetails ref="stepDetailsRef" v-if="currentStep === 5" v-model="detailsData"
                     :custom-fields="categoryCustomFields" :is-completed="isStepCompleted(5)"
                     :user-phone-number="userPhoneNumber" />
 
-                <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)" />
+                <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)"
+                    :google-place-api-key="props.googlePlaceApiKey" />
 
                 <!-- <StepReview v-if="currentStep === 7" :review-data="{
                     title: formData.title,
