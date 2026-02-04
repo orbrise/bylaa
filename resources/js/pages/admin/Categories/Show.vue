@@ -13,19 +13,27 @@
       </nav>
 
       <!-- Header -->
-      <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between">
         <div>
           <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">{{ category.name }}</h1>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Manage subcategories for this category
           </p>
         </div>
-        <Link 
-          :href="route('admin.categories.subcategories.create', { category: category.id })"
-          class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
-        >
-          Add Subcategory
-        </Link>
+        <div class="flex items-center gap-2">
+          <Link
+            :href="route('admin.categories.order')"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            Category Order
+          </Link>
+          <Link
+            :href="route('admin.categories.subcategories.create', { category: category.id })"
+            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
+          >
+            Add Subcategory
+          </Link>
+        </div>
       </div>
 
       <!-- Category Info Card -->

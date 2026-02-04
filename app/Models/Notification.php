@@ -13,6 +13,7 @@ class Notification extends Model
         'title',
         'message',
         'type',
+        'channels',
         'target_audience',
         'target_user_ids',
         'is_published',
@@ -23,6 +24,7 @@ class Notification extends Model
 
     protected $casts = [
         'target_user_ids' => 'array',
+        'channels' => 'array',
         'is_published' => 'boolean',
         'scheduled_at' => 'datetime',
         'published_at' => 'datetime',

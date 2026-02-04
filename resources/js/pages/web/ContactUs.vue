@@ -49,15 +49,14 @@
                                 <textarea v-model="form.message" rows="6" placeholder="Enter your message" required
                                     class="w-full rounded-sm border border-grey-lightest bg-white px-4 py-2 text-black-dark placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 resize-none"></textarea>
                             </div>
-
+                            <div class="flex my-2 px-4 md:px-0">
+                                <button type="submit" :disabled="loading"
+                                    class="w-full md:w-96 mx-auto rounded-sm bgc-light-purple py-2 font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <span v-if="!loading">Send a message</span>
+                                    <span v-else>Sending...</span>
+                                </button>
+                            </div>
                         </form>
-                    </div>
-                    <div class="flex my-2 px-4 md:px-0">
-                        <button type="submit" :disabled="loading"
-                            class="w-full md:w-96 mx-auto rounded-sm bgc-light-purple py-2 font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                            <span v-if="!loading">Send a message</span>
-                            <span v-else>Sending...</span>
-                        </button>
                     </div>
 
                     <!-- Right Column - Contact Information -->

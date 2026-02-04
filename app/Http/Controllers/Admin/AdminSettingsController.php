@@ -28,6 +28,7 @@ class AdminSettingsController extends Controller
                 'phone' => SettingsHelper::get('phone'),
                 'email' => SettingsHelper::get('email'),
                 'address' => SettingsHelper::get('address'),
+                'footer_message' => SettingsHelper::get('footer_message'),
             ];
             $emailSettings = [
                 'smtp_host' => SettingsHelper::get('smtp_host'),
@@ -67,6 +68,7 @@ class AdminSettingsController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
+            'footer_message' => ['nullable', 'string', 'max:2000'],
         ]);
         try {
             $countryId = ! empty($validated['country_id']) ? (int) $validated['country_id'] : null;
@@ -93,6 +95,11 @@ class AdminSettingsController extends Controller
                 SettingsHelper::delete('address');
             } else {
                 SettingsHelper::set('address', $validated['address']);
+            }
+            if (empty($validated['footer_message'])) {
+                SettingsHelper::delete('footer_message');
+            } else {
+                SettingsHelper::set('footer_message', $validated['footer_message']);
             }
             return redirect()->route('admin.settings.index')->with('success', 'Settings updated successfully.');
         } catch (\Throwable $e) {

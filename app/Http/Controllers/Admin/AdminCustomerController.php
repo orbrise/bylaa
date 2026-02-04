@@ -27,8 +27,13 @@ class AdminCustomerController extends Controller
             $customers = User::query()
                 ->withCount('ads')
                 ->when($request->search, function ($query, $search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                    $query->where(function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhereHas('address', function ($aq) use ($search) {
+                                $aq->where('phone_number', 'like', "%{$search}%");
+                            });
+                    });
                 })
                 ->latest()
                 ->paginate(15)

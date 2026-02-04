@@ -408,6 +408,7 @@ const menuGroups = [
         name: "Settings",
         subItems: [
           { name: "Settings", route: "admin.settings.index", pro: false },
+          { name: "Contact Submissions", route: "admin.contact-submissions.index", pro: false },
           { name: "Car Models", route: "admin.car-models.manage", path: "/admin/car-models/manage", pro: false },
           {
             name: "Locations",

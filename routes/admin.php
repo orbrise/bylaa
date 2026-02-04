@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AdminLocationController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPageController;
+use App\Http\Controllers\Admin\AdminContactSubmissionController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -95,6 +96,8 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     // Categories
     Route::prefix('categories')->name('categories.')->group(function () {
         Route::get('/', [AdminCategoryController::class, 'index'])->name('index');
+        Route::get('/order', [AdminCategoryController::class, 'order'])->name('order');
+        Route::post('/order', [AdminCategoryController::class, 'updateOrder'])->name('order.update');
         Route::get('/create', [AdminCategoryController::class, 'create'])->name('create');
         Route::post('/', [AdminCategoryController::class, 'store'])->name('store');
         Route::post('/bulk-update', [AdminCategoryController::class, 'bulkUpdate'])->name('bulk-update');
@@ -209,6 +212,13 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/', [AdminNotificationController::class, 'index'])->name('index');
         Route::get('/create', [AdminNotificationController::class, 'create'])->name('create');
         Route::post('/', [AdminNotificationController::class, 'store'])->name('store');
+        Route::post('/send', [AdminNotificationController::class, 'send'])->name('send');
+        Route::get('/email-logs', [AdminNotificationController::class, 'emailLogs'])->name('email-logs');
+        Route::get('/templates', [AdminNotificationController::class, 'templates'])->name('templates');
+        Route::post('/templates', [AdminNotificationController::class, 'storeTemplate'])->name('templates.store');
+        Route::get('/templates/{template}', [AdminNotificationController::class, 'getTemplate'])->name('templates.get');
+        Route::put('/templates/{template}', [AdminNotificationController::class, 'updateTemplate'])->name('templates.update');
+        Route::delete('/templates/{template}', [AdminNotificationController::class, 'destroyTemplate'])->name('templates.destroy');
         Route::get('/{notification}', [AdminNotificationController::class, 'show'])->name('show');
         Route::get('/{notification}/edit', [AdminNotificationController::class, 'edit'])->name('edit');
         Route::put('/{notification}', [AdminNotificationController::class, 'update'])->name('update');
@@ -227,6 +237,12 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::delete('/{package}', [AdminPackageController::class, 'destroy'])->name('destroy');
     });
     
+    // Contact Submissions (under Settings)
+    Route::prefix('contact-submissions')->name('contact-submissions.')->group(function () {
+        Route::get('/', [AdminContactSubmissionController::class, 'index'])->name('index');
+        Route::get('/{contactSubmission}', [AdminContactSubmissionController::class, 'show'])->name('show');
+    });
+
     // Settings
     Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');

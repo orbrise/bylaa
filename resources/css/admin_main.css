@@ -254,7 +254,6 @@
 
   .group:hover & {
     @apply text-gray-700;
-    ;
   }
 
   .dark & {
@@ -271,7 +270,6 @@
 
   .group:hover & {
     @apply text-gray-700;
-    ;
   }
 
   .dark & {
@@ -292,7 +290,6 @@
 
   .group:hover & {
     @apply text-gray-700;
-    ;
   }
 
   .dark & {
@@ -321,7 +318,6 @@
 
   .group:hover & {
     @apply text-gray-700;
-    ;
   }
 
   .dark & {
@@ -352,7 +348,6 @@
 
   &:hover {
     @apply bg-gray-100;
-    ;
   }
 
   .dark & {
@@ -385,7 +380,6 @@
 
   .group:hover & {
     @apply bg-brand-100;
-    ;
   }
 
   .dark & {
@@ -616,7 +610,6 @@
 
   &:hover {
     @apply bg-gray-100;
-    ;
   }
 
   .dark & {
@@ -702,9 +695,6 @@
 
     &:hover {
       @apply !border-gray-300 !bg-gray-900;
-      ;
-
-      &:hover
     }
   }
 }
@@ -803,9 +793,6 @@ span.flatpickr-weekday,
 
   &:hover {
     @apply !border-brand-500 !bg-brand-500;
-    ;
-
-    &:hover
   }
 }
 
@@ -874,25 +861,27 @@ span.flatpickr-weekday,
 
 .fc-button-group .fc-button {
   @apply flex h-10 w-10 items-center justify-center !rounded-lg border border-gray-200 bg-transparent !border-gray-200 !bg-transparent !shadow-none;
-  ;
 
   &:hover {
     @apply border-gray-200 bg-gray-50;
   }
 
-  &:active &:focus {
+  &:active,
+  &:focus {
     @apply shadow-none;
   }
 
   .dark & {
     @apply border-gray-800 !border-gray-800;
-    ;
 
     &:hover {
       @apply border-gray-800 bg-gray-900;
     }
 
-    &:active
+    &:active,
+    &:focus {
+      @apply shadow-none;
+    }
   }
 }
 
@@ -921,11 +910,9 @@ span.flatpickr-weekday,
 .fc-addEventButton-button {
   @apply !rounded-lg !border-0 !bg-brand-500 !px-4 !py-2.5 !text-sm !font-medium;
 
-  &:hover {
+  &:hover,
+  &:focus {
     @apply !bg-brand-600 !shadow-none;
-    ;
-
-    &:focus
   }
 }
 
@@ -947,13 +934,17 @@ span.flatpickr-weekday,
 
 .fc-header-toolbar.fc-toolbar .fc-toolbar-chunk:last-child .fc-button {
   @apply !h-auto !w-auto rounded-md !border-0 bg-transparent !px-5 !py-2 text-sm font-medium text-gray-500 !shadow-none;
-  ;
 
   &:hover {
     @apply text-gray-700;
   }
 
-  &:focus .dark & {
+  &:focus {
+    @apply text-gray-700;
+  }
+
+  .dark &:hover,
+  .dark &:focus {
     @apply text-gray-400;
   }
 }
@@ -1043,7 +1034,6 @@ span.flatpickr-weekday,
 
   &:focus {
     @apply shadow-none;
-    ;
   }
 }
 
@@ -1142,17 +1132,11 @@ span.flatpickr-weekday,
 .carouselTwo .swiper-button-next,
 .carouselFour .swiper-button-next {
   @apply !right-3 !right-4;
-  ;
-
-  @media (min-width: 640px) {}
 }
 
 .carouselThree .swiper-pagination,
 .carouselFour .swiper-pagination {
   @apply !bottom-3 !left-1/2 inline-flex !w-auto -translate-x-1/2 items-center gap-1.5 rounded-[40px] border-[0.5px] border-white/10 bg-white/60 px-2 py-1.5 shadow-slider-navigation backdrop-blur-[10px] !bottom-5;
-  ;
-
-  @media (min-width: 640px) {}
 }
 
 .carouselThree .swiper-pagination-bullet,
@@ -1215,7 +1199,6 @@ span.flatpickr-weekday,
 
   &:hover {
     @apply bg-gray-50 text-gray-800;
-    ;
   }
 
   .dark & {
@@ -1223,7 +1206,6 @@ span.flatpickr-weekday,
 
     &:hover {
       @apply bg-white/[0.03] text-gray-200;
-      ;
     }
   }
 }
@@ -1233,7 +1215,6 @@ span.flatpickr-weekday,
 
   &:hover {
     @apply bg-gray-50 text-gray-800;
-    ;
   }
 
   .dark & {
@@ -1245,7 +1226,6 @@ span.flatpickr-weekday,
 
     @media (min-width: 1024px) {
       @apply inline-flex w-auto;
-      ;
     }
   }
 }

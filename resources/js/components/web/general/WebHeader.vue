@@ -70,20 +70,10 @@ const userMenuRef = ref<HTMLElement | null>(null);
 
 // Scroll detection for search bar
 
-const categories = [
-    // 'See all',
-    'Vehicles',
-    'Real Estate',
-    'For Sale',
-    'Classified',
-    'Community',
-    'Classes',
-    'Jobs',
-    'Industrial',
-    'Services',
-    'Personal',
-    // 'Vehicles',
-];
+const categories = computed(() => {
+    const cats = page.props.headerCategories as Array<{ id: number; name: string; slug: string }> | undefined;
+    return cats ?? [];
+});
 
 const countries = [
     'Australia',

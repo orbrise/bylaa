@@ -11,9 +11,23 @@
             Manage system notifications
           </p>
         </div>
-        <Link :href="route('admin.notifications.create')" class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600">
-          Create Notification
-        </Link>
+        <div class="flex items-center gap-2">
+          <Link
+            :href="route('admin.notifications.email-logs')"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            Email Logs
+          </Link>
+          <Link
+            :href="route('admin.notifications.templates')"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            Templates
+          </Link>
+          <Link :href="route('admin.notifications.create')" class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600">
+            Send Notification
+          </Link>
+        </div>
       </div>
 
       <!-- Filters -->
@@ -106,13 +120,6 @@
                     >
                       <EyeIcon class="w-5 h-5" />
                     </Link>
-                    <Link 
-                      :href="route('admin.notifications.edit', { notification: notification.id })" 
-                      class="p-2 text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-lg transition-colors"
-                      title="Edit"
-                    >
-                      <EditIcon class="w-5 h-5" />
-                    </Link>
                     <button 
                       @click="deleteNotification(notification)"
                       class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
@@ -166,7 +173,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
-import { EyeIcon, EditIcon, TrashIcon } from '@/icons'
+import { EyeIcon, TrashIcon } from '@/icons'
 
 const { route } = useRoute()
 

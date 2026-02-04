@@ -13,21 +13,11 @@
       </nav>
 
       <!-- Header -->
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">{{ notification.title }}</h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Notification details
-          </p>
-        </div>
-        <div class="flex gap-3">
-          <Link
-            :href="route('admin.notifications.edit', { notification: notification.id })"
-            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
-          >
-            Edit Notification
-          </Link>
-        </div>
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">{{ notification.title }}</h1>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Notification details
+        </p>
       </div>
 
       <!-- Notification Details -->
@@ -62,6 +52,24 @@
                       {{ notification.target_audience }}
                     </span>
                   </p>
+                </div>
+              </div>
+              <div v-if="notification.target_audience === 'custom' && recipientUsers.length > 0" class="mt-4">
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Recipients ({{ recipientUsers.length }})</label>
+                <div class="mt-2 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                  <ul class="divide-y divide-gray-200 dark:divide-gray-700 max-h-60 overflow-y-auto">
+                    <li
+                      v-for="user in recipientUsers"
+                      :key="user.id"
+                      class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    >
+                      <div>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90">{{ user.name }}</span>
+                        <span v-if="user.email" class="ml-2 text-sm text-gray-500 dark:text-gray-400">{{ user.email }}</span>
+                      </div>
+                      <span class="text-xs text-gray-400 dark:text-gray-500">#{{ user.id }}</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
             </div>
@@ -145,11 +153,20 @@ interface Notification {
   creator?: Creator
 }
 
-interface Props {
-  notification: Notification
+interface RecipientUser {
+  id: number
+  name: string
+  email?: string
 }
 
-const props = defineProps<Props>()
+interface Props {
+  notification: Notification
+  recipientUsers?: RecipientUser[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  recipientUsers: () => [],
+})
 
 const formatDate = (date: string) => {
   if (!date) return ''

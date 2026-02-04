@@ -86,6 +86,40 @@ class AdminCategoryController extends Controller
     }
 
     /**
+     * Display the category order page (main categories only, no parent).
+     */
+    public function order(): Response
+    {
+        $categories = Category::query()
+            ->whereNull('parent_id')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'sort_order', 'is_active', 'thumb_image', 'icon']);
+
+        return Inertia::render('admin/Categories/Order', [
+            'categories' => $categories,
+        ]);
+    }
+
+    /**
+     * Update the sort order of main categories.
+     */
+    public function updateOrder(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'order' => ['required', 'array'],
+            'order.*' => ['required', 'integer', 'exists:categories,id'],
+        ]);
+
+        $order = $validated['order'];
+        foreach ($order as $position => $categoryId) {
+            Category::where('id', $categoryId)->whereNull('parent_id')->update(['sort_order' => (int) $position]);
+        }
+
+        return redirect()->route('admin.categories.order')->with('success', 'Category order updated successfully.');
+    }
+
+    /**
      * Show the form for creating a new category.
      */
     public function create(Request $request): Response|RedirectResponse

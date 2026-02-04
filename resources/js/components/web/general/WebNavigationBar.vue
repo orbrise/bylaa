@@ -2,16 +2,14 @@
 import { Link } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted } from 'vue';
 
-interface Category {
+interface CategoryItem {
+    id: number;
     name: string;
-    icon: string;
-    iconColor?: string;
-    subcategories: string[];
-    moreLink?: string;
+    slug: string;
 }
 
 interface Props {
-    categories: string[];
+    categories: CategoryItem[];
 }
 
 const props = defineProps<Props>();
@@ -51,14 +49,14 @@ onUnmounted(() => {
          cursor-grab active:cursor-grabbing
          justify-start text-medium lg:justify-between">
                 <!-- Categories -->
-                <Link v-for="(category, index) in categories.filter(c => c !== 'See all')" :key="category"
-                    :href="`/category/${category.toLowerCase().replace(/[#\s]/g, '-')}`"
+                <Link v-for="(category, index) in categories" :key="category.id"
+                    :href="`/category/${category.slug}`"
                     :class="[
                         'relative text-medium text-bgc-nav flex shrink-0 items-center px-2.5 py-1 pb-2 transition-colors hover:text-bgc-nav',
                         index === 0 ? ' pl-0'  : '',
                         'before:absolute before:-top-2 before:left-1/2 before:-translate-x-1/2 before:h-[2px] before:w-0 before:bg-[#ff7262] before:z-[20] before:transition-all hover:before:w-[80%]'
                     ]">
-                    {{ category }}
+                    {{ category.name }}
                 </Link>
 
 

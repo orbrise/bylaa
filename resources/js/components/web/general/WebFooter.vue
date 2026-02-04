@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
+
+const page = usePage();
 
 interface FooterLink {
     label: string;
@@ -77,16 +79,21 @@ const props = withDefaults(defineProps<Props>(), {
 
 const footer = computed((): FooterData => {
     const data = props.footerData || {};
+    const settings = (page.props.footerSettings as { email?: string; phone?: string; address?: string; footer_message?: string } | undefined) || {};
     return {
         aboutUs: {
             ...defaultFooterData.aboutUs,
             ...(data.aboutUs || {}),
+            description: settings.footer_message || data.aboutUs?.description || defaultFooterData.aboutUs.description,
         },
         quickLinks: data.quickLinks || defaultFooterData.quickLinks,
         locations: data.locations || defaultFooterData.locations,
         contact: {
             ...defaultFooterData.contact,
             ...(data.contact || {}),
+            address: settings.address || data.contact?.address || defaultFooterData.contact.address,
+            phone: settings.phone || data.contact?.phone || defaultFooterData.contact.phone,
+            email: settings.email || data.contact?.email || defaultFooterData.contact.email,
             socialMedia: data.contact?.socialMedia || defaultFooterData.contact.socialMedia,
         },
         copyright: data.copyright || defaultFooterData.copyright,
@@ -120,8 +127,7 @@ const getSocialIconBg = (iconName: string): string => {
                     <div class="w-full mt-4">
                         <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-8 w-auto object-contain">
                     </div>
-                    <p class="text-small text-black-light max-w-sm leading-relaxed">
-                        {{ footer.aboutUs.description }}
+                    <p class="text-small text-black-light max-w-sm leading-relaxed" v-html="footer.aboutUs.description">
                     </p>
 
                 </div>

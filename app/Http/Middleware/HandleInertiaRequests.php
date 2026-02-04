@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\SettingsHelper;
+use App\Models\Category;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -63,6 +64,25 @@ class HandleInertiaRequests extends Middleware
             }
         }
 
+        $headerCategories = [];
+        $footerSettings = [];
+        if (! str_starts_with($request->path(), 'admin')) {
+            $headerCategories = Category::query()
+                ->whereNull('parent_id')
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug'])
+                ->toArray();
+
+            $footerSettings = [
+                'email' => SettingsHelper::get('email'),
+                'phone' => SettingsHelper::get('phone'),
+                'address' => SettingsHelper::get('address'),
+                'footer_message' => SettingsHelper::get('footer_message'),
+            ];
+        }
+
         return [
             ...parent::share($request),
             'flash' => [
@@ -81,6 +101,8 @@ class HandleInertiaRequests extends Middleware
             'routes' => $this->getRoutes(),
             'defaultCurrency' => SettingsHelper::getDefaultCurrency(),
             'profileCompletion' => $profileCompletion,
+            'headerCategories' => $headerCategories,
+            'footerSettings' => $footerSettings,
         ];
     }
 

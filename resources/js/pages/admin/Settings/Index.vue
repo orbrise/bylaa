@@ -121,6 +121,24 @@
                 </div>
 
                 <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
+                    Footer Message / Intro
+                  </label>
+                  <textarea
+                    v-model="form.footer_message"
+                    rows="4"
+                    class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    placeholder="Enter footer intro or welcome message (supports HTML)"
+                  ></textarea>
+                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    This text appears in the footer. HTML is allowed.
+                  </p>
+                  <div v-if="form.errors.footer_message" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                    {{ form.errors.footer_message }}
+                  </div>
+                </div>
+
+                <div>
                   <button
                     type="submit"
                     :disabled="form.processing"
@@ -403,6 +421,7 @@ interface Props {
     phone: string | null
     email: string | null
     address: string | null
+    footer_message: string | null
   }
   emailSettings?: {
     smtp_host?: string | null
@@ -433,6 +452,7 @@ const form = useForm({
   phone: props.settings.phone || '',
   email: props.settings.email || '',
   address: props.settings.address || '',
+  footer_message: props.settings.footer_message || '',
 })
 
 const emailForm = useForm({
