@@ -32,59 +32,43 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
-            <select
+            <SearchableSelect
               v-model="searchCategoryId"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400"
-              @change="onSearchCategoryChange($event)"
-            >
-              <option value="">Select</option>
-              <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="categoryOptions"
+              placeholder="Select"
+            />
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Sub Category</label>
-            <select
+            <SearchableSelect
               v-model="searchSubcategoryId"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400"
-              :disabled="!searchCategoryId || subcategoriesLoading"
-              @change="onSearchFiltersChange"
-            >
-              <option value="">Select</option>
-              <option v-for="s in subcategories" :key="s.id" :value="s.id">{{ s.name }}</option>
-            </select>
+              :options="subcategoryOptions"
+              placeholder="Select"
+            />
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">City</label>
-            <select
+            <SearchableSelect
               v-model="searchCityId"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400"
-              @change="onSearchCityChange"
-            >
-              <option value="">Select</option>
-              <option v-for="c in cities" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="cityOptions"
+              placeholder="Select"
+            />
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Country</label>
-            <select
+            <SearchableSelect
               v-model="searchCountryId"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400"
-              @change="onSearchCountryChange"
-            >
-              <option value="">Select</option>
-              <option v-for="c in countries" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="countryOptions"
+              placeholder="Select"
+            />
           </div>
           <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">State</label>
-            <select
+            <SearchableSelect
               v-model="searchStateId"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400"
-              @change="onSearchStateChange"
-            >
-              <option value="">Select</option>
-              <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
-            </select>
+              :options="stateOptions"
+              placeholder="Select"
+            />
           </div>
           <div class="flex items-end">
             <button
@@ -236,13 +220,17 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted, computed } from 'vue'
-import { Head, Link, useForm, router } from '@inertiajs/vue3'
+import { Head, Link, useForm, router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 import RichTextEditor from '@/components/admin/RichTextEditor.vue'
+import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
 import axios from 'axios'
 
 const { route } = useRoute()
+const { success, error: showError } = useSweetAlert()
+const page = usePage()
 
 interface ContentRow {
   id: number
@@ -367,6 +355,28 @@ const subcategoriesLoading = ref(false)
 const states = ref<OptionItem[]>([])
 const cities = ref<OptionItem[]>([])
 
+const emptyOption = { value: '' as string | number, label: 'Select' }
+const categoryOptions = computed(() => [
+  emptyOption,
+  ...props.categories.map((c) => ({ value: c.id as string | number, label: c.name })),
+])
+const subcategoryOptions = computed(() => [
+  emptyOption,
+  ...subcategories.value.map((s) => ({ value: s.id as string | number, label: s.name })),
+])
+const countryOptions = computed(() => [
+  emptyOption,
+  ...props.countries.map((c) => ({ value: c.id as string | number, label: c.name })),
+])
+const stateOptions = computed(() => [
+  emptyOption,
+  ...states.value.map((s) => ({ value: s.id as string | number, label: s.name })),
+])
+const cityOptions = computed(() => [
+  emptyOption,
+  ...cities.value.map((c) => ({ value: c.id as string | number, label: c.name })),
+])
+
 function setSearchFromFilters() {
   const f = props.searchFilters
   if (f.category_id) searchCategoryId.value = f.category_id
@@ -433,44 +443,6 @@ async function loadCities() {
   }
 }
 
-function onSearchCategoryChange(event: Event) {
-  const select = event?.target as HTMLSelectElement
-  const raw = select?.value
-  const categoryId = raw ? Number(raw) : 0
-  searchSubcategoryId.value = ''
-  if (categoryId) {
-    loadSubcategories(categoryId)
-  } else {
-    subcategories.value = []
-    subcategoriesLoading.value = false
-  }
-  onSearchFiltersChange()
-}
-
-function onSearchCountryChange() {
-  searchStateId.value = ''
-  searchCityId.value = ''
-  states.value = []
-  cities.value = []
-  loadStates()
-  onSearchFiltersChange()
-}
-
-function onSearchStateChange() {
-  searchCityId.value = ''
-  cities.value = []
-  loadCities()
-  onSearchFiltersChange()
-}
-
-function onSearchCityChange() {
-  onSearchFiltersChange()
-}
-
-function onSearchFiltersChange() {
-  // Optional: debounce or run search on explicit Search click only
-}
-
 function runSearch() {
   searching.value = true
   const params: Record<string, string | number | boolean> = {}
@@ -503,6 +475,10 @@ onMounted(() => {
   if (hasSearchFilters.value) editAsDefault.value = false
   loadStates()
   loadCities()
+  // Show Sweet Alert when content was just updated/created (redirect with flash)
+  const flash = page.props.flash as { success?: string; error?: string } | undefined
+  if (flash?.success) success(flash.success)
+  if (flash?.error) showError(flash.error)
 })
 
 watch(searchCategoryId, (newVal) => {
@@ -513,14 +489,31 @@ watch(searchCategoryId, (newVal) => {
     searchSubcategoryId.value = ''
   }
 })
-watch(searchCountryId, () => loadStates())
+watch(searchCountryId, () => {
+  searchStateId.value = ''
+  searchCityId.value = ''
+  states.value = []
+  cities.value = []
+  loadStates()
+})
+watch(searchStateId, () => {
+  searchCityId.value = ''
+  cities.value = []
+  loadCities()
+})
 watch([searchCountryId, searchStateId], () => loadCities())
 
 const submit = () => {
+  const onSuccess = () => {
+    success('Content saved successfully.')
+  }
+  const onError = (errors: Record<string, string>) => {
+    const msg = Object.values(errors).flat().join(' ')
+    if (msg) showError(msg)
+  }
   if (editAsDefault.value) {
-    form.put(route('admin.content.default.update'))
+    form.put(route('admin.content.default.update'), { onSuccess, onError })
   } else {
-    // Update or create by scope: if a row exists for this category/subcategory/city/etc. → update it; else create new record
     form.transform((data) => ({
       ...data,
       category_id: searchCategoryId.value ? Number(searchCategoryId.value) : null,
@@ -528,7 +521,7 @@ const submit = () => {
       city_id: searchCityId.value ? Number(searchCityId.value) : null,
       state_id: searchStateId.value ? Number(searchStateId.value) : null,
       country_id: searchCountryId.value ? Number(searchCountryId.value) : null,
-    })).put(CONTENT_SCOPE_URL)
+    })).put(CONTENT_SCOPE_URL, { onSuccess, onError })
   }
 }
 </script>
