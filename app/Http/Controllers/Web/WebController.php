@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Country;
 use App\Services\AdService;
 use App\Services\WishlistService;
 use Illuminate\Support\Facades\Auth;
@@ -223,8 +224,12 @@ class WebController extends Controller
                 ];
             });
 
+        $countries = Country::orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'iso_code', 'slug']);
+
         return Inertia::render('web/PostAd', [
             'categories' => $categories,
+            'countries' => $countries->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'iso_code' => $c->iso_code, 'slug' => $c->slug])->toArray(),
+            'googlePlaceApiKey' => config('services.google.place_api_key'),
         ]);
     }
 

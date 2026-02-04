@@ -49,6 +49,8 @@ interface CustomField {
 
 interface Props {
     categories?: Category[];
+    countries?: Array<{ id: number; name: string; iso_code: string; slug: string }>;
+    googlePlaceApiKey?: string;
 }
 
 // ============================================
@@ -57,6 +59,8 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
     categories: () => [],
+    countries: () => [],
+    googlePlaceApiKey: undefined,
 });
 
 const steps = [
@@ -1150,7 +1154,8 @@ const discardAd = async () => {
                 <StepDetails ref="stepDetailsRef" v-if="currentStep === 5" v-model="detailsData" :custom-fields="categoryCustomFields"
                     :is-completed="isStepCompleted(5)" :user-phone-number="userPhoneNumber" />
 
-                <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)" />
+                <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)"
+                    :google-place-api-key="props.googlePlaceApiKey" />
 
                 <!-- <StepReview v-if="currentStep === 7" :review-data="{
                     title: formData.title,
