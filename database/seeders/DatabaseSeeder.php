@@ -52,5 +52,10 @@ class DatabaseSeeder extends Seeder
             PackageSeeder::class,
             PageSeeder::class,
         ]);
+
+        // Default category content (meta/templates with wildcards)
+        $this->call([
+            ContentSeeder::class,
+        ]);
     }
 }

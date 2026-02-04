@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAdController;
+use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCustomFieldController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCustomerController;
@@ -181,6 +182,17 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::delete('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'destroyCityArea'])->name('city-areas.destroy');
     });
     
+    // Content: one page; no filters = default content, with filters = scope-specific content
+    Route::get('/default-content', [AdminContentController::class, 'showDefault'])->name('content.default');
+    Route::put('/default-content', [AdminContentController::class, 'updateDefault'])->name('content.default.update');
+    Route::put('/content/scope', [AdminContentController::class, 'updateOrCreateByScope'])->name('content.update-or-create');
+    Route::post('/content', [AdminContentController::class, 'store'])->name('content.store');
+    // Options for Search Content dropdowns (must be before /content/{content} to avoid route conflict)
+    Route::get('/default-content/options/subcategories', [AdminContentController::class, 'optionsSubcategories'])->name('content.options.subcategories');
+    Route::get('/default-content/options/states', [AdminContentController::class, 'optionsStates'])->name('content.options.states');
+    Route::get('/default-content/options/cities', [AdminContentController::class, 'optionsCities'])->name('content.options.cities');
+    Route::put('/content/{content}', [AdminContentController::class, 'update'])->name('content.update');
+
     // Pages Management
     Route::prefix('pages')->name('pages.')->group(function () {
         Route::get('/', [AdminPageController::class, 'index'])->name('index');
