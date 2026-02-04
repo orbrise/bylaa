@@ -31,14 +31,11 @@
         <form @submit.prevent="submitImport" class="flex flex-wrap items-end gap-3">
           <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select City</label>
-            <select
+            <SearchableSelect
               v-model="importForm.city_id"
-              required
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              <option value="">Select a city</option>
-              <option v-for="c in (cities || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="cityOptions"
+              placeholder="Select a city"
+            />
           </div>
           <div class="min-w-[140px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Choose File</label>
@@ -74,14 +71,11 @@
         <form @submit.prevent="submitAddSingle" class="flex flex-wrap items-end gap-3">
           <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select City</label>
-            <select
+            <SearchableSelect
               v-model="addSingleForm.city_id"
-              required
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              <option value="">Select a city</option>
-              <option v-for="c in (cities || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="cityOptions"
+              placeholder="Select a city"
+            />
           </div>
           <div class="min-w-[180px] flex-1">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Area Name</label>
@@ -109,13 +103,11 @@
         <div class="flex flex-wrap items-end gap-4 mb-6">
           <div class="min-w-[200px]">
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select City</label>
-            <select
+            <SearchableSelect
               v-model="searchCityId"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              <option value="">Select a city</option>
-              <option v-for="c in (cities || [])" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+              :options="cityOptions"
+              placeholder="Select a city"
+            />
           </div>
           <button
             type="button"
@@ -172,6 +164,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import SearchableSelect from '@/components/admin/forms/FormElements/SearchableSelect.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useSweetAlert } from '@/composables/useSweetAlert'
 import axios from 'axios'
@@ -186,6 +179,10 @@ const props = defineProps<{
   defaultCountry: { id: number; name: string } | null
   cities: Array<{ id: number; name: string }>
 }>()
+
+const cityOptions = computed(() =>
+  (props.cities || []).map((c) => ({ value: c.id, label: c.name }))
+)
 
 const importErrors = computed(() => (page.props.flash as { import_errors?: string[] })?.import_errors || [])
 
