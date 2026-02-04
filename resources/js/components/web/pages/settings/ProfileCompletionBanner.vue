@@ -47,7 +47,7 @@ const goToNextStep = () => {
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <p class="text-sm text-orange-00 ">
+                    <p class="text-sm text-orange-600 ">
                         Your profile is {{ profileCompletion.percentage }}% complete. Complete your profile to get
                         the
                         most

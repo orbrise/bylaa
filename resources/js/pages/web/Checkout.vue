@@ -109,6 +109,8 @@ const currentStep = ref(
         : 1
 );
 
+const isNextLoading = ref(false);
+
 // Sync step when landing with initialStep (e.g. redirect after payment)
 watch(
     () => props.initialStep,
@@ -261,9 +263,13 @@ const handleDeleteAddress = (addressId: number) => {
 };
 
 const nextStep = () => {
-    if (currentStep.value < totalSteps) {
-        currentStep.value++;
-    }
+    isNextLoading.value = true;
+    setTimeout(() => {
+        if (currentStep.value < totalSteps) {
+            currentStep.value++;
+        }
+        isNextLoading.value = false;
+    }, 600);
 };
 
 /** When on step 3 (payment) and user clicks Pay now with wallet: place order via API, then server redirects to thanks (step 4). */
@@ -352,20 +358,20 @@ const stepTitles = [
             <div class="pb-12 px-4">
                 <!-- Step 1: Contact Info -->
                 <ContactInfoStep v-if="currentStep === 1" :form-data="checkoutData.contactInfo"
-                    :emirates="emirates || []" :countries="countries || []" @update:form-data="handleContactInfoUpdate"
-                    @next="nextStep" />
+                    :emirates="emirates || []" :countries="countries || []" :loading="isNextLoading"
+                    @update:form-data="handleContactInfoUpdate" @next="nextStep" />
 
                 <!-- Step 2: Address -->
                 <AddressStep v-if="currentStep === 2" :form-data="checkoutData.addressInfo"
                     :existing-addresses="existingAddressesList" :emirates="emirates || []" :countries="countries || []"
-                    @update:form-data="handleAddressUpdate" @next="nextStep" @back="prevStep"
+                    :loading="isNextLoading" @update:form-data="handleAddressUpdate" @next="nextStep" @back="prevStep"
                     @delete-address="handleDeleteAddress" @save-new-address="handleSaveNewAddress" />
 
                 <!-- Step 3: Payment Method (wallet: Pay now places order and redirects to thanks) -->
                 <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
                     :cart-items="cartItems" :total="total" :currency="currency" :wallet-balance="walletBalance"
                     :wallet-currency="walletCurrency" :address-info="checkoutData.addressInfo as any"
-                    :ad-product="adProduct" :errors="(page.props as any).errors || {}"
+                    :ad-product="adProduct" :errors="(page.props as any).errors || {}" :loading="isNextLoading"
                     @update:form-data="handlePaymentMethodUpdate" @next="handlePaymentStepNext" @back="prevStep"
                     @change-address="prevStep" />
 

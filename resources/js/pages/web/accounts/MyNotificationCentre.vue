@@ -126,10 +126,10 @@ const notificationSettings = [
                                         <label class="relative inline-flex cursor-pointer items-center">
                                             <input v-model="setting.push.value" type="checkbox" class="peer sr-only" />
                                             <div
-                                                class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
+                                                class="peer h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                             </div>
                                             <div
-                                                class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
+                                                class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4">
                                             </div>
                                         </label>
                                     </div>
@@ -140,10 +140,10 @@ const notificationSettings = [
                                         <label class="relative inline-flex cursor-pointer items-center">
                                             <input v-model="setting.email.value" type="checkbox" class="peer sr-only" />
                                             <div
-                                                class="peer h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
+                                                class="peer h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                             </div>
                                             <div
-                                                class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
+                                                class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4">
                                             </div>
                                         </label>
                                     </div>

@@ -187,57 +187,57 @@ async function fillFromPlace(place: google.maps.places.PlaceResult) {
         const ac = place.address_components;
 
         const streetNumber = getComponent(ac, 'street_number');
-    const route = getComponent(ac, 'route');
-    const fullAddress =
-        place.formatted_address ||
-        [streetNumber, route].filter(Boolean).join(' ') ||
-        place.name ||
-        street.value;
+        const route = getComponent(ac, 'route');
+        const fullAddress =
+            place.formatted_address ||
+            [streetNumber, route].filter(Boolean).join(' ') ||
+            place.name ||
+            street.value;
 
-    street.value = fullAddress;
+        street.value = fullAddress;
 
-    // Capture coordinates from place geometry if available
-    if (place.geometry?.location) {
-        latitude.value = place.geometry.location.lat();
-        longitude.value = place.geometry.location.lng();
-    }
+        // Capture coordinates from place geometry if available
+        if (place.geometry?.location) {
+            latitude.value = place.geometry.location.lat();
+            longitude.value = place.geometry.location.lng();
+        }
 
-    city.value = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']);
-    postcode.value = getPostcode(ac);
+        city.value = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']);
+        postcode.value = getPostcode(ac);
 
-    // If postcode missing (e.g. Pakistan), hit Geocoder API with coordinates and address
-    if (!postcode.value && place.geometry?.location) {
-        const pc = await fetchPostcodeFromCoordinates(
-            place.geometry.location.lat(),
-            place.geometry.location.lng(),
-            place.formatted_address || street.value
+        // If postcode missing (e.g. Pakistan), hit Geocoder API with coordinates and address
+        if (!postcode.value && place.geometry?.location) {
+            const pc = await fetchPostcodeFromCoordinates(
+                place.geometry.location.lat(),
+                place.geometry.location.lng(),
+                place.formatted_address || street.value
+            );
+            if (pc) postcode.value = pc;
+        }
+
+        const countryShort = getComponent(ac, 'country', true);
+        const countryLong = getComponent(ac, 'country');
+        const matchedCountry = props.countries?.find(
+            (c) =>
+                c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
+                c.name?.toLowerCase() === countryLong?.toLowerCase()
         );
-        if (pc) postcode.value = pc;
-    }
-
-    const countryShort = getComponent(ac, 'country', true);
-    const countryLong = getComponent(ac, 'country');
-    const matchedCountry = props.countries?.find(
-        (c) =>
-            c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
-            c.name?.toLowerCase() === countryLong?.toLowerCase()
-    );
-    if (matchedCountry) {
-        countryId.value = matchedCountry.id;
-        await loadStates(matchedCountry.id);
-        const { name: stateName, short: stateShort } = getStateComponent(ac);
-        const matchedState = states.value.find(
-            (s) =>
-                (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
-                (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
-                (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
-                (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
-        );
-        stateId.value = matchedState?.id ?? null;
-    } else {
-        countryId.value = null;
-        stateId.value = null;
-    }
+        if (matchedCountry) {
+            countryId.value = matchedCountry.id;
+            await loadStates(matchedCountry.id);
+            const { name: stateName, short: stateShort } = getStateComponent(ac);
+            const matchedState = states.value.find(
+                (s) =>
+                    (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
+                    (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
+                    (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
+                    (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
+            );
+            stateId.value = matchedState?.id ?? null;
+        } else {
+            countryId.value = null;
+            stateId.value = null;
+        }
     } finally {
         isFillingFromApi.value = false;
     }
@@ -249,53 +249,53 @@ async function fillFromGeocoderResult(result: google.maps.GeocoderResult) {
     try {
         const ac = result.address_components || [];
 
-    const streetNumber = getComponent(ac, 'street_number');
-    const route = getComponent(ac, 'route');
-    const fullAddress =
-        result.formatted_address ||
-        [streetNumber, route].filter(Boolean).join(' ') ||
-        street.value;
-    street.value = fullAddress;
+        const streetNumber = getComponent(ac, 'street_number');
+        const route = getComponent(ac, 'route');
+        const fullAddress =
+            result.formatted_address ||
+            [streetNumber, route].filter(Boolean).join(' ') ||
+            street.value;
+        street.value = fullAddress;
 
-    city.value = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']) || city.value;
-    postcode.value = getPostcode(ac) || postcode.value;
+        city.value = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']) || city.value;
+        postcode.value = getPostcode(ac) || postcode.value;
 
-    // If postcode missing, hit Geocoder API with coordinates and address
-    if (!postcode.value && result.geometry?.location) {
-        const loc = result.geometry.location;
-        const pc = await fetchPostcodeFromCoordinates(loc.lat(), loc.lng(), result.formatted_address || street.value);
-        if (pc) postcode.value = pc;
-    }
+        // If postcode missing, hit Geocoder API with coordinates and address
+        if (!postcode.value && result.geometry?.location) {
+            const loc = result.geometry.location;
+            const pc = await fetchPostcodeFromCoordinates(loc.lat(), loc.lng(), result.formatted_address || street.value);
+            if (pc) postcode.value = pc;
+        }
 
-    const countryShort = getComponent(ac, 'country', true);
-    const countryLong = getComponent(ac, 'country');
-    const matchedCountry = props.countries?.find(
-        (c) =>
-            c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
-            c.name?.toLowerCase() === countryLong?.toLowerCase()
-    );
-    if (matchedCountry) {
-        countryId.value = matchedCountry.id;
-        await loadStates(matchedCountry.id);
-        const { name: stateName, short: stateShort } = getStateComponent(ac);
-        const matchedState = states.value.find(
-            (s) =>
-                (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
-                (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
-                (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
-                (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
+        const countryShort = getComponent(ac, 'country', true);
+        const countryLong = getComponent(ac, 'country');
+        const matchedCountry = props.countries?.find(
+            (c) =>
+                c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
+                c.name?.toLowerCase() === countryLong?.toLowerCase()
         );
-        stateId.value = matchedState?.id ?? null;
-    } else {
-        countryId.value = null;
-        stateId.value = null;
-    }
+        if (matchedCountry) {
+            countryId.value = matchedCountry.id;
+            await loadStates(matchedCountry.id);
+            const { name: stateName, short: stateShort } = getStateComponent(ac);
+            const matchedState = states.value.find(
+                (s) =>
+                    (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
+                    (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
+                    (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
+                    (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
+            );
+            stateId.value = matchedState?.id ?? null;
+        } else {
+            countryId.value = null;
+            stateId.value = null;
+        }
 
-    // If geometry is available, capture coordinates
-    if (result.geometry?.location) {
-        latitude.value = result.geometry.location.lat();
-        longitude.value = result.geometry.location.lng();
-    }
+        // If geometry is available, capture coordinates
+        if (result.geometry?.location) {
+            latitude.value = result.geometry.location.lat();
+            longitude.value = result.geometry.location.lng();
+        }
     } finally {
         isFillingFromApi.value = false;
     }
@@ -545,9 +545,9 @@ const saveAddress = async () => {
                 'Accept': 'application/json',
             },
         });
-        
+
         toast('Address saved successfully', 'success');
-        
+
         // Reload page to get updated data and refresh profile completion banner
         router.reload({ only: ['address', 'profileCompletion'] });
     } catch (error: any) {
@@ -564,16 +564,12 @@ const saveAddress = async () => {
         <form class="space-y-3" @submit.prevent="saveAddress">
             <!-- Street -->
             <div>
-                <label for="street" class="block text-nsmall font-medium text-black-light mb-2">Street</label>
-                <div class="relative">
-                    <input id="street" v-model="street" type="text" ref="addressSearchInput" autocomplete="off"
-                        placeholder="Search address (postcode & city auto-fill)"
-                        class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                <div class="flex items-center justify-between mb-1 ">
+                    <label for="street" class="block text-nsmall font-medium text-black-light ">Street</label>
                     <button type="button" @click="useCurrentLocation" :disabled="!googlePlaceApiKey || isLocating"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="text-small text-gray-lighter hover:text-black-light flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
                         {{ isLocating ? 'Locating...' : 'Use current location' }}
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path
                                 d="M13.5 7H12.0556M12.0556 7C12.0556 8.34093 11.5233 9.62659 10.5751 10.5748C9.62693 11.5229 8.34093 12.0556 7 12.0556M12.0556 7C12.0556 5.65907 11.5233 4.37272 10.5751 3.42454C9.62693 2.47637 8.34093 1.94437 7 1.94437M7 0.5V1.94437M7 1.94437C5.65916 1.94437 4.37324 2.47633 3.42513 3.42444C2.47701 4.37256 1.94437 5.65848 1.94437 6.99932C1.94437 8.34015 2.47701 9.62607 3.42513 10.5742C4.37324 11.5223 5.65916 12.0556 7 12.0556M0.5 7H1.94437M7 13.5V12.0556"
                                 stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
@@ -582,6 +578,11 @@ const saveAddress = async () => {
                                 stroke="#8596A6" stroke-miterlimit="10" stroke-linecap="round" />
                         </svg>
                     </button>
+                </div>
+                <div class="relative">
+                    <input id="street" v-model="street" type="text" ref="addressSearchInput" autocomplete="off"
+                        placeholder="Search address (postcode & city auto-fill)"
+                        class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <p v-if="googlePlaceApiKey" class="mt-1 text-xs text-gray-lighter">
                     Search or use current location to auto-fill postcode, city and coordinates.
@@ -594,15 +595,13 @@ const saveAddress = async () => {
             <!-- Postcode and City (auto-filled from Google API or enter manually) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="postcode" class="block text-nsmall font-medium text-black-light mb-2">Postcode</label>
-                    <input id="postcode" v-model="postcode" type="text"
-                        placeholder="Auto-filled or enter manually"
+                    <label for="postcode" class="block text-nsmall font-medium text-black-light mb-1">Postcode</label>
+                    <input id="postcode" v-model="postcode" type="text" placeholder="Auto-filled or enter manually"
                         class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <div>
-                    <label for="city" class="block text-nsmall font-medium text-black-light mb-2">City</label>
-                    <input id="city" v-model="city" type="text"
-                        placeholder="Auto-filled or enter manually"
+                    <label for="city" class="block text-nsmall font-medium text-black-light mb-1">City</label>
+                    <input id="city" v-model="city" type="text" placeholder="Auto-filled or enter manually"
                         class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
             </div>
@@ -610,7 +609,7 @@ const saveAddress = async () => {
             <!-- Country and State -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="country" class="block text-nsmall font-medium text-black-light mb-2">Country</label>
+                    <label for="country" class="block text-nsmall font-medium text-black-light mb-1">Country</label>
                     <select id="country" v-model="countryId"
                         class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent">
                         <option :value="null">Select Country</option>
@@ -620,7 +619,7 @@ const saveAddress = async () => {
                     </select>
                 </div>
                 <div>
-                    <label for="state" class="block text-nsmall font-medium text-black-light mb-2">State</label>
+                    <label for="state" class="block text-nsmall font-medium text-black-light mb-1">State</label>
                     <select id="state" v-model="stateId" :disabled="!countryId || isLoadingStates"
                         class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed">
                         <option :value="null">Select State</option>
@@ -633,14 +632,15 @@ const saveAddress = async () => {
 
             <!-- Website -->
             <div>
-                <label for="website" class="block text-nsmall font-medium text-black-light mb-2">Website</label>
+                <label for="website" class="block text-nsmall font-medium text-black-light mb-1">Website</label>
                 <input id="website" v-model="website" type="url"
                     class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
             </div>
 
             <!-- Contact Number -->
             <div>
-                <label for="phone_number" class="block text-nsmall font-medium text-black-light mb-2">Contact Number</label>
+                <label for="phone_number" class="block text-nsmall font-medium text-black-light mb-1">Contact
+                    Number</label>
                 <input id="phone_number" v-model="phoneNumber" type="tel"
                     class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent"
                     placeholder="Enter your contact number" />

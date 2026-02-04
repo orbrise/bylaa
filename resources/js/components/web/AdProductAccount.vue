@@ -148,7 +148,7 @@ const processedPackages = computed(() => {
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(pkg)"
-                                    :class="[pkg.type === 'pole' ? 'w-4 h-4 ml-1.5' : 'w-7 h-7', 'rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden']">
+                                    :class="[pkg.type === 'pole' ? 'w-5 h-5' : 'w-5 h-5', '  rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden']">
                                     <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
                                         class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)"

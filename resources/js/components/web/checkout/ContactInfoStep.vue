@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/default/InputError.vue';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 
 interface Emirate {
     id: number;
@@ -30,6 +31,7 @@ interface Props {
     emirates?: Emirate[];
     countries?: Country[];
     errors?: Record<string, string>;
+    loading?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -37,6 +39,7 @@ const props = withDefaults(defineProps<Props>(), {
     emirates: () => [],
     countries: () => [],
     errors: () => ({}),
+    loading: false,
 });
 
 const emit = defineEmits<{
@@ -179,9 +182,14 @@ const canProceed = computed(() => {
 
         <!-- Next Button -->
         <div class="mt-9 flex justify-center">
-            <button @click="handleNext" :disabled="!canProceed"
-                class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all  focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
-                Select payment method
+            <button @click="handleNext" :disabled="!canProceed || loading"
+                class="px-10 py-2.5 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center min-w-[200px] gap-2"
+                :class="[
+                    (canProceed || loading) ? 'bgc-green' : 'bg-gray-300',
+                    { 'cursor-not-allowed opacity-80': !canProceed || loading }
+                ]">
+                <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                <span>Select payment method</span>
             </button>
         </div>
     </div>

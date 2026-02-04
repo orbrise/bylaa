@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/default/InputError.vue';
@@ -44,6 +45,7 @@ interface Props {
     emirates?: Emirate[];
     countries?: Country[];
     errors?: Record<string, string>;
+    loading?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -52,6 +54,7 @@ const props = withDefaults(defineProps<Props>(), {
     emirates: () => [],
     countries: () => [],
     errors: () => ({}),
+    loading: false,
 });
 
 const emit = defineEmits<{
@@ -174,7 +177,7 @@ const canProceed = computed(() => {
                                 'relative border-2 rounded-lg transition-all cursor-pointer bg-light-blue/20',
                                 selectedAddressId === address.id
                                     ? 'border-blue-500'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                    : 'border-gray-200'
                             ]">
                             <!-- Note: bg-light-blue/20 is a guess, if not present I might need to check app.css or use a known one. Reference image background looks very light gray/blue/white.
                               Actually reference shows bg-[#F9FBFC] or similar. Let's stick to border and standard bg for now unless specified.
@@ -209,9 +212,14 @@ const canProceed = computed(() => {
 
                 </div>
                 <div class="flex justify-center mt-10 mx-auto">
-                    <button @click="handleNext" :disabled="!canProceed"
-                        class="px-8 py-3 bg-gray-200  disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-white bgc-green font-medium rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center">
-                        Select this address
+                    <button @click="handleNext" :disabled="!canProceed || loading"
+                        class="px-8 py-3 text-white font-medium rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center flex items-center justify-center gap-2"
+                        :class="[
+                            (canProceed || loading) ? 'bgc-green' : 'bg-gray-200',
+                            { 'cursor-not-allowed opacity-80': !canProceed || loading }
+                        ]">
+                        <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                        <span>Select this address</span>
                     </button>
                 </div>
             </div>
@@ -325,9 +333,14 @@ const canProceed = computed(() => {
 
                 <!-- Next Button -->
                 <div class="mt-9 flex justify-center">
-                    <button @click="handleNext" :disabled="!canProceed"
-                        class="px-10 py-2.5 bgc-green  disabled:bg-gray-300 disabled:cursor-not-allowed text-white  rounded-md transition-all  focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
-                        Select payment method
+                    <button @click="handleNext" :disabled="!canProceed || loading"
+                        class="px-10 py-2.5 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center gap-2 min-w-[200px]"
+                        :class="[
+                            (canProceed || loading) ? 'bgc-green' : 'bg-gray-300',
+                            { 'cursor-not-allowed opacity-80': !canProceed || loading }
+                        ]">
+                        <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                        <span>Select payment method</span>
                     </button>
                 </div>
             </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import InputError from '@/components/default/InputError.vue';
 import CartSummary from './CartSummary.vue';
 import BillingAddressDisplay from './BillingAddressDisplay.vue';
@@ -64,6 +65,7 @@ interface Props {
         packages: any[];
     };
     errors?: Record<string, string>;
+    loading?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -75,6 +77,7 @@ const props = withDefaults(defineProps<Props>(), {
     walletCurrency: 'AED',
     addressInfo: () => ({}),
     errors: () => ({}),
+    loading: false,
 });
 
 const walletBalanceDisplay = computed(() => props.walletBalance ?? 0);
@@ -94,6 +97,7 @@ const emit = defineEmits<{
 
 const selectedMethod = ref(props.formData?.paymentMethod || '');
 const selectedCard = ref(props.formData?.selectedCard || '');
+const showUploadModal = ref(false);
 
 const paymentMethods = ref<PaymentMethod[]>([
     {
@@ -293,13 +297,16 @@ const canProceed = computed(() => {
 
                 <!-- Pay Now Button (enabled only when payment method selected and valid) -->
                 <div class="my-12 flex justify-center">
-                    <button @click="handleNext" :disabled="!canProceed" :class="[
-                        'w-full py-2 font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-offset-2',
-                        canProceed
-                            ? 'bgc-green text-white focus:ring-green-500 cursor-pointer'
-                            : 'bg-gray-200 text-gray-400 cursor-not-allowed focus:ring-gray-300'
-                    ]">
-                        Pay now
+                    <button @click="handleNext" :disabled="!canProceed || loading"
+                        class="w-full py-2 font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-offset-2 flex items-center justify-center gap-2"
+                        :class="[
+                            (canProceed || loading)
+                                ? 'bgc-green text-white focus:ring-green-500 cursor-pointer'
+                                : 'bg-gray-200 text-gray-400 cursor-not-allowed focus:ring-gray-300',
+                            { 'opacity-80': loading }
+                        ]">
+                        <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                        <span>Pay now</span>
                     </button>
                 </div>
 

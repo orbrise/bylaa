@@ -65,9 +65,9 @@ const isSaving = ref(false);
 
 const saveProfileDetails = async () => {
     if (isSaving.value) return;
-    
+
     isSaving.value = true;
-    
+
     try {
         const response = await axios.post(route('my-account.settings.profile'), {
             about: aboutText.value,
@@ -75,9 +75,9 @@ const saveProfileDetails = async () => {
             display_european_dispute: displayEuropeanDispute.value,
             share_favorites: showFavourites.value,
         });
-        
+
         toast('Profile details updated successfully', 'success');
-        
+
         // Reload page to get updated data and refresh profile completion banner
         router.reload({ only: ['user', 'profileCompletion'] });
     } catch (error: any) {
@@ -123,16 +123,16 @@ const saveProfileDetails = async () => {
                     a commercial advertiser?More info
                 </p>
                 <div class="flex justify-between items-center gap-3 bg-gray-50 py-4 px-2 rounded-md">
-                    <label for="displayDispute" class="text-small text-gray-normal">
+                    <label for="displayDispute" class="text-small text-gray-normal w-md">
                         Display link to European Online Dispute Resolution platform (ODR) in imprint
                     </label>
                     <label class="relative inline-flex cursor-pointer items-center">
                         <input v-model="displayEuropeanDispute" type="checkbox" class="peer sr-only" />
-                        <div class="peer h-6 w-11 rounded-full transition-colors peer-focus:outline-none"
-                            :class="displayEuropeanDispute ? 'bgc-green' : 'bgc-gray-dark'">
+                        <div class="peer h-5 w-8.5 rounded-full transition-colors peer-focus:outline-none"
+                            :class="displayEuropeanDispute ? 'bgc-green' : 'bg-gray-200'">
                         </div>
                         <div
-                            class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
+                            class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-3.5">
                         </div>
                     </label>
                 </div>
@@ -146,11 +146,11 @@ const saveProfileDetails = async () => {
                 <p class="text-small text-gray-normal">My favourites ads are visible to other Bylaa users</p>
                 <label class="relative inline-flex cursor-pointer items-center">
                     <input v-model="showFavourites" type="checkbox" class="peer sr-only" />
-                    <div class="peer h-6 w-11 rounded-full transition-colors peer-focus:outline-none"
-                        :class="showFavourites ? 'bgc-green' : 'bgc-gray-dark'">
+                    <div class="peer h-5 w-8.5 rounded-full transition-colors peer-focus:outline-none"
+                        :class="showFavourites ? 'bgc-green' : 'bg-gray-200'">
                     </div>
                     <div
-                        class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
+                        class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-3.5">
                     </div>
                 </label>
             </div>
@@ -165,4 +165,3 @@ const saveProfileDetails = async () => {
         </div>
     </div>
 </template>
-

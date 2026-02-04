@@ -185,10 +185,14 @@
 
                 <!-- Proceed Button -->
                 <div class="mt-4 mb-4 text-center">
-                    <button @click="openBoostModal" :disabled="!hasSelectedPackages"
-                        class="rounded-sm w-52 py-1 text-normal font-medium text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
-                        :class="hasSelectedPackages ? 'bgc-light-purple hover:from-purple-700 hover:to-blue-700' : 'bg-gray-400'">
-                        Proceed
+                    <button @click="openBoostModal" :disabled="!hasSelectedPackages || isProceedLoading"
+                        class="rounded-sm w-52 py-1.5 text-normal font-medium text-white transition-all disabled:cursor-not-allowed flex items-center justify-center gap-2 mx-auto"
+                        :class="[
+                            hasSelectedPackages ? 'bgc-light-purple hover:bg-[#707DF0]' : 'bg-gray-400',
+                            { 'opacity-80': isProceedLoading }
+                        ]">
+                        <ButtonLoader v-if="isProceedLoading" color="#fff" style="transform: scale(0.6);" />
+                        <span>Proceed</span>
                     </button>
                 </div>
 
@@ -390,6 +394,7 @@ const promotionPrices = ref<Record<number, number>>({})
 const selectedPromotionPackages = ref<Record<number, boolean>>({})
 
 // Boost packages modal
+const isProceedLoading = ref(false)
 const showBoostModal = ref(false)
 const selectedBoostPackages = ref<Record<number, boolean>>({})
 const selectedPackageTitle = ref('Package')
@@ -563,11 +568,15 @@ const selectPackage = (pkg: Package) => {
 }
 
 const openBoostModal = () => {
-    if (!hasSelectedPackages.value) {
+    if (!hasSelectedPackages.value || isProceedLoading.value) {
         return
     }
-    selectedPackageTitle.value = getSelectedPackageTitle()
-    showBoostModal.value = true
+    isProceedLoading.value = true
+    setTimeout(() => {
+        selectedPackageTitle.value = getSelectedPackageTitle()
+        showBoostModal.value = true
+        isProceedLoading.value = false
+    }, 600)
 }
 
 const closeBoostModal = () => {

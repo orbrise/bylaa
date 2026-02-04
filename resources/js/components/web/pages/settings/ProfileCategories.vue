@@ -50,16 +50,16 @@ const toggleCategory = (categoryId: number) => {
 
 const saveCategories = async () => {
     if (isSaving.value) return;
-    
+
     isSaving.value = true;
-    
+
     try {
         const response = await axios.post(route('my-account.settings.categories'), {
             category_ids: selectedCategories.value,
         });
-        
+
         toast('Profile categories updated successfully', 'success');
-        
+
         // Reload page to get updated data and refresh profile completion banner
         router.reload({ only: ['user', 'categories', 'selectedCategories', 'profileCompletion'] });
     } catch (error: any) {
@@ -87,16 +87,13 @@ const saveCategories = async () => {
                 class="flex items-center justify-between py-4 px-2 bg-gray-50 rounded-md">
                 <span class="text-small text-gray-normal">{{ category.name }}</span>
                 <label class="relative inline-flex cursor-pointer items-center">
-                    <input 
-                        :checked="selectedCategories.includes(category.id)"
-                        @change="toggleCategory(category.id)"
-                        type="checkbox" 
-                        class="peer sr-only" />
-                    <div class="peer h-6 w-11 rounded-full transition-colors peer-focus:outline-none"
-                        :class="selectedCategories.includes(category.id) ? 'bgc-green' : 'bgc-gray-dark'">
+                    <input :checked="selectedCategories.includes(category.id)" @change="toggleCategory(category.id)"
+                        type="checkbox" class="peer sr-only" />
+                    <div class="peer h-5 w-8.5 rounded-full transition-colors peer-focus:outline-none"
+                        :class="selectedCategories.includes(category.id) ? 'bgc-green' : 'bg-gray-200'">
                     </div>
                     <div
-                        class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5">
+                        class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-3.5">
                     </div>
                 </label>
             </div>
@@ -110,4 +107,3 @@ const saveCategories = async () => {
         </div>
     </div>
 </template>
-
