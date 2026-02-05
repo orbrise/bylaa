@@ -56,12 +56,18 @@
           </div>
           <Link 
             :href="route('admin.categories.edit', { category: category.id })"
-            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
+            class="px-4 py-2 text-sm font-meAbu Dhabi
+Ajman
+Dubai
+Sharjahdium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
           >
             Edit Category
           </Link>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:griAbu Dhabi
+Ajman
+Dubai
+Sharjahd-cols-3 gap-6">
           <div>
             <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Slug</label>
             <p class="mt-1 text-sm text-gray-800 dark:text-white/90">{{ category.slug }}</p>

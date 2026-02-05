@@ -75,6 +75,17 @@ class AdminLocationController extends Controller
     }
 
     /**
+     * Toggle country is_top from list.
+     */
+    public function toggleCountryTop(Request $request, Country $country)
+    {
+        $validated = $request->validate(['is_top' => 'required|boolean']);
+        $country->update(['is_top' => $validated['is_top']]);
+
+        return redirect()->back()->with('success', $validated['is_top'] ? 'Country set as top.' : 'Country unset from top.');
+    }
+
+    /**
      * Display states listing for a country.
      */
     public function statesIndex(Request $request, Country $country): Response
@@ -154,6 +165,20 @@ class AdminLocationController extends Controller
 
         return redirect()->route('admin.locations.states.index', $country)
             ->with('success', 'State updated successfully.');
+    }
+
+    /**
+     * Toggle state is_top from list.
+     */
+    public function toggleStateTop(Request $request, Country $country, State $state)
+    {
+        if ($state->country_id !== $country->id) {
+            abort(404);
+        }
+        $validated = $request->validate(['is_top' => 'required|boolean']);
+        $state->update(['is_top' => $validated['is_top']]);
+
+        return redirect()->back()->with('success', $validated['is_top'] ? 'State set as top.' : 'State unset from top.');
     }
 
     /**
@@ -283,6 +308,34 @@ class AdminLocationController extends Controller
     }
 
     /**
+     * Toggle city is_top from list.
+     */
+    public function toggleCityTop(Request $request, Country $country, State $state, City $city)
+    {
+        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+            abort(404);
+        }
+        $validated = $request->validate(['is_top' => 'required|boolean']);
+        $city->update(['is_top' => $validated['is_top']]);
+
+        return redirect()->back()->with('success', $validated['is_top'] ? 'City set as top.' : 'City unset from top.');
+    }
+
+    /**
+     * Toggle city is_popular from list.
+     */
+    public function toggleCityPopular(Request $request, Country $country, State $state, City $city)
+    {
+        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+            abort(404);
+        }
+        $validated = $request->validate(['is_popular' => 'required|boolean']);
+        $city->update(['is_popular' => $validated['is_popular']]);
+
+        return redirect()->back()->with('success', $validated['is_popular'] ? 'City set as popular.' : 'City unset from popular.');
+    }
+
+    /**
      * Display city areas for a city.
      */
     public function cityAreasIndex(Request $request, Country $country, State $state, City $city): Response
@@ -365,6 +418,20 @@ class AdminLocationController extends Controller
 
         return redirect()->route('admin.locations.city-areas.index', [$country, $state, $city])
             ->with('success', 'City area updated successfully.');
+    }
+
+    /**
+     * Toggle city area is_popular from list.
+     */
+    public function toggleCityAreaPopular(Request $request, Country $country, State $state, City $city, CityArea $cityArea)
+    {
+        if ($cityArea->city_id !== $city->id) {
+            abort(404);
+        }
+        $validated = $request->validate(['is_popular' => 'required|boolean']);
+        $cityArea->update(['is_popular' => $validated['is_popular']]);
+
+        return redirect()->back()->with('success', $validated['is_popular'] ? 'Area set as popular.' : 'Area unset from popular.');
     }
 
     /**

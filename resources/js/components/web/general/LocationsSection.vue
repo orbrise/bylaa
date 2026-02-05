@@ -1,67 +1,24 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
-import { asset } from '@/lib/utils';
+import { computed, ref, watch, onMounted } from 'vue';
+import { fetchLocationsSection } from '@/api/locationsSection';
+import type { LocationItem } from '@/api/locationsSection';
 
 /* -------------------- PROPS -------------------- */
 interface Props {
-    topLocations?: string[];
-    otherPopularLocations?: string[];
-    alphabetLocations?: Record<string, string[]>;
     padding?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    topLocations: () => [
-        'Abu Dhabi',
-        'Ajman',
-        'Dubai',
-        'Sharjah',
-    ],
-    otherPopularLocations: () => [
-        'Al Ain',
-        'Al Jazirah',
-        'Furairah',
-        'Kalba',
-        'Khor Fakkan',
-        'Madinat Zayid',
-        'Ras al-Khaimah',
-        'Umm al-Quwain',
-        'Zubarah',
-
-    ],
-    alphabetLocations: () => ({
-        A: ['Abdullapuram', 'Adambakkam', 'Adoni', 'Adugodi', 'Aduturai'],
-        B: ['Bangalore', 'Baroda', 'Bhopal', 'Bhubaneswar', 'Bikaner'],
-        C: ['Chennai', 'Coimbatore', 'Chandigarh'],
-        D: ['Delhi', 'Dehradun', 'Dhanbad'],
-        E: ['Erode'],
-        F: ['Faridabad'],
-        G: ['Gurgaon', 'Ghaziabad'],
-        H: ['Hyderabad,', 'Hosur', 'Hubli'],
-        I: ['Indore', 'Irinjalakuda'],
-        J: ['Jaipur', 'Jabalpur', 'Jalandhar'],
-        K: ['Kochi', 'Kolkata', 'Kanpur', 'Kalyan-Dombivli', 'Kozhikode'],
-        L: ['Lucknow', 'Ludhiana'],
-        M: ['Mumbai', 'Madurai', 'Meerut'],
-        N: ['New Delhi', 'Noida', 'Nashik', 'Nagpur', 'Navi Mumbai'],
-        O: ['Ongole'],
-        P: ['Pune', 'Patna', 'Panaji', 'Pimpri-Chinchwad'],
-        Q: ['Quilon'],
-        R: ['Raipur', 'Rajkot', 'Ranchi'],
-        S: ['Surat', 'Salem', 'Srinagar', 'Solapur'],
-        T: ['Thane', 'Trichy', 'Trivandrum', 'Tiruppur'],
-        U: ['Udupi', 'Ujjain'],
-        V: ['Vadodara', 'Varanasi', 'Vasai-Virar'],
-        W: ['Warangal'],
-        X: ['Xalxo'],
-        Y: ['Yamunanagar', 'Yavatmal'],
-        Z: ['Zirakpur', 'Zunheboto'],
-    }),
     padding: true,
 });
 
-/* -------------------- STATE -------------------- */
+/* -------------------- STATE (loaded from API) -------------------- */
+const topLocations = ref<LocationItem[]>([]);
+const otherPopularLocations = ref<LocationItem[]>([]);
+const alphabetLocations = ref<Record<string, LocationItem[]>>({});
+const loading = ref(true);
+
 const showAlphabetSection = ref(false);
 const selectedLetters = ref<string[]>([]);
 const openAccordions = ref<Record<string, boolean>>({});
@@ -73,7 +30,29 @@ const alphabet = [
 ];
 
 /* -------------------- COMPUTED -------------------- */
-const allLettersWithLocations = computed(() => Object.keys(props.alphabetLocations));
+const allLettersWithLocations = computed(() => Object.keys(alphabetLocations.value));
+
+/* -------------------- LOAD DATA -------------------- */
+onMounted(async () => {
+    try {
+        const data = await fetchLocationsSection();
+        topLocations.value = data.topLocations;
+        otherPopularLocations.value = data.otherPopularLocations;
+        alphabetLocations.value = data.alphabetLocations;
+        Object.keys(data.alphabetLocations).forEach((letter) => {
+            openAccordions.value[letter] = true;
+        });
+    } catch {
+        topLocations.value = [];
+        otherPopularLocations.value = [];
+        alphabetLocations.value = {};
+    } finally {
+        loading.value = false;
+    }
+});
+
+const locationHref = (item: LocationItem) =>
+    `/location/${item.slug || item.name.toLowerCase().replace(/\s+/g, '-')}`;
 
 /* -------------------- WATCHERS -------------------- */
 // When section opens → open ALL accordions
@@ -137,14 +116,18 @@ const toggleAccordion = (letter: string) => {
         </h2>
 
         <hr class="mb-4 text-gray-200" />
-        <div class="  mb-8 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 md:gap-y-5 lg:gap-x-5 sm:grid-cols-3 lg:grid-cols-4  ">
+        <div v-if="loading" class="mb-8 text-sm text-gray-500 dark:text-gray-400">Loading locations...</div>
+        <div
+            v-else
+            class="  mb-8 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 md:gap-y-5 lg:gap-x-5 sm:grid-cols-3 lg:grid-cols-4  "
+        >
             <Link
                 v-for="location in topLocations"
-                :key="location"
-                :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
+                :key="location.slug || location.name"
+                :href="locationHref(location)"
                 class="text-small text-pcity   hover:underline"
             >
-                {{ location }}
+                {{ location.name }}
             </Link>
         </div>
 
@@ -156,13 +139,57 @@ const toggleAccordion = (letter: string) => {
         <div class=" pb-2 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 lg:gap-x-16 lg:gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
             <Link
                 v-for="location in otherPopularLocations"
-                :key="location"
+                :key="location.slug || location.name"
                 class="text-small text-pcity   hover:underline"
-                :href="`/location/${location.toLowerCase().replace(/\s+/g, '-')}`"
+                :href="locationHref(location)"
             >
-                {{ location }}
+                {{ location.name }}
             </Link>
         </div>
+
+        <!-- Alphabet Locations (all cities by letter) -->
+        <template v-if="allLettersWithLocations.length > 0">
+            <h2 class="mb-2 pt-6 text-normal font-medium text-bgc-nav">
+                All Locations (A–Z)
+            </h2>
+            <hr class="mb-4 text-gray-200 w-full" />
+            <div class="space-y-3">
+                <div
+                    v-for="letter in allLettersWithLocations"
+                    :key="letter"
+                    class="rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+                >
+                    <button
+                        type="button"
+                        class="flex w-full items-center justify-between px-4 py-2 text-left text-sm font-medium text-bgc-nav hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                        @click="toggleAccordion(letter)"
+                    >
+                        <span>{{ letter }}</span>
+                        <svg
+                            class="h-4 w-4 transition-transform"
+                            :class="{ 'rotate-180': openAccordions[letter] }"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div v-show="openAccordions[letter]" class="border-t border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30">
+                        <div class="flex flex-wrap gap-x-4 gap-y-2 p-3">
+                            <Link
+                                v-for="item in alphabetLocations[letter]"
+                                :key="item.slug || item.name"
+                                :href="locationHref(item)"
+                                class="text-small text-pcity hover:underline"
+                            >
+                                {{ item.name }}
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 
     </div>
 </template>

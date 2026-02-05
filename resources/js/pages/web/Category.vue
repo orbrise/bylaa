@@ -14,7 +14,6 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
-import LocationList from '@/components/web/general/LocationList.vue';
 
 interface Subcategory {
     id: number;
@@ -24,12 +23,6 @@ interface Subcategory {
     color?: string | null;
     description?: string | null;
     children?: Subcategory[];
-}
-
-interface Location {
-    id: number;
-    name: string;
-    slug: string;
 }
 
 interface Props {
@@ -42,14 +35,12 @@ interface Props {
     };
     subcategories?: Subcategory[];
     subcategory_style?: 'thumb' | 'card' | 'itemslist';
-    popularLocations?: Location[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     category: undefined,
     subcategories: () => [],
     subcategory_style: () => 'thumb',
-    popularLocations: () => [],
 });
 
 const { route } = useRoute();
@@ -111,11 +102,7 @@ const isJobsCategory = computed(() => {
                 :category-name="categoryName"
             />
 
-                <PopularLocationList
-                    v-if="isJobsCategory"
-                    :locations="popularLocations"
-                    :padding="false"
-                />
+                <PopularLocationList v-if="isJobsCategory" />
                 <LocationsSection v-if="isRealEstateCategory" :padding="true" />
             </div>
 

@@ -62,9 +62,24 @@
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ area.slug }}</div>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
-                  <span :class="area.is_popular ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
-                    {{ area.is_popular ? 'Yes' : 'No' }}
-                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    :aria-checked="area.is_popular"
+                    :class="[
+                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2',
+                      area.is_popular ? 'bg-success-500' : 'bg-gray-200 dark:bg-gray-700'
+                    ]"
+                    @click="toggleAreaPopular(area)"
+                  >
+                    <span
+                      :class="[
+                        'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition',
+                        area.is_popular ? 'translate-x-5' : 'translate-x-1'
+                      ]"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ area.sort_order }}</div>
@@ -129,9 +144,11 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 import { EditIcon, TrashIcon } from '@/icons'
 
 const { route } = useRoute()
+const { toast } = useSweetAlert()
 
 interface CityArea {
   id: number
@@ -155,6 +172,15 @@ const search = ref(props.filters.search || '')
 const handleSearch = useDebounceFn(() => {
   router.get(route('admin.locations.city-areas.index', { country: props.country.id, state: props.state.id, city: props.city.id }), { search: search.value }, { preserveState: true, preserveScroll: true })
 }, 300)
+
+const toggleAreaPopular = (area: CityArea) => {
+  const newValue = !area.is_popular
+  router.put(route('admin.locations.city-areas.toggle-popular', { country: props.country.id, state: props.state.id, city: props.city.id, cityArea: area.id }), { is_popular: newValue }, {
+    preserveScroll: true,
+    onSuccess: () => toast(newValue ? 'Area set as popular.' : 'Area unset from popular.', 'success'),
+    onError: () => toast('Failed to update.', 'error'),
+  })
+}
 
 const deleteArea = (area: CityArea) => {
   if (confirm(`Are you sure you want to delete ${area.name}?`)) {

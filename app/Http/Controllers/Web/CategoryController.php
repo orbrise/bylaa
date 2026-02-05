@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\City;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -86,18 +85,6 @@ class CategoryController extends Controller
             ];
         });
 
-        // Fetch popular locations (cities)
-        $popularLocations = City::orderBy('sort_order')
-            ->orderBy('name')
-            ->get()
-            ->map(function ($city) {
-                return [
-                    'id' => $city->id,
-                    'name' => $city->name,
-                    'slug' => $city->slug,
-                ];
-            });
-// dd($subcategories);
         return Inertia::render('web/Category', [
             'category' => [
                 'id' => $category->id,
@@ -109,7 +96,6 @@ class CategoryController extends Controller
             ],
             'subcategories' => $subcategories,
             'subcategory_style' => $subcategory_style,
-            'popularLocations' => $popularLocations,
         ]);
     }
 

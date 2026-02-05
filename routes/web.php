@@ -11,12 +11,14 @@ use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\ContactController;
+use App\Http\Controllers\Web\LocationSectionController;
 use App\Http\Controllers\Web\MyWalletController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [WebController::class, 'home'])->name('home');
 Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
+Route::get('/api/locations-section', LocationSectionController::class)->name('api.locations-section');
 
 // Google OAuth (login / register)
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');

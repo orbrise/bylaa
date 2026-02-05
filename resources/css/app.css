@@ -2,6 +2,14 @@
 
 @import 'tw-animate-css';
 
+/* Inter Medium - public/assets/Inter-Medium.otf */
+@font-face {
+    font-family: 'Inter Medium';
+    font-style: normal;
+    font-weight: normal;
+    src: url('/assets/Inter-Medium.otf') format('opentype');
+}
+
 /* Dark mode is permanently disabled - force light mode always - AGGRESSIVE */
 @layer base {
     html {
@@ -113,6 +121,11 @@
 @layer utilities {
     body {
         font-family: 'Inter';
+    }
+
+    /* Web layout: apply Inter Medium from public/assets */
+    .web-layout {
+        font-family: 'Inter Medium', 'Inter', ui-sans-serif, system-ui, sans-serif;
     }
 
     button {

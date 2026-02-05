@@ -1,51 +1,42 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'
+import { fetchLocationsSection } from '@/api/locationsSection'
+import type { LocationItem } from '@/api/locationsSection'
 
-interface Location {
-    id: number
-    name: string
-    slug: string
-}
+/* -------------------- STATE (loaded from API) -------------------- */
+const topLocations = ref<LocationItem[]>([])
+const alphabetLocations = ref<Record<string, LocationItem[]>>({})
+const loading = ref(true)
+
+/* -------------------- LOAD DATA -------------------- */
+onMounted(async () => {
+    try {
+        const data = await fetchLocationsSection()
+        topLocations.value = data.topLocations
+        alphabetLocations.value = data.alphabetLocations
+    } catch {
+        topLocations.value = []
+        alphabetLocations.value = {}
+    } finally {
+        loading.value = false
+    }
+})
+
+const locationHref = (item: LocationItem) =>
+    `/location/${item.slug || item.name.toLowerCase().replace(/\s+/g, '-')}`
 
 /**
- * Locations data
+ * Group locations by first letter (from API alphabetLocations)
  */
-const locations: Location[] = [
-    { id: 1, name: 'Abu Dhabi', slug: 'abu-dhabi' },
-    { id: 2, name: 'Ajman', slug: 'ajman' },
-    { id: 3, name: 'Al Ain', slug: 'al-ain' },
-    { id: 4, name: 'Al Jazirah al Hamra', slug: 'al-jazirah-al-hamra' },
-    { id: 5, name: 'Dubai', slug: 'dubai' },
-    { id: 6, name: 'Fujairah', slug: 'fujairah' },
-    { id: 7, name: 'Kalba', slug: 'kalba' },
-    { id: 8, name: 'Khor Fakkan', slug: 'khor-fakkan' },
-    { id: 9, name: 'Madinat Zayed', slug: 'madinat-zayed' },
-    { id: 10, name: 'Ras al-Khaimah', slug: 'ras-al-khaimah' },
-    { id: 11, name: 'Sharjah', slug: 'sharjah' },
-    { id: 12, name: 'Umm al-Quwain', slug: 'umm-al-quwain' },
-    { id: 13, name: 'Zubarah', slug: 'zubarah' },
-]
-
-/**
- * Group locations by first letter
- */
-const groupedLocations = computed(() => {
-    const groups: Record<string, Location[]> = {}
-
-    locations.forEach(location => {
-        const letter = location.name.charAt(0).toUpperCase()
-        if (!groups[letter]) groups[letter] = []
-        groups[letter].push(location)
-    })
-
-    return Object.keys(groups)
+const groupedLocations = computed(() =>
+    Object.keys(alphabetLocations.value)
         .sort()
         .map(letter => ({
             letter,
-            items: groups[letter],
+            items: alphabetLocations.value[letter] ?? [],
         }))
-})
+)
 </script>
 
 <template>
@@ -55,30 +46,53 @@ const groupedLocations = computed(() => {
             Popular locations
         </h2>
 
-        <!-- Alphabet Groups -->
-        <div class=" border border-gray-normal px-3 pt-8 pb-8 space-y-7     ">
-            <div v-for="group in groupedLocations" :key="group.letter" class="">
-                <!-- Row 1: Locations -->
-                <div class="flex flex-wrap gap-3">
-                    <Link v-for="location in group.items" :key="location.id" :href="`/location/${location.slug}`"
-                        class="rounded-full bgc-gray-light px-3 py-1 text-small text-black-light transition">
-                        {{ location.name }}
+        <div v-if="loading" class="border border-gray-normal px-4 py-8 text-sm text-gray-500">
+            Loading locations...
+        </div>
+        <template v-else>
+            <!-- Top locations (top states) -->
+            <div v-if="topLocations.length > 0" class="border-b border-gray-200 px-4 pb-4">
+                <h3 class="mb-2 text-sm font-medium text-gray-600">Top locations</h3>
+                <div class="flex flex-wrap gap-2">
+                    <Link
+                        v-for="loc in topLocations"
+                        :key="loc.slug || loc.name"
+                        :href="locationHref(loc)"
+                        class="rounded-full bgc-gray-light px-3 py-1 text-small text-black-light transition hover:underline"
+                    >
+                        {{ loc.name }}
                     </Link>
                 </div>
+            </div>
 
-                <!-- Row 2: Divider + Alphabet -->
-                <div class="relative flex items-center">
-                    <div class="flex-1 h-px bg-gray-200"></div>
-
-                    <div
-                        class=" flex h-7 w-7 items-center justify-center rounded-full bgc-black-light text-xsmall font-semibold text-white">
-                        {{ group.letter }}
+            <!-- Alphabet Groups (all cities) -->
+            <div class=" border border-gray-normal px-3 pt-8 pb-8 space-y-7     ">
+                <div v-for="group in groupedLocations" :key="group.letter" class="">
+                    <!-- Row 1: Locations -->
+                    <div class="flex flex-wrap gap-3">
+                        <Link
+                            v-for="location in group.items"
+                            :key="location.slug || location.name"
+                            :href="locationHref(location)"
+                            class="rounded-full bgc-gray-light px-3 py-1 text-small text-black-light transition"
+                        >
+                            {{ location.name }}
+                        </Link>
                     </div>
 
-                    <div class="flex-1 h-px bg-gray-200"></div>
+                    <!-- Row 2: Divider + Alphabet -->
+                    <div class="relative flex items-center">
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                        <div
+                            class=" flex h-7 w-7 items-center justify-center rounded-full bgc-black-light text-xsmall font-semibold text-white"
+                        >
+                            {{ group.letter }}
+                        </div>
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                    </div>
                 </div>
             </div>
-        </div>
+        </template>
 
         <!-- Jobs in Job Market Section -->
         <div class="border border-gray-normal  my-10 p-4">

@@ -155,6 +155,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::post('/countries', [AdminLocationController::class, 'storeCountry'])->name('countries.store');
         Route::get('/countries/{country}/edit', [AdminLocationController::class, 'editCountry'])->name('countries.edit');
         Route::put('/countries/{country}', [AdminLocationController::class, 'updateCountry'])->name('countries.update');
+        Route::put('/countries/{country}/toggle-top', [AdminLocationController::class, 'toggleCountryTop'])->name('countries.toggle-top');
         Route::delete('/countries/{country}', [AdminLocationController::class, 'destroyCountry'])->name('countries.destroy');
 
         // States
@@ -164,6 +165,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::post('/countries/{country}/states', [AdminLocationController::class, 'storeState'])->name('states.store');
         Route::get('/countries/{country}/states/{state}/edit', [AdminLocationController::class, 'editState'])->name('states.edit');
         Route::put('/countries/{country}/states/{state}', [AdminLocationController::class, 'updateState'])->name('states.update');
+        Route::put('/countries/{country}/states/{state}/toggle-top', [AdminLocationController::class, 'toggleStateTop'])->name('states.toggle-top');
         Route::delete('/countries/{country}/states/{state}', [AdminLocationController::class, 'destroyState'])->name('states.destroy');
 
         // Cities (more specific route first to avoid matching conflicts)
@@ -174,6 +176,8 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::post('/countries/{country}/states/{state}/cities/import', [AdminLocationController::class, 'importCities'])->name('cities.import');
         Route::get('/countries/{country}/states/{state}/cities/{city}/edit', [AdminLocationController::class, 'editCity'])->name('cities.edit');
         Route::put('/countries/{country}/states/{state}/cities/{city}', [AdminLocationController::class, 'updateCity'])->name('cities.update');
+        Route::put('/countries/{country}/states/{state}/cities/{city}/toggle-top', [AdminLocationController::class, 'toggleCityTop'])->name('cities.toggle-top');
+        Route::put('/countries/{country}/states/{state}/cities/{city}/toggle-popular', [AdminLocationController::class, 'toggleCityPopular'])->name('cities.toggle-popular');
         Route::delete('/countries/{country}/states/{state}/cities/{city}', [AdminLocationController::class, 'destroyCity'])->name('cities.destroy');
 
         // City Areas
@@ -182,6 +186,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::post('/countries/{country}/states/{state}/cities/{city}/areas', [AdminLocationController::class, 'storeCityArea'])->name('city-areas.store');
         Route::get('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}/edit', [AdminLocationController::class, 'editCityArea'])->name('city-areas.edit');
         Route::put('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'updateCityArea'])->name('city-areas.update');
+        Route::put('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}/toggle-popular', [AdminLocationController::class, 'toggleCityAreaPopular'])->name('city-areas.toggle-popular');
         Route::delete('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'destroyCityArea'])->name('city-areas.destroy');
     });
     

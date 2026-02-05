@@ -1,53 +1,70 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, onMounted } from 'vue';
+import { fetchLocationsSection } from '@/api/locationsSection';
+import type { LocationItem } from '@/api/locationsSection';
 
 /* -------------------- PROPS -------------------- */
 interface Props {
-    emirates?: string[];
     initialShowCount?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    emirates: () => [
-        'Abu Dhabi',
-        'Ajman',
-        'Dubai',
-        'Fujairah',
-        'Ras Al Khaimah',
-        'Sharjah',
-        'Umm Al Quwain',
-    ],
     initialShowCount: 4,
 });
 
-/* -------------------- STATE -------------------- */
+/* -------------------- STATE (loaded from API) -------------------- */
+const emirates = ref<LocationItem[]>([]);
+const loading = ref(true);
 const showMore = ref(false);
+
+/* -------------------- LOAD DATA -------------------- */
+onMounted(async () => {
+    try {
+        const data = await fetchLocationsSection();
+        emirates.value = data.topLocations;
+    } catch {
+        emirates.value = [];
+    } finally {
+        loading.value = false;
+    }
+});
+
+const emirateHref = (item: LocationItem) =>
+    `/location/${item.slug || item.name.toLowerCase().replace(/\s+/g, '-')}`;
 
 /* -------------------- COMPUTED -------------------- */
 const visibleEmirates = computed(() =>
-    showMore.value ? props.emirates : props.emirates.slice(0, props.initialShowCount),
+    showMore.value ? emirates.value : emirates.value.slice(0, props.initialShowCount),
 );
+const hasMore = computed(() => emirates.value.length > props.initialShowCount);
 </script>
 
 <template>
     <div class=" mt-2 rounded-lg bg-white py-4 px-4 ">
-        <h2 class="pb-2 text-normal  font-medium text-bgc-nav ">Emirates</h2>
+        <h2 class="pb-2 text-normal  font-medium text-bgc-nav ">Top Areas</h2>
         <hr class="mb-4 text-gray-200" />
 
-        <div class="grid grid-cols-2  gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
-            <Link
-                v-for="emirate in emirates"
-                :key="emirate"
-                class="text-small pb-4  text-pcity hover:underline"
-                :href="`/emirate/${emirate
-                    .toLowerCase()
-                    .replace(/\s+/g, '-')}`"
+        <div v-if="loading" class="text-sm text-gray-500 dark:text-gray-400">Loading...</div>
+        <template v-else>
+            <div class="grid grid-cols-2  gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+                <Link
+                    v-for="emirate in visibleEmirates"
+                    :key="emirate.slug || emirate.name"
+                    class="text-small pb-4  text-pcity hover:underline"
+                    :href="emirateHref(emirate)"
+                >
+                    {{ emirate.name }}
+                </Link>
+            </div>
+            <button
+                v-if="hasMore && !showMore"
+                type="button"
+                class="mt-2 text-sm font-medium text-brand-500 hover:text-brand-600 hover:underline"
+                @click="showMore = true"
             >
-                {{ emirate }}
-            </Link>
-        </div>
-
-
+                Show more
+            </button>
+        </template>
     </div>
 </template>

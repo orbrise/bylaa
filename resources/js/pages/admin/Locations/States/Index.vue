@@ -65,9 +65,24 @@
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ state.slug }}</div>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
-                  <span :class="state.is_top ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
-                    {{ state.is_top ? 'Yes' : 'No' }}
-                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    :aria-checked="state.is_top"
+                    :class="[
+                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2',
+                      state.is_top ? 'bg-success-500' : 'bg-gray-200 dark:bg-gray-700'
+                    ]"
+                    @click="toggleStateTop(state)"
+                  >
+                    <span
+                      :class="[
+                        'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition',
+                        state.is_top ? 'translate-x-5' : 'translate-x-1'
+                      ]"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ state.sort_order }}</div>
@@ -139,9 +154,11 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 import { ViewListIcon, EditIcon, TrashIcon } from '@/icons'
 
 const { route } = useRoute()
+const { toast } = useSweetAlert()
 
 interface State {
   id: number
@@ -164,6 +181,15 @@ const search = ref(props.filters.search || '')
 const handleSearch = useDebounceFn(() => {
   router.get(route('admin.locations.states.index', { country: props.country.id }), { search: search.value }, { preserveState: true, preserveScroll: true })
 }, 300)
+
+const toggleStateTop = (state: State) => {
+  const newValue = !state.is_top
+  router.put(route('admin.locations.states.toggle-top', { country: props.country.id, state: state.id }), { is_top: newValue }, {
+    preserveScroll: true,
+    onSuccess: () => toast(newValue ? 'State set as top.' : 'State unset from top.', 'success'),
+    onError: () => toast('Failed to update.', 'error'),
+  })
+}
 
 const deleteState = (state: State) => {
   if (confirm(`Are you sure you want to delete ${state.name}?`)) {

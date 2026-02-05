@@ -82,14 +82,44 @@
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ city.slug }}</div>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
-                  <span :class="city.is_top ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
-                    {{ city.is_top ? 'Yes' : 'No' }}
-                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    :aria-checked="city.is_top"
+                    :class="[
+                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2',
+                      city.is_top ? 'bg-success-500' : 'bg-gray-200 dark:bg-gray-700'
+                    ]"
+                    @click="toggleCityTop(city)"
+                  >
+                    <span
+                      :class="[
+                        'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition',
+                        city.is_top ? 'translate-x-5' : 'translate-x-1'
+                      ]"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
-                  <span :class="city.is_popular ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
-                    {{ city.is_popular ? 'Yes' : 'No' }}
-                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    :aria-checked="city.is_popular"
+                    :class="[
+                      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2',
+                      city.is_popular ? 'bg-success-500' : 'bg-gray-200 dark:bg-gray-700'
+                    ]"
+                    @click="toggleCityPopular(city)"
+                  >
+                    <span
+                      :class="[
+                        'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition',
+                        city.is_popular ? 'translate-x-5' : 'translate-x-1'
+                      ]"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ city.sort_order }}</div>
@@ -265,6 +295,24 @@ onMounted(() => {
 const handleSearch = useDebounceFn(() => {
   router.get(route('admin.locations.cities.index', { country: props.country.id, state: props.state.id }), { search: search.value }, { preserveState: true, preserveScroll: true })
 }, 300)
+
+const toggleCityTop = (city: City) => {
+  const newValue = !city.is_top
+  router.put(route('admin.locations.cities.toggle-top', { country: props.country.id, state: props.state.id, city: city.id }), { is_top: newValue }, {
+    preserveScroll: true,
+    onSuccess: () => toast(newValue ? 'City set as top.' : 'City unset from top.', 'success'),
+    onError: () => toast('Failed to update.', 'error'),
+  })
+}
+
+const toggleCityPopular = (city: City) => {
+  const newValue = !(city.is_popular ?? false)
+  router.put(route('admin.locations.cities.toggle-popular', { country: props.country.id, state: props.state.id, city: city.id }), { is_popular: newValue }, {
+    preserveScroll: true,
+    onSuccess: () => toast(newValue ? 'City set as popular.' : 'City unset from popular.', 'success'),
+    onError: () => toast('Failed to update.', 'error'),
+  })
+}
 
 const deleteCity = async (city: City) => {
   const { isConfirmed } = await confirm(`Are you sure you want to delete ${city.name}?`)
