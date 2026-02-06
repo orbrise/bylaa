@@ -18,10 +18,46 @@ const handleSearch = () => {
 </script>
 
 <template>
-    <div class="w-full flex justify-center">
+    <div class="w-full mx-auto flex justify-center">
+        <!-- Mobile Search Bar (only visible on mobile) -->
         <form
             @submit.prevent="handleSearch"
-            class="flex items-center h-12 bg-white rounded-lg shadow-sm md:overflow-hidden md:w-full md:max-w-5xl"
+            class="w-90  md:hidden  mx-auto relative"
+        >
+            <!-- Search Input -->
+            <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="I am looking for..."
+                class="w-full mx-auto px-4 py-2.5 pr-16 text-sm text-gray-400 focus:outline-none placeholder:text-gray-400 rounded-lg border border-gray-200 bg-white"
+            />
+
+            <!-- Search Button -->
+            <button
+                type="submit"
+                class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center w-8.5 h-8 bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg"
+                aria-label="Search"
+            >
+                <svg
+                    class="h-5.5 w-5.5 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z"
+                    />
+                </svg>
+            </button>
+        </form>
+
+        <!-- Desktop Search Bar (hidden on mobile) -->
+        <form
+            @submit.prevent="handleSearch"
+            class="hidden md:flex items-center h-12 bg-white rounded-lg shadow-sm md:overflow-hidden md:w-full md:max-w-5xl"
         >
             <!-- Search Input -->
             <input
@@ -73,7 +109,7 @@ const handleSearch = () => {
                 class="flex items-center justify-center gap-1 px-2 md:px-3 lg:px-5 py-4 md:py-3 lg:py-3 text-large bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg"
             >
                 <svg
-                    class="h-6 w-6  text-white flex-shrink-0"
+                    class="h-6 w-6  text-white shrink-0"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="2"

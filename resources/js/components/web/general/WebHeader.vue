@@ -9,6 +9,7 @@ import RegisterModal from './RegisterModal.vue';
 import WebNavigationBar from './WebNavigationBar.vue';
 import WebSearch from './WebSearch.vue';
 import UserDropdownMenu from './UserDropdownMenu.vue';
+import MobileHeader from './MobileHeader.vue';
 
 const { route } = useRoute();
 
@@ -171,58 +172,14 @@ const selectCountry = (country: string) => {
 <template>
     <header class="sticky top-0 z-[1000] bg-white">
         <!-- Top Header Bar -->
-        <div class="container mx-auto myboxpd py-2  border-b border-gray-500/20">
-            <!-- Small/Medium simplified header (logo centered + login on right) -->
-            <div class="flex h-14 items-center justify-between xl:hidden">
-
-                <!-- Centered Logo -->
-                <div class="flex w-1/3 justify-left">
-                    <Link :href="route('home')" class="flex items-center">
-                        <div class="relative inline-flex items-center overflow-visible">
-                            <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa"
-                                class="h-9 w-auto object-contain lg:h-10" />
-
-
-                        </div>
-                    </Link>
-                </div>
-
-                <!-- Right: Login / User (small) -->
-                <div class="flex w-1/3 items-center justify-end gap-2 ">
-                    <CartIconLink size="sm" />
-                    <div v-if="isLoggedIn" class="relative">
-                        <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
-                            class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-small px-2 py-1">
-                            <div
-                                class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold text-sm">
-                                {{ userAvatarInitial }}
-
-                            </div>
-                            <svg class="h-3 w-3 text-gray-700 transition-transform"
-                                :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 9l-7 7-7-7" />
-                            </svg>
-
-                        </button>
-                        <UserDropdownMenu :is-open="isUserMenuOpen" :user-name="userName"
-                            :user-avatar-initial="userAvatarInitial" :user-email="userEmail"
-                            @close="isUserMenuOpen = false" />
-                    </div>
-
-                    <div v-else class="flex items-center">
-                        <button @click="openLoginModal"
-                            class="flex items-center space-x-2 rounded-md border border-gray-300 px-3 py-1 text-small text-gray-700 transition-colors hover:bg-gray-50">
-                            <img :src="asset('web/images/login-icon.png')" alt="Login" class="h-5 w-5 shrink-0" />
-                            <span>Login</span>
-                        </button>
-                    </div>
-                </div>
+        <div class="container mx-auto myboxpd py-2 md:border-b border-gray-500/20">
+            <!-- Mobile Header (only visible on mobile screens) -->
+            <div class="md:hidden">
+                <MobileHeader :is-menu-open="isMenuOpen" @toggle-menu="isMenuOpen = !isMenuOpen" />
             </div>
 
-            <!-- Large header (unchanged) -->
-            <div class="hidden h-14 items-center justify-between xl:flex">
+            <!-- Desktop header (visible on md screens and above) -->
+            <div class="hidden md:flex h-14 items-center justify-between">
                 <!-- Logo Section -->
                 <div class="flex items-center space-x-2">
                     <Link :href="route('home')" class="flex items-center space-x-2">
@@ -300,15 +257,7 @@ const selectCountry = (country: string) => {
                         <span>Post free ad</span>
                     </Link>
 
-                    <!-- Mobile Menu Button -->
-                    <button @click="isMenuOpen = !isMenuOpen" class="p-2 text-gray-700 hover:text-blue-600 lg:hidden">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path v-if="!isMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16" />
-                            <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+                    <!-- Mobile Menu Button - Removed, using MobileHeader component instead -->
                 </div>
             </div>
         </div>
@@ -327,7 +276,7 @@ const selectCountry = (country: string) => {
             leave-active-class="transition-all duration-200 ease-in" leave-from-class="opacity-100 translate-y-0"
             leave-to-class="opacity-0 -translate-y-full">
             <div v-show="isSearchBarVisible"
-                class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
+                class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-2 md:py-4">
                 <div class="container mx-auto px-4 sm:px-6 md:px-6 lg:px-18">
                     <div class="overflow-hidden transition-all duration-300 ease-in-out" :class="isSearchBarVisible
                         ? 'max-h-[120px] opacity-100'

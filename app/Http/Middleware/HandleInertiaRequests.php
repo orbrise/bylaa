@@ -72,7 +72,7 @@ class HandleInertiaRequests extends Middleware
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('name')
-                ->get(['id', 'name', 'slug'])
+                ->get(['id', 'name', 'slug', 'icon', 'color'])
                 ->toArray();
 
             $footerSettings = [
@@ -115,32 +115,32 @@ class HandleInertiaRequests extends Middleware
     protected function getRoutes(): array
     {
         $routes = [];
-        
+
         try {
             $routeCollection = Route::getRoutes();
-            
+
             foreach ($routeCollection as $route) {
                 $name = $route->getName();
-                
+
                 // Only include routes that have names
                 if ($name) {
                     // Get the URI template (with placeholders like {slug}, {id}, etc.)
                     $uri = $route->uri();
-                    
+
                     // Ensure URI starts with / if it doesn't already
                     if (!str_starts_with($uri, '/')) {
                         $uri = '/' . $uri;
                     }
-                    
+
                     // Store route name => URI mapping
                     // If duplicate names exist, the last one will override (shouldn't happen with proper naming)
                     $routes[$name] = $uri;
                 }
             }
-            
+
             // Sort routes alphabetically by name for consistency
             ksort($routes);
-            
+
         } catch (\Exception $e) {
             // Log error but continue with empty array
             // Routes will be empty if collection fails, which is better than crashing

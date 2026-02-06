@@ -116,7 +116,7 @@ const handleNavigate = (tab: string) => {
         <div class="w-full">
             <ProfileCompletionBanner v-if="profileCompletion && showBanner && profileCompletion.percentage < 100"
                 :profile-completion="profileCompletion" @close="showBanner = false" @navigate="handleNavigate"
-                class="px-4 py-2" />
+                class="px-4 py-2  md:block hidden" />
         </div>
 
         <div class="flex-1 flex">
