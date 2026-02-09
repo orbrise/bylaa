@@ -45,15 +45,15 @@ const canShowPremiumFeatures = computed(() => {
         <Link :href="`/ad/${ad.slug || ad.id}`"
             class="flex h-[130px] cursor-pointer hover:bg-gray-50 transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
-            <div class="relative w-[130px] h-full flex-shrink-0 p-2">
+            <div class="relative w-[130px] h-full flex-shrink-0 p-1.5 ">
                 <img :src="ad.image" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
                     onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'" />
             </div>
             <!-- Content Section (Right - Flex Grow) -->
-            <div class="flex-1 p-3 pl-0 relative">
+            <div class="flex-1 py-4 pl-1 relative">
 
                 <!-- Package Badge (Top Right) -->
-                <div v-if="activePackage" class="absolute top-2 right-2">
+                <div v-if="activePackage" class="absolute top-1 right-1">
                     <span
                         class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-medium"
                         :style="{
@@ -66,7 +66,7 @@ const canShowPremiumFeatures = computed(() => {
 
                 <div class="pr-16 mt-2"> <!-- Padding right to avoid overlap with badge -->
                     <!-- Title -->
-                    <div class="block text-normal font-medium text-black-light leading-tight mb-1 line-clamp-2">
+                    <div class="text-normal font-medium text-black-light leading-tight mb-1 line-clamp-1">
                         {{ ad.title }}
                     </div>
 

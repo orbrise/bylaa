@@ -108,12 +108,13 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
                     class="flex  items-center gap-2 rounded-sm border border-grey-lightest bg-white px-2  py-1 transition-colors ">
                     <div v-if="hasValidIcon(category.icon)" class="flex items-center justify-center rounded-full p-1.5"
                         :style="{ backgroundColor: category.color || '#f3f4f6' }">
-                        <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
+                        <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-none [&>svg]:text-white"
                             v-html="category.icon"></div>
                     </div>
                     <div v-else class="flex items-center justify-center rounded-full p-1.5 h-6 w-6"
                         :style="{ backgroundColor: category.color || '#f3f4f6' }">
-                        <span class="text-xs font-semibold text-white">{{ category.name ? category.name.charAt(0).toUpperCase() : '' }}</span>
+                        <span class="text-xs font-semibold text-white">{{ category.name ?
+                            category.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <span class="text-nsmall font-medium text-black-light text-center">
                         {{ category.name }}
@@ -145,7 +146,8 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
                     </div>
                     <div v-else class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedSubcategory.color || '#f3f4f6' }">
-                        <span class="text-sm font-semibold text-white">{{ selectedSubcategory.name ? selectedSubcategory.name.charAt(0).toUpperCase() : '' }}</span>
+                        <span class="text-sm font-semibold text-white">{{ selectedSubcategory.name ?
+                            selectedSubcategory.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <div class="flex gap-2 items-center">
                         <span class="text-nlarge font-medium text-black-light">
@@ -189,12 +191,13 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
                     <div v-if="hasValidIcon(selectedCategory.icon)"
                         class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
-                        <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white"
+                        <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-none [&>svg]:text-white"
                             v-html="selectedCategory.icon"></div>
                     </div>
                     <div v-else class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
-                        <span class="text-sm font-semibold text-white">{{ selectedCategory.name ? selectedCategory.name.charAt(0).toUpperCase() : '' }}</span>
+                        <span class="text-sm font-semibold text-white">{{ selectedCategory.name ?
+                            selectedCategory.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <div class="flex gap-2 items-center">
                         <span class="text-nlarge text-black-light">

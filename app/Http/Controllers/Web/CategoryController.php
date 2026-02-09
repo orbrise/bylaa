@@ -24,8 +24,10 @@ class CategoryController extends Controller
             ->where('is_active', true)
             ->with(['activeChildren' => function ($query) {
                 $query->orderBy('sort_order')
+                      ->withCount('ads')
                       ->with(['activeChildren' => function ($subQuery) {
-                          $subQuery->orderBy('sort_order');
+                          $subQuery->orderBy('sort_order')
+                                   ->withCount('ads');
                       }]);
             }])
             ->first();
@@ -76,6 +78,7 @@ class CategoryController extends Controller
                     'color' => $nestedSubcategory->color,
                     'description' => $nestedSubcategory->description,
                     'thumb_image' => $this->getImageUrl($nestedSubcategory->thumb_image),
+                    'ads_count' => $nestedSubcategory->ads_count ?? 0,
                 ];
             })->toArray();
 
@@ -87,6 +90,7 @@ class CategoryController extends Controller
                 'color' => $subcategory->color,
                 'description' => $subcategory->description,
                 'thumb_image' => $this->getImageUrl($subcategory->thumb_image),
+                'ads_count' => $subcategory->ads_count ?? 0,
                 'children' => $nestedSubcategories,
             ];
         });
@@ -125,7 +129,7 @@ class CategoryController extends Controller
         ]);
     }
 
-   
+
 
     /**
      * Get image URL if file exists, otherwise return null.

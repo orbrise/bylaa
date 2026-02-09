@@ -11,6 +11,7 @@ interface Subcategory {
     color?: string | null;
     description?: string | null;
     thumb_image?: string | null;
+    ads_count?: number;
 }
 
 interface Props {
@@ -80,25 +81,63 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
         </div>
 
         <!-- Mobile View - Visible only on mobile -->
-        <div v-if="subcategories.length > 0" class="md:hidden mb-8 px-4 pt-4">
+        <div v-if="subcategories.length > 0" class="md:hidden mb-8 px-4">
+            <!-- Popular Subcategory Section - Only for "Cars" -->
+            <template v-for="subcategory in subcategories" :key="subcategory.id">
+                <Link v-if="subcategory.name.toLowerCase() === 'cars'"
+                    :href="route('categoryListing', { slug: subcategory.slug })"
+                    class="block mb-6 relative overflow-hidden rounded-xl h-48">
+                    <!-- Background Image -->
+                    <div class="absolute inset-0 h-full w-full bg-cover bg-center"
+                        :style="{
+                            backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`
+                        }">
+                    </div>
+
+                    <!-- Gradient Overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-black/20 to-transparent"></div>
+
+                    <!-- Top Popular Badge -->
+                    <div class="absolute top-3 right-3 bgc-yellow-dark px-4 py-1 rounded-full flex items-center gap-1">
+                        <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.90759 0.600006H12.5999V4.29231" stroke="#151515" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12.6 0.600006L7.38459 5.81539C7.29832 5.89996 7.18232 5.94732 7.06151 5.94732C6.94071 5.94732 6.82471 5.89996 6.73844 5.81539L4.61536 3.69231C4.52909 3.60775 4.41309 3.56038 4.29228 3.56038C4.17147 3.56038 4.05548 3.60775 3.96921 3.69231L0.599976 7.06154" stroke="#151515" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+                        <span class="text-xs text-center font-medium text-black"> Popular</span>
+                    </div>
+
+                    <!-- Category Info -->
+                    <div class="absolute bottom-0 left-0 w-full p-4">
+                        <h3 class="text-2xl font-semibold text-white mb-1">
+                            {{ subcategory.name }}
+                        </h3>
+                        <p class="text-sm text-gray-200">
+                            {{ (subcategory.ads_count ?? 43230).toLocaleString() }} active listings
+                        </p>
+                    </div>
+                </Link>
+            </template>
+
             <!-- All Categories Header -->
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-900">All Categories</h2>
-                <Link href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                <h2 class="text-normal text-black-dark">All Categories</h2>
+                <Link href="#" class="text-small text-blue">
                     View as list
                 </Link>
             </div>
 
             <!-- Mobile Subcategories Grid - 2 columns -->
             <div class="grid grid-cols-2 gap-3">
-                <Link v-for="(subcategory, index) in subcategories" :key="subcategory.id"
+                <Link v-for="(subcategory, index) in subcategories.filter(s => s.name.toLowerCase() !== 'cars')"
+                    :key="subcategory.id"
                     :href="route('categoryListing', { slug: subcategory.slug })" :class="[
-                        'group relative overflow-hidden rounded-xl bg-gray-100 shadow-sm transition-all hover:shadow-md h-40',
+                        'group relative overflow-hidden rounded-xl  transition-all  h-40',
                         (index + 1) % 3 === 0 ? 'col-span-2' : 'col-span-1'
                     ]">
 
                     <!-- Background Image -->
-                    <div class="absolute inset-0 h-full w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                    <div class="absolute inset-0 h-full w-full bg-cover bg-center transition-transform duration-500 "
                         :style="{
                             backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`
                         }">
@@ -106,15 +145,16 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
 
                     <!-- Gradient Overlay for text readability -->
                     <div
-                        class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/90 via-black/50 to-transparent">
+                        class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/20 via-black/20 to-transparent">
                     </div>
 
                     <!-- Category Info -->
                     <div class="absolute bottom-0 left-0 w-full p-3">
-                        <h3 class="line-clamp-1 text-base font-bold text-white drop-shadow-md">
+                        <h3 class="line-clamp-1 text-base font-medium text-white ">
                             {{ subcategory.name }}
                         </h3>
-                        <p class="text-xs font-medium text-gray-200 drop-shadow-sm">8,042 ads</p>
+                        <p class="text-xsmall text-gray-200 ">{{ (subcategory.ads_count ?? 0).toLocaleString() }} ads
+                        </p>
                     </div>
                 </Link>
             </div>

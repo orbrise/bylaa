@@ -20,7 +20,7 @@ const toggleMenu = () => {
 </script>
 
 <template>
-    <div class="flex h-12 items-center justify-between px-1 bg-white">
+    <div class="flex h-12 items-center justify-between px-2 bg-white">
         <!-- Left: Hamburger Menu Button -->
         <button @click="toggleMenu" class="p-2 text-gray-700 hover:text-gray-900 transition-colors"
             aria-label="Toggle menu">
@@ -35,7 +35,7 @@ const toggleMenu = () => {
         <div class="flex justify-center">
             <Link :href="route('home')" class="flex items-center">
                 <div class="relative inline-flex items-center overflow-visible">
-                    <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-7 w-auto object-contain" />
+                    <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-6 w-auto object-contain" />
                 </div>
             </Link>
         </div>
@@ -54,8 +54,8 @@ const toggleMenu = () => {
                         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                 </svg>
                 <!-- Notification Badge -->
-                <span
-                    class="absolute right-0 top-0 z-10 flex h-3 w-3 bg-red-500 items-center justify-center rounded-full"></span>
+                <!-- <span
+                    class="absolute right-0 top-0 z-10 flex h-3 w-3 bg-red-500 items-center justify-center rounded-full"></span> -->
             </button>
         </div>
     </div>

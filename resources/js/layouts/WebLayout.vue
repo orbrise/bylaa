@@ -18,11 +18,13 @@ const props = withDefaults(defineProps<{
     showNavbar?: boolean;
     showSearch?: boolean;
     box?: boolean;
+    hideMobileHeader?: boolean;
 }>(), {
     mainClass: ' bgc-white',
     showNavbar: true,
     showSearch: true,
     box: true,
+    hideMobileHeader: false,
 });
 
 const mainClasses = computed(() => props.mainClass);
@@ -110,7 +112,7 @@ const handleNavigate = (tab: string) => {
             <PageLoader />
         </div>
 
-        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" />
+        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" :hide-mobile-header="hideMobileHeader" />
 
         <!-- Profile Completion Banner - Show on all pages after header -->
         <div class="w-full">

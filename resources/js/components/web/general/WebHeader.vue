@@ -16,9 +16,11 @@ const { route } = useRoute();
 const props = withDefaults(defineProps<{
     showNavbar?: boolean;
     showSearch?: boolean;
+    hideMobileHeader?: boolean;
 }>(), {
     showNavbar: true,
     showSearch: true,
+    hideMobileHeader: false,
 });
 
 const page = usePage();
@@ -174,7 +176,7 @@ const selectCountry = (country: string) => {
         <!-- Top Header Bar -->
         <div class="container mx-auto myboxpd py-2 md:border-b border-gray-500/20">
             <!-- Mobile Header (only visible on mobile screens) -->
-            <div class="md:hidden">
+            <div v-if="!hideMobileHeader" class="md:hidden">
                 <MobileHeader :is-menu-open="isMenuOpen" @toggle-menu="isMenuOpen = !isMenuOpen" />
             </div>
 

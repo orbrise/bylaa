@@ -8,6 +8,7 @@ import SubcategorySection from '@/components/web/pages/subcategory/SubcategorySe
 import SubcategoryCardSection from '@/components/web/pages/subcategory/SubcategoryCardSection.vue';
 import SubcategoryItemsListSection from '@/components/web/pages/subcategory/SubcategoryItemsListSection.vue';
 import SubcategoryMobileNavbar from '@/components/web/pages/subcategory/SubcategoryMobileNavbar.vue';
+import CategoryMobileHeader from '@/components/web/pages/subcategory/CategoryMobileHeader.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -67,10 +68,15 @@ const isJobsCategory = computed(() => {
 <template>
 
     <Head :title="`${categoryName} - Subcategories`" />
-    <WebLayout :mainClass="layoutMainClass">
+    <WebLayout :mainClass="layoutMainClass" :hide-mobile-header="true">
+        <!-- Mobile Category Header - Replaces default header above search bar -->
+        <CategoryMobileHeader :category-name="categoryName" />
+
+
+
         <!-- Mobile Category Navbar - Only visible on mobile -->
         <SubcategoryMobileNavbar :current-category-slug="props.category?.slug || ''" />
-        
+
         <div class="container mx-auto py-2">
 
             <!-- Page Header -->
@@ -102,12 +108,8 @@ const isJobsCategory = computed(() => {
                 <LocationsSection v-if="isRealEstateCategory" :padding="true" />
 
                 <!-- Category content (title + description from content table) -->
-                <CategoryDescription
-                    class="mt-6"
-                    :title="categoryContent?.title"
-                    :description="categoryContent?.description"
-                    :content="categoryContent?.content"
-                />
+                <CategoryDescription class="mt-6" :title="categoryContent?.title"
+                    :description="categoryContent?.description" :content="categoryContent?.content" />
             </div>
 
             <!-- Floating Action Button -->

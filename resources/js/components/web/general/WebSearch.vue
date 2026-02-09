@@ -260,6 +260,10 @@ function setLocationFromPlace(place: google.maps.places.PlaceResult) {
     locationLabel.value = place.formatted_address || place.name || 'Location set';
     distanceText.value = 'Near you';
     isLocationPanelOpen.value = false;
+    // Trigger search with new location if there's a query
+    if (searchQuery.value.trim()) {
+        fetchResults();
+    }
 }
 
 function clearLocation() {
@@ -269,6 +273,10 @@ function clearLocation() {
     locationLabel.value = 'Location';
     distanceText.value = '+0 km';
     isLocationPanelOpen.value = false;
+    // Trigger search with cleared location if there's a query
+    if (searchQuery.value.trim()) {
+        fetchResults();
+    }
 }
 
 async function useCurrentLocation() {
@@ -306,6 +314,10 @@ async function useCurrentLocation() {
                     distanceText.value = 'Near you';
                     isLocationPanelOpen.value = false;
                     toast('Location applied', 'success');
+                    // Trigger search with new location if there's a query
+                    if (searchQuery.value.trim()) {
+                        fetchResults();
+                    }
                 } else {
                     searchLat.value = position.coords.latitude;
                     searchLng.value = position.coords.longitude;
@@ -313,6 +325,10 @@ async function useCurrentLocation() {
                     locationLabel.value = 'My location';
                     distanceText.value = 'Near you';
                     isLocationPanelOpen.value = false;
+                    // Trigger search with new location if there's a query
+                    if (searchQuery.value.trim()) {
+                        fetchResults();
+                    }
                 }
             } catch (e: any) {
                 toast(e?.message?.includes('invalid') ? 'Google Maps API key is invalid' : 'Failed to get location', 'error');
@@ -441,62 +457,38 @@ function updateLocationPanelPosition() {
 </script>
 
 <template>
-    <div class="w-full flex justify-center relative">
+    <div class=" w-90 mx-auto md:w-full flex justify-center relative">
         <!-- Click-outside overlay to close results (behind form) -->
-        <div
-            v-if="showResults"
-            class="fixed inset-0 z-[100]"
-            aria-hidden="true"
-            @click="closeResults"
-        />
-        <form
-            @submit.prevent="handleSearchSubmit"
-            class="relative z-[101] flex items-center h-12 bg-white rounded-lg shadow-sm md:w-full md:max-w-5xl md:overflow-visible"
-        >
-            <!-- Search Input (wrapper ref for dropdown positioning) -->
-            <div ref="searchWrapRef" class="flex-1 pl-2 px-1 lg:px-5 relative min-w-0">
-                <input
-                    ref="searchInputRef"
-                    v-model="searchQuery"
-                    type="text"
-                    placeholder="I am looking for..."
+        <div v-if="showResults" class="fixed inset-0 z-[100]" aria-hidden="true" @click="closeResults" />
+        <form @submit.prevent="handleSearchSubmit"
+            class="relative z-[101] border  border-gray-lightest flex items-center gap-2 md:gap-0 h-12 rounded-lg  md:w-full md:max-w-5xl md:overflow-visible w-full">
+            <!-- Mobile: Search Input with separate rounded corners -->
+            <div ref="searchWrapRef" class="flex-1 md:pl-2 md:px-1 lg:px-5 relative min-w-0">
+                <input ref="searchInputRef" v-model="searchQuery" type="text" placeholder="I am looking for..."
                     autocomplete="off"
-                    class="w-full h-full text-medium text-gray-400 focus:outline-none placeholder:text-gray-400 border-0 bg-transparent"
-                    @focus="onSearchFocus"
-                />
+                    class="w-full h-12 md:h-full px-4 md:px-0 text-small md:text-medium text-gray-700 md:text-gray-400 focus:outline-none placeholder:text-gray-400 border-0  md:bg-transparent rounded-lg md:rounded-none "
+                    @focus="onSearchFocus" />
             </div>
 
             <!-- Results dropdown: teleport to body so it is not clipped by header overflow -->
             <Teleport to="body">
                 <Transition name="dropdown">
-                    <div
-                        v-show="showResults && (results.length > 0 || isLoading)"
-                        class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh] overflow-y-auto"
+                    <div v-show="showResults"
+                        class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh]  overflow-y-auto"
                         :style="{
                             top: dropdownPosition.top + 'px',
                             left: dropdownPosition.left + 'px',
                             width: dropdownPosition.width + 'px',
-                        }"
-                    >
+                        }">
                         <div v-if="isLoading" class="p-4 text-center text-gray-500 text-small">Searching...</div>
-                        <template v-else>
-                            <button
-                                v-for="ad in results"
-                                :key="ad.id"
-                                type="button"
+                        <template v-else-if="results.length > 0">
+                            <button v-for="ad in results" :key="ad.id" type="button"
                                 class="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors"
-                                @click="onResultClick(ad)"
-                            >
-                                <img
-                                    v-if="ad.image_url"
-                                    :src="ad.image_url"
-                                    :alt="ad.title"
-                                    class="w-12 h-12 object-cover rounded flex-shrink-0"
-                                />
-                                <div
-                                    v-else
-                                    class="w-12 h-12 rounded bg-gray-200 flex items-center justify-center flex-shrink-0 text-gray-400 text-xsmall"
-                                >
+                                @click="onResultClick(ad)">
+                                <img v-if="ad.image_url" :src="ad.image_url" :alt="ad.title"
+                                    class="w-12 h-12 object-cover rounded flex-shrink-0" />
+                                <div v-else
+                                    class="w-12 h-12 rounded bg-gray-200 flex items-center justify-center flex-shrink-0 text-gray-400 text-xsmall">
                                     No image
                                 </div>
                                 <div class="min-w-0 flex-1">
@@ -510,6 +502,10 @@ function updateLocationPanelPosition() {
                                 </div>
                             </button>
                         </template>
+                        <div v-else class="p-8 text-center">
+                            <p class="text-small font-medium text-gray-700 mb-1">No ads found</p>
+                            <p class="text-xsmall text-gray-500">Try adjusting your search or location</p>
+                        </div>
                     </div>
                 </Transition>
             </Teleport>
@@ -519,21 +515,15 @@ function updateLocationPanelPosition() {
 
             <!-- Location -->
             <div ref="locationTriggerRef" class="hidden md:flex md:items-center md:gap-1 relative">
-                <button
-                    type="button"
-                    @click="isLocationPanelOpen = !isLocationPanelOpen"
-                    class="flex items-center gap-2 md:px-3 lg:pr-25 lg:pl-5 text-gray-400 transition-colors"
-                >
+                <button type="button" @click="isLocationPanelOpen = !isLocationPanelOpen"
+                    class="flex items-center gap-2 md:px-3 lg:pr-20 lg:pl-5 text-gray-400 transition-colors">
                     <img :src="asset('web/images/Location.png')" alt="">
-                    <span class="text-medium text-gray-400 truncate max-w-[140px] lg:max-w-[200px]">{{ locationLabel }}</span>
+                    <span class="text-medium text-gray-400 truncate max-w-[140px] lg:max-w-[200px]">{{ locationLabel
+                    }}</span>
                 </button>
-                <button
-                    v-if="locationLabel !== 'Location'"
-                    type="button"
-                    aria-label="Clear location (show all areas)"
+                <button v-if="locationLabel !== 'Location'" type="button" aria-label="Clear location (show all areas)"
                     class="flex-shrink-0 p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
-                    @click.stop="clearLocation"
-                >
+                    @click.stop="clearLocation">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -541,36 +531,24 @@ function updateLocationPanelPosition() {
                 <!-- Location panel: teleport to body so it appears over all content -->
                 <Teleport to="body">
                     <Transition name="dropdown">
-                        <div
-                            v-show="isLocationPanelOpen"
+                        <div v-show="isLocationPanelOpen"
                             class="fixed w-72 bg-white border border-gray-200 rounded-lg shadow-lg z-[99999] p-3"
                             :style="{
                                 top: locationPanelPosition.top + 'px',
                                 left: locationPanelPosition.left + 'px',
-                            }"
-                        >
+                            }">
                             <p class="text-xsmall text-gray-600 mb-2">Search ads near a location</p>
-                            <input
-                                ref="locationSearchInput"
-                                type="text"
-                                placeholder="Enter city or address..."
-                                class="w-full px-3 py-2 border border-gray-200 rounded text-small mb-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                            />
-                            <button
-                                type="button"
+                            <input ref="locationSearchInput" type="text" placeholder="Enter city or address..."
+                                class="w-full px-3 py-2 border border-gray-200 rounded text-small mb-2 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                            <button type="button"
                                 class="w-full flex items-center justify-center gap-2 px-3 py-2 text-small text-gray-700 bg-gray-100 hover:bg-gray-200 rounded transition-colors disabled:opacity-50"
-                                :disabled="isLocating || !googlePlaceApiKey"
-                                @click="useCurrentLocation"
-                            >
+                                :disabled="isLocating || !googlePlaceApiKey" @click="useCurrentLocation">
                                 <span v-if="isLocating">Getting location...</span>
                                 <span v-else>Use my location</span>
                             </button>
-                            <button
-                                v-if="locationLabel !== 'Location'"
-                                type="button"
+                            <button v-if="locationLabel !== 'Location'" type="button"
                                 class="w-full mt-2 flex items-center justify-center gap-2 px-3 py-2 text-small text-gray-600 hover:text-gray-800 border border-gray-200 hover:bg-gray-50 rounded transition-colors"
-                                @click="clearLocation"
-                            >
+                                @click="clearLocation">
                                 Show all areas
                             </button>
                         </div>
@@ -590,12 +568,12 @@ function updateLocationPanelPosition() {
             <div class="hidden md:block w-px h-8 mx-2 bg-gray-300"></div>
 
             <!-- Search Button -->
-            <button
-                type="submit"
-                class="flex items-center justify-center gap-1 px-2 md:px-3 lg:px-5 py-4 md:py-3 lg:py-3 text-large bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg flex-shrink-0"
-            >
-                <svg class="h-6 w-6 text-white flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
+            <button type="submit"
+                class=" flex items-center justify-center gap-1 h-10 w-10.5 mr-1 md:mr-0 md:h-auto md:w-auto px-4 md:px-3 lg:px-5 py-3 md:py-3 lg:py-3 text-large bgc-search-btn hover:opacity-90 transition-all rounded-xl md:rounded-lg flex-shrink-0 shadow-sm md:shadow-none">
+                <svg class="h-6.5 w-6.5 text-white flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
                 </svg>
                 <span class="hidden md:inline text-lg text-white">Search</span>
             </button>
@@ -608,6 +586,7 @@ function updateLocationPanelPosition() {
 .dropdown-leave-active {
     transition: opacity 0.15s ease, transform 0.15s ease;
 }
+
 .dropdown-enter-from,
 .dropdown-leave-to {
     opacity: 0;

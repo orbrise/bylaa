@@ -36,18 +36,17 @@ const toggleShowAll = () => {
 const getSoftColor = (color: string) => {
     if (!color) return 'rgba(100, 100, 100, 0.1)';
     // If it's hex, add some opacity or use a soft version
-    return `${color}1A`; // 10% opacity
+    return `${color}`; // 10% opacity
 };
 </script>
 
 <template>
     <section class="md:hidden bg-white mb-4">
-        <div class="container mx-auto p-3">
+        <div class="container mx-auto px-3 py-3">
             <!-- Header -->
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center justify-between px-2 mb-4">
                 <h2 class="text-normal  text-black-dark">Browse Categories</h2>
-                <button v-if="hasMoreCategories" @click="toggleShowAll"
-                    class="text-small  text-blue transition-colors">
+                <button v-if="hasMoreCategories" @click="toggleShowAll" class="text-small  text-blue transition-colors">
                     {{ showAllCategories ? 'Show less' : 'See all' }}
                 </button>
             </div>
@@ -59,7 +58,7 @@ const getSoftColor = (color: string) => {
                     <!-- Icon Container -->
                     <div class="w-14 h-14 rounded-2xl flex items-center justify-center transition-transform group-active:scale-95 mb-2"
                         :style="{ backgroundColor: getSoftColor(category.color) }">
-                        <div class="w-8 h-8 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
+                        <div class="w-7 h-7 flex items-center justify-center [&>svg]:w-7 [&>svg]:h-7"
                             v-html="category.icon" :style="{ color: category.color }"></div>
                     </div>
                     <!-- Label -->

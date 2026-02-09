@@ -348,6 +348,9 @@
     .text-light-blue {
         color: #1abcfe;
     }
+    .bgc-yellow-dark {
+        background-color: #FFD014;
+    }
 
     .border-light-blue {
         border-color: #1abcfe;
