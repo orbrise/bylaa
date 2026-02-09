@@ -2,6 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import { isValidSvgIcon, processSvgIcon, darkenColor, hexToRgba } from '@/utils/packageUtils';
@@ -31,6 +32,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { route: getRoute } = useRoute();
+const { toast } = useSweetAlert();
 const showDetails = ref(false);
 const showMenu = ref(false);
 const actionLoading = ref<'deactivate' | 'activate' | null>(null);
@@ -46,6 +48,8 @@ function deactivateAd() {
     const targetUrl = url === '#' ? `/ads/${props.ad.id}/deactivate` : url;
     router.patch(targetUrl, {}, {
         preserveScroll: false,
+        onSuccess: () => toast('Ad deactivated', 'success'),
+        onError: (errors) => toast(Array.isArray(errors?.message) ? errors.message[0] : (errors?.message ?? 'Unable to deactivate ad'), 'error'),
         onFinish: () => { actionLoading.value = null; },
     });
 }
@@ -58,6 +62,8 @@ function activateAd() {
     const targetUrl = url === '#' ? `/ads/${props.ad.id}/activate` : url;
     router.patch(targetUrl, {}, {
         preserveScroll: false,
+        onSuccess: () => toast('Ad activated', 'success'),
+        onError: (errors) => toast(Array.isArray(errors?.message) ? errors.message[0] : (errors?.message ?? 'Unable to activate ad'), 'error'),
         onFinish: () => { actionLoading.value = null; },
     });
 }

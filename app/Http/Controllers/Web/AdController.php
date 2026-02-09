@@ -534,7 +534,7 @@ class AdController extends Controller
      */
     public function deactivate(Request $request, Ad $ad)
     {
-        if ($ad->user_id !== Auth::id()) {
+        if ((int) $ad->user_id != (int) Auth::id()) {
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Unauthorized']);
             }
@@ -562,7 +562,7 @@ class AdController extends Controller
      */
     public function activate(Request $request, Ad $ad)
     {
-        if ($ad->user_id !== Auth::id()) {
+        if ((int) $ad->user_id !== (int) Auth::id()) {
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Unauthorized']);
             }
