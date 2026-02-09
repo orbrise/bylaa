@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import type { FormattedAd } from '@/types';
+import PremiumFeatures from './PremiumFeatures.vue';
+import { computed } from 'vue';
+
+interface SimplePackage {
+    id: number;
+    title: string;
+    icon?: string;
+    slug: string;
+    ribbon_color?: string;
+}
+
+interface Props {
+    ad: FormattedAd & {
+        simple_packages?: SimplePackage[];
+    };
+    showPackages?: boolean;
+    packages?: SimplePackage[];
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    showPackages: true,
+    packages: () => [],
+});
+
+const activePackage = computed(() => {
+    return props.ad.simple_packages && props.ad.simple_packages.length > 0 ? props.ad.simple_packages[0] : null;
+});
+
+// Check if packages are available to show
+const canShowPremiumFeatures = computed(() => {
+    return props.showPackages &&
+        props.packages &&
+        Array.isArray(props.packages) &&
+        props.packages.length > 0 &&
+        !activePackage.value;
+});
+</script>
+
+<template>
+    <!-- Mobile Ad Card - Horizontal Layout -->
+    <div class="bg-white rounded-xl border border-gray-normal mb-4 overflow-hidden">
+        <Link :href="`/ad/${ad.slug || ad.id}`"
+            class="flex h-[130px] cursor-pointer hover:bg-gray-50 transition-colors">
+            <!-- Image Section (Left - Fixed Width) -->
+            <div class="relative w-[130px] h-full flex-shrink-0 p-2">
+                <img :src="ad.image" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
+                    onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'" />
+            </div>
+            <!-- Content Section (Right - Flex Grow) -->
+            <div class="flex-1 p-3 pl-0 relative">
+
+                <!-- Package Badge (Top Right) -->
+                <div v-if="activePackage" class="absolute top-2 right-2">
+                    <span
+                        class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-medium"
+                        :style="{
+                            backgroundColor: (activePackage.ribbon_color || '#FFF4E5') + '40',
+                            color: activePackage.ribbon_color || '#FF8C00'
+                        }">
+                        {{ activePackage.title }}
+                    </span>
+                </div>
+
+                <div class="pr-16 mt-2"> <!-- Padding right to avoid overlap with badge -->
+                    <!-- Title -->
+                    <div class="block text-normal font-medium text-black-light leading-tight mb-1 line-clamp-2">
+                        {{ ad.title }}
+                    </div>
+
+                    <!-- Price -->
+                    <div v-if="ad.price" class="text-nsmall font-medium text-blue mb-2">
+                        {{ ad.price }}
+                    </div>
+                </div>
+
+                <!-- Category & Location (Flows below Price) -->
+                <div class="flex items-center gap-3">
+                    <!-- Category Tag -->
+                    <span
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xsmall font-medium bg-blue-50 text-blue">
+                        {{ ad.category }}
+                    </span>
+
+                    <!-- Location -->
+                    <div class="flex items-center gap-1 text-xsmall text-pcity">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span class="truncate max-w-[80px]">{{ ad.location }}</span>
+                    </div>
+                </div>
+
+                <!-- Favorite Star (Bottom Right) -->
+                <button @click.prevent.stop
+                    class="absolute bottom-3 right-3 text-gray-400 hover:text-yellow-400 transition-colors">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                </button>
+
+            </div>
+        </Link>
+
+        <!-- Premium Features Banner -->
+        <PremiumFeatures v-if="canShowPremiumFeatures" :packages="packages" :ad-id="ad.id" />
+    </div>
+</template>

@@ -42,14 +42,12 @@ const getSoftColor = (color: string) => {
 
 <template>
     <section class="md:hidden bg-white mb-4">
-        <div class="container mx-auto px-5 py-2">
+        <div class="container mx-auto p-3">
             <!-- Header -->
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-normal font-medium text-black-light">Browse Categories</h2>
-                <button
-                    v-if="hasMoreCategories"
-                    @click="toggleShowAll"
-                    class="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                <h2 class="text-normal  text-black-dark">Browse Categories</h2>
+                <button v-if="hasMoreCategories" @click="toggleShowAll"
+                    class="text-small  text-blue transition-colors">
                     {{ showAllCategories ? 'Show less' : 'See all' }}
                 </button>
             </div>
@@ -65,7 +63,7 @@ const getSoftColor = (color: string) => {
                             v-html="category.icon" :style="{ color: category.color }"></div>
                     </div>
                     <!-- Label -->
-                    <span class="text-[11px] font-medium text-gray-700 text-center leading-tight">
+                    <span class="text-xsmall font-medium  text-black-dark text-center leading-tight mt-1">
                         {{ category.name }}
                     </span>
                 </Link>

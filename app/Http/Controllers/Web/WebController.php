@@ -8,6 +8,7 @@ use App\Services\AdService;
 use App\Services\SubscriptionLimitService;
 use App\Services\WishlistService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,7 +25,62 @@ class WebController extends Controller
      */
     public function home(): Response
     {
-        return Inertia::render('web/Home');
+        // Load featured ads (active ads, limit to 3)
+        // Try to get featured ads first, if none, get any active ads
+        $featuredAdsQuery = $this->adService->loadAdsWithRelations([
+            'status' => 'active',
+        ], 3, true); // Load 3 ads with packages
+
+        // Format ads for frontend
+        $featuredAds = collect($featuredAdsQuery->items())->map(function ($ad) {
+            try {
+                return $this->formatAdForFeatured($ad);
+            } catch (\Exception $e) {
+                // Log error but continue
+                Log::warning('Error formatting featured ad: ' . $e->getMessage(), [
+                    'ad_id' => $ad->id ?? null,
+                ]);
+                return null;
+            }
+        })->filter()->values()->toArray(); // Remove null values and reindex
+
+        // Load available packages (simple packages with status = 1)
+        $packages = \App\Models\Package::where('type', 0)
+            ->where('status', 1)
+            ->get()
+            ->map(function ($package) {
+                return [
+                    'id' => $package->id,
+                    'title' => $package->title,
+                    'icon' => $package->icon,
+                    'slug' => $package->slug,
+                    'ribbon_color' => $package->ribbon_color,
+                ];
+            })
+            ->toArray();
+
+        // Load recent ads (active ads, limit to 10 for horizontal scroll)
+        $recentAdsQuery = $this->adService->loadAdsWithRelations([
+            'status' => 'active',
+        ], 10, false); // Load 10 ads without packages
+
+        // Format recent ads for frontend
+        $recentAds = collect($recentAdsQuery->items())->map(function ($ad) {
+            try {
+                return $this->formatAdForRecent($ad);
+            } catch (\Exception $e) {
+                Log::warning('Error formatting recent ad: ' . $e->getMessage(), [
+                    'ad_id' => $ad->id ?? null,
+                ]);
+                return null;
+            }
+        })->filter()->values()->toArray();
+
+        return Inertia::render('web/Home', [
+            'featuredAds' => $featuredAds,
+            'packages' => $packages,
+            'recentAds' => $recentAds,
+        ]);
     }
 
     /**
@@ -50,7 +106,7 @@ class WebController extends Controller
         }, $adData['images']);
 
         // Add wishlist status
-        $adData['is_wishlisted'] = Auth::check() 
+        $adData['is_wishlisted'] = Auth::check()
             ? $this->wishlistService->isWishlisted($ad->id)
             : false;
 
@@ -87,7 +143,7 @@ class WebController extends Controller
             // Build category path by traversing up the parent chain
             $categoryPath = [];
             $currentCategory = $ad->category;
-            
+
             // Traverse up the parent chain
             while ($currentCategory) {
                 array_unshift($categoryPath, $currentCategory);
@@ -135,7 +191,7 @@ class WebController extends Controller
     private function formatAdForList($ad): array
     {
         $formatted = $this->adService->formatAd($ad, false);
-        
+
         // Get primary image or first image from formatted images
         $primaryImage = null;
         if (!empty($formatted['images']) && is_array($formatted['images'])) {
@@ -171,6 +227,133 @@ class WebController extends Controller
             'attributes' => $formatted['attributes'],
             'is_wishlisted' => $formatted['is_wishlisted'] ?? false,
         ];
+    }
+
+    /**
+     * Format an ad for featured display (home page).
+     */
+    private function formatAdForFeatured($ad): array
+    {
+        try {
+            $formatted = $this->adService->formatAd($ad, false, true); // Load packages
+
+            // Get primary image or first image from formatted images
+            $primaryImage = null;
+            $imageCount = 0;
+            if (!empty($formatted['images']) && is_array($formatted['images'])) {
+                $imageCount = count($formatted['images']);
+                // Find primary image or use first image
+                $primaryImageObj = collect($formatted['images'])->firstWhere('is_primary', true);
+                if (!$primaryImageObj && !empty($formatted['images'])) {
+                    $primaryImageObj = $formatted['images'][0];
+                }
+                if ($primaryImageObj && isset($primaryImageObj['image_url'])) {
+                    $primaryImage = $primaryImageObj['image_url'];
+                    // Ensure URL is absolute or starts with /
+                    if ($primaryImage && !str_starts_with($primaryImage, 'http') && !str_starts_with($primaryImage, '/')) {
+                        $primaryImage = '/' . $primaryImage;
+                    }
+                }
+            }
+
+            // Format location
+            $location = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
+            if (empty($location) || $location === ',') {
+                $location = 'Location not specified';
+            }
+
+            // Format price
+            $price = $ad->price ? 'AED ' . number_format((float) $ad->price, 0) : null;
+
+            // Format category name
+            $categoryName = 'Uncategorized';
+            if ($ad->category) {
+                $categoryName = $ad->category->name ?? 'Uncategorized';
+            } elseif (isset($formatted['category']) && is_array($formatted['category'])) {
+                $categoryName = $formatted['category']['name'] ?? 'Uncategorized';
+            } elseif (isset($formatted['category']) && is_string($formatted['category'])) {
+                $categoryName = $formatted['category'];
+            }
+
+            return [
+                'id' => $formatted['id'] ?? $ad->id,
+                'slug' => $formatted['slug'] ?? $ad->slug,
+                'title' => $formatted['title'] ?? $ad->title,
+                'description' => $formatted['description'] ?? $ad->description ?? '',
+                'location' => $location,
+                'image' => $primaryImage ?? 'https://via.placeholder.com/400x300?text=No+Image',
+                'imageCount' => $imageCount,
+                'images' => $formatted['images'] ?? [],
+                'category' => $categoryName,
+                'price' => $price,
+                'postedDate' => $ad->created_at ? $ad->created_at->diffForHumans() : '',
+                'views' => $ad->views ?? $formatted['views'] ?? 0,
+                'messages' => 0, // TODO: Add messages count
+                'favorites' => 0, // TODO: Add favorites count
+                'simple_packages' => $formatted['simple_packages'] ?? [],
+                'is_wishlisted' => $formatted['is_wishlisted'] ?? false,
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error formatting featured ad: ' . $e->getMessage(), [
+                'ad_id' => $ad->id ?? null,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Format an ad for recent ads display (mobile horizontal scroll).
+     */
+    private function formatAdForRecent($ad): array
+    {
+        try {
+            $formatted = $this->adService->formatAd($ad, false, false); // No packages needed
+            
+            // Get primary image or first image
+            $primaryImage = null;
+            if (!empty($formatted['images']) && is_array($formatted['images'])) {
+                $primaryImageObj = collect($formatted['images'])->firstWhere('is_primary', true);
+                if (!$primaryImageObj && !empty($formatted['images'])) {
+                    $primaryImageObj = $formatted['images'][0];
+                }
+                if ($primaryImageObj && isset($primaryImageObj['image_url'])) {
+                    $primaryImage = $primaryImageObj['image_url'];
+                    // Ensure URL is absolute or starts with /
+                    if ($primaryImage && !str_starts_with($primaryImage, 'http') && !str_starts_with($primaryImage, '/')) {
+                        $primaryImage = '/' . $primaryImage;
+                    }
+                }
+            }
+
+            // Format location
+            $location = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
+            if (empty($location) || $location === ',') {
+                $location = 'Location not specified';
+            }
+
+            // Format price
+            $price = $ad->price ? 'AED ' . number_format((float) $ad->price, 0) : null;
+
+            return [
+                'id' => $formatted['id'] ?? $ad->id,
+                'slug' => $formatted['slug'] ?? $ad->slug,
+                'title' => $formatted['title'] ?? $ad->title,
+                'description' => $formatted['description'] ?? $ad->description ?? '',
+                'location' => $location,
+                'image' => $primaryImage ?? 'https://via.placeholder.com/400x300?text=No+Image',
+                'price' => $price,
+                'postedDate' => $ad->created_at ? $ad->created_at->diffForHumans() : '',
+                'created_at' => $ad->created_at ? $ad->created_at->toISOString() : '',
+                'is_wishlisted' => $formatted['is_wishlisted'] ?? false,
+            ];
+        } catch (\Exception $e) {
+            Log::error('Error formatting recent ad: ' . $e->getMessage(), [
+                'ad_id' => $ad->id ?? null,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
     }
 
     /**

@@ -36,8 +36,9 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
 
 <template>
     <div class="rounded-lg py-2">
-        <!-- Subcategories Grid - 3 items per row -->
-        <div v-if="subcategories.length > 0" class="mb-8 grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Desktop View - Hidden on mobile -->
+        <div v-if="subcategories.length > 0"
+            class="hidden md:grid mb-8 grid-cols-1 gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             <Link v-for="subcategory in subcategories" :key="subcategory.id"
                 :href="route('categoryListing', { slug: subcategory.slug })"
                 class="group overflow-hidden rounded-md bg-white  transition-all ">
@@ -55,7 +56,8 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                             <div v-if="subcategory.icon"
                                 class="flex h-8 w-8 items-center justify-center rounded-full bg-[#445F77]">
                                 <div v-html="subcategory.icon"
-                                    class="flex items-center justify-center w-6 h-6 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></div>
+                                    class="flex items-center justify-center w-6 h-6 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto">
+                                </div>
                             </div>
                             <!-- Fallback icon with circular background -->
                             <div v-else class="flex h-8 w-8 items-center justify-center rounded-full bg-[#445F77]">
@@ -75,6 +77,47 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                 </div>
 
             </Link>
+        </div>
+
+        <!-- Mobile View - Visible only on mobile -->
+        <div v-if="subcategories.length > 0" class="md:hidden mb-8 px-4 pt-4">
+            <!-- All Categories Header -->
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">All Categories</h2>
+                <Link href="#" class="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                    View as list
+                </Link>
+            </div>
+
+            <!-- Mobile Subcategories Grid - 2 columns -->
+            <div class="grid grid-cols-2 gap-3">
+                <Link v-for="(subcategory, index) in subcategories" :key="subcategory.id"
+                    :href="route('categoryListing', { slug: subcategory.slug })" :class="[
+                        'group relative overflow-hidden rounded-xl bg-gray-100 shadow-sm transition-all hover:shadow-md h-40',
+                        (index + 1) % 3 === 0 ? 'col-span-2' : 'col-span-1'
+                    ]">
+
+                    <!-- Background Image -->
+                    <div class="absolute inset-0 h-full w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                        :style="{
+                            backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`
+                        }">
+                    </div>
+
+                    <!-- Gradient Overlay for text readability -->
+                    <div
+                        class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/90 via-black/50 to-transparent">
+                    </div>
+
+                    <!-- Category Info -->
+                    <div class="absolute bottom-0 left-0 w-full p-3">
+                        <h3 class="line-clamp-1 text-base font-bold text-white drop-shadow-md">
+                            {{ subcategory.name }}
+                        </h3>
+                        <p class="text-xs font-medium text-gray-200 drop-shadow-sm">8,042 ads</p>
+                    </div>
+                </Link>
+            </div>
         </div>
 
         <!-- Empty State -->

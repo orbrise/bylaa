@@ -10,6 +10,7 @@ import SellRentHomeSection from '@/components/web/pages/home/SellRentHomeSection
 import SubcategorySection from '@/components/web/pages/subcategory/SubcategorySection.vue';
 import SubcategoryCardSection from '@/components/web/pages/subcategory/SubcategoryCardSection.vue';
 import SubcategoryItemsListSection from '@/components/web/pages/subcategory/SubcategoryItemsListSection.vue';
+import SubcategoryMobileNavbar from '@/components/web/pages/subcategory/SubcategoryMobileNavbar.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -67,14 +68,18 @@ const isJobsCategory = computed(() => {
 </script>
 
 <template>
+
     <Head :title="`${categoryName} - Subcategories`" />
     <WebLayout :mainClass="layoutMainClass">
+        <!-- Mobile Category Navbar - Only visible on mobile -->
+        <SubcategoryMobileNavbar :current-category-slug="props.category?.slug || ''" />
+        
         <div class="container mx-auto py-2">
 
             <!-- Page Header -->
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
                 <!-- Category Header -->
-                <div v-if="subcategory_style === 'itemslist'"  class="mt-2 bg-white border border-gray-normal px-4 py-2">
+                <div v-if="subcategory_style === 'itemslist'" class="mt-2 bg-white border border-gray-normal px-4 py-2">
                     <div class="flex items-center gap-4">
 
                         <div>
@@ -89,18 +94,12 @@ const isJobsCategory = computed(() => {
                 </div>
 
                 <!-- Subcategories Section -->
-                <SubcategorySection v-if="subcategory_style === 'thumb'"
-                    :subcategories="subcategories"
-                    :category-name="categoryName"
-                />
-                <SubcategoryCardSection v-else-if="subcategory_style === 'card'"
-                :subcategories="subcategories"
-                :category-name="categoryName"
-            />
-            <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'"
-                :subcategories="subcategories"
-                :category-name="categoryName"
-            />
+                <SubcategorySection v-if="subcategory_style === 'thumb'" :subcategories="subcategories"
+                    :category-name="categoryName" />
+                <SubcategoryCardSection v-else-if="subcategory_style === 'card'" :subcategories="subcategories"
+                    :category-name="categoryName" />
+                <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'"
+                    :subcategories="subcategories" :category-name="categoryName" />
 
                 <PopularLocationList v-if="isJobsCategory" />
                 <LocationsSection v-if="isRealEstateCategory" :padding="true" />
@@ -118,10 +117,10 @@ const isJobsCategory = computed(() => {
 .fade-leave-active {
     transition: all 0.25s ease;
 }
+
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
     max-height: 0;
 }
 </style>
-

@@ -17,7 +17,7 @@ const props = withDefaults(
 </script>
 
 <template>
-    <section class=" pt-6 bgc-main ">
+    <section class=" mt-6 bgc-main ">
         <div class="container mx-auto  ">
             <div class="bg-linear-to-r from-[#e0eff5] to-[#f3e5e1] rounded-lg px-2">
                 <div class="flex flex-col lg:flex-row items-center gap-4 sm:gap-5 md:gap-6 lg:gap-8 lg:pb-0 pb-3">
