@@ -142,7 +142,7 @@ class AdminLocationController extends Controller
      */
     public function editState(Country $country, State $state): Response
     {
-        if ($state->country_id !== $country->id) {
+        if ($state->country_id != $country->id) {
             abort(404);
         }
 
@@ -172,7 +172,7 @@ class AdminLocationController extends Controller
      */
     public function toggleStateTop(Request $request, Country $country, State $state)
     {
-        if ($state->country_id !== $country->id) {
+        if ($state->country_id != $country->id) {
             abort(404);
         }
         $validated = $request->validate(['is_top' => 'required|boolean']);
@@ -186,7 +186,7 @@ class AdminLocationController extends Controller
      */
     public function citiesIndex(Request $request, Country $country, State $state): Response
     {
-        if ($state->country_id !== $country->id) {
+        if ($state->country_id != $country->id) {
             abort(404);
         }
 
@@ -228,7 +228,7 @@ class AdminLocationController extends Controller
      */
     public function createCity(Country $country, State $state): Response
     {
-        if ($state->country_id !== $country->id) {
+        if ($state->country_id != $country->id) {
             abort(404);
         }
 
@@ -280,7 +280,7 @@ class AdminLocationController extends Controller
      */
     public function editCity(Country $country, State $state, City $city): Response
     {
-        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+        if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404);
         }
 
@@ -312,7 +312,7 @@ class AdminLocationController extends Controller
      */
     public function toggleCityTop(Request $request, Country $country, State $state, City $city)
     {
-        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+        if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404);
         }
         $validated = $request->validate(['is_top' => 'required|boolean']);
@@ -326,7 +326,7 @@ class AdminLocationController extends Controller
      */
     public function toggleCityPopular(Request $request, Country $country, State $state, City $city)
     {
-        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+        if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404);
         }
         $validated = $request->validate(['is_popular' => 'required|boolean']);
@@ -340,7 +340,7 @@ class AdminLocationController extends Controller
      */
     public function cityAreasIndex(Request $request, Country $country, State $state, City $city): Response
     {
-        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+        if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404);
         }
 
@@ -360,7 +360,7 @@ class AdminLocationController extends Controller
      */
     public function createCityArea(Country $country, State $state, City $city): Response
     {
-        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+        if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404);
         }
 
@@ -392,7 +392,7 @@ class AdminLocationController extends Controller
      */
     public function editCityArea(Country $country, State $state, City $city, CityArea $cityArea): Response
     {
-        if ($cityArea->city_id !== $city->id) {
+        if ($cityArea->city_id != $city->id) {
             abort(404);
         }
 
@@ -425,7 +425,7 @@ class AdminLocationController extends Controller
      */
     public function toggleCityAreaPopular(Request $request, Country $country, State $state, City $city, CityArea $cityArea)
     {
-        if ($cityArea->city_id !== $city->id) {
+        if ($cityArea->city_id != $city->id) {
             abort(404);
         }
         $validated = $request->validate(['is_popular' => 'required|boolean']);
@@ -450,7 +450,7 @@ class AdminLocationController extends Controller
      */
     public function destroyState(Country $country, State $state)
     {
-        if ($state->country_id !== $country->id) {
+        if ($state->country_id != $country->id) {
             abort(404);
         }
 
@@ -465,7 +465,7 @@ class AdminLocationController extends Controller
      */
     public function destroyCity(Country $country, State $state, City $city)
     {
-        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+        if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404);
         }
 
@@ -480,7 +480,7 @@ class AdminLocationController extends Controller
      */
     public function destroyCityArea(Country $country, State $state, City $city, CityArea $cityArea)
     {
-        if ($cityArea->city_id !== $city->id) {
+        if ($cityArea->city_id != $city->id) {
             abort(404);
         }
 

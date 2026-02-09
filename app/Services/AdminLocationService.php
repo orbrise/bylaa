@@ -360,7 +360,7 @@ class AdminLocationService
      */
     protected function ensureStateBelongsToCountry(State $state, Country $country): void
     {
-        if ($state->country_id !== $country->id) {
+        if ($state->country_id != $country->id) {
             abort(404, 'State does not belong to this country.');
         }
     }
@@ -370,7 +370,7 @@ class AdminLocationService
      */
     protected function ensureCityBelongsToStateAndCountry(City $city, State $state, Country $country): void
     {
-        if ($city->state_id !== $state->id || $city->country_id !== $country->id) {
+        if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404, 'City does not belong to this state or country.');
         }
     }
@@ -380,7 +380,7 @@ class AdminLocationService
      */
     protected function validateCityAreaBelongsToCity(CityArea $cityArea, City $city): void
     {
-        if ($cityArea->city_id !== $city->id) {
+        if ($cityArea->city_id != $city->id) {
             abort(404, 'City area does not belong to this city.');
         }
     }
