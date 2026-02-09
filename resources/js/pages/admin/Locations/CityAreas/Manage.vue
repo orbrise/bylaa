@@ -98,9 +98,24 @@
                 <div v-if="editingAreas.length > 0" class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div v-for="area in editingAreas" :key="area.id"
-                            class="flex items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+                            class="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
                             <input v-model="area._editName" type="text"
-                                class="flex-1 h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                                class="flex-1 min-w-0 h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                            <label class="flex items-center gap-2 shrink-0 cursor-pointer">
+                                <input v-model="area._editIsPopular" type="checkbox"
+                                    class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700" />
+                                <span class="text-sm text-gray-700 dark:text-gray-300">Is Top</span>
+                            </label>
+                            <button type="button"
+                                @click="area._editIsPopular = !area._editIsPopular"
+                                :class="[
+                                    'shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                                    area._editIsPopular
+                                        ? 'bg-brand-500 text-white hover:bg-brand-600'
+                                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-200 dark:hover:bg-gray-500'
+                                ]">
+                                {{ area._editIsPopular ? 'Top' : 'Set as Top' }}
+                            </button>
                             <div class="flex gap-2 shrink-0">
                                 <button type="button" @click="updateArea(area)" :disabled="area._saving"
                                     class="px-3 py-1.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50">
@@ -169,7 +184,9 @@ const editingAreas = ref<Array<{
     id: number
     name: string
     slug: string
+    is_popular: boolean
     _editName: string
+    _editIsPopular: boolean
     _saving?: boolean
     _deleting?: boolean
 }>>([])
@@ -233,9 +250,11 @@ const loadAreas = async () => {
         const { data } = await axios.get(route('admin.locations.city-areas.search'), {
             params: { city_id: searchCityId.value },
         })
-        editingAreas.value = (data.areas || []).map((a: { id: number; name: string; slug: string }) => ({
+        editingAreas.value = (data.areas || []).map((a: { id: number; name: string; slug: string; is_popular?: boolean }) => ({
             ...a,
+            is_popular: !!a.is_popular,
             _editName: a.name,
+            _editIsPopular: !!a.is_popular,
             _saving: false,
             _deleting: false,
         }))
@@ -247,16 +266,18 @@ const loadAreas = async () => {
     }
 }
 
-const updateArea = async (area: { id: number; _editName: string; _saving?: boolean }) => {
+const updateArea = async (area: { id: number; name?: string; is_popular?: boolean; _editName: string; _editIsPopular: boolean; _saving?: boolean }) => {
     if (!area._editName.trim()) return
     area._saving = true
     try {
         const { data } = await axios.put(route('admin.locations.city-areas.update-manage', { cityArea: area.id }), {
             name: area._editName.trim(),
+            is_popular: area._editIsPopular,
         })
         if (data?.success) {
-            toast('Area updated successfully', 'success')
+            toast(area._editIsPopular ? 'Area set as top.' : 'Area unset from top.', 'success')
             area.name = area._editName.trim()
+            area.is_popular = area._editIsPopular
         }
     } catch (e: any) {
         const msg = e?.response?.data?.errors?.name?.[0] || e?.response?.data?.message || 'Failed to update'

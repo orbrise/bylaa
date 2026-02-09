@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPageController;
 use App\Http\Controllers\Admin\AdminContactSubmissionController;
 use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Admin\AdminRedirectLinkController;
+use App\Http\Controllers\Admin\AdminBlacklistController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminPackageController;
@@ -266,6 +268,21 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::put('/settings/email', [AdminSettingsController::class, 'updateEmail'])->name('settings.update-email');
     Route::put('/settings/payment-methods', [AdminSettingsController::class, 'updatePaymentMethods'])->name('settings.update-payment-methods');
     Route::post('/settings/clear-cache', [AdminSettingsController::class, 'clearCache'])->name('settings.clear-cache');
+
+    // Redirect Links (Settings module)
+    Route::get('/settings/redirect-links', [AdminRedirectLinkController::class, 'index'])->name('settings.redirect-links.index');
+    Route::post('/settings/redirect-links', [AdminRedirectLinkController::class, 'store'])->name('settings.redirect-links.store');
+    Route::put('/settings/redirect-links/{redirectLink}', [AdminRedirectLinkController::class, 'update'])->name('settings.redirect-links.update');
+    Route::delete('/settings/redirect-links/{redirectLink}', [AdminRedirectLinkController::class, 'destroy'])->name('settings.redirect-links.destroy');
+
+    // Blacklists (Settings module)
+    Route::get('/settings/blacklists', [AdminBlacklistController::class, 'index'])->name('settings.blacklists.index');
+    Route::get('/settings/blacklists/create', [AdminBlacklistController::class, 'create'])->name('settings.blacklists.create');
+    Route::post('/settings/blacklists', [AdminBlacklistController::class, 'store'])->name('settings.blacklists.store');
+    Route::get('/settings/blacklists/{blacklist}/edit', [AdminBlacklistController::class, 'edit'])->name('settings.blacklists.edit');
+    Route::put('/settings/blacklists/{blacklist}', [AdminBlacklistController::class, 'update'])->name('settings.blacklists.update');
+    Route::delete('/settings/blacklists/{blacklist}', [AdminBlacklistController::class, 'destroy'])->name('settings.blacklists.destroy');
+    Route::post('/settings/blacklists/bulk-destroy', [AdminBlacklistController::class, 'bulkDestroy'])->name('settings.blacklists.bulk-destroy');
 
     // Car Models Management
     Route::prefix('car-models')->name('car-models.')->group(function () {

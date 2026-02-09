@@ -317,9 +317,9 @@ const openNestedSubmenu = ref(null);
 // Removed getAdminPath - using route() directly in template
 
 const isActive = (routeName, fallbackPath) => {
-  const currentPath = page.url;
+  const currentPath = (page.url || '').split('?')[0].split('#')[0];
   const routePath = fallbackPath || route(routeName);
-  return routePath !== '#' && (currentPath === routePath || currentPath.startsWith(routePath + '/'));
+  return routePath !== '#' && routePath && (currentPath === routePath || currentPath.startsWith(routePath + '/'));
 };
 
 const getSubItemHref = (subItem) => subItem.path || route(subItem.route);
@@ -413,6 +413,8 @@ const menuGroups = [
         name: "Settings",
         subItems: [
           { name: "Settings", route: "admin.settings.index", pro: false },
+          { name: "Redirect Links", route: "admin.settings.redirect-links.index", path: "/admin/settings/redirect-links", pro: false },
+          { name: "Blacklists", route: "admin.settings.blacklists.index", path: "/admin/settings/blacklists", pro: false },
           { name: "Contact Submissions", route: "admin.contact-submissions.index", pro: false },
           { name: "Car Models", route: "admin.car-models.manage", path: "/admin/car-models/manage", pro: false },
           {

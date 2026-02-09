@@ -568,15 +568,17 @@ class AdminLocationController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'is_popular' => ['nullable', 'boolean'],
         ]);
 
         $city = $cityArea->city;
         $slug = \Illuminate\Support\Str::slug($request->name);
+        $isPopular = $request->has('is_popular') ? (bool) $request->is_popular : $cityArea->is_popular;
         try {
             $this->locationService->updateCityArea($cityArea, $city, [
                 'name' => $request->name,
                 'slug' => $slug,
-                'is_popular' => $cityArea->is_popular,
+                'is_popular' => $isPopular,
                 'sort_order' => $cityArea->sort_order,
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {

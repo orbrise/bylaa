@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Helpers\SettingsHelper;
+use App\Models\City;
+use App\Models\CityArea;
 use App\Models\Country;
 use App\Models\State;
-use App\Models\City;
 use Illuminate\Http\JsonResponse;
 
 class LocationSectionController extends Controller
@@ -22,6 +23,8 @@ class LocationSectionController extends Controller
             return response()->json([
                 'topLocations' => [],
                 'otherPopularLocations' => [],
+                'topCityAreas' => [],
+                'allCityAreas' => [],
                 'alphabetLocations' => [],
             ]);
         }
@@ -42,6 +45,34 @@ class LocationSectionController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
+        $cityAreasQuery = CityArea::whereHas('city', fn ($q) => $q->where('country_id', $country->id))
+            ->with('city:id,name,slug')
+            ->orderBy('sort_order')
+            ->orderBy('name');
+
+        $topCityAreas = (clone $cityAreasQuery)
+            ->where('is_popular', true)
+            ->get(['id', 'name', 'slug', 'city_id'])
+            ->map(function (CityArea $area) {
+                $city = $area->relationLoaded('city') ? $area->city : null;
+                $citySlug = $city ? $city->slug : '';
+                $slug = $citySlug !== '' ? $citySlug . '--' . $area->slug : $area->slug;
+                return ['name' => $area->name, 'slug' => $slug];
+            })
+            ->values()
+            ->all();
+
+        $allCityAreas = (clone $cityAreasQuery)
+            ->get(['id', 'name', 'slug', 'city_id'])
+            ->map(function (CityArea $area) {
+                $city = $area->relationLoaded('city') ? $area->city : null;
+                $citySlug = $city ? $city->slug : '';
+                $slug = $citySlug !== '' ? $citySlug . '--' . $area->slug : $area->slug;
+                return ['name' => $area->name, 'slug' => $slug];
+            })
+            ->values()
+            ->all();
+
         $alphabetLocations = [];
         foreach ($allCities as $city) {
             $letter = strtoupper(mb_substr($city->name, 0, 1));
@@ -58,6 +89,8 @@ class LocationSectionController extends Controller
         return response()->json([
             'topLocations' => $topStates->map(fn ($s) => ['name' => $s->name, 'slug' => $s->slug])->values()->all(),
             'otherPopularLocations' => $topCities->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug])->values()->all(),
+            'topCityAreas' => $topCityAreas,
+            'allCityAreas' => $allCityAreas,
             'alphabetLocations' => $alphabetLocations,
         ]);
     }

@@ -4,19 +4,13 @@ import { computed, ref, onMounted } from 'vue';
 import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
 
-interface LocationItem {
-    id: number;
-    name: string;
-    slug: string;
-}
-
 /* -------------------- PROPS -------------------- */
 interface Props {
     initialShowCount?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    initialShowCount: 4,
+    initialShowCount: 12,
 });
 
 /* -------------------- STATE (loaded from API) -------------------- */
@@ -28,7 +22,8 @@ const showMore = ref(false);
 onMounted(async () => {
     try {
         const data = await fetchLocationsSection();
-        emirates.value = data.topLocations;
+        // Prefer all city areas for the grid; fallback to top city areas, then top (state) locations
+        emirates.value = (data.allCityAreas?.length ? data.allCityAreas : data.topCityAreas?.length ? data.topCityAreas : data.topLocations) ?? [];
     } catch {
         emirates.value = [];
     } finally {

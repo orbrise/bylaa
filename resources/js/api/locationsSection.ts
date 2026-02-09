@@ -11,6 +11,8 @@ export interface LocationItem {
 export interface LocationsSectionData {
     topLocations: LocationItem[];
     otherPopularLocations: LocationItem[];
+    topCityAreas: LocationItem[];
+    allCityAreas: LocationItem[];
     alphabetLocations: Record<string, LocationItem[]>;
 }
 
@@ -37,6 +39,8 @@ export async function fetchLocationsSection(): Promise<LocationsSectionData> {
     return {
         topLocations: data.topLocations ?? [],
         otherPopularLocations: data.otherPopularLocations ?? [],
+        topCityAreas: data.topCityAreas ?? [],
+        allCityAreas: data.allCityAreas ?? [],
         alphabetLocations: data.alphabetLocations ?? {},
     };
 }
