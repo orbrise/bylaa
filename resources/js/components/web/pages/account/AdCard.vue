@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+import { useRoute } from '@/composables/useRoute';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import { isValidSvgIcon, processSvgIcon, darkenColor, hexToRgba } from '@/utils/packageUtils';
-import { computed } from 'vue';
 
 interface SimplePackage {
     id: number;
@@ -20,14 +20,47 @@ interface Props {
     };
     showPackages?: boolean;
     packages?: SimplePackage[];
+    /** When true (e.g. on My Ads page), show status badge and Deactivate/Activate actions */
+    showActions?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     showPackages: true,
     packages: () => [],
+    showActions: false,
 });
 
+const { route: getRoute } = useRoute();
 const showDetails = ref(false);
+const showMenu = ref(false);
+const actionLoading = ref<'deactivate' | 'activate' | null>(null);
+
+const canDeactivate = computed(() => props.showActions && props.ad.status === 'Active');
+const canActivate = computed(() => props.showActions && props.ad.status !== 'Active');
+
+function deactivateAd() {
+    if (!canDeactivate.value) return;
+    actionLoading.value = 'deactivate';
+    showMenu.value = false;
+    const url = getRoute('ads.deactivate', { ad: props.ad.id });
+    const targetUrl = url === '#' ? `/ads/${props.ad.id}/deactivate` : url;
+    router.patch(targetUrl, {}, {
+        preserveScroll: false,
+        onFinish: () => { actionLoading.value = null; },
+    });
+}
+
+function activateAd() {
+    if (!canActivate.value) return;
+    actionLoading.value = 'activate';
+    showMenu.value = false;
+    const url = getRoute('ads.activate', { ad: props.ad.id });
+    const targetUrl = url === '#' ? `/ads/${props.ad.id}/activate` : url;
+    router.patch(targetUrl, {}, {
+        preserveScroll: false,
+        onFinish: () => { actionLoading.value = null; },
+    });
+}
 
 const activePackage = computed(() => {
     return props.ad.simple_packages && props.ad.simple_packages.length > 0 ? props.ad.simple_packages[0] : null;
@@ -117,11 +150,46 @@ const contentStyle = computed(() => {
             <!-- Content Section -->
             <div class="flex-1 flex flex-col rounded-sm ps-5 pe-2 py-2  min-w-0 ">
                 <div class="flex justify-between  items-center xl:items-start mt-2 xl:mt-0 mb-3">
-                    <Link :href="`/ad/${ad.slug || ad.id}`"
-                        class="text-nlarge font-medium text-black-light  xl:mt-6   uppercase line-clamp-1">
-                        {{ ad.title }}
-                    </Link>
-                    <button class="bg-[#237CCA] text-white p-1 rounded-full  shrink-0 ml-2">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <Link :href="`/ad/${ad.slug || ad.id}`"
+                            class="text-nlarge font-medium text-black-light  xl:mt-6   uppercase line-clamp-1">
+                            {{ ad.title }}
+                        </Link>
+                        <!-- Status badge (My Ads page) -->
+                        <span v-if="showActions" class="shrink-0 px-2 py-0.5 rounded text-xsmall font-medium"
+                            :class="{
+                                'bg-green-100 text-green-800': ad.status === 'Active',
+                                'bg-gray-100 text-gray-700': ad.status === 'Inactive' || ad.status === 'Draft',
+                                'bg-red-100 text-red-800': ad.status === 'Deleted'
+                            }">
+                            {{ ad.status }}
+                        </span>
+                    </div>
+                    <!-- Actions dropdown (My Ads page) -->
+                    <div v-if="showActions" class="relative shrink-0 ml-2">
+                        <button type="button" @click="showMenu = !showMenu"
+                            class="bg-[#237CCA] text-white p-1 rounded-full hover:bg-[#1a5a96] transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
+                            </svg>
+                        </button>
+                        <div v-if="showMenu" class="absolute right-0 top-full mt-1 py-1 w-40 bg-white border border-gray-200 rounded shadow-lg z-50">
+                            <button v-if="canDeactivate" type="button" @click="deactivateAd"
+                                :disabled="actionLoading !== null"
+                                class="w-full text-left px-3 py-2 text-small text-gray-700 hover:bg-gray-100 disabled:opacity-50">
+                                {{ actionLoading === 'deactivate' ? 'Deactivating…' : 'Deactivate' }}
+                            </button>
+                            <button v-if="canActivate" type="button" @click="activateAd"
+                                :disabled="actionLoading !== null"
+                                class="w-full text-left px-3 py-2 text-small text-gray-700 hover:bg-gray-100 disabled:opacity-50">
+                                {{ actionLoading === 'activate' ? 'Activating…' : 'Make active' }}
+                            </button>
+                        </div>
+                        <!-- Close menu when clicking outside (use mousedown so it runs before click on button) -->
+                        <div v-if="showMenu" class="fixed inset-0 z-40" @mousedown="showMenu = false" aria-hidden="true" />
+                    </div>
+                    <button v-else class="bg-[#237CCA] text-white p-1 rounded-full  shrink-0 ml-2">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path
                                 d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />

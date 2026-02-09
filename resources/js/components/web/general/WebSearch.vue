@@ -1,92 +1,616 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { router } from '@inertiajs/vue3'
-import { asset } from '@/lib/utils'
+/// <reference types="google.maps" />
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 
-const searchQuery = ref('')
-const locationText = ref('+0 km')
-const isLocationOpen = ref(false)
+const { route } = useRoute();
+const page = usePage();
+const { toast } = useSweetAlert();
 
-const handleSearch = () => {
-    if (!searchQuery.value.trim()) return
-
-    router.get('/search', {
-        q: searchQuery.value,
-        location: locationText.value,
-    })
+interface SearchAd {
+    id: number;
+    slug: string;
+    title: string;
+    location_text: string;
+    category_name?: string | null;
+    image_url?: string | null;
+    distance_km?: number;
 }
+
+const HEADER_SEARCH_KEY = 'headerSearchQuery';
+const HEADER_SEARCH_LOCATION_LABEL = 'headerSearchLocationLabel';
+const HEADER_SEARCH_DISTANCE = 'headerSearchDistance';
+
+const searchQuery = ref('');
+const locationLabel = ref('Location');
+const distanceText = ref('+0 km');
+const searchLat = ref<number | null>(null);
+const searchLng = ref<number | null>(null);
+const searchCity = ref<string | null>(null);
+const isLocationPanelOpen = ref(false);
+const locationSearchInput = ref<HTMLInputElement | null>(null);
+const isLocating = ref(false);
+const results = ref<SearchAd[]>([]);
+const showResults = ref(false);
+const isLoading = ref(false);
+const searchInputRef = ref<HTMLInputElement | null>(null);
+const searchWrapRef = ref<HTMLDivElement | null>(null);
+const dropdownPosition = ref({ top: 0, left: 0, width: 0 });
+const locationTriggerRef = ref<HTMLDivElement | null>(null);
+const locationPanelPosition = ref({ top: 0, left: 0 });
+
+const googlePlaceApiKey = computed(() => (page.props as { googlePlaceApiKey?: string }).googlePlaceApiKey);
+
+// Haversine distance in km between two points
+function haversineDistanceKm(
+    lat1: number,
+    lng1: number,
+    lat2: number,
+    lng2: number
+): number {
+    const R = 6371; // Earth radius in km
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLng = ((lng2 - lng1) * Math.PI) / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.round(R * c * 10) / 10;
+}
+
+// When on ad detail page, fill header location and show distance from user to ad
+interface PageAd {
+    location?: string | null;
+    city?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+}
+
+function updateDistanceFromAdPage() {
+    const ad = (page.props as { ad?: PageAd }).ad;
+    if (!ad) return;
+    const adLat = ad.latitude;
+    const adLng = ad.longitude;
+    if (adLat == null || adLng == null) {
+        distanceText.value = '+0 km';
+        return;
+    }
+    const uLat = searchLat.value;
+    const uLng = searchLng.value;
+    if (uLat == null || uLng == null) {
+        distanceText.value = '+0 km';
+        return;
+    }
+    const km = haversineDistanceKm(adLat, adLng, uLat, uLng);
+    distanceText.value = `${km} km`;
+}
+
+watch(
+    () => (page.props as { ad?: PageAd }).ad,
+    (ad) => {
+        if (ad?.location) {
+            locationLabel.value = ad.location;
+            if (ad.city != null && ad.city !== '') {
+                searchCity.value = ad.city;
+            }
+        }
+        updateDistanceFromAdPage();
+    },
+    { immediate: true }
+);
+
+watch([searchLat, searchLng], () => {
+    updateDistanceFromAdPage();
+});
+
+// When visitor location becomes available (IP geolocation or client fetch), use it for distance when no manual location is set
+interface VisitorLocationProp {
+    lat?: number | null;
+    lng?: number | null;
+    city?: string | null;
+    region?: string | null;
+    country?: string | null;
+}
+watch(
+    () => (page.props as { visitorLocation?: VisitorLocationProp | null }).visitorLocation,
+    (visitor) => {
+        if (!visitor || visitor.lat == null || visitor.lng == null) return;
+        if (searchLat.value != null || searchLng.value != null) return;
+        searchLat.value = visitor.lat!;
+        searchLng.value = visitor.lng!;
+        if (visitor.city?.trim()) searchCity.value = visitor.city.trim();
+        if (locationLabel.value === 'Location' && (visitor.city || visitor.region || visitor.country)) {
+            const parts = [visitor.city, visitor.region, visitor.country].filter(Boolean);
+            if (parts.length) locationLabel.value = parts.join(', ');
+        }
+    },
+    { immediate: true }
+);
+
+let searchDebounce: ReturnType<typeof setTimeout> | null = null;
+let autocompleteInstance: google.maps.places.Autocomplete | null = null;
+
+let googleMapsLoadPromise: Promise<void> | null = null;
+function loadGoogleMapsScript(apiKey: string): Promise<void> {
+    if (!apiKey?.trim()) return Promise.reject(new Error('Google Maps API key not configured'));
+    if (typeof window !== 'undefined' && (window as any).google?.maps?.places) return Promise.resolve();
+    if (googleMapsLoadPromise) return googleMapsLoadPromise;
+    googleMapsLoadPromise = new Promise((resolve, reject) => {
+        (window as any).gm_authFailure = () => {
+            googleMapsLoadPromise = null;
+            reject(new Error('Google Maps API key is invalid or expired'));
+        };
+        (window as any).__googleMapsSearchLoaded = () => resolve();
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=__googleMapsSearchLoaded`;
+        script.async = true;
+        script.defer = true;
+        script.onerror = () => reject(new Error('Failed to load Google Maps'));
+        document.head.appendChild(script);
+    });
+    return googleMapsLoadPromise;
+}
+
+async function fetchResults() {
+    const q = searchQuery.value.trim();
+    if (!q) {
+        results.value = [];
+        showResults.value = false;
+        return;
+    }
+    isLoading.value = true;
+    try {
+        const params = new URLSearchParams({ q });
+        if (searchLat.value != null && searchLng.value != null) {
+            params.set('lat', String(searchLat.value));
+            params.set('lng', String(searchLng.value));
+        }
+        if (searchCity.value?.trim()) {
+            params.set('city', searchCity.value.trim());
+        }
+        const path = route('search.ads');
+        const pathStr = path === '#' ? '/search/ads' : path;
+        const base = pathStr.startsWith('http') ? pathStr : `${window.location.origin}${pathStr.startsWith('/') ? pathStr : '/' + pathStr}`;
+        const url = `${base}?${params}`;
+        const res = await fetch(url, {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (!res.ok) {
+            const text = await res.text();
+            try {
+                const err = JSON.parse(text);
+                throw new Error(err.message || 'Search failed');
+            } catch (e: any) {
+                if (e?.message && e.message !== 'Search failed') throw e;
+                throw new Error(`Search failed (${res.status})`);
+            }
+        }
+        const data = await res.json();
+        const ads = Array.isArray(data.ads) ? data.ads : (data.data?.ads ?? []);
+        results.value = ads;
+        showResults.value = true;
+        // Update header distance: show nearest ad's distance when location is set.
+        // Skip when on ad detail page – distance there should show user-to-current-ad (set by updateDistanceFromAdPage).
+        const onAdPage = !!(page.props as { ad?: unknown }).ad;
+        if (!onAdPage && searchLat.value != null && searchLng.value != null) {
+            if (ads.length > 0) {
+                const withDistance = ads.filter((a: SearchAd) => a.distance_km != null) as SearchAd[];
+                const nearest = withDistance.length > 0
+                    ? withDistance.reduce((a, b) => (a.distance_km! < b.distance_km! ? a : b))
+                    : null;
+                distanceText.value = nearest != null ? `${nearest.distance_km} km` : 'Near you';
+            } else {
+                distanceText.value = 'Near you';
+            }
+        }
+    } catch (e: any) {
+        results.value = [];
+        toast(e?.message || 'Search failed. Try again.', 'error');
+    } finally {
+        isLoading.value = false;
+    }
+}
+
+watch(searchQuery, () => {
+    if (searchDebounce) clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(fetchResults, 300);
+});
+
+function onResultClick(ad: SearchAd) {
+    // Hide dropdown immediately so list is not visible on ad page
+    showResults.value = false;
+    results.value = [];
+    isLoading.value = false;
+    // Persist ad title, location and distance for the ad page header
+    sessionStorage.setItem(HEADER_SEARCH_KEY, ad.title);
+    if (ad.location_text?.trim()) {
+        sessionStorage.setItem(HEADER_SEARCH_LOCATION_LABEL, ad.location_text.trim());
+    }
+    if (ad.distance_km != null) {
+        sessionStorage.setItem(HEADER_SEARCH_DISTANCE, String(ad.distance_km));
+    }
+    router.visit(route('ad.details', { slug: ad.slug }));
+}
+
+function handleSearchSubmit() {
+    const q = searchQuery.value.trim();
+    if (!q) return;
+    fetchResults();
+    showResults.value = true;
+}
+
+function getPlaceCity(place: google.maps.places.PlaceResult): string | null {
+    if (!place.address_components) return null;
+    const types = ['locality', 'administrative_area_level_2', 'administrative_area_level_1'];
+    for (const t of types) {
+        const c = place.address_components.find((x) => x.types.includes(t));
+        if (c?.long_name) return c.long_name;
+    }
+    return null;
+}
+
+function setLocationFromPlace(place: google.maps.places.PlaceResult) {
+    if (!place.geometry?.location) return;
+    searchLat.value = place.geometry.location.lat();
+    searchLng.value = place.geometry.location.lng();
+    searchCity.value = getPlaceCity(place);
+    locationLabel.value = place.formatted_address || place.name || 'Location set';
+    distanceText.value = 'Near you';
+    isLocationPanelOpen.value = false;
+}
+
+function clearLocation() {
+    searchLat.value = null;
+    searchLng.value = null;
+    searchCity.value = null;
+    locationLabel.value = 'Location';
+    distanceText.value = '+0 km';
+    isLocationPanelOpen.value = false;
+}
+
+async function useCurrentLocation() {
+    if (!googlePlaceApiKey.value) {
+        toast('Location search is not configured', 'error');
+        return;
+    }
+    if (!navigator.geolocation) {
+        toast('Geolocation is not supported', 'error');
+        return;
+    }
+    isLocating.value = true;
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            try {
+                await loadGoogleMapsScript(googlePlaceApiKey.value!);
+                const geocoder = new google.maps.Geocoder();
+                const result = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
+                    geocoder.geocode(
+                        {
+                            location: {
+                                lat: position.coords.latitude,
+                                lng: position.coords.longitude,
+                            },
+                        },
+                        (results: google.maps.GeocoderResult[] | null, status: google.maps.GeocoderStatus) =>
+                            status === 'OK' && results?.length ? resolve(results) : resolve(null)
+                    );
+                });
+                if (result?.[0]) {
+                    searchLat.value = position.coords.latitude;
+                    searchLng.value = position.coords.longitude;
+                    searchCity.value = getPlaceCity(result[0] as google.maps.places.PlaceResult);
+                    locationLabel.value = result[0].formatted_address || 'My location';
+                    distanceText.value = 'Near you';
+                    isLocationPanelOpen.value = false;
+                    toast('Location applied', 'success');
+                } else {
+                    searchLat.value = position.coords.latitude;
+                    searchLng.value = position.coords.longitude;
+                    searchCity.value = null;
+                    locationLabel.value = 'My location';
+                    distanceText.value = 'Near you';
+                    isLocationPanelOpen.value = false;
+                }
+            } catch (e: any) {
+                toast(e?.message?.includes('invalid') ? 'Google Maps API key is invalid' : 'Failed to get location', 'error');
+            } finally {
+                isLocating.value = false;
+            }
+        },
+        () => {
+            toast('Could not get your location. Check permissions.', 'error');
+            isLocating.value = false;
+        }
+    );
+}
+
+async function initLocationAutocomplete() {
+    if (!googlePlaceApiKey.value || !locationSearchInput.value) return;
+    try {
+        await loadGoogleMapsScript(googlePlaceApiKey.value);
+        const inputEl = locationSearchInput.value;
+        if (!inputEl) return;
+        autocompleteInstance = new google.maps.places.Autocomplete(inputEl, {
+            types: ['establishment', 'geocode'],
+            fields: ['geometry', 'formatted_address', 'name'],
+        });
+        autocompleteInstance.addListener('place_changed', () => {
+            const place = autocompleteInstance?.getPlace();
+            if (place?.geometry?.location) setLocationFromPlace(place);
+        });
+    } catch {
+        // ignore
+    }
+}
+
+function onScrollOrResize() {
+    if (showResults.value) updateDropdownPosition();
+    if (isLocationPanelOpen.value) updateLocationPanelPosition();
+}
+
+onMounted(() => {
+    // Restore search title when landing from a list-item click (ad page)
+    const savedQuery = sessionStorage.getItem(HEADER_SEARCH_KEY);
+    if (savedQuery) {
+        searchQuery.value = savedQuery;
+        sessionStorage.removeItem(HEADER_SEARCH_KEY);
+    }
+    const savedLocation = sessionStorage.getItem(HEADER_SEARCH_LOCATION_LABEL);
+    if (savedLocation) {
+        locationLabel.value = savedLocation;
+        sessionStorage.removeItem(HEADER_SEARCH_LOCATION_LABEL);
+    }
+    const savedDistance = sessionStorage.getItem(HEADER_SEARCH_DISTANCE);
+    if (savedDistance !== null && savedDistance !== '') {
+        const km = parseFloat(savedDistance);
+        distanceText.value = Number.isFinite(km) ? `${km} km` : '+0 km';
+        sessionStorage.removeItem(HEADER_SEARCH_DISTANCE);
+    }
+
+    nextTick(() => {
+        if (isLocationPanelOpen.value) initLocationAutocomplete();
+    });
+    window.addEventListener('scroll', onScrollOrResize, true);
+    window.addEventListener('resize', onScrollOrResize);
+});
+
+watch(isLocationPanelOpen, (open) => {
+    if (open) {
+        updateLocationPanelPosition();
+        if (googlePlaceApiKey.value) {
+            nextTick(() => initLocationAutocomplete());
+        }
+    } else {
+        autocompleteInstance = null;
+    }
+});
+
+onUnmounted(() => {
+    if (searchDebounce) clearTimeout(searchDebounce);
+    autocompleteInstance = null;
+    window.removeEventListener('scroll', onScrollOrResize, true);
+    window.removeEventListener('resize', onScrollOrResize);
+});
+
+function closeResults() {
+    showResults.value = false;
+}
+
+function onSearchFocus() {
+    if (searchQuery.value.trim()) showResults.value = true;
+}
+
+function updateDropdownPosition() {
+    nextTick(() => {
+        const el = searchWrapRef.value;
+        if (el) {
+            const rect = el.getBoundingClientRect();
+            dropdownPosition.value = {
+                top: rect.bottom + 4,
+                left: rect.left,
+                width: Math.max(rect.width, 280),
+            };
+        }
+    });
+}
+
+watch(showResults, (visible) => {
+    if (visible) updateDropdownPosition();
+});
+
+watch([results, isLoading], () => {
+    if (showResults.value) updateDropdownPosition();
+});
+
+function updateLocationPanelPosition() {
+    nextTick(() => {
+        const el = locationTriggerRef.value;
+        if (el) {
+            const rect = el.getBoundingClientRect();
+            locationPanelPosition.value = {
+                top: rect.bottom + 4,
+                left: rect.right - 288,
+            };
+        }
+    });
+}
+
 </script>
 
 <template>
-    <div class="w-full mx-auto flex justify-center">
-        <!-- Mobile Search Bar (only visible on mobile) -->
-        <form @submit.prevent="handleSearch" class="w-90 md:hidden  mx-auto relative">
-            <!-- Search Input -->
-            <input v-model="searchQuery" type="text" placeholder="I am looking for..."
-                class="w-full mx-auto px-4 py-2.5 pr-16 text-sm text-gray-400 focus:outline-none placeholder:text-gray-400 rounded-lg border border-gray-200 bg-white" />
+    <div class="w-full flex justify-center relative">
+        <!-- Click-outside overlay to close results (behind form) -->
+        <div
+            v-if="showResults"
+            class="fixed inset-0 z-[100]"
+            aria-hidden="true"
+            @click="closeResults"
+        />
+        <form
+            @submit.prevent="handleSearchSubmit"
+            class="relative z-[101] flex items-center h-12 bg-white rounded-lg shadow-sm md:w-full md:max-w-5xl md:overflow-visible"
+        >
+            <!-- Search Input (wrapper ref for dropdown positioning) -->
+            <div ref="searchWrapRef" class="flex-1 pl-2 px-1 lg:px-5 relative min-w-0">
+                <input
+                    ref="searchInputRef"
+                    v-model="searchQuery"
+                    type="text"
+                    placeholder="I am looking for..."
+                    autocomplete="off"
+                    class="w-full h-full text-medium text-gray-400 focus:outline-none placeholder:text-gray-400 border-0 bg-transparent"
+                    @focus="onSearchFocus"
+                />
+            </div>
 
-            <!-- Search Button -->
-            <button type="submit"
-                class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center w-8.5 h-8 bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg"
-                aria-label="Search">
-                <svg class="h-5.5 w-5.5 text-white" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
-                </svg>
-            </button>
-        </form>
-
-        <!-- Desktop Search Bar (hidden on mobile) -->
-        <form @submit.prevent="handleSearch"
-            class="hidden md:flex items-center h-12 bg-white rounded-lg shadow-sm md:overflow-hidden md:w-full md:max-w-5xl">
-            <!-- Search Input -->
-            <input v-model="searchQuery" type="text" placeholder="I am looking for..."
-                class="flex-1  pl-2 px-1 lg:px-5 text-medium text-gray-400 focus:outline-none placeholder:text-gray-400" />
+            <!-- Results dropdown: teleport to body so it is not clipped by header overflow -->
+            <Teleport to="body">
+                <Transition name="dropdown">
+                    <div
+                        v-show="showResults && (results.length > 0 || isLoading)"
+                        class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh] overflow-y-auto"
+                        :style="{
+                            top: dropdownPosition.top + 'px',
+                            left: dropdownPosition.left + 'px',
+                            width: dropdownPosition.width + 'px',
+                        }"
+                    >
+                        <div v-if="isLoading" class="p-4 text-center text-gray-500 text-small">Searching...</div>
+                        <template v-else>
+                            <button
+                                v-for="ad in results"
+                                :key="ad.id"
+                                type="button"
+                                class="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors"
+                                @click="onResultClick(ad)"
+                            >
+                                <img
+                                    v-if="ad.image_url"
+                                    :src="ad.image_url"
+                                    :alt="ad.title"
+                                    class="w-12 h-12 object-cover rounded flex-shrink-0"
+                                />
+                                <div
+                                    v-else
+                                    class="w-12 h-12 rounded bg-gray-200 flex items-center justify-center flex-shrink-0 text-gray-400 text-xsmall"
+                                >
+                                    No image
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-small font-medium text-gray-800 truncate">{{ ad.title }}</p>
+                                    <p v-if="ad.location_text" class="text-xsmall text-gray-500 truncate">
+                                        {{ ad.location_text }}
+                                        <span v-if="ad.distance_km != null" class="text-gray-600">
+                                            · {{ ad.distance_km }} km away
+                                        </span>
+                                    </p>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+                </Transition>
+            </Teleport>
 
             <!-- Divider -->
             <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Location -->
-            <button type="button" @click="isLocationOpen = !isLocationOpen"
-                class="hidden md:flex items-center gap-2  md:px-3  lg:pr-25  lg:pl-5 text-gray-400 transition-colors">
-                <!-- Location Pin Icon -->
-                <!-- <svg
-                    class="h-5 w-5 text-gray-400"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
+            <div ref="locationTriggerRef" class="hidden md:flex md:items-center md:gap-1 relative">
+                <button
+                    type="button"
+                    @click="isLocationPanelOpen = !isLocationPanelOpen"
+                    class="flex items-center gap-2 md:px-3 lg:pr-25 lg:pl-5 text-gray-400 transition-colors"
                 >
-                    <path
-                        fill-rule="evenodd"
-                        d="M5.05 4.05a7 7 0 119.9 9.9L10 18l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                        clip-rule="evenodd"
-                    />
-                </svg> -->
-                <img :src="asset('web/images/Location.png')">
-                <span class="text-medium text-gray-400">Location</span>
-            </button>
+                    <img :src="asset('web/images/Location.png')" alt="">
+                    <span class="text-medium text-gray-400 truncate max-w-[140px] lg:max-w-[200px]">{{ locationLabel }}</span>
+                </button>
+                <button
+                    v-if="locationLabel !== 'Location'"
+                    type="button"
+                    aria-label="Clear location (show all areas)"
+                    class="flex-shrink-0 p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                    @click.stop="clearLocation"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+                <!-- Location panel: teleport to body so it appears over all content -->
+                <Teleport to="body">
+                    <Transition name="dropdown">
+                        <div
+                            v-show="isLocationPanelOpen"
+                            class="fixed w-72 bg-white border border-gray-200 rounded-lg shadow-lg z-[99999] p-3"
+                            :style="{
+                                top: locationPanelPosition.top + 'px',
+                                left: locationPanelPosition.left + 'px',
+                            }"
+                        >
+                            <p class="text-xsmall text-gray-600 mb-2">Search ads near a location</p>
+                            <input
+                                ref="locationSearchInput"
+                                type="text"
+                                placeholder="Enter city or address..."
+                                class="w-full px-3 py-2 border border-gray-200 rounded text-small mb-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            />
+                            <button
+                                type="button"
+                                class="w-full flex items-center justify-center gap-2 px-3 py-2 text-small text-gray-700 bg-gray-100 hover:bg-gray-200 rounded transition-colors disabled:opacity-50"
+                                :disabled="isLocating || !googlePlaceApiKey"
+                                @click="useCurrentLocation"
+                            >
+                                <span v-if="isLocating">Getting location...</span>
+                                <span v-else>Use my location</span>
+                            </button>
+                            <button
+                                v-if="locationLabel !== 'Location'"
+                                type="button"
+                                class="w-full mt-2 flex items-center justify-center gap-2 px-3 py-2 text-small text-gray-600 hover:text-gray-800 border border-gray-200 hover:bg-gray-50 rounded transition-colors"
+                                @click="clearLocation"
+                            >
+                                Show all areas
+                            </button>
+                        </div>
+                    </Transition>
+                </Teleport>
+            </div>
 
             <!-- Divider -->
             <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Distance -->
             <div class="hidden md:flex items-center justify-center px-6 md:px-3 text-medium text-gray-400 min-w-[80px]">
-                {{ locationText }}
+                {{ distanceText }}
             </div>
 
             <!-- Divider -->
             <div class="hidden md:block w-px h-8 mx-2 bg-gray-300"></div>
 
             <!-- Search Button -->
-            <button type="submit"
-                class="flex items-center justify-center gap-1 px-2 md:px-3 lg:px-5 py-4 md:py-3 lg:py-3 text-large bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg">
-                <svg class="h-6 w-6  text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
+            <button
+                type="submit"
+                class="flex items-center justify-center gap-1 px-2 md:px-3 lg:px-5 py-4 md:py-3 lg:py-3 text-large bgc-search-btn hover:bgc-search-btn transition-colors rounded-lg flex-shrink-0"
+            >
+                <svg class="h-6 w-6 text-white flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
                 </svg>
                 <span class="hidden md:inline text-lg text-white">Search</span>
             </button>
         </form>
     </div>
 </template>
+
+<style scoped>
+.dropdown-enter-active,
+.dropdown-leave-active {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.dropdown-enter-from,
+.dropdown-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+</style>

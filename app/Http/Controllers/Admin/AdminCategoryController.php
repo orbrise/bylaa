@@ -406,10 +406,8 @@ class AdminCategoryController extends Controller
         
         if ($onlyIsActive) {
             $category->update(['is_active' => $request->boolean('is_active')]);
-            return response()->json([
-                'success' => true,
-                'message' => 'Category status updated successfully.',
-            ]);
+            return redirect()->back()
+                ->with('success', 'Category status updated successfully.');
         }
 
         try {
@@ -654,7 +652,7 @@ class AdminCategoryController extends Controller
         if (!empty($errors)) {
             return redirect()->route('admin.categories.index', $redirectParams)
                 ->with('success', $message)
-                ->with('errors', $errors);
+                ->with('bulk_errors', $errors);
         }
 
         return redirect()->route('admin.categories.index', $redirectParams)

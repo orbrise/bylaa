@@ -1,23 +1,49 @@
 <script setup lang="ts">
 /// <reference types="google.maps" />
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { useSweetAlert } from '@/composables/useSweetAlert';
+import { useRoute } from '@/composables/useRoute';
+import axios from 'axios';
+
+const { route } = useRoute();
+
+interface Country {
+    id: number;
+    name: string;
+    iso_code: string;
+    slug: string;
+}
+
+interface State {
+    id: number;
+    name: string;
+    iso_code: string;
+    slug: string;
+}
 
 interface AddressData {
     address: string;
     city: string;
     postalCode: string;
+    country_id?: number | null;
+    state_id?: number | null;
+    latitude?: number | null;
+    longitude?: number | null;
 }
 
 interface Props {
     modelValue: AddressData;
     isCompleted?: boolean;
     googlePlaceApiKey?: string;
+    countries?: Country[];
+    defaultCountryId?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     isCompleted: false,
     googlePlaceApiKey: undefined,
+    countries: () => [],
+    defaultCountryId: undefined,
 });
 
 const emit = defineEmits<{
@@ -28,6 +54,9 @@ const { toast } = useSweetAlert();
 
 const addressSearchInput = ref<HTMLInputElement | null>(null);
 const isLocating = ref(false);
+const states = ref<State[]>([]);
+const isLoadingStates = ref(false);
+const isFillingFromApi = ref(false);
 let autocompleteInstance: google.maps.places.Autocomplete | null = null;
 
 // Load Google Maps script once (shared promise)
@@ -86,6 +115,28 @@ function getPostcode(components: google.maps.GeocoderAddressComponent[]): string
     return [prefix, suffix].filter(Boolean).join(' ').trim();
 }
 
+function getStateComponent(components: google.maps.GeocoderAddressComponent[]): { name: string; short: string } {
+    const name = getComponentMulti(components, ['administrative_area_level_1', 'administrative_area_level_2']);
+    const short = getComponentMulti(components, ['administrative_area_level_1', 'administrative_area_level_2'], true);
+    return { name, short };
+}
+
+const loadStates = async (countryIdValue: number) => {
+    isLoadingStates.value = true;
+    try {
+        const response = await axios.get(route('my-account.settings.states'), {
+            params: { country_id: countryIdValue },
+        });
+        states.value = response.data.states || [];
+    } catch (error: any) {
+        const errorMessage = error.response?.data?.message || 'Failed to load states';
+        toast(errorMessage, 'error');
+        states.value = [];
+    } finally {
+        isLoadingStates.value = false;
+    }
+};
+
 async function fetchPostcodeFromCoordinates(lat: number, lng: number, address?: string): Promise<string> {
     if (!props.googlePlaceApiKey) return '';
     try {
@@ -125,55 +176,131 @@ async function fetchPostcodeFromCoordinates(lat: number, lng: number, address?: 
     return '';
 }
 
-function emitAddress(data: { address: string; city: string; postalCode: string }) {
+function emitAddress(data: Partial<AddressData>) {
     emit('update:modelValue', {
         ...props.modelValue,
-        address: data.address,
-        city: data.city,
-        postalCode: data.postalCode,
+        ...data,
     });
 }
 
 async function fillFromPlace(place: google.maps.places.PlaceResult) {
     if (!place.address_components) return;
-    const ac = place.address_components;
-    const streetNumber = getComponent(ac, 'street_number');
-    const route = getComponent(ac, 'route');
-    const fullAddress =
-        place.formatted_address ||
-        [streetNumber, route].filter(Boolean).join(' ') ||
-        place.name ||
-        props.modelValue.address;
-    let city = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']);
-    let postcode = getPostcode(ac);
-    if (!postcode && place.geometry?.location) {
-        const pc = await fetchPostcodeFromCoordinates(
-            place.geometry.location.lat(),
-            place.geometry.location.lng(),
-            place.formatted_address || fullAddress
+    isFillingFromApi.value = true;
+    try {
+        const ac = place.address_components;
+        const streetNumber = getComponent(ac, 'street_number');
+        const route = getComponent(ac, 'route');
+        const fullAddress =
+            place.formatted_address ||
+            [streetNumber, route].filter(Boolean).join(' ') ||
+            place.name ||
+            props.modelValue.address;
+        let city = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']);
+        let postcode = getPostcode(ac);
+        if (!postcode && place.geometry?.location) {
+            const pc = await fetchPostcodeFromCoordinates(
+                place.geometry.location.lat(),
+                place.geometry.location.lng(),
+                place.formatted_address || fullAddress
+            );
+            if (pc) postcode = pc;
+        }
+        let country_id: number | null = null;
+        let state_id: number | null = null;
+        const countryShort = getComponent(ac, 'country', true);
+        const countryLong = getComponent(ac, 'country');
+        const matchedCountry = props.countries?.find(
+            (c) =>
+                c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
+                c.name?.toLowerCase() === countryLong?.toLowerCase()
         );
-        if (pc) postcode = pc;
+        if (matchedCountry) {
+            country_id = matchedCountry.id;
+            await loadStates(matchedCountry.id);
+            const { name: stateName, short: stateShort } = getStateComponent(ac);
+            const matchedState = states.value.find(
+                (s) =>
+                    (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
+                    (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
+                    (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
+                    (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
+            );
+            state_id = matchedState?.id ?? null;
+        }
+        const lat = place.geometry?.location ? place.geometry.location.lat() : null;
+        const lng = place.geometry?.location ? place.geometry.location.lng() : null;
+        emitAddress({ address: fullAddress, city, postalCode: postcode, country_id, state_id, latitude: lat, longitude: lng });
+    } finally {
+        isFillingFromApi.value = false;
     }
-    emitAddress({ address: fullAddress, city, postalCode: postcode });
 }
 
 async function fillFromGeocoderResult(result: google.maps.GeocoderResult) {
-    const ac = result.address_components || [];
-    const streetNumber = getComponent(ac, 'street_number');
-    const route = getComponent(ac, 'route');
-    const fullAddress =
-        result.formatted_address ||
-        [streetNumber, route].filter(Boolean).join(' ') ||
-        props.modelValue.address;
-    let city = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']) || props.modelValue.city;
-    let postcode = getPostcode(ac) || props.modelValue.postalCode;
-    if (!postcode && result.geometry?.location) {
-        const loc = result.geometry.location;
-        const pc = await fetchPostcodeFromCoordinates(loc.lat(), loc.lng(), result.formatted_address || fullAddress);
-        if (pc) postcode = pc;
+    isFillingFromApi.value = true;
+    try {
+        const ac = result.address_components || [];
+        const streetNumber = getComponent(ac, 'street_number');
+        const route = getComponent(ac, 'route');
+        const fullAddress =
+            result.formatted_address ||
+            [streetNumber, route].filter(Boolean).join(' ') ||
+            props.modelValue.address;
+        let city = getComponentMulti(ac, ['locality', 'administrative_area_level_3', 'administrative_area_level_2', 'sublocality_level_1', 'sublocality']) || props.modelValue.city;
+        let postcode = getPostcode(ac) || props.modelValue.postalCode;
+        if (!postcode && result.geometry?.location) {
+            const loc = result.geometry.location;
+            const pc = await fetchPostcodeFromCoordinates(loc.lat(), loc.lng(), result.formatted_address || fullAddress);
+            if (pc) postcode = pc;
+        }
+        let country_id: number | null = null;
+        let state_id: number | null = null;
+        const countryShort = getComponent(ac, 'country', true);
+        const countryLong = getComponent(ac, 'country');
+        const matchedCountry = props.countries?.find(
+            (c) =>
+                c.iso_code?.toUpperCase() === countryShort?.toUpperCase() ||
+                c.name?.toLowerCase() === countryLong?.toLowerCase()
+        );
+        if (matchedCountry) {
+            country_id = matchedCountry.id;
+            await loadStates(matchedCountry.id);
+            const { name: stateName, short: stateShort } = getStateComponent(ac);
+            const matchedState = states.value.find(
+                (s) =>
+                    (stateName && s.name?.toLowerCase() === stateName.toLowerCase()) ||
+                    (stateShort && s.iso_code?.toUpperCase() === stateShort.toUpperCase()) ||
+                    (stateName && s.name?.toLowerCase().includes(stateName.toLowerCase())) ||
+                    (stateName && stateName.toLowerCase().includes(s.name?.toLowerCase() ?? ''))
+            );
+            state_id = matchedState?.id ?? null;
+        }
+        const lat = result.geometry?.location ? result.geometry.location.lat() : null;
+        const lng = result.geometry?.location ? result.geometry.location.lng() : null;
+        emitAddress({ address: fullAddress, city, postalCode: postcode, country_id, state_id, latitude: lat, longitude: lng });
+    } finally {
+        isFillingFromApi.value = false;
     }
-    emitAddress({ address: fullAddress, city, postalCode: postcode });
 }
+
+watch(
+    () => props.modelValue.country_id,
+    async (newCountryId, oldCountryId) => {
+        if (newCountryId) {
+            await loadStates(newCountryId);
+            if (!isFillingFromApi.value && newCountryId !== oldCountryId) {
+                const currentStateId = props.modelValue.state_id;
+                const isStateValid = currentStateId && states.value.some((s) => s.id === currentStateId);
+                if (!isStateValid) {
+                    emitAddress({ state_id: null });
+                }
+            }
+        } else {
+            states.value = [];
+            if (!isFillingFromApi.value) emitAddress({ state_id: null });
+        }
+    },
+    { immediate: true }
+);
 
 const useCurrentLocation = () => {
     if (!props.googlePlaceApiKey) {
@@ -290,11 +417,10 @@ async function initGooglePlaces() {
 }
 
 // Helper to update individual fields (manual entry)
-const updateField = (field: keyof AddressData, value: string) => {
-    emit('update:modelValue', {
-        ...props.modelValue,
-        [field]: value,
-    });
+const updateField = (field: keyof AddressData, value: string | number | null) => {
+    const payload: Partial<AddressData> = { [field]: value };
+    if (field === 'country_id') payload.state_id = null;
+    emit('update:modelValue', { ...props.modelValue, ...payload });
 };
 
 const localData = computed({
@@ -303,6 +429,9 @@ const localData = computed({
 });
 
 onMounted(async () => {
+    if (props.modelValue.country_id) {
+        await loadStates(props.modelValue.country_id);
+    }
     if (props.googlePlaceApiKey) {
         await nextTick();
         initGooglePlaces();
@@ -357,7 +486,7 @@ onUnmounted(() => {
                     </button>
                 </div>
                 <p v-if="googlePlaceApiKey" class="mt-1 text-xs text-gray-500">
-                    Search or use current location to auto-fill postcode and city.
+                    Search or use current location to auto-fill postcode, city, country and coordinates.
                 </p>
             </div>
             <div>
@@ -380,6 +509,38 @@ onUnmounted(() => {
                     class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                 />
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-small text-gray-dark">Country</label>
+                    <select
+                        :value="localData.country_id ?? ''"
+                        @input="updateField('country_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
+                        class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                    >
+                        <option value="">Select Country</option>
+                        <option v-for="country in props.countries" :key="country.id" :value="country.id">
+                            {{ country.name }}
+                        </option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-small text-gray-dark">State</label>
+                    <select
+                        :value="localData.state_id ?? ''"
+                        @input="updateField('state_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
+                        :disabled="!localData.country_id || isLoadingStates"
+                        class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <option value="">Select State</option>
+                        <option v-for="state in states" :key="state.id" :value="state.id">
+                            {{ state.name }}
+                        </option>
+                    </select>
+                </div>
+            </div>
+            <p v-if="localData.latitude != null && localData.longitude != null" class="mt-1 text-xs text-gray-500">
+                Coordinates: {{ (localData.latitude as number)?.toFixed(5) }}, {{ (localData.longitude as number)?.toFixed(5) }} (saved with ad)
+            </p>
             <p class="mt-2 text-small text-gray-dark">
                 Please ensure the city is correct. You cannot change it later, even with a Premium Feature.
             </p>

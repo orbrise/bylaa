@@ -238,6 +238,47 @@
           <!-- Boost Package Fields -->
           <div v-if="form.type === 2" class="space-y-4 border-t border-gray-200 dark:border-gray-700 pt-4">
             <h3 class="text-lg font-medium text-gray-800 dark:text-white">Boost Package Details</h3>
+
+            <!-- Where to show ad (admin selects 1 or more) -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Where to show ad (select one or more)
+              </label>
+              <div class="flex flex-wrap gap-4">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" :checked="form.boost_options.includes('city')" class="rounded border-gray-300"
+                    @change="toggleBoostOption('city')" />
+                  <span class="text-sm text-gray-700 dark:text-gray-300">City only</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" :checked="form.boost_options.includes('nationwide')" class="rounded border-gray-300"
+                    @change="toggleBoostOption('nationwide')" />
+                  <span class="text-sm text-gray-700 dark:text-gray-300">Nationwide</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" :checked="form.boost_options.includes('category')" class="rounded border-gray-300"
+                    @change="toggleBoostOption('category')" />
+                  <span class="text-sm text-gray-700 dark:text-gray-300">Category only</span>
+                </label>
+              </div>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Stored at purchase; user does not see this.</p>
+            </div>
+
+            <!-- Items in list -->
+            <div>
+              <label for="items_in_list" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Items in list
+              </label>
+              <input
+                id="items_in_list"
+                v-model.number="form.items_in_list"
+                type="number"
+                min="0"
+                class="w-full md:w-48 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                placeholder="e.g. 10"
+              />
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">How many ads from this package to display in list.</p>
+            </div>
             
             <!-- Price and Currency -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -628,6 +669,8 @@ const form = reactive({
   status: 1,
   sort_order: 0,
   recommended: false,
+  boost_options: ['nationwide'] as string[],
+  items_in_list: null as number | null,
 })
 
 // Calculate total of selected simple packages
@@ -688,6 +731,17 @@ const removeOption = (index: number) => {
   }
 }
 
+const toggleBoostOption = (opt: string) => {
+  const arr = form.boost_options || []
+  const idx = arr.indexOf(opt)
+  if (idx >= 0) {
+    arr.splice(idx, 1)
+  } else {
+    arr.push(opt)
+  }
+  form.boost_options = [...arr]
+}
+
 const handleTypeChange = () => {
   // Reset form fields when type changes
   if (form.type === 0) {
@@ -710,6 +764,7 @@ const handleTypeChange = () => {
     form.country_id = null
     form.price = null
     form.currency = 'PKR'
+    form.boost_options = form.boost_options?.length ? form.boost_options : ['nationwide']
   } else {
     // Promotion package
     form.options = []
@@ -768,9 +823,13 @@ const submit = async () => {
       }))
       data.country_id = form.country_id || null
     } else if (form.type === 2) {
-      // Boost package - direct price, no options
+      // Boost package - direct price, boost_options, items_in_list
       data.price = form.price
       data.currency = form.currency
+      data.boost_options = Array.isArray(form.boost_options) && form.boost_options.length > 0
+        ? form.boost_options
+        : ['nationwide']
+      data.items_in_list = form.items_in_list != null && form.items_in_list > 0 ? form.items_in_list : null
     } else {
       // Promotion package
       data.simple_packages = form.simple_packages.map((pkg) => ({

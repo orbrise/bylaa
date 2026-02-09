@@ -1,12 +1,68 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { ref, computed, watch } from 'vue';
+import { Link, usePage, router } from '@inertiajs/vue3';
+import Swal from 'sweetalert2';
 import AdCard from './AdCard.vue';
 import PremiumFeatures from './PremiumFeatures.vue';
 import { useRoute } from '@/composables/useRoute';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 
 const { route } = useRoute();
+const page = usePage();
+
+const flashSuccess = computed(() => (page.props.flash as { success?: string } | undefined)?.success ?? '');
+const flashError = computed(() => {
+    const errors = (page.props as { errors?: Record<string, string | string[]> }).errors;
+    const msg = errors?.message;
+    const message = Array.isArray(msg) ? msg[0] : msg;
+    return message ?? (page.props.flash as { error?: string } | undefined)?.error ?? '';
+});
+
+/** True when the error is the "plan limit" message (active ads limit) – show upgrade popup instead of banner */
+function isPlanLimitError(message: string): boolean {
+    if (!message) return false;
+    return message.includes('active ad(s)') || message.includes('plan allows');
+}
+
+/** Error to show in the red banner (hide plan-limit error here; we show it in the popup instead) */
+const displayError = computed(() => {
+    const err = flashError.value;
+    return err && !isPlanLimitError(err) ? err : '';
+});
+
+/** Same SweetAlert as Post Ad page when user tries to create another ad but is at limit */
+function showUpgradePopup(upgradeUrl: string, postsLimit: number = 1) {
+    const message = `You can post up to ${postsLimit} ad(s) on your current plan. Upgrade to Premium for unlimited ads.`;
+    Swal.fire({
+        title: 'Limit reached',
+        text: message,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Upgrade plan',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#3b82f6',
+        cancelButtonColor: '#6b7280',
+    }).then((result) => {
+        if (result.isConfirmed && upgradeUrl) {
+            router.visit(upgradeUrl);
+        }
+    });
+}
+
+const upgradeUrl = computed(() => route('my-account.upgrade') !== '#' ? route('my-account.upgrade') : '/my-account/upgrade');
+
+/** Parse limit number from backend message e.g. "Your plan allows up to 1 active ad(s)..." */
+function parsePostsLimitFromError(message: string): number {
+    const match = message.match(/up to (\d+)/i);
+    return match ? parseInt(match[1], 10) : 1;
+}
+
+watch(flashError, (newError) => {
+    if (newError && isPlanLimitError(newError) && upgradeUrl.value) {
+        const postsLimit = parsePostsLimitFromError(newError);
+        showUpgradePopup(upgradeUrl.value, postsLimit);
+    }
+}, { immediate: true });
 
 interface SimplePackage {
     id: number;
@@ -64,7 +120,7 @@ const formattedAds = computed((): FormattedAd[] => {
             image: imageUrl,
             imageCount: ad.images?.length || 0,
             visibility: ad.featured ? 'High' : 'Normal',
-            status: ad.status === 'active' ? 'Active' : ad.status === 'draft' ? 'Draft' : 'Inactive',
+            status: ad.status === 'active' ? 'Active' : ad.status === 'draft' ? 'Draft' : ad.status === 'deleted' ? 'Deleted' : 'Inactive',
             views: ad.views || 0,
             messages: 0, // TODO: Add messages count
             favorites: 0, // TODO: Add favorites count
@@ -101,6 +157,37 @@ const filteredAds = computed(() => {
 
 const totalAds = computed(() => props.pagination?.total || formattedAds.value.length);
 
+/** Count of ads in each tab (before search filter) */
+const activeCount = computed(() => formattedAds.value.filter(ad => ad.status === 'Active').length);
+const inactiveCount = computed(() => formattedAds.value.filter(ad => ad.status !== 'Active').length);
+
+/** Display text: count + label based on active tab */
+const adsCountLabel = computed(() => {
+    const tab = activeTab.value;
+    let count: number;
+    let label: string;
+    if (tab === 'all') {
+        count = totalAds.value;
+        label = 'Total ads';
+    } else if (tab === 'active') {
+        count = activeCount.value;
+        label = 'Active ads';
+    } else if (tab === 'inactive') {
+        count = inactiveCount.value;
+        label = 'Inactive ads';
+    } else if (tab === 'expiring') {
+        count = filteredAds.value.length; // expiring filter not yet implemented
+        label = 'Expiring ads';
+    } else if (tab === 'expired') {
+        count = filteredAds.value.length; // expired filter not yet implemented
+        label = 'Expired ads';
+    } else {
+        count = totalAds.value;
+        label = 'Total ads';
+    }
+    return { count, label };
+});
+
 // Ensure simplePackages is always an array
 const availablePackages = computed(() => {
     if (!props.simplePackages) {
@@ -126,6 +213,14 @@ const walletActions = [
 
 <template>
     <div class="space-y-6">
+        <!-- Flash messages -->
+        <div v-if="flashSuccess" class="p-3 text-sm text-green-700 bg-green-50 rounded-md">
+            {{ flashSuccess }}
+        </div>
+        <div v-if="displayError" class="p-3 text-sm text-red-700 bg-red-50 rounded-md">
+            {{ displayError }}
+        </div>
+
         <!-- Header Section -->
         <div
             class="mb-2 flex flex-col md:flex-row bg-slate-50 py-4 px-2 items-center rounded-md md:items-center space-y-4 md:space-y-0 md:space-x-3">
@@ -161,7 +256,7 @@ const walletActions = [
         <!-- Search and Sort Bar -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5">
             <div class="text-black-dark text-small">
-                {{ totalAds }} Total ads
+                {{ adsCountLabel.count }} {{ adsCountLabel.label }}
             </div>
             <div class="flex  items-center space-x-2 w-full sm:w-auto">
                 <!-- Search Bar -->
@@ -193,7 +288,7 @@ const walletActions = [
         <!-- Ad Listing -->
         <div v-if="filteredAds.length > 0" class="space-y-4">
             <AdCard v-for="ad in filteredAds" :key="ad.id" :ad="ad" :show-packages="true"
-                :packages="availablePackages" />
+                :packages="availablePackages" :show-actions="true" />
         </div>
         <div v-else class="text-center py-12">
             <p class="text-gray-500 text-lg">No ads found.</p>

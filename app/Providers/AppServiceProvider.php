@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Services\GeoLocationService;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,7 +14,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(GeoLocationService::class, function () {
+            $config = config('services.geolocation', []);
+            return new GeoLocationService(
+                $config['api_url'] ?? 'http://ip-api.com/json/{ip}',
+                (int) ($config['cache_ttl_minutes'] ?? 1440)
+            );
+        });
     }
 
     /**

@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import BlogSection from '@/components/web/pages/home/BlogSection.vue';
+import CategoryDescription from '@/components/web/CategoryDescription.vue';
 import EmiratesSection from '@/components/web/general/EmiratesSection.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
-import InfoSection from '@/components/web/pages/home/InfoSection.vue';
 import LocationsSection from '@/components/web/general/LocationsSection.vue';
 import PopularLocationList from '@/components/web/general/PopularLocationList.vue';
-import RecentAdsSection from '@/components/web/pages/home/RecentAdsSection.vue';
-import SellRentHomeSection from '@/components/web/pages/home/SellRentHomeSection.vue';
 import SubcategorySection from '@/components/web/pages/subcategory/SubcategorySection.vue';
 import SubcategoryCardSection from '@/components/web/pages/subcategory/SubcategoryCardSection.vue';
 import SubcategoryItemsListSection from '@/components/web/pages/subcategory/SubcategoryItemsListSection.vue';
 import SubcategoryMobileNavbar from '@/components/web/pages/subcategory/SubcategoryMobileNavbar.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 
@@ -103,6 +100,14 @@ const isJobsCategory = computed(() => {
 
                 <PopularLocationList v-if="isJobsCategory" />
                 <LocationsSection v-if="isRealEstateCategory" :padding="true" />
+
+                <!-- Category content (title + description from content table) -->
+                <CategoryDescription
+                    class="mt-6"
+                    :title="categoryContent?.title"
+                    :description="categoryContent?.description"
+                    :content="categoryContent?.content"
+                />
             </div>
 
             <!-- Floating Action Button -->

@@ -26,6 +26,8 @@ class Package extends Model
         'status',
         'sort_order',
         'recommended',
+        'items_in_list',
+        'boost_options',
     ];
 
     protected $casts = [
@@ -36,6 +38,7 @@ class Package extends Model
         'status' => 'integer',
         'sort_order' => 'integer',
         'recommended' => 'boolean',
+        'boost_options' => 'array',
     ];
 
     /**

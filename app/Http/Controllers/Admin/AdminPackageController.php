@@ -189,7 +189,7 @@ class AdminPackageController extends Controller
                     ]);
                 }
             } elseif ($type === 2) {
-                // Boost package - direct price, no options
+                // Boost package - direct price, boost_options, items_in_list
                 $validated = $request->validate([
                     'type' => 'required|integer|in:2',
                     'slug' => 'required|string|max:255|unique:packages,slug',
@@ -204,7 +204,13 @@ class AdminPackageController extends Controller
                     'status' => 'nullable|integer|in:0,1',
                     'is_ribbon' => 'boolean',
                     'ribbon_color' => 'nullable|string|max:255',
+                    'boost_options' => 'nullable|array',
+                    'boost_options.*' => 'string|in:city,nationwide,category',
+                    'items_in_list' => 'nullable|integer|min:0',
                 ]);
+                $boostOpts = $validated['boost_options'] ?? [];
+                $validated['boost_options'] = ! empty($boostOpts) ? $boostOpts : ['nationwide'];
+                $validated['items_in_list'] = $validated['items_in_list'] ?? null;
 
                 Package::create($validated);
             } else {
@@ -403,6 +409,8 @@ class AdminPackageController extends Controller
                         'package_option_id' => $sp->pivot->package_option_id,
                     ];
                 })->toArray() : [],
+                'boost_options' => $package->isBoost() ? ($package->boost_options ?? ['nationwide']) : [],
+                'items_in_list' => $package->isBoost() ? $package->items_in_list : null,
             ],
             'countries' => $countries,
             'simplePackages' => $simplePackages->map(function ($pkg) {
@@ -535,7 +543,7 @@ class AdminPackageController extends Controller
                     $package->options()->whereIn('id', $optionsToDelete)->delete();
                 }
             } elseif ($type === 2) {
-                // Boost package - direct price, no options
+                // Boost package - direct price, boost_options, items_in_list
                 $validated = $request->validate([
                     'slug' => 'required|string|max:255|unique:packages,slug,' . $package->id,
                     'title' => 'required|string|max:255',
@@ -549,9 +557,14 @@ class AdminPackageController extends Controller
                     'status' => 'nullable|integer|in:0,1',
                     'is_ribbon' => 'boolean',
                     'ribbon_color' => 'nullable|string|max:255',
+                    'boost_options' => 'nullable|array',
+                    'boost_options.*' => 'string|in:city,nationwide,category',
+                    'items_in_list' => 'nullable|integer|min:0',
                 ]);
+                $boostOpts = $validated['boost_options'] ?? [];
+                $validated['boost_options'] = ! empty($boostOpts) ? $boostOpts : ['nationwide'];
+                $validated['items_in_list'] = $validated['items_in_list'] ?? null;
 
-                // Delete any existing options (shouldn't have any, but just in case)
                 $package->options()->delete();
                 $package->update($validated);
             } else {

@@ -5,6 +5,8 @@ namespace App\Http\Middleware;
 use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\SettingsHelper;
 use App\Models\Category;
+use App\Models\City;
+use App\Models\State;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -66,6 +68,8 @@ class HandleInertiaRequests extends Middleware
 
         $headerCategories = [];
         $footerSettings = [];
+        $visitorLocation = null;
+        $googlePlaceApiKey = null;
         if (! str_starts_with($request->path(), 'admin')) {
             $headerCategories = Category::query()
                 ->whereNull('parent_id')
@@ -81,7 +85,50 @@ class HandleInertiaRequests extends Middleware
                 'address' => SettingsHelper::get('address'),
                 'footer_message' => SettingsHelper::get('footer_message'),
             ];
+
+            // Visitor IP/location (resolved once per session via SetVisitorLocation middleware)
+            // Use for location-based ads and personalization
+            $visitorLocation = $request->session()->get('visitor_geo');
+
+            // Top locations (states + cities) for sidebar, footer, and location sections
+            $topStates = State::query()
+                ->orderByRaw('is_top DESC, sort_order ASC')
+                ->orderBy('name')
+                ->limit(15)
+                ->get(['id', 'name', 'slug'])
+                ->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'slug' => $s->slug])
+                ->values()
+                ->toArray();
+
+            $topCities = City::query()
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->limit(25)
+                ->get(['id', 'name', 'slug'])
+                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
+                ->values()
+                ->toArray();
+
+            $popularCities = City::query()
+                ->orderBy('name')
+                ->limit(200)
+                ->get(['id', 'name', 'slug'])
+                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
+                ->values()
+                ->toArray();
+
+            $googlePlaceApiKey = config('services.google.place_api_key');
+        } else {
+            $topStates = [];
+            $topCities = [];
+            $popularCities = [];
         }
+
+        $webLocations = [
+            'topStates' => $topStates ?? [],
+            'topCities' => $topCities ?? [],
+            'popularCities' => $popularCities ?? [],
+        ];
 
         return [
             ...parent::share($request),
@@ -89,6 +136,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'import_errors' => fn () => $request->session()->get('import_errors', []),
+                'bulk_errors' => fn () => $request->session()->get('bulk_errors', []),
             ],
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
@@ -103,6 +151,9 @@ class HandleInertiaRequests extends Middleware
             'profileCompletion' => $profileCompletion,
             'headerCategories' => $headerCategories,
             'footerSettings' => $footerSettings,
+            'visitorLocation' => $visitorLocation,
+            'webLocations' => $webLocations,
+            'googlePlaceApiKey' => $googlePlaceApiKey,
         ];
     }
 

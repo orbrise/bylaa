@@ -4,6 +4,12 @@ import { computed, ref, onMounted } from 'vue';
 import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
 
+interface LocationItem {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 /* -------------------- PROPS -------------------- */
 interface Props {
     initialShowCount?: number;

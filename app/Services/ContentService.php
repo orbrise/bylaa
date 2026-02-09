@@ -37,12 +37,18 @@ class ContentService
     ): ?Content {
         $query = Content::query()
             ->where('is_default', false)
-            ->where(function ($q) use ($categoryId, $subcategoryId, $cityId, $stateId, $countryId) {
+            ->where(function ($q) use ($categoryId) {
                 $q->whereNull('category_id')->orWhere('category_id', $categoryId);
-            })
-            ->where(function ($q) use ($subcategoryId) {
-                $q->whereNull('subcategory_id')->orWhere('subcategory_id', $subcategoryId);
-            })
+            });
+
+        // On subcategory page: only use rows that have this subcategory (do not fall back to category-only content)
+        if ($subcategoryId !== null) {
+            $query->where('subcategory_id', $subcategoryId);
+        } else {
+            $query->whereNull('subcategory_id');
+        }
+
+        $query
             ->where(function ($q) use ($cityId) {
                 $q->whereNull('city_id')->orWhere('city_id', $cityId);
             })

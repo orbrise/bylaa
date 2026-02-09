@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
+import { fetchVisitorLocation } from '@/composables/useVisitorLocation';
 import BlogSection from '@/components/web/pages/home/BlogSection.vue';
 import EmiratesSection from '@/components/web/general/EmiratesSection.vue';
 import InfoSection from '@/components/web/pages/home/InfoSection.vue';
@@ -37,7 +39,76 @@ if (import.meta.env.DEV) {
     console.log('Home.vue - Featured Ads:', props.featuredAds);
     console.log('Home.vue - Packages:', props.packages);
 }
+import { Head, router, usePage } from '@inertiajs/vue3';
+import type { VisitorLocation } from '@/types';
 
+const page = usePage();
+const googlePlaceApiKey = (page.props as { googlePlaceApiKey?: string }).googlePlaceApiKey;
+
+const isLocalIp = (ip: string) =>
+    !ip || ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.') || ip.startsWith('10.');
+
+function logVisitorLocation(location: VisitorLocation | null) {
+    // Backend session: data stored in Laravel session (visitor_geo) and shared via Inertia props
+    // console.log('Backend session (visitor location):', location);
+
+    // Frontend data: same data received from props (page.props.visitorLocation)
+    // console.log('Frontend (visitor location from props):', location);
+
+    // if (location) {
+    //     console.log('Visitor IP:', location.ip);
+    //     console.log('Visitor country:', location.country);
+    //     console.log('Visitor city:', location.city);
+    // } else {
+    //     console.log('Visitor IP: (not available)');
+    //     console.log('Visitor country: (not available)');
+    //     console.log('Visitor city: (not available)');
+    // }
+}
+
+async function saveVisitorLocationAndReload(payload: {
+    ip: string;
+    country: string | null;
+    country_code: string | null;
+    region: string | null;
+    city: string | null;
+    lat: number | null;
+    lng: number | null;
+    timezone: string | null;
+}) {
+    const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content;
+    const res = await fetch('/visitor-location', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(csrfToken && { 'X-CSRF-TOKEN': csrfToken }),
+        },
+        body: JSON.stringify(payload),
+    });
+    if (res.ok) router.reload();
+}
+
+onMounted(async () => {
+    const location = page.props.visitorLocation as VisitorLocation | null;
+
+    // Need to resolve: no session data, or server saw localhost, or missing country
+    if (!location || isLocalIp(location.ip) || !location.country) {
+        try {
+            const payload = await fetchVisitorLocation(googlePlaceApiKey);
+            if (payload) {
+                await saveVisitorLocationAndReload(payload);
+                return;
+            }
+        } catch (e) {
+            console.warn('Visitor location fetch failed:', e);
+        }
+    }
+
+    logVisitorLocation(location);
+});
 </script>
 
 <template>

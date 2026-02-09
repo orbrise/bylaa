@@ -83,6 +83,8 @@ class AdService
             
             $formatted = array_merge($formatted, [
                 'location' => trim(($ad->address ?? '') . ', ' . ($ad->city ?? '')),
+                'latitude' => $ad->latitude !== null ? (float) $ad->latitude : null,
+                'longitude' => $ad->longitude !== null ? (float) $ad->longitude : null,
                 'category' => $ad->category ? $ad->category->name : null,
                 'categoryPath' => $this->getCategoryPath($ad->category),
                 'condition' => ucfirst($ad->condition ?? ''),
@@ -231,7 +233,7 @@ class AdService
         if ($loadPackages) {
             $withRelations['packages'] = function ($query) {
                 $query->select('packages.id', 'packages.type', 'packages.title', 'packages.icon', 'packages.ribbon_color', 'packages.slug')
-                    ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'starts_at', 'expires_at');
+                    ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'boost_options', 'items_in_list', 'starts_at', 'expires_at');
             };
         }
 
@@ -263,6 +265,31 @@ class AdService
 
         if (isset($filters['slug'])) {
             $query->where('slug', $filters['slug']);
+        }
+
+        // Boost city-scoped: ad_package.boost_options contains 'city' (or legacy boost_scope='city'). Only show to visitors in that ad's city.
+        $visitorCity = isset($filters['visitor_city']) ? trim((string) $filters['visitor_city']) : null;
+        $visitorCityNorm = $visitorCity !== '' ? strtolower($visitorCity) : null;
+
+        $cityScopedBoost = function ($pq) {
+            $pq->where('packages.type', 2)
+                ->whereJsonContains('ad_package.boost_options', 'city')
+                ->where(function ($eq) {
+                    $eq->whereNull('ad_package.expires_at')
+                        ->orWhere('ad_package.expires_at', '>', now());
+                });
+        };
+
+        if ($visitorCityNorm !== null) {
+            $query->where(function ($q) use ($visitorCityNorm, $cityScopedBoost) {
+                $q->whereDoesntHave('packages', $cityScopedBoost)
+                    ->orWhereHas('packages', function ($pq) use ($visitorCityNorm, $cityScopedBoost) {
+                        $cityScopedBoost($pq);
+                        $pq->whereRaw('LOWER(TRIM(ads.city)) = ?', [$visitorCityNorm]);
+                    });
+            });
+        } else {
+            $query->whereDoesntHave('packages', $cityScopedBoost);
         }
 
         // Default ordering
@@ -300,9 +327,10 @@ class AdService
 
     /**
      * Load ads for a category (including subcategories).
+     * Optionally filters by visitor city (only ads in current location) when $visitorCity is set.
      * Wishlist status is automatically included via loadAdsWithRelations.
      */
-    public function loadAdsForCategory(string $categorySlug, int $perPage = 20): LengthAwarePaginator
+    public function loadAdsForCategory(string $categorySlug, int $perPage = 20, ?string $visitorCity = null): LengthAwarePaginator
     {
         $category = Category::where('slug', $categorySlug)
             ->where('is_active', true)
@@ -317,10 +345,15 @@ class AdService
             ->orWhere('parent_id', $category->id)
             ->pluck('id');
 
-        return $this->loadAdsWithRelations([
+        $filters = [
             'category_ids' => $categoryIds,
             'status' => 'active',
-        ], $perPage);
+        ];
+        if ($visitorCity !== null && trim($visitorCity) !== '') {
+            $filters['visitor_city'] = $visitorCity;
+        }
+
+        return $this->loadAdsWithRelations($filters, $perPage);
     }
 
     /**
@@ -448,6 +481,104 @@ class AdService
             'id' => $nextAd->id,
             'slug' => $nextAd->slug,
         ] : null;
+    }
+
+    /**
+     * Search ads by query (title/description). Optionally filter by city and sort by distance from (lat, lng).
+     * Returns array of ads with id, slug, title, location_text, distance_km (when lat/lng provided).
+     */
+    public function searchAds(string $q, ?float $lat = null, ?float $lng = null, int $limit = 15, ?string $city = null, ?string $visitorCity = null): array
+    {
+        $term = trim($q);
+        if ($term === '') {
+            return [];
+        }
+
+        $query = Ad::query()
+            ->where('status', 'active')
+            ->where(function ($builder) use ($term) {
+                $like = '%' . $term . '%';
+                $builder->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like);
+            })
+            ->with([
+                'category',
+                'state',
+                'country',
+                'images' => fn ($q) => $q->orderBy('is_primary', 'desc')->orderBy('sort_order')->limit(1),
+            ]);
+
+        // Boost city-scoped: ad_package.boost_options contains 'city' (or legacy boost_scope='city')
+        $visitorCityNorm = $visitorCity !== null && trim($visitorCity) !== '' ? strtolower(trim($visitorCity)) : null;
+        $cityScopedBoost = function ($pq) {
+            $pq->where('packages.type', 2)
+                ->whereJsonContains('ad_package.boost_options', 'city')
+                ->where(function ($eq) {
+                    $eq->whereNull('ad_package.expires_at')
+                        ->orWhere('ad_package.expires_at', '>', now());
+                });
+        };
+        if ($visitorCityNorm !== null) {
+            $query->where(function ($q) use ($visitorCityNorm, $cityScopedBoost) {
+                $q->whereDoesntHave('packages', $cityScopedBoost)
+                    ->orWhereHas('packages', function ($pq) use ($visitorCityNorm, $cityScopedBoost) {
+                        $cityScopedBoost($pq);
+                        $pq->whereRaw('LOWER(TRIM(ads.city)) = ?', [$visitorCityNorm]);
+                    });
+            });
+        } else {
+            $query->whereDoesntHave('packages', $cityScopedBoost);
+        }
+
+        if ($city !== null && $city !== '') {
+            $query->where(function ($builder) use ($city) {
+                $cityLike = '%' . $city . '%';
+                $builder->where('city', 'like', $cityLike)
+                    ->orWhere('address', 'like', $cityLike);
+            });
+        }
+
+        if ($lat !== null && $lng !== null) {
+            // Haversine distance in km (approximate)
+            $query->selectRaw('ads.*, (6371 * acos(least(1, greatest(-1,
+                cos(radians(?)) * cos(radians(ads.latitude)) * cos(radians(ads.longitude) - radians(?))
+                + sin(radians(?)) * sin(radians(ads.latitude))
+            )))) AS distance_km', [$lat, $lng, $lat])
+                ->whereNotNull('latitude')
+                ->whereNotNull('longitude')
+                ->orderByRaw('distance_km ASC');
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $ads = $query->limit($limit)->get();
+
+        return $ads->map(function (Ad $ad) {
+            $locationText = trim(implode(', ', array_filter([$ad->address, $ad->city])));
+            if ($locationText === '') {
+                $locationText = $ad->state?->name ?? $ad->country?->name ?? '';
+            }
+            $firstImage = $ad->images->first();
+            $imageUrl = null;
+            if ($firstImage) {
+                $imageUrl = $firstImage->image_url ?? ($firstImage->image_path ? Storage::url($firstImage->image_path) : null);
+                if ($imageUrl && ! str_starts_with($imageUrl, '/')) {
+                    $imageUrl = '/' . $imageUrl;
+                }
+            }
+            $item = [
+                'id' => $ad->id,
+                'slug' => $ad->slug,
+                'title' => $ad->title,
+                'location_text' => $locationText,
+                'category_name' => $ad->category?->name,
+                'image_url' => $imageUrl,
+            ];
+            if (isset($ad->distance_km)) {
+                $item['distance_km'] = round((float) $ad->distance_km, 1);
+            }
+            return $item;
+        })->toArray();
     }
 }
 

@@ -4,12 +4,17 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\City;
+use App\Services\ContentService;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CategoryController extends Controller
 {
+    public function __construct(
+        protected ContentService $contentService
+    ) {}
     /**
      * Display the subcategory page for a parent category.
      */
@@ -45,17 +50,18 @@ class CategoryController extends Controller
                 'breadcrumbs' => $breadcrumbs,
                 'notFound' => true,
                 'slug' => $slug,
+                'categoryContent' => null,
             ]);
         }
 
-        $subcategory_style= "thumb";
+        $subcategory_style= "itemslist";
 
         if($category->slug == "real-estate"){
             $subcategory_style= "card";
         }elseif($category->slug == "for-sale"){
             $subcategory_style= "card";
-        }elseif($category->slug == "jobs"){
-              $subcategory_style= "itemslist";
+        }elseif($category->slug == "vehicles"){
+              $subcategory_style= "thumb";
         }
 
         // Format subcategories for frontend with nested subcategories
@@ -85,6 +91,24 @@ class CategoryController extends Controller
             ];
         });
 
+        // Fetch popular locations (cities)
+        $popularLocations = City::orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($city) {
+                return [
+                    'id' => $city->id,
+                    'name' => $city->name,
+                    'slug' => $city->slug,
+                ];
+            });
+
+        // Resolve category content for this category (no subcategory selected on category page)
+        $categoryContent = $this->contentService->getResolvedContent([
+            'category_id' => $category->id,
+            'subcategory_id' => null,
+        ]);
+
         return Inertia::render('web/Category', [
             'category' => [
                 'id' => $category->id,
@@ -96,6 +120,8 @@ class CategoryController extends Controller
             ],
             'subcategories' => $subcategories,
             'subcategory_style' => $subcategory_style,
+            'popularLocations' => $popularLocations,
+            'categoryContent' => $categoryContent,
         ]);
     }
 

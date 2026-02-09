@@ -151,6 +151,7 @@ class PackageService
                     'recommended' => $package->recommended,
                     'price' => $package->price,
                     'currency' => $package->currency ?? default_currency(),
+                    'items_in_list' => $package->items_in_list,
                 ];
             });
     }
@@ -295,14 +296,18 @@ class PackageService
             }
         }
 
-        // Handle boost packages (type 2) - no option_id, typically shorter duration
+        // Handle boost packages (type 2) - snapshot package.boost_options and items_in_list at purchase (no user choice)
         if (!empty($boostPackages) && is_array($boostPackages)) {
-            foreach ($boostPackages as $packageId) {
+            foreach ($boostPackages as $item) {
+                $packageId = is_array($item) ? ($item['package_id'] ?? $item) : $item;
                 $package = Package::find($packageId);
                 if ($package && $package->type == 2) {
+                    $boostOpts = is_array($package->boost_options) && !empty($package->boost_options)
+                        ? $package->boost_options
+                        : ['nationwide'];
                     $startsAt = now();
                     $expiresAt = now()->addDays(7);
-                    
+
                     $syncData[$package->id] = [
                         'batch_id' => $batchId,
                         'package_option_id' => null,
@@ -311,6 +316,8 @@ class PackageService
                         'duration_type' => 'days',
                         'price' => $package->price,
                         'currency' => $package->currency ?? default_currency(),
+                        'boost_options' => json_encode($boostOpts),
+                        'items_in_list' => $package->items_in_list,
                         'starts_at' => $startsAt,
                         'expires_at' => $expiresAt,
                     ];

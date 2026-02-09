@@ -4,6 +4,12 @@ import { computed, ref, watch, onMounted } from 'vue';
 import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
 
+interface LocationItem {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 /* -------------------- PROPS -------------------- */
 interface Props {
     padding?: boolean;
@@ -148,7 +154,7 @@ const toggleAccordion = (letter: string) => {
         </div>
 
         <!-- Alphabet Locations (all cities by letter) -->
-        <template v-if="allLettersWithLocations.length > 0">
+        <!-- <template v-if="allLettersWithLocations.length > 0">
             <h2 class="mb-2 pt-6 text-normal font-medium text-bgc-nav">
                 All Locations (A–Z)
             </h2>
@@ -189,7 +195,7 @@ const toggleAccordion = (letter: string) => {
                     </div>
                 </div>
             </div>
-        </template>
+        </template> -->
 
     </div>
 </template>

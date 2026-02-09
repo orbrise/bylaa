@@ -63,6 +63,7 @@ class SubscriptionLimitService
 
     /**
      * Check if user can create a new ad (under posts limit).
+     * Only active ads count toward the limit; inactive/deleted ads do not.
      */
     public function canCreateAd(User $user): bool
     {
@@ -71,8 +72,8 @@ class SubscriptionLimitService
         if ($postsLimit === null) {
             return true;
         }
-        $currentCount = $user->ads()->count();
-        return $currentCount < $postsLimit;
+        $activeCount = $user->ads()->where('status', 'active')->count();
+        return $activeCount < $postsLimit;
     }
 
     /**

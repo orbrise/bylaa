@@ -330,8 +330,9 @@ class CheckoutService
             }
         }
         if ($hasBoost) {
-            foreach ($validated['boost_packages'] as $id) {
-                $pkg = Package::find($id);
+            foreach ($validated['boost_packages'] as $item) {
+                $packageId = is_array($item) ? ($item['package_id'] ?? null) : $item;
+                $pkg = Package::find($packageId);
                 if (! $pkg || $pkg->type !== 2) {
                     throw new \InvalidArgumentException('Invalid boost package.');
                 }
@@ -380,8 +381,9 @@ class CheckoutService
             }
         }
         $boostPackages = $selection['boost_packages'] ?? [];
-        foreach ($boostPackages as $id) {
-            $pkg = Package::find($id);
+        foreach ($boostPackages as $item) {
+            $packageId = is_array($item) ? ($item['package_id'] ?? null) : $item;
+            $pkg = Package::find($packageId);
             if ($pkg) {
                 $packageTitles[] = $pkg->title;
                 if (!$firstIcon) {
@@ -483,7 +485,8 @@ class CheckoutService
         }
 
         $boostPackages = $selection['boost_packages'] ?? [];
-        foreach ($boostPackages as $packageId) {
+        foreach ($boostPackages as $item) {
+            $packageId = is_array($item) ? ($item['package_id'] ?? null) : $item;
             $pkg = Package::find($packageId);
             if (!$pkg || $pkg->type != 2) {
                 continue;
@@ -613,8 +616,9 @@ class CheckoutService
                 $currency = $pkg->currency ?? $currency;
             }
         }
-        foreach ($selection['boost_packages'] ?? [] as $id) {
-            $pkg = Package::find($id);
+        foreach ($selection['boost_packages'] ?? [] as $item) {
+            $packageId = is_array($item) ? ($item['package_id'] ?? null) : $item;
+            $pkg = Package::find($packageId);
             if ($pkg && $pkg->type === 2) {
                 $total += (float) ($pkg->price ?? 0);
                 $currency = $pkg->currency ?? $currency;
@@ -645,7 +649,10 @@ class CheckoutService
             $promo = $selection['promotion_packages'] ?? [];
             $selection['promotion_packages'] = array_values(array_filter($promo, fn ($id) => (int) $id !== $packageId));
             $boost = $selection['boost_packages'] ?? [];
-            $selection['boost_packages'] = array_values(array_filter($boost, fn ($id) => (int) $id !== $packageId));
+            $selection['boost_packages'] = array_values(array_filter($boost, function ($item) use ($packageId) {
+                $id = is_array($item) ? ($item['package_id'] ?? null) : $item;
+                return (int) $id !== $packageId;
+            }));
         }
         $computed = $this->computeSelectionTotal($cart->ad_id, $selection);
         if ($computed['total'] <= 0) {

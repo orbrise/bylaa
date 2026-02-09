@@ -616,7 +616,7 @@ const proceedWithPackages = () => {
         }
     })
 
-    // Prepare boost packages data
+    // Prepare boost packages data (IDs only - scope/options are admin config, snapped at purchase)
     const boostPackagesData: number[] = []
     if (props.boostPackages) {
         props.boostPackages.forEach((boost) => {

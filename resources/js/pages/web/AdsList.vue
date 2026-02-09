@@ -21,6 +21,14 @@ interface Category {
     children?: Category[];
 }
 
+interface CategoryContent {
+    title?: string | null;
+    description?: string | null;
+    keywords?: string | null;
+    content?: string | null;
+    tags?: string | null;
+}
+
 interface Props {
     slug?: string;
     category?: AdCategory;
@@ -29,6 +37,7 @@ interface Props {
     resultsCount?: number;
     categories?: Category[];
     breadcrumbs?: BreadcrumbItem[];
+    categoryContent?: CategoryContent | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -38,6 +47,7 @@ const props = withDefaults(defineProps<Props>(), {
     pagination: undefined,
     resultsCount: 0,
     categories: () => [],
+    categoryContent: null,
 });
 
 const categoryName = computed(() => {
@@ -110,7 +120,11 @@ const showNotificationModal = ref(true);
                 </div>
             </div>
         </div>
-        <CategoryDescription />
+        <CategoryDescription
+            :title="categoryContent?.title"
+            :description="categoryContent?.description"
+            :content="categoryContent?.content"
+        />
         <FloatingActionButtons />
         <NotificationAlertModal v-model="showNotificationModal" :category-name="categoryName" />
 

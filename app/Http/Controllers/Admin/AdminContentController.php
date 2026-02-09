@@ -176,15 +176,13 @@ class AdminContentController extends Controller
     }
 
     /**
-     * Update or create content by scope. Content is linked to the selected scope; it only shows when that scope is in context.
+     * Update or create content by scope. One row per (category_id, subcategory_id).
      *
-     * - User selects only category and updates → new record is created (or existing one updated) linked to that category.
-     *   That content is used only when that category is selected on the site.
-     * - User then adds subcategory and updates → another new record is created linked to category + subcategory.
-     *   That content is used only when that category and subcategory are selected.
-     * - Same for city, state, country: each combination gets its own row when the user updates with that scope.
-     *
-     * If a row already exists for that exact scope → update its meta. If not → create new record. Scope empty → update default content.
+     * - User selects category and updates → new row created (or existing updated) for that category.
+     * - User adds subcategory and updates → new row created for that category + subcategory.
+     * - When user adds city/state: if subcategory is linked we update that row's city_id/state_id;
+     *   if only category is linked we update that row's city_id/state_id. No new row for location.
+     * - Default content: scope empty → update default content in place.
      */
     public function updateOrCreateByScope(Request $request)
     {
@@ -224,21 +222,13 @@ class AdminContentController extends Controller
                 ->with('success', 'Default content updated successfully.');
         }
 
+        // Find existing row by category + subcategory only (location is updated on same row)
         $content = Content::where('is_default', false)
             ->where(function ($q) use ($categoryId) {
                 $categoryId === null ? $q->whereNull('category_id') : $q->where('category_id', $categoryId);
             })
             ->where(function ($q) use ($subcategoryId) {
                 $subcategoryId === null ? $q->whereNull('subcategory_id') : $q->where('subcategory_id', $subcategoryId);
-            })
-            ->where(function ($q) use ($cityId) {
-                $cityId === null ? $q->whereNull('city_id') : $q->where('city_id', $cityId);
-            })
-            ->where(function ($q) use ($stateId) {
-                $stateId === null ? $q->whereNull('state_id') : $q->where('state_id', $stateId);
-            })
-            ->where(function ($q) use ($countryId) {
-                $countryId === null ? $q->whereNull('country_id') : $q->where('country_id', $countryId);
             })
             ->first();
 
@@ -248,6 +238,9 @@ class AdminContentController extends Controller
             'keywords' => $validated['keywords'] ?? null,
             'content' => $validated['content'] ?? null,
             'tags' => $validated['tags'] ?? null,
+            'city_id' => $cityId,
+            'state_id' => $stateId,
+            'country_id' => $countryId,
         ];
 
         if ($content) {
@@ -257,9 +250,6 @@ class AdminContentController extends Controller
             Content::create(array_merge($meta, [
                 'category_id' => $categoryId,
                 'subcategory_id' => $subcategoryId,
-                'city_id' => $cityId,
-                'state_id' => $stateId,
-                'country_id' => $countryId,
                 'is_default' => false,
             ]));
             $message = 'Content created successfully for this selection.';

@@ -24,6 +24,10 @@ class Ad extends Model
         'address',
         'city',
         'postal_code',
+        'country_id',
+        'state_id',
+        'latitude',
+        'longitude',
         'can_ship',
         'shipping_cost',
         'status',
@@ -39,6 +43,8 @@ class Ad extends Model
         'featured' => 'boolean',
         'views' => 'integer',
         'expires_at' => 'datetime',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
 
     /**
@@ -55,6 +61,22 @@ class Ad extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get the country of the ad location.
+     */
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    /**
+     * Get the state of the ad location.
+     */
+    public function state(): BelongsTo
+    {
+        return $this->belongsTo(State::class);
     }
 
     /**
@@ -229,7 +251,7 @@ class Ad extends Model
     public function packages(): BelongsToMany
     {
         return $this->belongsToMany(Package::class, 'ad_package')
-            ->withPivot('batch_id', 'package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'starts_at', 'expires_at')
+            ->withPivot('batch_id', 'package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'boost_options', 'items_in_list', 'starts_at', 'expires_at')
             ->withTimestamps();
     }
 

@@ -427,6 +427,10 @@ class AdController extends Controller
             'address' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:100',
             'postal_code' => 'nullable|string|max:20',
+            'country_id' => 'nullable|integer|exists:countries,id',
+            'state_id' => 'nullable|integer|exists:states,id',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
             'can_ship' => 'boolean',
             'shipping_cost' => 'nullable|numeric|min:0',
             'customFields' => 'nullable|array',
@@ -449,6 +453,10 @@ class AdController extends Controller
                 'address' => $request->input('address', $data['address'] ?? null),
                 'city' => $request->input('city', $data['city'] ?? null),
                 'postal_code' => $request->input('postal_code', $data['postalCode'] ?? null),
+                'country_id' => $request->input('country_id', $data['country_id'] ?? null),
+                'state_id' => $request->input('state_id', $data['state_id'] ?? null),
+                'latitude' => $request->input('latitude', $data['latitude'] ?? null),
+                'longitude' => $request->input('longitude', $data['longitude'] ?? null),
                 'can_ship' => $request->input('can_ship', $data['canShip'] ?? false),
                 'shipping_cost' => $request->input('shipping_cost', $data['shippingCost'] ?? null),
                 'status' => 'active', // Set to active when submitted
@@ -518,5 +526,71 @@ class AdController extends Controller
                 'message' => 'Failed to create ad: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Deactivate an ad (set status to inactive). Only the owner can deactivate.
+     * Returns redirect for Inertia (router.patch); page reloads with updated data.
+     */
+    public function deactivate(Request $request, Ad $ad)
+    {
+        if ($ad->user_id !== Auth::id()) {
+            if ($request->header('X-Inertia')) {
+                return redirect()->back()->withErrors(['message' => 'Unauthorized']);
+            }
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+        if ($ad->status === 'inactive') {
+            return redirect()->back()->with('success', 'Ad is already inactive');
+        }
+        $updated = DB::table('ads')
+            ->where('id', $ad->id)
+            ->where('user_id', Auth::id())
+            ->update(['status' => 'inactive', 'updated_at' => now()]);
+        if ($updated === 0) {
+            if ($request->header('X-Inertia')) {
+                return redirect()->back()->withErrors(['message' => 'Update failed']);
+            }
+            return response()->json(['success' => false, 'message' => 'Update failed'], 500);
+        }
+        return redirect()->back()->with('success', 'Ad deactivated');
+    }
+
+    /**
+     * Activate an ad (set status to active). Only the owner can activate.
+     * Respects plan limit: e.g. free plan allows only one active ad.
+     */
+    public function activate(Request $request, Ad $ad)
+    {
+        if ($ad->user_id !== Auth::id()) {
+            if ($request->header('X-Inertia')) {
+                return redirect()->back()->withErrors(['message' => 'Unauthorized']);
+            }
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+        if ($ad->status === 'active') {
+            return redirect()->back()->with('success', 'Ad is already active');
+        }
+        $user = Auth::user();
+        if (! $this->subscriptionLimitService->canCreateAd($user)) {
+            $limits = $this->subscriptionLimitService->getAdLimits($user);
+            $maxPosts = $limits['posts_per_account'] ?? 1;
+            $message = "Your plan allows up to {$maxPosts} active ad(s). Deactivate an ad first or upgrade for more.";
+            if ($request->header('X-Inertia')) {
+                return redirect()->back()->withErrors(['message' => $message]);
+            }
+            return response()->json(['success' => false, 'message' => $message], 403);
+        }
+        $updated = DB::table('ads')
+            ->where('id', $ad->id)
+            ->where('user_id', Auth::id())
+            ->update(['status' => 'active', 'updated_at' => now()]);
+        if ($updated === 0) {
+            if ($request->header('X-Inertia')) {
+                return redirect()->back()->withErrors(['message' => 'Update failed']);
+            }
+            return response()->json(['success' => false, 'message' => 'Update failed'], 500);
+        }
+        return redirect()->back()->with('success', 'Ad activated');
     }
 }

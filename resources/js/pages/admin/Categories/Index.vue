@@ -251,8 +251,9 @@
                       >
                         <EditIcon class="w-5 h-5" />
                       </Link>
-                      <button 
-                        @click="deleteCategory(category)"
+                      <button
+                        type="button"
+                        @click.prevent="deleteCategory(category)"
                         class="p-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
                         title="Delete"
                       >
@@ -345,8 +346,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import { ref, watch } from 'vue'
+import { Head, Link, router, usePage, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useDebounceFn } from '@vueuse/core'
@@ -354,7 +355,19 @@ import { EditIcon, TrashIcon, ChevronDownIcon, ChevronUpIcon } from '@/icons'
 import { useSweetAlert } from '@/composables/useSweetAlert'
 
 const { route } = useRoute()
-const { confirm, success, error } = useSweetAlert()
+const page = usePage()
+const { confirm, success, error, toast } = useSweetAlert()
+
+// Show success flash (e.g. after activate/deactivate) as top-right toast
+watch(
+  () => (page.props.flash as { success?: string } | undefined)?.success,
+  (message) => {
+    if (message) {
+      toast(message, 'success')
+    }
+  },
+  { immediate: true }
+)
 
 interface Category {
   id: number
@@ -601,23 +614,23 @@ const deleteCategory = async (category: Category) => {
     'Delete Category?'
   )
 
-  if (result.isConfirmed) {
-    const params: any = {}
-    if (props.parent) {
-      params.parent = props.parent.id
-    }
-    
-    router.delete(route('admin.categories.destroy', { category: category.id }), {
-      data: params,
-      preserveScroll: true,
-      onSuccess: () => {
-        success('Category deleted successfully!')
-        router.reload()
-      },
-      onError: () => {
-        error('Failed to delete category.')
-      }
-    })
+  if (!result.isConfirmed) return
+
+  const routeParams: { category: number; parent?: number } = { category: category.id }
+  if (props.parent) {
+    routeParams.parent = props.parent.id
   }
+  const url = route('admin.categories.destroy', routeParams)
+
+  router.post(url, { _method: 'DELETE' }, {
+    preserveScroll: true,
+    preserveState: false,
+    onSuccess: () => {
+      toast('Category deleted successfully.', 'success')
+    },
+    onError: () => {
+      error('Failed to delete category.')
+    },
+  })
 }
 </script>

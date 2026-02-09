@@ -1,17 +1,25 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 
-// Emirates/Locations list
-const locations = [
-    'Dubai',
-    'Abu Dhabi',
-    'Ajman',
-    'Al Ain',
-    'Sharjah',
-    'Ras al Qhaimah',
-    'Fujairah',
-    'Umm al Quwain',
-];
+interface LocationItem {
+    id: number;
+    name: string;
+    slug: string;
+}
+
+const page = usePage();
+const webLocations = computed<{ topStates: LocationItem[]; topCities: LocationItem[] }>(
+    () => (page.props.webLocations as { topStates: LocationItem[]; topCities: LocationItem[] }) ?? { topStates: [], topCities: [] }
+);
+
+// Sidebar: show top states (emirates) first, then top cities if needed
+const locations = computed(() => {
+    const states = webLocations.value.topStates ?? [];
+    const cities = webLocations.value.topCities ?? [];
+    if (states.length > 0) return states;
+    return cities;
+});
 </script>
 
 <template>
@@ -45,10 +53,10 @@ const locations = [
 
         <!-- Location List -->
         <div class="">
-            <Link v-for="location in locations" :key="location"
-                :href="`/categoryListing?location=${encodeURIComponent(location.toLowerCase().replace(/\s+/g, '-'))}`"
+            <Link v-for="location in locations" :key="location.id"
+                :href="`/categoryListing?location=${encodeURIComponent(location.slug)}`"
                 class="block px-11 py-1 text-small  text-black-light  transition-colors">
-                {{ location }}
+                {{ location.name }}
             </Link>
         </div>
     </div>

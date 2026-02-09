@@ -140,6 +140,10 @@ const formData = ref({
     address: '',
     city: '',
     postalCode: '',
+    country_id: null as number | null,
+    state_id: null as number | null,
+    latitude: null as number | null,
+    longitude: null as number | null,
     attributes: {} as Record<string, any>,
 });
 
@@ -284,12 +288,19 @@ const addressData = computed({
         address: formData.value.address,
         city: formData.value.city,
         postalCode: formData.value.postalCode,
+        country_id: formData.value.country_id ?? null,
+        state_id: formData.value.state_id ?? null,
+        latitude: formData.value.latitude ?? null,
+        longitude: formData.value.longitude ?? null,
     }),
     set: (val) => {
-        // Update each field individually to ensure reactivity
         formData.value.address = val.address || '';
         formData.value.city = val.city || '';
         formData.value.postalCode = val.postalCode || '';
+        formData.value.country_id = val.country_id ?? null;
+        formData.value.state_id = val.state_id ?? null;
+        formData.value.latitude = val.latitude ?? null;
+        formData.value.longitude = val.longitude ?? null;
     },
 });
 
@@ -475,6 +486,10 @@ const saveStepToSession = async (step?: number) => {
                 stepData.address = formData.value.address || '';
                 stepData.city = formData.value.city || '';
                 stepData.postalCode = formData.value.postalCode || '';
+                stepData.country_id = formData.value.country_id ?? null;
+                stepData.state_id = formData.value.state_id ?? null;
+                stepData.latitude = formData.value.latitude ?? null;
+                stepData.longitude = formData.value.longitude ?? null;
                 break;
             case 7:
                 // Review step - save all data
@@ -496,6 +511,10 @@ const saveStepToSession = async (step?: number) => {
                 stepData.address = formData.value.address || '';
                 stepData.city = formData.value.city || '';
                 stepData.postalCode = formData.value.postalCode || '';
+                stepData.country_id = formData.value.country_id ?? null;
+                stepData.state_id = formData.value.state_id ?? null;
+                stepData.latitude = formData.value.latitude ?? null;
+                stepData.longitude = formData.value.longitude ?? null;
                 break;
         }
 
@@ -550,6 +569,10 @@ const loadDraftData = async () => {
             if (data.address) formData.value.address = data.address;
             if (data.city) formData.value.city = data.city;
             if (data.postalCode) formData.value.postalCode = data.postalCode;
+            if (data.country_id != null) formData.value.country_id = data.country_id;
+            if (data.state_id != null) formData.value.state_id = data.state_id;
+            if (data.latitude != null) formData.value.latitude = data.latitude;
+            if (data.longitude != null) formData.value.longitude = data.longitude;
             if (data.attributes) {
                 // Create a new object reference to ensure reactivity
                 formData.value.attributes = { ...data.attributes };
@@ -893,11 +916,14 @@ const submitForm = async () => {
             }
         }
         if (currentStep.value >= 6) {
-            // Read current addressData to ensure formData has latest values
             const currentAddress = addressData.value;
             formData.value.address = currentAddress.address ?? formData.value.address ?? '';
             formData.value.city = currentAddress.city ?? formData.value.city ?? '';
             formData.value.postalCode = currentAddress.postalCode ?? formData.value.postalCode ?? '';
+            formData.value.country_id = currentAddress.country_id ?? formData.value.country_id ?? null;
+            formData.value.state_id = currentAddress.state_id ?? formData.value.state_id ?? null;
+            formData.value.latitude = currentAddress.latitude ?? formData.value.latitude ?? null;
+            formData.value.longitude = currentAddress.longitude ?? formData.value.longitude ?? null;
         }
 
         console.log('Submitting form with data:', {
@@ -922,6 +948,10 @@ const submitForm = async () => {
             address: formData.value.address,
             city: formData.value.city,
             postal_code: formData.value.postalCode,
+            country_id: formData.value.country_id,
+            state_id: formData.value.state_id,
+            latitude: formData.value.latitude,
+            longitude: formData.value.longitude,
             can_ship: formData.value.canShip,
             shipping_cost: formData.value.shippingCost ? parseFloat(formData.value.shippingCost.replace(/[^\d.]/g, '')) : null,
             attributes: formData.value.attributes,
@@ -1092,10 +1122,13 @@ onMounted(async () => {
                 ? { ...formData.value.attributes }
                 : {};
         } else if (stepToSave === 6) {
-            // Only save step 6 (Address) fields
             stepData.address = formData.value.address || '';
             stepData.city = formData.value.city || '';
             stepData.postalCode = formData.value.postalCode || '';
+            stepData.country_id = formData.value.country_id ?? null;
+            stepData.state_id = formData.value.state_id ?? null;
+            stepData.latitude = formData.value.latitude ?? null;
+            stepData.longitude = formData.value.longitude ?? null;
         }
 
         // Use synchronous XMLHttpRequest for reliable saving on page unload
@@ -1145,6 +1178,10 @@ const discardAd = async () => {
             address: '',
             city: '',
             postalCode: '',
+            country_id: null,
+            state_id: null,
+            latitude: null,
+            longitude: null,
             attributes: {},
         };
         selectedCategory.value = null;
@@ -1222,7 +1259,7 @@ const discardAd = async () => {
                     :user-phone-number="userPhoneNumber" />
 
                 <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)"
-                    :google-place-api-key="props.googlePlaceApiKey" />
+                    :google-place-api-key="props.googlePlaceApiKey" :countries="props.countries" />
 
                 <!-- <StepReview v-if="currentStep === 7" :review-data="{
                     title: formData.title,

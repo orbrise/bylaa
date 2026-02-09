@@ -42,4 +42,16 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL') . '/auth/google/callback'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | IP Geolocation (for visitor location / location-based ads)
+    |--------------------------------------------------------------------------
+    | Used to resolve visitor IP to country/region/city. Result is cached per
+    | IP and stored in session so the API is hit only once per visitor session.
+    */
+    'geolocation' => [
+        'api_url' => env('GEOLOCATION_API_URL', 'http://ip-api.com/json/{ip}'),
+        'cache_ttl_minutes' => (int) env('GEOLOCATION_CACHE_TTL_MINUTES', 60 * 24), // 24 hours
+    ],
+
 ];

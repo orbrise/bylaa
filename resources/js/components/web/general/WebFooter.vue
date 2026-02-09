@@ -3,6 +3,12 @@ import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 
+interface LocationItem {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 const page = usePage();
 
 interface FooterLink {
@@ -50,14 +56,7 @@ const defaultFooterData: FooterData = {
         { label: 'Privacy', href: '/privacy-policy' },
         { label: 'Pricing', href: '/pricing' },
     ],
-    locations: [
-        { label: 'All Cities in UAE', href: '/location/all-cities' },
-        { label: 'Dubai', href: '/location/dubai' },
-        { label: 'Abu Dhabi', href: '/location/abu-dhabi' },
-        { label: 'Ajman', href: '/location/ajman' },
-        { label: 'Al Ain', href: '/location/al-ain' },
-        { label: 'Sharjah', href: '/location/sharjah' },
-    ],
+    locations: [], // Filled dynamically from webLocations
     contact: {
         title: 'CONTACT US',
         address: 'X23W+CPP - Jabal Ali Industrial Second <br> Dubai United Arab Emirates',
@@ -77,6 +76,18 @@ const props = withDefaults(defineProps<Props>(), {
     footerData: () => ({}),
 });
 
+const footerLocations = computed((): FooterLink[] => {
+    const webLocations = (page.props.webLocations as { topStates?: LocationItem[]; topCities?: LocationItem[] } | undefined);
+    const states = webLocations?.topStates ?? [];
+    const cities = webLocations?.topCities ?? [];
+    const combined = states.length > 0 ? states : cities;
+    const links: FooterLink[] = [{ label: 'All Cities in UAE', href: '/location/all-cities' }];
+    combined.slice(0, 8).forEach(l => {
+        links.push({ label: l.name, href: `/location/${l.slug}` });
+    });
+    return links.length > 1 ? links : defaultFooterData.locations;
+});
+
 const footer = computed((): FooterData => {
     const data = props.footerData || {};
     const settings = (page.props.footerSettings as { email?: string; phone?: string; address?: string; footer_message?: string } | undefined) || {};
@@ -87,7 +98,7 @@ const footer = computed((): FooterData => {
             description: settings.footer_message || data.aboutUs?.description || defaultFooterData.aboutUs.description,
         },
         quickLinks: data.quickLinks || defaultFooterData.quickLinks,
-        locations: data.locations || defaultFooterData.locations,
+        locations: (data.locations && data.locations.length > 0) ? data.locations : footerLocations.value,
         contact: {
             ...defaultFooterData.contact,
             ...(data.contact || {}),

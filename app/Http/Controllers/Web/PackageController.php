@@ -199,7 +199,7 @@ class PackageController extends Controller
             'promotion_packages' => 'nullable|array',
             'promotion_packages.*' => 'exists:packages,id',
             'boost_packages' => 'nullable|array',
-            'boost_packages.*' => 'exists:packages,id',
+            'boost_packages.*' => 'required_with:boost_packages',
         ]);
 
         $user = $request->user();

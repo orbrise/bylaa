@@ -7,6 +7,8 @@ use App\Models\Country;
 use App\Services\AdService;
 use App\Services\SubscriptionLimitService;
 use App\Services\WishlistService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -81,6 +83,57 @@ class WebController extends Controller
             'packages' => $packages,
             'recentAds' => $recentAds,
         ]);
+        return Inertia::render('web/Home', [
+            'googlePlaceApiKey' => config('services.google.place_api_key'),
+        ]);
+    }
+
+    /**
+     * Header search: return ads matching query, optionally sorted by distance from lat/lng.
+     */
+    public function searchAds(Request $request): JsonResponse
+    {
+        $q = $request->input('q', '');
+        $lat = $request->has('lat') ? (float) $request->input('lat') : null;
+        $lng = $request->has('lng') ? (float) $request->input('lng') : null;
+        $city = $request->filled('city') ? trim($request->input('city')) : null;
+        $limit = min(max((int) $request->input('limit', 15), 1), 30);
+        $visitorGeo = $request->session()->get('visitor_geo');
+        $visitorCity = is_array($visitorGeo) ? ($visitorGeo['city'] ?? null) : null;
+
+        $ads = $this->adService->searchAds($q, $lat, $lng, $limit, $city, $visitorCity);
+
+        return response()->json(['ads' => $ads]);
+    }
+
+    /**
+     * Store visitor location from client-side geo API (used when server sees localhost).
+     */
+    public function storeVisitorLocation(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ip' => 'required|string|max:45',
+            'country' => 'nullable|string|max:100',
+            'country_code' => 'nullable|string|max:10',
+            'region' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'lat' => 'nullable|numeric',
+            'lng' => 'nullable|numeric',
+            'timezone' => 'nullable|string|max:50',
+        ]);
+
+        $request->session()->put('visitor_geo', [
+            'ip' => $validated['ip'],
+            'country' => $validated['country'] ?? null,
+            'country_code' => $validated['country_code'] ?? null,
+            'region' => $validated['region'] ?? null,
+            'city' => $validated['city'] ?? null,
+            'lat' => isset($validated['lat']) ? (float) $validated['lat'] : null,
+            'lng' => isset($validated['lng']) ? (float) $validated['lng'] : null,
+            'timezone' => $validated['timezone'] ?? null,
+        ]);
+
+        return response()->json(['ok' => true]);
     }
 
     /**
@@ -423,7 +476,7 @@ class WebController extends Controller
             $limits = $this->subscriptionLimitService->getAdLimits($user);
             $adLimits['posts_limit'] = $limits['posts_per_account'];
             $adLimits['images_per_ad_limit'] = $limits['images_per_ad'];
-            $adLimits['current_posts_count'] = $user->ads()->count();
+            $adLimits['current_posts_count'] = $user->ads()->where('status', 'active')->count();
             $adLimits['can_create_ad'] = $this->subscriptionLimitService->canCreateAd($user);
         }
 

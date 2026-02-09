@@ -17,8 +17,10 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [WebController::class, 'home'])->name('home');
+Route::post('/visitor-location', [WebController::class, 'storeVisitorLocation'])->name('visitor-location.store');
 Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
 Route::get('/api/locations-section', LocationSectionController::class)->name('api.locations-section');
+Route::get('/search/ads', [WebController::class, 'searchAds'])->name('search.ads');
 
 // Google OAuth (login / register)
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
@@ -75,6 +77,8 @@ Route::prefix('/ads')->middleware(['auth'])->group(function () {
     Route::post('/remove-image', [AdController::class, 'removeImage'])->name('ads.remove-image');
     Route::post('/reorder-images', [AdController::class, 'reorderImages'])->name('ads.reorder-images');
     Route::post('/store', [AdController::class, 'store'])->name('ads.store');
+    Route::patch('/{ad}/deactivate', [AdController::class, 'deactivate'])->name('ads.deactivate');
+    Route::patch('/{ad}/activate', [AdController::class, 'activate'])->name('ads.activate');
 });
 
 
