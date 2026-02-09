@@ -63,7 +63,7 @@ class AdminSettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'country_id' => ['nullable', 'string'],
+            'country_id' => ['nullable', 'integer', 'exists:countries,id'],
             'currency' => ['required', 'string', 'max:10'],
             'phone' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255'],
@@ -71,10 +71,7 @@ class AdminSettingsController extends Controller
             'footer_message' => ['nullable', 'string', 'max:2000'],
         ]);
         try {
-            $countryId = ! empty($validated['country_id']) ? (int) $validated['country_id'] : null;
-            if ($countryId && ! Country::where('id', $countryId)->exists()) {
-                return back()->withErrors(['country_id' => 'The selected country is invalid.']);
-            }
+            $countryId = $validated['country_id'] ?? null;
             if ($countryId === null) {
                 SettingsHelper::delete('country_id');
             } else {
