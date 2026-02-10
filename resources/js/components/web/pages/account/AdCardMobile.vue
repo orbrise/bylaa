@@ -38,6 +38,19 @@ const canShowPremiumFeatures = computed(() => {
         props.packages.length > 0 &&
         !activePackage.value;
 });
+
+// Format location for mobile: show only city and country
+const getMobileLocation = (location?: string): string => {
+    if (!location) return '';
+    const parts = location.split(',').map(p => p.trim()).filter(p => p);
+
+    // If location has 2 or more parts, take last 2 (city and country)
+    // If only 1 part, return it as is
+    if (parts.length >= 2) {
+        return `${parts[parts.length - 2]}, ${parts[parts.length - 1]}`;
+    }
+    return parts[0] || '';
+};
 </script>
 
 <template>
@@ -51,10 +64,10 @@ const canShowPremiumFeatures = computed(() => {
                     @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
             </div>
             <!-- Content Section (Right - Flex Grow) -->
-            <div class="flex-1 py-4 pl-1 relative">
+            <div class="flex-1 pt-4 pl-2 relative">
 
                 <!-- Package Badge (Top Right) -->
-                <div v-if="activePackage" class="absolute top-1 right-1">
+                <div v-if="activePackage" class="absolute top-0 right-1">
                     <span
                         class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-medium"
                         :style="{
@@ -65,23 +78,23 @@ const canShowPremiumFeatures = computed(() => {
                     </span>
                 </div>
 
-                <div class="pr-16 mt-2"> <!-- Padding right to avoid overlap with badge -->
+                <div class="pr-16 "> <!-- Padding right to avoid overlap with badge -->
                     <!-- Title -->
                     <div class="text-normal font-medium text-black-light leading-tight mb-1 line-clamp-1">
                         {{ ad.title }}
                     </div>
 
                     <!-- Price -->
-                    <div v-if="ad.price" class="text-nsmall font-medium text-blue mb-2">
+                    <div v-if="ad.price" class="text-nsmall font-medium text-blue mb-1">
                         {{ ad.price }}
                     </div>
                 </div>
 
                 <!-- Category & Location (Flows below Price) -->
-                <div class="flex items-center gap-3">
+                <div class="">
                     <!-- Category Tag -->
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xsmall font-medium bg-blue-50 text-blue">
+                        class="inline-flex items-center p-1 mb-1.5 rounded-full text-xsmall  bg-blue-50 text-blue">
                         {{ ad.category }}
                     </span>
 
@@ -93,13 +106,16 @@ const canShowPremiumFeatures = computed(() => {
                                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        <span class="truncate max-w-[80px]">{{ ad.location }}</span>
+                        <!-- Mobile: Show city and country only -->
+                        <span class="md:hidden truncate ">{{ getMobileLocation(ad.location) }}</span>
+                        <!-- Desktop/Tablet: Show full location -->
+                        <span class="hidden md:inline truncate max-w-[110px]">{{ ad.location }}</span>
                     </div>
                 </div>
 
                 <!-- Favorite Star (Bottom Right) -->
                 <button @click.prevent.stop
-                    class="absolute bottom-3 right-3 text-gray-400 hover:text-yellow-400 transition-colors">
+                    class="absolute bottom-2 right-3 text-gray-400 hover:text-yellow-400 transition-colors">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -110,7 +126,7 @@ const canShowPremiumFeatures = computed(() => {
             </div>
         </Link>
 
-        <!-- Premium Features Banner -->
-        <PremiumFeatures v-if="canShowPremiumFeatures" :packages="packages" :ad-id="ad.id" />
+        <!-- Premium Features Banner
+        <PremiumFeatures v-if="canShowPremiumFeatures" :packages="packages" :ad-id="ad.id" /> -->
     </div>
 </template>

@@ -20,7 +20,7 @@ const { route } = useRoute();
 
 // Limit ads to 3 for display
 const limitedAds = computed(() => {
-    return props.ads ? props.ads.slice(0, 3) : [];
+    return props.ads ? props.ads.slice(0, 2) : [];
 });
 
 // Format time ago (e.g., "15 min ago")
@@ -54,7 +54,7 @@ const getLocationCity = (location?: string): string => {
 </script>
 
 <template>
-    <section v-if="limitedAds && limitedAds.length > 0" class="md:hidden bg-white px-3 pt-4 pb-10 mb-4">
+    <section v-if="limitedAds && limitedAds.length > 0" class="md:hidden bg-white  pt-4 pb-10 mb-4">
         <!-- Header -->
         <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-1">
@@ -73,12 +73,12 @@ const getLocationCity = (location?: string): string => {
             </Link>
         </div>
 
-        <!-- Horizontal Row - 3 Small Cards -->
-        <div class="flex gap-2">
+        <!-- Horizontal Row - 2 Small Cards -->
+        <div class="flex gap-4">
             <Link v-for="ad in limitedAds" :key="ad.id" :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
                 class="flex-1 min-w-0 bg-white rounded-lg  border border-gray-normal overflow-hidden">
                 <!-- Image Section -->
-                <div class="relative w-full h-26 bg-gray-100">
+                <div class="relative w-full h-30 bg-gray-100">
                     <img :src="ad.image" :alt="ad.title" class="w-full h-full object-cover"
                         @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = asset('assets/images/no-image-available.jpg'); }" />
                 </div>
@@ -86,17 +86,17 @@ const getLocationCity = (location?: string): string => {
                 <!-- Content Section -->
                 <div class="p-2">
                     <!-- Title -->
-                    <h3 class="text-xsmall font-medium text-black-dark mb-1  line-clamp-2 leading-tight">
+                    <h3 class="text-small  text-black-dark mb-1  line-clamp-1 leading-tight">
                         {{ ad.title }}
                     </h3>
 
                     <!-- Price -->
-                    <div v-if="ad.price" class="text-xsmall font-medium text-blue mb-1.5">
+                    <div v-if="ad.price" class="text-small font-medium text-blue mb-1.5">
                         {{ ad.price }}
                     </div>
 
                     <!-- Location & Time -->
-                    <div class=" text-xs text-gray-500">
+                    <div class=" text-xsmall text-gray-500">
                         <div class="flex items-center min-w-0 mb-1">
                             <svg width="9.5" height="9.5" viewBox="0 0 8 8" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -124,7 +124,7 @@ const getLocationCity = (location?: string): string => {
                                     stroke="#737373" stroke-width="0.6" />
                             </svg>
 
-                            <span class="truncate ">{{ getLocationCity(ad.location) || ad.location || 'Location'
+                            <span class="truncate  ">{{ getLocationCity(ad.location) || ad.location || 'Location'
                             }}</span>
                         </div>
                     </div>

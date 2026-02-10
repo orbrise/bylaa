@@ -42,7 +42,7 @@ const featuredAds = computed(() => {
 </script>
 
 <template>
-    <section class="md:hidden bg-white px-4  ">
+    <section class="md:hidden bg-white  ">
         <!-- Header -->
         <div class="flex items-center justify-between mb-3">
             <div class="flex items-start gap-2">
