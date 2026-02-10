@@ -105,11 +105,7 @@ const handleViewChange = (type: ViewType) => {
     viewType.value = type;
 };
 
-const buttons = [
-    { text: 'SUVs' },
-    { text: 'AWD/4WD' },
-    { text: 'Premium Cars' }
-];
+
 
 const isCarsSubcategory = computed(() => {
     return props.slug === 'cars' || props.category?.slug === 'cars';
@@ -134,22 +130,16 @@ const showNotificationModal = ref(true);
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto pl-0 md:pl-4 py-8">
+                <div class="container mx-auto pl-0 md:pl-4 py-4">
                     <!-- Breadcrumb -->
-                    <WebBreadcrumb v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
-                        :items="props.breadcrumbs" />
+                    <!-- <WebBreadcrumb v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
+                        :items="props.breadcrumbs" /> -->
 
                     <!-- Page Header -->
                     <div class="mb-2 md:mb-3">
-                        <h1 class=" text-large md:text-xxlarge font-medium text-black-dark my-2">
+                        <!-- <h1 class=" text-large md:text-xxlarge font-medium text-black-dark my-2">
                             {{ categoryName }} United Arab Emirates
-                        </h1>
-                        <div class="flex gap-2 mb-4   md:mt-3">
-                            <button v-for="button in buttons" :key="button.text"
-                                class="text-xsmall text-black-light bg-gray-50 px-3 py-1 text-center rounded-3xl hover:bg-gray-200 transition-colors">
-                                {{ button.text }}
-                            </button>
-                        </div>
+                        </h1> -->
                         <!-- Spotlight (category pages only, with real spotlight ads) -->
                         <SpotlightSpace v-if="category" class="mb-6" :items="spotlightAds" />
 
@@ -160,7 +150,7 @@ const showNotificationModal = ref(true);
                     <PackageAdsSection v-if="category && hasPackageAds" :package-ads="packageAds" :view-type="viewType" class="mb-6" />
 
                     <!-- Post Ad CTA (between package ads and normal ads) -->
-                    <PostAdCtaSection v-if="category" :category-name="categoryName" class="mb-6" />
+                    <PostAdCtaSection v-if="category" :category="category" :category-name="categoryName" :categories="categories" class="mb-6" />
 
                     <!-- Normal ads with pagination -->
                     <AdListing
