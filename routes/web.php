@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\AdController;
 use App\Http\Controllers\Web\AdListingController;
 use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\WishlistController;
+use App\Http\Controllers\Web\FollowController;
 use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\PageController;
@@ -101,7 +102,11 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
         return redirect()->route('my-account.favorites');
     })->name('my-account.wishlist');
     Route::get('/favorites', [WishlistController::class, 'favorites'])->name('my-account.favorites');
-    
+    Route::get('/following', [FollowController::class, 'followPage'])->name('my-account.following');
+    Route::get('/followers', function () {
+        return redirect()->to(route('my-account.following') . '?tab=followers');
+    })->name('my-account.followers');
+
     // Settings update routes
     Route::post('/settings/account', [MyAccountController::class, 'updateAccount'])->name('my-account.settings.account');
     Route::post('/settings/password', [MyAccountController::class, 'updatePassword'])->name('my-account.settings.password');
@@ -114,11 +119,17 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/settings/states', [MyAccountController::class, 'getStates'])->name('my-account.settings.states');
 });
 
-// Wishlist routes
+// Wish list routes
 Route::prefix('/wishlist')->middleware(['auth'])->group(function () {
     Route::post('/toggle/{ad}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
     Route::post('/status', [WishlistController::class, 'getStatus'])->name('wishlist.status');
     Route::delete('/{ad}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+});
+
+// Follow routes
+Route::middleware(['auth'])->group(function () {
+    Route::post('/user/{user}/follow', [FollowController::class, 'follow'])->name('user.follow');
+    Route::delete('/user/{user}/unfollow', [FollowController::class, 'unfollow'])->name('user.unfollow');
 });
 
 

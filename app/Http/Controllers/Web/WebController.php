@@ -494,7 +494,7 @@ class WebController extends Controller
     public function sellerProfile(string $id): Response
     {
         // Find seller by ID (assuming seller is a User model)
-        $seller = \App\Models\User::find($id);
+        $seller = \App\Models\User::withCount(['followers', 'following'])->find($id);
 
         if (!$seller) {
             abort(404);
@@ -505,9 +505,10 @@ class WebController extends Controller
             'id' => $seller->id,
             'name' => $seller->name,
             'location' => $seller->city ?? $seller->address ?? 'Unknown',
-            'profilePicture' => $seller->avatar ?? 'https://picsum.photos/seed/' . $seller->id . '/200/200.jpg',
-            'followers' => $seller->followers_count ?? 0,
-            'following' => $seller->following_count ?? 0,
+            'profilePicture' => $seller->profile_image_url ?? ('https://picsum.photos/seed/' . $seller->id . '/200/200.jpg'),
+            'followers' => (int) $seller->followers_count,
+            'following' => (int) $seller->following_count,
+            'is_following' => $seller->isFollowedBy(\Illuminate\Support\Facades\Auth::id()),
             'registered' => $seller->created_at ? $seller->created_at->diffForHumans() : 'Unknown',
             'description' => $seller->bio ?? '',
             'company' => $seller->company ?? '',

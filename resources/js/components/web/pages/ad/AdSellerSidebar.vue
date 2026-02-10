@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { ref, computed, watch } from 'vue';
 import type { AdSeller } from '@/types';
 import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
+import { useLoginModal } from '@/composables/useLoginModal';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import axios from 'axios';
 import MakeOfferModal from './MakeOfferModal.vue';
 import ContactSellerModal from './ContactSellerModal.vue';
 
+const { route } = useRoute();
+const { openLoginModal } = useLoginModal();
+const { toast } = useSweetAlert();
+const page = usePage();
 
 interface Props {
     seller: AdSeller;
@@ -16,6 +24,39 @@ interface Props {
 const props = defineProps<Props>();
 
 const showPhone = ref(false);
+const isFollowing = ref(!!props.seller?.is_following);
+const followerCount = ref(props.seller?.followers ?? 0);
+const followLoading = ref(false);
+watch(() => [props.seller?.is_following, props.seller?.followers], () => {
+    isFollowing.value = !!props.seller?.is_following;
+    followerCount.value = props.seller?.followers ?? 0;
+}, { deep: true });
+const isLoggedIn = computed(() => !!page.props.auth?.user);
+const isCurrentUser = computed(() => {
+    const uid = page.props.auth?.user?.id;
+    return uid != null && String(uid) === String(props.seller?.id);
+});
+const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
+const sellerAvatarUrl = computed(() => props.seller?.profile_image_url || placeholderAvatar);
+
+const toggleFollow = async () => {
+    if (!props.seller?.id) return;
+    if (isCurrentUser.value) return;
+    if (!isLoggedIn.value) { openLoginModal(); return; }
+    if (followLoading.value) return;
+    followLoading.value = true;
+    try {
+        if (isFollowing.value) {
+            const res = await axios.delete(route('user.unfollow', { user: props.seller.id }));
+            if (res.data?.success) { isFollowing.value = false; followerCount.value = res.data.followers_count ?? followerCount.value - 1; toast('Unfollowed', 'success'); }
+        } else {
+            const res = await axios.post(route('user.follow', { user: props.seller.id }));
+            if (res.data?.success) { isFollowing.value = true; followerCount.value = res.data.followers_count ?? followerCount.value + 1; toast('Following', 'success'); }
+            else toast(res.data?.message || 'Could not follow', 'error');
+        }
+    } catch (err: any) { toast(err.response?.data?.message || 'Something went wrong', 'error'); }
+    finally { followLoading.value = false; }
+};
 
 // Get phone number from ad or seller
 const fullPhoneNumber = computed(() => {
@@ -135,8 +176,10 @@ const showContactModal = ref(false);
             <div class="-mt-12 px-6 pb-6 text-center">
                 <!-- Avatar -->
                 <div>
-                    <img :src="asset('web/images/no_avatar_mobile.png')"
-                        class="h-20 w-20 rounded-full border-4 border-white object-contain shadow-md" />
+                    <img :src="sellerAvatarUrl"
+                        :alt="seller?.name || 'Seller'"
+                        class="h-20 w-20 rounded-full border-4 border-white object-cover shadow-md"
+                        @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                 </div>
 
                 <!-- Username + Follow -->
@@ -147,8 +190,11 @@ const showContactModal = ref(false);
                     </Link>
 
                     <button
-                        class="rounded-md border border-blue-700 px-3 py-1 text-small font-medium text-blue hover:bg-blue-50">
-                        Follow
+                        v-if="!isCurrentUser"
+                        :disabled="followLoading"
+                        @click="toggleFollow"
+                        :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue-700 px-3 py-1 text-small font-medium text-blue hover:bg-blue-50'">
+                        {{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}
                     </button>
                 </div>
 
@@ -169,7 +215,7 @@ const showContactModal = ref(false);
                     </div>
 
                     <div class="text-center">
-                        <div class="py-1 text-black-light text-small">{{ seller?.followers || 0 }}</div>
+                        <div class="py-1 text-black-light text-small">{{ followerCount }}</div>
                         <div class="text-small text-gray-light">Followers</div>
                     </div>
                 </div>
@@ -267,8 +313,10 @@ const showContactModal = ref(false);
             <div class="-mt-12 px-6 pb-3 text-center">
                 <!-- Avatar -->
                 <div>
-                    <img :src="asset('web/images/no_avatar_mobile.png')"
-                        class="h-20 w-20 rounded-full border-4 border-white object-contain shadow-md" />
+                    <img :src="sellerAvatarUrl"
+                        :alt="seller?.name || 'Seller'"
+                        class="h-20 w-20 rounded-full border-4 border-white object-cover shadow-md"
+                        @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                 </div>
 
                 <!-- Username + Follow -->
@@ -281,8 +329,12 @@ const showContactModal = ref(false);
                         {{ seller?.name || 'Unknown User' }}
                     </span>
 
-                    <button class="rounded-md border border-blue px-3 py-1 text-small text-blue hover:bg-blue-50">
-                        Follow
+                    <button
+                        v-if="!isCurrentUser"
+                        :disabled="followLoading"
+                        @click="toggleFollow"
+                        :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue px-3 py-1 text-small text-blue hover:bg-blue-50'">
+                        {{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}
                     </button>
                 </div>
 
