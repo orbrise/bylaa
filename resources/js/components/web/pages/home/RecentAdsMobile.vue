@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import type { FormattedAd } from '@/types';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 
 interface RecentAdsMobileProps {
     ads: FormattedAd[];
@@ -79,7 +80,7 @@ const getLocationCity = (location?: string): string => {
                 <!-- Image Section -->
                 <div class="relative w-full h-26 bg-gray-100">
                     <img :src="ad.image" :alt="ad.title" class="w-full h-full object-cover"
-                        @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = 'https://via.placeholder.com/400x300?text=No+Image'; }" />
+                        @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = asset('assets/images/no-image-available.jpg'); }" />
                 </div>
 
                 <!-- Content Section -->

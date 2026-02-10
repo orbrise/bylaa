@@ -57,5 +57,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ContentSeeder::class,
         ]);
+
+        // Seed sample ads in Men's Clothes with packages
+        $this->call([
+            AdsForMensClothesSeeder::class,
+        ]);
     }
 }

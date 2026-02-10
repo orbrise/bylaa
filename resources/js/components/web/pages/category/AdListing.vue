@@ -1,22 +1,29 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import AdCard from './AdCard.vue';
 import AdCardImg from './AdCardImg.vue';
 import AdCardDetails from './AdCardDetails.vue';
+import PostAdCtaSection from './PostAdCtaSection.vue';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 import type { ViewType } from './CategoryFilters.vue';
+import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 
 interface Props {
     categorySlug?: string;
+    categoryName?: string;
     ads?: Ad[];
     pagination?: Pagination;
     viewType?: ViewType;
+    showPostAdCta?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     ads: () => [],
     pagination: undefined,
     viewType: 'with-image',
+    showPostAdCta: true,
 });
 
 // Format ads for display
@@ -25,7 +32,7 @@ const formattedAds = computed((): FormattedAd[] => {
         // Get primary image or first image
         const primaryImage = ad.images?.find(img => img.is_primary) || ad.images?.[0];
         // Use image_url if available, otherwise generate from image_path, or use placeholder
-        let imageUrl = 'https://via.placeholder.com/150x150?text=No+Image';
+        let imageUrl = asset('assets/images/no-image-available.jpg');
         if (primaryImage) {
             if (primaryImage.image_url) {
                 imageUrl = primaryImage.image_url;
@@ -51,6 +58,35 @@ const formattedAds = computed((): FormattedAd[] => {
         };
     });
 });
+
+const { route } = useRoute();
+
+const visiblePages = computed(() => {
+    const p = props.pagination;
+    if (!p || p.last_page <= 1) return [];
+    const cur = p.current_page;
+    const last = p.last_page;
+    const pages: (number | 'ellipsis')[] = [];
+    if (last <= 7) {
+        for (let i = 1; i <= last; i++) pages.push(i);
+    } else {
+        const middle = new Set<number>();
+        for (let i = Math.max(2, cur - 1); i <= Math.min(last - 1, cur + 1); i++) middle.add(i);
+        pages.push(1);
+        if (cur > 3) pages.push('ellipsis');
+        [...middle].sort((a, b) => a - b).forEach(n => pages.push(n));
+        if (cur < last - 2) pages.push('ellipsis');
+        if (last > 1) pages.push(last);
+    }
+    return pages;
+});
+
+const pageUrl = (page: number): string => {
+    const base = props.categorySlug ? route('categoryListing', { slug: props.categorySlug }) : route('categoryListing');
+    if (page <= 1) return base;
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}page=${page}`;
+};
 
 const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -101,35 +137,55 @@ const formatDate = (dateString: string): string => {
         </div>
 
         <!-- Pagination -->
-        <div v-if="pagination && pagination.last_page > 1" class="mt-8 flex justify-center">
-            <nav class="flex items-center space-x-2">
-                <button
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    disabled
+        <div v-if="pagination && pagination.last_page > 1" class="mt-8 flex flex-col items-center gap-4">
+            <!-- Total results -->
+            <p class="text-sm text-gray-700">
+                {{ pagination.total.toLocaleString() }} Results in {{ categoryName }} United Arab Emirates
+            </p>
+            <nav class="flex items-center gap-2">
+                <Link
+                    :href="pageUrl(pagination.current_page - 1)"
+                    :class="[
+                        'flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-lg transition-colors',
+                        pagination.current_page <= 1
+                            ? 'text-gray-400 cursor-not-allowed pointer-events-none'
+                            : 'text-gray-700 hover:text-gray-900'
+                    ]"
                 >
+                    <span aria-hidden="true">←</span>
                     Previous
-                </button>
-                <button
-                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
-                >
-                    1
-                </button>
-                <button
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
-                >
-                    2
-                </button>
-                <button
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
-                >
-                    3
-                </button>
-                <button
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                </Link>
+                <template v-for="(p, idx) in visiblePages" :key="idx">
+                    <Link
+                        v-if="typeof p === 'number'"
+                        :href="pageUrl(p)"
+                        :class="[
+                            'min-w-9 px-3 py-2 text-sm font-medium rounded-lg text-center transition-colors',
+                            p === pagination.current_page
+                                ? 'text-white bg-[#FF4B4B]'
+                                : 'text-gray-700 hover:text-gray-900'
+                        ]"
+                    >
+                        {{ p }}
+                    </Link>
+                    <span v-else class="px-2 text-gray-500">…</span>
+                </template>
+                <Link
+                    :href="pageUrl(pagination.current_page + 1)"
+                    :class="[
+                        'flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-lg border transition-colors',
+                        pagination.current_page >= pagination.last_page
+                            ? 'text-gray-400 border-gray-200 cursor-not-allowed pointer-events-none bg-white'
+                            : 'text-gray-700 border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
+                    ]"
                 >
                     Next
-                </button>
+                    <span aria-hidden="true">→</span>
+                </Link>
             </nav>
         </div>
+
+        <!-- Post Ad CTA Section - after list of ads -->
+        <PostAdCtaSection v-if="showPostAdCta && categoryName" :category-name="categoryName" />
     </div>
 </template>

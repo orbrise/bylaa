@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import { computed } from 'vue';
+import { asset } from '@/lib/utils';
 
 interface SimplePackage {
     id: number;
@@ -46,8 +47,8 @@ const canShowPremiumFeatures = computed(() => {
             class="flex h-[130px] cursor-pointer hover:bg-gray-50 transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
             <div class="relative w-[130px] h-full flex-shrink-0 p-1.5 ">
-                <img :src="ad.image" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
-                    onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'" />
+                <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
+                    @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
             </div>
             <!-- Content Section (Right - Flex Grow) -->
             <div class="flex-1 py-4 pl-1 relative">

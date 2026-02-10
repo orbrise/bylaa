@@ -45,6 +45,7 @@ class PackageSeeder extends Seeder
                 'recommended' => true,
                 'status' => 1,
                 'is_ribbon' => false,
+                'number_of_item_display' => 6,
                 'options' => [
                     [
                         'duration_value' => 1,
@@ -77,6 +78,7 @@ class PackageSeeder extends Seeder
                 'recommended' => true,
                 'status' => 1,
                 'is_ribbon' => false,
+                'number_of_item_display' => 6,
                 'options' => [
                     [
                         'duration_value' => 1,
@@ -109,6 +111,8 @@ class PackageSeeder extends Seeder
                 'recommended' => true,
                 'status' => 1,
                 'is_ribbon' => false,
+                'number_of_item_display' => 6,
+                'is_spotlight' => true,
                 'options' => [
                     [
                         'duration_value' => 1,
@@ -258,6 +262,7 @@ class PackageSeeder extends Seeder
                 'recommended' => false,
                 'status' => 1,
                 'is_ribbon' => false,
+                'boost_options' => ['nationwide'],
             ],
             [
                 'type' => 2, // Boost
@@ -271,6 +276,7 @@ class PackageSeeder extends Seeder
                 'recommended' => false,
                 'status' => 1,
                 'is_ribbon' => false,
+                'boost_options' => ['city'],
             ],
             [
                 'type' => 2, // Boost
@@ -284,6 +290,7 @@ class PackageSeeder extends Seeder
                 'recommended' => false,
                 'status' => 1,
                 'is_ribbon' => false,
+                'boost_options' => ['nationwide'],
             ],
         ];
 

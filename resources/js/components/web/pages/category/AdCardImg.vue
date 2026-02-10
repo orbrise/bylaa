@@ -13,6 +13,7 @@ interface AdCardImgProps {
 
 const props = defineProps<AdCardImgProps>();
 const { route } = useRoute();
+const noImageUrl = asset('assets/images/no-image-available.jpg');
 
 // Get location (city) from location string
 const locationCity = computed(() => {
@@ -27,14 +28,8 @@ const locationCity = computed(() => {
         class="flex flex-col sm:flex-row gap-0 bg-[#F5F8FC] rounded-lg overflow-hidden  border-gray-200">
         <!-- Image Section - Full width on mobile, 30% on larger screens -->
         <div class="w-full sm:w-3/10 shrink-0 bg-gray-200 overflow-hidden">
-            <img v-if="ad.image" :src="ad.image" :alt="ad.title" class="w-full h-48 sm:h-full object-cover"
-                @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = 'https://via.placeholder.com/400x300?text=No+Image'; }" />
-            <div v-else class="w-full h-48 sm:h-full bg-gray-light flex items-center justify-center">
-                <svg class="w-24 h-24 text-gray-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-            </div>
+            <img :src="ad.image || noImageUrl" :alt="ad.title" class="w-full h-48 sm:h-full object-cover"
+                @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = noImageUrl; }" />
         </div>
 
         <!-- Text Section - Full width on mobile, 70% on larger screens -->

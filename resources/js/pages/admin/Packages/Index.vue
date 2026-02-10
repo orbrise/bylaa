@@ -123,6 +123,7 @@
                   />
                 </th>
                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Type</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Sort / Display</th>
                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Title</th>
                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Duration & Price</th>
                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Status</th>
@@ -141,16 +142,34 @@
                     />
                   </td>
                   <td class="px-6 py-4">
-                    <span :class="[
-                      'inline-flex px-2.5 py-1 text-xs font-semibold rounded-full',
-                      pkg.type === 0 
-                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-400'
-                        : pkg.type === 2
-                        ? 'bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-400'
+                    <div class="flex flex-col gap-1">
+                      <span :class="[
+                        'inline-flex w-fit px-2.5 py-1 text-xs font-semibold rounded-full',
+                        pkg.type === 0 ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-400'
+                        : pkg.type === 2 ? 'bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-400'
                         : 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-400'
-                    ]">
-                      {{ pkg.type === 0 ? 'Simple' : pkg.type === 2 ? 'Boost' : 'Promotion' }}
-                    </span>
+                      ]">
+                        {{ pkg.type === 0 ? 'Simple' : pkg.type === 2 ? 'Boost' : 'Promotion' }}
+                      </span>
+                      <span v-if="pkg.type === 0 && pkg.is_spotlight" class="inline-flex w-fit px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
+                        Spotlight
+                      </span>
+                      <template v-if="pkg.type === 2 && pkg.boost_options && pkg.boost_options.length > 0">
+                        <span
+                          v-for="opt in pkg.boost_options"
+                          :key="opt"
+                          class="inline-flex w-fit px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300 capitalize"
+                        >
+                          {{ opt }}
+                        </span>
+                      </template>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <div class="flex flex-col gap-0.5 text-sm text-gray-700 dark:text-gray-300">
+                      <span>Sort Order: {{ pkg.sort_order ?? '-' }}</span>
+                      <span>Display Item: {{ pkg.number_of_item_display ?? '-' }}</span>
+                    </div>
                   </td>
                   <td class="px-6 py-4">
                     <div class="flex flex-col gap-1.5">
@@ -161,18 +180,27 @@
                         {{ pkg.title }}
                       </Link>
                      
-                      <div class="flex items-center gap-2 mt-1 flex-wrap">
-                        <span v-if="pkg.recommended" class="inline-flex px-2 py-0.5 text-xs font-medium bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-400 rounded-full">
+                      <div class="flex flex-col gap-1 mt-1">
+                      
+                        <span v-if="pkg.recommended" class="inline-flex w-fit px-2 py-0.5 text-xs font-medium bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-400 rounded-full">
                           Recommended
                         </span>
-                        <span v-if="pkg.is_ribbon" class="inline-flex px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400 rounded-full">
+                        <span v-if="pkg.is_ribbon" class="inline-flex w-fit px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400 rounded-full">
                           Ribbon
                         </span>
                       </div>
                     </div>
                   </td>
                   <td class="px-6 py-4">
-                    <div v-if="(pkg.type === 0 || pkg.type === 2) && pkg.options && pkg.options.length > 0" class="flex flex-col gap-1">
+                    <div v-if="pkg.type === 2" class="flex flex-col gap-1 text-sm text-gray-800 dark:text-white/90">
+                      <div v-if="pkg.formatted_duration || pkg.formatted_price">
+                        <span v-if="pkg.formatted_duration" class="font-medium">{{ pkg.formatted_duration }}</span>
+                        <span v-if="pkg.formatted_duration && pkg.formatted_price" class="text-gray-500 dark:text-gray-400 mx-1.5">•</span>
+                        <span v-if="pkg.formatted_price" class="font-semibold text-brand-600 dark:text-brand-400">{{ pkg.formatted_price }}</span>
+                      </div>
+                      <span v-else-if="pkg.formatted_price" class="font-semibold text-brand-600 dark:text-brand-400">{{ pkg.formatted_price }}</span>
+                    </div>
+                    <div v-else-if="(pkg.type === 0 || pkg.type === 2) && pkg.options && pkg.options.length > 0" class="flex flex-col gap-1">
                       <div 
                         v-for="(option, index) in pkg.options" 
                         :key="index"
@@ -230,7 +258,7 @@
                 </tr>
               </template>
               <tr v-if="packages.data.length === 0">
-                <td colspan="6" class="px-6 py-16 text-center">
+                <td colspan="7" class="px-6 py-16 text-center">
                   <div class="flex flex-col items-center gap-3">
                     <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
                       <svg class="w-8 h-8 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -301,6 +329,7 @@ interface Package {
   ribbon_color?: string
   status: number
   sort_order: number
+  number_of_item_display?: number | null
   recommended: boolean
   description?: string
   options?: Array<{
@@ -319,6 +348,12 @@ interface Package {
       formatted_price: string
     }
   }>
+  is_spotlight?: boolean
+  boost_options?: string[]
+  price?: number | null
+  currency?: string | null
+  formatted_price?: string
+  formatted_duration?: string | null
 }
 
 interface Props {

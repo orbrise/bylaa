@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { asset } from '@/lib/utils';
 import SpotlightYourAd from './SpotlightYourAd.vue';
 import SpotlightUnlocked from './SpotlightUnlocked.vue';
@@ -105,6 +105,8 @@ const handleLearnMore = () => {
     showLearnMoreModal.value = true;
 };
 
+// Show up to 5 ad items (6th slot is the spotlight CTA card)
+const displayItems = computed(() => props.items.slice(0, 5));
 
 </script>
 
@@ -133,7 +135,7 @@ const handleLearnMore = () => {
                 <div>
                     <div class="grid grid-cols-6 px-2 mb-8">
                         <!-- Regular Car Items -->
-                        <div v-for="item in items" :key="item.id" @click="handleItemClick(item)"
+                        <div v-for="item in displayItems" :key="item.id" @click="handleItemClick(item)"
                             class="flex flex-col items-center cursor-pointer group">
                             <!-- Circular Image Container -->
                             <div

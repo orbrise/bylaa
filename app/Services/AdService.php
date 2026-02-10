@@ -5,7 +5,8 @@ namespace App\Services;
 use App\Models\Ad;
 use App\Models\Category;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -118,7 +119,7 @@ class AdService
     /**
      * Format a collection of ads for frontend display.
      */
-    public function formatAds(Collection|LengthAwarePaginator $ads, bool $includeDetails = false, bool $loadPackages = false): array
+    public function formatAds(EloquentCollection|Collection|LengthAwarePaginator $ads, bool $includeDetails = false, bool $loadPackages = false): array
     {
         return $ads->map(function ($ad) use ($includeDetails, $loadPackages) {
             return $this->formatAd($ad, $includeDetails, $loadPackages);
@@ -216,7 +217,7 @@ class AdService
     /**
      * Load ads with relationships.
      */
-    public function loadAdsWithRelations(array $filters = [], int $perPage = 20, bool $loadPackages = false): LengthAwarePaginator
+    public function loadAdsWithRelations(array $filters = [], int $perPage = 20, bool $loadPackages = false, ?int $page = null): LengthAwarePaginator
     {
         $userId = Auth::id();
         
@@ -292,10 +293,14 @@ class AdService
             $query->whereDoesntHave('packages', $cityScopedBoost);
         }
 
+        if (!empty($filters['exclude_ad_ids'] ?? [])) {
+            $query->whereNotIn('id', $filters['exclude_ad_ids']);
+        }
+
         // Default ordering
         $query->orderBy('created_at', 'desc');
 
-        return $query->paginate($perPage);
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     /**
@@ -354,6 +359,157 @@ class AdService
         }
 
         return $this->loadAdsWithRelations($filters, $perPage);
+    }
+
+    /**
+     * Load spotlight ads for a category.
+     * Uses simple packages marked is_spotlight=true. Limited by package's number_of_item_display.
+     */
+    public function loadSpotlightAdsForCategory(string $categorySlug, ?string $visitorCity = null): \Illuminate\Support\Collection
+    {
+        $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
+        if ($categoryIds->isEmpty()) {
+            return collect([]);
+        }
+
+        $spotlightPackages = \App\Models\Package::where('status', 1)
+            ->where('type', 0)
+            ->where('is_spotlight', true)
+            ->where(function ($q) {
+                $q->whereNotNull('number_of_item_display')
+                    ->where('number_of_item_display', '>', 0);
+            })
+            ->orderBy('sort_order')
+            ->get();
+
+        if ($spotlightPackages->isEmpty()) {
+            return collect([]);
+        }
+
+        $allAds = collect([]);
+        foreach ($spotlightPackages as $package) {
+            $limit = (int) $package->number_of_item_display;
+            $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity);
+            $allAds = $allAds->merge($ads);
+        }
+
+        return $allAds->unique('id')->take(6);
+    }
+
+    /**
+     * Load package ads for a category, dynamically from simple packages.
+     * Gets all packages with type=simple, ordered by sort_order.
+     * Each group limited by package's number_of_item_display.
+     * Only includes packages that have number_of_item_display > 0.
+     */
+    public function loadPackageAdsForCategory(string $categorySlug, ?string $visitorCity = null): array
+    {
+        $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
+        if ($categoryIds->isEmpty()) {
+            return ['groups' => []];
+        }
+
+        $packages = \App\Models\Package::where('status', 1)
+            ->where('type', 0)
+            ->where(function ($q) {
+                $q->where('is_spotlight', false)
+                    ->orWhereNull('is_spotlight');
+            })
+            ->where(function ($q) {
+                $q->whereNotNull('number_of_item_display')
+                    ->where('number_of_item_display', '>', 0);
+            })
+            ->orderBy('sort_order')
+            ->get();
+
+        $groups = [];
+        foreach ($packages as $package) {
+            $limit = (int) $package->number_of_item_display;
+            $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity);
+            $groups[] = [
+                'key' => $package->slug,
+                'package' => ['id' => $package->id, 'title' => $package->title, 'slug' => $package->slug],
+                'ads' => $ads,
+            ];
+        }
+
+        return ['groups' => $groups];
+    }
+
+    /**
+     * Load ads that have a specific package, for given category IDs.
+     */
+    protected function loadAdsByPackageForCategory(
+        \Illuminate\Support\Collection $categoryIds,
+        int $packageId,
+        int $limit,
+        ?string $visitorCity
+    ): \Illuminate\Support\Collection {
+        $userId = Auth::id();
+        $with = [
+            'images' => fn ($q) => $q->orderBy('is_primary', 'desc')->orderBy('sort_order', 'asc'),
+            'category',
+            'packages' => fn ($q) => $q->select('packages.id', 'packages.type', 'packages.title', 'packages.icon', 'packages.ribbon_color', 'packages.slug')
+                ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'boost_options', 'items_in_list', 'starts_at', 'expires_at'),
+        ];
+        if ($userId) {
+            $with['wishlistedBy'] = fn ($q) => $q->where('user_id', $userId);
+        }
+        $query = Ad::with($with)
+            ->whereIn('category_id', $categoryIds)
+            ->where('status', 'active')
+            ->whereHas('packages', function ($q) use ($packageId) {
+                $q->where('packages.id', $packageId)
+                    ->where(function ($eq) {
+                        $eq->whereNull('ad_package.expires_at')
+                            ->orWhere('ad_package.expires_at', '>', now());
+                    });
+            })
+            ->orderBy('created_at', 'desc')
+            ->limit($limit);
+
+        return $query->get();
+    }
+
+    /**
+     * Get category IDs (category + subcategories) for slug.
+     */
+    protected function getCategoryIdsForSlug(string $categorySlug): \Illuminate\Support\Collection
+    {
+        $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
+        if (!$category) {
+            return collect([]);
+        }
+        return Category::where('id', $category->id)
+            ->orWhere('parent_id', $category->id)
+            ->pluck('id');
+    }
+
+    /**
+     * Load normal ads for category (excluding ad IDs), paginated.
+     */
+    public function loadNormalAdsForCategory(
+        string $categorySlug,
+        int $page = 1,
+        int $perPage = 30,
+        array $excludeAdIds = [],
+        ?string $visitorCity = null
+    ): LengthAwarePaginator {
+        $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
+        if ($categoryIds->isEmpty()) {
+            return new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage);
+        }
+
+        $filters = [
+            'category_ids' => $categoryIds,
+            'status' => 'active',
+            'exclude_ad_ids' => $excludeAdIds,
+        ];
+        if ($visitorCity !== null && trim($visitorCity) !== '') {
+            $filters['visitor_city'] = $visitorCity;
+        }
+
+        return $this->loadAdsWithRelations($filters, $perPage, true, $page);
     }
 
     /**

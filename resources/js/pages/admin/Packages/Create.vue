@@ -264,22 +264,6 @@
               <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Stored at purchase; user does not see this.</p>
             </div>
 
-            <!-- Items in list -->
-            <div>
-              <label for="items_in_list" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Items in list
-              </label>
-              <input
-                id="items_in_list"
-                v-model.number="form.items_in_list"
-                type="number"
-                min="0"
-                class="w-full md:w-48 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                placeholder="e.g. 10"
-              />
-              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">How many ads from this package to display in list.</p>
-            </div>
-            
             <!-- Price and Currency -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -518,7 +502,35 @@
                 {{ errors.sort_order }}
               </p>
             </div>
-            <div class="flex items-end gap-4">
+            <div>
+              <label for="number_of_item_display" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Number of Item Display
+              </label>
+              <input
+                id="number_of_item_display"
+                v-model.number="form.number_of_item_display"
+                type="number"
+                min="0"
+                class="w-full md:w-48 h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                placeholder="e.g. 10"
+              />
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Number of items to display for this package.</p>
+              <p v-if="errors.number_of_item_display" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                {{ errors.number_of_item_display }}
+              </p>
+            </div>
+            <div class="flex items-end gap-4 flex-wrap">
+              <div v-if="form.type === 0" class="flex items-center">
+                <input
+                  id="is_spotlight"
+                  v-model="form.is_spotlight"
+                  type="checkbox"
+                  class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                />
+                <label for="is_spotlight" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Spotlight (show in Spotlight Space)
+                </label>
+              </div>
               <div class="flex items-center">
                 <input
                   id="recommended"
@@ -671,6 +683,8 @@ const form = reactive({
   recommended: false,
   boost_options: ['nationwide'] as string[],
   items_in_list: null as number | null,
+  number_of_item_display: null as number | null,
+  is_spotlight: false,
 })
 
 // Calculate total of selected simple packages
@@ -811,6 +825,7 @@ const submit = async () => {
       status: form.status,
       sort_order: form.sort_order,
       recommended: form.recommended,
+      number_of_item_display: form.number_of_item_display != null && form.number_of_item_display > 0 ? form.number_of_item_display : null,
     }
 
     if (form.type === 0) {
@@ -822,6 +837,7 @@ const submit = async () => {
         currency: option.currency,
       }))
       data.country_id = form.country_id || null
+      data.is_spotlight = form.is_spotlight ?? false
     } else if (form.type === 2) {
       // Boost package - direct price, boost_options, items_in_list
       data.price = form.price

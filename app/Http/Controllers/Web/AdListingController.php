@@ -26,6 +26,9 @@ class AdListingController extends Controller
         $category = null;
         $ads = collect([]);
         $resultsCount = 0;
+        $spotlightAds = [];
+        $packageAds = ['groups' => []];
+        $normalAdsPaginated = null;
 
         // Visitor city from session (for location-based ad ordering: same-city ads first)
         $visitorCity = visitor_location('city');
@@ -36,8 +39,46 @@ class AdListingController extends Controller
                 ->first();
 
             if ($category) {
-                $ads = $this->adService->loadAdsForCategory($slug, 20, $visitorCity);
-                $resultsCount = $ads->total();
+                // 1. Spotlight ads (simple packages with is_spotlight=true)
+                $spotlightCollection = $this->adService->loadSpotlightAdsForCategory($slug, $visitorCity);
+                $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
+                $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
+                    $img = $ad['images'][0] ?? null;
+                    $imageUrl = $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+                    return [
+                        'id' => $ad['id'],
+                        'title' => $ad['title'],
+                        'image' => $imageUrl,
+                        'link' => route('ad.details', ['slug' => $ad['slug']]),
+                    ];
+                })->values()->toArray();
+
+                // 2. Package ads (dynamic from simple packages, sorted by sort_order)
+                $packageAdsRaw = $this->adService->loadPackageAdsForCategory($slug, $visitorCity);
+                $packageAds = [
+                    'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
+                        return [
+                            'key' => $group['key'],
+                            'package' => $group['package'] ?? null,
+                            'ads' => $this->adService->formatAds($group['ads'] ?? collect([]), false, true),
+                        ];
+                    })->values()->toArray(),
+                ];
+
+                // Collect ad IDs already shown (spotlight + package)
+                $excludeIds = $spotlightCollection->pluck('id')->toArray();
+                foreach ($packageAdsRaw['groups'] ?? [] as $group) {
+                    foreach ($group['ads'] ?? [] as $ad) {
+                        $excludeIds[] = $ad->id;
+                    }
+                }
+                $excludeIds = array_unique($excludeIds);
+
+                // 3. Normal ads (paginated 30), excluding featured ones
+                $page = (int) request()->input('page', 1);
+                $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 30, $excludeIds, $visitorCity);
+                $ads = $normalAdsPaginated->getCollection();
+                $resultsCount = $normalAdsPaginated->total();
             }
         } else {
             // Load all active ads if no category specified (ordered by visitor city when set)
@@ -45,11 +86,15 @@ class AdListingController extends Controller
             if ($visitorCity !== null && trim($visitorCity) !== '') {
                 $filters['visitor_city'] = $visitorCity;
             }
-            $ads = $this->adService->loadAdsWithRelations($filters);
-            $resultsCount = $ads->total();
+            $page = (int) request()->input('page', 1);
+            $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, 30, false, $page);
+            $ads = $normalAdsPaginated->getCollection();
+            $resultsCount = $normalAdsPaginated->total();
         }
 
         $formattedAds = $this->adService->formatAds($ads);
+
+        $paginationForFrontend = $normalAdsPaginated ? $this->adService->formatPagination($normalAdsPaginated) : null;
 
         // Load all categories with their children for sidebar
         $categories = Category::whereNull('parent_id')
@@ -133,7 +178,9 @@ class AdListingController extends Controller
                 'slug' => $category->slug,
             ] : null,
             'ads' => $formattedAds,
-            'pagination' => $this->adService->formatPagination($ads),
+            'spotlightAds' => $spotlightAds ?? [],
+            'packageAds' => $packageAds ?? ['groups' => []],
+            'pagination' => $paginationForFrontend,
             'resultsCount' => $resultsCount,
             'categories' => $categories,
             'breadcrumbs' => $breadcrumbs,

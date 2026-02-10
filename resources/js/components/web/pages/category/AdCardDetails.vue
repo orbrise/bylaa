@@ -7,8 +7,6 @@ import { asset } from '@/lib/utils';
 import PostAdBanner from '../../PostAdBanner.vue';
 import CategoryDescription from '../../CategoryDescription.vue';
 import LastViewedAds from '../ad/LastViewedAds.vue';
-import WishlistStarButton from '@/components/web/WishlistStarButton.vue';
-
 interface AdCardDetailsProps {
     ad: FormattedAd;
 }
@@ -315,18 +313,11 @@ const tags = computed(() => {
                 </div>
             </div>
             <!-- Tags at Bottom -->
-            <div v-if="tags.length > 0" class="flex flex-wrap justify-between pt-4 ">
-                <div class="space-x-4">
-                    <span v-for="(tag, index) in tags" :key="index"
-                        class="px-4 py-1.5 bg-white text-gray-light text-nsmall  rounded-full">
-
-                        {{ tag }}
-                    </span>
-                </div>
-                <!-- Star Icon -->
-                <div class="flex items-center justify-end" @click.stop>
-                    <WishlistStarButton :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="md" />
-                </div>
+            <div v-if="tags.length > 0" class="flex flex-wrap gap-x-4 pt-4">
+                <span v-for="(tag, index) in tags" :key="index"
+                    class="px-4 py-1.5 bg-white text-gray-light text-nsmall rounded-full">
+                    {{ tag }}
+                </span>
             </div>
         </div>
     </Link>

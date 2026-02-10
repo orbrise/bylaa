@@ -6,6 +6,7 @@ import { useSweetAlert } from '@/composables/useSweetAlert';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import { isValidSvgIcon, processSvgIcon, darkenColor, hexToRgba } from '@/utils/packageUtils';
+import { asset } from '@/lib/utils';
 
 interface SimplePackage {
     id: number;
@@ -148,8 +149,8 @@ const contentStyle = computed(() => {
             <!-- Image Section -->
             <div class="relative h-full w-full xl:h-52 xl:w-64     ">
                 <div class="w-full h-full rounded-sm bg-gray-100 overflow-hidden">
-                    <img :src="ad.image" :alt="ad.title" class="w-full h-full "
-                        onerror="this.src='https://via.placeholder.com/200'" />
+                    <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title" class="w-full h-full "
+                        @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
                 </div>
             </div>
 

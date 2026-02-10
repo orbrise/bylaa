@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import AdCard from './AdCard.vue';
 import PremiumFeatures from './PremiumFeatures.vue';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 
 const { route } = useRoute();
@@ -101,7 +102,7 @@ const formattedAds = computed((): FormattedAd[] => {
     return props.ads.map((ad): FormattedAd => {
         // Get primary image or first image
         const primaryImage = ad.images?.find(img => img.is_primary) || ad.images?.[0];
-        let imageUrl = 'https://via.placeholder.com/200x200?text=No+Image';
+        let imageUrl = asset('assets/images/no-image-available.jpg');
         if (primaryImage) {
             if (primaryImage.image_url) {
                 imageUrl = primaryImage.image_url;

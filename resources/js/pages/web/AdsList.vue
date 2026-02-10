@@ -2,6 +2,8 @@
 import WebLayout from '@/layouts/WebLayout.vue';
 import CategorySidebar from '@/components/web/pages/category/CategorySidebar.vue';
 import AdListing from '@/components/web/pages/category/AdListing.vue';
+import PackageAdsSection from '@/components/web/pages/category/PackageAdsSection.vue';
+import PostAdCtaSection from '@/components/web/pages/category/PostAdCtaSection.vue';
 import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue';
 import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
@@ -11,6 +13,37 @@ import CategoryDescription from '@/components/web/CategoryDescription.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
 import NotificationAlertModal from '@/components/web/pages/category/NotificationAlertModal.vue';
 import SpotlightSpace from '@/components/web/pages/account/SpotlightSpace.vue';
+
+interface SpotlightItem {
+    id: number;
+    title: string;
+    image: string;
+    link?: string;
+}
+
+interface PackageAd {
+    id: number;
+    slug: string;
+    title: string;
+    description?: string;
+    city?: string | null;
+    address?: string | null;
+    images?: Array<{ image_url?: string; image_path?: string; is_primary?: boolean }>;
+    is_wishlisted?: boolean;
+    category?: { name?: string } | string;
+    created_at?: string;
+    price?: number | string | null;
+}
+
+interface PackageGroup {
+    key: string;
+    package: { id: number; title: string; slug: string } | null;
+    ads: PackageAd[];
+}
+
+interface PackageAds {
+    groups: PackageGroup[];
+}
 
 interface Category {
     id: number;
@@ -33,6 +66,8 @@ interface Props {
     slug?: string;
     category?: AdCategory;
     ads?: Ad[];
+    spotlightAds?: SpotlightItem[];
+    packageAds?: PackageAds;
     pagination?: Pagination;
     resultsCount?: number;
     categories?: Category[];
@@ -44,6 +79,8 @@ const props = withDefaults(defineProps<Props>(), {
     slug: undefined,
     category: undefined,
     ads: () => [],
+    spotlightAds: () => [],
+    packageAds: () => ({ groups: [] }),
     pagination: undefined,
     resultsCount: 0,
     categories: () => [],
@@ -78,6 +115,11 @@ const isCarsSubcategory = computed(() => {
     return props.slug === 'cars' || props.category?.slug === 'cars';
 });
 
+const hasPackageAds = computed(() => {
+    const groups = props.packageAds?.groups ?? [];
+    return groups.some(g => (g.ads?.length ?? 0) > 0);
+});
+
 const showNotificationModal = ref(true);
 </script>
 
@@ -108,15 +150,27 @@ const showNotificationModal = ref(true);
                                 {{ button.text }}
                             </button>
                         </div>
-                        <!--Spotlight-->
-                        <SpotlightSpace v-if="isCarsSubcategory" class="mb-6" />
-
+                        <!-- Spotlight (category pages only, with real spotlight ads) -->
+                        <SpotlightSpace v-if="category" class="mb-6" :items="spotlightAds" />
 
                         <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
                     </div>
 
-                    <!-- Ad Listing Content -->
-                    <AdListing :category-slug="slug" :ads="ads" :pagination="pagination" :view-type="viewType" />
+                    <!-- Package ads (Top, Premium, Gallery) - category pages only -->
+                    <PackageAdsSection v-if="category && hasPackageAds" :package-ads="packageAds" :view-type="viewType" class="mb-6" />
+
+                    <!-- Post Ad CTA (between package ads and normal ads) -->
+                    <PostAdCtaSection v-if="category" :category-name="categoryName" class="mb-6" />
+
+                    <!-- Normal ads with pagination -->
+                    <AdListing
+                        :category-slug="slug"
+                        :category-name="categoryName"
+                        :ads="ads"
+                        :pagination="pagination"
+                        :view-type="viewType"
+                        :show-post-ad-cta="!category"
+                    />
                 </div>
             </div>
         </div>

@@ -27,7 +27,9 @@ class Package extends Model
         'sort_order',
         'recommended',
         'items_in_list',
+        'number_of_item_display',
         'boost_options',
+        'is_spotlight',
     ];
 
     protected $casts = [
@@ -38,7 +40,9 @@ class Package extends Model
         'status' => 'integer',
         'sort_order' => 'integer',
         'recommended' => 'boolean',
+        'number_of_item_display' => 'integer',
         'boost_options' => 'array',
+        'is_spotlight' => 'boolean',
     ];
 
     /**

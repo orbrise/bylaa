@@ -69,6 +69,8 @@ class AdminPackageController extends Controller
                 'ribbon_color' => $package->ribbon_color,
                 'status' => $package->status,
                 'sort_order' => $package->sort_order,
+                'number_of_item_display' => $package->number_of_item_display,
+                'is_spotlight' => $package->is_spotlight ?? false,
                 'recommended' => $package->recommended,
                 'description' => $package->description,
                 'options' => ($package->isSimple() || $package->isBoost()) ? $package->options->sortBy('sort_order')->values()->map(function ($option) {
@@ -97,6 +99,11 @@ class AdminPackageController extends Controller
                         ] : null,
                     ];
                 }) : null,
+                'boost_options' => $package->isBoost() ? ($package->boost_options ?? []) : null,
+                'price' => $package->price,
+                'currency' => $package->currency,
+                'formatted_price' => $package->formatted_price,
+                'formatted_duration' => $package->formatted_duration,
                 'created_at' => $package->created_at,
                 'updated_at' => $package->updated_at,
             ];
@@ -171,6 +178,8 @@ class AdminPackageController extends Controller
                     'status' => 'nullable|integer|in:0,1',
                     'is_ribbon' => 'boolean',
                     'ribbon_color' => 'nullable|string|max:255',
+                    'number_of_item_display' => 'nullable|integer|min:0',
+                    'is_spotlight' => 'boolean',
                 ]);
 
                 $options = $validated['options'];
@@ -207,10 +216,12 @@ class AdminPackageController extends Controller
                     'boost_options' => 'nullable|array',
                     'boost_options.*' => 'string|in:city,nationwide,category',
                     'items_in_list' => 'nullable|integer|min:0',
+                    'number_of_item_display' => 'nullable|integer|min:0',
                 ]);
                 $boostOpts = $validated['boost_options'] ?? [];
                 $validated['boost_options'] = ! empty($boostOpts) ? $boostOpts : ['nationwide'];
                 $validated['items_in_list'] = $validated['items_in_list'] ?? null;
+                $validated['number_of_item_display'] = $validated['number_of_item_display'] ?? null;
 
                 Package::create($validated);
             } else {
@@ -411,6 +422,8 @@ class AdminPackageController extends Controller
                 })->toArray() : [],
                 'boost_options' => $package->isBoost() ? ($package->boost_options ?? ['nationwide']) : [],
                 'items_in_list' => $package->isBoost() ? $package->items_in_list : null,
+                'number_of_item_display' => $package->number_of_item_display,
+                'is_spotlight' => $package->is_spotlight ?? false,
             ],
             'countries' => $countries,
             'simplePackages' => $simplePackages->map(function ($pkg) {
@@ -479,6 +492,8 @@ class AdminPackageController extends Controller
                     'status' => 'nullable|integer|in:0,1',
                     'is_ribbon' => 'boolean',
                     'ribbon_color' => 'nullable|string|max:255',
+                    'number_of_item_display' => 'nullable|integer|min:0',
+                    'is_spotlight' => 'boolean',
                 ]);
 
                 $options = $validated['options'];
@@ -560,10 +575,12 @@ class AdminPackageController extends Controller
                     'boost_options' => 'nullable|array',
                     'boost_options.*' => 'string|in:city,nationwide,category',
                     'items_in_list' => 'nullable|integer|min:0',
+                    'number_of_item_display' => 'nullable|integer|min:0',
                 ]);
                 $boostOpts = $validated['boost_options'] ?? [];
                 $validated['boost_options'] = ! empty($boostOpts) ? $boostOpts : ['nationwide'];
                 $validated['items_in_list'] = $validated['items_in_list'] ?? null;
+                $validated['number_of_item_display'] = $validated['number_of_item_display'] ?? null;
 
                 $package->options()->delete();
                 $package->update($validated);
@@ -585,6 +602,7 @@ class AdminPackageController extends Controller
                     'status' => 'nullable|integer|in:0,1',
                     'is_ribbon' => 'boolean',
                     'ribbon_color' => 'nullable|string|max:255',
+                    'number_of_item_display' => 'nullable|integer|min:0',
         ]);
 
         $package->update($validated);
