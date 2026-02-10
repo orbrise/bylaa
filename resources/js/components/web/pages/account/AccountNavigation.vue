@@ -61,8 +61,14 @@ const menuItems = [
         badge: true,
     },
     {
+        title: 'Following',
+        href: route('my-account.following'),
+        icon: 'followers',
+        badge: true,
+    },
+    {
         title: 'Followers',
-        href: '/my-account/followers',
+        href: route('my-account.following') + '?tab=followers',
         icon: 'followers',
         badge: true,
     },

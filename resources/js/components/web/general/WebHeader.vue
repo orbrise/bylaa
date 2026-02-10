@@ -3,6 +3,7 @@ import { asset } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { useLoginModal } from '@/composables/useLoginModal';
 import CartIconLink from './CartIconLink.vue';
 import LoginModal from './LoginModal.vue';
 import RegisterModal from './RegisterModal.vue';
@@ -32,7 +33,7 @@ const userAvatarInitial = computed(() => {
     return name ? name.charAt(0).toUpperCase() : '';
 });
 const userEmail = computed(() => user.value?.email || '');
-const isLoginModalOpen = ref(false);
+const { isLoginModalOpen, openLoginModal, closeLoginModal } = useLoginModal();
 const isRegisterModalOpen = ref(false);
 
 const isMenuOpen = ref(false);
@@ -40,14 +41,6 @@ const isCountryMenuOpen = ref(false);
 const isUserMenuOpen = ref(false);
 const isSearchBarVisible = ref(props.showSearch);
 const isNavBarHidden = ref(false);
-
-const openLoginModal = () => {
-    isLoginModalOpen.value = true;
-};
-
-const closeLoginModal = () => {
-    isLoginModalOpen.value = false;
-};
 
 const openRegisterModal = () => {
     isRegisterModalOpen.value = true;
@@ -58,13 +51,13 @@ const closeRegisterModal = () => {
 };
 
 const switchToRegister = () => {
-    isLoginModalOpen.value = false;
+    closeLoginModal();
     isRegisterModalOpen.value = true;
 };
 
 const switchToLogin = () => {
     isRegisterModalOpen.value = false;
-    isLoginModalOpen.value = true;
+    openLoginModal();
 };
 const location = ref('+0 km');
 const selectedCountry = ref('Pakistan');

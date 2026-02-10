@@ -1,0 +1,153 @@
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import WebLayout from '@/layouts/WebLayout.vue';
+import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
+import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import axios from 'axios';
+import { asset } from '@/lib/utils';
+
+interface FollowUser {
+    id: string;
+    name: string;
+    profile_image?: string | null;
+    profile_image_url?: string | null;
+    followers_count: number;
+    registered_at?: string;
+}
+
+interface Props {
+    following?: FollowUser[];
+    followers?: FollowUser[];
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    following: () => [],
+    followers: () => [],
+});
+
+const page = usePage();
+const { route } = useRoute();
+const { toast } = useSweetAlert();
+
+const getInitialTab = () => {
+    if (typeof window !== 'undefined' && window.location.search) {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('tab') === 'followers') return 'followers';
+    }
+    const url = typeof page.url === 'string' ? page.url : '';
+    const q = url.indexOf('?');
+    if (q !== -1) {
+        const params = new URLSearchParams(url.slice(q + 1));
+        if (params.get('tab') === 'followers') return 'followers';
+    }
+    return 'following';
+};
+
+const activeTab = ref<'following' | 'followers'>(getInitialTab());
+watch(() => page.url, () => { activeTab.value = getInitialTab(); }, { immediate: false });
+
+const followingList = ref<FollowUser[]>([...props.following]);
+const loadingIds = ref<Set<string>>(new Set());
+
+const unfollow = async (user: FollowUser) => {
+    if (loadingIds.value.has(user.id)) return;
+    loadingIds.value.add(user.id);
+    try {
+        const res = await axios.delete(route('user.unfollow', { user: user.id }));
+        if (res.data?.success) {
+            followingList.value = followingList.value.filter((u) => u.id !== user.id);
+            toast('Unfollowed', 'success');
+        }
+    } catch (err: any) {
+        toast(err.response?.data?.message || 'Could not unfollow', 'error');
+    } finally {
+        loadingIds.value.delete(user.id);
+    }
+};
+
+const isLoading = (id: string) => loadingIds.value.has(id);
+const followersList = computed(() => [...props.followers]);
+const followingEmpty = computed(() => followingList.value.length === 0);
+const followersEmpty = computed(() => followersList.value.length === 0);
+const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
+
+function avatarUrl(user: FollowUser): string {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    if (user.profile_image_url) {
+        const url = user.profile_image_url;
+        return url.startsWith('http') ? url : `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
+    }
+    if (user.profile_image) {
+        const path = String(user.profile_image).replace(/^\//, '');
+        return `${origin}/storage/${path}`;
+    }
+    return placeholderAvatar;
+}
+</script>
+
+<template>
+    <WebLayout :show-navbar="false" :show-search="false">
+        <div class="flex min-h-screen">
+            <aside class="hidden lg:block w-80 mb-2 shrink-0 bg-white border-gray-200">
+                <AccountSidebar />
+            </aside>
+            <div class="flex-1 min-w-0 bg-white">
+                <div class="container rounded-[5px] mx-auto py-4">
+                    <div class="mb-5 flex gap-2 bg-slate-50 p-3 rounded-md items-center">
+                        <div class="bgc-blue p-1.5 rounded-full">
+                            <svg width="17" height="17" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8.9987 9.88802C10.4715 9.88802 11.6654 8.69411 11.6654 7.22135C11.6654 5.74859 10.4715 4.55469 8.9987 4.55469C7.52594 4.55469 6.33203 5.74859 6.33203 7.22135C6.33203 8.69411 7.52594 9.88802 8.9987 9.88802Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M13.4436 13.4442C13.4436 11.4798 11.4534 9.88867 8.99913 9.88867C6.54491 9.88867 4.55469 11.4798 4.55469 13.4442" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-nlarge text-black-light">Following &amp; Followers</h1>
+                            <p class="text-small text-gray-lighter">People you follow and people who follow you.</p>
+                        </div>
+                    </div>
+                    <div class="mb-6 flex gap-1 border-b border-gray-200">
+                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange pb-2 px-4 -mb-px text-large font-medium text-gray-900' : 'pb-2 px-4 -mb-px text-large font-medium text-gray-500 hover:text-gray-700'">Following ({{ followingList.length }})</button>
+                        <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange pb-2 px-4 -mb-px text-large font-medium text-gray-900' : 'pb-2 px-4 -mb-px text-large font-medium text-gray-500 hover:text-gray-700'">Followers ({{ followersList.length }})</button>
+                    </div>
+                    <div v-show="activeTab === 'following'">
+                        <div v-if="followingEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
+                            <p class="text-gray-500">You are not following anyone yet.</p>
+                            <p class="mt-1 text-small text-gray-400">Follow sellers from their ad or profile page.</p>
+                        </div>
+                        <ul v-else class="space-y-3">
+                            <li v-for="user in followingList" :key="user.id" class="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white p-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
+                                    <div class="min-w-0">
+                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue hover:underline truncate block">{{ user.name }}</Link>
+                                        <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
+                                    </div>
+                                </div>
+                                <button :disabled="isLoading(user.id)" @click="unfollow(user)" class="shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-small font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">{{ isLoading(user.id) ? '...' : 'Unfollow' }}</button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div v-show="activeTab === 'followers'">
+                        <div v-if="followersEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
+                            <p class="text-gray-500">You don't have any followers yet.</p>
+                            <p class="mt-1 text-small text-gray-400">Share your profile or ads to get more followers.</p>
+                        </div>
+                        <ul v-else class="space-y-3">
+                            <li v-for="user in followersList" :key="user.id" class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
+                                    <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
+                                    <div class="min-w-0">
+                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue hover:underline truncate block">{{ user.name }}</Link>
+                                        <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </WebLayout>
+</template>

@@ -32,6 +32,8 @@ export interface AdSeller {
     registeredDate: string;
     rating: number;
     followers: number;
+    is_following?: boolean;
+    profile_image_url?: string | null;
     isOnline: boolean;
     phone: string | null;
 }

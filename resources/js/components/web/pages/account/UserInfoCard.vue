@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { usePage } from '@inertiajs/vue3';
-import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 
@@ -12,6 +12,21 @@ const user = computed(() => page.props.auth?.user);
 const userName = computed(() => user.value?.name || 'User');
 const userEmail = computed(() => user.value?.email || '');
 const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
+
+// Profile image: use profile_image_url from backend, or build from profile_image path
+const profileImageUrl = computed(() => {
+    const u = user.value as { profile_image_url?: string; profile_image?: string } | undefined;
+    if (!u) return null;
+    if (u.profile_image_url) return u.profile_image_url;
+    if (u.profile_image) {
+        const path = u.profile_image.replace(/^\//, '');
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
+        return `${origin}/storage/${path}`;
+    }
+    return null;
+});
+const avatarLoadFailed = ref(false);
+watch(profileImageUrl, () => { avatarLoadFailed.value = false; });
 
 // Subscription data
 const activeSubscription = computed(() => user.value?.active_subscription);
@@ -138,7 +153,16 @@ const formattedEndDate = computed(() => {
         <div class="p-6 text-center">
             <!-- Avatar -->
             <div class="flex justify-center mb-4">
+                <img
+                    v-if="profileImageUrl && !avatarLoadFailed"
+                    :key="profileImageUrl"
+                    :src="profileImageUrl"
+                    :alt="userName"
+                    class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
+                    @error="avatarLoadFailed = true"
+                />
                 <div
+                    v-else
                     class="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-semibold text-gray-600 border-4 border-white shadow-md">
                     {{ userInitial }}
                 </div>

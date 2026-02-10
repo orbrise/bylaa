@@ -50,6 +50,16 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $appends = ['profile_image_url'];
+
+    public function getProfileImageUrlAttribute(): ?string
+    {
+        if (empty($this->profile_image)) {
+            return null;
+        }
+        return asset('storage/' . $this->profile_image);
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -149,5 +159,23 @@ class User extends Authenticatable
                     ->orWhere('end_date', '>=', now());
             })
             ->latest();
+    }
+
+    public function following(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_follows', 'follower_id', 'following_id')->withTimestamps();
+    }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_follows', 'following_id', 'follower_id')->withTimestamps();
+    }
+
+    public function isFollowedBy(?int $userId): bool
+    {
+        if ($userId === null) {
+            return false;
+        }
+        return $this->followers()->wherePivot('follower_id', $userId)->exists();
     }
 }
