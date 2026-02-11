@@ -97,19 +97,19 @@ function avatarUrl(user: FollowUser): string {
                 <div class="container rounded-[5px] mx-auto py-4">
                     <div class="mb-5 flex gap-2 bg-slate-50 p-3 rounded-md items-center">
                         <div class="bgc-blue p-1.5 rounded-full">
-                            <svg width="17" height="17" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <svg width="20" height="20" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M8.9987 9.88802C10.4715 9.88802 11.6654 8.69411 11.6654 7.22135C11.6654 5.74859 10.4715 4.55469 8.9987 4.55469C7.52594 4.55469 6.33203 5.74859 6.33203 7.22135C6.33203 8.69411 7.52594 9.88802 8.9987 9.88802Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                 <path d="M13.4436 13.4442C13.4436 11.4798 11.4534 9.88867 8.99913 9.88867C6.54491 9.88867 4.55469 11.4798 4.55469 13.4442" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-nlarge text-black-light">Following &amp; Followers</h1>
+                            <h1 class="text-normal text-black-light">Following &amp; Followers</h1>
                             <p class="text-small text-gray-lighter">People you follow and people who follow you.</p>
                         </div>
                     </div>
                     <div class="mb-6 flex gap-1 border-b border-gray-200">
-                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange pb-2 px-4 -mb-px text-large font-medium text-gray-900' : 'pb-2 px-4 -mb-px text-large font-medium text-gray-500 hover:text-gray-700'">Following ({{ followingList.length }})</button>
-                        <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange pb-2 px-4 -mb-px text-large font-medium text-gray-900' : 'pb-2 px-4 -mb-px text-large font-medium text-gray-500 hover:text-gray-700'">Followers ({{ followersList.length }})</button>
+                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange  pb-2 px-4   text-small  text-orange' : 'pb-2 px-4   text-small  text-black-light '">Following ({{ followingList.length }})</button>
+                        <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange  pb-2 px-4   text-small  text-orange' : 'pb-2 px-4   text-small  text-black-light '">Followers ({{ followersList.length }})</button>
                     </div>
                     <div v-show="activeTab === 'following'">
                         <div v-if="followingEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
@@ -139,7 +139,7 @@ function avatarUrl(user: FollowUser): string {
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                                     <div class="min-w-0">
-                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue hover:underline truncate block">{{ user.name }}</Link>
+                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue  truncate block">{{ user.name }}</Link>
                                         <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
                                     </div>
                                 </div>

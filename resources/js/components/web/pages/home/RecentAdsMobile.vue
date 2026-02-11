@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import type { FormattedAd } from '@/types';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
 
@@ -18,10 +18,67 @@ const props = withDefaults(defineProps<RecentAdsMobileProps>(), {
 
 const { route } = useRoute();
 
-// Limit ads to 3 for display
-const limitedAds = computed(() => {
-    return props.ads ? props.ads.slice(0, 2) : [];
+// Use all ads instead of limiting
+const allAds = computed(() => {
+    return props.ads || [];
 });
+
+// Slider state
+const currentIndex = ref(0);
+const touchStartX = ref(0);
+const touchEndX = ref(0);
+const isDragging = ref(false);
+const sliderRef = ref<HTMLElement | null>(null);
+
+// Calculate how many slides we can show (2 cards per slide)
+const slidesCount = computed(() => {
+    return Math.max(1, Math.ceil(allAds.value.length / 2));
+});
+
+// Check if we can go to next slide
+const canGoNext = computed(() => {
+    return currentIndex.value < slidesCount.value - 1;
+});
+
+// Check if we can go to previous slide
+const canGoPrev = computed(() => {
+    return currentIndex.value > 0;
+});
+
+// Handle touch start
+const handleTouchStart = (e: TouchEvent) => {
+    touchStartX.value = e.touches[0].clientX;
+    isDragging.value = true;
+};
+
+// Handle touch move
+const handleTouchMove = (e: TouchEvent) => {
+    if (!isDragging.value) return;
+    touchEndX.value = e.touches[0].clientX;
+};
+
+// Handle touch end
+const handleTouchEnd = () => {
+    if (!isDragging.value) return;
+    isDragging.value = false;
+
+    const swipeDistance = touchStartX.value - touchEndX.value;
+    const minSwipeDistance = 50; // Minimum distance for a swipe
+
+    if (Math.abs(swipeDistance) > minSwipeDistance) {
+        if (swipeDistance > 0 && canGoNext.value) {
+            // Swipe left - go to next
+            currentIndex.value++;
+        } else if (swipeDistance < 0 && canGoPrev.value) {
+            // Swipe right - go to previous
+            currentIndex.value--;
+        }
+    }
+
+    // Reset touch values
+    touchStartX.value = 0;
+    touchEndX.value = 0;
+};
 
 // Format time ago (e.g., "15 min ago")
 const formatTimeAgo = (dateString?: string): string => {
@@ -51,10 +108,18 @@ const getLocationCity = (location?: string): string => {
     const parts = location.split(',');
     return parts[parts.length - 1].trim();
 };
+
+// Handle image error
+const handleImageError = (e: Event) => {
+    const target = e.target;
+    if (target && target instanceof HTMLImageElement) {
+        target.src = asset('assets/images/no-image-available.jpg');
+    }
+};
 </script>
 
 <template>
-    <section v-if="limitedAds && limitedAds.length > 0" class="md:hidden bg-white  pt-4 pb-10 mb-4">
+    <section v-if="allAds && allAds.length > 0" class="md:hidden bg-white  pt-4 pb-8 mb-4">
         <!-- Header -->
         <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-1">
@@ -73,14 +138,35 @@ const getLocationCity = (location?: string): string => {
             </Link>
         </div>
 
-        <!-- Horizontal Row - 2 Small Cards -->
-        <div class="flex gap-4">
-            <Link v-for="ad in limitedAds" :key="ad.id" :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
-                class="flex-1 min-w-0 bg-white rounded-lg  border border-gray-normal overflow-hidden">
+        <!-- Swipeable Slider Container -->
+        <div
+            ref="sliderRef"
+            class="relative overflow-hidden"
+            @touchstart="handleTouchStart"
+            @touchmove="handleTouchMove"
+            @touchend="handleTouchEnd"
+        >
+            <!-- Slider Track -->
+            <div
+                class="flex transition-transform duration-300 ease-out"
+                :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
+            >
+                <!-- Slide Container (each slide shows 2 cards) -->
+                <div
+                    v-for="(slide, slideIndex) in slidesCount"
+                    :key="slideIndex"
+                    class="flex gap-4 min-w-full"
+                >
+                    <Link
+                        v-for="ad in allAds.slice(slideIndex * 2, slideIndex * 2 + 2)"
+                        :key="ad.id"
+                        :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
+                        class="flex-1 min-w-0 bg-white rounded-lg  border border-gray-normal overflow-hidden"
+                    >
                 <!-- Image Section -->
                 <div class="relative w-full h-30 bg-gray-100">
                     <img :src="ad.image" :alt="ad.title" class="w-full h-full object-cover"
-                        @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = asset('assets/images/no-image-available.jpg'); }" />
+                        @error="handleImageError" />
                 </div>
 
                 <!-- Content Section -->
@@ -108,7 +194,7 @@ const getLocationCity = (location?: string): string => {
                                     fill="#737373" stroke="#737373" stroke-width="0.2" />
                             </svg>
                             <span class="text-gray-500 ml-0.5">
-                                {{ formatTimeAgo(ad.postedDate || ad.created_at) }}
+                                {{ formatTimeAgo(ad.postedDate) }}
                             </span>
                         </div>
                         <div class="flex items-center gap-1 ">
@@ -129,7 +215,23 @@ const getLocationCity = (location?: string): string => {
                         </div>
                     </div>
                 </div>
-            </Link>
+                    </Link>
+                </div>
+            </div>
+
+            <!-- Pagination Dots (only show if more than 1 slide) -->
+            <div v-if="slidesCount > 1" class="flex justify-center gap-2 mt-4">
+                <button
+                    v-for="(slide, index) in slidesCount"
+                    :key="index"
+                    @click="currentIndex = index"
+                    :class="[
+                        'h-2 rounded-full transition-all',
+                        currentIndex === index ? 'w-5 bgc-blue' : 'w-2 bg-gray-300'
+                    ]"
+                    :aria-label="`Go to slide ${index + 1}`"
+                />
+            </div>
         </div>
     </section>
 </template>
@@ -141,5 +243,18 @@ const getLocationCity = (location?: string): string => {
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* Prevent text selection during drag */
+.overflow-hidden {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+/* Smooth transitions */
+.transition-transform {
+    will-change: transform;
 }
 </style>

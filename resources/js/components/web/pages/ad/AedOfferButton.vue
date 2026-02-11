@@ -21,7 +21,7 @@ const handleSend = (amount: string, notify: boolean) => {
 
 <template>
     <button @click="showOfferModal = true"
-        class="flex w-full items-center justify-center rounded-lg bgc-aed-btn px-4 py-3 text-small text-white transition-colors hover:bgc-aed-btn">
+        class="flex w-full items-center justify-center rounded-sm bgc-blue px-4 py-3 text-small text-white transition-colors hover:bgc-aed-btn">
         AED Offer
     </button>
     <MakeOfferModal v-model:open="showOfferModal" :seller-name="sellerName"
