@@ -33,7 +33,7 @@
                         <div>
                             <!-- Followers/Following -->
                             <div class="text-slate-600 mb-6">
-                                <span class="text-normal font-medium">Followers: {{ data.followers ?? 0 }} | Following: {{ data.following ?? 0 }}</span>
+                                <span class="text-normal font-medium">Followers: {{ followerCount }} | Following: {{ data.following ?? 0 }}</span>
                             </div>
                             <!-- Registration Date -->
                             <div class="text-slate-600 mb-6">
@@ -46,12 +46,27 @@
                         </div>
                     </div>
 
-                    <!-- Follow Button -->
-                    <button
-                        class="flex items-center text-center text-normal font-semibold border-2 border-blue-300 text-blue-400 px-8 md:px-10 py-2 md:py-2.5 rounded-md gap-2 transition-colors shrink-0 text-sm md:text-base mt-2">
-                        <span>Follow this user</span>
-                        <img :src="asset('assets/web/images/downarrow.png')" alt="arrow" />
-                    </button>
+                    <!-- Follow / Following + dropdown -->
+                    <div v-if="!isCurrentUser" ref="followDropdownRef" class="relative inline-block mt-2">
+                        <button
+                            :disabled="followLoading"
+                            @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
+                            :class="isFollowing
+                                ? 'flex items-center text-center text-normal font-semibold border-2 border-gray-300 text-gray-700 bg-gray-100 px-8 md:px-10 py-2 md:py-2.5 rounded-md gap-2 transition-colors shrink-0 text-sm md:text-base hover:bg-gray-200'
+                                : 'flex items-center text-center text-normal font-semibold border-2 border-blue-300 text-blue-400 px-8 md:px-10 py-2 md:py-2.5 rounded-md gap-2 transition-colors shrink-0 text-sm md:text-base'">
+                            <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow this user') }}</span>
+                            <img v-if="isFollowing && !followLoading" :src="asset('assets/web/images/downarrow.png')" alt="" class="h-3 w-3" />
+                            <img v-else-if="!isFollowing" :src="asset('assets/web/images/downarrow.png')" alt="arrow" />
+                        </button>
+                        <div v-if="isFollowing && followDropdownOpen"
+                            class="absolute left-1/2 top-full z-10 mt-1 min-w-[120px] -translate-x-1/2 rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+                            <button
+                                @click.stop="doUnfollow"
+                                class="w-full px-3 py-2 text-left text-small text-gray-700 hover:bg-gray-100">
+                                Unfollow
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -80,12 +95,21 @@
                                 @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                         </div>
                         <h3 class="text-normal font-semibold text-blue-600 mb-4">{{ data.name }}</h3>
-                        <div class="w-full text-left mt-10 mb-20 px-0 md:px-0 lg:px-20 space-y-2">
-                            <p v-if="data.company" class="text-slate-600 text-normal font-medium">{{ data.company }}</p>
-                            <p v-if="data.contactPerson" class="text-slate-600 text-normal font-medium">{{ data.contactPerson }}</p>
-                            <p v-if="data.address" class="text-slate-600 text-normal font-medium">{{ data.address }}</p>
-                            <p v-if="data.location" class="text-slate-600 text-normal font-medium">{{ data.location }}</p>
-                            <p v-if="data.fullDescription" class="text-slate-600 text-normal font-medium mt-10 whitespace-pre-wrap">{{ data.fullDescription }}</p>
+                        <div class="w-full text-left mt-10 mb-20 px-0 md:px-0 lg:px-20 space-y-3">
+                            <p v-if="data.company" class="text-slate-600 text-normal font-medium">
+                                <span class="font-semibold text-slate-800">Company:</span> {{ data.company }}
+                            </p>
+                            <p v-if="data.contactPerson" class="text-slate-600 text-normal font-medium">
+                                <span class="font-semibold text-slate-800">Contact person:</span> {{ data.contactPerson }}
+                            </p>
+                           
+                            <p v-if="data.location" class="text-slate-600 text-normal font-medium">
+                                <span class="font-semibold text-slate-800">Location:</span> {{ data.location }}
+                            </p>
+                            <div v-if="data.fullDescription" class="mt-6">
+                                <p class="font-semibold text-slate-800 text-normal mb-1">Description</p>
+                                <p class="text-slate-600 text-normal font-medium whitespace-pre-wrap">{{ data.fullDescription }}</p>
+                            </div>
                             <p v-if="!data.company && !data.contactPerson && !data.address && !data.location && !data.fullDescription" class="text-slate-400 text-small">No profile information available.</p>
                         </div>
                     </div>
@@ -116,8 +140,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import { asset } from '@/lib/utils'
+import { useRoute } from '@/composables/useRoute'
+import { useLoginModal } from '@/composables/useLoginModal'
+import { useSweetAlert } from '@/composables/useSweetAlert'
+import axios from 'axios'
+
+const { route } = useRoute()
 import FloatingActionButtons from './pages/ad/FloatingActionButtons.vue'
 
 interface UserData {
@@ -129,6 +160,7 @@ interface UserData {
     profile_image_url?: string
     followers?: number
     following?: number
+    is_following?: boolean
     registered?: string
     description?: string
     company?: string
@@ -139,6 +171,76 @@ interface UserData {
 }
 
 const props = defineProps<{ userData?: UserData }>()
+const page = usePage()
+const { openLoginModal } = useLoginModal()
+const { toast } = useSweetAlert()
+
+const isFollowing = ref(!!props.userData?.is_following)
+const followerCount = ref(props.userData?.followers ?? 0)
+const followLoading = ref(false)
+const followDropdownOpen = ref(false)
+const followDropdownRef = ref<HTMLElement | null>(null)
+
+watch(() => [props.userData?.is_following, props.userData?.followers], () => {
+    isFollowing.value = !!props.userData?.is_following
+    followerCount.value = props.userData?.followers ?? 0
+}, { deep: true })
+
+const isLoggedIn = computed(() => !!page.props.auth?.user)
+const isCurrentUser = computed(() => {
+    const uid = page.props.auth?.user?.id
+    return uid != null && props.userData?.id != null && String(uid) === String(props.userData.id)
+})
+
+const toggleFollow = async () => {
+    if (!props.userData?.id) return
+    if (isCurrentUser.value) return
+    if (!isLoggedIn.value) { openLoginModal(); return }
+    if (followLoading.value) return
+    if (isFollowing.value) return
+    followLoading.value = true
+    try {
+        const res = await axios.post(route('user.follow', { user: props.userData.id }))
+        if (res.data?.success) {
+            isFollowing.value = true
+            followerCount.value = res.data.followers_count ?? followerCount.value + 1
+            toast('Following', 'success')
+        } else {
+            toast(res.data?.message || 'Could not follow', 'error')
+        }
+    } catch (err: any) {
+        toast(err.response?.data?.message || 'Something went wrong', 'error')
+    } finally {
+        followLoading.value = false
+    }
+}
+
+const doUnfollow = async () => {
+    if (!props.userData?.id || !isFollowing.value) return
+    if (followLoading.value) return
+    followDropdownOpen.value = false
+    followLoading.value = true
+    try {
+        const res = await axios.delete(route('user.unfollow', { user: props.userData.id }))
+        if (res.data?.success) {
+            isFollowing.value = false
+            followerCount.value = res.data.followers_count ?? followerCount.value - 1
+            toast('Unfollowed', 'success')
+        }
+    } catch (err: any) {
+        toast(err.response?.data?.message || 'Something went wrong', 'error')
+    } finally {
+        followLoading.value = false
+    }
+}
+
+function onDocumentClick(e: MouseEvent) {
+    if (followDropdownRef.value && !followDropdownRef.value.contains(e.target as Node)) {
+        followDropdownOpen.value = false
+    }
+}
+onMounted(() => document.addEventListener('click', onDocumentClick))
+onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 
 const placeholderAvatar = asset('web/images/no_avatar_mobile.png')
 
