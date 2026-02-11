@@ -107,8 +107,9 @@ class AdService
                     'rating' => 0.0, // TODO: Add rating system
                     'followers' => (int) ($ad->user->followers_count ?? $ad->user->followers()->count()),
                     'is_following' => $ad->user->isFollowedBy(Auth::id()),
+                    'profile_image' => $ad->user->profile_image,
                     'profile_image_url' => $ad->user->profile_image_url,
-                    'isOnline' => false, // TODO: Add online status tracking
+                    'isOnline' => $ad->user->isOnline(),
                     'phone' => $ad->phone_number ? substr($ad->phone_number, 0, 4) . '***' : null,
                     'phoneFull' => $ad->phone_number, // Full phone number for display
                 ] : null,

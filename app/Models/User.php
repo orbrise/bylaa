@@ -36,6 +36,7 @@ class User extends Authenticatable
         'imprint',
         'display_european_dispute',
         'share_favorites',
+        'last_activity_at',
     ];
 
     /**
@@ -71,6 +72,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'last_activity_at' => 'datetime',
         ];
     }
 
@@ -177,5 +179,16 @@ class User extends Authenticatable
             return false;
         }
         return $this->followers()->wherePivot('follower_id', $userId)->exists();
+    }
+
+    /**
+     * Whether the user is considered online (active within the last N minutes).
+     */
+    public function isOnline(int $withinMinutes = 5): bool
+    {
+        if ($this->last_activity_at === null) {
+            return false;
+        }
+        return $this->last_activity_at->gte(now()->subMinutes($withinMinutes));
     }
 }

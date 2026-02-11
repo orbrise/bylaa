@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ad;
+use App\Models\AdContactMessage;
 use App\Models\Category;
 use App\Models\CustomField;
 use App\Services\AdService;
@@ -11,6 +12,8 @@ use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -592,5 +595,62 @@ class AdController extends Controller
             return response()->json(['success' => false, 'message' => 'Update failed'], 500);
         }
         return redirect()->back()->with('success', 'Ad activated');
+    }
+
+    /**
+     * Send contact message to ad seller.
+     */
+    public function contactSeller(Request $request, Ad $ad)
+    {
+        $request->validate([
+            'message' => 'required|string|max:5000',
+            'notify' => 'boolean',
+        ]);
+
+        $user = Auth::user();
+        $seller = $ad->user;
+
+        if (!$seller || (int) $seller->id === (int) ($user?->id)) {
+            return response()->json(['success' => false, 'message' => 'Invalid request'], 400);
+        }
+
+        $senderEmail = $user?->email ?? $request->input('sender_email', '');
+        $senderName = $user?->name ?? $request->input('sender_name', 'Guest');
+
+        if (empty($senderEmail)) {
+            return response()->json(['success' => false, 'message' => 'Please log in or provide your email'], 422);
+        }
+
+        try {
+            AdContactMessage::create([
+                'ad_id' => $ad->id,
+                'seller_id' => $seller->id,
+                'sender_user_id' => $user?->id,
+                'sender_email' => $senderEmail,
+                'sender_name' => $senderName,
+                'message' => $request->message,
+                'notify' => (bool) $request->input('notify', true),
+            ]);
+
+            // Send email to seller
+            try {
+                Mail::send([], [], function ($m) use ($seller, $senderName, $senderEmail, $ad, $request) {
+                    $m->to($seller->email)
+                        ->subject('New message about your ad: ' . ($ad->title ?? 'Ad'))
+                        ->html(
+                            '<p><strong>' . e($senderName) . '</strong> (' . e($senderEmail) . ') sent you a message:</p>'
+                            . '<p>' . nl2br(e($request->message)) . '</p>'
+                            . '<p><small>Reply to: ' . e($senderEmail) . '</small></p>'
+                        );
+                });
+            } catch (\Throwable $e) {
+                Log::warning('Ad contact email failed: ' . $e->getMessage());
+            }
+
+            return response()->json(['success' => true, 'message' => 'Message sent to seller']);
+        } catch (\Throwable $e) {
+            Log::warning('Ad contact message failed: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Failed to send message'], 500);
+        }
     }
 }

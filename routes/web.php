@@ -30,6 +30,7 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 Route::get('/category/{slug}', [CategoryController::class, 'index'])->name('category');
 Route::get('/categoryListing/{slug?}/{subcategory?}', [AdListingController::class, 'index'])->name('categoryListing');
 Route::get('/ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details');
+Route::post('/ad/{ad}/contact-seller', [AdController::class, 'contactSeller'])->name('ad.contact-seller');
 Route::get('/seller/{id}', [WebController::class, 'sellerProfile'])->name('seller.profile');
 Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');

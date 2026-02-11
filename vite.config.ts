@@ -18,6 +18,8 @@ export default defineConfig({
         tailwindcss(),
         wayfinder({
             formVariants: true,
+            // Use full path to php so wayfinder works when PATH is not set (e.g. when started from some IDEs)
+            command: '/usr/bin/php artisan wayfinder:generate',
         }),
         vue({
             template: {

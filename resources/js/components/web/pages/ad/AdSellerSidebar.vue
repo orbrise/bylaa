@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { ref, computed, watch } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import type { AdSeller } from '@/types';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 import { useLoginModal } from '@/composables/useLoginModal';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import axios from 'axios';
-import MakeOfferModal from './MakeOfferModal.vue';
+import AedOfferButton from './AedOfferButton.vue';
+import ContactSellerButton from './ContactSellerButton.vue';
 import ContactSellerModal from './ContactSellerModal.vue';
+import QuickQuestions from './QuickQuestions.vue';
 
 const { route } = useRoute();
 const { openLoginModal } = useLoginModal();
@@ -27,6 +29,9 @@ const showPhone = ref(false);
 const isFollowing = ref(!!props.seller?.is_following);
 const followerCount = ref(props.seller?.followers ?? 0);
 const followLoading = ref(false);
+const followDropdownOpen = ref(false);
+const followDropdownRef1 = ref<HTMLElement | null>(null);
+const followDropdownRef2 = ref<HTMLElement | null>(null);
 watch(() => [props.seller?.is_following, props.seller?.followers], () => {
     isFollowing.value = !!props.seller?.is_following;
     followerCount.value = props.seller?.followers ?? 0;
@@ -36,27 +41,71 @@ const isCurrentUser = computed(() => {
     const uid = page.props.auth?.user?.id;
     return uid != null && String(uid) === String(props.seller?.id);
 });
+const isSellerOnline = computed(() => Boolean(props.seller?.isOnline));
 const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
-const sellerAvatarUrl = computed(() => props.seller?.profile_image_url || placeholderAvatar);
+const sellerAvatarUrl = computed(() => {
+    const s = props.seller;
+    if (!s) return placeholderAvatar;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    if (s.profile_image_url) {
+        const url = s.profile_image_url;
+        return url.startsWith('http') ? url : `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
+    }
+    if (s.profile_image) {
+        const path = String(s.profile_image).replace(/^\//, '');
+        return `${origin}/storage/${path}`;
+    }
+    return placeholderAvatar;
+});
+
+// Premium: has active paid subscription (same logic as UserInfoCard)
+const activeSubscription = computed(() => (page.props.auth?.user as { active_subscription?: { subscription?: unknown; price?: string | number } } | undefined)?.active_subscription);
+const isPremium = computed(() => Boolean(
+    activeSubscription.value?.subscription && parseFloat(String(activeSubscription.value?.price ?? 0)) > 0
+));
+
+const onImprintClick = () => {
+    if (isPremium.value && props.seller?.id) {
+        router.visit(route('seller.profile', { id: props.seller.id }));
+    } else {
+        emits('show-premium');
+    }
+};
 
 const toggleFollow = async () => {
     if (!props.seller?.id) return;
     if (isCurrentUser.value) return;
     if (!isLoggedIn.value) { openLoginModal(); return; }
     if (followLoading.value) return;
+    if (isFollowing.value) return; // "Following" opens dropdown instead; unfollow is in doUnfollow
     followLoading.value = true;
     try {
-        if (isFollowing.value) {
-            const res = await axios.delete(route('user.unfollow', { user: props.seller.id }));
-            if (res.data?.success) { isFollowing.value = false; followerCount.value = res.data.followers_count ?? followerCount.value - 1; toast('Unfollowed', 'success'); }
-        } else {
-            const res = await axios.post(route('user.follow', { user: props.seller.id }));
-            if (res.data?.success) { isFollowing.value = true; followerCount.value = res.data.followers_count ?? followerCount.value + 1; toast('Following', 'success'); }
-            else toast(res.data?.message || 'Could not follow', 'error');
-        }
+        const res = await axios.post(route('user.follow', { user: props.seller.id }));
+        if (res.data?.success) { isFollowing.value = true; followerCount.value = res.data.followers_count ?? followerCount.value + 1; toast('Following', 'success'); }
+        else toast(res.data?.message || 'Could not follow', 'error');
     } catch (err: any) { toast(err.response?.data?.message || 'Something went wrong', 'error'); }
     finally { followLoading.value = false; }
 };
+
+const doUnfollow = async () => {
+    if (!props.seller?.id || !isFollowing.value) return;
+    if (followLoading.value) return;
+    followDropdownOpen.value = false;
+    followLoading.value = true;
+    try {
+        const res = await axios.delete(route('user.unfollow', { user: props.seller.id }));
+        if (res.data?.success) { isFollowing.value = false; followerCount.value = res.data.followers_count ?? followerCount.value - 1; toast('Unfollowed', 'success'); }
+    } catch (err: any) { toast(err.response?.data?.message || 'Something went wrong', 'error'); }
+    finally { followLoading.value = false; }
+};
+
+function onDocumentClick(e: MouseEvent) {
+    const target = e.target as Node;
+    const inside = followDropdownRef1.value?.contains(target) || followDropdownRef2.value?.contains(target);
+    if (!inside) followDropdownOpen.value = false;
+}
+onMounted(() => document.addEventListener('click', onDocumentClick));
+onUnmounted(() => document.removeEventListener('click', onDocumentClick));
 
 // Get phone number from ad or seller
 const fullPhoneNumber = computed(() => {
@@ -101,85 +150,69 @@ const revealPhone = () => {
 };
 
 const showMoreQuestions = ref(false);
+const sendContactLoading = ref(false);
+const showContactModal = ref(false);
+const contactInitialMessage = ref('');
+
+const openContactModal = (initialMessage = '') => {
+    contactInitialMessage.value = initialMessage;
+    showContactModal.value = true;
+};
+
+const handleContactSend = async (message: string, notify: boolean) => {
+    if (!isLoggedIn.value) {
+        openLoginModal();
+        return;
+    }
+    if (!props.seller?.id || !props.adId) return;
+    sendContactLoading.value = true;
+    try {
+        const res = await axios.post(route('ad.contact-seller', { ad: props.adId }), { message, notify });
+        if (res.data?.success) {
+            toast('Your message sent to seller!', 'success');
+        } else {
+            toast(res.data?.message || 'Failed to send message', 'error');
+        }
+    } catch (err: any) {
+        toast(err.response?.data?.message || 'Failed to send message', 'error');
+    } finally {
+        sendContactLoading.value = false;
+    }
+};
 
 const emits = defineEmits<{
     'show-premium': [];
 }>();
 
-const quickQuestions = [
-    'Is this still available?',
-    'What condition is it in?',
-];
-
-const sendQuestion = (question: string) => {
-    // Handle sending question
-    console.log('Sending question:', question);
-};
-
-const showOfferModal = ref(false);
-const showContactModal = ref(false);
 </script>
 
 <template>
     <div class="space-y-4 ">
-        <!-- Action Buttons -->
-        <div class="space-y-2 rounded-lg border border-gray-300 bg-white px-5 py-3">
-            <!-- AED Offer Button -->
-            <button @click="showOfferModal = true"
-                class="flex w-full items-center justify-center rounded-lg bgc-aed-btn px-2 py-3 text-small font-medium text-white transition-colors hover:bgc-aed-btn">
-                AED Offer
-            </button>
-
-            <!-- Contact Button -->
-            <button @click="showContactModal = true"
-                class="flex w-full items-center justify-center gap-2 rounded-lg bgc-aed-btn px-2 py-3 text-small font-medium text-white transition-colors hover:bgc-aed-btn">
-                <svg width="18" height="17" viewBox="0 0 18 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M5.19444 5.16176H12.3056M5.19444 8.69118H10.5278M14.0833 0.75C14.7906 0.75 15.4689 1.02889 15.969 1.52531C16.469 2.02173 16.75 2.69502 16.75 3.39706V10.4559C16.75 11.1579 16.469 11.8312 15.969 12.3276C15.4689 12.8241 14.7906 13.1029 14.0833 13.1029H9.63889L5.19444 15.75V13.1029H3.41667C2.70942 13.1029 2.03115 12.8241 1.53105 12.3276C1.03095 11.8312 0.75 11.1579 0.75 10.4559V3.39706C0.75 2.69502 1.03095 2.02173 1.53105 1.52531C2.03115 1.02889 2.70942 0.75 3.41667 0.75H14.0833Z"
-                        stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                Contact
-            </button>
-
-            <!-- Quick Questions -->
-            <div class="space-y-1 pt-1">
-                <div v-for="(question, index) in quickQuestions" :key="index"
-                    class="flex w-full items-center justify-between rounded-lg border border-blue-400 bg-white px-4 py-3">
-                    <span class="text-small font-medium text-blue">{{ question }}</span>
-                    <button @click="sendQuestion(question)">
-                        <svg width="21" height="21" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M9.46673 11.5321C9.28519 11.3509 9.06884 11.2083 8.83071 11.113L1.29808 8.09236C1.20814 8.05627 1.1314 7.99353 1.07814 7.91257C1.02489 7.8316 0.997674 7.73629 1.00016 7.63941C1.00264 7.54253 1.03469 7.44873 1.09202 7.3706C1.14935 7.29247 1.22921 7.23375 1.32088 7.20231L19.3688 1.02802C19.453 0.997619 19.5441 0.991818 19.6314 1.01129C19.7187 1.03077 19.7987 1.07472 19.862 1.138C19.9253 1.20127 19.9692 1.28126 19.9887 1.36861C20.0082 1.45595 20.0024 1.54703 19.972 1.6312L13.7977 19.6791C13.7663 19.7708 13.7075 19.8506 13.6294 19.908C13.5513 19.9653 13.4575 19.9974 13.3606 19.9998C13.2637 20.0023 13.1684 19.9751 13.0874 19.9219C13.0065 19.8686 12.9437 19.7919 12.9076 19.7019L9.88699 12.1674C9.79123 11.9294 9.64826 11.7133 9.46673 11.5321ZM9.46673 11.5321L19.8589 1.14201"
-                                stroke="#237CCA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-
-                    </button>
-                </div>
-            </div>
-
-            <!-- Show More Button -->
-            <button @click="showMoreQuestions = !showMoreQuestions"
-                class="flex mx-auto items-center justify-center gap-2 rounded-4xl border border-gray-300 bg-gray-50 px-3 py-2 mt-3 text-small text-black-dark transition-colors hover:bg-gray-100">
-                <span>Show more</span>
-                <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-180': showMoreQuestions }" fill="none"
-                    stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-            </button>
-        </div>
+     
 
         <!-- Seller Profile Card -->
-        <div class=" rounded-xl border border-gray-200 bg-white ">
+        <div class="relative rounded-xl border border-gray-200 bg-white ">
+            <!-- Online status: top right corner of box -->
+            <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
+                <span :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
+                <span class="text-small text-gray-500">
+                    {{ isSellerOnline ? 'Online' : 'Offline' }}
+                </span>
+            </div>
             <!-- Top gradient -->
             <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200 rounded-t-xl "></div>
 
             <div class="-mt-12 px-6 pb-6 text-center">
-                <!-- Avatar -->
-                <div>
-                    <img :src="sellerAvatarUrl"
-                        :alt="seller?.name || 'Seller'"
-                        class="h-20 w-20 rounded-full border-4 border-white object-cover shadow-md"
-                        @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
+                <!-- Avatar with online status on the right side of box -->
+                <div class="flex items-center justify-between gap-3">
+                    <div class="relative inline-block">
+                        <img :src="sellerAvatarUrl"
+                            :alt="seller?.name || 'Seller'"
+                            :class="['h-20 w-20 rounded-full border-1 object-cover shadow-md', isSellerOnline ? 'border-green-300' : 'border-white']"
+                            @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
+                       
+                    </div>
+                   
                 </div>
 
                 <!-- Username + Follow -->
@@ -189,13 +222,25 @@ const showContactModal = ref(false);
                         {{ seller?.name || 'Unknown User' }}
                     </Link>
 
-                    <button
-                        v-if="!isCurrentUser"
-                        :disabled="followLoading"
-                        @click="toggleFollow"
-                        :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue-700 px-3 py-1 text-small font-medium text-blue hover:bg-blue-50'">
-                        {{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}
-                    </button>
+                    <div v-if="!isCurrentUser" ref="followDropdownRef1" class="relative inline-block">
+                        <button
+                            :disabled="followLoading"
+                            @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
+                            :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue-700 px-3 py-1 text-small font-medium text-blue hover:bg-blue-50'">
+                            <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
+                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div v-if="isFollowing && followDropdownOpen"
+                            class="absolute right-0 top-full z-10 mt-1 min-w-[120px] rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+                            <button
+                                @click.stop="doUnfollow"
+                                class="w-full px-3 py-2 text-left text-small text-gray-700 hover:bg-gray-100">
+                                Unfollow
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Stats -->
@@ -238,20 +283,11 @@ const showContactModal = ref(false);
                     </a>
                 </div>
 
-                <!-- Online status -->
-                <div class="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2">
-                    <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                            d="M8.94737 14.3158H0V11.6316C0 9.21579 4.74211 8.05263 7.15789 8.05263C8.5 8.05263 10.6474 8.41053 12.2579 9.21579C11.5421 9.48421 11.0053 9.8421 10.4684 10.2895C9.48421 9.93158 8.32105 9.75263 7.15789 9.75263C4.47368 9.75263 1.7 11.0947 1.7 11.6316V12.6158H9.12632C9.03684 12.9737 8.94737 13.4211 8.94737 13.8684V14.3158ZM17 13.8684C17 15.5684 15.5684 17 13.8684 17C12.1684 17 10.7368 15.5684 10.7368 13.8684C10.7368 12.1684 12.1684 10.7368 13.8684 10.7368C15.5684 10.7368 17 12.1684 17 13.8684ZM7.15789 1.78947C8.14211 1.78947 8.94737 2.59474 8.94737 3.57895C8.94737 4.56316 8.14211 5.36842 7.15789 5.36842C6.17368 5.36842 5.36842 4.56316 5.36842 3.57895C5.36842 2.59474 6.17368 1.78947 7.15789 1.78947ZM7.15789 0C5.18947 0 3.57895 1.61053 3.57895 3.57895C3.57895 5.54737 5.18947 7.15789 7.15789 7.15789C9.12632 7.15789 10.7368 5.54737 10.7368 3.57895C10.7368 1.61053 9.12632 0 7.15789 0Z"
-                            fill="#237CCA" />
-                    </svg>
-                    <span class="text-small text-black-light">
-                        show online status
-                    </span>
-                </div>
+                <!-- Online status: green dot + gray text -->
+                
 
                 <!-- Imprint -->
-                <button @click="emits('show-premium')"
+                <button @click="onImprintClick"
                     class="text-small mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-blue py-2 text-black-light hover:bg-blue-50 transition-colors">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -306,17 +342,28 @@ const showContactModal = ref(false);
             </div>
         </div>
         <!-- Bottom Action Buttons (Duplicate) -->
-        <div class=" rounded-xl border border-gray-200 bg-white ">
+        <div class="relative rounded-xl border border-gray-200 bg-white ">
+            <!-- Online status: top right corner of box -->
+            <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
+                <span :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
+                <span class="text-small text-gray-500">
+                    {{ isSellerOnline ? 'Online' : 'Offline' }}
+                </span>
+            </div>
             <!-- Top gradient -->
             <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200 rounded-t-xl "></div>
 
             <div class="-mt-12 px-6 pb-3 text-center">
                 <!-- Avatar -->
-                <div>
-                    <img :src="sellerAvatarUrl"
-                        :alt="seller?.name || 'Seller'"
-                        class="h-20 w-20 rounded-full border-4 border-white object-cover shadow-md"
-                        @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
+                <div class="flex items-center justify-between gap-3">
+                    <div class="relative inline-block">
+                        <img :src="sellerAvatarUrl"
+                            :alt="seller?.name || 'Seller'"
+                            :class="['h-20 w-20 rounded-full border-1 object-cover shadow-md', isSellerOnline ? 'border-green-300' : 'border-white']"
+                            @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
+                       
+                    </div>
+                   
                 </div>
 
                 <!-- Username + Follow -->
@@ -329,65 +376,56 @@ const showContactModal = ref(false);
                         {{ seller?.name || 'Unknown User' }}
                     </span>
 
-                    <button
-                        v-if="!isCurrentUser"
-                        :disabled="followLoading"
-                        @click="toggleFollow"
-                        :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue px-3 py-1 text-small text-blue hover:bg-blue-50'">
-                        {{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}
-                    </button>
+                    <div v-if="!isCurrentUser" ref="followDropdownRef2" class="relative inline-block">
+                        <button
+                            :disabled="followLoading"
+                            @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
+                            :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue px-3 py-1 text-small text-blue hover:bg-blue-50'">
+                            <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
+                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div v-if="isFollowing && followDropdownOpen"
+                            class="absolute right-0 top-full z-10 mt-1 min-w-[120px] rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+                            <button
+                                @click.stop="doUnfollow"
+                                class="w-full px-3 py-2 text-left text-small text-gray-700 hover:bg-gray-100">
+                                Unfollow
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="space-y-3 rounded-lg bg-white px-4 py-1">
                     <!-- AED Offer Button -->
-                    <button @click="showOfferModal = true"
-                        class="flex w-full items-center justify-center rounded-lg bgc-aed-btn px-4 py-3 text-small text-white transition-colors hover:bgc-aed-btn">
-                        AED Offer
-                    </button>
+                    <AedOfferButton :seller-name="seller?.name"
+                        @send="(amount, notify) => console.log('Offer sent:', amount, notify)" />
 
                     <!-- Contact Button -->
-                    <button @click="showContactModal = true"
-                        class="flex w-full items-center justify-center gap-2 rounded-lg bgc-aed-btn px-4 py-3 text-small text-white transition-colors hover:bgc-aed-btn">
-                        <svg width="18" height="17" viewBox="0 0 18 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M5.19444 5.16176H12.3056M5.19444 8.69118H10.5278M14.0833 0.75C14.7906 0.75 15.4689 1.02889 15.969 1.52531C16.469 2.02173 16.75 2.69502 16.75 3.39706V10.4559C16.75 11.1579 16.469 11.8312 15.969 12.3276C15.4689 12.8241 14.7906 13.1029 14.0833 13.1029H9.63889L5.19444 15.75V13.1029H3.41667C2.70942 13.1029 2.03115 12.8241 1.53105 12.3276C1.03095 11.8312 0.75 11.1579 0.75 10.4559V3.39706C0.75 2.69502 1.03095 2.02173 1.53105 1.52531C2.03115 1.02889 2.70942 0.75 3.41667 0.75H14.0833Z"
-                                stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        Contact
-                    </button>
+                    <ContactSellerButton :seller-name="seller?.name"
+                        @open="openContactModal" />
 
-                    <!-- Quick Questions -->
-                    <div class="space-y-2">
-                        <div v-for="(question, index) in quickQuestions" :key="index"
-                            class="flex w-full items-center justify-between rounded-lg border border-blue bg-white px-4 py-2">
-                            <span class="text-small text-blue">{{ question }}</span>
-                            <button @click="sendQuestion(question)" class="text-gray-light hover:text-gray-700">
-                                <svg width="21" height="21" viewBox="0 0 21 21" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path
-                                        d="M9.46673 11.5321C9.28519 11.3509 9.06884 11.2083 8.83071 11.113L1.29808 8.09236C1.20814 8.05627 1.1314 7.99353 1.07814 7.91257C1.02489 7.8316 0.997674 7.73629 1.00016 7.63941C1.00264 7.54253 1.03469 7.44873 1.09202 7.3706C1.14935 7.29247 1.22921 7.23375 1.32088 7.20231L19.3688 1.02802C19.453 0.997619 19.5441 0.991818 19.6314 1.01129C19.7187 1.03077 19.7987 1.07472 19.862 1.138C19.9253 1.20127 19.9692 1.28126 19.9887 1.36861C20.0082 1.45595 20.0024 1.54703 19.972 1.6312L13.7977 19.6791C13.7663 19.7708 13.7075 19.8506 13.6294 19.908C13.5513 19.9653 13.4575 19.9974 13.3606 19.9998C13.2637 20.0023 13.1684 19.9751 13.0874 19.9219C13.0065 19.8686 12.9437 19.7919 12.9076 19.7019L9.88699 12.1674C9.79123 11.9294 9.64826 11.7133 9.46673 11.5321ZM9.46673 11.5321L19.8589 1.14201"
-                                        stroke="#237CCA" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
+                    <!-- Quick Questions: open contact modal with question text instead of sending directly -->
+                    <QuickQuestions @send="openContactModal" />
+
+                    <!-- Shared contact modal -->
+                    <ContactSellerModal v-model:open="showContactModal"
+                        :seller-name="seller?.name"
+                        :initial-message="contactInitialMessage"
+                        @send="handleContactSend" />
 
                     <!-- Show More Button -->
-                    <button @click="showMoreQuestions = !showMoreQuestions"
+                    <!-- <button @click="showMoreQuestions = !showMoreQuestions"
                         class="flex mx-auto items-center justify-center gap-2 rounded-4xl border border-gray-300 bg-gray-50 px-2 py-2 mt-3 text-small text-black-light transition-colors hover:bg-gray-100">
                         <span>Show more</span>
                         <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-180': showMoreQuestions }"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
-                    </button>
+                    </button> -->
                 </div>
             </div>
         </div>
     </div>
-    <MakeOfferModal v-model:open="showOfferModal" :seller-name="seller?.name"
-        @send="(amount, notify) => console.log('Offer sent:', amount, notify)" />
-    <ContactSellerModal v-model:open="showContactModal" :seller-name="seller?.name"
-        @send="(message, notify) => console.log('Message sent:', message, notify)" />
 </template>

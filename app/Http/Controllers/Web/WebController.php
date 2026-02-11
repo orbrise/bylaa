@@ -82,8 +82,6 @@ class WebController extends Controller
             'featuredAds' => $featuredAds,
             'packages' => $packages,
             'recentAds' => $recentAds,
-        ]);
-        return Inertia::render('web/Home', [
             'googlePlaceApiKey' => config('services.google.place_api_key'),
         ]);
     }
@@ -493,28 +491,54 @@ class WebController extends Controller
      */
     public function sellerProfile(string $id): Response
     {
-        // Find seller by ID (assuming seller is a User model)
-        $seller = \App\Models\User::withCount(['followers', 'following'])->find($id);
+        $seller = \App\Models\User::with(['address.country', 'address.state'])
+            ->withCount(['followers', 'following'])
+            ->find($id);
 
-        if (!$seller) {
+        if (! $seller) {
             abort(404);
         }
 
-        // Format seller data for the profile page
+        $addr = $seller->address;
+        $addressParts = [];
+        if ($addr) {
+            if (! empty($addr->street)) {
+                $addressParts[] = $addr->street;
+            }
+            if (! empty($addr->postcode) || ! empty($addr->city)) {
+                $addressParts[] = trim(($addr->postcode ?? '') . ' ' . ($addr->city ?? ''));
+            }
+            if ($addr->state) {
+                $addressParts[] = $addr->state->name ?? '';
+            }
+            if ($addr->country) {
+                $addressParts[] = $addr->country->name ?? '';
+            }
+        }
+        $addressString = implode(', ', array_filter($addressParts)) ?: null;
+
+        $location = $addressString
+            ?? ($addr?->city ?? null)
+            ?? ($addr?->street ?? null)
+            ?? '';
+
         $sellerData = [
             'id' => $seller->id,
             'name' => $seller->name,
-            'location' => $seller->city ?? $seller->address ?? 'Unknown',
+            'location' => $location,
             'profilePicture' => $seller->profile_image_url ?? ('https://picsum.photos/seed/' . $seller->id . '/200/200.jpg'),
+            'profile_image' => $seller->profile_image,
+            'profile_image_url' => $seller->profile_image_url,
             'followers' => (int) $seller->followers_count,
             'following' => (int) $seller->following_count,
             'is_following' => $seller->isFollowedBy(\Illuminate\Support\Facades\Auth::id()),
             'registered' => $seller->created_at ? $seller->created_at->diffForHumans() : 'Unknown',
-            'description' => $seller->bio ?? '',
-            'company' => $seller->company ?? '',
+            'description' => $seller->about ?? '',
+            'company' => $seller->company_name ?? '',
             'contactPerson' => $seller->name,
-            'address' => $seller->address ?? '',
-            'fullDescription' => $seller->bio ?? '',
+            'address' => $addressString ?? '',
+            'fullDescription' => $seller->about ?? '',
+            'imprint' => $seller->imprint ?? '',
         ];
 
         return Inertia::render('web/SellerProfile', [

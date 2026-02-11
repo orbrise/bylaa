@@ -1083,6 +1083,12 @@ onMounted(async () => {
     }
     await loadDraftData();
 
+    // Pre-fill title from URL when coming from PostAdCtaSection "Post Free AD" (overrides empty draft)
+    const titleParam = new URLSearchParams(window.location.search).get('title');
+    if (titleParam?.trim()) {
+        formData.value.title = titleParam.trim();
+    }
+
     // Save data when page visibility changes (tab switch, minimize, etc.)
     document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'hidden') {

@@ -11,8 +11,8 @@ import SellRentHomeSection from '@/components/web/pages/home/SellRentHomeSection
 import FeaturedAdsSection from '@/components/web/pages/home/FeaturedAdsSection.vue';
 import RecentAdsMobile from '@/components/web/pages/home/RecentAdsMobile.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
-import { Head } from '@inertiajs/vue3';
-import type { FormattedAd } from '@/types';
+import { Head, router, usePage } from '@inertiajs/vue3';
+import type { FormattedAd, VisitorLocation } from '@/types';
 
 interface SimplePackage {
     id: number;
@@ -39,8 +39,6 @@ if (import.meta.env.DEV) {
     console.log('Home.vue - Featured Ads:', props.featuredAds);
     console.log('Home.vue - Packages:', props.packages);
 }
-import { Head, router, usePage } from '@inertiajs/vue3';
-import type { VisitorLocation } from '@/types';
 
 const page = usePage();
 const googlePlaceApiKey = (page.props as { googlePlaceApiKey?: string }).googlePlaceApiKey;

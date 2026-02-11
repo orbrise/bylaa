@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 
 interface Props {
     open?: boolean;
     sellerName?: string;
+    initialMessage?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     open: false,
     sellerName: 'User name',
+    initialMessage: '',
 });
 
 const emits = defineEmits<{
@@ -25,6 +27,12 @@ const isOpen = computed({
 
 const message = ref('');
 const notify = ref(true);
+
+watch(() => [props.open, props.initialMessage], () => {
+    if (props.open) {
+        message.value = props.initialMessage ?? '';
+    }
+}, { immediate: true });
 
 const suggestions = [
     'Is this still available?',
