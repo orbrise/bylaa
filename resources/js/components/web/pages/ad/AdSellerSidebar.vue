@@ -184,14 +184,89 @@ const emits = defineEmits<{
     'show-premium': [];
 }>();
 
+// Scroll animation for bottom action buttons section
+const bottomSectionRef = ref<HTMLElement | null>(null);
+const isSectionVisible = ref(false);
+const scrollDirection = ref<'up' | 'down'>('down');
+let lastScrollY = 0;
+let intersectionObserver: IntersectionObserver | null = null;
+
+// Track scroll direction
+const handleScroll = () => {
+    const currentScrollY = window.scrollY;
+    scrollDirection.value = currentScrollY > lastScrollY ? 'down' : 'up';
+    lastScrollY = currentScrollY;
+};
+
+// Setup Intersection Observer
+const setupScrollAnimation = () => {
+    if (typeof window === 'undefined' || !bottomSectionRef.value) return;
+
+    // Initialize scroll position
+    lastScrollY = window.scrollY;
+
+    // Track scroll direction
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Setup Intersection Observer
+    intersectionObserver = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    // Section entering viewport - animate when scrolling down
+                    if (scrollDirection.value === 'down') {
+                        isSectionVisible.value = true;
+                    }
+                } else {
+                    // Section leaving viewport - reset when scrolling up to allow re-animation
+                    if (scrollDirection.value === 'up') {
+                        isSectionVisible.value = false;
+                    }
+                }
+            });
+        },
+        {
+            threshold: 0.3,
+            rootMargin: '0px',
+        }
+    );
+
+    intersectionObserver.observe(bottomSectionRef.value);
+};
+
+onMounted(() => {
+    // Use nextTick to ensure DOM is ready
+    setTimeout(() => {
+        setupScrollAnimation();
+    }, 200);
+});
+
+onUnmounted(() => {
+    if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', handleScroll);
+    }
+    if (intersectionObserver) {
+        intersectionObserver.disconnect();
+    }
+});
+
+// Computed class for animation
+const bottomSectionClass = computed(() => {
+    const baseClasses = 'relative rounded-xl border border-gray-200 bg-white transition-all duration-[850ms] ease-out';
+    if (isSectionVisible.value) {
+        return `${baseClasses} opacity-100 translate-y-0`;
+    }
+    return `${baseClasses} opacity-0 translate-y-[80px]`;
+});
+
 </script>
 
 <template>
     <div class="space-y-4 ">
-     
+
 
         <!-- Seller Profile Card -->
-        <div class="relative rounded-xl border border-gray-200 bg-white ">
+        <div class="relative mt-10 rounded-xl border border-gray-200 bg-white ">
             <!-- Online status: top right corner of box -->
             <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
                 <span :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
@@ -202,7 +277,7 @@ const emits = defineEmits<{
             <!-- Top gradient -->
             <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200 rounded-t-xl "></div>
 
-            <div class="-mt-12 px-6 pb-6 text-center">
+            <div class="-mt-12 px-5 pb-6 text-center">
                 <!-- Avatar with online status on the right side of box -->
                 <div class="flex items-center justify-between gap-3">
                     <div class="relative inline-block">
@@ -210,15 +285,15 @@ const emits = defineEmits<{
                             :alt="seller?.name || 'Seller'"
                             :class="['h-20 w-20 rounded-full border-1 object-cover shadow-md', isSellerOnline ? 'border-green-300' : 'border-white']"
                             @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
-                       
+
                     </div>
-                   
+
                 </div>
 
                 <!-- Username + Follow -->
-                <div class="flex items-center justify-between px-1 py-4">
+                <div class="flex items-center justify-between  pt-2 pb-4 ">
                     <Link :href="seller?.id ? `/seller/${seller.id}` : '#'"
-                        class="font-medium text-normal text-blue hover:underline">
+                        class=" text-normal text-blue ml-3 hover:underline">
                         {{ seller?.name || 'Unknown User' }}
                     </Link>
 
@@ -226,17 +301,17 @@ const emits = defineEmits<{
                         <button
                             :disabled="followLoading"
                             @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
-                            :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue-700 px-3 py-1 text-small font-medium text-blue hover:bg-blue-50'">
+                            :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small text-center  text-blue'">
                             <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
-                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
                         <div v-if="isFollowing && followDropdownOpen"
-                            class="absolute right-0 top-full z-10 mt-1 min-w-[120px] rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+                            class="absolute right-0 top-full z-10 mt-1 min-w-[107px] rounded-sm border border-gray-200 bg-white ">
                             <button
                                 @click.stop="doUnfollow"
-                                class="w-full px-3 py-2 text-left text-small text-gray-700 hover:bg-gray-100">
+                                class="w-full px-4 py-2 text-left text-small text-black-light">
                                 Unfollow
                             </button>
                         </div>
@@ -244,7 +319,7 @@ const emits = defineEmits<{
                 </div>
 
                 <!-- Stats -->
-                <div class="mb-4 flex justify-between">
+                <div class="mb-4 flex justify-between ">
                     <div class="text-center">
                         <div class="py-1 text-small text-black-light">
                             {{ seller?.registeredDate || 'N/A' }}
@@ -267,7 +342,7 @@ const emits = defineEmits<{
 
                 <!-- Phone reveal -->
                 <button v-if="fullPhoneNumber && !showPhone" @click="showPhone = true"
-                    class=" mb-2 text-small text-black-light flex w-full items-center justify-center gap-2 rounded-lg border border-blue py-2 ">
+                    class=" mb-2 text-small text-black-light flex w-full items-center justify-center gap-2 rounded-sm border border-blue py-2 ">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M15.0667 16C13.2148 16 11.3852 15.5964 9.57778 14.7893C7.77037 13.9822 6.12593 12.8376 4.64444 11.3556C3.16296 9.87348 2.01867 8.22904 1.21156 6.42222C0.404444 4.61541 0.000592593 2.78578 0 0.933334C0 0.666667 0.0888888 0.444444 0.266667 0.266667C0.444444 0.0888888 0.666667 0 0.933334 0H4.53333C4.74074 0 4.92593 0.0705184 5.08889 0.211555C5.25185 0.352593 5.34815 0.519111 5.37778 0.711111L5.95556 3.82222C5.98519 4.05926 5.97778 4.25926 5.93333 4.42222C5.88889 4.58519 5.80741 4.72593 5.68889 4.84444L3.53333 7.02222C3.82963 7.57037 4.18133 8.09985 4.58844 8.61067C4.99556 9.12148 5.44385 9.61422 5.93333 10.0889C6.39259 10.5481 6.87407 10.9742 7.37778 11.3671C7.88148 11.76 8.41481 12.1191 8.97778 12.4444L11.0667 10.3556C11.2 10.2222 11.3742 10.1224 11.5893 10.056C11.8044 9.98963 12.0154 9.97096 12.2222 10L15.2889 10.6222C15.4963 10.6815 15.6667 10.789 15.8 10.9449C15.9333 11.1007 16 11.2747 16 11.4667V15.0667C16 15.3333 15.9111 15.5556 15.7333 15.7333C15.5556 15.9111 15.3333 16 15.0667 16ZM2.68889 5.33333L4.15556 3.86667L3.77778 1.77778H1.8C1.87407 2.38519 1.97778 2.98519 2.11111 3.57778C2.24444 4.17037 2.43704 4.75556 2.68889 5.33333ZM10.6444 13.2889C11.2222 13.5407 11.8113 13.7407 12.4116 13.8889C13.0119 14.037 13.6154 14.1333 14.2222 14.1778V12.2222L12.1333 11.8L10.6444 13.2889Z"
@@ -277,18 +352,18 @@ const emits = defineEmits<{
                 </button>
 
                 <div v-if="fullPhoneNumber && showPhone"
-                    class="mb-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 py-2.5 text-small">
-                    <a :href="`tel:${fullPhoneNumber}`" class="text-blue-600 hover:underline">
+                    class="mb-2 flex w-full items-center justify-center gap-2 rounded-sm border border-gray-300 py-2.5 text-small">
+                    <a :href="`tel:${fullPhoneNumber}`" class="text-blue hover:underline">
                         {{ fullPhoneNumber }}
                     </a>
                 </div>
 
                 <!-- Online status: green dot + gray text -->
-                
+
 
                 <!-- Imprint -->
                 <button @click="onImprintClick"
-                    class="text-small mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-blue py-2 text-black-light hover:bg-blue-50 transition-colors">
+                    class="text-small mt-2 flex w-full items-center justify-center gap-2 rounded-sm border border-blue py-2 text-black-light transition-colors">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" />
@@ -342,7 +417,7 @@ const emits = defineEmits<{
             </div>
         </div>
         <!-- Bottom Action Buttons (Duplicate) -->
-        <div class="relative rounded-xl border border-gray-200 bg-white ">
+        <div ref="bottomSectionRef" :class="bottomSectionClass">
             <!-- Online status: top right corner of box -->
             <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
                 <span :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
@@ -361,18 +436,18 @@ const emits = defineEmits<{
                             :alt="seller?.name || 'Seller'"
                             :class="['h-20 w-20 rounded-full border-1 object-cover shadow-md', isSellerOnline ? 'border-green-300' : 'border-white']"
                             @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
-                       
+
                     </div>
-                   
+
                 </div>
 
                 <!-- Username + Follow -->
-                <div class="flex items-center justify-between px-1 py-4">
+                <div class="flex items-center justify-between  pt-2 pb-4">
                     <Link v-if="seller?.id" :href="`/seller/${seller.id}`"
-                        class="font-medium text-normal text-blue hover:underline">
+                        class="text-normal ml-3 text-blue hover:underline">
                         {{ seller?.name || 'Unknown User' }}
                     </Link>
-                    <span v-else class="font-medium text-normal text-blue">
+                    <span v-else class="text-normal text-blue">
                         {{ seller?.name || 'Unknown User' }}
                     </span>
 
@@ -380,24 +455,24 @@ const emits = defineEmits<{
                         <button
                             :disabled="followLoading"
                             @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
-                            :class="isFollowing ? 'rounded-md border border-gray-300 bg-gray-100 px-3 py-1 text-small font-medium text-gray-700 hover:bg-gray-200' : 'rounded-md border border-blue px-3 py-1 text-small text-blue hover:bg-blue-50'">
+                            :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small text-center  text-blue'">
                             <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
-                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
                         <div v-if="isFollowing && followDropdownOpen"
-                            class="absolute right-0 top-full z-10 mt-1 min-w-[120px] rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+                            class="absolute right-0 top-full z-10 mt-1 min-w-[107px] rounded-sm border border-gray-200 bg-white ">
                             <button
                                 @click.stop="doUnfollow"
-                                class="w-full px-3 py-2 text-left text-small text-gray-700 hover:bg-gray-100">
+                                class="w-full px-3 py-2 text-left text-small text-black-light">
                                 Unfollow
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="space-y-3 rounded-lg bg-white px-4 py-1">
+                <div class="space-y-3 rounded-lg bg-white py-1">
                     <!-- AED Offer Button -->
                     <AedOfferButton :seller-name="seller?.name"
                         @send="(amount, notify) => console.log('Offer sent:', amount, notify)" />
