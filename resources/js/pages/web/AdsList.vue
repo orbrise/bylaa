@@ -8,10 +8,10 @@ import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue
 import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
 import { computed, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import type { Ad, AdCategory, Pagination } from '@/types';
 import CategoryDescription from '@/components/web/CategoryDescription.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
-import NotificationAlertModal from '@/components/web/pages/category/NotificationAlertModal.vue';
 import SpotlightSpace from '@/components/web/pages/account/SpotlightSpace.vue';
 
 interface SpotlightItem {
@@ -65,6 +65,10 @@ interface CategoryContent {
 interface Props {
     slug?: string;
     category?: AdCategory;
+    locationTitle?: string | null;
+    locationSlug?: string | null;
+    categorySlugForUrl?: string | null;
+    locationSlugForUrl?: string | null;
     ads?: Ad[];
     spotlightAds?: SpotlightItem[];
     packageAds?: PackageAds;
@@ -73,11 +77,19 @@ interface Props {
     categories?: Category[];
     breadcrumbs?: BreadcrumbItem[];
     categoryContent?: CategoryContent | null;
+    walletBalance?: number;
+    walletCurrency?: string;
+    spotlightPackagePrice?: number;
+    spotlightPriceFormatted?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     slug: undefined,
     category: undefined,
+    locationTitle: null,
+    locationSlug: null,
+    categorySlugForUrl: null,
+    locationSlugForUrl: null,
     ads: () => [],
     spotlightAds: () => [],
     packageAds: () => ({ groups: [] }),
@@ -85,12 +97,15 @@ const props = withDefaults(defineProps<Props>(), {
     resultsCount: 0,
     categories: () => [],
     categoryContent: null,
+    walletBalance: 0,
+    walletCurrency: 'AED',
+    spotlightPackagePrice: 0,
+    spotlightPriceFormatted: 'AED 0.00',
 });
 
 const categoryName = computed(() => {
-    if (props.category) {
-        return props.category.name;
-    }
+    if (props.category) return props.category.name;
+    if (props.locationTitle) return props.locationTitle;
     if (!props.slug) return 'All Categories';
     return props.slug
         .split('-')
@@ -116,7 +131,9 @@ const hasPackageAds = computed(() => {
     return groups.some(g => (g.ads?.length ?? 0) > 0);
 });
 
-const showNotificationModal = ref(true);
+const page = usePage();
+const isPremium = computed(() => (page.props.auth as { isPremium?: boolean })?.isPremium ?? false);
+
 </script>
 
 
@@ -125,7 +142,11 @@ const showNotificationModal = ref(true);
         <div class="flex ">
             <!-- Sidebar - Full Left Side -->
             <aside class="hidden lg:block w-80 shrink-0  bg-white">
-                <CategorySidebar :categories="categories" :current-slug="slug" />
+                <CategorySidebar
+                    :current-slug="category?.slug ?? undefined"
+                    :category-slug-for-url="categorySlugForUrl ?? undefined"
+                    :location-slug-for-url="locationSlugForUrl ?? undefined"
+                />
             </aside>
 
             <!-- Main Content - Right Side -->
@@ -141,9 +162,24 @@ const showNotificationModal = ref(true);
                             {{ categoryName }} United Arab Emirates
                         </h1> -->
                         <!-- Spotlight (category pages only, with real spotlight ads) -->
-                        <SpotlightSpace v-if="category" class="mb-6" :items="spotlightAds" />
+                        <SpotlightSpace
+                            v-if="category"
+                            class="mb-6"
+                            :items="spotlightAds"
+                            :wallet-balance="walletBalance"
+                            :spotlight-package-price="spotlightPackagePrice"
+                            :spotlight-price-formatted="spotlightPriceFormatted"
+                        />
 
-                        <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
+                        <CategoryFilters
+                            :results-count="resultsCount"
+                            :category-name="categoryName"
+                            :location-name="locationTitle"
+                            :category-slug="categorySlugForUrl ?? undefined"
+                            :location-slug="locationSlugForUrl ?? undefined"
+                            :is-premium="isPremium"
+                            @view-change="handleViewChange"
+                        />
                     </div>
 
                     <!-- Package ads (Top, Premium, Gallery) - category pages only -->
@@ -154,8 +190,11 @@ const showNotificationModal = ref(true);
 
                     <!-- Normal ads with pagination -->
                     <AdListing
-                        :category-slug="slug"
+                        :category-slug="category?.slug ?? undefined"
                         :category-name="categoryName"
+                        :location-slug="locationSlug ?? undefined"
+                        :category-slug-for-url="categorySlugForUrl ?? undefined"
+                        :location-slug-for-url="locationSlugForUrl ?? undefined"
                         :ads="ads"
                         :pagination="pagination"
                         :view-type="viewType"
@@ -170,7 +209,5 @@ const showNotificationModal = ref(true);
             :content="categoryContent?.content"
         />
         <FloatingActionButtons />
-        <NotificationAlertModal v-model="showNotificationModal" :category-name="categoryName" />
-
     </WebLayout>
 </template>

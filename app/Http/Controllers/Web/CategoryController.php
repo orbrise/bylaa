@@ -56,6 +56,11 @@ class CategoryController extends Controller
             ]);
         }
 
+        // Subcategory (has parent): show ads listing (AdsList.vue) instead of subcategory page
+        if ($category->parent_id !== null) {
+            return app(AdListingController::class)->index($slug);
+        }
+
         $subcategory_style= "itemslist";
 
         if($category->slug == "real-estate"){
@@ -66,14 +71,22 @@ class CategoryController extends Controller
               $subcategory_style= "thumb";
         }
 
-        // Format subcategories for frontend with nested subcategories
-        $subcategories = $category->activeChildren->map(function ($subcategory) {
+        // Direct slug for URL: strip parent prefix so appurl/kids-clothes not appurl/for-sale-parent-kids-clothes
+        $parentSlug = $category->slug;
+        $subcategories = $category->activeChildren->map(function ($subcategory) use ($parentSlug) {
+            $subcategoryDirectSlug = str_starts_with($subcategory->slug, $parentSlug . '-')
+                ? substr($subcategory->slug, strlen($parentSlug) + 1)
+                : $subcategory->slug;
             // Format nested subcategories (subcategories of subcategories)
-            $nestedSubcategories = $subcategory->activeChildren->map(function ($nestedSubcategory) {
+            $nestedSubcategories = $subcategory->activeChildren->map(function ($nestedSubcategory) use ($subcategory) {
+                $nestedDirectSlug = str_starts_with($nestedSubcategory->slug, $subcategory->slug . '-')
+                    ? substr($nestedSubcategory->slug, strlen($subcategory->slug) + 1)
+                    : $nestedSubcategory->slug;
                 return [
                     'id' => $nestedSubcategory->id,
                     'name' => $nestedSubcategory->name,
                     'slug' => $nestedSubcategory->slug,
+                    'slug_for_url' => $nestedDirectSlug,
                     'icon' => $nestedSubcategory->icon,
                     'color' => $nestedSubcategory->color,
                     'description' => $nestedSubcategory->description,
@@ -86,6 +99,7 @@ class CategoryController extends Controller
                 'id' => $subcategory->id,
                 'name' => $subcategory->name,
                 'slug' => $subcategory->slug,
+                'slug_for_url' => $subcategoryDirectSlug,
                 'icon' => $subcategory->icon,
                 'color' => $subcategory->color,
                 'description' => $subcategory->description,

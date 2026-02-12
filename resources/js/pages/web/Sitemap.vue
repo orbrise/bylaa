@@ -97,7 +97,7 @@ const getCategoryIcon = (category: Category) => {
                             class="flex items-center   px-4 text-black-light  transition-colors">
 
                             <Link
-                                :href="route('categoryListing', { slug: category.slug, subcategory: subcategory.slug })"
+                                :href="route('listing', { slug: subcategory.slug })"
                                 class="text-small">
                                 {{ subcategory.name }}
                             </Link>
@@ -111,7 +111,7 @@ const getCategoryIcon = (category: Category) => {
                                 class="flex items-center    px-4 text-black-light  transition-colors text-small">
 
                                 <Link
-                                    :href="route('categoryListing', { slug: category.slug, subcategory: nestedSubcategory.slug })"
+                                    :href="route('listing', { slug: nestedSubcategory.slug })"
                                     class="">
                                     {{ nestedSubcategory.name }}
                                 </Link>
@@ -120,7 +120,7 @@ const getCategoryIcon = (category: Category) => {
                     </div>
 
                     <!-- View More Link -->
-                    <Link v-if="category.subcategories.length >= 3" :href="route('category', { slug: category.slug })"
+                    <Link v-if="category.subcategories.length >= 3" :href="route('listing', { slug: category.slug })"
                         class="text-small px-4 text-light-blue   inline-flex items-center gap-1">
                         View more
 

@@ -150,6 +150,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the user's search alerts.
+     */
+    public function searchAlerts(): HasMany
+    {
+        return $this->hasMany(SearchAlert::class);
+    }
+
+    /**
      * Get the active user subscription.
      */
     public function activeSubscription(): HasOne

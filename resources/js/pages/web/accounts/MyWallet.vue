@@ -68,6 +68,14 @@ const activeTab = ref('wallet');
 const showWalletModal = ref(true);
 const walletStep = ref(1);
 const showUploadModal = ref(false);
+
+// Open Upload Money modal when navigated with ?topup=1 (e.g. from Spotlight "Top up Wallet")
+onMounted(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('topup') === '1') {
+        showUploadModal.value = true;
+    }
+});
 const uploadAmount = ref('');
 const paymentMethod = ref<'whatsapp' | 'card'>('whatsapp');
 const referenceText = ref('');

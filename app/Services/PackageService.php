@@ -174,18 +174,21 @@ class PackageService
     {
         return Package::simple()
             ->active()
-            ->with(['options'])
+            ->with(['options' => fn ($q) => $q->orderBy('sort_order')])
             ->orderBy('sort_order', 'desc')
             ->orderBy('title')
             ->limit($limit)
             ->get()
             ->map(function ($package) {
+                $firstOption = $package->options->first();
                 return [
                     'id' => $package->id,
                     'title' => $package->title,
                     'icon' => $package->icon,
                     'slug' => $package->slug,
                     'ribbon_color' => $package->ribbon_color,
+                    'is_spotlight' => (bool) ($package->is_spotlight ?? false),
+                    'default_option_id' => $firstOption ? $firstOption->id : null,
                 ];
             });
     }

@@ -36,11 +36,30 @@ export interface WebLocationItem {
     slug: string;
 }
 
-/** Top states, top cities, and popular cities for sidebar, footer, and location sections. */
+/** City area in location tree. */
+export interface WebLocationArea {
+    id: number;
+    name: string;
+    slug: string;
+}
+
+/** City with areas in location tree. */
+export interface WebLocationCity extends WebLocationItem {
+    areas: WebLocationArea[];
+}
+
+/** State with cities in location tree (default country). */
+export interface WebLocationState extends WebLocationItem {
+    cities: WebLocationCity[];
+}
+
+/** Top states, top cities, popular cities, and hierarchical tree for sidebar. */
 export interface WebLocations {
     topStates: WebLocationItem[];
     topCities: WebLocationItem[];
     popularCities: WebLocationItem[];
+    /** Default country: states → cities → city areas (for LocationList sidebar). */
+    locationTree?: WebLocationState[];
 }
 
 export type AppPageProps<

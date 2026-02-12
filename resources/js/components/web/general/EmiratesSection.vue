@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { computed, ref, onMounted } from 'vue';
+import { useRoute } from '@/composables/useRoute';
 import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
+
+const { route } = useRoute();
 
 /* -------------------- PROPS -------------------- */
 interface Props {
@@ -32,7 +35,7 @@ onMounted(async () => {
 });
 
 const emirateHref = (item: LocationItem) =>
-    `/location/${item.slug || item.name.toLowerCase().replace(/\s+/g, '-')}`;
+    route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') });
 
 /* -------------------- COMPUTED -------------------- */
 const visibleEmirates = computed(() =>

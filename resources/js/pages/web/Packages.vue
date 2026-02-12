@@ -369,10 +369,12 @@ interface Props {
     packages: Package[]
     boostPackages?: BoostPackage[]
     defaultCurrency?: string
+    selectedPackageSlug?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
     boostPackages: () => [],
+    selectedPackageSlug: null,
 })
 
 // Separate packages by type
@@ -409,8 +411,21 @@ onMounted(() => {
     showAttentionModal.value = true;
 });
 
-
-
+// Pre-select simple package when opened with ?package=slug (e.g. from My Ads PremiumFeatures)
+watch(
+    () => [props.packages, props.selectedPackageSlug] as const,
+    ([packages, slug]) => {
+        if (!slug || !packages?.length) return
+        const simple = packages.filter((p: Package) => p.type === 0)
+        const pkg = simple.find((p: Package) => p.slug === slug)
+        if (pkg?.options?.length) {
+            selectedOptions.value[pkg.id] = pkg.options[0].id
+            selectedPrices.value[pkg.id] = pkg.options[0].price
+            selectedCurrencies.value[pkg.id] = pkg.options[0].currency
+        }
+    },
+    { immediate: true }
+)
 
 // Initialize promotion prices from backend data
 watch(() => props.packages, () => {

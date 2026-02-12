@@ -13,7 +13,9 @@ use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\LocationSectionController;
+use App\Http\Controllers\Web\CategorySectionController;
 use App\Http\Controllers\Web\MyWalletController;
+use App\Http\Controllers\Web\SearchAlertController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -21,6 +23,8 @@ Route::get('/', [WebController::class, 'home'])->name('home');
 Route::post('/visitor-location', [WebController::class, 'storeVisitorLocation'])->name('visitor-location.store');
 Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
 Route::get('/api/locations-section', LocationSectionController::class)->name('api.locations-section');
+Route::get('/api/locations-tree', [LocationSectionController::class, 'tree'])->name('api.locations-tree');
+Route::get('/api/categories-tree', [CategorySectionController::class, 'tree'])->name('api.categories-tree');
 Route::get('/search/ads', [WebController::class, 'searchAds'])->name('search.ads');
 
 // Google OAuth (login / register)
@@ -28,14 +32,15 @@ Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('a
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 
 Route::get('/category/{slug}', [CategoryController::class, 'index'])->name('category');
-Route::get('/categoryListing/{slug?}/{subcategory?}', [AdListingController::class, 'index'])->name('categoryListing');
-Route::get('/ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details');
+Route::get('/ads', fn () => app(AdListingController::class)->index(null))->name('categoryListing');
+Route::get('/ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details')->where('slug', '[a-zA-Z0-9\-]+');
 Route::post('/ad/{ad}/contact-seller', [AdController::class, 'contactSeller'])->name('ad.contact-seller');
 Route::get('/seller/{id}', [WebController::class, 'sellerProfile'])->name('seller.profile');
 Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');
 Route::get('/packages', [PackageController::class, 'index'])->middleware(['auth'])->name('packages');
 Route::post('/ad/packages/store', [PackageController::class, 'store'])->middleware(['auth'])->name('packages.store');
+Route::post('/search-alerts', [SearchAlertController::class, 'store'])->middleware(['auth'])->name('search-alerts.store');
 
 // Static Pages
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('page.show');
@@ -134,4 +139,14 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
+// Category + location: app_url/{categorySlug}/{locationSlug} (any level for each). Before single {slug}.
+Route::get('/{categorySlug}/{locationSlug}', [AdListingController::class, 'categoryWithLocation'])
+    ->name('listing.category-location')
+    ->where('categorySlug', '[a-zA-Z0-9\-]+')
+    ->where('locationSlug', '[a-zA-Z0-9\-]+');
+
+// Category or location by slug: app_url/{slug} (main/sub category or state/city/area). Must be last.
+Route::get('/{slug}', [AdListingController::class, 'index'])
+    ->name('listing')
+    ->where('slug', '[a-zA-Z0-9\-]+');
 require __DIR__ . '/settings.php';

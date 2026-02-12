@@ -117,6 +117,7 @@ class HandleInertiaRequests extends Middleware
                 ->values()
                 ->toArray();
 
+            // locationTree is loaded client-side by LocationList.vue via GET /api/locations-tree
             $googlePlaceApiKey = config('services.google.place_api_key');
         } else {
             $topStates = [];
@@ -137,12 +138,16 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'import_errors' => fn () => $request->session()->get('import_errors', []),
                 'bulk_errors' => fn () => $request->session()->get('bulk_errors', []),
+                'search_alert_action' => fn () => $request->session()->get('search_alert_action'),
             ],
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $user,
                 'admin' => $request->user('admin'),
+                'isPremium' => $user && $user instanceof \App\Models\User
+                    && $user->activeSubscription
+                    && $user->activeSubscription->isActive(),
             ],
             'cartCount' => $cartCount,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

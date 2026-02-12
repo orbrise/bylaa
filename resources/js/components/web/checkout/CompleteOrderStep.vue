@@ -119,6 +119,16 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
     }
     return { backgroundColor: '#237CCA' };
 };
+
+const noImageUrl = asset('assets/images/no-image-available.jpg');
+const getProductImageUrl = (product: { title: string; image: string } | undefined) => {
+    if (!product?.image || typeof product.image !== 'string' || product.image.trim() === '') return noImageUrl;
+    return product.image;
+};
+const onProductImageError = (e: Event) => {
+    const el = e.target as HTMLImageElement;
+    if (el) el.src = noImageUrl;
+};
 </script>
 
 <template>
@@ -182,8 +192,12 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
                         <div class="flex items-start gap-3 flex-1 min-w-0">
                             <div
                                 class="w-12 h-12 rounded-sm border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center bg-white">
-                                <img :src="item.product!.image" :alt="item.product!.title"
-                                    class="max-w-full max-h-full object-contain" />
+                                <img
+                                    :src="getProductImageUrl(item.product)"
+                                    :alt="item.product!.title"
+                                    class="max-w-full max-h-full object-contain"
+                                    @error="onProductImageError"
+                                />
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-nsmall font-medium text-black-light">"{{ item.product!.title }}"</p>
@@ -274,8 +288,12 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
             <div class="px-6 py-8">
                 <div class="flex flex-col md:flex-row gap-6">
                     <div class="w-full md:w-52 h-40 bg-gray-50 rounded-md overflow-hidden shrink-0">
-                        <img :src="firstAdProduct.image" :alt="firstAdProduct.title"
-                            class="w-full h-full object-cover" />
+                        <img
+                            :src="getProductImageUrl(firstAdProduct)"
+                            :alt="firstAdProduct.title"
+                            class="w-full h-full object-cover"
+                            @error="onProductImageError"
+                        />
                     </div>
                     <div class="flex-1 py-4">
                         <h4 class="text-normal font-medium text-black-light mb-2 uppercase tracking-wide">{{

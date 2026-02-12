@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { computed, ref, watch, onMounted } from 'vue';
+import { useRoute } from '@/composables/useRoute';
 import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
 
-interface LocationItem {
-    id: number;
-    name: string;
-    slug: string;
-}
+const { route } = useRoute();
 
 /* -------------------- PROPS -------------------- */
 interface Props {
@@ -58,7 +55,7 @@ onMounted(async () => {
 });
 
 const locationHref = (item: LocationItem) =>
-    `/location/${item.slug || item.name.toLowerCase().replace(/\s+/g, '-')}`;
+    route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') });
 
 /* -------------------- WATCHERS -------------------- */
 // When section opens → open ALL accordions

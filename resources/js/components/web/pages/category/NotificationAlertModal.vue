@@ -1,15 +1,42 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed, watch } from 'vue';
+import { router, Link } from '@inertiajs/vue3';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { useRoute } from '@/composables/useRoute';
+import { usePage } from '@inertiajs/vue3';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+
+const { route } = useRoute();
+const page = usePage();
+const { toast: showToast } = useSweetAlert();
 
 interface Props {
     categoryName?: string;
+    /** Location name when on a category+location or location-only page */
+    locationName?: string | null;
+    /** Category slug for API (optional) */
+    categorySlug?: string;
+    /** Location slug for API (optional) */
+    locationSlug?: string;
+    /** User has premium subscription: allow Instant, hide upgrade box */
+    isPremium?: boolean;
     modelValue: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     categoryName: 'All Categories',
+    locationName: null,
+    categorySlug: undefined,
+    locationSlug: undefined,
+    isPremium: false,
     modelValue: false,
+});
+
+/** Headline text: "Do not miss out on any ads for {category} {location}" */
+const headlineText = computed(() => {
+    const category = props.categoryName || 'All Categories';
+    const location = props.locationName || 'United Arab Emirates';
+    return `Do not miss out on any ads for ${category} ${location}`;
 });
 
 const emit = defineEmits(['update:modelValue', 'save']);
@@ -18,20 +45,55 @@ const emailEnabled = ref(true);
 const pushEnabled = ref(false);
 const frequency = ref('daily');
 const showDropdown = ref(false);
+const saving = ref(false);
+const errorMessage = ref('');
 
-const frequencies = [
-    { id: 'instant', label: 'Instant', icon: true },
-    { id: 'daily', label: 'Daily', icon: false },
-    { id: 'weekly', label: 'Weekly', icon: false },
-];
+/** Instant is only for premium; non-premium get daily/weekly only */
+const frequencies = computed(() => {
+    const list = [
+        { id: 'instant' as const, label: 'Instant', icon: true, premiumOnly: true },
+        { id: 'daily' as const, label: 'Daily', icon: false, premiumOnly: false },
+        { id: 'weekly' as const, label: 'Weekly', icon: false, premiumOnly: false },
+    ];
+    return props.isPremium ? list : list.filter((f) => !f.premiumOnly);
+});
+
+/** If user is not premium and had instant selected, reset to daily when modal opens */
+watch(() => [props.modelValue, props.isPremium], () => {
+    if (props.modelValue) {
+        errorMessage.value = '';
+        if (!props.isPremium && frequency.value === 'instant') frequency.value = 'daily';
+    }
+}, { immediate: true });
 
 const handleSave = () => {
-    emit('save', {
-        email: emailEnabled.value,
-        push: pushEnabled.value,
+    const categorySlug = props.categorySlug || null;
+    const locationSlug = props.locationSlug || null;
+    if (!categorySlug && !locationSlug) {
+        errorMessage.value = 'Select a category or location to create an alert.';
+        return;
+    }
+    errorMessage.value = '';
+    saving.value = true;
+    router.post(route('search-alerts.store'), {
+        category_slug: categorySlug,
+        location_slug: locationSlug,
+        email_enabled: emailEnabled.value,
+        push_enabled: pushEnabled.value,
         frequency: frequency.value,
+    }, {
+        preserveScroll: true,
+        onFinish: () => { saving.value = false; },
+        onSuccess: () => {
+            emit('update:modelValue', false);
+            const flash = (page.props as { flash?: { search_alert_action?: string } }).flash;
+            const action = flash?.search_alert_action;
+            const message = action === 'updated'
+                ? 'Search alert updated successfully.'
+                : 'Search alert saved successfully.';
+            showToast(message, 'success');
+        },
     });
-    emit('update:modelValue', false);
 };
 </script>
 
@@ -55,13 +117,15 @@ const handleSave = () => {
             <div class="px-6 pt-13 pb-8 text-center bg-white rounded-3xl">
                 <!-- Header -->
                 <h2 class="text-nlarge font-medium text-black-dark mb-4">
-                    Do not miss out on any ads for {{ props.categoryName }} United Arab Emirates
+                    {{ headlineText }}
                 </h2>
 
                 <!-- Description -->
                 <p class="text-black-light  text-small  mb-5 px-4">
                     We'll send you a notification via email or push whenever new ads related to your search are posted!
                 </p>
+
+                <p v-if="errorMessage" class="text-red-600 text-xsmall mb-3 px-4">{{ errorMessage }}</p>
 
                 <!-- Settings Row -->
                 <div class="flex items-center justify-between mb-4 px-2">
@@ -100,7 +164,7 @@ const handleSave = () => {
                                     <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                                 </svg>
                             </div>
-                            <span>{{frequencies.find(f => f.id === frequency)?.label}}</span>
+                            <span>{{ frequencies.find(f => f.id === frequency)?.label ?? 'Daily' }}</span>
                             <svg class="w-4 h-4 text-gray-400 transition-transform"
                                 :class="{ 'rotate-180': showDropdown }" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
@@ -112,6 +176,7 @@ const handleSave = () => {
                         <div v-if="showDropdown"
                             class="absolute right-0 mt-2 w-24 bg-white border border-gray-100 rounded-xl shadow-2xl z-50 py-2 origin-top-right transition-all">
                             <button v-for="f in frequencies" :key="f.id" @click="frequency = f.id; showDropdown = false"
+                                :disabled="f.premiumOnly && !isPremium"
                                 class="w-full text-left px-2 py-1.5 text-xsmall  flex items-center space-x-1.5 transition-colors"
                                 :class="f.id === frequency ? 'text-blue ' : 'text-black-light'">
                                 <div v-if="f.id === 'instant'" class="text-blue-500 shrink-0">
@@ -131,23 +196,21 @@ const handleSave = () => {
                 </div>
 
 
-                <!-- Premium Box -->
-                <div class="px-2">
+                <!-- Premium Box: hide when user already has premium -->
+                <div v-if="!isPremium" class="px-2">
                     <div class=" bg-[#3A70B7]/10 rounded-md border border-blue px-4 py-3 mb-6 text-left relative
                     overflow-hidden group">
                         <div class="relative z-10">
                             <p class="text-black-light text-xsmall  mb-2">Want instant alerts?</p>
-                            <div class="flex items-center space-x-1 text-dark-purple cursor-pointer">
+                            <Link :href="route('my-account.upgrade')" class="flex items-center space-x-1 text-dark-purple hover:underline">
                                 <svg width="16" height="20" viewBox="0 0 22 29" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <path
                                         d="M7.80313 16.1571L9.00625 12.2214L5.84375 9.66667H9.7625L11 5.8L12.2375 9.66667H16.1562L12.9594 12.2214L14.1625 16.1571L11 13.706L7.80313 16.1571ZM2.75 29V18.3321C1.87917 17.3655 1.20313 16.2607 0.721875 15.0179C0.240625 13.775 0 12.4516 0 11.0476C0 7.96349 1.06562 5.35119 3.19687 3.21071C5.32812 1.07024 7.92917 0 11 0C14.0708 0 16.6719 1.07024 18.8031 3.21071C20.9344 5.35119 22 7.96349 22 11.0476C22 12.4516 21.7594 13.775 21.2781 15.0179C20.7969 16.2607 20.1208 17.3655 19.25 18.3321V29L11 26.2381L2.75 29ZM11 19.3333C13.2917 19.3333 15.2396 18.5278 16.8438 16.9167C18.4479 15.3056 19.25 13.3492 19.25 11.0476C19.25 8.74603 18.4479 6.78968 16.8438 5.17857C15.2396 3.56746 13.2917 2.7619 11 2.7619C8.70833 2.7619 6.76042 3.56746 5.15625 5.17857C3.55208 6.78968 2.75 8.74603 2.75 11.0476C2.75 13.3492 3.55208 15.3056 5.15625 16.9167C6.76042 18.5278 8.70833 19.3333 11 19.3333Z"
                                         fill="#A259FF" />
                                 </svg>
-
-
                                 <span class="text-small  tracking-tight">Upgrade to premium</span>
-                            </div>
+                            </Link>
                         </div>
 
                     </div>
@@ -155,8 +218,9 @@ const handleSave = () => {
 
                 <!-- Save Button -->
                 <button @click="handleSave"
-                    class="w-52 text-nsmall  py-1.5 bgc-blue text-white  rounded-sm  transition-all">
-                    Save
+                    :disabled="saving"
+                    class="w-52 text-nsmall  py-1.5 bgc-blue text-white  rounded-sm  transition-all disabled:opacity-70">
+                    {{ saving ? 'Saving...' : 'Save' }}
                 </button>
             </div>
         </DialogContent>

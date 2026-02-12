@@ -102,6 +102,16 @@ const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
     return { backgroundColor: fallback[pkg.type as keyof typeof fallback] || '#9ca3af' };
 };
 const packageIconClass = () => '';
+
+const noImageUrl = asset('assets/images/no-image-available.jpg');
+const getProductImageUrl = (product: { title: string; image: string } | undefined) => {
+    if (!product?.image || typeof product.image !== 'string' || product.image.trim() === '') return noImageUrl;
+    return product.image;
+};
+const onProductImageError = (e: Event) => {
+    const el = e.target as HTMLImageElement;
+    if (el) el.src = noImageUrl;
+};
 </script>
 
 <template>
@@ -141,8 +151,12 @@ const packageIconClass = () => '';
                             :class="{ 'mt-4 pt-4 border-t border-gray-lightest': subscriptionItems.length > 0 || adPackageItems.indexOf(item) > 0 }">
                             <div
                                 class="w-16 h-16 bg-white border border-gray-100 rounded-sm overflow-hidden shrink-0 flex items-center justify-center">
-                                <img :src="item.product!.image" :alt="item.product!.title"
-                                    class="max-w-full max-h-full object-contain" />
+                                <img
+                                    :src="getProductImageUrl(item.product)"
+                                    :alt="item.product!.title"
+                                    class="max-w-full max-h-full object-contain"
+                                    @error="onProductImageError"
+                                />
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-xsmall font-medium text-black-light truncate mb-1">"{{

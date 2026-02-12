@@ -88,6 +88,19 @@ const packageIconUrl = (icon: string | null | undefined): string => {
 };
 const firstLetter = (title: string) => (title ? title.charAt(0).toUpperCase() : '');
 
+const productImageUrl = computed(() => {
+    const img = props.product?.image;
+    if (!img || typeof img !== 'string' || img.trim() === '') {
+        return asset('assets/images/no-image-available.jpg');
+    }
+    return img;
+});
+
+const onProductImageError = (e: Event) => {
+    const el = e.target as HTMLImageElement;
+    if (el) el.src = asset('assets/images/no-image-available.jpg');
+};
+
 const formatPrice = (price: number) => {
     return `${currencySymbol.value}${price}`;
 };
@@ -121,7 +134,12 @@ const processedPackages = computed(() => {
             <!-- Product Image Section -->
             <div
                 class="relative w-34 h-34 bg-white rounded-sm  flex items-center justify-center overflow-hidden shrink-0">
-                <img :src="product.image" :alt="product.title" class="max-w-full max-h-full object-contain" />
+                <img
+                    :src="productImageUrl"
+                    :alt="product.title"
+                    class="max-w-full max-h-full object-contain"
+                    @error="onProductImageError"
+                />
 
                 <!-- Navigation Arrows (Static for UI) -->
                 <!-- <button

@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'
+import { useRoute } from '@/composables/useRoute'
 import { fetchLocationsSection } from '@/api/locationsSection'
 import type { LocationItem } from '@/api/locationsSection'
+
+const { route } = useRoute()
 
 /* -------------------- STATE (loaded from API) -------------------- */
 const topLocations = ref<LocationItem[]>([])
@@ -24,7 +27,7 @@ onMounted(async () => {
 })
 
 const locationHref = (item: LocationItem) =>
-    `/location/${item.slug || item.name.toLowerCase().replace(/\s+/g, '-')}`
+    route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') })
 
 /**
  * Group locations by first letter (from API alphabetLocations)

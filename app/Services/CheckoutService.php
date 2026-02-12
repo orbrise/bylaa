@@ -41,12 +41,49 @@ class CheckoutService
     }
 
     /**
+     * Normalize selection for duplicate comparison (order-independent, type-consistent).
+     */
+    private function normalizeSelectionForComparison(array $selection): string
+    {
+        $simple = $selection['simple_packages'] ?? [];
+        $promo = $selection['promotion_packages'] ?? [];
+        $boost = $selection['boost_packages'] ?? [];
+        // Normalize to integers so "5" and 5 compare equal
+        $simple = array_map(function ($item) {
+            return [
+                'package_id' => (int) ($item['package_id'] ?? 0),
+                'option_id' => (int) ($item['option_id'] ?? 0),
+            ];
+        }, $simple);
+        $promo = array_map(fn ($id) => (int) $id, $promo);
+        $boost = array_map(fn ($id) => (int) $id, $boost);
+        usort($simple, fn ($a, $b) => $a['package_id'] <=> $b['package_id'] ?: $a['option_id'] <=> $b['option_id']);
+        sort($promo);
+        sort($boost);
+        return json_encode(['simple_packages' => $simple, 'promotion_packages' => $promo, 'boost_packages' => $boost]);
+    }
+
+    /**
      * Add ad package selection to cart (pending; not saved to ad_package until after payment).
+     * Does not add if the cart already has the same ad_id with the same package selection.
      *
      * @param array $selection ['simple_packages' => [['package_id'=>x,'option_id'=>y]], 'promotion_packages' => [id], 'boost_packages' => [id]]
+     * @throws \InvalidArgumentException if same ad with same packages is already in cart
      */
     public function addAdPackageSelectionToCart(int $userId, int $adId, array $selection, float $price, ?string $currency = null): Cart
     {
+        $normalized = $this->normalizeSelectionForComparison($selection);
+        $existing = Cart::where('user_id', $userId)
+            ->where('ad_id', $adId)
+            ->whereNotNull('selection')
+            ->get();
+        foreach ($existing as $cart) {
+            $existingNormalized = $this->normalizeSelectionForComparison($cart->selection ?? []);
+            if ($existingNormalized === $normalized) {
+                throw new \InvalidArgumentException('This ad with the same packages is already in your cart.');
+            }
+        }
+
         $currency = $currency ?? default_currency();
         return Cart::create([
             'user_id' => $userId,
@@ -90,6 +127,7 @@ class CheckoutService
 
     /**
      * Get cart items with display data (title, description, icon) for cart/checkout pages.
+     * Merges duplicate ad_package items (same ad_id + same package selection) into one display row with combined price.
      */
     public function getCartForDisplay(int $userId): array
     {
@@ -97,13 +135,22 @@ class CheckoutService
         $items = [];
         $total = 0;
         $currency = default_currency();
+        $adPackageSelectionRows = [];
+        $selectionFirstIdByKey = [];
+        $batchByCartId = [];
+        $subscriptionByCartId = [];
 
         foreach ($carts as $cart) {
             if ($cart->ad_id && $cart->selection) {
                 $display = $this->getAdPackageSelectionDisplay($cart->ad_id, $cart->selection);
                 $detail = $this->getAdPackageSelectionDetail($cart->ad_id, $cart->selection);
-                $items[] = [
+                $key = $cart->ad_id . ':' . $this->normalizeSelectionForComparison($cart->selection ?? []);
+                if (! isset($selectionFirstIdByKey[$key])) {
+                    $selectionFirstIdByKey[$key] = $cart->id;
+                }
+                $adPackageSelectionRows[] = [
                     'id' => $cart->id,
+                    'key' => $key,
                     'type' => 'ad_package',
                     'title' => $display['title'],
                     'description' => $display['description'],
@@ -115,14 +162,13 @@ class CheckoutService
                     'product' => $detail['product'],
                     'packages' => $detail['packages'],
                 ];
-                $total += (float) $cart->price;
                 if ($cart->currency) {
                     $currency = $cart->currency;
                 }
             } elseif ($cart->ad_package_batch_id) {
                 $display = $this->getAdPackageBatchDisplay($cart->ad_package_batch_id);
                 $detail = $this->getAdPackageBatchDetail($cart->ad_package_batch_id);
-                $items[] = [
+                $batchByCartId[$cart->id] = [
                     'id' => $cart->id,
                     'type' => 'ad_package',
                     'title' => $display['title'],
@@ -134,13 +180,12 @@ class CheckoutService
                     'product' => $detail['product'],
                     'packages' => $detail['packages'],
                 ];
-                $total += (float) $cart->price;
                 if ($cart->currency) {
                     $currency = $cart->currency;
                 }
             } elseif ($cart->subscription_id) {
                 $display = $this->getSubscriptionDisplay($cart->subscription_id);
-                $items[] = [
+                $subscriptionByCartId[$cart->id] = [
                     'id' => $cart->id,
                     'type' => 'subscription',
                     'title' => $display['title'],
@@ -150,10 +195,41 @@ class CheckoutService
                     'icon' => 'premium',
                     'subscription_id' => $cart->subscription_id,
                 ];
-                $total += (float) $cart->price;
                 if ($cart->currency) {
                     $currency = $cart->currency;
                 }
+            }
+        }
+
+        // Merge duplicate selection items by key; keep first cart id per group so remove can delete all duplicates
+        $mergedSelection = [];
+        foreach ($adPackageSelectionRows as $row) {
+            $key = $row['key'];
+            unset($row['key']);
+            if (! isset($mergedSelection[$key])) {
+                $mergedSelection[$key] = $row;
+                $mergedSelection[$key]['id'] = $selectionFirstIdByKey[$key];
+            } else {
+                $mergedSelection[$key]['price'] += $row['price'];
+            }
+        }
+
+        // Emit items in cart order: selection (merged once per group), batch, subscription
+        $selectionEmitted = [];
+        foreach ($carts as $cart) {
+            if ($cart->ad_id && $cart->selection) {
+                $key = $cart->ad_id . ':' . $this->normalizeSelectionForComparison($cart->selection ?? []);
+                if (empty($selectionEmitted[$key]) && isset($mergedSelection[$key])) {
+                    $selectionEmitted[$key] = true;
+                    $items[] = $mergedSelection[$key];
+                    $total += (float) $mergedSelection[$key]['price'];
+                }
+            } elseif (isset($batchByCartId[$cart->id])) {
+                $items[] = $batchByCartId[$cart->id];
+                $total += (float) $batchByCartId[$cart->id]['price'];
+            } elseif (isset($subscriptionByCartId[$cart->id])) {
+                $items[] = $subscriptionByCartId[$cart->id];
+                $total += (float) $subscriptionByCartId[$cart->id]['price'];
             }
         }
 
@@ -667,10 +743,26 @@ class CheckoutService
 
     /**
      * Remove a cart item (by cart id); ensure it belongs to user.
+     * If the item is an ad_package selection, also remove any duplicate rows (same ad_id + same package selection).
      */
     public function removeCartItem(int $userId, int $cartId): bool
     {
-        return Cart::where('user_id', $userId)->where('id', $cartId)->delete() > 0;
+        $cart = Cart::where('user_id', $userId)->where('id', $cartId)->first();
+        if (! $cart) {
+            return false;
+        }
+        if ($cart->ad_id && $cart->selection !== null) {
+            $key = $this->normalizeSelectionForComparison($cart->selection ?? []);
+            // Delete this row and any other row with same user, ad_id and same selection
+            $toDelete = Cart::where('user_id', $userId)
+                ->where('ad_id', $cart->ad_id)
+                ->whereNotNull('selection')
+                ->get()
+                ->filter(fn ($c) => $this->normalizeSelectionForComparison($c->selection ?? []) === $key);
+            $ids = $toDelete->pluck('id')->toArray();
+            return Cart::whereIn('id', $ids)->delete() > 0;
+        }
+        return $cart->delete();
     }
 
     /**

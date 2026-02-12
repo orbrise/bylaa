@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 interface CategoryItem {
     id: number;
@@ -86,7 +89,7 @@ const getSoftColor = (color: string) => {
 
             <!-- Categories Grid -->
             <div class="grid grid-cols-4 gap-y-6 gap-x-6">
-                <Link v-for="category in visibleCategories" :key="category.id" :href="`/category/${category.slug}`"
+                <Link v-for="category in visibleCategories" :key="category.id" :href="route('listing', { slug: category.slug })"
                     class="flex flex-col items-center group">
                     <!-- Icon Container with layered backgrounds -->
                     <div class="w-17 h-17 rounded-2xl flex items-center justify-center transition-transform group-active:scale-95 mb-2 relative"

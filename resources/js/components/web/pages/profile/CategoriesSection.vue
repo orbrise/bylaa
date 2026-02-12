@@ -1,20 +1,23 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 // Expanded categories state
 const expandedCategories = ref<Set<string>>(new Set());
 
-// Categories with subcategories (simplified for profile sidebar)
+// Categories with subcategories (simplified for profile sidebar). Links use app_url/slug (listing route).
 const categories = [
     {
         name: 'All categories',
-        href: '/category',
+        slug: null as string | null,
         subcategories: [],
     },
     {
         name: 'Classes',
-        href: '/category/classes',
+        slug: 'classes',
         subcategories: [
             'Art, Music & Dance Classes',
             'Computer Classes',
@@ -24,7 +27,7 @@ const categories = [
     },
     {
         name: 'Community',
-        href: '/category/community',
+        slug: 'community',
         subcategories: [
             'Events',
             'Volunteers',
@@ -33,7 +36,7 @@ const categories = [
     },
     {
         name: 'For Sale',
-        href: '/category/for-sale',
+        slug: 'for-sale',
         subcategories: [
             'Electronics',
             'Furniture',
@@ -42,7 +45,7 @@ const categories = [
     },
     {
         name: 'Jobs',
-        href: '/category/jobs',
+        slug: 'jobs',
         subcategories: [
             'Full-time',
             'Part-time',
@@ -51,7 +54,7 @@ const categories = [
     },
     {
         name: 'Real Estate',
-        href: '/category/real-estate',
+        slug: 'real-estate',
         subcategories: [
             'For Rent',
             'For Sale',
@@ -60,7 +63,7 @@ const categories = [
     },
     {
         name: 'Services',
-        href: '/category/services',
+        slug: 'services',
         subcategories: [
             'Home & Garden',
             'Automotive',
@@ -69,7 +72,7 @@ const categories = [
     },
     {
         name: 'Vehicles',
-        href: '/category/vehicles',
+        slug: 'vehicles',
         subcategories: [
             'Cars',
             'Motorcycles',
@@ -107,7 +110,7 @@ const toggleCategory = (categoryName: string) => {
                     @click="toggleCategory(category.name)"
                 >
                     <Link
-                        :href="category.href"
+                        :href="category.slug ? route('listing', { slug: category.slug }) : route('categoryListing')"
                         class="flex-1 text-sm font-medium text-gray-900 hover:text-blue-600"
                         @click.stop
                     >
@@ -132,7 +135,7 @@ const toggleCategory = (categoryName: string) => {
                 </div>
                 <Link
                     v-else
-                    :href="category.href"
+                    :href="category.slug ? route('listing', { slug: category.slug }) : route('categoryListing')"
                     class="flex items-center p-3 text-sm font-medium text-gray-900 hover:bg-gray-50 hover:text-blue-600 transition-colors"
                 >
                     {{ category.name }}
@@ -149,7 +152,7 @@ const toggleCategory = (categoryName: string) => {
                     <Link
                         v-for="(subcat, index) in category.subcategories"
                         :key="subcat"
-                        :href="`${category.href}/${subcat.toLowerCase().replace(/\s+/g, '-')}`"
+                        :href="route('listing', { slug: subcat.toLowerCase().replace(/\s+/g, '-') })"
                         class="block pl-6 pr-3 py-2 text-xs text-gray-700 hover:text-blue-600 hover:bg-gray-100 transition-colors"
                         :class="index % 2 === 0 ? 'bg-gray-50' : 'bg-white'"
                     >

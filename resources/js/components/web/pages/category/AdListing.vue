@@ -13,6 +13,11 @@ import { asset } from '@/lib/utils';
 interface Props {
     categorySlug?: string;
     categoryName?: string;
+    /** When set, pagination links use listing route with this slug (location or category) */
+    locationSlug?: string;
+    /** When both set, pagination uses category+location URL */
+    categorySlugForUrl?: string;
+    locationSlugForUrl?: string;
     ads?: Ad[];
     pagination?: Pagination;
     viewType?: ViewType;
@@ -82,7 +87,19 @@ const visiblePages = computed(() => {
 });
 
 const pageUrl = (page: number): string => {
-    const base = props.categorySlug ? route('categoryListing', { slug: props.categorySlug }) : route('categoryListing');
+    let base: string;
+    if (props.categorySlugForUrl && props.locationSlugForUrl) {
+        base = route('listing.category-location', {
+            categorySlug: props.categorySlugForUrl,
+            locationSlug: props.locationSlugForUrl,
+        });
+    } else if (props.locationSlug) {
+        base = route('listing', { slug: props.locationSlug });
+    } else if (props.categorySlug) {
+        base = route('listing', { slug: props.categorySlug });
+    } else {
+        base = route('categoryListing');
+    }
     if (page <= 1) return base;
     const sep = base.includes('?') ? '&' : '?';
     return `${base}${sep}page=${page}`;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { asset } from '@/lib/utils';
 
@@ -34,8 +35,10 @@ const emit = defineEmits(['update:modelValue', 'topup', 'cancel']);
 
 const handleTopUp = () => {
     emit('topup');
-    if (props.data?.buttonLink) {
-        window.location.href = props.data.buttonLink;
+    emit('update:modelValue', false);
+    const link = props.data?.buttonLink;
+    if (link && link !== '#') {
+        router.visit(link);
     }
 };
 

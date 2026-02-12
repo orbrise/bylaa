@@ -209,7 +209,7 @@ class WebController extends Controller
             foreach ($categoryPath as $cat) {
                 $breadcrumbs[] = [
                     'title' => $cat->name,
-                    'href' => route('categoryListing', ['slug' => $cat->slug]),
+                    'href' => route('listing', ['slug' => $cat->slug]),
                 ];
             }
         }

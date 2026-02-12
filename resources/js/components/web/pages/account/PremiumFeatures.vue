@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 import {
@@ -8,7 +8,6 @@ import {
     getPackageButtonStyle,
     getPackageIconStyle,
 } from '@/utils/packageUtils';
-
 
 const { route } = useRoute();
 
@@ -19,6 +18,8 @@ interface SimplePackage {
     slug: string
     ribbon_color?: string
     type?: number
+    is_spotlight?: boolean
+    default_option_id?: number | null
 }
 
 interface Props {
@@ -33,12 +34,27 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const handlePackageClick = (pkg: SimplePackage) => {
-    // Navigate to packages page with the ad ID and package slug
-    if (props.adId) {
-        window.location.href = `/packages?adId=${props.adId}&package=${pkg.slug}`;
-    } else {
-        window.location.href = `/packages?package=${pkg.slug}`;
+    // Spotlight simple package: add ad + spotlight package to cart and go to cart page
+    if (pkg.is_spotlight && props.adId && pkg.default_option_id) {
+        router.post(route('cart.add-ad-packages'), {
+            ad_id: props.adId,
+            simple_packages: [{ package_id: pkg.id, option_id: pkg.default_option_id }],
+            promotion_packages: [],
+            boost_packages: [],
+        }, {
+            preserveState: false,
+            preserveScroll: false,
+            onSuccess: () => {
+                // Backend redirects to cart; Inertia will follow
+            },
+        });
+        return;
     }
+    // Other packages: go to packages page with ad and package slug pre-selected
+    const query = new URLSearchParams();
+    if (props.adId) query.set('adId', String(props.adId));
+    query.set('package', pkg.slug);
+    router.visit(`${route('packages')}?${query.toString()}`);
 };
 
 const walletActions = [

@@ -1,15 +1,36 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-import { asset } from '@/lib/utils';
 import SearchFilters from './SearchFilters.vue';
+import NotificationAlertModal from './NotificationAlertModal.vue';
 
 interface Props {
     resultsCount?: number;
+    /** Category name for the alert modal (from AdsList page) */
+    categoryName?: string;
+    /** Location name for the alert modal when on category+location or location page */
+    locationName?: string | null;
+    /** Category slug for saving alert (optional when on category or category+location page) */
+    categorySlug?: string;
+    /** Location slug for saving alert (optional when on location or category+location page) */
+    locationSlug?: string;
+    /** User has active premium subscription (instant alerts + hide upgrade box) */
+    isPremium?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     resultsCount: 0,
+    categoryName: 'All Categories',
+    locationName: null,
+    categorySlug: undefined,
+    locationSlug: undefined,
+    isPremium: false,
 });
+
+const showAlertModal = ref(false);
+
+const openAlertModal = () => {
+    showAlertModal.value = true;
+};
 
 export type ViewType = 'no-image' | 'with-image' | 'details';
 
@@ -61,6 +82,7 @@ onUnmounted(() => {
             class="flex flex-row-reverse md:flex-row lg:flex-row   items-center w-full justify-between md:justify-start lg:justify-start gap-1">
             <!-- Set Search Alert Button -->
             <button
+                @click="openAlertModal"
                 class="flex items-center gap-1 px-3 text-small text-blue bg-white border border-blue rounded-lg hover:bg-gray-50 transition-colors relative  justify-center md:justify-start py-2">
                 <svg width="15" height="17" viewBox="0 0 16 19" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -138,4 +160,14 @@ onUnmounted(() => {
 
     <!-- Search Filters Modal -->
     <SearchFilters v-model="showFiltersModal" />
+
+    <!-- Set search alert modal -->
+    <NotificationAlertModal
+        v-model="showAlertModal"
+        :category-name="categoryName"
+        :location-name="locationName"
+        :category-slug="categorySlug"
+        :location-slug="locationSlug"
+        :is-premium="isPremium"
+    />
 </template>

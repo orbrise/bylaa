@@ -175,6 +175,7 @@ class PackageController extends Controller
             'packages' => $this->packageService->getAllPackagesForPage(),
             'boostPackages' => $this->packageService->getBoostPackages(),
             'defaultCurrency' => default_currency(),
+            'selectedPackageSlug' => $request->query('package'),
         ]);
         } catch (\Throwable $e) {
             Log::error('Packages page failed: ' . $e->getMessage());

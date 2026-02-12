@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { asset } from '@/lib/utils';
 
 interface Props {
     images: string[];
@@ -7,8 +8,26 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const noImageUrl = asset('assets/images/no-image-available.jpg');
+/** When no images, show single no-image placeholder (like My Ads). */
+const displayImages = computed(() => {
+    const list = props.images?.length ? props.images.filter((url) => url && String(url).trim() !== '') : [];
+    return list.length ? list : [noImageUrl];
+});
+
+const onImageError = (e: Event) => {
+    const el = e.target as HTMLImageElement;
+    if (el) el.src = noImageUrl;
+};
+
 const currentImageIndex = ref(0);
 const isFullscreen = ref(false);
+
+watch(displayImages, (list) => {
+    if (currentImageIndex.value >= list.length) {
+        currentImageIndex.value = 0;
+    }
+}, { immediate: true });
 const zoomLevel = ref(1);
 const panX = ref(0);
 const panY = ref(0);
@@ -23,14 +42,14 @@ const MAX_ZOOM = 5;
 
 const nextImage = () => {
     currentImageIndex.value =
-        (currentImageIndex.value + 1) % props.images.length;
+        (currentImageIndex.value + 1) % displayImages.value.length;
     resetZoom();
 };
 
 const prevImage = () => {
     currentImageIndex.value =
         currentImageIndex.value === 0
-            ? props.images.length - 1
+            ? displayImages.value.length - 1
             : currentImageIndex.value - 1;
     resetZoom();
 };
@@ -212,17 +231,17 @@ onUnmounted(() => {
                     @touchstart="handleTouchStart"
                 >
                     <img
-                        :src="images[currentImageIndex]"
+                        :src="displayImages[currentImageIndex]"
                         :alt="`Image ${currentImageIndex + 1}`"
                         class="w-full h-full object-contain"
                         draggable="false"
-                        onerror="this.src='https://via.placeholder.com/600'"
+                        @error="onImageError"
                     />
                 </div>
 
                 <!-- Navigation Arrows - Circular Black Buttons -->
                 <button
-                    v-if="images.length > 1"
+                    v-if="displayImages.length > 1"
                     @click="prevImage"
                     class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 hover:bg-opacity-90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-opacity z-10"
                 >
@@ -242,7 +261,7 @@ onUnmounted(() => {
                 </button>
 
                 <button
-                    v-if="images.length > 1"
+                    v-if="displayImages.length > 1"
                     @click="nextImage"
                     class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 hover:bg-opacity-90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-opacity z-10"
                 >
@@ -306,21 +325,21 @@ onUnmounted(() => {
 
                 <!-- Image Counter - Bottom Right Corner -->
                 <div
-                    v-if="images.length > 1"
+                    v-if="displayImages.length > 1"
                     class="absolute bottom-3 right-3 bg-black bg-opacity-80 text-white text-sm px-3 py-1.5 rounded-md font-medium"
                 >
-                    {{ currentImageIndex + 1 }}/{{ images.length }}
+                    {{ currentImageIndex + 1 }}/{{ displayImages.length }}
                 </div>
             </div>
         </div>
 
         <!-- Thumbnail Navigation -->
         <div
-            v-if="images.length > 1"
+            v-if="displayImages.length > 1"
             class="flex space-x-2 mt-4 overflow-x-auto"
         >
             <button
-                v-for="(image, index) in images"
+                v-for="(image, index) in displayImages"
                 :key="index"
                 @click="goToImage(index)"
                 class="shrink-0 w-20 h-20 border-2 rounded-lg overflow-hidden transition-all"
@@ -334,7 +353,7 @@ onUnmounted(() => {
                     :src="image"
                     :alt="`Thumbnail ${index + 1}`"
                     class="w-full h-full object-cover"
-                    onerror="this.src='https://via.placeholder.com/80'"
+                    @error="onImageError"
                 />
             </button>
         </div>
@@ -363,11 +382,11 @@ onUnmounted(() => {
                     @click.stop
                 >
                     <img
-                        :src="images[currentImageIndex]"
+                        :src="displayImages[currentImageIndex]"
                         :alt="`Image ${currentImageIndex + 1}`"
                         class="max-w-full max-h-[90vh] object-contain"
                         draggable="false"
-                        onerror="this.src='https://via.placeholder.com/600'"
+                        @error="onImageError"
                     />
                 </div>
                 <!-- Zoom Controls in Fullscreen -->
@@ -461,7 +480,7 @@ onUnmounted(() => {
                     {{ Math.round(zoomLevel * 100) }}%
                 </div>
                 <button
-                    v-if="images.length > 1"
+                    v-if="displayImages.length > 1"
                     @click.stop="prevImage"
                     class="absolute left-4 top-1/2 transform -translate-y-1/2 text-white hover:text-gray-300"
                 >
@@ -480,7 +499,7 @@ onUnmounted(() => {
                     </svg>
                 </button>
                 <button
-                    v-if="images.length > 1"
+                    v-if="displayImages.length > 1"
                     @click.stop="nextImage"
                     class="absolute right-4 top-1/2 transform -translate-y-1/2 text-white hover:text-gray-300"
                 >

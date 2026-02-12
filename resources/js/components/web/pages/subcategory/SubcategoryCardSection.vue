@@ -6,6 +6,7 @@ interface Subcategory {
     id: number;
     name: string;
     slug: string;
+    slug_for_url?: string;
     icon?: string | null;
     color?: string | null;
     description?: string | null;
@@ -23,6 +24,11 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { route } = useRoute();
+
+/** URL slug: use slug_for_url from backend (no parent) – appurl/categoryslug */
+function slugForUrl(subcategory: Subcategory): string {
+    return subcategory.slug_for_url ?? subcategory.slug;
+}
 
 // Default colors for cards if no color is provided
 const defaultColors = [
@@ -72,7 +78,7 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                     <!-- Show child subcategories if available -->
                     <div v-if="subcategory.children && subcategory.children.length > 0" class="space-y-4">
                         <Link v-for="child in subcategory.children.slice(0, 4)" :key="child.id"
-                            :href="route('categoryListing', { slug: child.slug })"
+                            :href="route('listing', { slug: child.slug_for_url ?? child.slug })"
                             class="block  text-small text-black-light transition-colors hover:text-orange-500">
                             {{ child.name }}
                         </Link>
@@ -88,7 +94,7 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
 
                 <!-- More Button -->
                 <div class="  bg-white p-4 ">
-                    <Link :href="route('categoryListing', { slug: subcategory.slug })"
+                    <Link :href="route('listing', { slug: slugForUrl(subcategory) })"
                         class="block w-42 mx-auto rounded-md border border-gray-darker bg-white  py-1.5 text-center text-small  text-black-light transition-colors hover:bg-gray-50 hover:text-orange-500">
                         More
                     </Link>

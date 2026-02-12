@@ -29,7 +29,7 @@ import { asset } from '@/lib/utils';
 
         <!-- Dating Button -->
         <!-- <Link
-            href="/category/dating"
+            :href="route('listing', { slug: 'dating' })"
             class="flex items-center justify-between px-4 py-3 rounded-lg text-white font-medium transition-all hover:shadow-md group"
             style="background: linear-gradient(to right, #ec4899, #f97316);"
         >

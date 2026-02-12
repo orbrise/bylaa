@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Models\Ad;
 use App\Models\Category;
+use App\Models\City;
+use App\Models\CityArea;
+use App\Models\State;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -267,6 +270,14 @@ class AdService
             $query->where('status', $filters['status']);
         }
 
+        if (isset($filters['state_id'])) {
+            $query->where('state_id', $filters['state_id']);
+        }
+
+        if (isset($filters['city_name']) && trim((string) $filters['city_name']) !== '') {
+            $query->whereRaw('LOWER(TRIM(ads.city)) = ?', [strtolower(trim($filters['city_name']))]);
+        }
+
         if (isset($filters['slug'])) {
             $query->where('slug', $filters['slug']);
         }
@@ -333,6 +344,125 @@ class AdService
         }
 
         return Ad::with($withRelations)->where('slug', $slug)->first();
+    }
+
+    /**
+     * Load ads for a location slug: state, city, or city area (direct name in URL).
+     * Resolves in order: state by slug, then city by slug, then city area by slug.
+     * Returns [paginator, locationTitle] or [null, null] if slug not found.
+     *
+     * @return array{0: LengthAwarePaginator|null, 1: string|null}
+     */
+    public function loadAdsForLocation(string $locationSlug, int $page = 1, int $perPage = 30): array
+    {
+        $slug = trim($locationSlug);
+        if ($slug === '') {
+            return [null, null];
+        }
+
+        $visitorCity = visitor_location('city');
+        $filters = ['status' => 'active'];
+        if ($visitorCity !== null && trim($visitorCity) !== '') {
+            $filters['visitor_city'] = $visitorCity;
+        }
+
+        $state = State::where('slug', $slug)->first();
+        if ($state) {
+            $filters['state_id'] = $state->id;
+            $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+            return [$paginator, $state->name];
+        }
+
+        $city = City::where('slug', $slug)->first();
+        if ($city) {
+            $filters['state_id'] = $city->state_id;
+            $filters['city_name'] = $city->name;
+            $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+            return [$paginator, $city->name];
+        }
+
+        $area = CityArea::where('slug', $slug)->with('city')->first();
+        if ($area && $area->city) {
+            $filters['state_id'] = $area->city->state_id;
+            $filters['city_name'] = $area->city->name;
+            $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+            return [$paginator, $area->name];
+        }
+
+        return [null, null];
+    }
+
+    /**
+     * Get location filters and title for a location slug (state, city, or city area).
+     * Returns ['state_id' => int, 'city_name' => string|null, 'title' => string] or null.
+     *
+     * @return array{state_id: int, city_name: string|null, title: string}|null
+     */
+    public function getLocationFiltersAndTitle(string $locationSlug): ?array
+    {
+        $slug = trim($locationSlug);
+        if ($slug === '') {
+            return null;
+        }
+
+        $state = State::where('slug', $slug)->first();
+        if ($state) {
+            return ['state_id' => $state->id, 'city_name' => null, 'title' => $state->name];
+        }
+
+        $city = City::where('slug', $slug)->first();
+        if ($city) {
+            return ['state_id' => $city->state_id, 'city_name' => $city->name, 'title' => $city->name];
+        }
+
+        $area = CityArea::where('slug', $slug)->with('city')->first();
+        if ($area && $area->city) {
+            return [
+                'state_id' => $area->city->state_id,
+                'city_name' => $area->city->name,
+                'title' => $area->name,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Load ads for category + location (both any level). Returns [paginator, locationTitle] or [null, null].
+     *
+     * @return array{0: LengthAwarePaginator|null, 1: string|null}
+     */
+    public function loadAdsForCategoryAndLocation(
+        string $categorySlug,
+        string $locationSlug,
+        int $page = 1,
+        int $perPage = 30
+    ): array {
+        $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
+        if ($categoryIds->isEmpty()) {
+            return [null, null];
+        }
+
+        $locationData = $this->getLocationFiltersAndTitle($locationSlug);
+        if ($locationData === null) {
+            return [null, null];
+        }
+
+        $visitorCity = visitor_location('city');
+        $filters = [
+            'category_ids' => $categoryIds,
+            'status' => 'active',
+            'state_id' => $locationData['state_id'],
+        ];
+        if (isset($locationData['city_name']) && $locationData['city_name'] !== null) {
+            $filters['city_name'] = $locationData['city_name'];
+        }
+        if ($visitorCity !== null && trim($visitorCity) !== '') {
+            $filters['visitor_city'] = $visitorCity;
+        }
+
+        $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+        return [$paginator, $locationData['title']];
     }
 
     /**

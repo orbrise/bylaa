@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { useRoute } from '@/composables/useRoute';
 
+const { route } = useRoute();
 const isOpen = ref(false);
 
 const categories = [
     {
         name: 'For Sale',
-        href: '/category/for-sale',
+        slug: 'for-sale',
         icon: '🛍️',
         subcategories: [
             'Electronics',
@@ -20,7 +22,7 @@ const categories = [
     },
     {
         name: 'Services',
-        href: '/category/services',
+        slug: 'services',
         icon: '🔧',
         subcategories: [
             'Home & Garden',
@@ -33,7 +35,7 @@ const categories = [
     },
     {
         name: 'Jobs',
-        href: '/category/jobs',
+        slug: 'jobs',
         icon: '💼',
         subcategories: [
             'Full-time',
@@ -46,7 +48,7 @@ const categories = [
     },
     {
         name: 'Real Estate',
-        href: '/category/real-estate',
+        slug: 'real-estate',
         icon: '🏠',
         subcategories: [
             'For Rent',
@@ -59,7 +61,7 @@ const categories = [
     },
     {
         name: 'Community',
-        href: '/category/community',
+        slug: 'community',
         icon: '👥',
         subcategories: [
             'Events',
@@ -72,7 +74,7 @@ const categories = [
     },
     {
         name: 'Personals',
-        href: '/category/personals',
+        slug: 'personals',
         icon: '💕',
         subcategories: ['Men Seeking Women', 'Women Seeking Men', 'Men Seeking Men', 'Women Seeking Women', 'Friendship', 'Other'],
     },
@@ -94,12 +96,12 @@ const toggleCategory = (categoryName: string) => {
         <div class="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-4">
             <h2 class="text-lg font-bold text-gray-900 mb-4">Categories</h2>
             <nav class="space-y-1">
-                <div v-for="category in categories" :key="category.href">
+                <div v-for="category in categories" :key="category.slug">
                     <div
                         class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
                         @click="toggleCategory(category.name)"
                     >
-                        <Link :href="category.href" class="flex items-center space-x-3 flex-1">
+                        <Link :href="route('listing', { slug: category.slug })" class="flex items-center space-x-3 flex-1">
                             <span class="text-xl">{{ category.icon }}</span>
                             <span class="font-medium text-gray-700">{{ category.name }}</span>
                         </Link>
@@ -125,7 +127,7 @@ const toggleCategory = (categoryName: string) => {
                         <Link
                             v-for="subcat in category.subcategories"
                             :key="subcat"
-                            :href="`${category.href}/${subcat.toLowerCase().replace(/\s+/g, '-')}`"
+                            :href="route('listing', { slug: subcat.toLowerCase().replace(/\s+/g, '-') })"
                             class="block px-3 py-2 text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-50 rounded transition-colors"
                         >
                             {{ subcat }}
@@ -183,13 +185,13 @@ const toggleCategory = (categoryName: string) => {
         </div>
         <div class="p-4">
             <nav class="space-y-1">
-                <div v-for="category in categories" :key="category.href">
+                <div v-for="category in categories" :key="category.slug">
                     <div
                         class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
                         @click="toggleCategory(category.name)"
                     >
                         <Link
-                            :href="category.href"
+                            :href="route('listing', { slug: category.slug })"
                             class="flex items-center space-x-3 flex-1"
                             @click="isOpen = false"
                         >
@@ -218,7 +220,7 @@ const toggleCategory = (categoryName: string) => {
                         <Link
                             v-for="subcat in category.subcategories"
                             :key="subcat"
-                            :href="`${category.href}/${subcat.toLowerCase().replace(/\s+/g, '-')}`"
+                            :href="route('listing', { slug: subcat.toLowerCase().replace(/\s+/g, '-') })"
                             class="block px-3 py-2 text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-50 rounded transition-colors"
                             @click="isOpen = false"
                         >

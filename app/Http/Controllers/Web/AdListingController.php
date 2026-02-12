@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Package;
 use App\Services\AdService;
 use App\Services\ContentService;
 use App\Services\WishlistService;
@@ -12,6 +13,14 @@ use Inertia\Response;
 
 class AdListingController extends Controller
 {
+    /** First-path segments that must not be treated as category/location slug (app_url/{slug}). */
+    private const RESERVED_SLUGS = [
+        'admin', 'category', 'categoryListing', 'ad', 'seller', 'my-profile', 'post', 'packages', 'page',
+        'cart', 'checkout', 'ads', 'my-account', 'wishlist', 'auth', 'search', 'api', 'sitemap',
+        'contact-us', 'privacy-policy', 'terms', 'anti-scam', 'login', 'register', 'location',
+        'visitor-location', 'settings',
+    ];
+
     public function __construct(
         protected AdService $adService,
         protected WishlistService $wishlistService,
@@ -19,26 +28,45 @@ class AdListingController extends Controller
     ) {}
 
     /**
-     * Display the category/ads listing page.
+     * Display the ads listing: all ads (/ads), category by slug (app_url/categoryslug), or location by slug (app_url/locationslug).
+     * Slug resolves as: category (main or sub) first, then location (state/city/area).
      */
     public function index(?string $slug = null): Response
     {
         $category = null;
+        $locationTitle = null;
+        $locationSlug = null;
         $ads = collect([]);
         $resultsCount = 0;
         $spotlightAds = [];
         $packageAds = ['groups' => []];
         $normalAdsPaginated = null;
 
-        // Visitor city from session (for location-based ad ordering: same-city ads first)
         $visitorCity = visitor_location('city');
 
-        if ($slug) {
+        if ($slug !== null && $slug !== '') {
+            if (in_array(strtolower($slug), self::RESERVED_SLUGS, true)) {
+                abort(404, 'Not found');
+            }
+
+            // 1) Try category (main or sub) by slug – exact match, or direct slug (subcategory without parent prefix)
             $category = Category::where('slug', $slug)
                 ->where('is_active', true)
                 ->first();
 
+            if (! $category) {
+                $category = Category::where('is_active', true)
+                    ->where('slug', 'like', '%-' . $slug)
+                    ->first();
+            }
+
             if ($category) {
+                $slug = $category->slug;
+                // Parent category (no parent_id): show subcategory page (Category.vue) instead of ads list
+                if ($category->parent_id === null) {
+                    return app(CategoryController::class)->index($slug);
+                }
+                // Subcategory: show ads listing (AdsList.vue)
                 // 1. Spotlight ads (simple packages with is_spotlight=true)
                 $spotlightCollection = $this->adService->loadSpotlightAdsForCategory($slug, $visitorCity);
                 $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
@@ -79,9 +107,22 @@ class AdListingController extends Controller
                 $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 30, $excludeIds, $visitorCity);
                 $ads = $normalAdsPaginated->getCollection();
                 $resultsCount = $normalAdsPaginated->total();
+            } else {
+                // 2) Try location (state, city, or city area) by slug
+                $page = (int) request()->input('page', 1);
+                [$locationPaginator, $locationTitleResolved] = $this->adService->loadAdsForLocation($slug, $page, 30);
+                if ($locationPaginator !== null && $locationTitleResolved !== null) {
+                    $locationSlug = $slug;
+                    $locationTitle = $locationTitleResolved;
+                    $normalAdsPaginated = $locationPaginator;
+                    $ads = $locationPaginator->getCollection();
+                    $resultsCount = $locationPaginator->total();
+                } else {
+                    abort(404, 'Not found');
+                }
             }
         } else {
-            // Load all active ads if no category specified (ordered by visitor city when set)
+            // No slug: all ads (route /ads)
             $filters = ['status' => 'active'];
             if ($visitorCity !== null && trim($visitorCity) !== '') {
                 $filters['visitor_city'] = $visitorCity;
@@ -132,29 +173,27 @@ class AdListingController extends Controller
         ];
 
         if ($category) {
-            // Load category with parent hierarchy
             $category->load('parent');
-            
-            // Build category path by traversing up the parent chain
             $categoryPath = [];
             $currentCategory = $category;
-            
             while ($currentCategory) {
                 array_unshift($categoryPath, $currentCategory);
-                // Load parent if not already loaded
-                if (!$currentCategory->relationLoaded('parent')) {
+                if (! $currentCategory->relationLoaded('parent')) {
                     $currentCategory->load('parent');
                 }
                 $currentCategory = $currentCategory->parent;
             }
-
-            // Add each category level to breadcrumb
             foreach ($categoryPath as $cat) {
                 $breadcrumbs[] = [
                     'title' => $cat->name,
-                    'href' => route('categoryListing', ['slug' => $cat->slug]),
+                    'href' => route('listing', ['slug' => $cat->slug]),
                 ];
             }
+        } elseif ($locationTitle !== null) {
+            $breadcrumbs[] = [
+                'title' => $locationTitle,
+                'href' => request()->url(),
+            ];
         }
 
         // Resolve category content (one row per category+subcategory; location updates same row)
@@ -170,6 +209,26 @@ class AdListingController extends Controller
             $categoryContent = $this->contentService->getResolvedContent([]);
         }
 
+        // Wallet balance and spotlight price (for SpotlightSpace: show top-up modal when balance < price)
+        $walletBalance = 0.0;
+        $walletCurrency = default_currency();
+        $spotlightPackagePrice = 0.0;
+        $spotlightPriceFormatted = default_currency() . ' 0.00';
+        if (request()->user()) {
+            $wallet = request()->user()->wallet;
+            if ($wallet) {
+                $walletBalance = (float) $wallet->balance;
+                $walletCurrency = $wallet->currency ?? $walletCurrency;
+            }
+        }
+        $spotlightPackage = Package::where('type', 0)->where('is_spotlight', true)->where('status', 1)->orderBy('sort_order')->first();
+        if ($spotlightPackage) {
+            $opt = $spotlightPackage->options()->orderBy('sort_order')->first();
+            $spotlightPackagePrice = (float) ($spotlightPackage->price ?? $opt?->price ?? 0);
+            // Show spotlight simple package amount in popup with default currency
+            $spotlightPriceFormatted = default_currency() . ' ' . number_format($spotlightPackagePrice, 2);
+        }
+
         return Inertia::render('web/AdsList', [
             'slug' => $slug,
             'category' => $category ? [
@@ -177,6 +236,10 @@ class AdListingController extends Controller
                 'name' => $category->name,
                 'slug' => $category->slug,
             ] : null,
+            'locationTitle' => $locationTitle,
+            'locationSlug' => $locationSlug,
+            'categorySlugForUrl' => $category !== null ? $category->slug : null,
+            'locationSlugForUrl' => $locationSlug,
             'ads' => $formattedAds,
             'spotlightAds' => $spotlightAds ?? [],
             'packageAds' => $packageAds ?? ['groups' => []],
@@ -185,6 +248,155 @@ class AdListingController extends Controller
             'categories' => $categories,
             'breadcrumbs' => $breadcrumbs,
             'categoryContent' => $categoryContent,
+            'walletBalance' => $walletBalance,
+            'walletCurrency' => $walletCurrency,
+            'spotlightPackagePrice' => $spotlightPackagePrice,
+            'spotlightPriceFormatted' => $spotlightPriceFormatted,
+        ]);
+    }
+
+    /**
+     * Display ads for category + location: app_url/{categorySlug}/{locationSlug}.
+     * Category and location can be any level (main/sub category, state/city/area).
+     */
+    public function categoryWithLocation(string $categorySlug, string $locationSlug): Response
+    {
+        $categorySlug = trim($categorySlug);
+        $locationSlug = trim($locationSlug);
+        if ($categorySlug === '' || $locationSlug === ''
+            || in_array(strtolower($categorySlug), self::RESERVED_SLUGS, true)
+            || in_array(strtolower($locationSlug), self::RESERVED_SLUGS, true)) {
+            abort(404, 'Not found');
+        }
+
+        $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
+        if (! $category) {
+            $category = Category::where('is_active', true)->where('slug', 'like', '%-' . $categorySlug)->first();
+        }
+        if (! $category) {
+            abort(404, 'Not found');
+        }
+        $resolvedCategorySlug = $category->slug;
+
+        $page = (int) request()->input('page', 1);
+        [$paginator, $locationTitle] = $this->adService->loadAdsForCategoryAndLocation(
+            $resolvedCategorySlug,
+            $locationSlug,
+            $page,
+            30
+        );
+        if ($paginator === null || $locationTitle === null) {
+            abort(404, 'Not found');
+        }
+
+        $ads = $paginator->getCollection();
+        $formattedAds = $this->adService->formatAds($ads);
+        $paginationForFrontend = $this->adService->formatPagination($paginator);
+        $resultsCount = $paginator->total();
+        $visitorCity = visitor_location('city');
+
+        $spotlightAds = [];
+        $packageAds = ['groups' => []];
+        $spotlightCollection = $this->adService->loadSpotlightAdsForCategory($resolvedCategorySlug, $visitorCity);
+        $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
+        $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
+            $img = $ad['images'][0] ?? null;
+            $imageUrl = $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+            return [
+                'id' => $ad['id'],
+                'title' => $ad['title'],
+                'image' => $imageUrl,
+                'link' => route('ad.details', ['slug' => $ad['slug']]),
+            ];
+        })->values()->toArray();
+        $packageAdsRaw = $this->adService->loadPackageAdsForCategory($resolvedCategorySlug, $visitorCity);
+        $packageAds = [
+            'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
+                return [
+                    'key' => $group['key'],
+                    'package' => $group['package'] ?? null,
+                    'ads' => $this->adService->formatAds($group['ads'] ?? collect([]), false, true),
+                ];
+            })->values()->toArray(),
+        ];
+
+        $categories = Category::whereNull('parent_id')
+            ->where('is_active', true)
+            ->with(['activeChildren' => fn ($q) => $q->orderBy('sort_order')])
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function ($cat) {
+                return [
+                    'id' => $cat->id,
+                    'name' => $cat->name,
+                    'slug' => $cat->slug,
+                    'icon' => $cat->icon,
+                    'color' => $cat->color,
+                    'children' => $cat->activeChildren->map(fn ($c) => [
+                        'id' => $c->id,
+                        'name' => $c->name,
+                        'slug' => $c->slug,
+                        'icon' => $c->icon,
+                        'color' => $c->color,
+                    ]),
+                ];
+            });
+
+        $breadcrumbs = [
+            ['title' => 'Home', 'href' => route('home')],
+            ['title' => $category->name, 'href' => route('listing', ['slug' => $resolvedCategorySlug])],
+            ['title' => $locationTitle, 'href' => request()->url()],
+        ];
+
+        $categoryContent = null;
+        $categoryId = $category->parent_id ?: $category->id;
+        $subcategoryId = $category->parent_id ? $category->id : null;
+        $categoryContent = $this->contentService->getResolvedContent([
+            'category_id' => $categoryId,
+            'subcategory_id' => $subcategoryId,
+        ]);
+
+        $walletBalance = 0.0;
+        $walletCurrency = default_currency();
+        $spotlightPackagePrice = 0.0;
+        $spotlightPriceFormatted = default_currency() . ' 0.00';
+        if (request()->user()) {
+            $w = request()->user()->wallet;
+            if ($w) {
+                $walletBalance = (float) $w->balance;
+                $walletCurrency = $w->currency ?? $walletCurrency;
+            }
+        }
+        $spotlightPackage = Package::where('type', 0)->where('is_spotlight', true)->where('status', 1)->orderBy('sort_order')->first();
+        if ($spotlightPackage) {
+            $opt = $spotlightPackage->options()->orderBy('sort_order')->first();
+            $spotlightPackagePrice = (float) ($spotlightPackage->price ?? $opt?->price ?? 0);
+            $spotlightPriceFormatted = default_currency() . ' ' . number_format($spotlightPackagePrice, 2);
+        }
+
+        return Inertia::render('web/AdsList', [
+            'slug' => $resolvedCategorySlug,
+            'category' => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+            ],
+            'locationTitle' => $locationTitle,
+            'locationSlug' => $locationSlug,
+            'categorySlugForUrl' => $resolvedCategorySlug,
+            'locationSlugForUrl' => $locationSlug,
+            'ads' => $formattedAds,
+            'spotlightAds' => $spotlightAds,
+            'packageAds' => $packageAds,
+            'pagination' => $paginationForFrontend,
+            'resultsCount' => $resultsCount,
+            'categories' => $categories,
+            'breadcrumbs' => $breadcrumbs,
+            'categoryContent' => $categoryContent,
+            'walletBalance' => $walletBalance,
+            'walletCurrency' => $walletCurrency,
+            'spotlightPackagePrice' => $spotlightPackagePrice,
+            'spotlightPriceFormatted' => $spotlightPriceFormatted,
         ]);
     }
 }

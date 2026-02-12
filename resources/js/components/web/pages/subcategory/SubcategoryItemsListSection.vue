@@ -6,6 +6,8 @@ interface Subcategory {
     id: number;
     name: string;
     slug: string;
+    /** Direct slug for URL (no parent prefix) – appurl/categoryslug */
+    slug_for_url?: string;
     icon?: string | null;
     color?: string | null;
     description?: string | null;
@@ -22,6 +24,11 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { route } = useRoute();
+
+/** URL slug: use slug_for_url from backend (no parent) so appurl/categoryslug */
+function slugForUrl(subcategory: Subcategory): string {
+    return subcategory.slug_for_url ?? subcategory.slug;
+}
 
 // Determine if card should have light blue or white background based on row
 const getCardBackground = (index: number): string => {
@@ -42,7 +49,7 @@ const getCardBackground = (index: number): string => {
                 <Link
                     v-for="(subcategory, index) in subcategories"
                     :key="subcategory.id"
-                    :href="route('categoryListing', { slug: subcategory.slug })"
+                    :href="route('listing', { slug: slugForUrl(subcategory) })"
                     :class="[
                         'group flex items-center justify-center px-4 py-2.5 text-center transition-all',
                         getCardBackground(index),

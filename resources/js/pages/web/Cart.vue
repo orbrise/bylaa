@@ -3,9 +3,12 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 import AdProductAccount from '@/components/web/AdProductAccount.vue';
 
 const { route } = useRoute();
+
+const noImageUrl = asset('assets/images/no-image-available.jpg');
 
 interface AdPackageItem {
     id: number;
@@ -69,9 +72,19 @@ const emptyCart = () => {
 
 /** Cart items that have ad + packages data for AdProductAccount block */
 const adPackageCartItems = computed(() =>
-    (props.cartItems || []).filter(
-        (item: CartItem) => item.type === 'ad_package' && item.product && item.packages && item.packages.length > 0
-    )
+    (props.cartItems || [])
+        .filter(
+            (item: CartItem) => item.type === 'ad_package' && item.product && item.packages && item.packages.length > 0
+        )
+        .map((item: CartItem) => ({
+            ...item,
+            product: {
+                title: item.product!.title,
+                image: item.product!.image && String(item.product!.image).trim() !== ''
+                    ? item.product!.image
+                    : noImageUrl,
+            },
+        }))
 );
 
 /** Subscription (upgrade) cart items – shown with card design (title, description, premium icon, price, remove) */

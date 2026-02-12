@@ -35,7 +35,7 @@ const categories = computed(() => {
             <!-- Horizontal Scrollable Category List -->
             <div class="flex gap-2 overflow-x-auto scrollbar-hide">
                 <Link v-for="category in categories" :key="category.id"
-                    :href="route('category', { slug: category.slug })"
+                    :href="route('listing', { slug: category.slug })"
                     class="shrink-0 px-3 py-2 rounded-lg border border-gray-normal text-sm  text-slate-600 bg-white transition-all duration-200 hover:bg-orange hover:text-white hover:border-orange whitespace-nowrap"
                     :class="{
                         'bgc-orange text-white border-none': props.currentCategorySlug === category.slug,

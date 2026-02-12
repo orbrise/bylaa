@@ -7,6 +7,8 @@ interface Subcategory {
     id: number;
     name: string;
     slug: string;
+    /** Direct slug for URL (no parent prefix) – appurl/categoryslug */
+    slug_for_url?: string;
     icon?: string | null;
     color?: string | null;
     description?: string | null;
@@ -26,6 +28,11 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { route } = useRoute();
 
+/** URL slug: use slug_for_url from backend (no parent) so appurl/categoryslug */
+function slugForUrl(subcategory: Subcategory): string {
+    return subcategory.slug_for_url ?? subcategory.slug;
+}
+
 // Helper function to get image URL
 const getImageUrl = (thumbImage: string | null | undefined): string => {
     if (thumbImage) {
@@ -41,7 +48,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
         <div v-if="subcategories.length > 0"
             class="hidden md:grid mb-8 grid-cols-1 gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             <Link v-for="subcategory in subcategories" :key="subcategory.id"
-                :href="route('categoryListing', { slug: subcategory.slug })"
+                :href="route('listing', { slug: slugForUrl(subcategory) })"
                 class="group overflow-hidden rounded-md bg-white  transition-all ">
                 <div class="relative h-50 md:h-52 lg:h-50 xl:h-64 overflow-hidden bg-cover bg-no-repeat bg-center"
                     :style="{
@@ -85,7 +92,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
             <!-- Popular Subcategory Section - Only for "Cars" -->
             <template v-for="subcategory in subcategories" :key="subcategory.id">
                 <Link v-if="subcategory.name.toLowerCase() === 'cars'"
-                    :href="route('categoryListing', { slug: subcategory.slug })"
+                    :href="route('listing', { slug: slugForUrl(subcategory) })"
                     class="block mb-6 relative overflow-hidden rounded-xl h-48">
                     <!-- Background Image -->
                     <div class="absolute inset-0 h-full w-full bg-cover bg-center"
@@ -131,7 +138,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
             <div class="grid grid-cols-2 gap-3">
                 <Link v-for="(subcategory, index) in subcategories.filter(s => s.name.toLowerCase() !== 'cars')"
                     :key="subcategory.id"
-                    :href="route('categoryListing', { slug: subcategory.slug })" :class="[
+                    :href="route('listing', { slug: slugForUrl(subcategory) })" :class="[
                         'group relative overflow-hidden rounded-xl  transition-all  h-40',
                         (index + 1) % 3 === 0 ? 'col-span-2' : 'col-span-1'
                     ]">

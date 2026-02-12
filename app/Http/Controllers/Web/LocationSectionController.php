@@ -46,30 +46,20 @@ class LocationSectionController extends Controller
             ->get(['id', 'name', 'slug']);
 
         $cityAreasQuery = CityArea::whereHas('city', fn ($q) => $q->where('country_id', $country->id))
-            ->with('city:id,name,slug')
             ->orderBy('sort_order')
             ->orderBy('name');
 
+        // Direct slug only (app_url/slug): city area name in URL, no city prefix
         $topCityAreas = (clone $cityAreasQuery)
             ->where('is_popular', true)
-            ->get(['id', 'name', 'slug', 'city_id'])
-            ->map(function (CityArea $area) {
-                $city = $area->relationLoaded('city') ? $area->city : null;
-                $citySlug = $city ? $city->slug : '';
-                $slug = $citySlug !== '' ? $citySlug . '--' . $area->slug : $area->slug;
-                return ['name' => $area->name, 'slug' => $slug];
-            })
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (CityArea $area) => ['name' => $area->name, 'slug' => $area->slug])
             ->values()
             ->all();
 
         $allCityAreas = (clone $cityAreasQuery)
-            ->get(['id', 'name', 'slug', 'city_id'])
-            ->map(function (CityArea $area) {
-                $city = $area->relationLoaded('city') ? $area->city : null;
-                $citySlug = $city ? $city->slug : '';
-                $slug = $citySlug !== '' ? $citySlug . '--' . $area->slug : $area->slug;
-                return ['name' => $area->name, 'slug' => $slug];
-            })
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (CityArea $area) => ['name' => $area->name, 'slug' => $area->slug])
             ->values()
             ->all();
 
@@ -93,6 +83,53 @@ class LocationSectionController extends Controller
             'allCityAreas' => $allCityAreas,
             'alphabetLocations' => $alphabetLocations,
         ]);
+    }
+
+    /**
+     * Get location tree for default country: states → cities → city areas.
+     * Used by LocationList.vue (sidebar) loaded via fetch after page load.
+     */
+    public function tree(): JsonResponse
+    {
+        $country = $this->getDefaultCountry();
+        if (! $country) {
+            return response()->json(['locationTree' => []]);
+        }
+
+        $states = State::where('country_id', $country->id)
+            ->orderByRaw('is_top DESC, sort_order ASC')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
+        $locationTree = $states->map(function ($state) {
+            $cities = City::where('state_id', $state->id)
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug']);
+            $citiesArray = $cities->map(function ($city) {
+                $areas = CityArea::where('city_id', $city->id)
+                    ->orderBy('sort_order')
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'slug'])
+                    ->map(fn (CityArea $a) => ['id' => $a->id, 'name' => $a->name, 'slug' => $a->slug])
+                    ->values()
+                    ->all();
+                return [
+                    'id' => $city->id,
+                    'name' => $city->name,
+                    'slug' => $city->slug,
+                    'areas' => $areas,
+                ];
+            })->values()->all();
+            return [
+                'id' => $state->id,
+                'name' => $state->name,
+                'slug' => $state->slug,
+                'cities' => $citiesArray,
+            ];
+        })->values()->all();
+
+        return response()->json(['locationTree' => $locationTree]);
     }
 
     protected function getDefaultCountry(): ?Country

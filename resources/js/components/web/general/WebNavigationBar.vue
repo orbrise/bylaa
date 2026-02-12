@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted } from 'vue';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 interface CategoryItem {
     id: number;
@@ -49,7 +52,7 @@ onUnmounted(() => {
          cursor-grab active:cursor-grabbing
          justify-start text-medium lg:justify-between">
                 <!-- Categories -->
-                <Link v-for="(category, index) in categories" :key="category.id" :href="`/category/${category.slug}`"
+                <Link v-for="(category, index) in categories" :key="category.id" :href="route('listing', { slug: category.slug })"
                     :class="[
                         'relative text-medium text-bgc-nav flex shrink-0 items-center px-2.5 py-1 pb-2 transition-colors hover:text-bgc-nav',
                         index === 0 ? ' pl-0' : '',

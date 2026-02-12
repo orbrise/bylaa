@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
 import SpotlightYourAd from './SpotlightYourAd.vue';
 import SpotlightUnlocked from './SpotlightUnlocked.vue';
+
+const { route } = useRoute();
 
 interface SpotlightItem {
     id: number;
@@ -44,6 +48,9 @@ interface Props {
     spotlightData?: SpotlightData;
     spotlightModalData?: SpotlightModalData;
     spotlightUnlockedData?: SpotlightUnlockedData;
+    walletBalance?: number;
+    spotlightPackagePrice?: number;
+    spotlightPriceFormatted?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -85,8 +92,29 @@ const props = withDefaults(defineProps<Props>(), {
         title: 'Get maximum views now',
         subtitle: 'Try now',
         link: '#'
-    })
+    }),
+    walletBalance: 0,
+    spotlightPackagePrice: 0,
+    spotlightPriceFormatted: 'AED 0.00',
 });
+
+const walletTopUpUrl = computed(() => `${route('my-account.wallet')}?topup=1`);
+const defaultSpotlightModalData = computed<SpotlightModalData>(() => ({
+    icon: 'assets/web/images/Spot-green.png',
+    title: 'Spotlight your ad',
+    description: 'Spotlight is an exclusive feature for wallet users. If you would like your ad to appear in the Spotlight Space, please activate your wallet',
+    price: 'AED 0.00',
+    buttonText: 'Top up Wallet',
+    cancelText: 'Cancel',
+    buttonLink: walletTopUpUrl.value,
+}));
+// Modal data for "Spotlight your ad" / top-up: use passed price and wallet page link
+const spotlightModalDataComputed = computed<SpotlightModalData>(() => ({
+    ...defaultSpotlightModalData.value,
+    ...props.spotlightModalData,
+    price: props.spotlightPriceFormatted,
+    buttonLink: props.spotlightModalData?.buttonLink ?? walletTopUpUrl.value,
+}));
 
 const handleItemClick = (item: SpotlightItem) => {
     if (item.link) {
@@ -98,7 +126,15 @@ const showSpotlightModal = ref(false);
 const showLearnMoreModal = ref(false);
 
 const handleSpotlightClick = () => {
-    showSpotlightModal.value = true;
+    const price = props.spotlightPackagePrice ?? 0;
+    const balance = props.walletBalance ?? 0;
+    // If user has enough balance for spotlight package, go to My Ads page
+    if (price > 0 && balance >= price) {
+        router.visit(route('my-account.my-ads'));
+    } else {
+        // Otherwise show "Spotlight your ad" / top-up modal
+        showSpotlightModal.value = true;
+    }
 };
 
 const handleLearnMore = () => {
@@ -190,7 +226,7 @@ const displayItems = computed(() => props.items.slice(0, 5));
         </div>
 
         <!-- Spotlight Your Ad Modal -->
-        <SpotlightYourAd v-model="showSpotlightModal" :data="spotlightModalData" />
+        <SpotlightYourAd v-model="showSpotlightModal" :data="spotlightModalDataComputed" />
 
         <!-- Spotlight Unlocked Modal -->
         <SpotlightUnlocked v-model="showLearnMoreModal" :data="spotlightUnlockedData" />
