@@ -18,19 +18,25 @@ const props = withDefaults(defineProps<Props>(), {
     currentLocationSlug: undefined,
 });
 
-/** Category link: when on a location page, use category+location URL; otherwise single slug. */
-function categoryHref(categorySlug: string): string {
-    if (!categorySlug) {
+/** Slug to use for URL: always appurl/slug (direct slug). */
+function slugForUrl(slug: string, slugForUrlVal?: string): string {
+    return slugForUrlVal ?? slug;
+}
+
+/** Category link: when on a location page, use category+location URL; otherwise appurl/slug. */
+function categoryHref(categorySlug: string, slugForUrlVal?: string): string {
+    const slug = slugForUrl(categorySlug, slugForUrlVal);
+    if (!slug) {
         if (props.currentLocationSlug) return route('listing', { slug: props.currentLocationSlug });
         return route('categoryListing');
     }
     if (props.currentLocationSlug) {
         return route('listing.category-location', {
-            categorySlug,
+            categorySlug: slug,
             locationSlug: props.currentLocationSlug,
         });
     }
-    return route('listing', { slug: categorySlug });
+    return route('listing', { slug });
 }
 
 const categories = ref<CategoryTreeItem[]>([]);
@@ -38,6 +44,7 @@ const loading = ref(true);
 const error = ref(false);
 
 const expandedCategories = ref<Set<number>>(new Set());
+const expandedSubcategories = ref<Set<number>>(new Set());
 
 // Load categories via API after mount
 const loadCategories = async () => {
@@ -57,32 +64,52 @@ loadCategories();
 
 // Format categories with "All Categories" at top
 const formattedCategories = computed(() => {
-    const allItem = {
+    const allItem: CategoryTreeItem = {
         id: 0,
         name: 'All Categories',
         slug: '',
-        icon: null as string | null,
-        color: null as string | null,
-        children: [] as CategoryTreeItem['children'],
+        slug_for_url: undefined,
+        icon: null,
+        color: null,
+        children: [],
     };
     return [allItem, ...categories.value];
 });
 
-/** Expand the parent category that contains the current slug (so selected node is visible). */
+/** Match current slug: support both full slug (e.g. real-estate-rooms-for-rent) and direct slug (e.g. rooms-for-rent). */
+function slugMatches(current: string, fullSlug: string, slugForUrl?: string, parentSlug?: string): boolean {
+    if (!current) return false;
+    if (fullSlug === current) return true;
+    const direct = slugForUrl ?? (parentSlug ? getDirectSlug(fullSlug, parentSlug) : fullSlug);
+    return direct === current;
+}
+
+/** Expand parent (and sub-parent) when category or subcategory is selected so the active node is visible. */
 function expandActiveCategory() {
-    const newSlug = props.currentSlug;
+    const newSlug = (props.currentSlug || '').trim();
     if (!newSlug) return;
     const list = formattedCategories.value;
     list.forEach((category) => {
         if (category.id === 0) return;
-        if (category.slug === newSlug) {
+        // Parent category selected (e.g. on parent category page)
+        if (slugMatches(newSlug, category.slug ?? '', category.slug_for_url)) {
             expandedCategories.value.add(category.id);
         }
-        if (category.children?.some((child) => child.slug === newSlug || getDirectSlug(child.slug, category.slug) === newSlug)) {
-            expandedCategories.value.add(category.id);
-        }
+        category.children?.forEach((child) => {
+            if (slugMatches(newSlug, child.slug, child.slug_for_url, category.slug ?? '')) {
+                expandedCategories.value.add(category.id);
+                expandedSubcategories.value.add(child.id);
+            }
+            child.children?.forEach((grandchild) => {
+                if (slugMatches(newSlug, grandchild.slug, grandchild.slug_for_url, child.slug)) {
+                    expandedCategories.value.add(category.id);
+                    expandedSubcategories.value.add(child.id);
+                }
+            });
+        });
     });
     expandedCategories.value = new Set(expandedCategories.value);
+    expandedSubcategories.value = new Set(expandedSubcategories.value);
 }
 
 // Auto-expand when currentSlug changes
@@ -110,16 +137,37 @@ const toggleCategory = (categoryId: number, e?: Event) => {
     expandedCategories.value = new Set(expandedCategories.value);
 };
 
-const isCategoryActive = (slug: string) => {
-    if (!props.currentSlug) return slug === '';
-    return slug === props.currentSlug;
+const toggleSubcategory = (subcatId: number, e?: Event) => {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    if (expandedSubcategories.value.has(subcatId)) {
+        expandedSubcategories.value.delete(subcatId);
+    } else {
+        expandedSubcategories.value.add(subcatId);
+    }
+    expandedSubcategories.value = new Set(expandedSubcategories.value);
 };
 
-/** Check if subcategory is active (by direct slug or full slug). */
-const isSubcategoryActive = (subcatSlug: string, parentSlug: string) => {
+const isCategoryActive = (slug: string, slugForUrlVal?: string) => {
+    if (!props.currentSlug) return slug === '';
+    const forUrl = slugForUrlVal ?? slug;
+    return forUrl === props.currentSlug || slug === props.currentSlug;
+};
+
+/** Check if subcategory is active (by slug_for_url or direct slug). */
+const isSubcategoryActive = (subcat: { slug: string; slug_for_url?: string }, parentSlug: string) => {
     if (!props.currentSlug) return false;
-    const direct = getDirectSlug(subcatSlug, parentSlug);
-    return props.currentSlug === direct || props.currentSlug === subcatSlug;
+    const direct = subcat.slug_for_url ?? getDirectSlug(subcat.slug, parentSlug);
+    return props.currentSlug === direct || props.currentSlug === subcat.slug;
+};
+
+/** Check if grandchild (level 3) is active. */
+const isGrandchildActive = (grandchild: { slug: string; slug_for_url?: string }, parentSlug: string) => {
+    if (!props.currentSlug) return false;
+    const direct = grandchild.slug_for_url ?? getDirectSlug(grandchild.slug, parentSlug);
+    return props.currentSlug === direct || props.currentSlug === grandchild.slug;
 };
 
 /** Show icon (HTML/SVG string) or first character in a circle. */
@@ -168,19 +216,16 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                         class="relative border-b border-gray-200 last:border-b-0"
                         :class="[
                             { 'border-b-0': !expandedCategories.has(category.id) },
-                            isCategoryActive(category.slug) && 'bg-gray-50',
+                            isCategoryActive(category.slug, category.slug_for_url) && 'bg-gray-50',
                         ]"
                     >
                         <div
                             class="flex items-center justify-between px-2 py-2 cursor-pointer transition-colors"
-                            :class="{ 'border-l-2 border-orange': isCategoryActive(category.slug) }"
+                            :class="{ 'border-l-2 border-orange': isCategoryActive(category.slug, category.slug_for_url) }"
                             @click="toggleCategory(category.id, $event)"
                         >
-                            <Link
-                                :href="categoryHref(category.slug ?? '')"
-                                class="flex items-center gap-3 flex-1 min-w-0"
-                                @click.stop
-                            >
+                            <!-- Parent node: not clickable, expand/collapse only -->
+                            <div class="flex items-center gap-3 flex-1 min-w-0">
                                 <!-- Icon: HTML (SVG) or first letter -->
                                 <div
                                     v-if="getCategoryIcon(category).type === 'html'"
@@ -196,11 +241,11 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                 </div>
                                 <span
                                     class="text-nsmall text-black-light truncate"
-                                    :class="{ 'text-orange font-medium': isCategoryActive(category.slug) }"
+                                    :class="{ 'text-orange font-medium': isCategoryActive(category.slug, category.slug_for_url) }"
                                 >
                                     {{ category.name }}
                                 </span>
-                            </Link>
+                            </div>
                             <svg
                                 class="w-5 h-5 text-black-light shrink-0 transition-transform"
                                 :class="{ 'rotate-180': expandedCategories.has(category.id) }"
@@ -212,46 +257,98 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                             </svg>
                         </div>
 
-                        <!-- Subcategories -->
+                        <!-- Subcategories (and grandchildren) -->
                         <div
                             v-if="expandedCategories.has(category.id)"
                             class="bg-white border-t border-gray-100"
                         >
-                            <Link
-                                v-for="subcat in category.children"
-                                :key="subcat.id"
-                                :href="categoryHref(getDirectSlug(subcat.slug, category.slug))"
-                                class="flex items-center gap-2 pl-4 pr-2 py-1.5 transition-colors"
-                                :class="[
-                                    isSubcategoryActive(subcat.slug, category.slug)
-                                        ? 'bg-gray-50 border-l-2 border-orange text-orange'
-                                        : 'text-black-light hover:bg-gray-50',
-                                ]"
-                            >
-                                <!-- Subcategory icon or first letter -->
-                                <div
-                                    v-if="getSubcategoryIcon(subcat).type === 'html'"
-                                    class="w-5 h-5 rounded flex items-center justify-center shrink-0 [&_svg]:w-3 [&_svg]:h-3"
-                                    v-html="getSubcategoryIcon(subcat).content"
-                                />
-                                <div
+                            <template v-for="subcat in category.children" :key="subcat.id">
+                                <!-- Subcategory with children: 2nd level is clickable; chevron only toggles expand -->
+                                <template v-if="subcat.children && subcat.children.length > 0">
+                                    <div class="flex items-center gap-0 pl-4 pr-2 py-1.5 min-w-0">
+                                        <button
+                                            type="button"
+                                            class="shrink-0 p-0.5 text-gray-400 hover:text-gray-600"
+                                            :aria-expanded="expandedSubcategories.has(subcat.id)"
+                                            @click="toggleSubcategory(subcat.id, $event)"
+                                        >
+                                            <svg class="h-3.5 w-3.5 transition-transform"
+                                                :class="{ 'rotate-90': expandedSubcategories.has(subcat.id) }"
+                                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </button>
+                                        <Link
+                                            :href="categoryHref(subcat.slug ?? '', subcat.slug_for_url)"
+                                            class="flex items-center gap-2 flex-1 min-w-0 py-0.5 transition-colors"
+                                            :class="[
+                                                isSubcategoryActive(subcat, category.slug)
+                                                    ? 'bg-gray-50 border-l-2 border-orange text-orange'
+                                                    : 'text-black-light hover:bg-gray-50',
+                                            ]"
+                                        >
+                                            <div v-if="getSubcategoryIcon(subcat).type === 'html'" class="w-5 h-5 rounded flex items-center justify-center shrink-0 [&_svg]:w-3 [&_svg]:h-3"
+                                                v-html="getSubcategoryIcon(subcat).content" />
+                                            <div v-else class="w-5 h-5 rounded flex items-center justify-center text-xs font-medium text-white shrink-0"
+                                                :style="{ backgroundColor: getSubcategoryIcon(subcat).color }">
+                                                {{ getSubcategoryIcon(subcat).letter }}
+                                            </div>
+                                            <span class="text-small truncate">{{ subcat.name }}</span>
+                                        </Link>
+                                    </div>
+                                    <!-- Grandchildren: clickable with direct slug -->
+                                    <div v-if="expandedSubcategories.has(subcat.id)" class="pl-6 border-l border-gray-100 ml-2">
+                                        <Link
+                                            v-for="grandchild in subcat.children"
+                                            :key="grandchild.id"
+                                            :href="categoryHref(grandchild.slug ?? '', grandchild.slug_for_url)"
+                                            class="flex items-center gap-2 pl-2 pr-2 py-1 transition-colors"
+                                            :class="[
+                                                isGrandchildActive(grandchild, subcat.slug)
+                                                    ? 'bg-gray-50 border-l-2 border-orange text-orange'
+                                                    : 'text-black-light hover:bg-gray-50',
+                                            ]"
+                                        >
+                                            <div v-if="getSubcategoryIcon(grandchild).type === 'html'" class="w-4 h-4 rounded flex items-center justify-center shrink-0 [&_svg]:w-2.5 [&_svg]:h-2.5"
+                                                v-html="getSubcategoryIcon(grandchild).content" />
+                                            <div v-else class="w-4 h-4 rounded flex items-center justify-center text-xs font-medium text-white shrink-0"
+                                                :style="{ backgroundColor: getSubcategoryIcon(grandchild).color }">
+                                                {{ getSubcategoryIcon(grandchild).letter }}
+                                            </div>
+                                            <span class="text-xsmall truncate">{{ grandchild.name }}</span>
+                                        </Link>
+                                    </div>
+                                </template>
+                                <!-- Subcategory without children: clickable link with direct slug -->
+                                <Link
                                     v-else
-                                    class="w-5 h-5 rounded flex items-center justify-center text-xs font-medium text-white shrink-0"
-                                    :style="{ backgroundColor: getSubcategoryIcon(subcat).color }"
+                                    :href="categoryHref(subcat.slug ?? '', subcat.slug_for_url)"
+                                    class="flex items-center gap-2 pl-4 pr-2 py-1.5 transition-colors"
+                                    :class="[
+                                        isSubcategoryActive(subcat, category.slug)
+                                            ? 'bg-gray-50 border-l-2 border-orange text-orange'
+                                            : 'text-black-light hover:bg-gray-50',
+                                    ]"
                                 >
-                                    {{ getSubcategoryIcon(subcat).letter }}
-                                </div>
-                                <span class="text-small truncate">{{ subcat.name }}</span>
-                            </Link>
+                                    <div v-if="getSubcategoryIcon(subcat).type === 'html'"
+                                        class="w-5 h-5 rounded flex items-center justify-center shrink-0 [&_svg]:w-3 [&_svg]:h-3"
+                                        v-html="getSubcategoryIcon(subcat).content" />
+                                    <div v-else
+                                        class="w-5 h-5 rounded flex items-center justify-center text-xs font-medium text-white shrink-0"
+                                        :style="{ backgroundColor: getSubcategoryIcon(subcat).color }">
+                                        {{ getSubcategoryIcon(subcat).letter }}
+                                    </div>
+                                    <span class="text-small truncate">{{ subcat.name }}</span>
+                                </Link>
+                            </template>
                         </div>
                     </div>
 
-                    <!-- Parent category without children -->
-                    <Link
+                    <!-- Parent category without children: still not clickable (parent node only) -->
+                    <div
                         v-else
-                        :href="categoryHref(category.slug ?? '')"
                         class="flex items-center gap-3 px-2 py-2 transition-colors"
-                        :class="{ 'bg-gray-50': isCategoryActive(category.slug) }"
+                        :class="{ 'bg-gray-50 border-l-2 border-orange': isCategoryActive(category.slug, category.slug_for_url) }"
                     >
                         <div
                             v-if="getCategoryIcon(category).type === 'html'"
@@ -267,11 +364,11 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                         </div>
                         <span
                             class="text-normal text-black-light truncate"
-                            :class="{ 'text-orange font-medium': isCategoryActive(category.slug) }"
+                            :class="{ 'text-orange font-medium': isCategoryActive(category.slug, category.slug_for_url) }"
                         >
                             {{ category.name }}
                         </span>
-                    </Link>
+                    </div>
                 </div>
             </template>
         </nav>

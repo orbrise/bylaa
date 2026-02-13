@@ -363,14 +363,11 @@ const submit = async () => {
       formData.append('color', form.value.color)
     }
     
-    // Add icon (SVG code)
-    if (form.value.icon && !form.value.icon_file) {
-      formData.append('icon', form.value.icon)
-    }
-    
-    // Add icon file if selected
+    // Add icon: file upload, or current value (empty string = clear icon)
     if (form.value.icon_file) {
       formData.append('icon_file', form.value.icon_file)
+    } else {
+      formData.append('icon', form.value.icon ?? '')
     }
     
     // Add thumb image if selected

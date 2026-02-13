@@ -275,8 +275,8 @@ const submit = () => {
   
   if (form.icon_file) {
     formData.append('icon_file', form.icon_file)
-  } else if (form.icon) {
-    formData.append('icon', form.icon)
+  } else {
+    formData.append('icon', form.icon ?? '')
   }
   
   if (form.thumb_image) {

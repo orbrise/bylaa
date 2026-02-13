@@ -367,13 +367,11 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - always save SVG XML code
+        // Handle icon: new file, request value, or clear when empty
         if ($request->hasFile('icon_file')) {
-            // Read SVG file content and save as XML code
-            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
-            $data['icon'] = $svgContent;
-        } elseif ($request->filled('icon')) {
-            $data['icon'] = $request->input('icon');
+            $data['icon'] = file_get_contents($request->file('icon_file')->getRealPath());
+        } else {
+            $data['icon'] = $request->input('icon') ?: null;
         }
 
         // Handle thumb_image upload
@@ -477,13 +475,12 @@ class AdminCategoryController extends Controller
             'color' => $validated['color'] ?? null,
         ];
 
-        // Handle icon - always save SVG XML code
+        // Handle icon: new file, request value, or clear when empty
         if ($request->hasFile('icon_file')) {
-            // Read SVG file content and save as XML code
-            $svgContent = file_get_contents($request->file('icon_file')->getRealPath());
-            $data['icon'] = $svgContent;
-        } elseif ($request->filled('icon')) {
-            $data['icon'] = $request->input('icon');
+            $data['icon'] = file_get_contents($request->file('icon_file')->getRealPath());
+        } else {
+            // Always set from request so clearing the field persists (empty = null)
+            $data['icon'] = $request->input('icon') ?: null;
         }
 
         // Handle thumb_image upload
