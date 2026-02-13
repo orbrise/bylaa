@@ -390,6 +390,9 @@
     .border-gray-light {
         border-color: #dddddd;
     }
+    .bgc-lighter-gray {
+        background-color: #F9FAFC;
+    }
 
     .border-gray-normal {
         border-color: #d9d9d9;

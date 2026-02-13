@@ -1,6 +1,6 @@
 <template>
     <Teleport to="body">
-        <div v-if="open" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4"
+        <div v-if="open" class="hidden md:flex fixed inset-0 z-[9999] items-center justify-center bg-black/50 p-4"
             @click.self="$emit('close')">
             <div class="relative w-full max-w-sm rounded-3xl bg-white">
                 <!-- Modal Header -->

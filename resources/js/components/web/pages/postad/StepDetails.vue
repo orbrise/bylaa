@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { computed, watch, onMounted } from 'vue';
+import { computed, watch, onMounted, onUnmounted, ref } from 'vue';
 import { useSweetAlert } from '@/composables/useSweetAlert';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
+
+const { isMobile } = useDeviceDetection();
+
+// Track which dropdown is open (mobile only)
+const openDropdownSlug = ref<string | null>(null);
 
 interface CustomField {
     id: number;
@@ -81,6 +87,25 @@ const updateAttribute = (slug: string, value: any) => {
         ...localData.value,
         attributes: newAttributes
     });
+    // Close dropdown after selection
+    openDropdownSlug.value = null;
+};
+
+// Toggle dropdown for mobile
+const toggleDropdown = (slug: string) => {
+    if (openDropdownSlug.value === slug) {
+        openDropdownSlug.value = null;
+    } else {
+        openDropdownSlug.value = slug;
+    }
+};
+
+// Close dropdown when clicking outside
+const handleClickOutside = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.mobile-dropdown-container')) {
+        openDropdownSlug.value = null;
+    }
 };
 
 // Validation function to check for missing required fields
@@ -102,7 +127,7 @@ const validateRequiredFields = (): boolean => {
     // Check required custom fields
     if (props.customFields && props.customFields.length > 0) {
         const requiredFields = props.customFields.filter(field => field.is_required);
-        
+
         requiredFields.forEach(customField => {
             const value = localData.value.attributes[customField.slug];
             let isValid = false;
@@ -157,6 +182,12 @@ onMounted(() => {
             phoneNumber: props.userPhoneNumber
         });
     }
+    // Add click outside listener for mobile dropdowns
+    document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
 });
 
 // Watch for user phone number changes
@@ -174,7 +205,7 @@ watch(() => props.userPhoneNumber, (newPhone) => {
     <div class="space-y-4">
         <!-- Header -->
         <div class="flex items-center gap-2">
-            <div class="rounded-full bgc-blue p-1">
+            <div v-if="!isMobile" class="rounded-full bgc-blue p-1">
                 <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
                 </svg>
@@ -184,7 +215,7 @@ watch(() => props.userPhoneNumber, (newPhone) => {
         </div>
 
         <!-- Tip Banner -->
-        <div class="rounded-md bg-green-50 p-2">
+        <div v-if="!isMobile" class="rounded-md bg-green-50 p-2">
             <div class="flex items-center gap-1">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path fill-rule="evenodd" clip-rule="evenodd"
@@ -204,11 +235,11 @@ watch(() => props.userPhoneNumber, (newPhone) => {
              <div class="space-y-1">
                 <label class="block text-small text-gray-dark">Price<span class="text-red-500">*</span></label>
                 <div class="relative">
-                    <input 
-                        :value="localData.price" 
+                    <input
+                        :value="localData.price"
                         @input="updatePrice(($event.target as HTMLInputElement).value)"
-                        type="text" 
-                        placeholder="AED Price" 
+                        type="text"
+                        placeholder="AED Price"
                         required
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
@@ -218,16 +249,16 @@ watch(() => props.userPhoneNumber, (newPhone) => {
              <!-- Phone Number Field -->
              <div class="space-y-1">
                 <label class="block text-small text-gray-dark">Phone number<span class="text-red-500">* </span>  <span class="text-small text-gray-dark text-end">     &nbsp; &nbsp; &nbsp; This phone number will be shown on your ad.</span></label>
-                <input 
-                    :value="localData.phoneNumber" 
+                <input
+                    :value="localData.phoneNumber"
                     @input="updatePhoneNumber(($event.target as HTMLInputElement).value)"
-                    type="tel" 
-                    :placeholder="props.userPhoneNumber ? props.userPhoneNumber : 'Phone number'" 
+                    type="tel"
+                    :placeholder="props.userPhoneNumber ? props.userPhoneNumber : 'Phone number'"
                     required
                     class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
             </div>
 
-          
+
 
             <!-- Custom Fields Loop (First) -->
             <template v-if="customFields && customFields.length > 0">
@@ -262,22 +293,53 @@ watch(() => props.userPhoneNumber, (newPhone) => {
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
 
                     <!-- Select Dropdown -->
-                    <div v-else-if="customField.type === 'select' && customField.options" class="relative">
-                        <select :value="localData.attributes[customField.slug] || ''"
-                            @change="updateAttribute(customField.slug, ($event.target as HTMLSelectElement).value)"
-                            :required="customField.is_required"
-                            class="w-full appearance-none rounded-sm border border-gray-normal bg-white px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                            <option value="">{{ customField.help_text || `Select ${customField.name}` }}</option>
-                            <option v-for="option in customField.options" :key="option" :value="option">
-                                {{ option }}
-                            </option>
-                        </select>
-                        <div
-                            class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1 text-gray-500">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 9l-7 7-7-7" />
-                            </svg>
+                    <div v-else-if="customField.type === 'select' && customField.options" class="mobile-dropdown-container relative">
+                        <!-- Custom Dropdown (All Devices) -->
+                        <div class="relative">
+                            <button @click.stop="toggleDropdown(customField.slug)"
+                                type="button"
+                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-4 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <span :class="{ 'text-gray-400': !localData.attributes[customField.slug] }">
+                                    {{ localData.attributes[customField.slug] || (customField.help_text || `Select ${customField.name}`) }}
+                                </span>
+                                <svg class="h-4 w-4 text-gray-500 transition-transform shrink-0"
+                                    :class="{ 'rotate-180': openDropdownSlug === customField.slug }"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <!-- Dropdown Menu -->
+                            <Transition
+                                enter-active-class="transition-all duration-200 ease-out"
+                                enter-from-class="opacity-0 -translate-y-2"
+                                enter-to-class="opacity-100 translate-y-0"
+                                leave-active-class="transition-all duration-150 ease-in"
+                                leave-from-class="opacity-100 translate-y-0"
+                                leave-to-class="opacity-0 -translate-y-2"
+                            >
+                                <div v-if="openDropdownSlug === customField.slug"
+                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-y-auto">
+                                    <button
+                                        v-if="customField.help_text || `Select ${customField.name}`"
+                                        @click.stop="updateAttribute(customField.slug, '')"
+                                        type="button"
+                                        class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
+                                        :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
+                                        {{ customField.help_text || `Select ${customField.name}` }}
+                                    </button>
+                                    <button
+                                        v-for="option in customField.options"
+                                        :key="option"
+                                        @click.stop="updateAttribute(customField.slug, option)"
+                                        type="button"
+                                        class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
+                                        :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === option }">
+                                        {{ option }}
+                                    </button>
+                                </div>
+                            </Transition>
                         </div>
                     </div>
 
@@ -295,17 +357,17 @@ watch(() => props.userPhoneNumber, (newPhone) => {
                 </div>
             </template>
 
-           
+
 
 
             <!-- Website Field (Full Width) -->
             <div class="space-y-1 md:col-span-2">
                 <label class="block text-small text-gray-dark">Website</label>
                 <div class="relative">
-                    <input 
-                        :value="localData.website" 
+                    <input
+                        :value="localData.website"
                         @input="updateWebsite(($event.target as HTMLInputElement).value)"
-                        type="url" 
+                        type="url"
                         placeholder="Website"
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <button v-if="localData.website" @click="updateWebsite('')"

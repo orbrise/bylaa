@@ -162,8 +162,7 @@ const tags = computed(() => {
         </div>
 
         <!-- Content Section (Bottom) -->
-
-        <div class="p-6 bg-[#F5F8FC]">
+        <div>
             <div class="flex gap-6 items-center m-auto">
                 <!-- Title -->
                 <h3 class="text-normal md:text-large font-medium text-black-light">

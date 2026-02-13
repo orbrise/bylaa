@@ -86,7 +86,6 @@ const getSoftColor = (color: string) => {
                     {{ showAllCategories ? 'Show less' : 'See all' }}
                 </button>
             </div>
-
             <!-- Categories Grid -->
             <div class="grid grid-cols-4 gap-y-6 gap-x-6">
                 <Link v-for="category in visibleCategories" :key="category.id" :href="route('listing', { slug: category.slug })"

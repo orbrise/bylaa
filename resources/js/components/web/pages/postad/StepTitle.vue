@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AdVisibilityScore from './AdVisibilityScore.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Props {
     modelValue: string;
@@ -12,6 +13,8 @@ const props = withDefaults(defineProps<Props>(), {
     isCompleted: false,
     showVisibilityScore: true,
 });
+
+const { isMobile } = useDeviceDetection();
 
 const emit = defineEmits<{
     'update:modelValue': [value: string];
@@ -29,14 +32,14 @@ const isInputEmpty = computed(() => {
 // Calculate visibility score based on character length
 const calculateScore = computed(() => {
     const length = value.value.trim().length;
-    
+
     // Score calculation based on character length:
     // 0-10: very low (0-20 points)
     // 10-20: low (20-40 points)
     // 20-40: medium (40-60 points)
     // 40-60: high (60-80 points)
     // 60+: very high (80-100 points)
-    
+
     if (length >= 60) {
         return 90; // Very high
     } else if (length >= 40) {
@@ -48,7 +51,7 @@ const calculateScore = computed(() => {
     } else if (length > 0) {
         return 10; // Very low
     }
-    
+
     return 0;
 });
 </script>
@@ -57,8 +60,8 @@ const calculateScore = computed(() => {
     <div class="space-y-2 pt-5">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
-                <div class="flex h-7 w-7 items-center justify-center rounded-full"
-                    :class="isCompleted ? 'bgc-green text-white' : isInputEmpty ? 'bgc-gray-lighter text-gray-400' : 'bgc-blue text-white'">
+                <div v-if="!isMobile" class="flex h-7 w-7 items-center justify-center rounded-full"
+                    :class="isCompleted ? 'bgc-green text-white' : isInputEmpty ? 'bgc-gray-lighter text-gray-400  ' : 'bgc-blue text-white'">
                     <!-- Empty state SVG -->
                     <svg v-if="isInputEmpty" width="36" height="36" viewBox="0 0 36 36" fill="none"
                         xmlns="http://www.w3.org/2000/svg">
@@ -69,7 +72,7 @@ const calculateScore = computed(() => {
                             fill="white" />
                     </svg>
                     <!-- Writing state SVG (tick) -->
-                    <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg v-else class="h-4 w-4 " fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                     </svg>
                 </div>

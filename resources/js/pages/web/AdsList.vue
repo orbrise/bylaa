@@ -5,6 +5,8 @@ import AdListing from '@/components/web/pages/category/AdListing.vue';
 import PackageAdsSection from '@/components/web/pages/category/PackageAdsSection.vue';
 import PostAdCtaSection from '@/components/web/pages/category/PostAdCtaSection.vue';
 import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue';
+import CategoryFiltersMobile from '@/components/web/pages/category/CategoryFiltersMobile.vue';
+import CategoryMobileHeader from '@/components/web/pages/category/CategoryMobileHeader.vue';
 import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
 import { computed, ref } from 'vue';
@@ -13,6 +15,7 @@ import type { Ad, AdCategory, Pagination } from '@/types';
 import CategoryDescription from '@/components/web/CategoryDescription.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
 import SpotlightSpace from '@/components/web/pages/account/SpotlightSpace.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface SpotlightItem {
     id: number;
@@ -134,11 +137,18 @@ const hasPackageAds = computed(() => {
 const page = usePage();
 const isPremium = computed(() => (page.props.auth as { isPremium?: boolean })?.isPremium ?? false);
 
+const showNotificationModal = ref(true);
+
+// Device detection for mobile UI
+const { isMobile } = useDeviceDetection(768);
 </script>
 
 
 <template>
     <WebLayout>
+        <!-- Mobile Header - Only visible on mobile -->
+        <CategoryMobileHeader v-if="isMobile" :category-name="categoryName" />
+
         <div class="flex ">
             <!-- Sidebar - Full Left Side -->
             <aside class="hidden lg:block w-80 shrink-0  bg-white">
@@ -151,7 +161,7 @@ const isPremium = computed(() => (page.props.auth as { isPremium?: boolean })?.i
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto pl-0 md:pl-4 py-4">
+                <div class="container mx-auto pl-0 md:pl-4 py-4" :class="{ 'pt-16': isMobile }">
                     <!-- Breadcrumb -->
                     <!-- <WebBreadcrumb v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
                         :items="props.breadcrumbs" /> -->
@@ -182,11 +192,11 @@ const isPremium = computed(() => (page.props.auth as { isPremium?: boolean })?.i
                         />
                     </div>
 
-                    <!-- Package ads (Top, Premium, Gallery) - category pages only -->
-                    <PackageAdsSection v-if="category && hasPackageAds" :package-ads="packageAds" :view-type="viewType" class="mb-6" />
+                    <!-- Package ads (Top, Premium, Gallery) - category pages only - Desktop only -->
+                    <PackageAdsSection v-if="category && hasPackageAds && !isMobile" :package-ads="packageAds" :view-type="viewType" class="mb-6" />
 
-                    <!-- Post Ad CTA (between package ads and normal ads) -->
-                    <PostAdCtaSection v-if="category" :category="category" :category-name="categoryName" :categories="categories" class="mb-6" />
+                    <!-- Post Ad CTA (between package ads and normal ads) - Desktop only -->
+                    <PostAdCtaSection v-if="category && !isMobile" :category="category" :category-name="categoryName" :categories="categories" class="mb-6" />
 
                     <!-- Normal ads with pagination -->
                     <AdListing
@@ -199,6 +209,7 @@ const isPremium = computed(() => (page.props.auth as { isPremium?: boolean })?.i
                         :pagination="pagination"
                         :view-type="viewType"
                         :show-post-ad-cta="!category"
+                        :is-mobile="isMobile"
                     />
                 </div>
             </div>

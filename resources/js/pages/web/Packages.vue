@@ -112,60 +112,102 @@
                     <div v-for="pkg in simplePackages" :key="pkg.id"
                         class="relative rounded-lg p-[1.5px] transition-all"
                         :style="{ background: getSimplePackageGradient(pkg) }">
-                        <div class="h-full rounded-[7px] bg-white px-4 pt-4 pb-6 dark:bg-white/3">
-                            <!-- Icon & Title -->
-                            <div class="mb-3 flex items-center gap-2">
-                                <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
-                                    :style="{ background: getSimplePackageIconBackground(pkg) }">
-
-                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                        class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
-                                    <span v-else class="text-sm font-semibold flex items-center justify-center">{{
-                                        pkg.title.charAt(0).toUpperCase() }}</span>
-                                </div>
-                                <h3 class="text-normal font-medium text-black-light dark:text-white/90">
-                                    {{ pkg.title }}
-                                </h3>
-                            </div>
-
-                            <!-- Description -->
-                            <p v-if="pkg.short_description" class="mb-3 text-small text-gray-normal dark:text-gray-400">
-                                {{ pkg.short_description }}
-                            </p>
-
-
-
-                            <!-- Package Options (Radio Buttons) -->
-                            <div v-if="pkg.options && pkg.options.length > 0" class="space-y-4">
-                                <label v-for="option in pkg.options" :key="option.id"
-                                    class="flex cursor-pointer items-center justify-between rounded-xs border border-gray-normal px-3 py-2 transition-all hover:border-brand-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-white/5"
-                                    :class="{ 'border-brand-500 bg-brand-50 dark:bg-brand-500/10': selectedOptions[pkg.id] === option.id }">
-                                    <div class="flex items-center gap-1">
-                                        <input type="radio" :name="`package-${pkg.id}`" :value="option.id"
-                                            :checked="selectedOptions[pkg.id] === option.id"
-                                            @change="handleOptionChange(pkg.id, option.id)" class="sr-only" />
-                                        <div :class="[
-                                            'custom-check-indicator',
-                                            { 'active': selectedOptions[pkg.id] === option.id }
-                                        ]">
-                                            <svg v-if="selectedOptions[pkg.id] === option.id" width="12" height="8"
-                                                viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M1 4.5L4.5 8L11 1" stroke="white" stroke-width="2.5"
-                                                    stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
-                                        </div>
-                                        <span class="text-xsmall text-black-light dark:text-white/90">
-                                            {{ option.formatted_duration }}
-                                        </span>
+                        <div class="h-full rounded-[7px] bg-white dark:bg-white/3">
+                            <!-- Mobile: Collapsed Header (Icon, Title, Arrow) -->
+                            <button
+                                @click="toggleCard(pkg.id)"
+                                class="md:hidden w-full flex items-center justify-between px-4 py-3"
+                            >
+                                <div class="flex items-center gap-2 flex-1">
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
+                                        :style="{ background: getSimplePackageIconBackground(pkg) }">
+                                        <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                            class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
+                                        <span v-else class="text-sm font-semibold flex items-center justify-center">{{
+                                            pkg.title.charAt(0).toUpperCase() }}</span>
                                     </div>
-                                    <span class="text-xsmall font-medium text-black-light dark:text-white/90">
-                                        {{ option.formatted_price }}
-                                    </span>
-                                </label>
+                                    <h3 class="text-normal font-medium text-black-light dark:text-white/90">
+                                        {{ pkg.title }}
+                                    </h3>
+                                </div>
+                                <svg
+                                    class="w-5 h-5 text-gray-500 transition-transform shrink-0"
+                                    :class="{ 'rotate-180': expandedCards[pkg.id] }"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <!-- Desktop: Always visible header -->
+                            <div class="hidden md:block px-4 pt-4 pb-0">
+                                <div class="mb-3 flex items-center gap-2">
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
+                                        :style="{ background: getSimplePackageIconBackground(pkg) }">
+                                        <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                            class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
+                                        <span v-else class="text-sm font-semibold flex items-center justify-center">{{
+                                            pkg.title.charAt(0).toUpperCase() }}</span>
+                                    </div>
+                                    <h3 class="text-normal font-medium text-black-light dark:text-white/90">
+                                        {{ pkg.title }}
+                                    </h3>
+                                </div>
                             </div>
-                            <div v-else class="text-sm text-gray-500 dark:text-gray-400">
-                                No options available
-                            </div>
+
+                            <!-- Content (Collapsible on mobile, always visible on desktop) -->
+                            <Transition
+                                enter-active-class="transition-all duration-200 ease-out"
+                                enter-from-class="opacity-0 max-h-0"
+                                enter-to-class="opacity-100 max-h-[1000px]"
+                                leave-active-class="transition-all duration-200 ease-in"
+                                leave-from-class="opacity-100 max-h-[1000px]"
+                                leave-to-class="opacity-0 max-h-0"
+                            >
+                                <div
+                                    v-show="expandedCards[pkg.id] || !isMobile"
+                                    class="px-4 pb-6 overflow-hidden"
+                                >
+                                    <!-- Description -->
+                                    <p v-if="pkg.short_description" class="mb-3 text-small text-gray-normal dark:text-gray-400">
+                                        {{ pkg.short_description }}
+                                    </p>
+
+                                    <!-- Package Options (Radio Buttons) -->
+                                    <div v-if="pkg.options && pkg.options.length > 0" class="space-y-4">
+                                        <label v-for="option in pkg.options" :key="option.id"
+                                            class="flex cursor-pointer items-center justify-between rounded-xs border border-gray-normal px-3 py-2 transition-all hover:border-brand-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-white/5"
+                                            :class="{ 'border-brand-500 bg-brand-50 dark:bg-brand-500/10': selectedOptions[pkg.id] === option.id }">
+                                            <div class="flex items-center gap-1">
+                                                <input type="radio" :name="`package-${pkg.id}`" :value="option.id"
+                                                    :checked="selectedOptions[pkg.id] === option.id"
+                                                    @change="handleOptionChange(pkg.id, option.id)" class="sr-only" />
+                                                <div :class="[
+                                                    'custom-check-indicator',
+                                                    { 'active': selectedOptions[pkg.id] === option.id }
+                                                ]">
+                                                    <svg v-if="selectedOptions[pkg.id] === option.id" width="12" height="8"
+                                                        viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M1 4.5L4.5 8L11 1" stroke="white" stroke-width="2.5"
+                                                            stroke-linecap="round" stroke-linejoin="round" />
+                                                    </svg>
+                                                </div>
+                                                <span class="text-xsmall text-black-light dark:text-white/90">
+                                                    {{ option.formatted_duration }}
+                                                </span>
+                                            </div>
+                                            <span class="text-xsmall font-medium text-black-light dark:text-white/90">
+                                                {{ option.formatted_price }}
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <div v-else class="text-sm text-gray-500 dark:text-gray-400">
+                                        No options available
+                                    </div>
+                                </div>
+                            </Transition>
                         </div>
                     </div>
                 </div>
@@ -256,8 +298,15 @@
 
 
 
-            <!-- Boost Packages Modal -->
+            <!-- Boost Packages Modal (Desktop/Tablet) -->
             <BoostPackagesModal :open="showBoostModal" :selected-package-title="selectedPackageTitle"
+                :boost-packages="props.boostPackages" :selected-boost-packages="selectedBoostPackages"
+                :total-price="modalTotalPrice" :default-currency="props.defaultCurrency"
+                :validation-errors="validationErrors" :loading="isModalLoading" @close="closeBoostModal"
+                @toggle-boost="toggleBoostPackage" @proceed="proceedWithPackages" />
+
+            <!-- Boost Packages (Mobile) -->
+            <BoostPackages :open="showBoostModal" :selected-package-title="selectedPackageTitle"
                 :boost-packages="props.boostPackages" :selected-boost-packages="selectedBoostPackages"
                 :total-price="modalTotalPrice" :default-currency="props.defaultCurrency"
                 :validation-errors="validationErrors" :loading="isModalLoading" @close="closeBoostModal"
@@ -274,12 +323,15 @@ import { useRoute } from '@/composables/useRoute'
 import { useSweetAlert } from '@/composables/useSweetAlert'
 import AdSummary from '@/components/web/pages/packages/AdSummary.vue'
 import BoostPackagesModal from '@/components/web/pages/packages/BoostPackagesModal.vue'
+import BoostPackages from '@/components/web/pages/postad/BoostPackages.vue'
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute()
 const { success, error, toast } = useSweetAlert()
+const { isMobile } = useDeviceDetection();
 
 interface Ad {
     id: number
@@ -404,6 +456,14 @@ const selectedPackageTitle = ref('Package')
 const showAttentionModal = ref(false)
 const validationErrors = ref<string[]>([])
 const loadingPackageId = ref<number | null>(null);
+
+// Track expanded cards on mobile
+const expandedCards = ref<Record<number, boolean>>({});
+
+// Toggle card expansion on mobile
+const toggleCard = (pkgId: number) => {
+    expandedCards.value[pkgId] = !expandedCards.value[pkgId];
+};
 
 // Helper functions for price calculation (must be defined before watch)
 

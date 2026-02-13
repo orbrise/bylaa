@@ -31,7 +31,7 @@ const categories = computed(() => {
 <template>
     <!-- Mobile Category Navbar - Only visible on mobile -->
     <div class="md:hidden bg-white">
-        <div class="px-4 py-3">
+        <div class=" py-2">
             <!-- Horizontal Scrollable Category List -->
             <div class="flex gap-2 overflow-x-auto scrollbar-hide">
                 <Link v-for="category in categories" :key="category.id"

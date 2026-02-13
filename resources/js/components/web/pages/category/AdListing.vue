@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AdCard from './AdCard.vue';
+import AdCardMobile from './AdCardMobile.vue';
 import AdCardImg from './AdCardImg.vue';
 import AdCardDetails from './AdCardDetails.vue';
 import PostAdCtaSection from './PostAdCtaSection.vue';
@@ -22,6 +23,7 @@ interface Props {
     pagination?: Pagination;
     viewType?: ViewType;
     showPostAdCta?: boolean;
+    isMobile?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -29,6 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
     pagination: undefined,
     viewType: 'with-image',
     showPostAdCta: true,
+    isMobile: false,
 });
 
 // Format ads for display
@@ -122,31 +125,43 @@ const formatDate = (dateString: string): string => {
     <div>
         <!-- Ads List -->
         <div v-if="formattedAds.length > 0" class="space-y-4">
-            <!-- No Image View -->
-            <template v-if="viewType === 'no-image'">
-                <AdCard
-                    v-for="ad in formattedAds"
+            <!-- Mobile View - Always use AdCardMobile for mobile -->
+            <template v-if="isMobile">
+                <AdCardMobile
+                    v-for="ad in formattedAds.slice(0, 3)"
                     :key="ad.id"
                     :ad="ad"
                 />
             </template>
 
-            <!-- With Image View -->
-            <template v-else-if="viewType === 'with-image'">
-                <AdCardImg
-                    v-for="ad in formattedAds"
-                    :key="ad.id"
-                    :ad="ad"
-                />
-            </template>
+            <!-- Desktop Views -->
+            <template v-else>
+                <!-- No Image View -->
+                <template v-if="viewType === 'no-image'">
+                    <AdCard
+                        v-for="ad in formattedAds"
+                        :key="ad.id"
+                        :ad="ad"
+                    />
+                </template>
 
-            <!-- Details View -->
-            <template v-else-if="viewType === 'details'">
-                <AdCardDetails
-                    v-for="ad in formattedAds"
-                    :key="ad.id"
-                    :ad="ad"
-                />
+                <!-- With Image View -->
+                <template v-else-if="viewType === 'with-image'">
+                    <AdCardImg
+                        v-for="ad in formattedAds"
+                        :key="ad.id"
+                        :ad="ad"
+                    />
+                </template>
+
+                <!-- Details View -->
+                <template v-else-if="viewType === 'details'">
+                    <AdCardDetails
+                        v-for="ad in formattedAds"
+                        :key="ad.id"
+                        :ad="ad"
+                    />
+                </template>
             </template>
         </div>
         <div v-else class="text-center py-12">

@@ -15,8 +15,14 @@ import StepDetails from '@/components/web/pages/postad/StepDetails.vue';
 import StepAddress from '@/components/web/pages/postad/StepAddress.vue';
 import StepReview from '@/components/web/pages/postad/StepReview.vue';
 import StepNavigation from '@/components/web/pages/postad/StepNavigation.vue';
+import PostAdMobileHeader from '@/components/web/pages/postad/PostAdMobileHeader.vue';
+import PostAdProgressBar from '@/components/web/pages/postad/PostAdProgressBar.vue';
+import AdVisibilityScoreMobile from '@/components/web/pages/postad/AdVisibilityScoreMobile.vue';
+import AdPreview from '@/components/web/pages/postad/AdPreview.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
+const { isMobile } = useDeviceDetection();
 const page = usePage();
 const { toast } = useSweetAlert();
 
@@ -1156,6 +1162,38 @@ const reloadPage = () => {
     }
 };
 
+// Save draft - saves all current data
+const saveDraft = async () => {
+    try {
+        // Save all steps that have data
+        const stepsToSave = [];
+
+        if (formData.value.title) stepsToSave.push(1);
+        if (formData.value.category) stepsToSave.push(2);
+        if (formData.value.description) stepsToSave.push(3);
+        if (formData.value.uploadedImages && formData.value.uploadedImages.length > 0) stepsToSave.push(4);
+        if (formData.value.price || formData.value.phoneNumber || formData.value.website ||
+            formData.value.condition || Object.keys(formData.value.attributes || {}).length > 0) stepsToSave.push(5);
+        if (formData.value.address || formData.value.city || formData.value.postalCode ||
+            formData.value.country_id || formData.value.state_id) stepsToSave.push(6);
+
+        // Save all applicable steps
+        for (const step of stepsToSave) {
+            await saveStepToSession(step);
+        }
+
+        // Also save current step if not already saved
+        if (!stepsToSave.includes(currentStep.value)) {
+            await saveStepToSession(currentStep.value);
+        }
+
+        toast('Draft saved successfully', 'success');
+    } catch (error) {
+        console.error('Failed to save draft:', error);
+        toast('Failed to save draft', 'error');
+    }
+};
+
 // Discard ad draft
 const discardAd = async () => {
     if (!confirm('Are you sure you want to discard this ad? All your progress will be lost.')) {
@@ -1207,9 +1245,12 @@ const discardAd = async () => {
 
 <template>
     <WebLayout :show-navbar="false" :show-search="false">
+        <template #mobile-header>
+            <PostAdMobileHeader @save-draft="saveDraft" />
+        </template>
         <div class="container myboxpd mx-auto">
-            <!-- Header -->
-            <div class="mb-1 grid grid-cols-3 items-center mt-4 pe-6">
+            <!-- Header - Desktop/Tablet Only -->
+            <div v-if="!isMobile" class="mb-1 grid grid-cols-3 items-center mt-4  pe-6 ">
                 <div></div>
                 <h1 class="justify-self-center text-xxlarge font-medium text-black-light">Post ad</h1>
                 <div class="flex items-center justify-end gap-3">
@@ -1235,9 +1276,22 @@ const discardAd = async () => {
             </div>
 
             <!-- Form Content -->
-            <div class="  bg-white px-6 ">
-                <!-- Previous Steps Summary -->
-                <PreviousStepsSummary v-if="currentStep > 1" :completed-steps="completedStepsSummary"
+            <div class="bg-white md:px-6 pb-10 ">
+                <!-- Progress Bar -->
+                <PostAdProgressBar :current-step="currentStep" :total-steps="steps.length" />
+
+                <!-- Ad Visibility Score Mobile -->
+                <AdVisibilityScoreMobile
+                    :title="formData.title"
+                    :description="formData.description"
+                    :images-count="formData.uploadedImages.length"
+                    :price="formData.price"
+                    :phone-number="formData.phoneNumber"
+                    :address="formData.address"
+                />
+
+                <!-- Previous Steps Summary (Tablet/Desktop Only) -->
+                <PreviousStepsSummary v-if="currentStep > 1 && !isMobile" :completed-steps="completedStepsSummary"
                     @edit-step="goToStep" />
 
                 <!-- Step Components -->
@@ -1266,6 +1320,25 @@ const discardAd = async () => {
 
                 <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)"
                     :google-place-api-key="props.googlePlaceApiKey" :countries="props.countries" />
+
+                <!-- Ad Preview (Mobile Only) -->
+                <AdPreview v-if="currentStep === 7 && isMobile" :preview-data="{
+                    title: formData.title,
+                    categoryPath: formData.categoryPath,
+                    description: formData.description,
+                    uploadedImages: formData.uploadedImages,
+                    price: formData.price,
+                    phoneNumber: formData.phoneNumber,
+                    website: formData.website,
+                    condition: formData.condition,
+                    canShip: formData.canShip,
+                    shippingCost: formData.shippingCost,
+                    address: formData.address,
+                    city: formData.city,
+                    postalCode: formData.postalCode,
+                    attributes: formData.attributes,
+                    customFields: categoryCustomFields,
+                }" />
 
                 <!-- <StepReview v-if="currentStep === 7" :review-data="{
                     title: formData.title,

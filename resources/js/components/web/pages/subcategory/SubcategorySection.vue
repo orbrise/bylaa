@@ -88,17 +88,16 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
         </div>
 
         <!-- Mobile View - Visible only on mobile -->
-        <div v-if="subcategories.length > 0" class="md:hidden mb-8 px-4">
+        <div v-if="subcategories.length > 0" class="md:hidden mb-8 ">
             <!-- Popular Subcategory Section - Only for "Cars" -->
             <template v-for="subcategory in subcategories" :key="subcategory.id">
                 <Link v-if="subcategory.name.toLowerCase() === 'cars'"
                     :href="route('listing', { slug: slugForUrl(subcategory) })"
                     class="block mb-6 relative overflow-hidden rounded-xl h-48">
                     <!-- Background Image -->
-                    <div class="absolute inset-0 h-full w-full bg-cover bg-center"
-                        :style="{
-                            backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`
-                        }">
+                    <div class="absolute inset-0 h-full w-full bg-cover bg-center" :style="{
+                        backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`
+                    }">
                     </div>
 
                     <!-- Gradient Overlay -->
@@ -107,9 +106,12 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                     <!-- Top Popular Badge -->
                     <div class="absolute top-3 right-3 bgc-yellow-dark px-4 py-1 rounded-full flex items-center gap-1">
                         <svg width="14" height="8" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8.90759 0.600006H12.5999V4.29231" stroke="#151515" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12.6 0.600006L7.38459 5.81539C7.29832 5.89996 7.18232 5.94732 7.06151 5.94732C6.94071 5.94732 6.82471 5.89996 6.73844 5.81539L4.61536 3.69231C4.52909 3.60775 4.41309 3.56038 4.29228 3.56038C4.17147 3.56038 4.05548 3.60775 3.96921 3.69231L0.599976 7.06154" stroke="#151515" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+                            <path d="M8.90759 0.600006H12.5999V4.29231" stroke="#151515" stroke-width="1.2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path
+                                d="M12.6 0.600006L7.38459 5.81539C7.29832 5.89996 7.18232 5.94732 7.06151 5.94732C6.94071 5.94732 6.82471 5.89996 6.73844 5.81539L4.61536 3.69231C4.52909 3.60775 4.41309 3.56038 4.29228 3.56038C4.17147 3.56038 4.05548 3.60775 3.96921 3.69231L0.599976 7.06154"
+                                stroke="#151515" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
 
                         <span class="text-xs text-center font-medium text-black"> Popular</span>
                     </div>

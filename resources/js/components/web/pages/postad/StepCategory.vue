@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import StepTitle from './StepTitle.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Category {
     id: number;
@@ -11,6 +12,7 @@ interface Category {
     children?: Category[];
 }
 
+const { isMobile } = useDeviceDetection();
 interface Props {
     categories: Category[];
     selectedCategory: Category | null;
@@ -58,6 +60,46 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
     const trimmedIcon = icon.trim();
     return trimmedIcon.includes('<svg') || trimmedIcon.includes('<SVG') || trimmedIcon.includes('<img') || trimmedIcon.includes('<IMG');
 };
+
+// Helper to convert color to rgba with opacity for light background variant
+const colorToRgba = (color: string, opacity: number = 0.12): string => {
+    if (!color) return `rgba(100, 100, 100, ${opacity})`;
+
+    // Handle hex colors (with or without #)
+    const hexMatch = color.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+    if (hexMatch) {
+        const r = parseInt(hexMatch[1], 16);
+        const g = parseInt(hexMatch[2], 16);
+        const b = parseInt(hexMatch[3], 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+    }
+
+    // Handle short hex colors (#abc -> #aabbcc)
+    const shortHexMatch = color.match(/^#?([a-f\d])([a-f\d])([a-f\d])$/i);
+    if (shortHexMatch) {
+        const r = parseInt(shortHexMatch[1] + shortHexMatch[1], 16);
+        const g = parseInt(shortHexMatch[2] + shortHexMatch[2], 16);
+        const b = parseInt(shortHexMatch[3] + shortHexMatch[3], 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+    }
+
+    // Handle rgb/rgba colors - extract rgb values
+    const rgbMatch = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*[\d.]+)?\)/i);
+    if (rgbMatch) {
+        const r = parseInt(rgbMatch[1]);
+        const g = parseInt(rgbMatch[2]);
+        const b = parseInt(rgbMatch[3]);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+    }
+
+    // Fallback: if color format is not recognized
+    return `rgba(100, 100, 100, ${opacity})`;
+};
+
+// Helper for soft background colors - creates a very light variant
+const getSoftColor = (color: string) => {
+    return colorToRgba(color, 0.12);
+};
 </script>
 
 <template>
@@ -67,8 +109,8 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
         <div class="mt-6">
             <div class="flex items-center gap-1 mb-1">
                 <!-- Hardcoded Edit Icon -->
-                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-blue text-white">
-                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div v-if="!isMobile" class="flex h-7 w-7 items-center justify-center rounded-full bg-blue text-white">
+                    <svg  width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="0.570988" width="35" height="35" rx="17.5" transform="rotate(0.934762 0.570988 0)"
                             fill="#237CCA" />
                         <path
@@ -77,14 +119,17 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
                     </svg>
 
                 </div>
-                <h2 class="text-normal font-medium text-black-light">
+                <h2 v-if="!isMobile" class="text-normal font-medium text-black-light">
                     Category<span class="text-orange">*</span>
+                </h2>
+                <h2 class="text-normal font-medium text-black-light">
+                    Select Category<span class="text-orange">*</span>
                 </h2>
             </div>
 
             <div class="mb-6">
-                <p class="text-gray-normal text-small mb-3">Recommended categories:</p>
-                <div class="flex flex-wrap gap-3">
+                <p class="text-gray-normal text-small ">Recommended categories:</p>
+                <div  v-if="!isMobile" class="flex flex-wrap gap-3">
                     <button type="button"
                         class="px-2 py-1 bg-white border border-grey-lightest rounded-sm text-blue text-small hover:bg-gray-50 transition-colors">
                         Education & Training
@@ -99,13 +144,38 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
 
         <!-- Main Categories -->
         <div v-if="!selectedCategory" class="space-y-4">
-            <!-- <p class="text-sm text-gray-600 mb-4">
-                Select a main category to see subcategories
-            </p> -->
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <!-- Mobile: Card-style grid layout (like MobileCategory) -->
+            <div class="grid grid-cols-2 md:hidden gap-y-6 gap-x-6  ">
                 <button v-for="category in categories" :key="category.id"
                     @click="emit('select-main-category', category)"
-                    class="flex  items-center gap-2 rounded-sm border border-grey-lightest bg-white px-2  py-1 transition-colors ">
+                    class="flex flex-col items-center group  rounded-lg p-4 border border-grey-lightest hover:border-light-purple transition-transform group-active:scale-95">
+                    <!-- Icon Container with layered backgrounds -->
+                    <div class="w-[68px] h-[68px] rounded-2xl flex items-center justify-center mb-2 relative"
+                        :style="{ backgroundColor: getSoftColor(category.color || '#f3f4f6') }">
+                        <!-- Inner vibrant color background -->
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 relative z-10"
+                            :style="{ backgroundColor: category.color || '#f3f4f6' }">
+                            <div v-if="hasValidIcon(category.icon)"
+                                class="w-9 h-9 flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5"
+                                v-html="category.icon" :style="{ color: '#ffffff' }"></div>
+                            <div v-else class="w-9 h-9 flex items-center justify-center">
+                                <span class="text-xs font-semibold text-white">{{ category.name ?
+                                    category.name.charAt(0).toUpperCase() : '' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Label -->
+                    <span class="text-xsmall font-medium text-black-dark text-center leading-tight mt-1">
+                        {{ category.name }}
+                    </span>
+                </button>
+            </div>
+
+            <!-- Desktop/Tablet: Original horizontal layout -->
+            <div class="hidden md:grid md:grid-cols-3 gap-3">
+                <button v-for="category in categories" :key="category.id"
+                    @click="emit('select-main-category', category)"
+                    class="flex items-center gap-2 rounded-sm border border-grey-lightest bg-white px-2 py-1 transition-colors">
                     <div v-if="hasValidIcon(category.icon)" class="flex items-center justify-center rounded-full p-1.5"
                         :style="{ backgroundColor: category.color || '#f3f4f6' }">
                         <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-none [&>svg]:text-white"
@@ -125,7 +195,7 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
 
         <!-- Subcategories -->
         <div v-else class="space-y-4">
-            <div class="flex items-center gap-2 mb-4">
+            <div   class="  flex items-center gap-2 mb-4">
                 <button v-if="selectedSubcategory && nestedSubcategories.length > 0"
                     @click="emit('back-to-subcategories')" class="text-blue hover:underline text-small">
                     ← Back to subcategories
@@ -183,13 +253,13 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
             </div>
 
             <!-- Show regular subcategories -->
-            <div v-else class="space-y-4 border rounded-md border-gray-light">
+            <div v-else class="space-y-4 md:border rounded-md border-gray-light">
                 <!-- <h3 class="text-lg font-semibold text-gray-900">
                     {{ selectedCategory.name }}
                 </h3> -->
-                <div class="flex items-center gap-2 bg-blue-50 p-2">
+                <div class="flex items-center gap-2 md:bg-blue-50 p-2">
                     <div v-if="hasValidIcon(selectedCategory.icon)"
-                        class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
+                     class=" hidden md:flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
                         <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-none [&>svg]:text-white"
                             v-html="selectedCategory.icon"></div>
@@ -199,7 +269,7 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
                         <span class="text-sm font-semibold text-white">{{ selectedCategory.name ?
                             selectedCategory.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
-                    <div class="flex gap-2 items-center">
+                    <div class="flex gap-2 items-center flex-wrap">
                         <span class="text-nlarge text-black-light">
                             {{ selectedCategory.name }}
                         </span>
@@ -210,19 +280,23 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
                                     d="M0.201463 9.47055L0.518683 9.78777C0.782803 10.0519 1.20576 10.0519 1.46519 9.78777L5.53982 5.71783C5.67188 5.58577 5.73523 5.41492 5.73523 5.24407C5.73523 5.07322 5.67188 4.90237 5.53982 4.77031L1.46519 0.700371C1.20107 0.436251 0.778103 0.436251 0.518683 0.700371L0.201463 1.01759C-0.0579564 1.28171 -0.0579564 1.70937 0.201463 1.96879L3.47306 5.24407L0.201463 8.51935C-0.0532565 8.78347 -0.0579564 9.20643 0.201463 9.47055Z"
                                     fill="#445F77" />
                             </svg>
+                        </span>
 
+                        <!-- Selected Subcategory Name (Mobile Only) -->
+                        <span v-if="selectedSubcategory && isMobile" class="text-small text-black-light">
+                            {{ selectedSubcategory.name }}
                         </span>
                     </div>
 
                 </div>
 
-                <div v-if="subcategories.length > 0" class="flex flex-wrap gap-2 px-2 pb-4">
+                <div v-if="subcategories.length > 0" class=" md:flex md:flex-wrap space-y-2  gap-2 px-2 pb-4">
                     <button v-for="subcat in subcategories" :key="subcat.id" @click="emit('select-subcategory', subcat)"
                         :class="[
-                            'flex items-center rounded-sm border px-4 py-2 text-center text-small transition-colors',
+                            'flex items-center rounded-lg md:rounded-sm border px-4 py-2 text-center text-small transition-colors',
                             selectedSubcategory?.id === subcat.id
-                                ? 'border-light-blue bg-blue-50 text-blue font-medium'
-                                : 'border-grey-lightest bg-white text-black-light hover:bg-gray-50',
+                                ? 'border-light-purple md:bg-blue-50  text-black-light md:text-blue   w-full md:w-auto '
+                                : 'border-grey-lightest bg-white text-black-light hover:bg-gray-50 w-full md:w-auto ',
                         ]">
                         <!-- <div v-if="subcat.icon" class="mr-2 flex items-center justify-center rounded p-1 shrink-0"
                             :style="{ backgroundColor: subcat.color || '#f3f4f6' }">
@@ -241,7 +315,7 @@ const hasValidIcon = (icon: string | undefined | null): boolean => {
         </div>
 
         <!-- Selected Category Display -->
-        <div v-if="categoryPath"
+        <div v-if="categoryPath && !isMobile"
             class="mt-4 flex items-center gap-2 rounded-md bg-green-50 border border-green-200 px-2 py-2">
             <svg class="h-5 w-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd"

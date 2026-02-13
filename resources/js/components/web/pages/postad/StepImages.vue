@@ -4,6 +4,9 @@ import { router } from '@inertiajs/vue3';
 import Swal from 'sweetalert2';
 import draggable from 'vuedraggable';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
+
+const { isMobile } = useDeviceDetection();
 
 interface UploadedImage {
     path: string;
@@ -11,6 +14,8 @@ interface UploadedImage {
     name: string;
     sort_order?: number;
 }
+
+
 
 interface Props {
     uploadedImages: UploadedImage[];
@@ -164,10 +169,10 @@ const imageScore = computed(() => {
 
 
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class=" md:flex items-center justify-between">
             <div class="flex items-center gap-1">
                 <div class="rounded-full bg-blue-100 ">
-                    <svg width="30" height="33" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg v-if="!isMobile" width="30" height="33" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="0.570312" width="35" height="35" rx="17.5" transform="rotate(0.934762 0.570312 0)"
                             fill="#237CCA" />
                         <path
@@ -177,17 +182,17 @@ const imageScore = computed(() => {
                 </div>
                 <h2 class="text-nlarge font-medium text-black-light">Images<span class="text-red-500">*</span></h2>
             </div>
-            <div class="text-small" :class="uploadedImages.length > 0 ? 'text-green' : 'text-gray-normal'">
+            <div class="text-xsmall md:text-small px-1 md:px-0 " :class="uploadedImages.length > 0 ? 'text-green' : 'text-gray-normal'">
                 {{ uploadedImages.length }}/20 images uploaded
             </div>
         </div>
 
         <!-- Upload Area -->
-        <div class="space-y-4 border border-dashed border-gray-normal p-2 ">
+        <div class="space-y-4 md:border border-dashed border-gray-normal  p-2 ">
             <!-- Hidden Input -->
             <input ref="fileInput" type="file" multiple
                 accept="image/jpeg,image/jpg,image/png,image/webp,.jpeg,.jpg,.png,.webp" @change="handleFileChange"
-                class="hidden" />
+                class="hidden  "/>
 
             <div v-if="loading" class="text-center text-sm text-gray-500">
                 Uploading images...
@@ -206,7 +211,7 @@ const imageScore = computed(() => {
                     ghost-class="opacity-50"
                 >
                     <template #item="{ element: image, index }">
-                        <div class="relative aspect-square bg-gray-100 p-2 rounded-sm group cursor-move select-none"
+                        <div class="relative aspect-square bg-gray-100 md:p-2 rounded-sm group cursor-move select-none"
                             title="Drag to reorder">
                             <!-- Main Image Badge -->
                             <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
@@ -231,48 +236,53 @@ const imageScore = computed(() => {
 
                 <!-- Add Image cell in same grid (when 1–19 images) -->
                 <div v-if="uploadedImages.length < 20 && uploadedImages.length > 0" @click="triggerUpload"
-                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
+                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-dashed border-gray-normal md:border-none hover:border-blue-300">
                 <div class="relative mb-2">
-                    <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg v-if="!isMobile" width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M27.75 16.4118C27.75 19.5118 25.345 21.8824 22.2 21.8824C19.055 21.8824 16.65 19.5118 16.65 16.4118C16.65 13.3118 19.055 10.9412 22.2 10.9412C25.345 10.9412 27.75 13.3118 27.75 16.4118ZM37 7.29412V27.3529C37 29.3588 35.335 31 33.3 31H3.7C1.665 31 0 29.3588 0 27.3529V7.29412C0 5.28824 1.665 3.64706 3.7 3.64706V1.82353H11.1V3.64706H14.8L16.65 0H27.75L29.6 3.64706H33.3C35.335 3.64706 37 5.28824 37 7.29412ZM10.175 10.9412C10.175 9.48235 8.88 8.20588 7.4 8.20588C5.92 8.20588 4.625 9.48235 4.625 10.9412C4.625 12.4 5.92 13.6765 7.4 13.6765C8.88 13.6765 10.175 12.4 10.175 10.9412ZM31.45 16.4118C31.45 11.3059 27.38 7.29412 22.2 7.29412C17.02 7.29412 12.95 11.3059 12.95 16.4118C12.95 21.5176 17.02 25.5294 22.2 25.5294C27.38 25.5294 31.45 21.5176 31.45 16.4118Z"
                             fill="#B2B9BB" />
                     </svg>
 
-                    <div class="absolute -bottom-1 -right-1 rounded-full bgc-green text-white p-0.5">
-                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="absolute -bottom-4 -right-4 md:-bottom-1 md:-right-1 rounded-full md:bg-green-500 text-white p-0.5">
+                        <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="#B2C0CE"  viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
                                 d="M12 4v16m8-8H4" />
                         </svg>
                     </div>
                 </div>
-                <span class="text-xsmall text-black-light ">Add Image</span>
+                <span v-if="!isMobile" class="text-xsmall text-black-light ">Add Image</span>
                 </div>
             </div>
 
             <!-- Show add button when no images -->
-            <div v-if="uploadedImages.length === 0" class="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
+            <div v-if="uploadedImages.length === 0" class="  grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
                 <div @click="triggerUpload"
-                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-transparent hover:border-blue-300">
+                    class="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-sm bg-gray-100 hover:bg-gray-200 transition-colors border-2 border-dashed border-gray-normal md:border-none hover:border-blue-300">
                     <div class="relative mb-2">
-                        <svg width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <svg v-if="!isMobile" width="37" height="31" viewBox="0 0 37 31" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path
                                 d="M27.75 16.4118C27.75 19.5118 25.345 21.8824 22.2 21.8824C19.055 21.8824 16.65 19.5118 16.65 16.4118C16.65 13.3118 19.055 10.9412 22.2 10.9412C25.345 10.9412 27.75 13.3118 27.75 16.4118ZM37 7.29412V27.3529C37 29.3588 35.335 31 33.3 31H3.7C1.665 31 0 29.3588 0 27.3529V7.29412C0 5.28824 1.665 3.64706 3.7 3.64706V1.82353H11.1V3.64706H14.8L16.65 0H27.75L29.6 3.64706H33.3C35.335 3.64706 37 5.28824 37 7.29412ZM10.175 10.9412C10.175 9.48235 8.88 8.20588 7.4 8.20588C5.92 8.20588 4.625 9.48235 4.625 10.9412C4.625 12.4 5.92 13.6765 7.4 13.6765C8.88 13.6765 10.175 12.4 10.175 10.9412ZM31.45 16.4118C31.45 11.3059 27.38 7.29412 22.2 7.29412C17.02 7.29412 12.95 11.3059 12.95 16.4118C12.95 21.5176 17.02 25.5294 22.2 25.5294C27.38 25.5294 31.45 21.5176 31.45 16.4118Z"
                                 fill="#B2B9BB" />
                         </svg>
 
-                        <div class="absolute -bottom-1 -right-1 rounded-full bgc-green text-white p-0.5">
-                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="absolute -bottom-4 -right-4 md:-bottom-1 md:-right-1 rounded-full  md:bg-green-500 text-white p-0.5">
+                            <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="#B2C0CE"  viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
                                     d="M12 4v16m8-8H4" />
                             </svg>
                         </div>
                     </div>
-                    <span class="text-xsmall text-black-light ">Add Image</span>
+                    <span v-if="!isMobile" class="text-xsmall text-black-light ">Add Image</span>
                 </div>
             </div>
 
         </div>
+        <!--Add Image Button Mobile-->
+        <div v-if="isMobile" class="mt-6">
+            <button @click="triggerUpload" class=" text-small  w-full rounded-md border border-light-purple text-black-light px-4 py-2.5">Add Image</button>
+        </div>
+
         <div class="mt-8">
             <AdVisibilityGuide :title="title" :description="description" :image-score="imageScore" />
         </div>

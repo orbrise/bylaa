@@ -492,7 +492,7 @@ function updateLocationPanelPosition() {
 </script>
 
 <template>
-    <div class=" w-full flex justify-center relative">
+    <div class=" w-full   flex justify-center relative">
         <!-- Click-outside overlay to close results (behind form) -->
         <div v-if="showResults" class="fixed inset-0 z-[100]" aria-hidden="true" @click="closeResults" />
         <!-- Click-outside overlay to close location panel -->

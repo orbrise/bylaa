@@ -112,7 +112,11 @@ const handleNavigate = (tab: string) => {
             <PageLoader />
         </div>
 
-        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" :hide-mobile-header="hideMobileHeader" />
+        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" :hide-mobile-header="hideMobileHeader">
+            <template #mobile-header>
+                <slot name="mobile-header" />
+            </template>
+        </WebHeader>
 
         <!-- Profile Completion Banner - Show on all pages after header -->
         <div class="w-full">

@@ -170,7 +170,9 @@ const selectCountry = (country: string) => {
         <div class="container mx-auto myboxpd py-2 md:border-b border-gray-500/20">
             <!-- Mobile Header (only visible on mobile screens) -->
             <div v-if="!hideMobileHeader" class="md:hidden">
+                <slot name="mobile-header">
                 <MobileHeader :is-menu-open="isMenuOpen" @toggle-menu="isMenuOpen = !isMenuOpen" />
+                </slot>
             </div>
 
             <!-- Desktop header (visible on md screens and above) -->
@@ -271,7 +273,7 @@ const selectCountry = (country: string) => {
             leave-active-class="transition-all duration-200 ease-in" leave-from-class="opacity-100 translate-y-0"
             leave-to-class="opacity-0 -translate-y-full">
             <div v-show="isSearchBarVisible"
-                class="border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-2 md:py-4">
+                class="search-bar-container border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-2 md:py-4">
                 <div class="container mx-auto px-4 sm:px-6 md:px-6 lg:px-18">
                     <div class="overflow-hidden transition-all duration-300 ease-in-out" :class="isSearchBarVisible
                         ? 'max-h-[120px] opacity-100'
@@ -288,3 +290,18 @@ const selectCountry = (country: string) => {
     <LoginModal :show="isLoginModalOpen" @close="closeLoginModal" @switch-to-register="switchToRegister" />
     <RegisterModal :show="isRegisterModalOpen" @close="closeRegisterModal" @switch-to-login="switchToLogin" />
 </template>
+
+<style scoped>
+/* Automatically add padding-top when CategoryMobileHeader is present */
+/* CategoryMobileHeader is fixed with h-12 (48px), so we add pt-12 on mobile */
+:global(body[data-category-mobile-header="true"]) .search-bar-container {
+    padding-top: 3rem; /* 48px - matches CategoryMobileHeader height */
+}
+
+/* On desktop, keep normal padding */
+@media (min-width: 768px) {
+    :global(body[data-category-mobile-header="true"]) .search-bar-container {
+        padding-top: 1rem; /* Normal padding on desktop */
+    }
+}
+</style>

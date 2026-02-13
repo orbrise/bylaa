@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { asset } from '@/lib/utils';
 import { computed } from 'vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Props {
     score: number;
 }
 
 const props = defineProps<Props>();
+const { isMobile } = useDeviceDetection();
 
 // Use the score prop directly
 const visibilityScore = computed(() => {
@@ -38,7 +40,7 @@ const scoreLevel = computed(() => {
 </script>
 
 <template>
-    <div class="mt-5 flex justify-center">
+    <div v-if="!isMobile" class="mt-5 flex justify-center   ">
         <div class="w-full max-w-md rounded-sm bg-white p-6"
             style="box-shadow: 0 0px 1px 2.5px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.04);">
             <div class="flex flex-col items-center">

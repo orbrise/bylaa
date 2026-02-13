@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Props {
     currentStep: number;
@@ -15,6 +16,8 @@ const emit = defineEmits<{
     next: [];
     submit: [];
 }>();
+
+const { isMobile } = useDeviceDetection();
 
 const handlePrevious = () => {
     emit('previous');
@@ -38,7 +41,7 @@ const handleSubmit = () => {
         <button v-if="currentStep < totalSteps" @click="handleNext" :disabled="!isValid || loading" :class="[
             'w-50 rounded-sm px-8 py-2 text-normal font-medium transition-colors flex items-center justify-center gap-2',
             isValid
-                ? 'bgc-lavender hover:bgc-lavender text-white'
+                ? isMobile ? 'bgc-orange hover:bgc-orange text-white' : 'bgc-lavender hover:bgc-lavender text-white'
                 : 'cursor-not-allowed bg-gray-200 text-gray-light',
         ]">
             <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />

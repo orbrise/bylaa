@@ -147,7 +147,7 @@ const displayItems = computed(() => props.items.slice(0, 5));
 </script>
 
 <template>
-    <div class="rounded-lg bg-white overflow-hidden">
+    <div class="rounded-lg bg-white overflow-hidden hidden md:block ">
         <!-- Header with gradient background -->
         <div class="bg-gradient-3 px-4 py-2">
             <div class="flex items-center justify-between">
