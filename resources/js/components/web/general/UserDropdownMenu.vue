@@ -122,7 +122,7 @@
                 </Link>
             </div>
             <div class="text-black-light hover:text-orange">
-                <Link :href="route('my-account.followers')" @click="closeMenu"
+                <Link :href="route('my-account.following')" @click="closeMenu"
                     class="flex items-center space-x-3 px-5 py-2 text-[15px] transition-colors">
                     <svg width="15" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
