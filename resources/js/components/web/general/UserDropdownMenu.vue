@@ -136,7 +136,7 @@
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
 
-                    <span>Followers</span>
+                    <span>Following</span>
                 </Link>
             </div>
             <div class="text-black-light hover:text-orange">

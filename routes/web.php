@@ -109,9 +109,7 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     })->name('my-account.wishlist');
     Route::get('/favorites', [WishlistController::class, 'favorites'])->name('my-account.favorites');
     Route::get('/following', [FollowController::class, 'followPage'])->name('my-account.following');
-    Route::get('/followers', function () {
-        return redirect()->to(route('my-account.following') . '?tab=followers');
-    })->name('my-account.followers');
+ 
 
     // Settings update routes
     Route::post('/settings/account', [MyAccountController::class, 'updateAccount'])->name('my-account.settings.account');
