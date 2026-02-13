@@ -3,21 +3,39 @@ import { computed, ref } from 'vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Props {
-    title: string;
-    description: string;
-    imagesCount: number;
+    // Direct score prop (takes precedence)
+    score?: number;
+    // Or use individual props for calculation
+    title?: string;
+    description?: string;
+    imagesCount?: number;
     price?: string;
     phoneNumber?: string;
     address?: string;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    score: undefined,
+    title: '',
+    description: '',
+    imagesCount: 0,
+    price: undefined,
+    phoneNumber: undefined,
+    address: undefined,
+});
+
 const { isMobile } = useDeviceDetection();
 
 const isProTipOpen = ref(false);
 
 // Calculate visibility score based on multiple factors
 const visibilityScore = computed(() => {
+    // If score is provided directly, use it
+    if (props.score !== undefined) {
+        return Math.min(100, Math.max(0, props.score));
+    }
+
+    // Otherwise, calculate from individual props
     let score = 0;
 
     // Title scoring (max 30 points)
@@ -61,11 +79,11 @@ const visibilityScore = computed(() => {
     }
 
     // Images scoring (max 20 points)
-    if (props.imagesCount >= 5) {
+    if (props.imagesCount && props.imagesCount >= 5) {
         score += 20;
-    } else if (props.imagesCount >= 3) {
+    } else if (props.imagesCount && props.imagesCount >= 3) {
         score += 15;
-    } else if (props.imagesCount >= 1) {
+    } else if (props.imagesCount && props.imagesCount >= 1) {
         score += 10;
     }
 

@@ -13,7 +13,7 @@
                 </Link>
             </div>
         </div>
-        <div class="container pageboxpd mx-auto  ">
+        <div class="container pageboxpd mx-auto   ">
             <!-- Ad Summary Section -->
             <AdSummary :ad="ad" />
 
@@ -226,7 +226,7 @@
                 </div>
 
                 <!-- Proceed Button -->
-                <div class="mt-4 mb-4 text-center">
+                <div class="mt-4  mb-20 md:mb-4 text-center">
                     <button @click="openBoostModal" :disabled="!hasSelectedPackages || isProceedLoading"
                         class="rounded-sm w-52 py-1.5 text-normal font-medium text-white transition-all disabled:cursor-not-allowed flex items-center justify-center gap-2 mx-auto"
                         :class="[
@@ -258,7 +258,7 @@
 
 
 
-            <Dialog v-model:open="showAttentionModal">
+            <Dialog v-if="!isMobile" v-model:open="showAttentionModal">
                 <DialogContent class="w-md p-0 bg-white rounded-2xl border-none overflow-visible mt-12">
                     <!-- Floating Icon -->
                     <div
@@ -310,7 +310,7 @@
                 :boost-packages="props.boostPackages" :selected-boost-packages="selectedBoostPackages"
                 :total-price="modalTotalPrice" :default-currency="props.defaultCurrency"
                 :validation-errors="validationErrors" :loading="isModalLoading" @close="closeBoostModal"
-                @toggle-boost="toggleBoostPackage" @proceed="proceedWithPackages" />
+                @back="closeBoostModal" @toggle-boost="toggleBoostPackage" @proceed="proceedWithPackages" />
         </div>
     </WebLayout>
 </template>

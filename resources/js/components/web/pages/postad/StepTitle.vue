@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AdVisibilityScore from './AdVisibilityScore.vue';
+import AdVisibilityScoreMobile from './AdVisibilityScoreMobile.vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Props {
@@ -54,9 +55,29 @@ const calculateScore = computed(() => {
 
     return 0;
 });
+
+// Calculate score for mobile visibility score (should result in "Low" when title is filled)
+// Low = score < 30, so we'll return a score between 20-29 when title has content
+const mobileVisibilityScore = computed(() => {
+    const length = value.value.trim().length;
+
+    if (length === 0) {
+        return 0;
+    } else if (length >= 10) {
+        // Return a score that results in "Low" (between 0-29)
+        // We'll use 25 to ensure it's in the Low range
+        return 25;
+    } else {
+        // Very short title, still Low but lower score
+        return 15;
+    }
+});
 </script>
 
 <template>
+    <!-- Ad Visibility Score Mobile -->
+        <AdVisibilityScoreMobile  :score="mobileVisibilityScore" />
+
     <div class="space-y-2 pt-5">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
@@ -86,7 +107,9 @@ const calculateScore = computed(() => {
         </div>
         <input v-model="value" type="text" maxlength="70" placeholder="Brand New Audi A5"
             class="w-full rounded-sm border border-gray-normal bg-white px-4 py-1 text-normal text-black-dark focus:border-lavender focus:outline-none" />
-        <!-- Ad Visibility Score -->
-        <AdVisibilityScore v-if="showVisibilityScore" :score="calculateScore" />
+        <!-- Ad Visibility Score Mobile -->
+
+        <!-- Ad Visibility Score Desktop/Tablet -->
+        <AdVisibilityScore v-if="showVisibilityScore && !isMobile" :score="calculateScore" />
     </div>
 </template>

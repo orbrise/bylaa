@@ -122,7 +122,7 @@ const getSoftColor = (color: string) => {
                 <h2 v-if="!isMobile" class="text-normal font-medium text-black-light">
                     Category<span class="text-orange">*</span>
                 </h2>
-                <h2 class="text-normal font-medium text-black-light">
+                <h2  v-if="isMobile" class="text-normal font-medium text-black-light">
                     Select Category<span class="text-orange">*</span>
                 </h2>
             </div>
@@ -153,7 +153,7 @@ const getSoftColor = (color: string) => {
                     <div class="w-[68px] h-[68px] rounded-2xl flex items-center justify-center mb-2 relative"
                         :style="{ backgroundColor: getSoftColor(category.color || '#f3f4f6') }">
                         <!-- Inner vibrant color background -->
-                        <div class="w-10 h-10 rounded-xl flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 relative z-10"
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5 relative "
                             :style="{ backgroundColor: category.color || '#f3f4f6' }">
                             <div v-if="hasValidIcon(category.icon)"
                                 class="w-9 h-9 flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { isMobile } = useDeviceDetection();
@@ -38,18 +38,80 @@ interface Props {
 
 const props = defineProps<Props>();
 
-// Get the first image URL or a placeholder
-const mainImageUrl = computed(() => {
-    if (props.previewData.uploadedImages && props.previewData.uploadedImages.length > 0) {
-        return props.previewData.uploadedImages[0].url;
-    }
-    return '';
+// Current image index for slider
+const currentImageIndex = ref(0);
+
+// Touch swipe state
+const touchStartX = ref(0);
+const touchStartY = ref(0);
+const touchEndX = ref(0);
+const touchEndY = ref(0);
+const isDragging = ref(false);
+const dragOffset = ref(0);
+
+// Get all images
+const images = computed(() => {
+    return props.previewData.uploadedImages || [];
 });
 
 // Get total image count
 const totalImages = computed(() => {
-    return props.previewData.uploadedImages?.length || 0;
+    return images.value.length;
 });
+
+// Calculate transform offset for slider
+const sliderTransform = computed(() => {
+    const baseOffset = -currentImageIndex.value * 100;
+    const dragOffsetPercent = isDragging.value ? (dragOffset.value / (typeof window !== 'undefined' ? window.innerWidth : 1)) * 100 : 0;
+    return baseOffset + dragOffsetPercent;
+});
+
+// Touch event handlers
+const handleTouchStart = (e: TouchEvent) => {
+    touchStartX.value = e.touches[0].clientX;
+    touchStartY.value = e.touches[0].clientY;
+    isDragging.value = true;
+    dragOffset.value = 0;
+};
+
+const handleTouchMove = (e: TouchEvent) => {
+    if (!isDragging.value) return;
+
+    const currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
+
+    const deltaX = currentX - touchStartX.value;
+    const deltaY = currentY - touchStartY.value;
+
+    // Only allow horizontal swiping
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        e.preventDefault();
+        dragOffset.value = deltaX;
+    }
+};
+
+const handleTouchEnd = (e: TouchEvent) => {
+    if (!isDragging.value) return;
+
+    touchEndX.value = e.changedTouches[0].clientX;
+    touchEndY.value = e.changedTouches[0].clientY;
+
+    const deltaX = touchEndX.value - touchStartX.value;
+    const swipeThreshold = 50; // Minimum distance for a swipe
+
+    if (Math.abs(deltaX) > swipeThreshold) {
+        if (deltaX > 0 && currentImageIndex.value > 0) {
+            // Swipe right - go to previous image
+            currentImageIndex.value--;
+        } else if (deltaX < 0 && currentImageIndex.value < totalImages.value - 1) {
+            // Swipe left - go to next image
+            currentImageIndex.value++;
+        }
+    }
+
+    isDragging.value = false;
+    dragOffset.value = 0;
+};
 
 // Format price with AED prefix
 const formattedPrice = computed(() => {
@@ -109,21 +171,43 @@ const detailsList = computed(() => {
 
 <template>
     <div v-if="isMobile" class="w-full bg-white rounded-lg border border-gray-normal overflow-hidden">
-        <!-- Main Image -->
-        <div class="relative w-full  aspect-[4/3] bg-gray-100">
-            <img v-if="mainImageUrl" :src="mainImageUrl" :alt="previewData.title || 'Ad image'"
-                class="  w-full h-full object-cover" />
-            <div v-else class="w-full h-full flex items-center justify-center bg-gray-200">
-                <svg class="w-16 h-16 text-gray-400 " fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+        <!-- Image Slider -->
+        <div class="relative w-full aspect-[4/3] bg-gray-100 overflow-hidden">
+            <!-- Image Container with Swipe Support -->
+            <div
+                class="relative w-full h-full flex"
+                :class="{ 'transition-transform duration-300 ease-out': !isDragging }"
+                :style="{ transform: `translateX(${sliderTransform}%)` }"
+                @touchstart="handleTouchStart"
+                @touchmove="handleTouchMove"
+                @touchend="handleTouchEnd"
+            >
+                <!-- Images -->
+                <div
+                    v-for="(image, index) in images"
+                    :key="index"
+                    class="min-w-full h-full  relative"
+                >
+                    <img
+                        :src="image.url"
+                        :alt="previewData.title || 'Ad image'"
+                        class="w-full h-full  object-cover object-center"
+                    />
+                </div>
+
+                <!-- Placeholder when no images -->
+                <div v-if="images.length === 0" class="min-w-full h-full flex items-center justify-center bg-gray-200">
+                    <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
             </div>
 
             <!-- Image Counter -->
             <div v-if="totalImages > 0"
                 class="absolute bottom-2 right-2 bg-gray-800 bg-opacity-75 text-white text-xs px-2 py-1 rounded">
-                1/{{ totalImages }}
+                {{ currentImageIndex + 1 }}/{{ totalImages }}
             </div>
         </div>
 

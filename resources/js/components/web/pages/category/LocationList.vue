@@ -160,11 +160,11 @@ const fallbackLocations = () => {
         </div>
 
         <!-- Location tree: State → City → City areas (loaded via API) -->
-        <div v-else-if="showTree()" class="py-1">
-            <div v-for="state in locationTree" :key="state.id" class="border-b border-gray-100 last:border-b-0">
+        <div v-else-if="showTree()" class="">
+            <div v-for="state in locationTree" :key="state.id" class="  border-b border-gray-100 last:border-b-0">
                 <!-- State row -->
                 <div class="flex items-center">
-                    <button
+                    <!-- <button
                         v-if="state.cities && state.cities.length > 0"
                         type="button"
                         class="shrink-0 p-1 text-gray-500 hover:text-gray-700"
@@ -181,21 +181,24 @@ const fallbackLocations = () => {
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </button>
-                    <span v-else class="w-6 shrink-0" />
+                    <span v-else class="w-6 shrink-0" /> -->
                     <Link
                         :href="locationHref(state.slug)"
-                        class="flex-1 px-3 py-1.5 text-small font-medium hover:text-orange hover:underline"
-                        :class="isLocationActive(state.slug) ? 'bg-gray-50 border-l-2 border-orange text-orange pl-[calc(0.75rem-2px)]' : 'text-black-light'"
+                        class=" w-full flex items-center gap-2 px-3 py-1.5 pl-12 text-small  "
+                        :class="isLocationActive(state.slug) ? '  border-t border-b border-gray-lightest  text-orange pl-10' : 'text-black-light'"
                     >
+                        <svg v-if="isLocationActive(state.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                    <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
+                    </svg>
                         {{ state.name }}
                     </Link>
                 </div>
 
                 <!-- Cities under state -->
-                <div v-if="state.cities && state.cities.length > 0 && expandedStates.has(state.id)" class="ml-4 border-l border-gray-200 pl-1">
+                <div v-if="state.cities && state.cities.length > 0 && expandedStates.has(state.id)" class=" border-l border-gray-200 ">
                     <div v-for="city in state.cities" :key="city.id" class="py-0.5">
                         <div class="flex items-center">
-                            <button
+                            <!-- <button
                                 v-if="city.areas && city.areas.length > 0"
                                 type="button"
                                 class="shrink-0 p-1 text-gray-400 hover:text-gray-600"
@@ -212,12 +215,15 @@ const fallbackLocations = () => {
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                 </svg>
                             </button>
-                            <span v-else class="w-5 shrink-0" />
+                            <span v-else class="w-5 shrink-0" /> -->
                             <Link
                                 :href="locationHref(city.slug)"
-                                class="flex-1 px-2 py-1 text-small hover:text-orange hover:underline"
-                                :class="isLocationActive(city.slug) ? 'bg-gray-50 border-l-2 border-orange text-orange' : 'text-black-light'"
+                                class=" w-full flex items-center gap-2 px-2 py-1  text-small  "
+                                :class="isLocationActive(city.slug) ? ' pl-12 border-t border-b border-gray-lightest   text-orange' : '  pl-16 text-black-light'"
                             >
+                            <svg v-if="isLocationActive(city.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                    <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
+                    </svg>
                                 {{ city.name }}
                             </Link>
                         </div>
@@ -227,9 +233,12 @@ const fallbackLocations = () => {
                                 v-for="area in city.areas"
                                 :key="area.id"
                                 :href="locationHref(area.slug)"
-                                class="block px-2 py-1 text-xsmall hover:text-orange hover:underline"
-                                :class="isLocationActive(area.slug) ? 'bg-gray-50 border-l-2 border-orange text-orange font-medium' : 'text-black-light'"
+                                class=" w-full flex items-center gap-2 px-2 py-1 text-xsmall hover:text-orange"
+                                :class="isLocationActive(area.slug) ? ' pl-12 border-t border-b border-gray-lightest  text-orange' : 'text-black-light pl-16'"
                             >
+                            <svg v-if="isLocationActive(area.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                    <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
+                    </svg>
                                 {{ area.name }}
                             </Link>
                         </div>
@@ -244,8 +253,8 @@ const fallbackLocations = () => {
                 v-for="loc in fallbackLocations()"
                 :key="'loc-' + loc.id"
                 :href="locationHref(loc.slug)"
-                class="block px-4 py-1 text-small hover:text-orange hover:underline"
-                :class="isLocationActive(loc.slug) ? 'bg-gray-50 border-l-2 border-orange text-orange font-medium' : 'text-black-light'"
+                class="block px-4 py-1 text-small "
+                :class="isLocationActive(loc.slug) ? 'bg-gray-50 border-l-2 border-orange text-orange ' : 'text-black-light'"
             >
                 {{ loc.name }}
             </Link>

@@ -2,28 +2,26 @@
     <Teleport to="body">
         <div v-if="open && isMobile" class="fixed inset-0 z-[9999] flex items-end bg-black/50"
             @click.self="$emit('close')">
-            <div class="relative w-full h-full bg-white  overflow-hidden flex flex-col">
-                <!-- Modal Header -->
-                <!-- <div class="rounded-t-3xl bg-linear-to-r from-[#FF7262] to-[#FFA662] px-4 py-3">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <svg width="17" height="17" viewBox="0 0 24 18" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path fill-rule="evenodd" clip-rule="evenodd"
-                                    d="M24 2.79048L8.47474 18L0 9.69762L2.84841 6.90714L8.47474 12.419L21.1516 0L24 2.79048Z"
-                                    fill="white" />
-                            </svg>
-                            <h2 class="text-nsmall font-medium text-white">{{ selectedPackageTitle }} added to your
-                                cart</h2>
-                        </div>
-                        <button @click="$emit('close')" class="text-white bg-white rounded-full p-0.5">
-                            <svg class="h-4 w-4" fill="none" stroke="#FF7262" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                </div> -->
+            <div class=" w-full h-full bg-white  flex flex-col">
+                <!-- Modal Header with Back Button and Selected Package -->
+                <div class=" px-4 pt-3  border-gray-lightest bg-white">
+                    <!-- Back Button -->
+                    <button @click="$emit('back')" class="text-gray-700 hover:text-gray-900 transition-colors" aria-label="Go back">
+                        <svg width="8" height="14" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M0.318083 6.22234L6.46383 -1.34296e-07L8 1.55531L2.62233 7L8 12.4447L6.46383 14L0.318082 7.77766C0.114414 7.57139 -3.67213e-07 7.29166 -3.41715e-07 7C-3.16217e-07 6.70834 0.114414 6.42861 0.318083 6.22234Z"
+                                fill="#737373" />
+                        </svg>
+                    </button>
+
+                    <!-- Selected Package Title (Centered) -->
+                    <h2 class=" mt-4 text-normal font-medium text-black-dark">
+                        {{ selectedPackageTitle }}
+                    </h2>
+
+                    <!-- Spacer to balance the layout -->
+                    <div class="w-8"></div>
+                </div>
 
                 <!-- Modal Content -->
                 <div class="flex-1 overflow-y-auto px-4 py-4">
@@ -240,6 +238,7 @@ const walletLink = computed(() => {
 
 defineEmits<{
     close: []
+    back: []
     'toggle-boost': [id: number]
     proceed: []
 }>()
