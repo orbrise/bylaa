@@ -55,14 +55,6 @@ class ContentService
             $query->whereNull('subcategory_id');
         }
 
-car -> user , mechinicas , seller , buyer 
-
-car  relationable_type ,  relational_id
-        user , 1
-        mechnics, 1
-        seller, 1
-        buyer, 1
-
         // Location is optional: if context has no location, only match rows with no location; if context has location, match rows with no location OR matching location (most specific wins later)
         $query
             ->where(function ($q) use ($cityId) {
