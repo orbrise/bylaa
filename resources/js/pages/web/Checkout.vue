@@ -9,7 +9,9 @@ import ContactInfoStep from '@/components/web/checkout/ContactInfoStep.vue';
 import AddressStep from '@/components/web/checkout/AddressStep.vue';
 import PaymentMethodStep from '@/components/web/checkout/PaymentMethodStep.vue';
 import CompleteOrderStep from '@/components/web/checkout/CompleteOrderStep.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
+const { isMobile } = useDeviceDetection();
 const { route } = useRoute();
 const page = usePage();
 const { toast } = useSweetAlert();
@@ -314,7 +316,7 @@ const stepTitles = [
     <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="bg-white">
         <div class="min-h-screen">
             <!-- Page Header with Gradient Background -->
-            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
+            <div v-if="!isMobile" class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
                 <div class="max-w-4xl mx-auto text-center">
                     <h1 class=" text-xlarge font-medium text-black-light ">Complete your purchase</h1>
                     <!-- <Link :href="route('home')" class="text-nlarge text-gray-normal transition-colors inline-block">
@@ -324,9 +326,9 @@ const stepTitles = [
             </div>
 
             <!-- Step Indicator -->
-            <div class="max-w-4xl mx-auto p-6 ">
+            <div class="max-w-4xl mx-auto   p-6 ">
                 <div class="flex mx-auto items-center justify-between">
-                    <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center flex-1">
+                    <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center md:flex-1  ">
                         <div class="flex items-center">
                             <div :class="[
                                 'w-7 h-7 rounded-full flex items-center justify-center text-sm ',

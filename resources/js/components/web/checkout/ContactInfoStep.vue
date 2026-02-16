@@ -73,10 +73,10 @@ const canProceed = computed(() => {
 </script>
 
 <template>
-    <div class="max-w-[65%] mx-auto bg-white mt-3">
+    <div class="md:max-w-[65%] mx-auto bg-white mt-3">
         <!-- <h2 class="text-2xl font-semibold text-gray-900 mb-6">Contact & Address Information</h2> -->
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-10 md:pb-0 ">
             <!-- Left Column -->
             <div class="space-y-4">
                 <!-- Company Name -->
@@ -181,11 +181,11 @@ const canProceed = computed(() => {
         </div>
 
         <!-- Next Button -->
-        <div class="mt-9 flex justify-center">
+        <div class="mt-9 flex justify-center pb-10 md:pb-0 ">
             <button @click="handleNext" :disabled="!canProceed || loading"
                 class="px-10 py-2.5 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center min-w-[200px] gap-2"
                 :class="[
-                    (canProceed || loading) ? 'bgc-green' : 'bg-gray-300',
+                    (canProceed || loading) ? ' w-full md:w-auto  bg-[#FF7262] md:bg-[#0BC47D]' : 'bg-gray-300',
                     { 'cursor-not-allowed opacity-80': !canProceed || loading }
                 ]">
                 <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />

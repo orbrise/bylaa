@@ -5,8 +5,10 @@ import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
 import AdProductAccount from '@/components/web/AdProductAccount.vue';
+import {useDeviceDetection} from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
+const { isMobile } = useDeviceDetection();
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
@@ -99,7 +101,7 @@ const subscriptionCartItems = computed(() =>
     <WebLayout :show-navbar="false" :show-search="false" main-class="bg-white" :box="false">
         <div class="min-h-screen">
             <!-- Page Header with Gradient Background -->
-            <div class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
+            <div v-if="!isMobile" class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
                 <div class="max-w-4xl mx-auto text-center">
                     <h1 class=" text-xlarge font-medium text-black-light ">Complete your purchase</h1>
                     <Link :href="route('home')" class="text-normal text-gray-normal transition-colors inline-block">
@@ -111,16 +113,42 @@ const subscriptionCartItems = computed(() =>
             <!-- Main Content Area -->
             <div class="py-6 px-4">
 
+                <!-- Mobile Header -->
+                <div v-if="isMobile" class="mb-4">
+                    <!-- Continue Shopping Label -->
+                    <div class="mb-2">
+                        <Link :href="route('home')" class="text-small text-gray-normal transition-colors">
+                            Continue Shopping
+                        </Link>
+                    </div>
+
+                    <!-- Shopping Cart Input Field -->
+                    <div class="relative">
+                        <div class="bg-gray-100 rounded-lg px-4 py-2.5 flex items-center justify-between">
+                            <span class="text-normal text-black-dark">Shopping cart</span>
+                            <button
+                                @click="emptyCart"
+                                type="button"
+                                class="w-5 h-5 flex items-center justify-center rounded-full bg-gray-400/50  transition-colors focus:outline-none"
+                                aria-label="Clear cart">
+                                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Shopping Cart Card -->
-                <div class="max-w-3xl mx-auto bg-white rounded-sm  border border-gray-200 overflow-hidden">
+                <div  class="max-w-3xl mx-auto bg-white rounded-sm  md:border border-gray-200 overflow-hidden">
                     <!-- Cart Header -->
-                    <div class="flex items-center justify-between px-4 py-2.5 border-gray-200 bg-premium-column">
+                    <div v-if="!isMobile" class="flex items-center justify-between px-4 py-2.5 border-gray-200 bg-premium-column">
                         <h2 class="text-normal font-medium text-black-light">Shopping cart</h2>
 
                     </div>
 
                     <!-- Cart Items: ad_package → AdProductAccount design -->
-                    <div v-if="adPackageCartItems.length > 0" class="px-8 pt-4 space-y-6">
+                    <div v-if="adPackageCartItems.length > 0" class="md:px-8 md:pt-4 space-y-6">
                         <AdProductAccount v-for="item in adPackageCartItems" :key="item.id" :product="item.product!"
                             :packages="item.packages!" :currency="item.currency || currency"
                             :on-remove-package="item.ad_id ? (pkg) => removePackage(item, pkg) : undefined" />
@@ -175,9 +203,9 @@ const subscriptionCartItems = computed(() =>
                     </div>
 
                     <!-- Cart Footer -->
-                    <div v-if="cartItems.length > 0" class="p-6">
+                    <div v-if="cartItems.length > 0" class="md:p-6">
                         <!-- Total -->
-                        <div class="flex items-center justify-between mb-8 px-8">
+                        <div class="flex items-start justify-between mb-8 md:px-8">
                             <span class="text-normal font-medium text-black-light">Total:</span>
                             <div class="text-right">
                                 <span class="text-normal font-medium text-blue">{{ formatPrice(total) }}</span>
@@ -186,9 +214,9 @@ const subscriptionCartItems = computed(() =>
                         </div>
 
                         <!-- Empty Cart Button -->
-                        <div class="flex items-center justify-end ">
+                        <div class="flex items-center justify-center md:justify-end pb-24 md:pb-0 ">
                             <button @click="emptyCart"
-                                class="px-4 py-1.5 border border-light-blue text-small text-light-blue font-medium rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
+                                class=" w-full md:w-auto px-4 py-2.5 md:py-1.5 border border-[#DBE6F0] md:border-[#1ABCFE] text-small  text-gray-600 md:text-[#1ABCFE] font-medium  rounded-lg md:rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart
                             </button>
                         </div>
@@ -196,9 +224,9 @@ const subscriptionCartItems = computed(() =>
                 </div>
 
                 <!-- Go to Checkout Button -->
-                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8 text-center">
+                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8 pb-14 md:pb-0 text-center">
                     <Link :href="route('checkout')"
-                        class="inline-block px-16 py-2.5 bgc-green  text-white  rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
+                        class="inline-block w-full md:w-auto px-16 py-2.5 bg-[#FF7262] md:bg-[#0BC47D]  text-white  rounded-lg md:rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
                         Go to checkout
                     </Link>
                 </div>

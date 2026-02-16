@@ -4,6 +4,7 @@ import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/default/InputError.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Emirate {
     id: number;
@@ -66,7 +67,9 @@ const emit = defineEmits<{
 }>();
 
 const activeTab = ref<'existing' | 'new'>('existing');
+const { isMobile } = useDeviceDetection(768);
 const selectedAddressId = ref<number | null>(props.formData?.selectedAddressId ?? null);
+const showNewAddressForm = ref(false);
 
 // Default-select first existing address when list has items and nothing is selected
 watch(
@@ -131,6 +134,15 @@ const handleBack = () => {
     emit('back');
 };
 
+const handleAddNewAddress = () => {
+    showNewAddressForm.value = true;
+};
+
+// Reset form visibility when switching tabs
+watch(activeTab, () => {
+    showNewAddressForm.value = false;
+});
+
 const canProceed = computed(() => {
     if (activeTab.value === 'existing') {
         return selectedAddressId.value !== null;
@@ -143,7 +155,32 @@ const canProceed = computed(() => {
 <template>
     <div class="max-w-4xl mx-auto bg-white p-3 ">
         <!-- Tabs -->
-        <div class="border-b border-gray-200 mb-8">
+        <!-- Mobile Design -->
+        <div v-if="isMobile" class="bg-gray-100 rounded-lg p-1 mb-8 flex items-center">
+            <button
+                @click="activeTab = 'existing'"
+                :class="[
+                    'flex-1 py-2 px-3 rounded-lg text-center font-medium text-normal transition-all',
+                    activeTab === 'existing'
+                        ? 'bg-white text-black-dark shadow-sm'
+                        : 'bg-transparent text-gray-normal'
+                ]">
+                Existing address
+            </button>
+            <button
+                @click="activeTab = 'new'"
+                :class="[
+                    'flex-1 py-2 px-3 rounded-lg text-center font-medium text-normal transition-all',
+                    activeTab === 'new'
+                        ? 'bg-white text-black-dark shadow-sm'
+                        : 'bg-transparent text-gray-normal'
+                ]">
+                New address
+            </button>
+        </div>
+
+        <!-- Desktop/Tablet Design -->
+        <div v-else class="border-b border-gray-200 mb-8">
             <div class="flex w-full">
                 <button @click="activeTab = 'existing'" :class="[
                     'flex-1 pb-4 text-center font-medium transition-colors border-b-2 text-normal',
@@ -168,7 +205,7 @@ const canProceed = computed(() => {
         <div class="">
             <!-- Existing Address Tab -->
             <div v-if="activeTab === 'existing'">
-                <div class="max-w-xl">
+                <div class="max-w-xl pb-10 md:pb-0">
                     <h3 class="text-nlarge font-semibold text-black-light mb-6 ">Select billing address</h3>
 
                     <div v-if="existingAddresses.length > 0" class="space-y-4 mb-12">
@@ -211,11 +248,11 @@ const canProceed = computed(() => {
                     </div>
 
                 </div>
-                <div class="flex justify-center mt-10 mx-auto">
+                <div class="flex justify-center mt-10 mx-auto pb-4 md:pb-0">
                     <button @click="handleNext" :disabled="!canProceed || loading"
                         class="px-8 py-3 text-white font-medium rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center flex items-center justify-center gap-2"
                         :class="[
-                            (canProceed || loading) ? 'bgc-green' : 'bg-gray-200',
+                            (canProceed || loading) ? ' w-full md:w-auto bg-[#FF7262] md:bg-[#0BC47D]' : 'bg-gray-200',
                             { 'cursor-not-allowed opacity-80': !canProceed || loading }
                         ]">
                         <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
@@ -226,7 +263,25 @@ const canProceed = computed(() => {
 
             <!-- New Address Tab -->
             <div v-if="activeTab === 'new'">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Mobile: Show card/button UI first -->
+                <div v-if="isMobile && !showNewAddressForm" class="mb-8">
+                    <div class="border border-gray-normal rounded-lg  p-4 text-center">
+                        <p class="text-small text-gray-500 mb-3">Click below to add a new billing address</p>
+                        <button
+                            @click="handleAddNewAddress"
+                            type="button"
+                            class=" w-full  mx-auto bg-white border border-gray-normal rounded-md  py-1.5 flex items-center justify-center gap-1 text-nsmall text-pcity  transition-colors focus:outline-none">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8 3V13M3 8H13" stroke="#737373" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Add New Address</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form: Show on desktop/tablet always, or on mobile after button click -->
+                <template v-if="!isMobile || showNewAddressForm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Left Column -->
                     <div class="space-y-4">
                         <!-- Company Name -->
@@ -331,18 +386,19 @@ const canProceed = computed(() => {
                     </div>
                 </div>
 
-                <!-- Next Button -->
-                <div class="mt-9 flex justify-center">
-                    <button @click="handleNext" :disabled="!canProceed || loading"
-                        class="px-10 py-2.5 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center gap-2 min-w-[200px]"
-                        :class="[
-                            (canProceed || loading) ? 'bgc-green' : 'bg-gray-300',
-                            { 'cursor-not-allowed opacity-80': !canProceed || loading }
-                        ]">
-                        <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
-                        <span>Select payment method</span>
-                    </button>
-                </div>
+                    <!-- Next Button -->
+                    <div class="mt-9 flex justify-center pb-4 md:pb-0">
+                        <button @click="handleNext" :disabled="!canProceed || loading"
+                            class="px-10 py-2.5 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center gap-2 min-w-[200px]"
+                            :class="[
+                                (canProceed || loading) ? ' w-full md:w-auto bg-[#FF7262] md:bg-[#0BC47D]' : 'bg-gray-300',
+                                { 'cursor-not-allowed opacity-80': !canProceed || loading }
+                            ]">
+                            <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                            <span>Select payment method</span>
+                        </button>
+                    </div>
+                </template>
             </div>
         </div>
     </div>

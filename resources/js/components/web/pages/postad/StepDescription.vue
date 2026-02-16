@@ -29,10 +29,10 @@ const value = computed({
 // Calculate visibility score based on description character length
 const calculateScore = computed(() => {
     const length = value.value.trim().length;
-
+    
     // Description scoring based on character length:
     // 250 = low, 500 = medium, 800 = high, 1000+ = very high
-
+    
     if (length >= 1000) {
         return 90; // Very high
     } else if (length >= 800) {
@@ -44,7 +44,7 @@ const calculateScore = computed(() => {
     } else if (length > 0) {
         return 10; // Very low
     }
-
+    
     return 0;
 });
 

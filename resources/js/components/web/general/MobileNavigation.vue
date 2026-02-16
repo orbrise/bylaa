@@ -45,8 +45,8 @@ const navItems: NavItem[] = [
     {
         name: 'Profile',
         icon: 'profile',
-        link: route('my-account'),
-        match: '/my-account',
+        link: route('my-profile'),
+        match: '/my-profile',
     },
 ]
 const isActive = (match: string) => {
@@ -56,6 +56,10 @@ const isActive = (match: string) => {
 
     if (match === '/my-account') {
         return currentUrl.value === '/my-account'
+    }
+
+    if (match === '/my-profile') {
+        return currentUrl.value === '/my-profile'
     }
 
     return (

@@ -3,7 +3,9 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
+const { isMobile } = useDeviceDetection();
 const { route } = useRoute();
 
 interface AdPackageItem {
@@ -134,18 +136,20 @@ const onProductImageError = (e: Event) => {
 <template>
     <div class="max-w-4xl mx-auto p-4 p md:px-0">
         <!-- Success Header -->
-        <div class="flex items-center justify-center gap-2  mb-10">
+        <div class="flex flex-col md:flex-row items-center justify-center md:gap-2  mb-6 md:mb-10">
             <div class="flex justify-center mb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="Check-Badge--Streamline-Ultimate"
+                <svg v-if="!isMobile" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="Check-Badge--Streamline-Ultimate"
                     height="60" width="60">
                     <path
                         d="m22.72 10.35 -1.84 -1.48a1.09 1.09 0 0 1 -0.4 -1l0.25 -2.34a2.09 2.09 0 0 0 -2.3 -2.31l-2.35 0.25a1.09 1.09 0 0 1 -1 -0.4l-1.45 -1.81a2.16 2.16 0 0 0 -3.26 0L8.89 3.1a1.09 1.09 0 0 1 -1 0.4l-2.32 -0.25a2.09 2.09 0 0 0 -2.3 2.31l0.25 2.34a1.09 1.09 0 0 1 -0.4 1l-1.84 1.45a2.09 2.09 0 0 0 0 3.26l1.84 1.48a1.1 1.1 0 0 1 0.4 1l-0.25 2.35a2.07 2.07 0 0 0 0.6 1.7 2 2 0 0 0 1.7 0.6l2.35 -0.25a1.09 1.09 0 0 1 1 0.4l1.48 1.84a2.09 2.09 0 0 0 3.26 0l1.48 -1.84a1.09 1.09 0 0 1 1 -0.4l2.35 0.25a2 2 0 0 0 1.7 -0.6 2.07 2.07 0 0 0 0.6 -1.7l-0.25 -2.35a1.1 1.1 0 0 1 0.4 -1l1.84 -1.48a2.09 2.09 0 0 0 0 -3.26Zm-10.32 4.7a1.79 1.79 0 0 1 -2.67 0.19L7.29 12.8a1 1 0 1 1 1.42 -1.42L11 13.63l3.91 -5.21a1 1 0 0 1 1.6 1.2Z"
                         fill="#0bc47d" stroke-width="1"></path>
                 </svg>
+                <img :src="asset('web/images/Thanks.png')" alt="Thank you for your purchase!"
+                            class=" w-16 h-16  items-center  object-contain" />
             </div>
             <div>
-                <h2 class="text-3xlarge font-semibold  text-green mb-1">Thank you for your purchase!</h2>
-                <p class="text-black-light ml-2 text-small leading-relaxed">
+                <h2 class=" text-2xlarge md:text-3xlarge font-semibold  text-green mb-1">Thank you for your purchase!</h2>
+                <p class="text-black-light  ml-1 md:ml-2 text-small leading-relaxed">
                     <template v-if="subscriptionItems.length > 0">
                         Your Premium account will remain active until
                         <span class="text-black-dark">{{ expiryDate }}</span>.
@@ -178,7 +182,7 @@ const onProductImageError = (e: Event) => {
                                 </svg>
                             </div>
                             <span class="text-nsmall font-medium text-black-light">{{ item.title || item.description
-                            }}</span>
+                                }}</span>
                         </div>
                         <span class="text-nsmall font-medium text-light-blue">{{ formatPrice(item.price) }}</span>
                     </div>
@@ -192,12 +196,8 @@ const onProductImageError = (e: Event) => {
                         <div class="flex items-start gap-3 flex-1 min-w-0">
                             <div
                                 class="w-12 h-12 rounded-sm border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center bg-white">
-                                <img
-                                    :src="getProductImageUrl(item.product)"
-                                    :alt="item.product!.title"
-                                    class="max-w-full max-h-full object-contain"
-                                    @error="onProductImageError"
-                                />
+                                <img :src="getProductImageUrl(item.product)" :alt="item.product!.title"
+                                    class="max-w-full max-h-full object-contain" @error="onProductImageError" />
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-nsmall font-medium text-black-light">"{{ item.product!.title }}"</p>
@@ -217,7 +217,7 @@ const onProductImageError = (e: Event) => {
                                                 </span>
                                             </span>
                                             <span class="text-xxsmall text-black-light truncate">{{ pkg.title
-                                            }}</span>
+                                                }}</span>
                                             <span v-if="pkg.duration"
                                                 class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase shrink-0">{{
                                                     pkg.duration }}</span>
@@ -229,7 +229,7 @@ const onProductImageError = (e: Event) => {
                             </div>
                         </div>
                         <span class="text-nsmall font-medium text-light-blue shrink-0">{{ formatPrice(item.price)
-                        }}</span>
+                            }}</span>
                     </div>
                 </template>
 
@@ -271,15 +271,30 @@ const onProductImageError = (e: Event) => {
                     </div>
                 </div>
 
-                <p v-if="adPackageItems.length > 0" class="text-small w-xl text-black-light leading-relaxed mt-4">
+                <p v-if="adPackageItems.length > 0 && !isMobile"
+                    class="text-small w-xl text-black-light leading-relaxed mt-4">
                     Your ad(s) will appear within <span class="font-medium text-black-dark">60 Minutes</span>.
                     Please reload the category page to see your ad.
                 </p>
             </div>
         </div>
+        <div v-if="adPackageItems.length > 0 && isMobile" class="p-1 mb-10 bg-green-500/10 rounded-md flex  gap-1">
+            <svg width="20" height="20" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M7 10.5C7.19833 10.5 7.3647 10.4328 7.4991 10.2984C7.6335 10.164 7.70046 9.99786 7.7 9.8V7C7.7 6.80166 7.6328 6.63553 7.4984 6.5016C7.364 6.36766 7.19786 6.30047 7 6.3C6.80213 6.29953 6.636 6.36673 6.5016 6.5016C6.3672 6.63647 6.3 6.8026 6.3 7V9.8C6.3 9.99833 6.3672 10.1647 6.5016 10.2991C6.636 10.4335 6.80213 10.5005 7 10.5ZM7 4.9C7.19833 4.9 7.3647 4.8328 7.4991 4.6984C7.6335 4.564 7.70046 4.39787 7.7 4.2C7.69953 4.00213 7.63233 3.836 7.4984 3.7016C7.36446 3.5672 7.19833 3.5 7 3.5C6.80166 3.5 6.63553 3.5672 6.5016 3.7016C6.36766 3.836 6.30046 4.00213 6.3 4.2C6.29953 4.39787 6.36673 4.56423 6.5016 4.6991C6.63646 4.83397 6.8026 4.90093 7 4.9ZM7 14C6.03166 14 5.12166 13.8161 4.27 13.4484C3.41833 13.0807 2.6775 12.582 2.0475 11.9525C1.4175 11.323 0.918867 10.5821 0.551601 9.73C0.184334 8.87786 0.000467552 7.96786 8.86075e-07 7C-0.00046578 6.03213 0.183401 5.12213 0.551601 4.27C0.9198 3.41787 1.41843 2.67703 2.0475 2.0475C2.67657 1.41797 3.4174 0.919333 4.27 0.5516C5.1226 0.183867 6.0326 0 7 0C7.9674 0 8.87739 0.183867 9.72999 0.5516C10.5826 0.919333 11.3234 1.41797 11.9525 2.0475C12.5816 2.67703 13.0804 3.41787 13.4491 4.27C13.8178 5.12213 14.0014 6.03213 14 7C13.9986 7.96786 13.8147 8.87786 13.4484 9.73C13.0821 10.5821 12.5834 11.323 11.9525 11.9525C11.3216 12.582 10.5807 13.0809 9.72999 13.4491C8.87926 13.8173 7.96926 14.0009 7 14ZM7 12.6C8.56333 12.6 9.88749 12.0575 10.9725 10.9725C12.0575 9.8875 12.6 8.56333 12.6 7C12.6 5.43667 12.0575 4.1125 10.9725 3.0275C9.88749 1.9425 8.56333 1.4 7 1.4C5.43666 1.4 4.1125 1.9425 3.0275 3.0275C1.9425 4.1125 1.4 5.43667 1.4 7C1.4 8.56333 1.9425 9.8875 3.0275 10.9725C4.1125 12.0575 5.43666 12.6 7 12.6Z"
+                    fill="#17B782" />
+            </svg>
+
+            <p class="text-xsmall  text-black-light leading-relaxed mt-0.5  ">
+                Your ad(s) will appear within <span class="text-xsmall font-medium text-black-dark">60 Minutes</span>.
+                Please reload the category page to see your ad.
+            </p>
+        </div>
+
 
         <!-- Ad Details Card (only when we have ad product from items or legacy) -->
-        <div v-if="firstAdProduct" class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-12">
+        <div v-if="firstAdProduct && !isMobile"
+            class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-12">
             <div class="bg-premium-column px-4 py-3 border-b border-gray-normal flex justify-between items-center">
                 <h3 class="text-normal font-semibold text-black-light">Ad details</h3>
                 <span v-if="firstAdProduct?.id != null" class="text-nsmall font-semibold text-black-light">(ID. {{
@@ -288,12 +303,8 @@ const onProductImageError = (e: Event) => {
             <div class="px-6 py-8">
                 <div class="flex flex-col md:flex-row gap-6">
                     <div class="w-full md:w-52 h-40 bg-gray-50 rounded-md overflow-hidden shrink-0">
-                        <img
-                            :src="getProductImageUrl(firstAdProduct)"
-                            :alt="firstAdProduct.title"
-                            class="w-full h-full object-cover"
-                            @error="onProductImageError"
-                        />
+                        <img :src="getProductImageUrl(firstAdProduct)" :alt="firstAdProduct.title"
+                            class="w-full h-full object-cover" @error="onProductImageError" />
                     </div>
                     <div class="flex-1 py-4">
                         <h4 class="text-normal font-medium text-black-light mb-2 uppercase tracking-wide">{{
@@ -308,9 +319,9 @@ const onProductImageError = (e: Event) => {
         </div>
 
         <!-- Footer Button -->
-        <div class="flex justify-center mb-20">
+        <div class="flex justify-center mb-4">
             <Link :href="route('home')"
-                class="w-48 py-1.5 bgc-green text-white font-medium rounded-sm transition-all text-center text-small">
+                class=" w-full md:w-48 py-1.5  bg-[#FF7262] md:bg-[#0BC47D] text-white font-medium rounded-sm transition-all text-center text-small">
                 Go to Home
             </Link>
         </div>

@@ -7,6 +7,7 @@ import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import { isValidSvgIcon, processSvgIcon, darkenColor, hexToRgba } from '@/utils/packageUtils';
 import { asset } from '@/lib/utils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface SimplePackage {
     id: number;
@@ -37,7 +38,7 @@ const { toast } = useSweetAlert();
 const showDetails = ref(false);
 const showMenu = ref(false);
 const actionLoading = ref<'deactivate' | 'activate' | null>(null);
-
+const { isMobile } = useDeviceDetection(768);
 const canDeactivate = computed(() => props.showActions && props.ad.status === 'Active');
 const canActivate = computed(() => props.showActions && props.ad.status !== 'Active');
 
@@ -80,11 +81,11 @@ const hasPackages = computed(() => {
 
 // Check if packages are available to show
 const canShowPremiumFeatures = computed(() => {
-    return props.showPackages && 
-           props.packages && 
-           Array.isArray(props.packages) && 
-           props.packages.length > 0 && 
-           !hasPackages.value && 
+    return props.showPackages &&
+           props.packages &&
+           Array.isArray(props.packages) &&
+           props.packages.length > 0 &&
+           !hasPackages.value &&
            !showDetails.value;
 });
 
@@ -129,7 +130,7 @@ const contentStyle = computed(() => {
     </div>
 
     <div class="relative rounded-lg flex flex-col mb-10 transition-all duration-300"
-        :class="[!activePackage ? 'bg-white border border-gray-darkest p-4' : 'bg-white border border-gray-darkest p-4']"
+        :class="[!activePackage ? 'bg-white border border-gray-darkest p-2 md:p-4' : 'bg-white border border-gray-darkest p-4']"
         :style="cardStyle">
 
         <!-- Top Right Package Badge -->
@@ -145,25 +146,25 @@ const contentStyle = computed(() => {
 
 
         <!-- Main Ad Content (Image + Info) -->
-        <div class="flex flex-col xl:flex-row rounded-md bgc-grey-light" :style="contentStyle">
+        <div class="flex flex-row  rounded-md bg-white md:bg-[#F5F8FC] " :style="contentStyle">
             <!-- Image Section -->
-            <div class="relative h-full w-full xl:h-52 xl:w-64     ">
-                <div class="w-full h-full rounded-sm bg-gray-100 overflow-hidden">
+            <div class="relative  h-40 w-40  md:h-48 lg:w-48    ">
+                <div class="w-full h-full  rounded-xl  md:rounded-sm bg-gray-100 overflow-hidden">
                     <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title" class="w-full h-full "
                         @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
                 </div>
             </div>
 
             <!-- Content Section -->
-            <div class="flex-1 flex flex-col rounded-sm ps-5 pe-2 py-2  min-w-0 ">
-                <div class="flex justify-between  items-center xl:items-start mt-2 xl:mt-0 mb-3">
+            <div class="flex-1 flex flex-col rounded-sm ps-2 md:ps-5 pe-2 md:py-2  min-w-0 ">
+                <div class="flex justify-between  items-center xl:items-start mt-2 xl:mt-0 md:mb-3">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                         <Link :href="`/ad/${ad.slug || ad.id}`"
                             class="text-nlarge font-medium text-black-light  xl:mt-6   uppercase line-clamp-1">
                             {{ ad.title }}
                         </Link>
                         <!-- Status badge (My Ads page) -->
-                        <span v-if="showActions" class="shrink-0 px-2 py-0.5 rounded text-xsmall font-medium"
+                        <span v-if="showActions"  class="hidden md:inline shrink-0 px-2 py-0.5 rounded text-xsmall font-medium"
                             :class="{
                                 'bg-green-100 text-green-800': ad.status === 'Active',
                                 'bg-gray-100 text-gray-700': ad.status === 'Inactive' || ad.status === 'Draft',
@@ -175,8 +176,8 @@ const contentStyle = computed(() => {
                     <!-- Actions dropdown (My Ads page) -->
                     <div v-if="showActions" class="relative shrink-0 ml-2">
                         <button type="button" @click="showMenu = !showMenu"
-                            class="bg-[#237CCA] text-white p-1 rounded-full hover:bg-[#1a5a96] transition-colors">
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            class="  bg-[#237CCA] text-white  p-0.5 md:p-1 rounded-full hover:bg-[#1a5a96] transition-colors">
+                            <svg class=" h-5 w-5  md:w-4 md:h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path
                                     d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
                             </svg>
@@ -204,19 +205,22 @@ const contentStyle = computed(() => {
                     </button>
                 </div>
 
-                <p class="text-black-light mb-2 line-clamp-2 text-small  leading-relaxed">
+                <p v-if="!isMobile" class="text-black-light pb-2 line-clamp-2 text-small  leading-relaxed">
                     {{ ad.description }}
                 </p>
+                <p v-if="isMobile" class="text-blue font-medium text-nsmall mb-1 ">
+                    {{ ad.price }}
+                </p>
 
-                <div class="mb-auto">
-                    <div class="text-small text-black-light  mb-4">
+                <div class="">
+                    <div  class="text-small text-black-light  md:mb-4">
                         Category {{ ad.category }}
                     </div>
                 </div>
 
                 <!-- Footer Section: Location, Stats and Details -->
-                <div class="flex flex-wrap items-center justify-between gap-4 mt-2">
-                    <div class="flex items-center flex-wrap  gap-4">
+                <div class="flex flex-wrap items-center justify-between  gap-2 md:gap-4 mt-2">
+                    <div class="flex items-center flex-wrap  gap-2 md:gap-4">
                         <!-- Location -->
                         <div class="flex items-center space-x-1  text-black-light font-medium">
                             <svg width="14" height="14" viewBox="0 0 15 18" fill="none"
@@ -294,7 +298,7 @@ const contentStyle = computed(() => {
 
                     <!-- Details Button -->
                     <button @click="showDetails = !showDetails"
-                        class="bgc-blue text-xsmall text-white px-2 py-1 rounded-full flex  items-center space-x-1 ">
+                        class="bgc-blue text-xsmall text-white px-2 py-1 rounded-full flex   items-center space-x-1 ">
                         <span>Details</span>
                         <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': showDetails }" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -344,9 +348,10 @@ const contentStyle = computed(() => {
         <!-- <PremiumFeatures /> -->
 
         <!-- Premium Features Banner -->
-        <PremiumFeatures 
+        <PremiumFeatures
             v-if="canShowPremiumFeatures"
-            :packages="packages" 
+            :packages="packages"
             :ad-id="ad.id" />
     </div>
+
 </template>

@@ -3,6 +3,9 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import { Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
+
+const { isMobile } = useDeviceDetection();
 
 const activeTab = ref('general');
 
@@ -57,12 +60,12 @@ const notificationSettings = [
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mt-4  rounded-[5px] mx-auto  ">
+                <div class="container mt-4  pb-16 md:pb-0 rounded-[5px] mx-auto  ">
                     <!-- Page Header -->
 
                     <div class="mb-5 flex bg-slate-50 p-3 gap-1 rounded-md items-center ">
 
-                        <div class=" p-1 rounded-full flex-shrink-0">
+                        <div class=" p-1 rounded-full">
                             <!-- Bell Icon -->
                             <svg width="32" height="32" viewBox="0 0 35 35" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -83,7 +86,7 @@ const notificationSettings = [
                     </div>
 
                     <!-- Push Notifications Disabled Warning -->
-                    <div class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
+                    <div v-if="!isMobile" class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
                         <div class="flex flex-col">
                             <p class="  text-normal text-black-light ">Push notifications disabled</p>
 
@@ -94,7 +97,7 @@ const notificationSettings = [
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-5 border-b border-gray-200 overflow-x-auto">
+                    <div class="mb-5 border-b border-gray-200 overflow-x-auto scrollbar-hide">
                         <nav class="flex space-x-4 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
                                 'py-4 px-3 text-normal transition-colors border-b-2',
@@ -107,43 +110,55 @@ const notificationSettings = [
                         </nav>
                     </div>
 
+                    <!-- Push Notifications Disabled Warning -->
+                    <div v-if="isMobile" class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
+                        <div class="flex flex-col">
+                            <p class="  text-normal text-black-light ">Push notifications disabled</p>
+
+                            <p class="text-small text-gray-lighter">
+                                To get notifications: Browser settings > Allow notifications from Bylaa
+                            </p>
+                        </div>
+                    </div>
+
+
                     <!-- Notification Settings -->
                     <div class="space-y-4">
                         <!-- General Settings Tab Content -->
                         <div v-if="activeTab === 'general'">
                             <div v-for="setting in notificationSettings" :key="setting.id"
-                                class="rounded-sm border border-gray-normal bg-white px-4 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-4">
+                                class="rounded-xl md:rounded-sm border border-gray-normal bg-white px-4 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-6 mb-4">
                                 <div class="flex-1">
                                     <h3 class="text-normal font-medium text-black-light mb-1">{{ setting.title }}</h3>
-                                    <p class="text-small text-gray-normal">{{ setting.description }}</p>
-
+                                    <p class=" text-xsmall md:text-small text-gray-normal">{{ setting.description }}</p>
                                 </div>
 
-                                <div class="flex flex-col gap-3 min-w-[200px]">
-                                    <!-- Push Notification Toggle -->
-                                    <div v-if="setting.push !== undefined" class="flex items-center gap-5 justify-end">
-                                        <span class="text-sm font-medium text-gray-500">Push</span>
+                                <div
+                                    class="flex flex-row w-full md:w-auto md:flex-col gap-4 md:gap-3 mt-4 md:mt-0 justify-start md:justify-end md:min-w-[200px]">
+                                    <!-- Email Toggle -->
+                                    <div v-if="setting.email !== undefined" class="flex items-center gap-3 md:gap-5">
+                                        <span class="text-sm font-medium text-gray-500 w-10 md:w-auto">Email</span>
                                         <label class="relative inline-flex cursor-pointer items-center">
-                                            <input v-model="setting.push.value" type="checkbox" class="peer sr-only" />
+                                            <input v-model="setting.email.value" type="checkbox" class="peer sr-only" />
                                             <div
-                                                class="peer h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
+                                                class="peer h-6 w-11 md:h-5 md:w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                             </div>
                                             <div
-                                                class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4">
+                                                class="absolute left-0.5 top-0.5 md:left-0.5 md:top-0.5 h-5 w-5 md:h-4 md:w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5 md:peer-checked:translate-x-4">
                                             </div>
                                         </label>
                                     </div>
 
-                                    <!-- Email Toggle -->
-                                    <div v-if="setting.email !== undefined" class="flex items-center gap-5 justify-end">
-                                        <span class="text-sm font-medium text-gray-500">Email</span>
+                                    <!-- Push Notification Toggle -->
+                                    <div v-if="setting.push !== undefined" class="flex items-center gap-3 md:gap-5">
+                                        <span class="text-sm font-medium text-gray-500 w-10 md:w-auto">Push</span>
                                         <label class="relative inline-flex cursor-pointer items-center">
-                                            <input v-model="setting.email.value" type="checkbox" class="peer sr-only" />
+                                            <input v-model="setting.push.value" type="checkbox" class="peer sr-only" />
                                             <div
-                                                class="peer h-5 w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
+                                                class="peer h-6 w-11 md:h-5 md:w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                             </div>
                                             <div
-                                                class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4">
+                                                class="absolute left-0.5 top-0.5 md:left-0.5 md:top-0.5 h-5 w-5 md:h-4 md:w-4 rounded-full bg-white transition-transform peer-checked:translate-x-5 md:peer-checked:translate-x-4">
                                             </div>
                                         </label>
                                     </div>

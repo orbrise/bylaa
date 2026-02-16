@@ -6,9 +6,10 @@ import axios from 'axios';
 import PasswordConfirmationModal from './PasswordConfirmationModal.vue';
 import TwoFactorSetupModal from './TwoFactorSetupModal.vue';
 import TwoFactorRecoveryCodes from './TwoFactorRecoveryCodes.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { toast, confirm: sweetConfirm } = useSweetAlert();
-
+const { isMobile } = useDeviceDetection();
 interface Props {
     user?: {
         two_factor_enabled?: boolean;
@@ -49,7 +50,7 @@ const fetchRecoveryCodes = async () => {
 
 const enableTwoFactor = async () => {
     if (isProcessing.value) return;
-    
+
     // Show password confirmation modal first
     showPasswordModal.value = true;
 };
@@ -57,7 +58,7 @@ const enableTwoFactor = async () => {
 const onPasswordConfirmed = async () => {
     // After password is confirmed, proceed with enabling 2FA
     isProcessing.value = true;
-    
+
     try {
         // Enable 2FA - this generates the secret and QR code
         await axios.post('/user/two-factor-authentication', {}, {
@@ -65,10 +66,10 @@ const onPasswordConfirmed = async () => {
                 'Accept': 'application/json',
             },
         });
-        
+
         // Fetch QR code and secret key
         await fetchSetupData();
-        
+
         showSetupModal.value = true;
         toast('Two-factor authentication setup initiated. Please scan the QR code.', 'success');
     } catch (error: any) {
@@ -86,7 +87,7 @@ const fetchSetupData = async () => {
             headers: { 'Accept': 'application/json' },
         });
         qrCodeSvg.value = qrResponse.data.svg;
-        
+
         // Fetch secret key
         const secretResponse = await axios.get('/user/two-factor-secret-key', {
             headers: { 'Accept': 'application/json' },
@@ -100,9 +101,9 @@ const fetchSetupData = async () => {
 
 const confirmTwoFactor = async (code: string) => {
     if (!code || code.length !== 6 || isConfirming.value) return;
-    
+
     isConfirming.value = true;
-    
+
     try {
         await axios.post('/user/confirmed-two-factor-authentication', {
             code: code,
@@ -111,16 +112,16 @@ const confirmTwoFactor = async (code: string) => {
                 'Accept': 'application/json',
             },
         });
-        
+
         // Fetch recovery codes
         await fetchRecoveryCodes();
-        
+
         toast('Two-factor authentication enabled successfully!', 'success');
         showSetupModal.value = false;
         setupCode.value = '';
         qrCodeSvg.value = null;
         secretKey.value = null;
-        
+
         // Reload page to get updated status
         setTimeout(() => {
            window.location.reload();
@@ -139,7 +140,7 @@ const onRecoveryCodesRegenerated = (codes: string[]) => {
 
 const disableTwoFactor = async () => {
     if (isProcessing.value) return;
-    
+
     // Use SweetAlert for confirmation first
     const result = await sweetConfirm(
         'Are you sure you want to disable two-factor authentication? This will make your account less secure.',
@@ -152,11 +153,11 @@ const disableTwoFactor = async () => {
             confirmButtonColor: '#ef4444',
         }
     );
-    
+
     if (!result.isConfirmed) {
         return;
     }
-    
+
     // Show password confirmation modal
     showPasswordModalForDisable.value = true;
 };
@@ -164,17 +165,17 @@ const disableTwoFactor = async () => {
 const onPasswordConfirmedForDisable = async () => {
     // After password is confirmed, proceed with disabling 2FA
     isProcessing.value = true;
-    
+
     try {
         await axios.delete('/user/two-factor-authentication', {
             headers: {
                 'Accept': 'application/json',
             },
         });
-        
+
         toast('Two-factor authentication disabled successfully', 'success');
         recoveryCodes.value = [];
-        
+
         // Reload page to get updated status
         setTimeout(() => {
             window.location.reload();
@@ -209,36 +210,43 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="max-w-3xl">
+    <div class="max-w-3xl  pb-16 md:pb-0 ">
         <!-- Two-factor Authentication Section -->
-        <div class="border border-gray-normal rounded-md p-4">
-            <div class="mb-5">
-                <div class="flex items-center gap-3 mb-2">
+        <div class="md:border border-gray-normal rounded-md md:p-4 ">
+            <div class=" mb-5">
+                <div v-if="isMobile" class=" text-center mb-2">
+                    <span class="  px-5 py-1 text-small  text-blue-darker bgc-lighter-gray rounded-sm">
+                        Recommended
+                    </span>
+                    <h3 class=" mt-4 text-normal text-black-light">Two-factor authentication (2FA)</h3>
+
+                </div>
+                <div v-if="!isMobile" class=" flex items-center   gap-3 mb-2">
                     <h3 class="text-nsmall text-black-light">Two-factor authentication (2FA)</h3>
                     <span class="px-5 py-1 text-small text-blue-darker bg-light-blue rounded-full">
                         Recommended
                     </span>
                 </div>
-                <p class="text-small text-gray-light mb-1">
+                <p class=" text-xsmall md:text-small  text-center md:text-left   text-gray-light mb-1">
                     Keep your account secure and add extra layers of confirmation when logging in, protecting your
                     account even further.
                 </p>
             </div>
 
-            <p class="text-small text-gray-light mb-2">
+            <p class=" text-xsmall md:text-small   text-gray-light  mt-8 md:mt-0 mb-2">
                 Turn on two-factor authentication (2FA) to add a secure second step to verify yourself when logging in.
             </p>
 
-            <div class="flex items-center justify-between py-4 px-6 bg-gray-50">
-                <div class="flex items-center gap-3">
-                    <span class="text-small text-black-light">Two-factor authentication (2FA)</span>
+            <div class="flex items-center justify-between py-4 px-2 md:px-6 bg-gray-50">
+                <div class="flex items-center gap-1.5 md:gap-3">
+                    <span class=" text-xsmall md:text-small text-black-light">Two-factor authentication (2FA)</span>
                     <span class="px-3 py-1 text-xsmall font-medium rounded-full"
                         :class="twoFactorEnabled ? 'text-green-600 bg-green-50' : 'text-gray-lighter bg-gray-100'">
                         {{ twoFactorEnabled ? 'Enabled' : 'Disabled' }}
                     </span>
                         </div>
                 <div v-if="twoFactorEnabled">
-                    <button 
+                    <button
                         @click="disableTwoFactor"
                         :disabled="isProcessing"
                         class="px-5 py-2.5 bg-white border-2 border-red-500 text-red-600 text-small font-medium rounded-md hover:bg-red-50 hover:border-red-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-red-500 transition-all shadow-sm">
@@ -246,10 +254,10 @@ onMounted(() => {
                     </button>
                         </div>
                 <div v-else>
-                    <button 
+                    <button
                         @click="enableTwoFactor"
                         :disabled="isProcessing"
-                        class="px-5 py-2.5 bg-orange text-blue-darker  border-2 border-blue-darker text-small font-medium rounded-md hover:bg-orange-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm">
+                        class=" px-1 md:px-5  py-1 md:py-2 bg-orange text-blue-darker  border md:border-2 border-blue-darker text-xsmall md:text-small font-medium  rounded-sm hover:bg-orange-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all ">
                         {{ isProcessing ? 'Enabling...' : 'Enable 2FA' }}
                     </button>
                     </div>
@@ -257,24 +265,24 @@ onMounted(() => {
         </div>
 
         <!-- Password Confirmation Modal for Enable -->
-        <PasswordConfirmationModal 
+        <PasswordConfirmationModal
             v-model:is-open="showPasswordModal"
             @confirmed="onPasswordConfirmed" />
-        
+
         <!-- Password Confirmation Modal for Disable -->
-        <PasswordConfirmationModal 
+        <PasswordConfirmationModal
             v-model:is-open="showPasswordModalForDisable"
             @confirmed="onPasswordConfirmedForDisable" />
 
         <!-- Setup Modal -->
-        <TwoFactorSetupModal 
+        <TwoFactorSetupModal
             v-model:is-open="showSetupModal"
             :qr-code-svg="qrCodeSvg"
             :secret-key="secretKey"
             @confirm="confirmTwoFactor" />
 
         <!-- Recovery Codes -->
-        <TwoFactorRecoveryCodes 
+        <TwoFactorRecoveryCodes
             :recovery-codes="recoveryCodes"
             :two-factor-enabled="twoFactorEnabled"
             @codes-regenerated="onRecoveryCodesRegenerated" />
