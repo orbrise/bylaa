@@ -239,7 +239,7 @@ watch(() => props.userPhoneNumber, (newPhone) => {
                         :value="localData.price"
                         @input="updatePrice(($event.target as HTMLInputElement).value)"
                         type="text"
-                        placeholder="AED Price"
+                        placeholder="Price"
                         required
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <!-- Clear 'X' button simulation if needed, but not functional logic requested -->

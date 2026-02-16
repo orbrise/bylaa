@@ -116,7 +116,7 @@
                             <!-- Mobile: Collapsed Header (Icon, Title, Arrow) -->
                             <button
                                 @click="toggleCard(pkg.id)"
-                                class="md:hidden w-full flex items-center justify-between px-4 py-3"
+                                class="md:hidden w-full flex items-center justify-between px-3 py-3"
                             >
                                 <div class="flex items-center gap-2 flex-1">
                                     <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
