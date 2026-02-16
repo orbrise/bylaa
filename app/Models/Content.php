@@ -21,10 +21,17 @@ class Content extends Model
         'state_id',
         'country_id',
         'is_default',
+        'is_specific_to_page',
     ];
 
     protected $casts = [
         'is_default' => 'boolean',
+        'is_specific_to_page' => 'boolean',
+        'category_id' => 'integer',
+        'subcategory_id' => 'integer',
+        'city_id' => 'integer',
+        'state_id' => 'integer',
+        'country_id' => 'integer',
     ];
 
     public function category(): BelongsTo

@@ -24,6 +24,12 @@ interface Subcategory {
     children?: Subcategory[];
 }
 
+interface CategoryContent {
+    title?: string | null;
+    description?: string | null;
+    content?: string | null;
+}
+
 interface Props {
     category?: {
         id: number;
@@ -34,12 +40,14 @@ interface Props {
     };
     subcategories?: Subcategory[];
     subcategory_style?: 'thumb' | 'card' | 'itemslist';
+    categoryContent?: CategoryContent | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     category: undefined,
     subcategories: () => [],
     subcategory_style: () => 'thumb',
+    categoryContent: null,
 });
 
 const { route } = useRoute();
@@ -63,11 +71,16 @@ const isRealEstateCategory = computed(() => {
 const isJobsCategory = computed(() => {
     return props.category?.slug === 'jobs';
 });
+
+// Page title from database content when available
+const pageTitle = computed(() =>
+    (props.categoryContent?.title?.trim()) || `${categoryName.value} - Subcategories`
+);
 </script>
 
 <template>
 
-    <Head :title="`${categoryName} - Subcategories`" />
+    <Head :title="pageTitle" />
     <WebLayout :mainClass="layoutMainClass" :hide-mobile-header="true">
         <!-- Mobile Category Header - Replaces default header above search bar -->
         <CategoryMobileHeader :category-name="categoryName" />
@@ -81,21 +94,6 @@ const isJobsCategory = computed(() => {
 
             <!-- Page Header -->
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
-                <!-- Category Header -->
-                <div v-if="subcategory_style === 'itemslist'" class="mt-2 bg-white border border-gray-normal px-4 py-2">
-                    <div class="flex items-center gap-4">
-
-                        <div>
-                            <h1 class="text-large font-medium text-black-light">
-                                {{ categoryName }}
-                            </h1>
-                            <p v-if="props.category?.description" class="text-gray-600 mt-2">
-                                {{ props.category.description }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Subcategories Section -->
                 <SubcategorySection v-if="subcategory_style === 'thumb'" :subcategories="subcategories"
                     :category-name="categoryName" />
@@ -107,9 +105,9 @@ const isJobsCategory = computed(() => {
                 <PopularLocationList v-if="isJobsCategory" />
                 <LocationsSection v-if="isRealEstateCategory" :padding="true" />
 
-                <!-- Category content (title + description from content table) -->
-                <CategoryDescription class="mt-6" :title="categoryContent?.title"
-                    :description="categoryContent?.description" :content="categoryContent?.content" />
+                <!-- Category content (title + description from content table; default when none) -->
+                <CategoryDescription class="mt-6" :title="props.categoryContent?.title"
+                    :description="props.categoryContent?.description" :content="props.categoryContent?.content" />
             </div>
 
             <!-- Floating Action Button -->

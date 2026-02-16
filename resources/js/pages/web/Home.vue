@@ -22,16 +22,26 @@ interface SimplePackage {
     ribbon_color?: string;
 }
 
+interface CategoryContent {
+    title?: string | null;
+    description?: string | null;
+    content?: string | null;
+    keywords?: string | null;
+    tags?: string | null;
+}
+
 interface Props {
     featuredAds?: FormattedAd[];
     packages?: SimplePackage[];
     recentAds?: FormattedAd[];
+    categoryContent?: CategoryContent | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     featuredAds: () => [],
     packages: () => [],
     recentAds: () => [],
+    categoryContent: null,
 });
 
 // Debug: Log props in development
@@ -111,7 +121,7 @@ onMounted(async () => {
 
 <template>
 
-    <Head title="bylaa" />
+    <Head :title="(props.categoryContent?.title as string) || 'bylaa'" :description="(props.categoryContent?.description as string) || undefined" />
     <WebLayout mainClass="bg-white md:bgc-main">
         <!-- Sell/Rent Home Section - Desktop only -->
         <SellRentHomeSection class="hidden md:block" />

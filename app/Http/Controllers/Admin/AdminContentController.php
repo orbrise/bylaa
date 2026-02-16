@@ -197,6 +197,7 @@ class AdminContentController extends Controller
             'city_id' => ['nullable', 'integer', 'exists:cities,id'],
             'state_id' => ['nullable', 'integer', 'exists:states,id'],
             'country_id' => ['nullable', 'integer', 'exists:countries,id'],
+            'is_specific_to_page' => ['nullable', 'boolean'],
         ]);
 
         $categoryId = $validated['category_id'] ?? null;
@@ -222,7 +223,7 @@ class AdminContentController extends Controller
                 ->with('success', 'Default content updated successfully.');
         }
 
-        // Find existing row by category + subcategory only (location is updated on same row)
+        // Find existing row by full scope (category, subcategory, country, state, city) so state/city-only content is found
         $content = Content::where('is_default', false)
             ->where(function ($q) use ($categoryId) {
                 $categoryId === null ? $q->whereNull('category_id') : $q->where('category_id', $categoryId);
@@ -230,7 +231,18 @@ class AdminContentController extends Controller
             ->where(function ($q) use ($subcategoryId) {
                 $subcategoryId === null ? $q->whereNull('subcategory_id') : $q->where('subcategory_id', $subcategoryId);
             })
+            ->where(function ($q) use ($countryId) {
+                $countryId === null ? $q->whereNull('country_id') : $q->where('country_id', $countryId);
+            })
+            ->where(function ($q) use ($stateId) {
+                $stateId === null ? $q->whereNull('state_id') : $q->where('state_id', $stateId);
+            })
+            ->where(function ($q) use ($cityId) {
+                $cityId === null ? $q->whereNull('city_id') : $q->where('city_id', $cityId);
+            })
             ->first();
+
+        $isSpecificToPage = (bool) ($validated['is_specific_to_page'] ?? false);
 
         $meta = [
             'title' => $validated['title'] ?? '',
@@ -241,6 +253,7 @@ class AdminContentController extends Controller
             'city_id' => $cityId,
             'state_id' => $stateId,
             'country_id' => $countryId,
+            'is_specific_to_page' => $isSpecificToPage,
         ];
 
         if ($content) {

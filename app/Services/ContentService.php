@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Helpers\SettingsHelper;
 use App\Models\Category;
-use App\Models\Content;
 use App\Models\City;
+use App\Models\CityArea;
+use App\Models\Content;
 use App\Models\Country;
 use App\Models\State;
 
@@ -24,9 +26,12 @@ class ContentService
     ];
 
     /**
-     * Resolve content for the given context. Returns the most specific matching row, then default.
-     * A row "matches" when each of its non-null scope columns equals the context (e.g. content for category_id=5
-     * matches when context category_id is 5). Most specific = most non-null scope columns.
+     * Resolve content for the given page context (category/subcategory/location).
+     *
+     * - Category and subcategory: when provided, must match (and optional subcategory fallback to category-only).
+     * - City, state, country are optional: when context has no location, only rows with no location match; when context has location, rows with no location OR matching location match (most specific wins).
+     *
+     * Resolution order: page-specific → dynamic (same or parent scope) → default.
      */
     public function getContentForContext(
         ?int $categoryId = null,
@@ -41,30 +46,64 @@ class ContentService
                 $q->whereNull('category_id')->orWhere('category_id', $categoryId);
             });
 
-        // On subcategory page: only use rows that have this subcategory (do not fall back to category-only content)
+        // Subcategory page: include both this subcategory and category-only rows (so dynamic category content can apply)
         if ($subcategoryId !== null) {
-            $query->where('subcategory_id', $subcategoryId);
+            $query->where(function ($q) use ($subcategoryId) {
+                $q->where('subcategory_id', $subcategoryId)->orWhereNull('subcategory_id');
+            });
         } else {
             $query->whereNull('subcategory_id');
         }
 
+car -> user , mechinicas , seller , buyer 
+
+car  relationable_type ,  relational_id
+        user , 1
+        mechnics, 1
+        seller, 1
+        buyer, 1
+
+        // Location is optional: if context has no location, only match rows with no location; if context has location, match rows with no location OR matching location (most specific wins later)
         $query
             ->where(function ($q) use ($cityId) {
-                $q->whereNull('city_id')->orWhere('city_id', $cityId);
+                $cityId === null ? $q->whereNull('city_id') : $q->whereNull('city_id')->orWhere('city_id', $cityId);
             })
             ->where(function ($q) use ($stateId) {
-                $q->whereNull('state_id')->orWhere('state_id', $stateId);
+                $stateId === null ? $q->whereNull('state_id') : $q->whereNull('state_id')->orWhere('state_id', $stateId);
             })
             ->where(function ($q) use ($countryId) {
-                $q->whereNull('country_id')->orWhere('country_id', $countryId);
+                $countryId === null ? $q->whereNull('country_id') : $q->whereNull('country_id')->orWhere('country_id', $countryId);
             });
 
         $candidates = $query->get();
 
+        // Rows with is_specific_to_page=true only match when context exactly matches their scope (null-safe compare)
+        $candidates = $candidates->filter(function (Content $row) use ($categoryId, $subcategoryId, $cityId, $stateId, $countryId) {
+            if (! $row->is_specific_to_page) {
+                return true;
+            }
+            $same = static function ($a, $b): bool {
+                $empty = static fn ($v) => $v === null || $v === '';
+                if ($empty($a) && $empty($b)) {
+                    return true;
+                }
+                if ($empty($a) || $empty($b)) {
+                    return false;
+                }
+                return (int) $a === (int) $b;
+            };
+            return $same($row->category_id, $categoryId)
+                && $same($row->subcategory_id, $subcategoryId)
+                && $same($row->city_id, $cityId)
+                && $same($row->state_id, $stateId)
+                && $same($row->country_id, $countryId);
+        });
+
         if ($candidates->isEmpty()) {
-            return Content::where('is_default', true)->first();
+            return $this->ensureDefaultContentExists();
         }
 
+        
         // Order by specificity: most non-null scope columns first
         $best = $candidates->sortByDesc(function (Content $row) {
             return (
@@ -80,18 +119,31 @@ class ContentService
     }
 
     /**
-     * Get resolved meta and content with wildcards replaced.
+     * Get resolved meta and content for a page, with wildcards replaced.
+     *
+     * Load order: page-specific content → dynamic content → default content.
+     * Wildcards are replaced using the given context (category, subcategory, country, state, city).
+     * When country is not in context, the default country is used for {country} and {app.country}.
      *
      * @param  array{category_id?: int, subcategory_id?: int, city_id?: int, state_id?: int, country_id?: int}  $context
      * @return array{title: string|null, description: string|null, keywords: string|null, content: string|null, tags: string|null}
      */
     public function getResolvedContent(array $context = []): array
     {
-        $categoryId = $context['category_id'] ?? null;
-        $subcategoryId = $context['subcategory_id'] ?? null;
-        $cityId = $context['city_id'] ?? null;
-        $stateId = $context['state_id'] ?? null;
-        $countryId = $context['country_id'] ?? null;
+        // Resolve by category_id and subcategory_id (IDs only; slug like art-music-dance-classes is resolved by the controller to these ids)
+        $categoryId = $this->contextInt($context, 'category_id');
+        $subcategoryId = $this->contextInt($context, 'subcategory_id');
+        $cityId = $this->contextInt($context, 'city_id');
+        $stateId = $this->contextInt($context, 'state_id');
+        $countryId = $this->contextInt($context, 'country_id');
+
+        // If subcategory is provided but invalid (missing or not under this category), use category-only so content module still loads
+        if ($subcategoryId !== null) {
+            $sub = Category::find($subcategoryId);
+            if (! $sub || (int) $sub->parent_id !== (int) $categoryId) {
+                $subcategoryId = null;
+            }
+        }
 
         $content = $this->getContentForContext(
             $categoryId,
@@ -101,14 +153,9 @@ class ContentService
             $countryId
         );
 
+        // If no content resolved (e.g. default missing), ensure default exists and use it
         if (! $content) {
-            return [
-                'title' => null,
-                'description' => null,
-                'keywords' => null,
-                'content' => null,
-                'tags' => null,
-            ];
+            $content = $this->ensureDefaultContentExists();
         }
 
         $replacements = $this->buildReplacements(
@@ -129,7 +176,8 @@ class ContentService
     }
 
     /**
-     * Build replacement map for wildcards.
+     * Build replacement map for wildcards based on page context (category, subcategory, country, state, city).
+     * When country is not in context, the default country (settings or first country) is used for {country} and {app.country}.
      *
      * @return array<string, string>
      */
@@ -150,6 +198,17 @@ class ContentService
             '{category}' => '',
             '{sub_categories}' => '',
         ];
+
+        // Use default country for {country} and {app.country} when page has no country in context
+        if ($countryId === null) {
+            $defaultCountryId = SettingsHelper::get('country_id');
+            if ($defaultCountryId !== null && $defaultCountryId !== '') {
+                $countryId = (int) $defaultCountryId;
+            } else {
+                $firstCountry = Country::query()->orderBy('id')->first();
+                $countryId = $firstCountry?->id;
+            }
+        }
 
         if ($countryId) {
             $country = Country::find($countryId);
@@ -209,5 +268,84 @@ class ContentService
         }
 
         return str_replace(array_keys($replacements), array_values($replacements), $text);
+    }
+
+    /**
+     * Resolve a location slug (state, city, or city-area) to context ids for content resolution and wildcard replacement.
+     *
+     * @return array{city_id?: int, state_id?: int, country_id?: int}
+     */
+    public function getLocationContextFromSlug(string $locationSlug): array
+    {
+        $slug = trim($locationSlug);
+        if ($slug === '') {
+            return [];
+        }
+
+        $state = State::where('slug', $slug)->first();
+        if ($state) {
+            return [
+                'state_id' => $state->id,
+                'country_id' => $state->country_id,
+            ];
+        }
+
+        $city = City::where('slug', $slug)->first();
+        if ($city) {
+            return [
+                'city_id' => $city->id,
+                'state_id' => $city->state_id,
+                'country_id' => $city->country_id,
+            ];
+        }
+
+        $area = CityArea::where('slug', $slug)->with('city')->first();
+        if ($area && $area->city) {
+            return [
+                'city_id' => $area->city->id,
+                'state_id' => $area->city->state_id,
+                'country_id' => $area->city->country_id,
+            ];
+        }
+
+        return [];
+    }
+
+    /**
+     * Get context value as int for content resolution (preserves null when key missing or empty).
+     */
+    private function contextInt(array $context, string $key): ?int
+    {
+        if (! array_key_exists($key, $context) || $context[$key] === null || $context[$key] === '') {
+            return null;
+        }
+
+        return (int) $context[$key];
+    }
+
+    /**
+     * Ensure the global default content row exists (so every page can show content).
+     */
+    private function ensureDefaultContentExists(): Content
+    {
+        $content = Content::where('is_default', true)->first();
+
+        if (! $content) {
+            $content = Content::create([
+                'title' => config('app.name') . ' - Buy and sell in {city} {state} {country}',
+                'description' => 'Find thousands of ads in {category} and {sub_categories} in {city}, {state}, {country}.',
+                'keywords' => '{category}, {sub_categories}, {city}, {state}, {country}, classifieds, ' . config('app.name'),
+                'content' => '<p>Welcome to ' . config('app.name') . '. Find thousands of ads in {category} and {sub_categories} in {city} {state} {country}.</p>',
+                'tags' => '{category}, {sub_categories}, {city}, {state}, {country}',
+                'category_id' => null,
+                'subcategory_id' => null,
+                'city_id' => null,
+                'state_id' => null,
+                'country_id' => null,
+                'is_default' => true,
+            ]);
+        }
+
+        return $content;
     }
 }

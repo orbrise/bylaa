@@ -47,14 +47,6 @@
             />
           </div>
           <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">City</label>
-            <SearchableSelect
-              v-model="searchCityId"
-              :options="cityOptions"
-              placeholder="Select"
-            />
-          </div>
-          <div>
             <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Country</label>
             <SearchableSelect
               v-model="searchCountryId"
@@ -67,6 +59,14 @@
             <SearchableSelect
               v-model="searchStateId"
               :options="stateOptions"
+              placeholder="Select"
+            />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">City</label>
+            <SearchableSelect
+              v-model="searchCityId"
+              :options="cityOptions"
               placeholder="Select"
             />
           </div>
@@ -91,36 +91,55 @@
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4 dark:border-gray-700">
           <div>
             <h2 class="text-base font-semibold text-gray-800 dark:text-white/90">Update Content</h2>
-            <p v-if="hasSearchFilters && !editAsDefault" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-              Editing content for selected filters (category/location). Uncheck Default to edit scope-specific content.
+            <p v-if="hasSearchFilters" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+              <strong>Specific to this page only</strong> (checked): content is used only for this exact page. <strong>Unchecked</strong>: content is dynamic and used for this page and its sub-pages (e.g. subcategories, cities).
             </p>
             <p v-else class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-              Check Default to edit the content that loads for all pages when no scope matches.
+              No selection: you are editing the <strong>global default</strong> content (used for all pages when no category/location matches).
             </p>
           </div>
-          <label class="flex items-center gap-2 cursor-pointer shrink-0">
-            <input
-              v-model="editAsDefault"
-              type="checkbox"
-              class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-500 dark:bg-gray-700"
-              @change="syncFormToSource"
-            />
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Default</span>
-          </label>
+          <div class="flex items-center gap-3 shrink-0 flex-wrap">
+            <span
+              v-if="hasSearchFilters"
+              :class="contentIsSpecificToPage ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-300'"
+              class="rounded-md px-2.5 py-1 text-xs font-medium"
+            >
+              {{ contentIsSpecificToPage ? 'Specific to this page only' : 'Dynamic (this page + sub-pages)' }}
+            </span>
+            <span
+              v-else
+              :class="contentIsDefault ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-brand-100 text-brand-800 dark:bg-brand-900/30 dark:text-brand-300'"
+              class="rounded-md px-2.5 py-1 text-xs font-medium"
+            >
+              {{ contentIsDefault ? 'Default content' : 'Content for this selection' }}
+            </span>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                v-if="hasSearchFilters"
+                v-model="isSpecificToPage"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-500 dark:bg-gray-700"
+              />
+              <input
+                v-else
+                v-model="editAsDefault"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-500 dark:bg-gray-700"
+                @change="syncFormToSource"
+              />
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                {{ hasSearchFilters ? 'Specific to this page only' : 'Default' }}
+              </span>
+            </label>
+          </div>
         </div>
-        <p v-if="showAddForSelection" class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          No specific content for this selection. Add unique content for the selected category/location, or click Update below to create it.
+        <p v-if="hasSearchFilters" class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          Content for this selection is shown below. Use <strong>Update</strong> to save (creates specific content if none exists yet).
         </p>
-        <button
-          v-if="showAddForSelection"
-          type="button"
-          @click="createForSelection"
-          :disabled="createForm.processing"
-          class="mt-3 inline-flex rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-50 dark:focus:ring-offset-gray-800"
-        >
-          {{ createForm.processing ? 'Creating...' : 'Add content for this selection' }}
-        </button>
-        <form @submit.prevent="submit" class="space-y-6">
+        <p v-if="showAddForSelection" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          No specific content for this selection yet — the form shows the default. Click Update to create content for this selection.
+        </p>
+        <form @submit.prevent="submit" class="space-y-6 mt-4">
           <!-- Title -->
           <div>
             <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -209,7 +228,7 @@
               :disabled="form.processing"
               class="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50"
             >
-              {{ form.processing ? 'Updating...' : 'Update' }}
+              {{ form.processing ? 'Updating...' : (hasSearchFilters ? 'Update content for this selection' : 'Update default content') }}
             </button>
           </div>
         </form>
@@ -240,6 +259,7 @@ interface ContentRow {
   content: string | null
   tags: string | null
   is_default: boolean
+  is_specific_to_page?: boolean
 }
 
 interface OptionItem {
@@ -277,12 +297,14 @@ const props = withDefaults(defineProps<Props>(), {
   }),
 })
 
-// When user has any filter selected we edit scope-specific content only (not default), so only one is "selected"
+// Sync Default checkbox with loaded content: checked when we're viewing the default content row
 const hasScopeFromFilters = () => !!(
   props.searchFilters?.category_id || props.searchFilters?.subcategory_id || props.searchFilters?.country_id ||
   props.searchFilters?.state_id || props.searchFilters?.city_id
 )
-const editAsDefault = ref(!hasScopeFromFilters())
+const editAsDefault = ref(props.content?.is_default ?? !hasScopeFromFilters())
+// When saving scope content: checked = specific to this page only, unchecked = dynamic (used for this and sub-pages)
+const isSpecificToPage = ref(props.content?.is_specific_to_page ?? false)
 
 const form = useForm({
   title: props.content.title ?? '',
@@ -323,6 +345,11 @@ function hasAnySearchFilter() {
   )
 }
 const hasSearchFilters = computed(() => hasAnySearchFilter())
+
+// Reflect loaded content: default vs scope-specific (for the badge and checkbox sync)
+const contentIsDefault = computed(() => !!props.content?.is_default)
+// For scope content: true = specific to this page only, false = dynamic (used for this and sub-pages)
+const contentIsSpecificToPage = computed(() => !!props.content?.is_specific_to_page)
 
 const showAddForSelection = computed(() =>
   props.content.is_default && hasSearchFilters.value
@@ -459,11 +486,12 @@ function runSearch() {
   })
 }
 
+// Whenever content or search filters change (e.g. after search), always load content for this condition and keep option to update
 watch(
-  () => props.content,
+  () => [props.content, props.searchFilters],
   () => {
-    // When scope is selected, always edit scope content (not default) so only one is selected
-    editAsDefault.value = !hasSearchFilters.value
+    editAsDefault.value = props.content?.is_default ?? false
+    isSpecificToPage.value = props.content?.is_specific_to_page ?? false
     syncFormToSource()
   },
   { deep: true }
@@ -471,10 +499,12 @@ watch(
 
 onMounted(() => {
   setSearchFromFilters()
-  // When user has filters selected, edit scope content only (uncheck Default)
-  if (hasSearchFilters.value) editAsDefault.value = false
-  loadStates()
-  loadCities()
+  // Sync Default checkbox with loaded content (checked when default content is shown)
+  editAsDefault.value = props.content?.is_default ?? !hasSearchFilters.value
+  isSpecificToPage.value = props.content?.is_specific_to_page ?? false
+  syncFormToSource()
+  // Load state options when Country is set (State filter requires Country first); then load City options when State is set
+  loadStates().then(() => loadCities())
   // Show Sweet Alert when content was just updated/created (redirect with flash)
   const flash = page.props.flash as { success?: string; error?: string } | undefined
   if (flash?.success) success(flash.success)
@@ -511,9 +541,9 @@ const submit = () => {
     const msg = Object.values(errors).flat().join(' ')
     if (msg) showError(msg)
   }
-  if (editAsDefault.value) {
-    form.put(route('admin.content.default.update'), { onSuccess, onError })
-  } else {
+  // When a specific selection is chosen (category/city/etc.), always save to that scope
+  // so the content is stored for this page. When no filters are set, update the global default.
+  if (hasSearchFilters.value) {
     form.transform((data) => ({
       ...data,
       category_id: searchCategoryId.value ? Number(searchCategoryId.value) : null,
@@ -521,7 +551,10 @@ const submit = () => {
       city_id: searchCityId.value ? Number(searchCityId.value) : null,
       state_id: searchStateId.value ? Number(searchStateId.value) : null,
       country_id: searchCountryId.value ? Number(searchCountryId.value) : null,
+      is_specific_to_page: isSpecificToPage.value,
     })).put(CONTENT_SCOPE_URL, { onSuccess, onError })
+  } else {
+    form.put(route('admin.content.default.update'), { onSuccess, onError })
   }
 }
 </script>

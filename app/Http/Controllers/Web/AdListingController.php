@@ -196,11 +196,11 @@ class AdListingController extends Controller
             ];
         }
 
-        // Resolve category content (one row per category+subcategory; location updates same row)
+        // Resolve category content by category_id + subcategory_id (subcategory page = parent id + this category id)
         $categoryContent = null;
         if ($category) {
-            $categoryId = $category->parent_id ? $category->parent_id : $category->id;
-            $subcategoryId = $category->parent_id ? $category->id : null;
+            $categoryId = $category->parent_id ? (int) $category->parent_id : (int) $category->id;
+            $subcategoryId = $category->parent_id ? (int) $category->id : null;
             $categoryContent = $this->contentService->getResolvedContent([
                 'category_id' => $categoryId,
                 'subcategory_id' => $subcategoryId,
@@ -348,13 +348,13 @@ class AdListingController extends Controller
             ['title' => $locationTitle, 'href' => request()->url()],
         ];
 
-        $categoryContent = null;
         $categoryId = $category->parent_id ?: $category->id;
         $subcategoryId = $category->parent_id ? $category->id : null;
-        $categoryContent = $this->contentService->getResolvedContent([
+        $locationContext = $this->contentService->getLocationContextFromSlug($locationSlug);
+        $categoryContent = $this->contentService->getResolvedContent(array_merge([
             'category_id' => $categoryId,
             'subcategory_id' => $subcategoryId,
-        ]);
+        ], $locationContext));
 
         $walletBalance = 0.0;
         $walletCurrency = default_currency();

@@ -32,7 +32,7 @@ class CategoryController extends Controller
             }])
             ->first();
 
-        // Build breadcrumbs
+        // Build breadcrumbscontent
         $breadcrumbs = [
             [
                 'title' => 'Home',
@@ -40,11 +40,13 @@ class CategoryController extends Controller
             ],
         ];
 
-        if (!$category) {
-            // Category not found - still render the page with error message
+        if (! $category) {
+            // Category not found - still render the page with error message; show default content
             $breadcrumbs[] = [
                 'title' => 'Category Not Found',
             ];
+
+            $categoryContent = $this->contentService->getResolvedContent([]);
 
             return Inertia::render('web/Category', [
                 'category' => null,
@@ -52,7 +54,7 @@ class CategoryController extends Controller
                 'breadcrumbs' => $breadcrumbs,
                 'notFound' => true,
                 'slug' => $slug,
-                'categoryContent' => null,
+                'categoryContent' => $categoryContent,
             ]);
         }
 

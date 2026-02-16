@@ -81,7 +81,8 @@ class LocationListingController extends Controller
             ['title' => $locationTitle, 'href' => request()->url()],
         ];
 
-        $categoryContent = $this->contentService->getResolvedContent([]);
+        $locationContext = $this->contentService->getLocationContextFromSlug($slug);
+        $categoryContent = $this->contentService->getResolvedContent($locationContext);
 
         return Inertia::render('web/LocationAdsList', [
             'locationSlug' => $slug,

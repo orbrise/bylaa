@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Services\AdService;
+use App\Services\ContentService;
 use App\Services\SubscriptionLimitService;
 use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,7 @@ class WebController extends Controller
 {
     public function __construct(
         protected AdService $adService,
+        protected ContentService $contentService,
         protected WishlistService $wishlistService,
         protected SubscriptionLimitService $subscriptionLimitService
     ) {}
@@ -78,10 +80,13 @@ class WebController extends Controller
             }
         })->filter()->values()->toArray();
 
+        $categoryContent = $this->contentService->getResolvedContent([]);
+
         return Inertia::render('web/Home', [
             'featuredAds' => $featuredAds,
             'packages' => $packages,
             'recentAds' => $recentAds,
+            'categoryContent' => $categoryContent,
             'googlePlaceApiKey' => config('services.google.place_api_key'),
         ]);
     }
