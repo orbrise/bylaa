@@ -517,7 +517,7 @@ onUnmounted(() => {
                     <label class="block text-small text-gray-dark">Country</label>
                     <select
                         :value="localData.country_id ?? ''"
-                        @input="updateField('country_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
+                        @change="updateField('country_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
                         class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                     >
                         <option value="">Select Country</option>
@@ -530,7 +530,7 @@ onUnmounted(() => {
                     <label class="block text-small text-gray-dark">State <span class="text-red-500">* </span> </label>
                     <select
                         :value="localData.state_id ?? ''"
-                        @input="updateField('state_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
+                        @change="updateField('state_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
                         :disabled="!localData.country_id || isLoadingStates"
                         class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
