@@ -17,7 +17,6 @@ import StepReview from '@/components/web/pages/postad/StepReview.vue';
 import StepNavigation from '@/components/web/pages/postad/StepNavigation.vue';
 import PostAdMobileHeader from '@/components/web/pages/postad/PostAdMobileHeader.vue';
 import PostAdProgressBar from '@/components/web/pages/postad/PostAdProgressBar.vue';
-import AdVisibilityScoreMobile from '@/components/web/pages/postad/AdVisibilityScoreMobile.vue';
 import AdPreview from '@/components/web/pages/postad/AdPreview.vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
@@ -1279,16 +1278,6 @@ const discardAd = async () => {
             <div class="bg-white md:px-6 pb-10 ">
                 <!-- Progress Bar -->
                 <PostAdProgressBar :current-step="currentStep" :total-steps="steps.length" />
-
-                <!-- Ad Visibility Score Mobile -->
-                <AdVisibilityScoreMobile
-                    :title="formData.title"
-                    :description="formData.description"
-                    :images-count="formData.uploadedImages.length"
-                    :price="formData.price"
-                    :phone-number="formData.phoneNumber"
-                    :address="formData.address"
-                />
 
                 <!-- Previous Steps Summary (Tablet/Desktop Only) -->
                 <PreviousStepsSummary v-if="currentStep > 1 && !isMobile" :completed-steps="completedStepsSummary"

@@ -305,9 +305,9 @@ watch(() => props.userPhoneNumber, (newPhone) => {
                                 <svg class="h-4 w-4 text-gray-500 transition-transform shrink-0"
                                     :class="{ 'rotate-180': openDropdownSlug === customField.slug }"
                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 9l-7 7-7-7" />
-                                </svg>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
                             </button>
 
                             <!-- Dropdown Menu -->

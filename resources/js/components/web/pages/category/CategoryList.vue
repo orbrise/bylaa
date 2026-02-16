@@ -229,7 +229,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                 <!-- Icon: HTML (SVG) or first letter -->
                                 <div
                                     v-if="getCategoryIcon(category).type === 'html'"
-                                    class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bg-gray-100 overflow-hidden [&_svg]:w-4 [&_svg]:h-4"
+                                    class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bgc-blue overflow-hidden [&_svg]:w-4 [&_svg]:h-4"
                                     v-html="getCategoryIcon(category).content"
                                 />
                                 <div
@@ -265,8 +265,8 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                             <template v-for="subcat in category.children" :key="subcat.id">
                                 <!-- Subcategory with children: 2nd level is clickable; chevron only toggles expand -->
                                 <template v-if="subcat.children && subcat.children.length > 0">
-                                    <div class="flex items-center gap-0 pl-4 pr-2 py-1.5 min-w-0">
-                                        <button
+                                    <div class="flex items-center gap-0 pr-2 py-1.5 min-w-0">
+                                        <!-- <button
                                             type="button"
                                             class="shrink-0 p-0.5 text-gray-400 hover:text-gray-600"
                                             :aria-expanded="expandedSubcategories.has(subcat.id)"
@@ -277,44 +277,51 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                             </svg>
-                                        </button>
+                                        </button> -->
                                         <Link
                                             :href="categoryHref(subcat.slug ?? '', subcat.slug_for_url)"
                                             class="flex items-center gap-2 flex-1 min-w-0 py-0.5 transition-colors"
                                             :class="[
                                                 isSubcategoryActive(subcat, category.slug)
-                                                    ? 'bg-gray-50 border-l-2 border-orange text-orange'
-                                                    : 'text-black-light hover:bg-gray-50',
+                                                    ? ' pl-12 border-t border-b border-gray-lightest text-orange'
+                                                    : 'text-black-light pl-12',
                                             ]"
                                         >
-                                            <div v-if="getSubcategoryIcon(subcat).type === 'html'" class="w-5 h-5 rounded flex items-center justify-center shrink-0 [&_svg]:w-3 [&_svg]:h-3"
+                                            <!-- <div v-if="getSubcategoryIcon(subcat).type === 'html'" class="w-5 h-5 rounded flex items-center justify-center shrink-0 [&_svg]:w-3 [&_svg]:h-3"
                                                 v-html="getSubcategoryIcon(subcat).content" />
                                             <div v-else class="w-5 h-5 rounded flex items-center justify-center text-xs font-medium text-white shrink-0"
                                                 :style="{ backgroundColor: getSubcategoryIcon(subcat).color }">
                                                 {{ getSubcategoryIcon(subcat).letter }}
-                                            </div>
+                                            </div> -->
+
+                                    <svg v-if="isSubcategoryActive(subcat, category.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                                        <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
+                                    </svg>
                                             <span class="text-small truncate">{{ subcat.name }}</span>
                                         </Link>
                                     </div>
                                     <!-- Grandchildren: clickable with direct slug -->
-                                    <div v-if="expandedSubcategories.has(subcat.id)" class="pl-6 border-l border-gray-100 ml-2">
+                                    <div v-if="expandedSubcategories.has(subcat.id)" class= "">
                                         <Link
                                             v-for="grandchild in subcat.children"
                                             :key="grandchild.id"
                                             :href="categoryHref(grandchild.slug ?? '', grandchild.slug_for_url)"
-                                            class="flex items-center gap-2 pl-2 pr-2 py-1 transition-colors"
+                                            class="flex items-center gap-2  pr-2 py-1 transition-colors"
                                             :class="[
                                                 isGrandchildActive(grandchild, subcat.slug)
-                                                    ? 'bg-gray-50 border-l-2 border-orange text-orange'
-                                                    : 'text-black-light hover:bg-gray-50',
+                                                    ? ' pl-12 border-t border-b border-gray-lightest  text-orange'
+                                                    : 'text-black-light pl-16',
                                             ]"
                                         >
-                                            <div v-if="getSubcategoryIcon(grandchild).type === 'html'" class="w-4 h-4 rounded flex items-center justify-center shrink-0 [&_svg]:w-2.5 [&_svg]:h-2.5"
+                                            <!-- <div v-if="getSubcategoryIcon(grandchild).type === 'html'" class="w-4 h-4 rounded flex items-center justify-center shrink-0 [&_svg]:w-2.5 [&_svg]:h-2.5"
                                                 v-html="getSubcategoryIcon(grandchild).content" />
                                             <div v-else class="w-4 h-4 rounded flex items-center justify-center text-xs font-medium text-white shrink-0"
                                                 :style="{ backgroundColor: getSubcategoryIcon(grandchild).color }">
                                                 {{ getSubcategoryIcon(grandchild).letter }}
-                                            </div>
+                                            </div> -->
+                                            <svg v-if="isGrandchildActive(grandchild, grandchild.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                                        <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
+                                    </svg>
                                             <span class="text-xsmall truncate">{{ grandchild.name }}</span>
                                         </Link>
                                     </div>
@@ -323,21 +330,16 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                 <Link
                                     v-else
                                     :href="categoryHref(subcat.slug ?? '', subcat.slug_for_url)"
-                                    class="flex items-center gap-2 pl-4 pr-2 py-1.5 transition-colors"
+                                    class="flex items-center gap-2 pl-12 pr-2 py-1.5 transition-colors"
                                     :class="[
                                         isSubcategoryActive(subcat, category.slug)
-                                            ? 'bg-gray-50 border-l-2 border-orange text-orange'
-                                            : 'text-black-light hover:bg-gray-50',
+                                            ? ' border-t border-b border-gray-lightest text-orange  '
+                                            : 'text-black-light',
                                     ]"
                                 >
-                                    <div v-if="getSubcategoryIcon(subcat).type === 'html'"
-                                        class="w-5 h-5 rounded flex items-center justify-center shrink-0 [&_svg]:w-3 [&_svg]:h-3"
-                                        v-html="getSubcategoryIcon(subcat).content" />
-                                    <div v-else
-                                        class="w-5 h-5 rounded flex items-center justify-center text-xs font-medium text-white shrink-0"
-                                        :style="{ backgroundColor: getSubcategoryIcon(subcat).color }">
-                                        {{ getSubcategoryIcon(subcat).letter }}
-                                    </div>
+                                    <svg v-if="isSubcategoryActive(subcat, category.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                                        <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
+                                    </svg>
                                     <span class="text-small truncate">{{ subcat.name }}</span>
                                 </Link>
                             </template>
