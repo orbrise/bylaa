@@ -10,7 +10,7 @@ import CategoryMobileHeader from '@/components/web/pages/category/CategoryMobile
 import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
 import { computed, ref } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import type { Ad, AdCategory, Pagination } from '@/types';
 import CategoryDescription from '@/components/web/CategoryDescription.vue';
 import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButtons.vue';
@@ -82,6 +82,7 @@ interface Props {
     categoryContent?: CategoryContent | null;
     walletBalance?: number;
     walletCurrency?: string;
+    defaultCurrency?: string;
     spotlightPackagePrice?: number;
     spotlightPriceFormatted?: string;
 }
@@ -101,9 +102,10 @@ const props = withDefaults(defineProps<Props>(), {
     categories: () => [],
     categoryContent: null,
     walletBalance: 0,
-    walletCurrency: 'AED',
+    walletCurrency: undefined,
+    defaultCurrency: undefined,
     spotlightPackagePrice: 0,
-    spotlightPriceFormatted: 'AED 0.00',
+    spotlightPriceFormatted: undefined,
 });
 
 const categoryName = computed(() => {
@@ -141,10 +143,29 @@ const showNotificationModal = ref(true);
 
 // Device detection for mobile UI
 const { isMobile } = useDeviceDetection(768);
+
+// Currency from settings: use walletCurrency when set, else defaultCurrency from controller (default_currency())
+const displayCurrency = computed(() => props.walletCurrency ?? props.defaultCurrency ?? '');
+const displaySpotlightPriceFormatted = computed(() =>
+    props.spotlightPriceFormatted ?? (props.defaultCurrency ? `${props.defaultCurrency} 0.00` : '')
+);
+
+// Page head: title and meta from categoryContent (content module), fallback to category/location name
+const pageTitle = computed(() => {
+    const t = props.categoryContent?.title?.trim();
+    if (t) return t;
+    return categoryName.value ? `${categoryName.value} - Bylaa` : 'Ads - Bylaa';
+});
+const pageDescription = computed(() => props.categoryContent?.description?.trim() || undefined);
+const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || undefined);
 </script>
 
 
 <template>
+    <Head :title="pageTitle">
+        <meta v-if="pageDescription" name="description" :content="pageDescription" />
+        <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
+    </Head>
     <WebLayout>
         <!-- Mobile Header - Only visible on mobile -->
         <CategoryMobileHeader v-if="isMobile" :category-name="categoryName" />
@@ -178,7 +199,7 @@ const { isMobile } = useDeviceDetection(768);
                             :items="spotlightAds"
                             :wallet-balance="walletBalance"
                             :spotlight-package-price="spotlightPackagePrice"
-                            :spotlight-price-formatted="spotlightPriceFormatted"
+                            :spotlight-price-formatted="displaySpotlightPriceFormatted"
                         />
 
                         <CategoryFilters

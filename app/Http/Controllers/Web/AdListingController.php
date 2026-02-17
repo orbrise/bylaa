@@ -196,7 +196,10 @@ class AdListingController extends Controller
             ];
         }
 
-        // Resolve category content by category_id + subcategory_id (subcategory page = parent id + this category id)
+        // Resolve content for wildcards (title/description). Single slug = one of two cases:
+        // Case 1: Category or subcategory only (e.g. /for-sale-fashion-beauty) -> pass category_id + subcategory_id
+        // Case 2: Location only (e.g. /punjab, /lahore) -> pass state/city/country from location slug
+        // Case 3 (category + location) is handled in categoryWithLocation() below.
         $categoryContent = null;
         if ($category) {
             $categoryId = $category->parent_id ? (int) $category->parent_id : (int) $category->id;
@@ -206,8 +209,10 @@ class AdListingController extends Controller
                 'subcategory_id' => $subcategoryId,
             ]);
         } else {
-            $categoryContent = $this->contentService->getResolvedContent([]);
+            $locationContext = $locationSlug ? $this->contentService->getLocationContextFromSlug($locationSlug) : [];
+            $categoryContent = $this->contentService->getResolvedContent($locationContext);
         }
+        
 
         // Wallet balance and spotlight price (for SpotlightSpace: show top-up modal when balance < price)
         $walletBalance = 0.0;
@@ -250,6 +255,7 @@ class AdListingController extends Controller
             'categoryContent' => $categoryContent,
             'walletBalance' => $walletBalance,
             'walletCurrency' => $walletCurrency,
+            'defaultCurrency' => default_currency(),
             'spotlightPackagePrice' => $spotlightPackagePrice,
             'spotlightPriceFormatted' => $spotlightPriceFormatted,
         ]);
@@ -348,14 +354,18 @@ class AdListingController extends Controller
             ['title' => $locationTitle, 'href' => request()->url()],
         ];
 
+        // Case 3: Category/subcategory WITH location (e.g. /for-sale-fashion-beauty/punjab).
+        // Pass both category context and location context (state, city, country) so wildcards are replaced.
         $categoryId = $category->parent_id ?: $category->id;
         $subcategoryId = $category->parent_id ? $category->id : null;
         $locationContext = $this->contentService->getLocationContextFromSlug($locationSlug);
-        $categoryContent = $this->contentService->getResolvedContent(array_merge([
-            'category_id' => $categoryId,
-            'subcategory_id' => $subcategoryId,
-        ], $locationContext));
-
+        $categoryContent = $this->contentService->getResolvedContent(array_merge(
+            [
+                'category_id' => $categoryId,
+                'subcategory_id' => $subcategoryId,
+            ],
+            $locationContext
+        ));
         $walletBalance = 0.0;
         $walletCurrency = default_currency();
         $spotlightPackagePrice = 0.0;
@@ -395,6 +405,7 @@ class AdListingController extends Controller
             'categoryContent' => $categoryContent,
             'walletBalance' => $walletBalance,
             'walletCurrency' => $walletCurrency,
+            'defaultCurrency' => default_currency(),
             'spotlightPackagePrice' => $spotlightPackagePrice,
             'spotlightPriceFormatted' => $spotlightPriceFormatted,
         ]);

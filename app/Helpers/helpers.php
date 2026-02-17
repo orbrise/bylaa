@@ -47,3 +47,157 @@ if (!function_exists('default_currency')) {
     }
 }
 
+if (!function_exists('current_page_slug')) {
+    /**
+     * Get the pages table slug for the current request (excluding app URL; uses route/path).
+     * Use this to load Page title/meta from the pages table for static website pages.
+     *
+     * @param \Illuminate\Http\Request|null $request  Defaults to current request
+     * @return string|null  Page slug (e.g. 'post-ad', 'my-account', 'login') or null if not a page route
+     */
+    function current_page_slug(?\Illuminate\Http\Request $request = null): ?string
+    {
+        $request = $request ?? request();
+        $routeName = $request->route()?->getName();
+
+        if ($routeName !== null) {
+            $slugByRoute = [
+                'home' => null,
+                'post' => 'post-ad',
+                'my-account' => 'my-account',
+                'my-account.my-ads' => 'my-ads',
+                'my-account.upgrade' => 'upgrade-account',
+                'my-account.notifications' => 'notifications',
+                'my-account.messages' => 'messages',
+                'my-account.wallet' => 'wallet',
+                'my-account.reviews' => 'reviews',
+                'my-account.settings' => 'settings',
+                'my-account.favorites' => null,
+                'my-account.wishlist' => null,
+                'my-account.following' => 'following',
+                'cart' => 'cart',
+                'checkout' => 'checkout',
+                'search.ads' => 'search',
+                'sitemap' => 'sitemap',
+                'page.show' => null,
+                'privacy' => 'privacy-policy',
+                'terms' => 'terms-and-conditions',
+                'contact' => 'contact-us',
+                'anti-scam' => 'anti-scam',
+            ];
+
+            if (isset($slugByRoute[$routeName])) {
+                return $slugByRoute[$routeName];
+            }
+
+            if ($routeName === 'page.show') {
+                return $request->route('slug');
+            }
+        }
+
+        $path = $request->path();
+        if ($path === '' || $path === '/') {
+            return null;
+        }
+
+        $segments = array_filter(explode('/', $path));
+        if ($segments === []) {
+            return null;
+        }
+
+        $pathToSlug = [
+            'post' => 'post-ad',
+            'my-account' => 'my-account',
+            'my-ads' => 'my-ads',
+            'upgrade' => 'upgrade-account',
+            'notifications' => 'notifications',
+            'messages' => 'messages',
+            'wallet' => 'wallet',
+            'reviews' => 'reviews',
+            'settings' => 'settings',
+            'following' => 'following',
+            'cart' => 'cart',
+            'checkout' => 'checkout',
+            'search' => 'search',
+            'sitemap' => 'sitemap',
+            'login' => 'login',
+            'register' => 'register',
+            'privacy-policy' => 'privacy-policy',
+            'terms' => 'terms-and-conditions',
+            'contact-us' => 'contact-us',
+            'anti-scam' => 'anti-scam',
+            'packages' => 'pricing',
+        ];
+
+        $last = end($segments);
+        if (isset($pathToSlug[$last])) {
+            return $pathToSlug[$last];
+        }
+
+        $first = reset($segments);
+        if (isset($pathToSlug[$first])) {
+            return $pathToSlug[$first];
+        }
+
+        return null;
+    }
+}
+
+if (!function_exists('page_slug_from_path')) {
+    /**
+     * Get the pages table slug from a URL path (without app base URL).
+     * e.g. "/my-account/upgrade" -> "upgrade-account", "/login" -> "login".
+     *
+     * @param string $path  Path segment only (e.g. "my-account/upgrade" or "login")
+     * @return string|null
+     */
+    function page_slug_from_path(string $path): ?string
+    {
+        $path = trim($path, '/');
+        if ($path === '') {
+            return null;
+        }
+
+        $segments = array_filter(explode('/', $path));
+        if ($segments === []) {
+            return null;
+        }
+
+        $pathToSlug = [
+            'post' => 'post-ad',
+            'my-account' => 'my-account',
+            'my-ads' => 'my-ads',
+            'upgrade' => 'upgrade-account',
+            'notifications' => 'notifications',
+            'messages' => 'messages',
+            'wallet' => 'wallet',
+            'reviews' => 'reviews',
+            'settings' => 'settings',
+            'following' => 'following',
+            'cart' => 'cart',
+            'checkout' => 'checkout',
+            'search' => 'search',
+            'sitemap' => 'sitemap',
+            'login' => 'login',
+            'register' => 'register',
+            'privacy-policy' => 'privacy-policy',
+            'terms' => 'terms-and-conditions',
+            'contact-us' => 'contact-us',
+            'anti-scam' => 'anti-scam',
+            'packages' => 'pricing',
+        ];
+
+        $last = end($segments);
+        if (isset($pathToSlug[$last])) {
+            return $pathToSlug[$last];
+        }
+
+        $first = reset($segments);
+        if (isset($pathToSlug[$first])) {
+            return $pathToSlug[$first];
+        }
+
+        return null;
+    }
+}
+

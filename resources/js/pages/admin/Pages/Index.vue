@@ -37,6 +37,8 @@
               <tr>
                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Title</th>
                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Slug</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Default</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Used for</th>
                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Published</th>
                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Created</th>
@@ -52,6 +54,19 @@
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
                   <div class="text-sm text-gray-500 dark:text-gray-400">{{ page.slug }}</div>
+                </td>
+                <td class="px-4 py-1 whitespace-nowrap">
+                  <span v-if="page.is_default" class="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">Yes</span>
+                  <span v-else class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300">No</span>
+                </td>
+                <td class="px-4 py-1 whitespace-nowrap">
+                  <span v-if="page.is_default && page.usage_label" class="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                    {{ page.usage_label }}
+                  </span>
+                  <span v-else-if="page.is_default" class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                    System
+                  </span>
+                  <span v-else class="text-sm text-gray-400">—</span>
                 </td>
                 <td class="px-4 py-1 whitespace-nowrap">
                   <span :class="page.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
@@ -93,7 +108,7 @@
                 </td>
               </tr>
               <tr v-if="pages.data.length === 0">
-                <td colspan="6" class="px-4 py-1 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="8" class="px-4 py-1 text-center text-gray-500 dark:text-gray-400">
                   No pages found
                 </td>
               </tr>
@@ -145,6 +160,8 @@ interface Page {
   slug: string
   is_active: boolean
   is_published: boolean
+  is_default?: boolean
+  usage_label?: string | null
   created_at: string
 }
 

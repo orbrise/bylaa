@@ -8,6 +8,7 @@ use App\Models\City;
 use App\Models\CityArea;
 use App\Models\Content;
 use App\Models\Country;
+use App\Models\Page;
 use App\Models\State;
 
 class ContentService
@@ -24,6 +25,30 @@ class ContentService
         '{category}',
         '{sub_categories}',
     ];
+
+    /**
+     * Get Page model by slug (from pages table). Use for static website pages (post-ad, my-account, login, etc.).
+     */
+    public function getPageBySlug(string $slug): ?Page
+    {
+        return Page::query()
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->first();
+    }
+
+    /**
+     * Get page title/meta as array for Vue (Head + optional on-page content).
+     * Returns null if no page found.
+     *
+     * @return array{title: string|null, description: string|null, keywords: string|null}|null
+     */
+    public function getPagesContentbySlug(string $slug): ?array
+    {
+        $page = $this->getPageBySlug($slug);
+
+        return $page !== null ? $page->toPageContentArray() : null;
+    }
 
     /**
      * Resolve content for the given page context (category/subcategory/location).
@@ -55,7 +80,7 @@ class ContentService
             $query->whereNull('subcategory_id');
         }
 
-        // Location is optional: if context has no location, only match rows with no location; if context has location, match rows with no location OR matching location (most specific wins later)
+         // Location is optional: if context has no location, only match rows with no location; if context has location, match rows with no location OR matching location (most specific wins later)
         $query
             ->where(function ($q) use ($cityId) {
                 $cityId === null ? $q->whereNull('city_id') : $q->whereNull('city_id')->orWhere('city_id', $cityId);
@@ -159,11 +184,11 @@ class ContentService
         );
 
         return [
-            'title' => $this->replaceWildcards($content->title, $replacements),
-            'description' => $this->replaceWildcards($content->description, $replacements),
-            'keywords' => $this->replaceWildcards($content->keywords, $replacements),
-            'content' => $this->replaceWildcards($content->content, $replacements),
-            'tags' => $this->replaceWildcards($content->tags, $replacements),
+            'title' => $this->normalizeReplacedText($this->replaceWildcards($content->title, $replacements)),
+            'description' => $this->normalizeReplacedText($this->replaceWildcards($content->description, $replacements)),
+            'keywords' => $this->normalizeReplacedText($this->replaceWildcards($content->keywords, $replacements)),
+            'content' => $this->normalizeReplacedText($this->replaceWildcards($content->content, $replacements)),
+            'tags' => $this->normalizeReplacedText($this->replaceWildcards($content->tags, $replacements)),
         ];
     }
 
@@ -263,6 +288,22 @@ class ContentService
     }
 
     /**
+     * Normalize text after wildcard replacement: trim and collapse multiple spaces/commas.
+     */
+    private function normalizeReplacedText(?string $text): ?string
+    {
+        if ($text === null || $text === '') {
+            return $text;
+        }
+
+        $text = trim($text);
+        $text = (string) preg_replace('/\s{2,}/', ' ', $text);
+        $text = (string) preg_replace('/,\s*,/', ',', $text);
+
+        return trim($text);
+    }
+
+    /**
      * Resolve a location slug (state, city, or city-area) to context ids for content resolution and wildcard replacement.
      *
      * @return array{city_id?: int, state_id?: int, country_id?: int}
@@ -274,7 +315,9 @@ class ContentService
             return [];
         }
 
-        $state = State::where('slug', $slug)->first();
+        $slugLower = strtolower($slug);
+
+        $state = State::whereRaw('LOWER(slug) = ?', [$slugLower])->first();
         if ($state) {
             return [
                 'state_id' => $state->id,
@@ -282,7 +325,7 @@ class ContentService
             ];
         }
 
-        $city = City::where('slug', $slug)->first();
+        $city = City::whereRaw('LOWER(slug) = ?', [$slugLower])->first();
         if ($city) {
             return [
                 'city_id' => $city->id,
@@ -291,7 +334,7 @@ class ContentService
             ];
         }
 
-        $area = CityArea::where('slug', $slug)->with('city')->first();
+        $area = CityArea::whereRaw('LOWER(slug) = ?', [$slugLower])->with('city')->first();
         if ($area && $area->city) {
             return [
                 'city_id' => $area->city->id,
@@ -322,20 +365,30 @@ class ContentService
     {
         $content = Content::where('is_default', true)->first();
 
+        $defaultTemplate = [
+            'title' => 'Buy and sell ads {category} in {city} {state} {country} {app.name}',
+            'description' => 'Find thousands of ads in {category} and {sub_categories} in {city}, {state}, {country}. {app.name}',
+            'keywords' => '{category}, {sub_categories}, {city}, {state}, {country}, classifieds, {app.name}',
+            'content' => '<p>Welcome to {app.name}. Buy and sell ads in {category} in {city} {state} {country}.</p>',
+            'tags' => '{category}, {sub_categories}, {city}, {state}, {country}',
+        ];
+
         if (! $content) {
-            $content = Content::create([
-                'title' => config('app.name') . ' - Buy and sell in {city} {state} {country}',
-                'description' => 'Find thousands of ads in {category} and {sub_categories} in {city}, {state}, {country}.',
-                'keywords' => '{category}, {sub_categories}, {city}, {state}, {country}, classifieds, ' . config('app.name'),
-                'content' => '<p>Welcome to ' . config('app.name') . '. Find thousands of ads in {category} and {sub_categories} in {city} {state} {country}.</p>',
-                'tags' => '{category}, {sub_categories}, {city}, {state}, {country}',
+            $content = Content::create(array_merge($defaultTemplate, [
                 'category_id' => null,
                 'subcategory_id' => null,
                 'city_id' => null,
                 'state_id' => null,
                 'country_id' => null,
                 'is_default' => true,
-            ]);
+            ]));
+        } else {
+            // Update existing default so wildcards {state}, {city}, {country}, {app.name} are replaced
+            $title = $content->title ?? '';
+            $needsUpdate = ! str_contains($title, '{app.name}') || ! str_contains($title, '{state}');
+            if ($needsUpdate) {
+                $content->update($defaultTemplate);
+            }
         }
 
         return $content;

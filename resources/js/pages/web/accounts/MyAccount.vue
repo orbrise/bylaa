@@ -2,27 +2,43 @@
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import AccountOverview from '@/components/web/pages/account/AccountOverview.vue';
-import { usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { asset } from '@/lib/utils';
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
 
+interface PageContent {
+    title?: string | null;
+    description?: string | null;
+    keywords?: string | null;
+}
+
 interface Props {
     adsCount?: number;
     walletBalance?: number;
     walletCurrency?: string;
+    pageContent?: PageContent | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     adsCount: 0,
     walletBalance: 0.0,
     walletCurrency: 'AED',
+    pageContent: null,
 });
+
+const pageTitle = computed(() => props.pageContent?.title?.trim() || 'My Account - Bylaa');
+const pageDescription = computed(() => props.pageContent?.description?.trim() || undefined);
+const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undefined);
 </script>
 
 <template>
+    <Head :title="pageTitle">
+        <meta v-if="pageDescription" name="description" :content="pageDescription" />
+        <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
+    </Head>
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
             <!-- Left Sidebar -->
@@ -46,10 +62,10 @@ const props = withDefaults(defineProps<Props>(), {
                         </svg>
                         <div>
                             <h1 class="text-normal font-medium text-bgc-light ">
-                                My Account
+                                {{ pageTitle }}
                             </h1>
                             <p class=" text-small  text-bgc-darker">
-                                Manage your account settings and preferences
+                                {{ pageDescription || 'Manage your account settings and preferences' }}
                             </p>
                         </div>
                     </div>

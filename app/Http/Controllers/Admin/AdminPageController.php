@@ -21,10 +21,16 @@ class AdminPageController extends Controller
                 $query->where('title', 'like', "%{$search}%")
                     ->orWhere('slug', 'like', "%{$search}%");
             })
+            ->orderBy('is_default', 'asc') // false first, then true
             ->orderBy('sort_order')
             ->latest()
             ->paginate(15)
             ->withQueryString();
+
+        $pages->getCollection()->transform(function ($page) {
+            $page->usage_label = Page::usageLabelForSlug($page->slug);
+            return $page;
+        });
 
         return Inertia::render('admin/Pages/Index', [
             'pages' => $pages,
@@ -55,6 +61,7 @@ class AdminPageController extends Controller
             'meta_keywords' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
             'is_published' => ['boolean'],
+            'is_default' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'published_at' => ['nullable', 'date'],
         ]);
@@ -74,6 +81,7 @@ class AdminPageController extends Controller
      */
     public function show(Page $page): Response
     {
+        $page->usage_label = Page::usageLabelForSlug($page->slug);
         return Inertia::render('admin/Pages/Show', [
             'page' => $page,
         ]);
@@ -84,6 +92,7 @@ class AdminPageController extends Controller
      */
     public function edit(Page $page): Response
     {
+        $page->usage_label = Page::usageLabelForSlug($page->slug);
         return Inertia::render('admin/Pages/Edit', [
             'page' => $page,
         ]);
@@ -104,6 +113,7 @@ class AdminPageController extends Controller
             'meta_keywords' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
             'is_published' => ['boolean'],
+            'is_default' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'published_at' => ['nullable', 'date'],
         ]);

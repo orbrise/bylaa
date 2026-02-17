@@ -10,7 +10,23 @@ const { route } = useRoute();
 const page = usePage();
 const showTwoFactorModal = ref(false);
 
+interface PageContent {
+    title?: string | null;
+    description?: string | null;
+    keywords?: string | null;
+}
+
+const props = withDefaults(
+    defineProps<{
+        pageContent?: PageContent | null;
+    }>(),
+    { pageContent: null }
+);
+
 const flashError = computed(() => (page.props.flash as { error?: string })?.error);
+const pageTitle = computed(() => props.pageContent?.title?.trim() || 'Log in - Bylaa');
+const pageDescription = computed(() => props.pageContent?.description?.trim() || undefined);
+const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undefined);
 
 const handleClose = () => {
     router.visit('/', { preserveState: false });
@@ -36,15 +52,16 @@ const handleTwoFactorSuccess = () => {
 </script>
 
 <template>
+    <Head :title="pageTitle">
+        <meta v-if="pageDescription" name="description" :content="pageDescription" />
+        <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
+    </Head>
     <WebLayout :show-navbar="false" :show-search="false">
-
-        <Head title="Log in" />
-
         <div class="min-h-[60vh] flex items-center justify-center  px-4">
             <div class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8">
                 <div class="text-center mb-6">
-                    <h1 class="text-2xl font-semibold text-black-light">Welcome!</h1>
-                    <p class="text-base text-black-light mt-1">Log in to your account</p>
+                    <h1 class="text-2xl font-semibold text-black-light">{{ pageTitle }}</h1>
+                    <p class="text-base text-black-light mt-1">{{ pageDescription || 'Log in to your account' }}</p>
                 </div>
 
                 <div v-if="flashError" class="mb-4 p-3 text-sm text-red-600 bg-red-50 rounded-lg">

@@ -503,8 +503,15 @@ onMounted(() => {
   editAsDefault.value = props.content?.is_default ?? !hasSearchFilters.value
   isSpecificToPage.value = props.content?.is_specific_to_page ?? false
   syncFormToSource()
-  // Load state options when Country is set (State filter requires Country first); then load City options when State is set
-  loadStates().then(() => loadCities())
+  // Load state options when Country is set; then re-apply state/city from URL (watchers clear them when country/state are set)
+  loadStates().then(() => {
+    const f = props.searchFilters
+    if (f.state_id) searchStateId.value = f.state_id
+    return loadCities()
+  }).then(() => {
+    const f = props.searchFilters
+    if (f.city_id) searchCityId.value = f.city_id
+  })
   // Show Sweet Alert when content was just updated/created (redirect with flash)
   const flash = page.props.flash as { success?: string; error?: string } | undefined
   if (flash?.success) success(flash.success)

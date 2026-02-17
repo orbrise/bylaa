@@ -483,11 +483,15 @@ class WebController extends Controller
             $adLimits['can_create_ad'] = $this->subscriptionLimitService->canCreateAd($user);
         }
 
+        $slug = current_page_slug();
+        $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
         return Inertia::render('web/PostAd', [
             'categories' => $categories,
             'countries' => $countries->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'iso_code' => $c->iso_code, 'slug' => $c->slug])->toArray(),
             'googlePlaceApiKey' => config('services.google.place_api_key'),
             'adLimits' => $adLimits,
+            'pageContent' => $pageContent,
         ]);
     }
 

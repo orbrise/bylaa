@@ -6,6 +6,7 @@ use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\SettingsHelper;
 use App\Models\Category;
 use App\Models\City;
+use App\Models\Country;
 use App\Models\State;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -117,18 +118,38 @@ class HandleInertiaRequests extends Middleware
                 ->values()
                 ->toArray();
 
+            // Top 6 cities of default country for footer LOCATION section
+            $defaultCountryId = SettingsHelper::get('country_id') ?? config('app.default_country_id');
+            if (! $defaultCountryId && ($first = Country::query()->orderBy('sort_order')->orderBy('name')->first())) {
+                $defaultCountryId = $first->id;
+            }
+            $footerTopCities = [];
+            if ($defaultCountryId) {
+                $footerTopCities = City::query()
+                    ->where('country_id', (int) $defaultCountryId)
+                    ->orderByRaw('is_top DESC, sort_order ASC')
+                    ->orderBy('name')
+                    ->limit(6)
+                    ->get(['id', 'name', 'slug'])
+                    ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
+                    ->values()
+                    ->toArray();
+            }
+
             // locationTree is loaded client-side by LocationList.vue via GET /api/locations-tree
             $googlePlaceApiKey = config('services.google.place_api_key');
         } else {
             $topStates = [];
             $topCities = [];
             $popularCities = [];
+            $footerTopCities = [];
         }
 
         $webLocations = [
             'topStates' => $topStates ?? [],
             'topCities' => $topCities ?? [],
             'popularCities' => $popularCities ?? [],
+            'footerTopCities' => $footerTopCities ?? [],
         ];
 
         return [

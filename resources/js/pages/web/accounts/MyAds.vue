@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { computed } from 'vue';
+import { Head } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import MyAdsContent from '@/components/web/pages/account/MyAdsContent.vue';
@@ -14,22 +15,36 @@ interface SimplePackage {
     ribbon_color?: string;
 }
 
+interface PageContent {
+    title?: string | null;
+    description?: string | null;
+    keywords?: string | null;
+}
+
 interface Props {
     ads?: Ad[];
     pagination?: Pagination;
     simplePackages?: SimplePackage[];
+    pageContent?: PageContent | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     ads: () => [],
     pagination: undefined,
     simplePackages: () => [],
+    pageContent: null,
 });
 
-
+const pageTitle = computed(() => props.pageContent?.title?.trim() || 'My Ads - Bylaa');
+const pageDescription = computed(() => props.pageContent?.description?.trim() || undefined);
+const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undefined);
 </script>
 
 <template>
+    <Head :title="pageTitle">
+        <meta v-if="pageDescription" name="description" :content="pageDescription" />
+        <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
+    </Head>
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
             <!-- Left Sidebar -->

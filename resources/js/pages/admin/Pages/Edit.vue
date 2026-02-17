@@ -18,185 +18,196 @@
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Edit Page</h1>
+        <div class="flex items-center gap-3 flex-wrap">
+          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Edit Page</h1>
+          <span v-if="page.is_default && page.usage_label" class="inline-flex items-center rounded-md bg-amber-100 px-2.5 py-1 text-sm font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+            Used for: {{ page.usage_label }}
+          </span>
+        </div>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Update page information
+          Update page information. Title and meta are used on the website for this page.
         </p>
       </div>
 
       <!-- Form -->
       <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <form @submit.prevent="submit" class="space-y-6">
-          <!-- Title -->
-          <div>
-            <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Title *
-            </label>
-            <input
-              id="title"
-              v-model="form.title"
-              type="text"
-              required
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-              placeholder="Enter page title"
-            />
-            <p v-if="form.errors.title" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.title }}
-            </p>
-          </div>
-
-          <!-- Slug -->
-          <div>
-            <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Slug (leave blank to auto-generate)
-            </label>
-            <input
-              id="slug"
-              v-model="form.slug"
-              type="text"
-              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-              placeholder="page-slug"
-            />
-            <p v-if="form.errors.slug" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.slug }}
-            </p>
-          </div>
-
-          <!-- Excerpt -->
-          <div>
-            <label for="excerpt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Excerpt
-            </label>
-            <textarea
-              id="excerpt"
-              v-model="form.excerpt"
-              rows="3"
-              maxlength="500"
-              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-              placeholder="Short description (max 500 characters)"
-            />
-            <p v-if="form.errors.excerpt" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.excerpt }}
-            </p>
-          </div>
-
-          <!-- Content -->
-          <div>
-            <label for="content" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Content
-            </label>
-            <RichTextEditor
-              v-model="form.content"
-              placeholder="Enter page content..."
-            />
-            <p v-if="form.errors.content" class="mt-1 text-sm text-red-600 dark:text-red-400">
-              {{ form.errors.content }}
-            </p>
-          </div>
-
-          <!-- SEO Section -->
-          <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">SEO Settings</h3>
-            
-            <div class="space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: 8 columns - Main content -->
+            <div class="lg:col-span-8 space-y-6">
               <div>
-                <label for="meta_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Meta Title
+                <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Title *
                 </label>
                 <input
-                  id="meta_title"
-                  v-model="form.meta_title"
+                  id="title"
+                  v-model="form.title"
                   type="text"
-                  maxlength="255"
+                  required
                   class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                  placeholder="SEO title"
+                  placeholder="Enter page title"
                 />
+                <p v-if="form.errors.title" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                  {{ form.errors.title }}
+                </p>
               </div>
 
               <div>
-                <label for="meta_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Meta Description
+                <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Slug (leave blank to auto-generate)
+                </label>
+                <input
+                  id="slug"
+                  v-model="form.slug"
+                  type="text"
+                  class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                  placeholder="page-slug"
+                />
+                <p v-if="form.errors.slug" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                  {{ form.errors.slug }}
+                </p>
+              </div>
+
+              <div>
+                <label for="excerpt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Excerpt
                 </label>
                 <textarea
-                  id="meta_description"
-                  v-model="form.meta_description"
+                  id="excerpt"
+                  v-model="form.excerpt"
                   rows="3"
                   maxlength="500"
                   class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                  placeholder="SEO description (max 500 characters)"
+                  placeholder="Short description (max 500 characters)"
                 />
+                <p v-if="form.errors.excerpt" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                  {{ form.errors.excerpt }}
+                </p>
               </div>
 
               <div>
-                <label for="meta_keywords" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Meta Keywords
+                <label for="content" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Content
                 </label>
-                <input
-                  id="meta_keywords"
-                  v-model="form.meta_keywords"
-                  type="text"
-                  maxlength="255"
-                  class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                  placeholder="keyword1, keyword2, keyword3"
+                <RichTextEditor
+                  v-model="form.content"
+                  placeholder="Enter page content..."
                 />
+                <p v-if="form.errors.content" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                  {{ form.errors.content }}
+                </p>
               </div>
             </div>
-          </div>
 
-          <!-- Settings -->
-          <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Settings</h3>
-            
-            <div class="space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="flex items-center">
-                  <input
-                    id="is_active"
-                    v-model="form.is_active"
-                    type="checkbox"
-                    class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
-                  />
-                  <label for="is_active" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Active
-                  </label>
-                </div>
-                <div class="flex items-center">
-                  <input
-                    id="is_published"
-                    v-model="form.is_published"
-                    type="checkbox"
-                    class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
-                  />
-                  <label for="is_published" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Published
-                  </label>
+            <!-- Right: 4 columns - SEO & Settings -->
+            <div class="lg:col-span-4 space-y-6">
+              <!-- SEO Settings -->
+              <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 p-4">
+                <h3 class="text-base font-semibold text-gray-800 dark:text-white/90 mb-4">SEO Settings</h3>
+                <div class="space-y-4">
+                  <div>
+                    <label for="meta_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Meta Title
+                    </label>
+                    <input
+                      id="meta_title"
+                      v-model="form.meta_title"
+                      type="text"
+                      maxlength="255"
+                      class="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                      placeholder="SEO title"
+                    />
+                  </div>
+                  <div>
+                    <label for="meta_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Meta Description
+                    </label>
+                    <textarea
+                      id="meta_description"
+                      v-model="form.meta_description"
+                      rows="3"
+                      maxlength="500"
+                      class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                      placeholder="SEO description (max 500 characters)"
+                    />
+                  </div>
+                  <div>
+                    <label for="meta_keywords" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Meta Keywords
+                    </label>
+                    <input
+                      id="meta_keywords"
+                      v-model="form.meta_keywords"
+                      type="text"
+                      maxlength="255"
+                      class="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                      placeholder="keyword1, keyword2"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label for="sort_order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Sort Order
-                  </label>
-                  <input
-                    id="sort_order"
-                    v-model.number="form.sort_order"
-                    type="number"
-                    min="0"
-                    class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
-                    placeholder="0"
-                  />
-                </div>
-                <div>
-                  <label for="published_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Published At
-                  </label>
-                  <input
-                    id="published_at"
-                    v-model="form.published_at"
-                    type="datetime-local"
-                    class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
-                  />
+              <!-- Settings -->
+              <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30 p-4">
+                <h3 class="text-base font-semibold text-gray-800 dark:text-white/90 mb-4">Settings</h3>
+                <div class="space-y-4">
+                  <div class="flex items-center">
+                    <input
+                      id="is_default"
+                      v-model="form.is_default"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                    />
+                    <label for="is_default" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Default (system page)
+                    </label>
+                  </div>
+                  <div class="flex items-center">
+                    <input
+                      id="is_active"
+                      v-model="form.is_active"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                    />
+                    <label for="is_active" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Active
+                    </label>
+                  </div>
+                  <div class="flex items-center">
+                    <input
+                      id="is_published"
+                      v-model="form.is_published"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                    />
+                    <label for="is_published" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Published
+                    </label>
+                  </div>
+                  <div>
+                    <label for="sort_order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Sort Order
+                    </label>
+                    <input
+                      id="sort_order"
+                      v-model.number="form.sort_order"
+                      type="number"
+                      min="0"
+                      class="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label for="published_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      Published At
+                    </label>
+                    <input
+                      id="published_at"
+                      v-model="form.published_at"
+                      type="datetime-local"
+                      class="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -258,6 +269,7 @@ interface Page {
   meta_keywords: string | null
   is_active: boolean
   is_published: boolean
+  is_default: boolean
   sort_order: number
   published_at: string | null
 }
@@ -289,6 +301,7 @@ const form = useForm({
   meta_keywords: props.page.meta_keywords || '',
   is_active: props.page.is_active,
   is_published: props.page.is_published,
+  is_default: props.page.is_default ?? false,
   sort_order: props.page.sort_order,
   published_at: formatDateTimeLocal(props.page.published_at),
 })

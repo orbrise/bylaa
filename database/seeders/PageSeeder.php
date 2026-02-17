@@ -9,13 +9,17 @@ class PageSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     * Seeds website pages (via WebsitePageSeeder) then content pages (privacy, terms, etc.).
      */
     public function run(): void
     {
+        $this->call(WebsitePageSeeder::class);
+
         $pages = [
             [
                 'title' => 'Privacy Policy',
                 'slug' => 'privacy-policy',
+                'is_default' => false,
                 'content' => '<h2>Privacy Policy</h2>
 <p>Your privacy is an important part of our relationship with you. Protecting your privacy is only part of our mission to provide a secure web environment. When using our site, including our services, your information will remain strictly confidential. Contributions made on our blog or on our forum are open to public view; so please do not post any personal information in your dealings with others. We accept no liability for those actions because it is your sole responsibility to adequate and safe post content on our site. We will not share, rent or share your information with third parties.</p>
 
@@ -38,6 +42,7 @@ class PageSeeder extends Seeder
             [
                 'title' => 'Terms and Conditions',
                 'slug' => 'terms-and-conditions',
+                'is_default' => false,
                 'content' => '<h2>Definitions</h2>
 <p>Each of the terms mentioned below have in these Conditions of Sale Bylaa Service (hereinafter the "Conditions") the following meanings:</p>
 
@@ -87,6 +92,7 @@ class PageSeeder extends Seeder
             [
                 'title' => 'Anti Scam',
                 'slug' => 'anti-scam',
+                'is_default' => false,
                 'content' => '<h2>Protect yourself against Internet fraud!</h2>
 <p>The vast majority of listings are posted by honest people and trust. So you can do excellent business. Despite this, it is important to follow a few common sense rules following to prevent any attempt to scam.</p>
 
@@ -123,6 +129,7 @@ class PageSeeder extends Seeder
             [
                 'title' => 'Contact Us',
                 'slug' => 'contact-us',
+                'is_default' => false,
                 'content' => '<h2>Contact Us</h2>
 <p>We\'d love to hear from you! Get in touch with us using any of the methods below.</p>
 
@@ -176,3 +183,4 @@ Sunday: Closed</p>
         }
     }
 }
+

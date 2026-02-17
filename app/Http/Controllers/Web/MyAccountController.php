@@ -19,7 +19,8 @@ class MyAccountController extends Controller
         protected AdService $adService,
         protected PackageService $packageService,
         protected CustomerService $customerService,
-        protected \App\Services\WalletService $walletService
+        protected \App\Services\WalletService $walletService,
+        protected \App\Services\ContentService $contentService
     ) {}
 
     /**
@@ -47,17 +48,23 @@ class MyAccountController extends Controller
                 $walletCurrency = $wallet ? $wallet->currency : default_currency();
             }
             
+            $slug = current_page_slug();
+            $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
             return Inertia::render('web/accounts/MyAccount', [
                 'adsCount' => $adsCount,
                 'walletBalance' => $walletBalance,
                 'walletCurrency' => $walletCurrency,
+                'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
             Log::error('Error loading my account page: ' . $e->getMessage());
-            return Inertia::render('web/account/MyAccount', [
+            $pageContent = $this->contentService->getPagesContentbySlug('my-account');
+            return Inertia::render('web/accounts/MyAccount', [
                 'adsCount' => 0,
                 'walletBalance' => 0.0,
                 'walletCurrency' => default_currency(),
+                'pageContent' => $pageContent,
             ]);
         }
     }
@@ -75,17 +82,23 @@ class MyAccountController extends Controller
                 'user_id' => $user->id,
             ], 20, true); // loadPackages = true
 
+            $slug = current_page_slug();
+            $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
             return Inertia::render('web/accounts/MyAds', [
                 'ads' => $this->adService->formatAds($ads, false, true), // loadPackages = true
                 'pagination' => $this->adService->formatPagination($ads),
                 'simplePackages' => $this->packageService->getSimplePackagesForBanner()->toArray(),
+                'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
             Log::error('Error loading my ads page: ' . $e->getMessage());
+            $pageContent = $this->contentService->getPagesContentbySlug('my-ads');
             return Inertia::render('web/accounts/MyAds', [
                 'ads' => [],
                 'pagination' => null,
                 'simplePackages' => [],
+                'pageContent' => $pageContent,
             ]);
         }
     }
@@ -133,11 +146,17 @@ class MyAccountController extends Controller
      */
     public function notificationCentre(): Response
     {
+        $slug = current_page_slug();
+        $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
         try {
-            return Inertia::render('web/accounts/MyNotificationCentre');
+            return Inertia::render('web/accounts/MyNotificationCentre', [
+                'pageContent' => $pageContent,
+            ]);
         } catch (\Exception $e) {
             Log::error('Error loading notification centre page: ' . $e->getMessage());
-            return Inertia::render('web/accounts/MyNotificationCentre');
+            return Inertia::render('web/accounts/MyNotificationCentre', [
+                'pageContent' => $pageContent,
+            ]);
         }
     }
 
@@ -159,11 +178,17 @@ class MyAccountController extends Controller
      */
     public function myWallet(): Response
     {
+        $slug = current_page_slug();
+        $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
         try {
-            return Inertia::render('web/accounts/MyWallet');
+            return Inertia::render('web/accounts/MyWallet', [
+                'pageContent' => $pageContent,
+            ]);
         } catch (\Exception $e) {
             Log::error('Error loading my wallet page: ' . $e->getMessage());
-            return Inertia::render('web/accounts/MyWallet');
+            return Inertia::render('web/accounts/MyWallet', [
+                'pageContent' => $pageContent,
+            ]);
         }
     }
 
@@ -172,11 +197,17 @@ class MyAccountController extends Controller
      */
     public function myReviews(): Response
     {
+        $slug = current_page_slug();
+        $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
         try {
-            return Inertia::render('web/accounts/MyReviews');
+            return Inertia::render('web/accounts/MyReviews', [
+                'pageContent' => $pageContent,
+            ]);
         } catch (\Exception $e) {
             Log::error('Error loading my reviews page: ' . $e->getMessage());
-            return Inertia::render('web/accounts/MyReviews');
+            return Inertia::render('web/accounts/MyReviews', [
+                'pageContent' => $pageContent,
+            ]);
         }
     }
 
@@ -199,9 +230,13 @@ class MyAccountController extends Controller
             
             // Calculate profile completion
             $profileCompletion = ProfileCompletionHelper::calculate($user);
-            
+
+            $slug = current_page_slug();
+            $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
             return Inertia::render('web/accounts/MySettings', [
                 'profileCompletion' => $profileCompletion,
+                'pageContent' => $pageContent,
                 'user' => [
                     'id' => $user->id,
                     'name' => $user->name,
@@ -292,6 +327,7 @@ class MyAccountController extends Controller
                 Log::error('Error in settings fallback: ' . $fallback->getMessage());
                 return Inertia::render('web/accounts/MySettings', [
                     'profileCompletion' => ['percentage' => 0, 'missing' => []],
+                    'pageContent' => null,
                     'user' => null,
                     'address' => null,
                     'categories' => [],

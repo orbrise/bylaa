@@ -10,6 +10,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -54,5 +56,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect()->route('login')
                     ->with('error', 'Too many login attempts. Please wait a minute and try again.');
             }
+        });
+
+        // 404 page with web design for non-admin routes (Inertia)
+        $exceptions->renderable(function (NotFoundHttpException $e, Request $request) {
+            if (str_starts_with($request->path(), 'admin')) {
+                return null; // use Laravel default 404 for admin
+            }
+            if ($request->header('X-Inertia') || $request->acceptsHtml()) {
+                $page = \App\Models\Page::where('slug', 'not-found')->first();
+                $pageContent = $page ? $page->toPageContentArray() : null;
+                return Inertia::render('web/NotFound', ['pageContent' => $pageContent])
+                    ->toResponse($request)
+                    ->setStatusCode(404);
+            }
+            return null;
         });
     })->create();

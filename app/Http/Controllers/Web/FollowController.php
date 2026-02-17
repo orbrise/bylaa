@@ -11,6 +11,10 @@ use Inertia\Response;
 
 class FollowController extends Controller
 {
+    public function __construct(
+        protected \App\Services\ContentService $contentService
+    ) {}
+
     public function followPage(): Response
     {
         $user = Auth::user();
@@ -38,9 +42,13 @@ class FollowController extends Controller
                 'followers_count' => $u->followers_count,
                 'registered_at' => $u->created_at?->format('d/m/y'),
             ]);
+        $slug = current_page_slug();
+        $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
         return Inertia::render('web/accounts/MyFollow', [
             'following' => $following,
             'followers' => $followers,
+            'pageContent' => $pageContent,
         ]);
     }
 

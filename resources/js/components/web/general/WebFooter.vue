@@ -46,7 +46,7 @@ interface Props {
 const defaultFooterData: FooterData = {
     aboutUs: {
         title: 'ABOUT US',
-        description: 'Welcome to Bylaa.com - UAE Best Classified Website! We are introducing an extremely transparent and purposeful Website where we will help you buy, rent, sell or even rent out your property, a place where you can sit back relax and let us market your business and listings.',
+        description: '',
     },
     quickLinks: [
         { label: 'Contact Us', href: '/contact-us' },
@@ -59,33 +59,23 @@ const defaultFooterData: FooterData = {
     locations: [], // Filled dynamically from webLocations
     contact: {
         title: 'CONTACT US',
-        address: 'X23W+CPP - Jabal Ali Industrial Second <br> Dubai United Arab Emirates',
-        phone: '+987-654-3210',
-        email: 'info@bylaa.com',
-        socialMedia: [
-            { name: 'Facebook', url: 'https://www.facebook.com', icon: 'facebook' },
-            { name: 'Twitter', url: 'https://www.twitter.com', icon: 'twitter' },
-            { name: 'Instagram', url: 'https://www.instagram.com', icon: 'instagram' },
-            { name: 'LinkedIn', url: 'https://www.linkedin.com', icon: 'linkedin' },
-        ],
+        address: '',
+        phone: '',
+        email: '',
+        socialMedia: [],
     },
-    copyright: '© 2026 Bylaa.com. All Rights Reserved.™',
+    copyright: '',
 };
 
 const props = withDefaults(defineProps<Props>(), {
     footerData: () => ({}),
 });
 
+// Top 6 cities of default country from backend (webLocations.footerTopCities)
 const footerLocations = computed((): FooterLink[] => {
-    const webLocations = (page.props.webLocations as { topStates?: LocationItem[]; topCities?: LocationItem[] } | undefined);
-    const states = webLocations?.topStates ?? [];
-    const cities = webLocations?.topCities ?? [];
-    const combined = states.length > 0 ? states : cities;
-    const links: FooterLink[] = [{ label: 'All Cities in UAE', href: '/location/all-cities' }];
-    combined.slice(0, 8).forEach(l => {
-        links.push({ label: l.name, href: `/location/${l.slug}` });
-    });
-    return links.length > 1 ? links : defaultFooterData.locations;
+    const webLocations = (page.props.webLocations as { footerTopCities?: LocationItem[] } | undefined);
+    const cities = webLocations?.footerTopCities ?? [];
+    return cities.map((c) => ({ label: c.name, href: `/${c.slug}` }));
 });
 
 const footer = computed((): FooterData => {
@@ -138,9 +128,7 @@ const getSocialIconBg = (iconName: string): string => {
                     <div class="w-full mt-4">
                         <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-8 w-auto object-contain">
                     </div>
-                    <p class="text-small text-black-light max-w-sm leading-relaxed" v-html="footer.aboutUs.description">
-                    </p>
-
+                    <p v-if="footer.aboutUs.description" class="text-small text-black-light max-w-sm leading-relaxed" v-html="footer.aboutUs.description" />
                 </div>
 
                 <!-- QUICK LINKS Section -->
@@ -173,25 +161,24 @@ const getSocialIconBg = (iconName: string): string => {
                     </ul>
                 </div>
 
-                <!-- CONTACT US Section -->
-                <div class="md:col-span-2 lg:col-span-3 space-y-4">
+                <!-- CONTACT US Section (only when contact data is loaded) -->
+                <div v-if="footer.contact.address || footer.contact.phone || footer.contact.email || (footer.contact.socialMedia && footer.contact.socialMedia.length > 0)" class="md:col-span-2 lg:col-span-3 space-y-4">
                     <h3 class="text-black-darker font-medium uppercase tracking-wide">
                         {{ footer.contact.title }}
                     </h3>
                     <div class="space-y-4">
-                        <p class="text-small text-black-light leading-relaxed max-w-xs" v-html="footer.contact.address">
-                        </p>
-                        <p class="text-small text-black-light">
+                        <p v-if="footer.contact.address" class="text-small text-black-light leading-relaxed max-w-xs" v-html="footer.contact.address" />
+                        <p v-if="footer.contact.phone" class="text-small text-black-light">
                             Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`"
                                 class="hover:text-orange transition-colors">{{ footer.contact.phone }}</a>
                         </p>
-                        <p class="text-small text-black-light">
+                        <p v-if="footer.contact.email" class="text-small text-black-light">
                             E-mail: <a :href="`mailto:${footer.contact.email}`"
                                 class="hover:text-orange transition-colors">{{ footer.contact.email }}</a>
                         </p>
 
                         <!-- Social Media Icons -->
-                        <div class="flex items-center gap-3 pt-2">
+                        <div v-if="footer.contact.socialMedia && footer.contact.socialMedia.length > 0" class="flex items-center gap-3 pt-2">
                             <template v-for="social in footer.contact.socialMedia" :key="social.name">
                                 <!-- Facebook -->
                                 <a v-if="social.icon.toLowerCase() === 'facebook'" :href="social.url" target="_blank"
@@ -245,8 +232,8 @@ const getSocialIconBg = (iconName: string): string => {
             </div>
         </div>
 
-        <!-- Copyright Section -->
-        <div class="border-t border-gray-200">
+        <!-- Copyright Section (only when loaded) -->
+        <div v-if="footer.copyright" class="border-t border-gray-200">
             <div class="container mx-auto px-8 sm:px-6 lg:px-11 py-3 sm:py-5">
                 <p class="text-center  text-bgc-nav  text-xsmall  tracking-wider">
                     {{ footer.copyright }}

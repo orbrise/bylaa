@@ -14,7 +14,8 @@ use Inertia\Response;
 class CheckoutController extends Controller
 {
     public function __construct(
-        protected CheckoutService $checkoutService
+        protected CheckoutService $checkoutService,
+        protected \App\Services\ContentService $contentService
     ) {}
 
     /**
@@ -25,11 +26,14 @@ class CheckoutController extends Controller
         try {
             $user = Auth::user();
             $data = $this->checkoutService->getCartForDisplay($user->id);
+            $slug = current_page_slug();
+            $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
             return Inertia::render('web/Cart', [
                 'cartItems' => $data['cartItems'],
                 'total' => $data['total'],
                 'currency' => $data['currency'],
                 'defaultCurrency' => default_currency(),
+                'pageContent' => $pageContent,
             ]);
         } catch (\Throwable $e) {
             Log::error('Checkout cart failed: ' . $e->getMessage());
@@ -174,6 +178,8 @@ class CheckoutController extends Controller
                 $initialStep,
                 session('completedOrder')
             );
+            $slug = current_page_slug();
+            $data['pageContent'] = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
             return Inertia::render('web/Checkout', $data);
         } catch (\Throwable $e) {
             Log::error('Checkout page failed: ' . $e->getMessage());

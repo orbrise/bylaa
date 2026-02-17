@@ -1,13 +1,13 @@
 <template>
     <WebLayout :show-navbar="false" :show-search="false">
-
-        <Head title="Contact Us - Bylaa" />
-        <meta name="description" content="Get in touch with Bylaa. Contact information and support details." />
-
+        <Head :title="pageTitle">
+            <meta v-if="pageDescription" name="description" :content="pageDescription" />
+            <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
+        </Head>
         <div class="container mx-auto px-4 py-7">
             <!-- Page Title -->
             <div class="mb-3 text-center">
-                <h1 class="text-2xlarge font-medium text-black-dark">Contact Us</h1>
+                <h1 class="text-2xlarge font-medium text-black-dark">{{ pageTitle }}</h1>
             </div>
 
             <div class="mx-auto w-full">
@@ -195,11 +195,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Head, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useSweetAlert } from '@/composables/useSweetAlert'
+
+interface PageProps {
+    id?: number
+    title?: string
+    slug?: string
+    meta_title?: string | null
+    meta_description?: string | null
+    meta_keywords?: string | null
+}
+
+const props = withDefaults(defineProps<{ page?: PageProps | null }>(), { page: null })
+
+const pageTitle = computed(() => props.page?.meta_title?.trim() || props.page?.title?.trim() || 'Contact Us - Bylaa')
+const pageDescription = computed(() => props.page?.meta_description?.trim() || undefined)
+const pageKeywords = computed(() => props.page?.meta_keywords?.trim() || undefined)
 
 const { route } = useRoute()
 const { success, error } = useSweetAlert()

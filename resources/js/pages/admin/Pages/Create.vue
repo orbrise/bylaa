@@ -144,7 +144,18 @@
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Settings</h3>
             
             <div class="space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-center">
+                  <input
+                    id="is_default"
+                    v-model="form.is_default"
+                    type="checkbox"
+                    class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+                  />
+                  <label for="is_default" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Default (system page)
+                  </label>
+                </div>
                 <div class="flex items-center">
                   <input
                     id="is_active"
@@ -253,6 +264,7 @@ const form = useForm({
   meta_keywords: '',
   is_active: true,
   is_published: false,
+  is_default: false,
   sort_order: 0,
   published_at: '',
 })

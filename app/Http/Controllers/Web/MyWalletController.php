@@ -15,7 +15,8 @@ use Inertia\Response;
 class MyWalletController extends Controller
 {
     public function __construct(
-        protected WalletService $walletService
+        protected WalletService $walletService,
+        protected \App\Services\ContentService $contentService
     ) {}
 
     /**
@@ -38,10 +39,14 @@ class MyWalletController extends Controller
             $transactions = $this->walletService->getTransactions($wallet->id, (int)$perPage);
         }
 
+        $slug = current_page_slug();
+        $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
         return Inertia::render('web/accounts/MyWallet', [
             'wallet' => $wallet->load('user'),
             'transactions' => $transactions,
             'defaultCurrency' => default_currency(),
+            'pageContent' => $pageContent,
         ]);
     }
 

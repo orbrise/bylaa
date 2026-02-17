@@ -15,9 +15,14 @@ class PageController extends Controller
      */
     public function show(string $slug): Response
     {
-        // Special handling for contact-us page
+        // Special handling for contact-us page (form + content from pages table)
         if ($slug === 'contact-us') {
-            return Inertia::render('web/ContactUs');
+            $page = Page::where('slug', 'contact-us')
+                ->where('is_active', true)
+                ->first();
+            return Inertia::render('web/ContactUs', [
+                'page' => $page ? $page->only(['id', 'title', 'slug', 'content', 'excerpt', 'meta_title', 'meta_description', 'meta_keywords']) : null,
+            ]);
         }
 
         $page = Page::where('slug', $slug)

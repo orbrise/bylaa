@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import { ref, computed, watch, onMounted } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import { useRoute } from '@/composables/useRoute';
@@ -63,11 +63,18 @@ interface AdLimits {
     upgrade_url: string;
 }
 
+interface PageContent {
+    title?: string | null;
+    description?: string | null;
+    keywords?: string | null;
+}
+
 interface Props {
     categories?: Category[];
     countries?: Array<{ id: number; name: string; iso_code: string; slug: string }>;
     googlePlaceApiKey?: string;
     adLimits?: AdLimits;
+    pageContent?: PageContent | null;
 }
 
 // ============================================
@@ -85,7 +92,12 @@ const props = withDefaults(defineProps<Props>(), {
         can_create_ad: true,
         upgrade_url: '',
     }),
+    pageContent: null,
 });
+
+const pageTitle = computed(() => props.pageContent?.title?.trim() || 'Post ad - Bylaa');
+const pageDescription = computed(() => props.pageContent?.description?.trim() || undefined);
+const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undefined);
 
 function showUpgradePopup(message: string, upgradeUrl: string) {
     return Swal.fire({
@@ -1243,6 +1255,10 @@ const discardAd = async () => {
 </script>
 
 <template>
+    <Head :title="pageTitle">
+        <meta v-if="pageDescription" name="description" :content="pageDescription" />
+        <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
+    </Head>
     <WebLayout :show-navbar="false" :show-search="false">
         <template #mobile-header>
             <PostAdMobileHeader @save-draft="saveDraft" />
@@ -1251,7 +1267,7 @@ const discardAd = async () => {
             <!-- Header - Desktop/Tablet Only -->
             <div v-if="!isMobile" class="mb-1 grid grid-cols-3 items-center mt-4  pe-6 ">
                 <div></div>
-                <h1 class="justify-self-center text-xxlarge font-medium text-black-light">Post ad</h1>
+                <h1 class="justify-self-center text-xxlarge font-medium text-black-light">{{ pageTitle }}</h1>
                 <div class="flex items-center justify-end gap-3">
                     <!-- Discard Button -->
                     <button @click="discardAd" class="flex items-center  transition-colors"

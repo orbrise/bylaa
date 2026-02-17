@@ -84,6 +84,14 @@
             <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Status</h3>
             <div class="space-y-4">
               <div>
+                <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Default</label>
+                <p class="mt-1">
+                  <span :class="page.is_default ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'" class="text-sm font-medium">
+                    {{ page.is_default ? 'Yes' : 'No' }}
+                  </span>
+                </p>
+              </div>
+              <div>
                 <label class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Active</label>
                 <p class="mt-1">
                   <span :class="page.is_active ? 'text-success-600 dark:text-success-400' : 'text-gray-400'" class="text-sm font-medium">
@@ -148,6 +156,7 @@ interface Page {
   meta_keywords: string | null
   is_active: boolean
   is_published: boolean
+  is_default: boolean
   sort_order: number
   published_at: string | null
   created_at: string
