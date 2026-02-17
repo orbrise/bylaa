@@ -130,7 +130,7 @@ const contentStyle = computed(() => {
         </div>
     </div>
 
-    <div class="relative rounded-lg flex flex-col   transition-all duration-300"
+    <div class="relative rounded-lg flex flex-col mb-10 transition-all duration-300"
         :class="[!activePackage ? 'bg-white border border-gray-darkest p-2 md:p-4' : 'bg-white border border-gray-darkest p-4']"
         :style="cardStyle">
 
