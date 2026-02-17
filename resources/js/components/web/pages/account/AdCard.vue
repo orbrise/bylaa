@@ -5,6 +5,7 @@ import { useRoute } from '@/composables/useRoute';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
+import PremiumFeaturesMobile from './PremiumFeaturesMobile.vue';
 import { isValidSvgIcon, processSvgIcon, darkenColor, hexToRgba } from '@/utils/packageUtils';
 import { asset } from '@/lib/utils';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
@@ -345,11 +346,15 @@ const contentStyle = computed(() => {
 
 
         <!-- Premium Features Section -->
-        <!-- <PremiumFeatures /> -->
+        <!-- Mobile Premium Features Banner -->
+        <PremiumFeaturesMobile
+            v-if="canShowPremiumFeatures && isMobile"
+            :packages="packages"
+            :ad-id="ad.id" />
 
-        <!-- Premium Features Banner -->
+        <!-- Desktop/Tablet Premium Features Banner -->
         <PremiumFeatures
-            v-if="canShowPremiumFeatures"
+            v-if="canShowPremiumFeatures && !isMobile"
             :packages="packages"
             :ad-id="ad.id" />
     </div>

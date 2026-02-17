@@ -134,7 +134,7 @@ const onProductImageError = (e: Event) => {
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto p-4 p md:px-0">
+    <div class="max-w-4xl mx-auto py-2 md:p-4 ">
         <!-- Success Header -->
         <div class="flex flex-col md:flex-row items-center justify-center md:gap-2  mb-6 md:mb-10">
             <div class="flex justify-center mb-3">
@@ -163,13 +163,13 @@ const onProductImageError = (e: Event) => {
 
 
         <!-- Order Details Card -->
-        <div class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-6">
-            <div class="bg-premium-column px-4 py-3 border-b border-gray-normal flex justify-between items-center">
+        <div class="bg-white rounded-md md:rounded-sm border border-gray-normal overflow-hidden mb-6">
+            <div class=" md:bg-[#F9FAFC] px-4 py-3 md:border-b border-gray-normal flex justify-between items-center">
                 <h3 class="text-normal font-semibold text-black-light">Order details</h3>
                 <!-- <span class="text-nsmall font-bold text-light-blue">{{ formatPrice(total) }}</span> -->
             </div>
 
-            <div class="px-4 py-6">
+            <div class="px-4 py-2 md:py-6">
                 <!-- Subscription items -->
                 <div v-if="subscriptionItems.length > 0" class="mb-5 space-y-3">
                     <div v-for="item in subscriptionItems" :key="item.id" class="flex items-center justify-between">

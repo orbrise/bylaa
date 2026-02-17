@@ -1,15 +1,56 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 
 const { route } = useRoute();
 
+interface Step {
+    id: number;
+    name: string;
+    key: string;
+}
+
+interface Props {
+    currentStep: number;
+    steps: Step[];
+    onBack?: () => void | Promise<void>;
+}
+
+const props = defineProps<Props>();
+
 const emit = defineEmits<{
     (e: 'save-draft'): void;
+    (e: 'go-back'): void;
 }>();
 
-const goBack = () => {
-    router.visit(route('home'));
+// Get current step title
+const currentStepTitle = computed(() => {
+    try {
+        if (!props.steps || !Array.isArray(props.steps) || props.steps.length === 0) {
+            return 'Post Free Ad';
+        }
+        const step = props.steps.find((s: Step) => s.id === props.currentStep);
+        return step?.name || 'Post Free Ad';
+    } catch (error) {
+        console.error('Error computing step title:', error);
+        return 'Post Free Ad';
+    }
+});
+
+// Handle back navigation
+const goBack = async () => {
+    // If on step 1, go to home
+    if (props.currentStep === 1) {
+        router.visit(route('home'));
+    } else {
+        // Otherwise, go to previous step
+        if (props.onBack) {
+            await props.onBack();
+        } else {
+            emit('go-back');
+        }
+    }
 };
 
 const handleSaveDraft = () => {
@@ -31,8 +72,8 @@ const handleSaveDraft = () => {
         </div>
 
         <!-- Center: Title - Absolutely centered -->
-        <h1 class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-small font-medium text-black-light">
-            Post Free Ad
+        <h1 class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-normal font-medium text-black-dark">
+            {{ currentStepTitle }}
         </h1>
 
         <!-- Right: Save Draft Button -->

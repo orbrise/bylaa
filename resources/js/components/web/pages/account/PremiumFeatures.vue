@@ -57,21 +57,10 @@ const handlePackageClick = (pkg: SimplePackage) => {
     query.set('package', pkg.slug);
     router.visit(`${route('packages')}?${query.toString()}`);
 };
-
-const walletActions = [
-    {
-        id: 'upgrade-account',
-        title: 'Upgrade your account',
-        description: 'Discover your account\'s full potential',
-        icon: 'upgrade-account',
-        buttonText: 'Upgrade your account',
-        href: route('my-account.upgrade'),
-    },
-];
 </script>
 
 <template>
-    <div v-if="packages && packages.length > 0" class="mt-10 relative overflow-hidden rounded-lg"
+    <div v-if="packages && packages.length > 0" class="hidden md:block mt-10 relative overflow-hidden rounded-lg"
         style="background: linear-gradient(135deg, #12596F 0%, #228FB0 100%);">
         <!-- Floating Icons (Top Right) -->
         <div v-if="!isMobile" class="absolute top-3 right-3  flex items-center gap-2">

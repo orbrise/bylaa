@@ -3,8 +3,10 @@ import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
+const { isMobile } = useDeviceDetection();
 
 interface AdPackageItem {
     id: number;
@@ -116,10 +118,11 @@ const onProductImageError = (e: Event) => {
 
 <template>
     <div class="space-y-4 lg:w-sm md:w-full w-full">
-        <div class="bg-white rounded-xl border border-gray-lightest overflow-hidden">
-            <div class="bg-premium-column p-3 border-b border-gray-lightest flex items-center justify-between">
-                <h3 class="text-normal font-medium text-black-light">Shopping Cart</h3>
-                <Link :href="route('cart')" class="text-small text-black-light hover:text-gray-900">
+        <div class="bg-white rounded-md md:rounded-xl border border-gray-lightest overflow-hidden">
+            <div class="md:bg-[#F9FAFC] p-3 md:border-b border-gray-lightest flex items-center justify-between">
+                <h3 v-if="!isMobile" class="text-normal font-medium text-black-light">Shopping Cart</h3>
+                <h3 v-else class="text-normal font-medium text-black-light">Order Summary</h3>
+                <Link v-if="!isMobile" :href="route('cart')" class="text-small text-black-light hover:text-gray-900">
                     Edit
                 </Link>
             </div>
