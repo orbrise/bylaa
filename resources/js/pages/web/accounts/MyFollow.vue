@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import { useRoute } from '@/composables/useRoute';
@@ -17,15 +17,27 @@ interface FollowUser {
     registered_at?: string;
 }
 
+interface PageContent {
+    title?: string | null;
+    description?: string | null;
+    keywords?: string | null;
+}
+
 interface Props {
     following?: FollowUser[];
     followers?: FollowUser[];
+    pageContent?: PageContent | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     following: () => [],
     followers: () => [],
+    pageContent: null,
 });
+
+const pageTitle = computed(() => props.pageContent?.title?.trim() || 'Following - Bylaa');
+const pageDescription = computed(() => props.pageContent?.description?.trim() || undefined);
+const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undefined);
 
 const page = usePage();
 const { route } = useRoute();
@@ -88,6 +100,10 @@ function avatarUrl(user: FollowUser): string {
 </script>
 
 <template>
+    <Head :title="pageTitle">
+        <meta v-if="pageDescription" name="description" :content="pageDescription" />
+        <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
+    </Head>
     <WebLayout :show-navbar="false" :show-search="false">
         <div class="flex min-h-screen">
             <aside class="hidden lg:block w-80 mb-2 shrink-0 bg-white border-gray-200">
