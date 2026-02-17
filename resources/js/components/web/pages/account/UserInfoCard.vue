@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { usePage } from '@inertiajs/vue3';
-import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
-import { asset } from '@/lib/utils';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import UserProfileSection from './UserProfileSection.vue';
 
 const { route } = useRoute();
 const page = usePage();
@@ -11,7 +11,6 @@ const user = computed(() => page.props.auth?.user);
 
 const userName = computed(() => user.value?.name || 'User');
 const userEmail = computed(() => user.value?.email || '');
-const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
 
 // Profile image: use profile_image_url from backend, or build from profile_image path
 const profileImageUrl = computed(() => {
@@ -25,8 +24,6 @@ const profileImageUrl = computed(() => {
     }
     return null;
 });
-const avatarLoadFailed = ref(false);
-watch(profileImageUrl, () => { avatarLoadFailed.value = false; });
 
 // Subscription data
 const activeSubscription = computed(() => user.value?.active_subscription);
@@ -100,13 +97,13 @@ const formattedEndDate = computed(() => {
     }
 
     const endDate = new Date(activeSubscription.value.end_date);
-    
+
     // Format: "02 feb 2025 12:00 AM"
     const day = endDate.getDate().toString().padStart(2, '0');
     const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const month = monthNames[endDate.getMonth()];
     const year = endDate.getFullYear();
-    
+
     // Format time as 12-hour with AM/PM
     let hours = endDate.getHours();
     const minutes = endDate.getMinutes().toString().padStart(2, '0');
@@ -114,13 +111,13 @@ const formattedEndDate = computed(() => {
     hours = hours % 12;
     hours = hours ? hours : 12; // 0 should be 12
     const time = `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
-    
+
     return `${day} ${month} ${year} ${time}`;
 });
 </script>
 
 <template>
-    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div class="bg-white rounded-lg  border border-gray-200 overflow-hidden">
         <!-- Premium/Upgrade Banner -->
         <div v-if="isPremium" class="px-2 py-4 bg-linear-to-br from-blue-300 to-blue-500 border-b border-blue-200">
             <div class="relative flex items-center justify-center gap-1 text-bgc-darkest">
@@ -150,39 +147,10 @@ const formattedEndDate = computed(() => {
         </div>
 
         <!-- User Info Section -->
-        <div class="p-6 text-center">
-            <!-- Avatar -->
-            <div class="flex justify-center mb-4">
-                <img
-                    v-if="profileImageUrl && !avatarLoadFailed"
-                    :key="profileImageUrl"
-                    :src="profileImageUrl"
-                    :alt="userName"
-                    class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
-                    @error="avatarLoadFailed = true"
-                />
-                <div
-                    v-else
-                    class="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center text-3xl font-semibold text-gray-600 border-4 border-white shadow-md">
-                    {{ userInitial }}
-                </div>
-            </div>
-
-            <!-- Username -->
-            <h3 class="text-nsmall font-medium text-bgc-darkest mb-1">
-                {{ userName }}
-            </h3>
-
-            <!-- Email -->
-            <p class="text-small text-bgc-light mb-6">
-                {{ userEmail }}
-            </p>
-
-            <!-- View Profile Button -->
-            <Link href="/my-profile"
-                class="inline-block text-small w-40 py-2 border-2 border-text-light-blue text-light-blue rounded-md font-medium transition-colors">
-                View my profile
-            </Link>
-        </div>
+        <UserProfileSection
+            :user-name="userName"
+            :user-email="userEmail"
+            :profile-image-url="profileImageUrl"
+        />
     </div>
 </template>

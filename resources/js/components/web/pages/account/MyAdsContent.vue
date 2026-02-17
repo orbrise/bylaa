@@ -7,10 +7,11 @@ import PremiumFeatures from './PremiumFeatures.vue';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
 import type { Ad, Pagination, FormattedAd } from '@/types';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
 const page = usePage();
-
+const { isMobile } = useDeviceDetection(768);
 const flashSuccess = computed(() => (page.props.flash as { success?: string } | undefined)?.success ?? '');
 const flashError = computed(() => {
     const errors = (page.props as { errors?: Record<string, string | string[]> }).errors;
@@ -224,7 +225,7 @@ const walletActions = [
 
         <!-- Header Section -->
         <div
-            class="mb-2 flex flex-col md:flex-row bg-slate-50 py-4 px-2 items-center rounded-md md:items-center space-y-4 md:space-y-0 md:space-x-3">
+            class="mb-2 flex gap-2 md:gap-0 bg-slate-50 py-4 px-2 items-center rounded-md md:items-center space-y-4 md:space-y-0 md:space-x-3">
             <div class="bgc-blue p-1.5 rounded-full shrink-0">
                 <svg width="17" height="17" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -233,7 +234,7 @@ const walletActions = [
                 </svg>
 
             </div>
-            <div class="text-center md:text-left">
+            <div class="text-left">
                 <h1 class="text-normal font-medium text-black-light">My Ads</h1>
                 <p class=" text-small text-gray-normal">
                     Manage all of your ads in one place, renew expiring or expired ads or add Premium Features.
@@ -255,13 +256,13 @@ const walletActions = [
         </div>
 
         <!-- Search and Sort Bar -->
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5">
+        <div  class="flex items-center justify-between  md:gap-4 md:pb-5">
             <div class="text-black-dark text-small">
                 {{ adsCountLabel.count }} {{ adsCountLabel.label }}
             </div>
-            <div class="flex  items-center space-x-2 w-full sm:w-auto">
+            <div class="flex  items-center space-x-2 sm:w-full md:w-auto">
                 <!-- Search Bar -->
-                <div class="relative flex-1 sm:flex-initial">
+                <div v-if="!isMobile" class="relative flex-1 sm:flex-initial">
                     <input v-model="searchQuery" type="text" placeholder="Search"
                         class="pl-10 pr-4 py-1 border border-gray-lightest rounded-sm  w-40 md:w-48" />
                     <svg class="w-5 h-5 text-gray-light absolute left-3 top-1/2 transform -translate-y-1/2" fill="none"
@@ -272,7 +273,7 @@ const walletActions = [
                 </div>
 
                 <!-- Sort By -->
-                <button class="flex items-center space-x-2  px-2 md:px-4 py-2   bgc-blue  rounded-sm transition-colors">
+                <button class="flex  items-center space-x-2  px-2 md:px-4 py-2   bgc-blue  rounded-sm transition-colors">
                     <span class="text-small text-white">
                         Sort by default (oldest first)
                     </span>

@@ -58,11 +58,11 @@ const tabs = [
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container  rounded-[5px] mx-auto  py-4">
                     <!-- Profile Progress Bar -->
-                    
+
 
                     <!-- Page Header -->
                     <div
-                        class="mb-3 flex flex-col md:flex-row bg-slate-50 py-2 px-4 rounded-md items-center  space-y-4 md:space-y-0 md:space-x-2">
+                        class="mb-3 flex flex-row gap-2 md:gap-0 bg-slate-50 py-2 px-4  rounded-md items-center  space-y-4 md:space-y-0 md:space-x-2">
                         <div class="bgc-blue p-2 rounded-full shrink-0">
                             <svg width="17" height="17" viewBox="0 0 17 17" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -72,9 +72,9 @@ const tabs = [
                             </svg>
 
                         </div>
-                        <div class="text-center md:text-left">
-                            <h1 class="text-nlarge font-medium text-black-light ">Settings</h1>
-                            <p class="  text-small  text-gray-normal">
+                        <div class="text-left">
+                            <h1 class=" text-normal md:text-nlarge font-medium text-black-light ">Settings</h1>
+                            <p class=" text-xsmall  md:text-small  text-gray-normal">
                                 Manage your account’s settings, add or change your profile photo and update your
                                 personal details.
                             </p>
@@ -82,7 +82,7 @@ const tabs = [
                     </div>
                     <ProfileProgressBar v-if="profileCompletion" :profile-completion="profileCompletion"
                     @navigate="(tab) => { activeTab = tab; window.scrollTo({ top: 0, behavior: 'smooth' }); }" />
-                    
+
                     <!-- Tabs -->
                     <div class="mb-4 border-b border-gray-200">
                         <nav class="flex space-x-2 md:space-x-8 lg:space-x-8">

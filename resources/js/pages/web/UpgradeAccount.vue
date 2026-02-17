@@ -104,13 +104,13 @@ const currentSubscription = computed(() => {
 // Build comparison features from free and premium subscriptions
 const comparisonFeatures = computed(() => {
     const features: Array<{ name: string; free: boolean | string; premium: boolean | string; fav_ico?: string | null }> = [];
-    
+
     // Create maps of features by title for easy lookup
     const freeFeaturesMap = new Map<string, SubscriptionFeature>();
     props.freeSubscription?.features?.forEach(f => {
         freeFeaturesMap.set(f.title, f);
     });
-    
+
     const premiumFeaturesMap = new Map<string, SubscriptionFeature>();
     props.premiumSubscriptions.forEach(sub => {
         sub.features?.forEach(f => {
@@ -119,17 +119,17 @@ const comparisonFeatures = computed(() => {
             }
         });
     });
-    
+
     // Get all unique feature titles
     const allFeatureTitles = new Set([...freeFeaturesMap.keys(), ...premiumFeaturesMap.keys()]);
-    
+
     allFeatureTitles.forEach(title => {
         const freeFeature = freeFeaturesMap.get(title);
         const premiumFeature = premiumFeaturesMap.get(title);
-        
+
         // Use icon from premium feature if available, otherwise from free feature
         const icon = premiumFeature?.fav_ico || freeFeature?.fav_ico || null;
-        
+
         features.push({
             name: title,
             free: freeFeature ? true : false,
@@ -156,7 +156,7 @@ const formatCurrency = (amount: number) => {
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto px-3 py-5">
+                <div class="container mx-auto md:px-3 py-5">
                     <!-- Page Header -->
                     <!-- Active Premium Users Badge -->
                     <!-- Active Premium Users Badge -->
@@ -197,9 +197,9 @@ const formatCurrency = (amount: number) => {
                         <DurationSelector v-model="selectedDuration" :duration-prices="durationPrices" />
 
                         <!-- Account Comparison Cards -->
-                        <AccountComparisonCards 
+                        <AccountComparisonCards
                             :free-account-features="freeAccountFeatures"
-                            :premium-features="premiumFeatures" 
+                            :premium-features="premiumFeatures"
                             :current-price="currentPrice"
                             :duration-value="currentDurationValue ?? undefined"
                             :duration-type="currentDurationType ?? undefined"

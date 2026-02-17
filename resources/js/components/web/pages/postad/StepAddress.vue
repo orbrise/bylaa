@@ -455,22 +455,13 @@ onUnmounted(() => {
         </div>
         <div class="space-y-3">
             <div>
+                <div class="flex items-center justify-between">
                 <label class="block text-small text-gray-dark">Postal address</label>
-                <div class="relative mt-1">
-                    <input
-                        :value="localData.address"
-                        @input="updateField('address', ($event.target as HTMLInputElement).value)"
-                        type="text"
-                        ref="addressSearchInput"
-                        autocomplete="off"
-                        placeholder="Search address (postcode & city auto-fill)"
-                        class="w-full rounded-sm border border-gray-300 px-4 py-1 pr-32 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
-                    />
-                    <button
+                <button
                         type="button"
                         @click="useCurrentLocation"
                         :disabled="!googlePlaceApiKey || isLocating"
-                        class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-xs text-gray-500 hover:text-black-dark disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="flex items-center  gap-1.5 text-xs text-gray-500 hover:text-black-dark disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {{ isLocating ? 'Locating...' : 'Use current location' }}
                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -484,6 +475,18 @@ onUnmounted(() => {
                             />
                         </svg>
                     </button>
+                </div>
+                <div class="relative mt-1">
+                    <input
+                        :value="localData.address"
+                        @input="updateField('address', ($event.target as HTMLInputElement).value)"
+                        type="text"
+                        ref="addressSearchInput"
+                        autocomplete="off"
+                        placeholder="Search address (postcode & city auto-fill)"
+                        class="w-full rounded-sm border border-gray-300 px-4 py-1  text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                    />
+
                 </div>
                 <p v-if="googlePlaceApiKey" class="mt-1 text-xs text-gray-500">
                     Search or use current location to auto-fill postcode, city, country and coordinates.
@@ -514,7 +517,7 @@ onUnmounted(() => {
                     <label class="block text-small text-gray-dark">Country</label>
                     <select
                         :value="localData.country_id ?? ''"
-                        @input="updateField('country_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
+                        @change="updateField('country_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
                         class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                     >
                         <option value="">Select Country</option>
@@ -524,10 +527,10 @@ onUnmounted(() => {
                     </select>
                 </div>
                 <div>
-                    <label class="block text-small text-gray-dark">State</label>
+                    <label class="block text-small text-gray-dark">State <span class="text-red-500">* </span> </label>
                     <select
                         :value="localData.state_id ?? ''"
-                        @input="updateField('state_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
+                        @change="updateField('state_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
                         :disabled="!localData.country_id || isLoadingStates"
                         class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
@@ -539,9 +542,9 @@ onUnmounted(() => {
                 </div>
             </div>
             <p v-if="localData.latitude != null && localData.longitude != null" class="mt-1 text-xs text-gray-500">
-                Coordinates: {{ (localData.latitude as number)?.toFixed(5) }}, {{ (localData.longitude as number)?.toFixed(5) }} (saved with ad)
+                Coordinates: {{ (localData.latitude as number)?.toFixed(5) }}, {{ (localData.longitude as number)?.toFixed(5) }}
             </p>
-            <p class="mt-2 text-small text-gray-dark">
+            <p class="mt-2 text-xsmall text-gray-dark">
                 Please ensure the city is correct. You cannot change it later, even with a Premium Feature.
             </p>
         </div>

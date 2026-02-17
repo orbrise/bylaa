@@ -116,11 +116,11 @@
                             <!-- Mobile: Collapsed Header (Icon, Title, Arrow) -->
                             <button
                                 @click="toggleCard(pkg.id)"
-                                class="md:hidden w-full flex items-center justify-between px-4 py-3"
+                                class="md:hidden w-full flex items-center justify-between px-3 py-3"
                             >
                                 <div class="flex items-center gap-2 flex-1">
-                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
-                                        :style="{ background: getSimplePackageIconBackground(pkg) }">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
+                                    :style="{ background: getSimplePackageIconBackground(pkg) }">
                                         <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
                                             class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
                                         <span v-else class="text-sm font-semibold flex items-center justify-center">{{
@@ -146,14 +146,14 @@
                                 <div class="mb-3 flex items-center gap-2">
                                     <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
                                         :style="{ background: getSimplePackageIconBackground(pkg) }">
-                                        <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                            class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
-                                        <span v-else class="text-sm font-semibold flex items-center justify-center">{{
-                                            pkg.title.charAt(0).toUpperCase() }}</span>
-                                    </div>
-                                    <h3 class="text-normal font-medium text-black-light dark:text-white/90">
-                                        {{ pkg.title }}
-                                    </h3>
+                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                        class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
+                                    <span v-else class="text-sm font-semibold flex items-center justify-center">{{
+                                        pkg.title.charAt(0).toUpperCase() }}</span>
+                                </div>
+                                <h3 class="text-normal font-medium text-black-light dark:text-white/90">
+                                    {{ pkg.title }}
+                                </h3>
                                 </div>
                             </div>
 
@@ -170,42 +170,42 @@
                                     v-show="expandedCards[pkg.id] || !isMobile"
                                     class="px-4 pb-6 overflow-hidden"
                                 >
-                                    <!-- Description -->
-                                    <p v-if="pkg.short_description" class="mb-3 text-small text-gray-normal dark:text-gray-400">
-                                        {{ pkg.short_description }}
-                                    </p>
+                            <!-- Description -->
+                            <p v-if="pkg.short_description" class="mb-3 text-small text-gray-normal dark:text-gray-400">
+                                {{ pkg.short_description }}
+                            </p>
 
-                                    <!-- Package Options (Radio Buttons) -->
-                                    <div v-if="pkg.options && pkg.options.length > 0" class="space-y-4">
-                                        <label v-for="option in pkg.options" :key="option.id"
-                                            class="flex cursor-pointer items-center justify-between rounded-xs border border-gray-normal px-3 py-2 transition-all hover:border-brand-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-white/5"
-                                            :class="{ 'border-brand-500 bg-brand-50 dark:bg-brand-500/10': selectedOptions[pkg.id] === option.id }">
-                                            <div class="flex items-center gap-1">
-                                                <input type="radio" :name="`package-${pkg.id}`" :value="option.id"
-                                                    :checked="selectedOptions[pkg.id] === option.id"
-                                                    @change="handleOptionChange(pkg.id, option.id)" class="sr-only" />
-                                                <div :class="[
-                                                    'custom-check-indicator',
-                                                    { 'active': selectedOptions[pkg.id] === option.id }
-                                                ]">
-                                                    <svg v-if="selectedOptions[pkg.id] === option.id" width="12" height="8"
-                                                        viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <path d="M1 4.5L4.5 8L11 1" stroke="white" stroke-width="2.5"
-                                                            stroke-linecap="round" stroke-linejoin="round" />
-                                                    </svg>
-                                                </div>
-                                                <span class="text-xsmall text-black-light dark:text-white/90">
-                                                    {{ option.formatted_duration }}
-                                                </span>
-                                            </div>
-                                            <span class="text-xsmall font-medium text-black-light dark:text-white/90">
-                                                {{ option.formatted_price }}
-                                            </span>
-                                        </label>
+                            <!-- Package Options (Radio Buttons) -->
+                            <div v-if="pkg.options && pkg.options.length > 0" class="space-y-4">
+                                <label v-for="option in pkg.options" :key="option.id"
+                                    class="flex cursor-pointer items-center justify-between rounded-xs border border-gray-normal px-3 py-2 transition-all hover:border-brand-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-white/5"
+                                    :class="{ 'border-brand-500 bg-brand-50 dark:bg-brand-500/10': selectedOptions[pkg.id] === option.id }">
+                                    <div class="flex items-center gap-1">
+                                        <input type="radio" :name="`package-${pkg.id}`" :value="option.id"
+                                            :checked="selectedOptions[pkg.id] === option.id"
+                                            @change="handleOptionChange(pkg.id, option.id)" class="sr-only" />
+                                        <div :class="[
+                                            'custom-check-indicator',
+                                            { 'active': selectedOptions[pkg.id] === option.id }
+                                        ]">
+                                            <svg v-if="selectedOptions[pkg.id] === option.id" width="12" height="8"
+                                                viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M1 4.5L4.5 8L11 1" stroke="white" stroke-width="2.5"
+                                                    stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
+                                        </div>
+                                        <span class="text-xsmall text-black-light dark:text-white/90">
+                                            {{ option.formatted_duration }}
+                                        </span>
                                     </div>
-                                    <div v-else class="text-sm text-gray-500 dark:text-gray-400">
-                                        No options available
-                                    </div>
+                                    <span class="text-xsmall font-medium text-black-light dark:text-white/90">
+                                        {{ option.formatted_price }}
+                                    </span>
+                                </label>
+                            </div>
+                            <div v-else class="text-sm text-gray-500 dark:text-gray-400">
+                                No options available
+                            </div>
                                 </div>
                             </Transition>
                         </div>

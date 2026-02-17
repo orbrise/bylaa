@@ -606,8 +606,8 @@ function updateLocationPanelPosition() {
             <div class="hidden md:block w-px h-8 mx-2 bg-gray-300"></div>
 
             <!-- Mobile Location Icon Button -->
-            <button ref="mobileLocationTriggerRef" type="button" @click="isLocationPanelOpen = !isLocationPanelOpen"
-                class="md:hidden flex items-center justify-center h-8 w-8  flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors">
+            <button  ref="mobileLocationTriggerRef" type="button" @click="isLocationPanelOpen = !isLocationPanelOpen"
+                class=" hidden flex items-center justify-center h-8 w-8  flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors">
                 <img :src="asset('web/images/Location.png')" alt="Location" class="h-3.5 w-3" />
             </button>
 

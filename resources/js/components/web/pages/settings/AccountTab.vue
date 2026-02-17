@@ -5,10 +5,13 @@ import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
 import DeleteAccountButton from './DeleteAccountButton.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const page = usePage();
 const { route } = useRoute();
 const { toast } = useSweetAlert();
+
+const { isMobile } = useDeviceDetection();
 
 // Get user data from props or auth
 const props = defineProps<{
@@ -107,7 +110,7 @@ const saveAccount = async () => {
     }
 
     isSavingAccount.value = true;
-    
+
     try {
         const response = await axios.post(route('my-account.settings.account'), {
             form_of_address: formOfAddress.value || null,
@@ -116,9 +119,9 @@ const saveAccount = async () => {
             birthday: birthday.value || null,
             company_name: companyName.value || null,
         });
-        
+
         toast('Account information updated successfully', 'success');
-        
+
         // Reload page to get updated data and refresh profile completion banner
         router.reload({ only: ['user', 'profileCompletion'] });
     } catch (error: any) {
@@ -131,34 +134,34 @@ const saveAccount = async () => {
 
 const savePassword = async () => {
     if (isSavingPassword.value) return;
-    
+
     // Validate passwords
     if (!currentPassword.value || !newPassword.value || !confirmPassword.value) {
         toast('Please fill in all password fields', 'error');
         return;
     }
-    
+
     if (newPassword.value !== confirmPassword.value) {
         toast('New password and confirm password do not match', 'error');
         return;
     }
-    
+
     if (newPassword.value.length < 8) {
         toast('New password must be at least 8 characters long', 'error');
         return;
     }
-    
+
     isSavingPassword.value = true;
-    
+
     try {
         const response = await axios.post(route('my-account.settings.password'), {
             current_password: currentPassword.value,
             new_password: newPassword.value,
             new_password_confirmation: confirmPassword.value,
         });
-        
+
         toast('Password updated successfully', 'success');
-        
+
         // Reset password fields
         cancelPasswordEdit();
     } catch (error: any) {
@@ -175,7 +178,7 @@ const savePassword = async () => {
         <form class="space-y-5">
             <!-- Form of address -->
             <div>
-                <label class="block text-small font-medium text-black-light mb-2">Form of address</label>
+                <label class="block text-normal font-medium text-black-light mb-2">Form of address</label>
                 <div class="flex space-x-4">
                     <button type="button" @click="formOfAddress = 'Mr'" :class="[
                         'px-3 py-2 border-2 rounded-md text-small font-medium transition-colors',
@@ -220,13 +223,13 @@ const savePassword = async () => {
 
             <!-- Username and Birthday -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              
+
                 <div>
                     <label for="birthday" class="block text-small font-medium text-black-dark mb-2">Birthday</label>
                     <div class="relative">
                         <input id="birthday" v-model="birthday" type="date" :max="maxBirthday"
                             class="w-full px-2 py-1.5   border border-gray-normal text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
-                      
+
                     </div>
                 </div>
                     <!-- Company name -->
@@ -255,7 +258,7 @@ const savePassword = async () => {
                 <div>
                     <div class="flex items-center justify-between ">
                         <label for="password" class="block text-small font-medium text-black-dark mb-2">Password</label>
-                       
+
                     </div>
 
                     <div v-if="!isPasswordEditable" class="relative">
@@ -325,7 +328,7 @@ const savePassword = async () => {
                 </div>
             </div>
 
-        
+
 
             <!-- Save Button -->
             <div class="pt-4">
@@ -334,9 +337,12 @@ const savePassword = async () => {
                     {{ isSavingAccount ? 'Saving...' : 'Save Changes' }}
                 </button>
             </div>
-        </form>
-
+            <!-- <div v-if="isMobile">
+            <DeleteAccountButton />
+        </div> -->
         <!-- Delete Account Button -->
         <DeleteAccountButton />
+        </form>
+
     </div>
 </template>

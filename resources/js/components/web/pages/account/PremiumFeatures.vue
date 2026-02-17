@@ -8,9 +8,10 @@ import {
     getPackageButtonStyle,
     getPackageIconStyle,
 } from '@/utils/packageUtils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
-
+const { isMobile } = useDeviceDetection(768);
 interface SimplePackage {
     id: number
     title: string
@@ -73,7 +74,7 @@ const walletActions = [
     <div v-if="packages && packages.length > 0" class="mt-10 relative overflow-hidden rounded-lg"
         style="background: linear-gradient(135deg, #12596F 0%, #228FB0 100%);">
         <!-- Floating Icons (Top Right) -->
-        <div class="absolute top-3 right-3  flex items-center gap-2">
+        <div v-if="!isMobile" class="absolute top-3 right-3  flex items-center gap-2">
             <div v-for="(pkg, index) in packages.slice(0, 5)" :key="`floating-${pkg.id}`"
                 class="w-6 h-6 rounded-full flex items-center justify-center shadow-xs"
                 :style="getPackageIconStyle(pkg, index)">
@@ -102,7 +103,7 @@ const walletActions = [
             </div>
 
             <!-- Subtitle -->
-            <p class="mb-3 text-small text-white">
+            <p class="mb-3 text-xsmall md:text-small text-white">
                 Add a Premium Feature to stand out in the search results!
             </p>
 

@@ -4,10 +4,11 @@ import { router } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
 const { toast } = useSweetAlert();
-
+const { isMobile } = useDeviceDetection();
 interface Props {
     about?: string;
     imprint?: string;
@@ -92,38 +93,38 @@ const saveProfileDetails = async () => {
 <template>
     <div class="space-y-4">
         <!-- About Section -->
-        <div class="border border-gray-normal rounded-md px-4 py-2">
-            <div class="flex items-center justify-between my-2">
+        <div class=" md:border border-gray-normal rounded-md md:px-4 py-2">
+            <div class="flex items-center justify-between md:my-2">
                 <h3 class="text-normal font-medium text-black-light">About</h3>
             </div>
-            <div class="flex flex-col md:flex-row lg:flex-row items-center justify-between my-3">
-                <p class="text-small text-black-light">Tell us something about yourself</p>
-                <span class="text-xsmall ps-20 mt-2 md:ps-0 md:mt-0 lg:ps-0 lg:mt-0 text-gray-light">
+            <div class="flex  md:flex-row lg:flex-row items-center justify-between my-3">
+                <p class="  text-xsmall md:text-small text-black-light">Tell us something about yourself</p>
+                <span v-if="!isMobile" class="text-xsmall ps-20 mt-2  lg:ps-0 lg:mt-0 text-gray-light">
                     Characters: {{ charCount }}/{{ maxChars }}
                 </span>
             </div>
             <textarea v-model="aboutText" :maxlength="maxChars" rows="3"
                 class="w-full px-2 py-1.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent resize-none"></textarea>
-            <p class="text-xsmall text-gray-lighter mt-2">
+            <p class=" text-xxsmall md:text-xsmall text-gray-lighter mt-2">
                 This info is shown on your public profile "About Omerkhalid"
             </p>
         </div>
 
         <!-- Imprint Section -->
-        <div class="border border-gray-normal rounded-md px-4 py-2">
+        <div class=" md:border border-gray-normal rounded-md md:px-4 pt-2 md:py-2">
             <h3 class="text-normal font-medium text-black-light mb-3">Imprint</h3>
             <div class="space-y-4">
                 <div class="mb-3">
-                    <textarea id="imprintName" v-model="imprintName" type="text" rows="2"
+                    <textarea id="imprintName" v-model="imprintName" type="text" rows="3"
                         class="w-full px-2 py-1.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
-                <p class="text-xsmall text-gray-lighter">
+                <p class=" text-xxsmall md:text-xsmall text-gray-lighter">
                     Your imprint information is publicly visible on your profile page<br> What should I take note of
                     as
                     a commercial advertiser?More info
                 </p>
-                <div class="flex justify-between items-center gap-3 bg-gray-50 py-4 px-2 rounded-md">
-                    <label for="displayDispute" class="text-small text-gray-normal w-md">
+                <div class="flex justify-between items-center gap-3 border border-gray-normal md:border-none md:bg-gray-50 py-4 px-2 rounded-md">
+                    <label for="displayDispute" class=" text-xsmall md:text-small text-gray-normal w-md">
                         Display link to European Online Dispute Resolution platform (ODR) in imprint
                     </label>
                     <label class="relative inline-flex cursor-pointer items-center">
@@ -140,10 +141,10 @@ const saveProfileDetails = async () => {
         </div>
 
         <!-- Favourites Section -->
-        <div class="border border-gray-normal rounded-md px-4 py-2">
-            <h3 class="text-normal font-medium text-black-light mb-3 mt-2">Favourites</h3>
-            <div class="flex items-center justify-between py-4 bg-gray-50 px-2 rounded-md">
-                <p class="text-small text-gray-normal">My favourites ads are visible to other Bylaa users</p>
+        <div class="md:border border-gray-normal rounded-md md:px-4 py-2">
+            <h3 class="text-normal font-medium text-black-light mb-3 md:mt-2">Favourites</h3>
+            <div class="flex items-center justify-between py-4 border border-gray-normal md:border-none md:bg-gray-50 px-2 rounded-md">
+                <p class=" text-xsmall md:text-small text-gray-normal">My favourites ads are visible to other Bylaa users</p>
                 <label class="relative inline-flex cursor-pointer items-center">
                     <input v-model="showFavourites" type="checkbox" class="peer sr-only" />
                     <div class="peer h-5 w-8.5 rounded-full transition-colors peer-focus:outline-none"

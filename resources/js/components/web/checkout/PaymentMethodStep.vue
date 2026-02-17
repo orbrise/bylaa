@@ -5,6 +5,7 @@ import InputError from '@/components/default/InputError.vue';
 import CartSummary from './CartSummary.vue';
 import BillingAddressDisplay from './BillingAddressDisplay.vue';
 import { asset } from '@/lib/utils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface PaymentMethod {
     id: string;
@@ -98,6 +99,9 @@ const emit = defineEmits<{
 const selectedMethod = ref(props.formData?.paymentMethod || '');
 const selectedCard = ref(props.formData?.selectedCard || '');
 const showUploadModal = ref(false);
+const { isMobile } = useDeviceDetection(768);
+const creditCardCollapsed = ref(true);
+const debitCardCollapsed = ref(true);
 
 const paymentMethods = ref<PaymentMethod[]>([
     {
@@ -127,12 +131,30 @@ const selectMethod = (methodId: string) => {
     selectedMethod.value = methodId;
     selectedCard.value = ''; // Reset card selection when changing method
     emit('update:formData', { paymentMethod: methodId, selectedCard: '' });
+
+    // Auto-expand section on mobile when selected
+    if (isMobile.value) {
+        if (methodId === 'credit_card') {
+            creditCardCollapsed.value = false;
+        } else if (methodId === 'debit_card') {
+            debitCardCollapsed.value = false;
+        }
+    }
 };
 
 const selectCard = (methodId: string, cardId: string) => {
     selectedMethod.value = methodId;
     selectedCard.value = cardId;
     emit('update:formData', { paymentMethod: methodId, selectedCard: cardId });
+
+    // Auto-expand section on mobile when card is selected
+    if (isMobile.value) {
+        if (methodId === 'credit_card') {
+            creditCardCollapsed.value = false;
+        } else if (methodId === 'debit_card') {
+            debitCardCollapsed.value = false;
+        }
+    }
 };
 
 const handleNext = () => {
@@ -204,16 +226,27 @@ const canProceed = computed(() => {
                                 </div>
                             </div>
 
-                            <div class="border-b border-gray-normal"></div>
+                            <div v-if="!isMobile" class="border-b border-gray-normal"></div>
 
                             <!-- Credit Card -->
-                            <div class="group rounded-md border px-4 transition-all"
+                            <div class="group rounded-md border border-gray-normal md:border-none px-4 py-2 md:py-0 transition-all"
                                 :class="selectedMethod === 'credit_card' ? 'border-blue  bg-blue-50/40 ring-1 ring-blue-500   ' : 'border-transparent'">
-                                <div @click="selectMethod('credit_card')" class="cursor-pointer flex items-center pt-2">
+                                <div @click="selectMethod('credit_card')" class="   cursor-pointer flex items-center md:pt-2">
                                     <h3 class="text-black-light text-normal flex-1">Credit card</h3>
+                                    <!-- Mobile Collapse Button -->
+                                    <button
+                                        v-if="isMobile"
+                                        @click.stop="creditCardCollapsed = !creditCardCollapsed"
+                                        type="button"
+                                        class="ml-2 p-1 transition-transform"
+                                        :class="{ 'rotate-180': !creditCardCollapsed }">
+                                        <svg class="w-5 h-5 text-gray-normal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
                                 </div>
 
-                                <div class="pl-0 mb-3 transition-all duration-300">
+                                <div v-if="!isMobile || !creditCardCollapsed" class="pl-0 mb-3 transition-all duration-300">
                                     <div class="flex space-x-6 my-2 ">
                                         <!-- Mastercard Selection -->
                                         <div @click.stop="selectCard('credit_card', 'mastercard')"
@@ -245,16 +278,27 @@ const canProceed = computed(() => {
                                 </div>
                             </div>
 
-                            <div class="border-b border-gray-normal"></div>
+                            <div v-if="!isMobile" class="border-b border-gray-normal"></div>
 
                             <!-- Debit Card -->
-                            <div class="group rounded-md border px-4 transition-all"
+                            <div class="group rounded-md border border-gray-normal md:border-none px-4 py-2 md:py-0 transition-all"
                                 :class="selectedMethod === 'debit_card' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
-                                <div @click="selectMethod('debit_card')" class="cursor-pointer flex items-center pt-2">
+                                <div @click="selectMethod('debit_card')" class="cursor-pointer flex items-center md:pt-2">
                                     <h3 class="text-black-light text-normal flex-1">Debit card</h3>
+                                    <!-- Mobile Collapse Button -->
+                                    <button
+                                        v-if="isMobile"
+                                        @click.stop="debitCardCollapsed = !debitCardCollapsed"
+                                        type="button"
+                                        class="ml-2 p-1 transition-transform"
+                                        :class="{ 'rotate-180': !debitCardCollapsed }">
+                                        <svg class="w-5 h-5 text-gray-normal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
                                 </div>
 
-                                <div class="pl-0 mb-3 transition-all duration-300">
+                                <div v-if="!isMobile || !debitCardCollapsed" class="pl-0 mb-3 transition-all duration-300">
                                     <div class="flex space-x-8 my-2">
                                         <!-- Mastercard Selection -->
                                         <div @click.stop="selectCard('debit_card', 'debit_mastercard')"
@@ -301,7 +345,7 @@ const canProceed = computed(() => {
                         class="w-full py-2 font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-offset-2 flex items-center justify-center gap-2"
                         :class="[
                             (canProceed || loading)
-                                ? 'bgc-green text-white focus:ring-green-500 cursor-pointer'
+                                ? ' w-full  bg-[#FF7262] md:bg-[#0BC47D] text-white focus:ring-green-500 cursor-pointer'
                                 : 'bg-gray-200 text-gray-400 cursor-not-allowed focus:ring-gray-300',
                             { 'opacity-80': loading }
                         ]">

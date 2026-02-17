@@ -47,6 +47,122 @@ const emit = defineEmits<{
 
 const { warning } = useSweetAlert();
 
+// Country codes data
+interface CountryCode {
+    code: string;
+    name: string;
+    flag: string;
+}
+
+const countryCodes: CountryCode[] = [
+    { code: '+971', name: 'United Arab Emirates', flag: '🇦🇪' },
+    { code: '+1', name: 'United States', flag: '🇺🇸' },
+    { code: '+44', name: 'United Kingdom', flag: '🇬🇧' },
+    { code: '+966', name: 'Saudi Arabia', flag: '🇸🇦' },
+    { code: '+92', name: 'Pakistan', flag: '🇵🇰' },
+    { code: '+91', name: 'India', flag: '🇮🇳' },
+    { code: '+20', name: 'Egypt', flag: '🇪🇬' },
+    { code: '+974', name: 'Qatar', flag: '🇶🇦' },
+    { code: '+965', name: 'Kuwait', flag: '🇰🇼' },
+    { code: '+973', name: 'Bahrain', flag: '🇧🇭' },
+    { code: '+968', name: 'Oman', flag: '🇴🇲' },
+    { code: '+961', name: 'Lebanon', flag: '🇱🇧' },
+    { code: '+962', name: 'Jordan', flag: '🇯🇴' },
+    { code: '+212', name: 'Morocco', flag: '🇲🇦' },
+    { code: '+213', name: 'Algeria', flag: '🇩🇿' },
+    { code: '+216', name: 'Tunisia', flag: '🇹🇳' },
+    { code: '+218', name: 'Libya', flag: '🇱🇾' },
+    { code: '+249', name: 'Sudan', flag: '🇸🇩' },
+    { code: '+27', name: 'South Africa', flag: '🇿🇦' },
+    { code: '+33', name: 'France', flag: '🇫🇷' },
+    { code: '+49', name: 'Germany', flag: '🇩🇪' },
+    { code: '+39', name: 'Italy', flag: '🇮🇹' },
+    { code: '+34', name: 'Spain', flag: '🇪🇸' },
+    { code: '+31', name: 'Netherlands', flag: '🇳🇱' },
+    { code: '+32', name: 'Belgium', flag: '🇧🇪' },
+    { code: '+41', name: 'Switzerland', flag: '🇨🇭' },
+    { code: '+43', name: 'Austria', flag: '🇦🇹' },
+    { code: '+46', name: 'Sweden', flag: '🇸🇪' },
+    { code: '+47', name: 'Norway', flag: '🇳🇴' },
+    { code: '+45', name: 'Denmark', flag: '🇩🇰' },
+    { code: '+358', name: 'Finland', flag: '🇫🇮' },
+    { code: '+61', name: 'Australia', flag: '🇦🇺' },
+    { code: '+64', name: 'New Zealand', flag: '🇳🇿' },
+    { code: '+81', name: 'Japan', flag: '🇯🇵' },
+    { code: '+82', name: 'South Korea', flag: '🇰🇷' },
+    { code: '+86', name: 'China', flag: '🇨🇳' },
+    { code: '+65', name: 'Singapore', flag: '🇸🇬' },
+    { code: '+60', name: 'Malaysia', flag: '🇲🇾' },
+    { code: '+66', name: 'Thailand', flag: '🇹🇭' },
+    { code: '+62', name: 'Indonesia', flag: '🇮🇩' },
+    { code: '+63', name: 'Philippines', flag: '🇵🇭' },
+    { code: '+84', name: 'Vietnam', flag: '🇻🇳' },
+    { code: '+90', name: 'Turkey', flag: '🇹🇷' },
+    { code: '+7', name: 'Russia', flag: '🇷🇺' },
+    { code: '+55', name: 'Brazil', flag: '🇧🇷' },
+    { code: '+52', name: 'Mexico', flag: '🇲🇽' },
+    { code: '+54', name: 'Argentina', flag: '🇦🇷' },
+    { code: '+56', name: 'Chile', flag: '🇨🇱' },
+    { code: '+57', name: 'Colombia', flag: '🇨🇴' },
+];
+
+// Parse existing phone number to extract country code
+const parsePhoneNumber = (phoneNumber: string): { countryCode: string; number: string } => {
+    if (!phoneNumber) return { countryCode: '+971', number: '' };
+
+    // Try to find matching country code
+    for (const country of countryCodes) {
+        if (phoneNumber.startsWith(country.code)) {
+            return {
+                countryCode: country.code,
+                number: phoneNumber.substring(country.code.length).trim()
+            };
+        }
+    }
+
+    // Default to UAE if no match
+    return { countryCode: '+971', number: phoneNumber };
+};
+
+// Initialize country code and phone number
+const selectedCountryCode = ref<string>('+971');
+const phoneNumberInput = ref<string>('');
+const showCountryDropdown = ref(false);
+const countrySearchQuery = ref<string>('');
+
+// Filter countries based on search query
+const filteredCountries = computed(() => {
+    if (!countrySearchQuery.value.trim()) {
+        return countryCodes;
+    }
+    const query = countrySearchQuery.value.toLowerCase();
+    return countryCodes.filter(country =>
+        country.name.toLowerCase().includes(query) ||
+        country.code.includes(query)
+    );
+});
+
+// Close dropdown when clicking outside
+const countryDropdownRef = ref<HTMLElement | null>(null);
+
+// Initialize from existing phone number
+watch(() => props.modelValue.phoneNumber, (newValue) => {
+    if (newValue) {
+        const parsed = parsePhoneNumber(newValue);
+        selectedCountryCode.value = parsed.countryCode;
+        phoneNumberInput.value = parsed.number;
+    }
+}, { immediate: true });
+
+// Watch userPhoneNumber prop
+watch(() => props.userPhoneNumber, (newValue) => {
+    if (newValue && !phoneNumberInput.value) {
+        const parsed = parsePhoneNumber(newValue);
+        selectedCountryCode.value = parsed.countryCode;
+        phoneNumberInput.value = parsed.number;
+    }
+}, { immediate: true });
+
 const localData = computed({
     get: () => props.modelValue,
     set: (val) => {
@@ -64,11 +180,28 @@ const updatePrice = (value: string) => {
 };
 
 const updatePhoneNumber = (value: string) => {
+    phoneNumberInput.value = value;
+    const fullNumber = selectedCountryCode.value + (value ? ' ' + value : '');
     emit('update:modelValue', {
         ...localData.value,
-        phoneNumber: value
+        phoneNumber: fullNumber.trim()
     });
 };
+
+const selectCountryCode = (code: string) => {
+    selectedCountryCode.value = code;
+    showCountryDropdown.value = false;
+    // Update phone number with new country code
+    const fullNumber = code + (phoneNumberInput.value ? ' ' + phoneNumberInput.value : '');
+    emit('update:modelValue', {
+        ...localData.value,
+        phoneNumber: fullNumber.trim()
+    });
+};
+
+const selectedCountry = computed(() => {
+    return countryCodes.find(c => c.code === selectedCountryCode.value) || countryCodes[0];
+});
 
 const updateWebsite = (value: string) => {
     emit('update:modelValue', {
@@ -105,6 +238,11 @@ const handleClickOutside = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
     if (!target.closest('.mobile-dropdown-container')) {
         openDropdownSlug.value = null;
+    }
+    // Close country code dropdown
+    if (showCountryDropdown.value && countryDropdownRef.value && !countryDropdownRef.value.contains(target)) {
+        showCountryDropdown.value = false;
+        countrySearchQuery.value = '';
     }
 };
 
@@ -176,13 +314,7 @@ const conditions = ['New', 'Used', 'For parts or not working'];
 
 // Initialize phone number from user data if available and field is empty
 onMounted(() => {
-    if (props.userPhoneNumber && !localData.value.phoneNumber) {
-        emit('update:modelValue', {
-            ...localData.value,
-            phoneNumber: props.userPhoneNumber
-        });
-    }
-    // Add click outside listener for mobile dropdowns
+    // Add click outside listener for mobile dropdowns and country dropdown
     document.addEventListener('click', handleClickOutside);
 });
 
@@ -190,15 +322,6 @@ onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
 });
 
-// Watch for user phone number changes
-watch(() => props.userPhoneNumber, (newPhone) => {
-    if (newPhone && !localData.value.phoneNumber) {
-        emit('update:modelValue', {
-            ...localData.value,
-            phoneNumber: newPhone
-        });
-    }
-});
 </script>
 
 <template>
@@ -239,7 +362,7 @@ watch(() => props.userPhoneNumber, (newPhone) => {
                         :value="localData.price"
                         @input="updatePrice(($event.target as HTMLInputElement).value)"
                         type="text"
-                        placeholder="AED Price"
+                        placeholder="Price"
                         required
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
@@ -249,13 +372,60 @@ watch(() => props.userPhoneNumber, (newPhone) => {
              <!-- Phone Number Field -->
              <div class="space-y-1">
                 <label class="block text-small text-gray-dark">Phone number<span class="text-red-500">* </span>  <span class="text-small text-gray-dark text-end">     &nbsp; &nbsp; &nbsp; This phone number will be shown on your ad.</span></label>
-                <input
-                    :value="localData.phoneNumber"
-                    @input="updatePhoneNumber(($event.target as HTMLInputElement).value)"
-                    type="tel"
-                    :placeholder="props.userPhoneNumber ? props.userPhoneNumber : 'Phone number'"
-                    required
-                    class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                <div class="relative flex items-center">
+                    <!-- Country Code Selector -->
+                    <div ref="countryDropdownRef" class="relative">
+                        <button
+                            type="button"
+                            @click="showCountryDropdown = !showCountryDropdown"
+                            class="flex items-center gap-1.5 px-2 py-1.5 border border-gray-normal rounded-l-sm bg-white text-black-dark hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                        >
+
+                            <span class="text-sm font-medium">{{ selectedCountry.code }}</span>
+                            <svg class="w-4 h-4 text-gray-normal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <!-- Country Dropdown -->
+                        <div
+                            v-if="showCountryDropdown"
+                            class="absolute z-50 mt-1 w-64 max-h-60 overflow-y-auto bg-white border border-gray-normal rounded-sm "
+                        >
+                            <div class="p-2">
+                                <input
+                                    type="text"
+                                    placeholder="Search country..."
+                                    v-model="countrySearchQuery"
+                                    class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500 mb-2"
+                                />
+                            </div>
+                            <div class="max-h-48 overflow-y-auto">
+                                <button
+                                    v-for="country in filteredCountries"
+                                    :key="country.code"
+                                    type="button"
+                                    @click="selectCountryCode(country.code)"
+                                    class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-gray-50 transition-colors"
+                                    :class="{ 'bg-blue-50': country.code === selectedCountryCode }"
+                                >
+                                    <span class="text-lg">{{ country.flag }}</span>
+                                    <span class="flex-1">{{ country.name }}</span>
+                                    <span class="text-gray-600 font-medium">{{ country.code }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number Input -->
+                    <input
+                        :value="phoneNumberInput"
+                        @input="updatePhoneNumber(($event.target as HTMLInputElement).value)"
+                        type="tel"
+                        :placeholder="props.userPhoneNumber ? parsePhoneNumber(props.userPhoneNumber).number : 'Phone number'"
+                        required
+                        class="flex-1 rounded-r-sm border border-gray-normal border-l-0 px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                </div>
             </div>
 
 

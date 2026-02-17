@@ -417,7 +417,7 @@ class WebController extends Controller
      */
     public function myProfile(): Response
     {
-        return Inertia::render('web/MyProfile');
+        return Inertia::render('web/accounts/Profile');
     }
 
     /**

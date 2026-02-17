@@ -22,17 +22,17 @@ const toggleMenu = () => {
 <template>
     <div class="flex h-12 items-center justify-between  bg-white">
         <!-- Left: Hamburger Menu Button -->
-        <button @click="toggleMenu" class=" text-gray-700 hover:text-gray-900 transition-colors"
+        <!-- <button @click="toggleMenu" class=" text-gray-700 hover:text-gray-900 transition-colors"
             aria-label="Toggle menu">
             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path v-if="!isMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M4 6h16M4 12h16M4 18h16" />
                 <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
-        </button>
+        </button> -->
 
         <!-- Center: Logo -->
-        <div class="flex justify-center">
+        <div class="flex  ml-10 flex-1 justify-center">
             <Link :href="route('home')" class="flex items-center">
                 <div class="relative inline-flex items-center overflow-visible">
                     <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-6 w-auto object-contain" />

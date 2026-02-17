@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { asset } from '@/lib/utils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
+
+const { isMobile } = useDeviceDetection();
 
 interface AdPackage {
     id: number;
@@ -126,18 +129,18 @@ const processedPackages = computed(() => {
 </script>
 
 <template>
-    <div class="border border-gray-normal rounded-lg p-4 bg-premium-column mb-6">
+    <div class="border border-gray-normal rounded-lg px-3 py-2 md:p-4 bg-white md:bg-[#f9fbfc] mb-6">
         <!-- Product Title -->
-        <h2 class="text-normal text-black-light mb-3">"{{ product.title }}"</h2>
+        <h2 class="text-normal text-black-light md:mb-3">"{{ product.title }}"</h2>
 
-        <div class="border-t border-gray-lightest pt-4 flex gap-3">
+        <div class="md:border-t border-gray-lightest  pt-2 md:pt-4 flex gap-3">
             <!-- Product Image Section -->
             <div
-                class="relative w-34 h-34 bg-white rounded-sm  flex items-center justify-center overflow-hidden shrink-0">
+                class="relative w-30 h-26 md:w-36 md:h-34    md:flex items-center md:justify-center  ">
                 <img
                     :src="productImageUrl"
                     :alt="product.title"
-                    class="max-w-full max-h-full object-contain"
+                    class="w-full h-full object-cover object-center rounded-lg"
                     @error="onProductImageError"
                 />
 
@@ -157,12 +160,12 @@ const processedPackages = computed(() => {
             </div>
 
             <!-- Package List Section -->
-            <div class="grow space-y-8 py-2">
+            <div class="grow  space-y-4 md:space-y-8 md:py-2 mt-3 md:mt-0 ">
                 <div v-for="(item, idx) in processedPackages" :key="idx"
-                    class="border-b border-gray-lightest last:border-b">
+                    class=" md:border-b border-gray-lightest md:last:border-b">
                     <template v-if="item.isGroup">
                         <div v-for="pkg in item.items" :key="pkg.id"
-                            :class="[pkg.type === 'pole' ? 'py-0.5' : 'pb-4', 'flex items-center justify-between']">
+                            :class="[pkg.type === 'pole' ? 'py-0.5' : ' md:pb-4', 'flex items-center justify-between']">
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(pkg)"
@@ -188,10 +191,10 @@ const processedPackages = computed(() => {
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <span class="text-nsmall   text-black-light">
+                                <span class="text-nsmall  text-[#237CCA] md:text-gray-600 ">
                                     {{ pkg.type === 'pole' ? '+' : '' }} {{ formatPrice(pkg.price) }}
                                 </span>
-                                <button v-if="onRemovePackage" type="button"
+                                <button v-if="!isMobile && onRemovePackage" type="button"
                                     class="w-5 h-5 rounded-full bgc-orange flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
                                     aria-label="Remove package" @click="onRemovePackage(pkg)">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -203,7 +206,7 @@ const processedPackages = computed(() => {
                         </div>
                     </template>
                     <template v-else>
-                        <div class="flex items-center justify-between pb-4">
+                        <div class="flex items-center justify-between pb-2 md:pb-4">
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(item.pkg)"
@@ -228,10 +231,10 @@ const processedPackages = computed(() => {
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <span class="text-nsmall  text-black-light">
+                                <span class="text-nsmall  text-[#237CCA] md:text-gray-600">
                                     {{ formatPrice(item.pkg.price) }}
                                 </span>
-                                <button v-if="onRemovePackage" type="button"
+                                <button v-if="!isMobile && onRemovePackage" type="button"
                                     class="w-5 h-5 rounded-full bgc-orange flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
                                     aria-label="Remove package" @click="onRemovePackage(item.pkg)">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -247,7 +250,7 @@ const processedPackages = computed(() => {
         </div>
 
         <!-- Subtotal Section -->
-        <div class="mt-6 flex justify-end items-center gap-2">
+        <div v-if="!isMobile" class="mt-6 flex justify-end items-center gap-2">
             <span class="text-normal text-black-dark">Subtotal</span>
             <span class="text-normal text-black-dark">{{ formatPrice(subtotal) }}</span>
         </div>

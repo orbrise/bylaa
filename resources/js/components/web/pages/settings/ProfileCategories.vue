@@ -74,8 +74,8 @@ const saveCategories = async () => {
 </script>
 
 <template>
-    <div class="border border-gray-normal rounded-md px-4 py-2">
-        <h3 class="text-normal font-medium text-black-light my-2">Ads on your profile</h3>
+    <div class="md:border border-gray-normal rounded-md md:px-4 pt-2 pb-15">
+        <h3 class="text-normal font-medium text-black-light mb-1 md:mb-0 md:my-2">Ads on your profile</h3>
         <p class="text-xsmall text-gray-normal mb-4">Display your ads from these categories on your profile</p>
 
         <div v-if="!props.categories || props.categories.length === 0" class="py-8 text-center">

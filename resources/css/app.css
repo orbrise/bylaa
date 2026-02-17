@@ -398,6 +398,10 @@
         border-color: #d9d9d9;
     }
 
+    .bgc-lightest-green{
+        background-color: #ECFDF5;
+    }
+
     .bgc-light-green {
         background-color: #3AB887;
     }
@@ -472,6 +476,13 @@
 
     .bgc-dark-red {
         background-color: #FF2C2C;
+    }
+    .bgc-dark-green {
+        background-color: #17B782;
+    }
+
+    .text-dark-green{
+        color: #17B782;
     }
 
     .text-light-green {

@@ -4,8 +4,19 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import { useRoute } from '@/composables/useRoute'
 import { useSweetAlert } from '@/composables/useSweetAlert'
 import FloatingActionButtons from '../ad/FloatingActionButtons.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const activeIndex = ref<number | null>(0)
+const { isMobile } = useDeviceDetection(768);
+const showAllFeatures = ref(true);
+
+const toggleFeatures = () => {
+    showAllFeatures.value = !showAllFeatures.value
+}
+
+const shouldShowFeatures = computed(() => {
+    return !isMobile.value || showAllFeatures.value
+})
 
 const faqs = ref([
     {
@@ -83,6 +94,16 @@ const durationLabel = computed(() => {
     return '/month';
 });
 
+const mobilePricingText = computed(() => {
+    const price = `${currency.value} ${props.currentPrice.toFixed(2)}/month`;
+    if (props.durationValue != null && props.durationValue > 1) {
+        const type = props.durationType?.toLowerCase() || 'month';
+        const plural = props.durationValue !== 1 ? 's' : '';
+        return `${price} • Billed every ${props.durationValue} ${type}${plural}`;
+    }
+    return price;
+});
+
 const addSubscriptionToCart = () => {
     if (props.subscriptionId == null || props.currentPrice < 0) {
         router.visit(route('cart'));
@@ -121,7 +142,7 @@ watch(
     <div class="pt-3 pb-10">
         <!-- Main Comparison Table Section -->
         <div class="max-w-5xl mx-auto bg-white rounded-xl overflow-hidden px-1">
-            <div class="grid grid-cols-12">
+            <div v-if="!isMobile" class="grid grid-cols-12">
 
                 <!-- Blank Top Left Corner for alignment (merged conceptually with features list) -->
                 <div class="col-span-12 md:col-span-5 p-6 hidden md:block">
@@ -150,30 +171,53 @@ watch(
                             {{ currentPrice.toFixed(2) }}</span>
                         <span class=" text-xsmall md:text-small text-gray-light">{{ durationLabel }}</span>
                     </div>
-                    <button
-                        v-if="subscriptionId != null"
-                        type="button"
-                        :disabled="addingToCart"
+                    <button v-if="subscriptionId != null" type="button" :disabled="addingToCart"
                         @click="addSubscriptionToCart"
                         class="w-full py-2 px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm disabled:opacity-70">
                         {{ addingToCart ? 'Adding…' : 'Get Started' }}
                     </button>
-                    <Link
-                        v-else
-                        :href="route('cart')"
+                    <Link v-else :href="route('cart')"
                         class="w-full py-2 px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm inline-block text-center">
                         Get Started
                     </Link>
                 </div>
             </div>
 
+            <!--Features Dropdown-->
+            <div v-if="isMobile" class="flex justify-center items-center py-3 md:border-b border-gray-100">
+                <button type="button" @click="toggleFeatures"
+                    class="flex items-center gap-2 text-black-light text-normal transition-colors">
+                    <span>{{ showAllFeatures ? 'Hide All Features' : 'Show All Features' }}</span>
+                    <!-- Upward Caret SVG (^) -->
+                    <svg v-if="showAllFeatures" width="12" height="7" viewBox="0 0 11 6" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M4.88898 0.238562L1.37389e-08 4.84788L1.22203 6L5.5 1.96675L9.77797 6L11 4.84788L6.11102 0.238562C5.94895 0.0858106 5.72917 -6.28541e-08 5.5 -6.55868e-08C5.27084 -6.83196e-08 5.05105 0.0858106 4.88898 0.238562Z"
+                            fill="#445F77" />
+                    </svg>
+
+                    <!-- Downward Caret SVG (v) -->
+                    <svg v-else width="12" height="7" viewBox="0 0 11 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M6.11102 5.76144L11 1.15212L9.77797 0L5.5 4.03325L1.22203 0L0 1.15212L4.88898 5.76144C5.05105 5.91419 5.27083 6 5.5 6C5.72916 6 5.94895 5.91419 6.11102 5.76144Z"
+                            fill="#445F77" />
+                    </svg>
+
+                </button>
+            </div>
+
             <!-- Features List -->
-            <div class="overflow-x-auto border border-gray-light">
+            <div v-if="shouldShowFeatures" class="overflow-x-auto md:border border-gray-light">
 
                 <!-- "What you get:" Label Row -->
-                <div class="col-span-12 grid grid-cols-12 border-b border-gray-100 p-0">
-                    <div class="col-span-6 md:col-span-5 px-6 py-2">
-                        <h4 class="text-black-light  text-nsmall md:text-normal">What you get:</h4>
+                <div class="md:col-span-12 grid md:grid-cols-12 md:border-b border-gray-100 p-0">
+                    <div class="md:col-span-6  px-6 py-2">
+                        <h4 v-if="!isMobile" class="text-black-light  text-nsmall md:text-normal">What you get:</h4>
+
+                    </div>
+                    <div v-if="isMobile" class="flex justify-end gap-16 px-8 ">
+                        <h4 class="text-black-light  text-nsmall md:text-normal">Free</h4>
+                        <h4 class="text-black-light  text-nsmall md:text-normal">Premium</h4>
                     </div>
                     <div class="hidden md:block md:col-span-3"></div>
                     <div class="hidden md:block md:col-span-4 bg-premium-column"></div>
@@ -226,7 +270,7 @@ watch(
                                 </span>
                                 <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{
                                     feature.premium
-                                }}</span>
+                                    }}</span>
                             </td>
                         </tr>
                     </tbody>
@@ -234,8 +278,83 @@ watch(
             </div>
         </div>
 
+        <!--Mobile footer-->
+        <section v-if="isMobile" class=" pt-6 ">
+            <!-- Benefits Card -->
+            <div class="bgc-lighter-gray rounded-xl  mb-4 p-5">
+                <!-- Benefit 1 -->
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-6 h-6 rounded-full  flex items-center justify-center ">
+                        <svg width="20" height="20" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M7.14233 11.8335L3.86365 8.55407L4.95628 7.46144L7.14233 9.64671L11.5129 5.27539L12.6063 6.3688L7.14233 11.8335Z"
+                                fill="#17B782" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M0 8.5C0 3.80568 3.80568 0 8.5 0C13.1943 0 17 3.80568 17 8.5C17 13.1943 13.1943 17 8.5 17C3.80568 17 0 13.1943 0 8.5ZM8.5 15.4545C7.58672 15.4545 6.68237 15.2747 5.83861 14.9252C4.99485 14.5757 4.22818 14.0634 3.58239 13.4176C2.9366 12.7718 2.42434 12.0052 2.07484 11.1614C1.72534 10.3176 1.54545 9.41328 1.54545 8.5C1.54545 7.58672 1.72534 6.68237 2.07484 5.83861C2.42434 4.99485 2.9366 4.22818 3.58239 3.58239C4.22818 2.9366 4.99485 2.42434 5.83861 2.07484C6.68237 1.72534 7.58672 1.54545 8.5 1.54545C10.3445 1.54545 12.1134 2.27816 13.4176 3.58239C14.7218 4.88662 15.4545 6.65554 15.4545 8.5C15.4545 10.3445 14.7218 12.1134 13.4176 13.4176C12.1134 14.7218 10.3445 15.4545 8.5 15.4545Z"
+                                fill="#17B782" />
+                        </svg>
 
-        <section class="max-w-5xl mx-auto px-4 pt-15 pb-10">
+                    </div>
+                    <span class="text-xsmall text-black-light leading-relaxed">Cancel anytime, no questions asked</span>
+                </div>
+
+                <!-- Benefit 2 -->
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-6 h-6 rounded-full  flex items-center justify-center shrink-0">
+                        <svg width="20" height="20" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M7.14233 11.8335L3.86365 8.55407L4.95628 7.46144L7.14233 9.64671L11.5129 5.27539L12.6063 6.3688L7.14233 11.8335Z"
+                                fill="#17B782" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M0 8.5C0 3.80568 3.80568 0 8.5 0C13.1943 0 17 3.80568 17 8.5C17 13.1943 13.1943 17 8.5 17C3.80568 17 0 13.1943 0 8.5ZM8.5 15.4545C7.58672 15.4545 6.68237 15.2747 5.83861 14.9252C4.99485 14.5757 4.22818 14.0634 3.58239 13.4176C2.9366 12.7718 2.42434 12.0052 2.07484 11.1614C1.72534 10.3176 1.54545 9.41328 1.54545 8.5C1.54545 7.58672 1.72534 6.68237 2.07484 5.83861C2.42434 4.99485 2.9366 4.22818 3.58239 3.58239C4.22818 2.9366 4.99485 2.42434 5.83861 2.07484C6.68237 1.72534 7.58672 1.54545 8.5 1.54545C10.3445 1.54545 12.1134 2.27816 13.4176 3.58239C14.7218 4.88662 15.4545 6.65554 15.4545 8.5C15.4545 10.3445 14.7218 12.1134 13.4176 13.4176C12.1134 14.7218 10.3445 15.4545 8.5 15.4545Z"
+                                fill="#17B782" />
+                        </svg>
+
+                    </div>
+                    <span class="text-xsmall text-black-light leading-relaxed">Secure payment with bank-level
+                        encryption</span>
+                </div>
+
+                <!-- Benefit 3 -->
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0">
+                        <svg width="20" height="20" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M7.14233 11.8335L3.86365 8.55407L4.95628 7.46144L7.14233 9.64671L11.5129 5.27539L12.6063 6.3688L7.14233 11.8335Z"
+                                fill="#17B782" />
+                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                d="M0 8.5C0 3.80568 3.80568 0 8.5 0C13.1943 0 17 3.80568 17 8.5C17 13.1943 13.1943 17 8.5 17C3.80568 17 0 13.1943 0 8.5ZM8.5 15.4545C7.58672 15.4545 6.68237 15.2747 5.83861 14.9252C4.99485 14.5757 4.22818 14.0634 3.58239 13.4176C2.9366 12.7718 2.42434 12.0052 2.07484 11.1614C1.72534 10.3176 1.54545 9.41328 1.54545 8.5C1.54545 7.58672 1.72534 6.68237 2.07484 5.83861C2.42434 4.99485 2.9366 4.22818 3.58239 3.58239C4.22818 2.9366 4.99485 2.42434 5.83861 2.07484C6.68237 1.72534 7.58672 1.54545 8.5 1.54545C10.3445 1.54545 12.1134 2.27816 13.4176 3.58239C14.7218 4.88662 15.4545 6.65554 15.4545 8.5C15.4545 10.3445 14.7218 12.1134 13.4176 13.4176C12.1134 14.7218 10.3445 15.4545 8.5 15.4545Z"
+                                fill="#17B782" />
+                        </svg>
+
+                    </div>
+                    <span class="text-xsmall text-[#4A4A4A] leading-relaxed">Join 50,000+ premium members</span>
+                </div>
+            </div>
+
+            <!-- Call-to-Action Button -->
+            <div class="flex justify-center">
+                <button v-if="subscriptionId != null" type="button" :disabled="addingToCart"
+                    @click="addSubscriptionToCart"
+                    class="w-72  py-2 bgc-dark-green text-white font-medium text-normal rounded-md my-4 disabled:opacity-70">
+                    {{ addingToCart ? 'Adding…' : 'Upgrade to Premium' }}
+                </button>
+                <Link v-else :href="route('cart')"
+                    class="w-full py-2 bgc-dark-green text-white font-semibold text-normal rounded-lg mb-4 inline-block text-center">
+                    Upgrade to Premium
+                </Link>
+            </div>
+
+
+
+            <!-- Metadata -->
+            <p class=" text-center text-xsmall text-black-light mt-4">
+                AED 5.55/month • Billed every 3 months <br>
+                Mobile Premium Subscription Screen • Classified Marketplace App
+            </p>
+        </section>
+
+        <section v-if="!isMobile" class="max-w-5xl mx-auto px-4 pt-15 pb-10">
             <!-- Header -->
             <div class="text-center mb-5">
                 <h2 class="text-xxlarge font-medium text-black-dark">FAQs</h2>

@@ -269,7 +269,8 @@ const bottomSectionClass = computed(() => {
         <div class="relative mt-10 rounded-xl border border-gray-200 bg-white ">
             <!-- Online status: top right corner of box -->
             <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
-                <span :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
+                <span
+                    :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
                 <span class="text-small text-gray-500">
                     {{ isSellerOnline ? 'Online' : 'Offline' }}
                 </span>
@@ -281,8 +282,7 @@ const bottomSectionClass = computed(() => {
                 <!-- Avatar with online status on the right side of box -->
                 <div class="flex items-center justify-between gap-3">
                     <div class="relative inline-block">
-                        <img :src="sellerAvatarUrl"
-                            :alt="seller?.name || 'Seller'"
+                        <img :src="sellerAvatarUrl" :alt="seller?.name || 'Seller'"
                             :class="['h-20 w-20 rounded-full border-1 object-cover shadow-md', isSellerOnline ? 'border-green-300' : 'border-white']"
                             @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
 
@@ -298,19 +298,19 @@ const bottomSectionClass = computed(() => {
                     </Link>
 
                     <div v-if="!isCurrentUser" ref="followDropdownRef1" class="relative inline-block">
-                        <button
-                            :disabled="followLoading"
+                        <button :disabled="followLoading"
                             @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
                             :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small text-center  text-blue'">
                             <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
-                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
                         <div v-if="isFollowing && followDropdownOpen"
                             class="absolute right-0 top-full z-10 mt-1 min-w-[107px] rounded-sm border border-gray-200 bg-white ">
-                            <button
-                                @click.stop="doUnfollow"
+                            <button @click.stop="doUnfollow"
                                 class="w-full px-4 py-2 text-left text-small text-black-light">
                                 Unfollow
                             </button>
@@ -420,7 +420,8 @@ const bottomSectionClass = computed(() => {
         <div ref="bottomSectionRef" :class="bottomSectionClass">
             <!-- Online status: top right corner of box -->
             <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
-                <span :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
+                <span
+                    :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
                 <span class="text-small text-gray-500">
                     {{ isSellerOnline ? 'Online' : 'Offline' }}
                 </span>
@@ -432,8 +433,7 @@ const bottomSectionClass = computed(() => {
                 <!-- Avatar -->
                 <div class="flex items-center justify-between gap-3">
                     <div class="relative inline-block">
-                        <img :src="sellerAvatarUrl"
-                            :alt="seller?.name || 'Seller'"
+                        <img :src="sellerAvatarUrl" :alt="seller?.name || 'Seller'"
                             :class="['h-20 w-20 rounded-full border-1 object-cover shadow-md', isSellerOnline ? 'border-green-300' : 'border-white']"
                             @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
 
@@ -452,19 +452,19 @@ const bottomSectionClass = computed(() => {
                     </span>
 
                     <div v-if="!isCurrentUser" ref="followDropdownRef2" class="relative inline-block">
-                        <button
-                            :disabled="followLoading"
+                        <button :disabled="followLoading"
                             @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
                             :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small text-center  text-blue'">
                             <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
-                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
                         <div v-if="isFollowing && followDropdownOpen"
                             class="absolute right-0 top-full z-10 mt-1 min-w-[107px] rounded-sm border border-gray-200 bg-white ">
-                            <button
-                                @click.stop="doUnfollow"
+                            <button @click.stop="doUnfollow"
                                 class="w-full px-3 py-2 text-left text-small text-black-light">
                                 Unfollow
                             </button>
@@ -478,17 +478,14 @@ const bottomSectionClass = computed(() => {
                         @send="(amount, notify) => console.log('Offer sent:', amount, notify)" />
 
                     <!-- Contact Button -->
-                    <ContactSellerButton :seller-name="seller?.name"
-                        @open="openContactModal" />
+                    <ContactSellerButton :seller-name="seller?.name" @open="openContactModal" />
 
                     <!-- Quick Questions: open contact modal with question text instead of sending directly -->
                     <QuickQuestions @send="openContactModal" />
 
                     <!-- Shared contact modal -->
-                    <ContactSellerModal v-model:open="showContactModal"
-                        :seller-name="seller?.name"
-                        :initial-message="contactInitialMessage"
-                        @send="handleContactSend" />
+                    <ContactSellerModal v-model:open="showContactModal" :seller-name="seller?.name"
+                        :initial-message="contactInitialMessage" @send="handleContactSend" />
 
                     <!-- Show More Button -->
                     <!-- <button @click="showMoreQuestions = !showMoreQuestions"

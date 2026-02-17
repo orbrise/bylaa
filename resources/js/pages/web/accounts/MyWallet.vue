@@ -11,10 +11,11 @@ import { useSweetAlert } from '@/composables/useSweetAlert';
 import { formatCurrency } from '@/utils/currencyFormat';
 import { getTransactionStatusClasses, getTransactionTypeClasses, getTransferRequestStatusClasses } from '@/utils/statusColors';
 import { asset } from '@/lib/utils';
-
+import WalletActionsMobile from '@/components/web/pages/wallet/WalletActionsMobile.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 const { route } = useRoute();
 const { toast } = useSweetAlert();
-
+const { isMobile } = useDeviceDetection(768);
 interface Wallet {
     id: number;
     user_id: number;
@@ -65,7 +66,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const activeTab = ref('wallet');
-const showWalletModal = ref(true);
+const showWalletModal = ref(false);
 const walletStep = ref(1);
 const showUploadModal = ref(false);
 
@@ -74,6 +75,10 @@ onMounted(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('topup') === '1') {
         showUploadModal.value = true;
+    }
+    // Only show wallet modal on tablet/desktop
+    if (!isMobile.value) {
+        showWalletModal.value = true;
     }
 });
 const uploadAmount = ref('');
@@ -281,16 +286,16 @@ const formatDate = (date: string): string => {
                 <div class="container  mx-auto  py-4">
                     <!-- Page Header -->
                     <div
-                        class="mb-6 flex flex-col md:flex-row bg-slate-50 py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
+                        class="mb-6 flex gap-2 md:gap-0 bg-slate-50 py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
                         <div class="bgc-blue p-1.5 rounded-full shrink-0">
                             <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
                         </div>
-                        <div class="text-center md:text-left">
+                        <div class="text-left">
                             <h1 class="text-normal font-medium text-black-light ">My Wallet</h1>
-                            <p class=" text-small text-gray-normal">
+                            <p class=" text-xsmall md:text-small text-gray-normal">
                                 Get the most out of Locanto by adding money to your Wallet. It's easy to use and offers
                                 a faster way
                                 to get Premium Features.
@@ -317,10 +322,10 @@ const formatDate = (date: string): string => {
                         <!-- Current Balance -->
                         <!-- Current Balance -->
                         <div
-                            class="mb-5 flex flex-col md:flex-row items-stretch justify-between  bg-white rounded-lg border-2 border-green">
+                            class="mb-5 flex  items-stretch justify-between  bg-white rounded-lg md:border-2 border-green">
                             <!-- Left: Balance -->
                             <div
-                                class="flex-1 flex flex-col items-center justify-center border-b-2 md:border-b-0 md:border-r-2  border-green  p-2">
+                                class="flex-1 flex flex-col items-center justify-center bg-[#ECFDF5] md:bg-white  rounded-sm  md:border-r-2  border-green  p-4 md:p-2">
                                 <p class="text-large font-semibold text-green ">
                                     {{ formatCurrency(balance, currency) }}
                                 </p>
@@ -339,22 +344,30 @@ const formatDate = (date: string): string => {
                             </div>
 
                             <!-- Right: Upload Action -->
-                            <div class="flex-1 flex flex-col items-center justify-center p-4 md:p-0">
+                            <div
+                                class="flex-1 flex flex-col items-center justify-center bg-[#FFF7ED] md:bg-white rounded-sm   p-4 md:p-0">
                                 <button @click="showUploadModal = true"
-                                    class="mb-2 bgc-green text-white rounded-xl px-2 transition-colors">
-                                    <svg class="h-4 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="mb-2 bg-yellow-500 md:bg-green-500 text-white rounded-xl px-2 transition-colors">
+                                    <svg class="h-4 w-3.5" fill="none" stroke="white" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M12 4v16m8-8H4" />
                                     </svg>
                                 </button>
-                                <span class="text-small text-green">Upload Money</span>
+                                <span class="text-small text-yellow-500 md:text-green-500">Upload Money</span>
                             </div>
                         </div>
 
                         <!-- Use your balance to: -->
                         <div class="mb-4">
-                            <h2 class="text-normal font-medium text-gray-light mb-2">Use your balance to:</h2>
-                            <div class="grid md:grid-cols-2 gap-6">
+                            <h2 class="text-nlarge font-medium text-black-light mb-2">Use your balance to:</h2>
+
+                            <!-- Mobile Version -->
+                            <div class="md:hidden">
+                                <WalletActionsMobile :wallet-actions="walletActions" />
+                            </div>
+
+                            <!-- Desktop/Tablet Version -->
+                            <div class="hidden md:grid md:grid-cols-2 gap-6">
                                 <!-- Upgrade your ads -->
                                 <div class=" rounded-md px-6 py-8 bgc-gray-light">
                                     <div class="flex items-center space-x-2 mb-8">
@@ -530,7 +543,7 @@ const formatDate = (date: string): string => {
     </WebLayout>
 
     <!-- Wallet Modal -->
-    <Dialog v-model:open="showWalletModal">
+    <Dialog v-if="!isMobile" v-model:open="showWalletModal" >
         <DialogContent class="w-sm p-0 overflow-hidden bg-white rounded-3xl border-none shadow-2xl">
             <!-- Custom Close Button -->
             <button @click="showWalletModal = false"
