@@ -41,7 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
 
                         </div>
                         <div>
-                            <h1 class="text-nlarge  text-black-light">Favourite Ads</h1>
+                            <h1 class="text-normal  text-black-light">Favourite Ads</h1>
                             <p class="text-small text-gray-lighter">
                                 Favourite Ads lets you save interesting ads so that you can access them again later.
                             </p>
@@ -51,7 +51,7 @@ const props = withDefaults(defineProps<Props>(), {
 
                     <!-- Section Header -->
                     <div class="mb-6">
-                        <h2 class="text-large font-medium text-gray-900 border-b-2 border-orange pb-2 inline-block">
+                        <h2 class="text-normal  text-black-light border-b-2 border-orange pb-1 inline-block">
                             Favourite Ads
                         </h2>
                     </div>

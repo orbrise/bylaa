@@ -126,58 +126,56 @@ const getIconColor = (pkg: SimplePackage, index: number, fallbackColors: string[
 </script>
 
 <template>
-    <div v-if="packages && packages.length > 0" class="mt-10 relative overflow-hidden rounded-lg bg-gray-100">
+    <div v-if="packages && packages.length > 0"
+        class=" mb-8 relative overflow-hidden rounded-lg border border-gray-normal">
         <!-- Content -->
-        <div class="relative px-4 py-3">
+        <div class=" px-4 py-3">
             <!-- Header -->
-            <div class="mb-1 flex items-center gap-1">
+            <div class=" flex items-center gap-1">
                 <!-- Lightning bolt icon -->
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#FF7262" stroke="#FF7262" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg width="10" height="16" viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3.33333 8.90909H0L4.66667 0V5.09091H8L3.33333 14V8.90909Z" fill="#FF9215" />
                 </svg>
-                <h3 class="text-normal text-gray-800">Get more views</h3>
+
+                <h3 class="text-normal text-black-dark">Get more views</h3>
                 <!-- Info icon -->
-                <div class="flex h-4 w-4 items-center justify-center rounded-full bg-gray-300">
-                    <svg width="12" height="12" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div class="flex h-4 w-4 items-center justify-center rounded-full ">
+                    <svg width="11" height="11" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
-                            d="M8.5 0C10.7543 0 12.9163 0.895533 14.5104 2.48959C16.1045 4.08365 17 6.24566 17 8.5C17 10.7543 16.1045 12.9163 14.5104 14.5104C12.9163 16.1045 10.7543 17 8.5 17C6.24566 17 4.08365 16.1045 2.48959 14.5104C0.895533 12.9163 0 10.7543 0 8.5C0 6.24566 0.895533 4.08365 2.48959 2.48959C4.08365 0.895533 6.24566 0 8.5 0ZM9.77491 5.21863C10.4063 5.21863 10.9187 4.7803 10.9187 4.1307C10.9187 3.48111 10.4051 3.04278 9.77491 3.04278C9.14353 3.04278 8.63356 3.48111 8.63356 4.1307C8.63356 4.7803 9.14353 5.21863 9.77491 5.21863ZM9.99711 12.0509C9.99711 11.921 10.042 11.5835 10.0165 11.3916L9.01846 12.5402C8.81205 12.7576 8.55342 12.9081 8.432 12.8681C8.37692 12.8478 8.33087 12.8085 8.30216 12.7573C8.27344 12.7062 8.26395 12.6464 8.27537 12.5888L9.93883 7.33376C10.0748 6.66717 9.70084 6.05885 8.90797 5.98114C8.07139 5.98114 6.84019 6.82987 6.09103 7.90686C6.09103 8.03557 6.06675 8.35612 6.09224 8.54796L7.0891 7.39811C7.29552 7.1832 7.53593 7.03143 7.65735 7.07271C7.71717 7.09418 7.76619 7.13825 7.79388 7.19546C7.82158 7.25266 7.82574 7.31845 7.80548 7.37869L6.1566 12.6082C5.96597 13.2202 6.32658 13.82 7.20081 13.956C8.48786 13.956 9.24795 13.1279 9.99832 12.0509H9.99711Z"
-                            fill="#666" />
+                            d="M4.5 0C5.69347 0 6.83807 0.474106 7.68198 1.31802C8.52589 2.16193 9 3.30653 9 4.5C9 5.69347 8.52589 6.83807 7.68198 7.68198C6.83807 8.52589 5.69347 9 4.5 9C3.30653 9 2.16193 8.52589 1.31802 7.68198C0.474106 6.83807 0 5.69347 0 4.5C0 3.30653 0.474106 2.16193 1.31802 1.31802C2.16193 0.474106 3.30653 0 4.5 0ZM5.17495 2.7628C5.50921 2.7628 5.78048 2.53075 5.78048 2.18684C5.78048 1.84294 5.50857 1.61089 5.17495 1.61089C4.84069 1.61089 4.57071 1.84294 4.57071 2.18684C4.57071 2.53075 4.84069 2.7628 5.17495 2.7628ZM5.29259 6.3799C5.29259 6.31112 5.31637 6.13242 5.30287 6.03086L4.77448 6.63895C4.6652 6.75402 4.52828 6.83373 4.464 6.81251C4.43484 6.80178 4.41046 6.78099 4.39526 6.75389C4.38006 6.72679 4.37503 6.69515 4.38108 6.66467L5.26173 3.88258C5.33373 3.52968 5.13574 3.20763 4.71599 3.16649C4.27309 3.16649 3.62128 3.61581 3.22466 4.18599C3.22466 4.25412 3.21181 4.42383 3.22531 4.52539L3.75305 3.91665C3.86233 3.80287 3.98961 3.72252 4.05389 3.74438C4.08556 3.75574 4.11151 3.77907 4.12617 3.80936C4.14083 3.83964 4.14304 3.87447 4.13231 3.90636L3.25937 6.67495C3.15845 6.99893 3.34937 7.31648 3.81219 7.38847C4.49357 7.38847 4.89597 6.95008 5.29323 6.3799H5.29259Z"
+                            fill="#ABABAB" />
                     </svg>
+
                 </div>
             </div>
 
             <!-- Subtitle -->
-            <p class="mb-3 text-xsmall text-gray-600">
+            <p class="mb-3 text-xsmall text-gray-500">
                 Add a Premium Feature to stand out in the search results!
             </p>
 
             <!-- Feature Buttons Grid (2x2) -->
             <div class="grid grid-cols-2 gap-3">
-                <button
-                    v-for="(pkg, index) in packages"
-                    :key="pkg.id"
-                    type="button"
-                    class="group flex flex-col items-center gap-2 rounded-sm py-3 px-2 transition-all hover:opacity-90 cursor-pointer"
-                    :style="{ backgroundColor: getLightBackgroundColor(pkg, index) }"
-                    @click="handlePackageClick(pkg)">
+                <button v-for="(pkg, index) in packages" :key="pkg.id" type="button"
+                    class="group flex  items-center gap-2 rounded-lg py-1 px-1  transition-all hover:opacity-90 cursor-pointer"
+                    :style="{ backgroundColor: getLightBackgroundColor(pkg, index) }" @click="handlePackageClick(pkg)">
                     <!-- Icon from package data or fallback SVG -->
-                    <div
-                        v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                        class="h-8 w-8 flex items-center justify-center [&>svg]:w-6 [&>svg]:h-6 pointer-events-none"
-                        v-html="processSvgIconWithColor(pkg.icon, getIconColor(pkg, index))">
+                    <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                        class="h-7 w-7 rounded-md flex items-center p-1 justify-center [&>svg]:w-5 [&>svg]:h-5 pointer-events-none"
+                        :style="{ backgroundColor: getIconColor(pkg, index) }"
+                        v-html="processSvgIconWithColor(pkg.icon, '#ffffff')">
                     </div>
-                    <div
-                        v-else
-                        class="h-8 w-8 flex items-center justify-center pointer-events-none">
-                        <svg class="h-6 w-6" :fill="getIconColor(pkg, index)" :stroke="getIconColor(pkg, index)" viewBox="0 0 24 24">
+                    <div v-else
+                        class="h-7 w-7 rounded-full flex items-center justify-center pointer-events-none"
+                        :style="{ backgroundColor: getIconColor(pkg, index) }">
+                        <svg class="h-6 w-6" fill="#ffffff" stroke="#ffffff" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                         </svg>
                     </div>
-                    <span class="text-small font-medium text-gray-800">{{ pkg.title }}</span>
+                    <span class="text-small font-medium text-black-light">{{ pkg.title }}</span>
                 </button>
             </div>
         </div>
     </div>
 </template>
-

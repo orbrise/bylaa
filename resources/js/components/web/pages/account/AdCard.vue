@@ -130,7 +130,7 @@ const contentStyle = computed(() => {
         </div>
     </div>
 
-    <div class="relative rounded-lg flex flex-col mb-10 transition-all duration-300"
+    <div class="relative rounded-lg flex flex-col   transition-all duration-300"
         :class="[!activePackage ? 'bg-white border border-gray-darkest p-2 md:p-4' : 'bg-white border border-gray-darkest p-4']"
         :style="cardStyle">
 
@@ -346,17 +346,18 @@ const contentStyle = computed(() => {
 
 
         <!-- Premium Features Section -->
-        <!-- Mobile Premium Features Banner -->
-        <PremiumFeaturesMobile
-            v-if="canShowPremiumFeatures && isMobile"
-            :packages="packages"
-            :ad-id="ad.id" />
 
         <!-- Desktop/Tablet Premium Features Banner -->
         <PremiumFeatures
-            v-if="canShowPremiumFeatures && !isMobile"
+            v-if="!isMobile && packages && packages.length > 0"
             :packages="packages"
             :ad-id="ad.id" />
     </div>
+        <!-- Mobile Premium Features Banner - Show after every ad -->
+    <PremiumFeaturesMobile
+            v-if="isMobile && packages && packages.length > 0"
+            :packages="packages"
+            :ad-id="ad.id" />
+
 
 </template>
