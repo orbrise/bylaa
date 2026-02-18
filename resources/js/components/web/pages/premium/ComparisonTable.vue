@@ -237,8 +237,28 @@ watch(
                             </td>
 
                             <!-- Free Value -->
-                            <td class="py-2 px-6 w-3/12 text-center align-middle border-l border-r border-gray-50">
+                            <td v-if="!isMobile"
+                                class="py-2 px-6 w-3/12 text-center align-middle border-l border-r border-gray-50">
                                 <span v-if="feature.free === false" class="text-gray-light text-xl font-light">—</span>
+                                <span v-else-if="feature.free === true"
+                                    class="text-green-600 inline-flex items-center justify-center">
+                                    <!-- Check Circle -->
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </span>
+                                <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{
+                                    feature.free }}</span>
+                            </td>
+                            <td v-if="isMobile"
+                                class="py-2 px-6 w-3/12  text-center align-middle border-l border-r border-gray-50">
+                                <svg v-if="feature.free === false" class=" mx-auto flex items-center justify-center"  width="17" height="17" viewBox="0 0 17 17"
+                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M8.5 15.3C4.7515 15.3 1.7 12.2485 1.7 8.5C1.7 4.7515 4.7515 1.7 8.5 1.7C12.2485 1.7 15.3 4.7515 15.3 8.5C15.3 12.2485 12.2485 15.3 8.5 15.3ZM8.5 0C3.7995 0 0 3.7995 0 8.5C0 13.2005 3.7995 17 8.5 17C13.2005 17 17 13.2005 17 8.5C17 3.7995 13.2005 0 8.5 0ZM10.7015 5.1L8.5 7.3015L6.2985 5.1L5.1 6.2985L7.3015 8.5L5.1 10.7015L6.2985 11.9L8.5 9.6985L10.7015 11.9L11.9 10.7015L9.6985 8.5L11.9 6.2985L10.7015 5.1Z"
+                                        fill="#89A1B6" />
+                                </svg>
                                 <span v-else-if="feature.free === true"
                                     class="text-green-600 inline-flex items-center justify-center">
                                     <!-- Check Circle -->
@@ -270,7 +290,7 @@ watch(
                                 </span>
                                 <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{
                                     feature.premium
-                                    }}</span>
+                                }}</span>
                             </td>
                         </tr>
                     </tbody>

@@ -4,9 +4,13 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
 import DurationSelector from '@/components/web/pages/premium/DurationSelector.vue';
 import AccountComparisonCards from '@/components/web/pages/premium/AccountComparisonCards.vue';
+import AccountComparisonCardsMobile from '@/components/web/pages/premium/AccountComparisonCardsMobile.vue';
 import ComparisonTable from '@/components/web/pages/premium/ComparisonTable.vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
+
+const { isMobile } = useDeviceDetection();
 
 interface SubscriptionFeature {
     id: number;
@@ -156,11 +160,11 @@ const formatCurrency = (amount: number) => {
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto md:px-3 py-5">
+                <div class="container mx-auto md:px-3  py-2 md:py-5">
                     <!-- Page Header -->
                     <!-- Active Premium Users Badge -->
                     <!-- Active Premium Users Badge -->
-                    <div class="flex items-center justify-center mb-1  md:mb-2">
+                    <div v-if="!isMobile" class="flex items-center justify-center mb-1  md:mb-2">
                         <div class="flex -space-x-3 relative ">
                             <img :src="asset('web/images/81590.png')" alt="" class="rounded-full" />
                             <img :src="asset('web/images/3961.png')" alt="" class="rounded-full" />
@@ -185,11 +189,14 @@ const formatCurrency = (amount: number) => {
                         <!-- Header Section -->
                         <div class="text-center mb-2">
                             <h2
-                                class="font-medium text-xlarge md:text-xxlarge lg:2xlarge pt-2 md:pt-0 text-black-dark mb-1 ">
+                                class="font-medium text-large md:text-xxlarge lg:2xlarge pt-2 md:pt-0 text-black-dark mb-1 ">
                                 More trust & visibility with a Premium Account
                             </h2>
-                            <p class=" text-small md:text-normal lg:text-nlarge font-medium text-black-light">
+                            <p v-if="!isMobile" class=" text-small md:text-normal lg:text-nlarge font-medium text-black-light">
                                 Everything you need to meet people and stay connected!
+                            </p>
+                            <p v-if="isMobile" class=" text-small w-80 mx-auto   text-pcity">
+                                Upgrade to a premium Account to see new ads before others!
                             </p>
                         </div>
 
@@ -197,7 +204,23 @@ const formatCurrency = (amount: number) => {
                         <DurationSelector v-model="selectedDuration" :duration-prices="durationPrices" />
 
                         <!-- Account Comparison Cards -->
+                        <!-- Mobile Version -->
+                        <AccountComparisonCardsMobile
+                            v-if="isMobile"
+                            :free-account-features="freeAccountFeatures"
+                            :premium-features="premiumFeatures"
+                            :current-price="currentPrice"
+                            :duration-value="currentDurationValue ?? undefined"
+                            :duration-type="currentDurationType ?? undefined"
+                            :free-subscription-features="freeSubscription?.features"
+                            :premium-subscription-features="premiumSubscriptions[0]?.features"
+                            :subscription-id="currentSubscription?.id"
+                            :price="currentPrice"
+                            :currency="defaultCurrency" />
+
+                        <!-- Desktop/Tablet Version -->
                         <AccountComparisonCards
+                            v-if="!isMobile"
                             :free-account-features="freeAccountFeatures"
                             :premium-features="premiumFeatures"
                             :current-price="currentPrice"

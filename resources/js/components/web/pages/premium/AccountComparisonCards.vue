@@ -4,6 +4,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 import { useSweetAlert } from '@/composables/useSweetAlert';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Props {
     freeAccountFeatures: string[];
@@ -25,6 +26,7 @@ const props = defineProps<Props>();
 const { route } = useRoute();
 const page = usePage();
 const { toast } = useSweetAlert();
+const { isMobile } = useDeviceDetection(768);
 const defaultCurrency = computed(() => (page.props as any).defaultCurrency || 'AED');
 const currency = computed(() => props.currency || defaultCurrency.value);
 
@@ -69,7 +71,7 @@ watch(
 </script>
 
 <template>
-    <div class="flex  flex-col-reverse  md:flex-row justify-between lg:justify-center mx-auto  gap-6 md:gap-7 lg:gap-10 mb-4">
+    <div v-if="!isMobile" class="flex  flex-col-reverse  md:flex-row justify-between lg:justify-center mx-auto  gap-6 md:gap-7 lg:gap-10 mb-4">
         <!-- Free Account -->
         <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-full md:w-72 lg:w-80 mx-auto  lg:mx-0  ">
             <h3 class="  text-large  md:text-large font-medium text-black-light mb-1">Free Account</h3>

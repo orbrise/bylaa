@@ -15,21 +15,21 @@ const favouriteAdsPagination = computed(() => page.props.favourite_ads_paginatio
 
 <template>
     <WebLayout :show-navbar="false" :show-search="false">
-        <div class="flex min-h-screen">
+        <div class="flex flex-col md:flex-row min-h-screen">
             <!-- Left Sidebar -->
-            <aside class="hidden lg:block w-100 mb-2 shrink-0 bg-white border-gray-200">
+            <aside class="w-full md:w-100 mb-2 shrink-0 bg-white border-gray-200">
                 <ProfileSidebar :profile-data="(profileData as any)" />
             </aside>
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mt-4 border border-gray-200 rounded-[5px] mx-auto  py-8">
+                <div class="container  mx-auto py-8 md:py-3.5 ">
                     <!-- Page Header -->
                     <div class="mb-6">
-                        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                        <h1 class="text-3xlarge font-semibold text-black-dark mb-2">
                             My Profile
                         </h1>
-                        <p class="text-gray-600">
+                        <p class="text-pcity">
                             Manage your profile information and preferences
                         </p>
                     </div>

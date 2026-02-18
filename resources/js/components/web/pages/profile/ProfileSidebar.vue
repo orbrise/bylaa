@@ -55,25 +55,25 @@ const subscriptionExpiresAt = computed(() => {
 </script>
 
 <template>
-    <div class="p-4 space-y-6">
+    <div class=" py-2 md:p-4  space-y-6">
         <!-- Section 1: Profile Card -->
         <ProfileCard :profile-data="profileData" />
 
         <!-- Section 2: Subscription (when user has one) -->
-        <section v-if="hasSubscription" class="bg-white border border-gray-200 rounded-lg p-4">
-            <h3 class="text-sm font-semibold text-gray-900 mb-3">Subscription</h3>
+        <section v-if="hasSubscription" class="bg-white border border-gray-normal rounded-lg p-4">
+            <h3 class="text-sm font-medium text-black-dark mb-3">Subscription</h3>
             <dl class="space-y-2 text-sm">
                 <div class="flex justify-between gap-2">
-                    <dt class="text-gray-500">Name</dt>
-                    <dd class="font-medium text-gray-900 text-right">{{ subscriptionName }}</dd>
+                    <dt class="text-pcity">Name</dt>
+                    <dd class=" text-black-dark text-right">{{ subscriptionName }}</dd>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <dt class="text-gray-500">Price</dt>
-                    <dd class="font-medium text-gray-900 text-right">{{ subscriptionPrice }} {{ subscriptionCurrency }}</dd>
+                    <dt class="text-pcity">Price</dt>
+                    <dd class="font-medium text-blue text-right">{{ subscriptionPrice }} {{ subscriptionCurrency }}</dd>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <dt class="text-gray-500">Status</dt>
-                    <dd class="font-medium text-gray-900 text-right">
+                    <dt class="text-pcity">Status</dt>
+                    <dd class=" text-black-dark text-right">
                         <span class="inline-flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
                             {{ subscriptionStatus }}
@@ -81,13 +81,13 @@ const subscriptionExpiresAt = computed(() => {
                     </dd>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <dt class="text-gray-500">Expires at</dt>
-                    <dd class="font-medium text-gray-900 text-right">{{ subscriptionExpiresAt }}</dd>
+                    <dt class="text-pcity">Expires at</dt>
+                    <dd class=" text-black-dark text-right">{{ subscriptionExpiresAt }}</dd>
                 </div>
             </dl>
             <Link
                 :href="route('my-account.upgrade')"
-                class="mt-3 block text-center text-sm font-medium text-blue-600 hover:text-blue-700"
+                class="mt-4 block text-center text-small font-medium text-blue "
             >
                 Manage subscription
             </Link>

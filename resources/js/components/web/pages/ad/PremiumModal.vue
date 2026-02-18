@@ -7,9 +7,11 @@ import DialogTitle from '@/components/ui/dialog/DialogTitle.vue';
 import DialogDescription from '@/components/ui/dialog/DialogDescription.vue';
 import DurationSelector from '@/components/web/pages/premium/DurationSelector.vue';
 import AccountComparisonCards from '@/components/web/pages/premium/AccountComparisonCards.vue';
+import AccountComparisonCardsMobile from '@/components/web/pages/premium/AccountComparisonCardsMobile.vue';
 import ComparisonTable from '@/components/web/pages/premium/ComparisonTable.vue';
 import { usePremiumAccount } from '@/composables/usePremiumAccount';
 import { usePage } from '@inertiajs/vue3';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface SubscriptionFeature {
     id: number;
@@ -46,6 +48,7 @@ const emits = defineEmits<{
 }>();
 
 const page = usePage();
+const { isMobile } = useDeviceDetection(768);
 const defaultCurrency = computed(() => (page.props as any).defaultCurrency || 'AED');
 
 const isOpen = computed({
@@ -135,6 +138,16 @@ const currentDurationType = computed(() => {
     return null;
 });
 
+// Current subscription (for selected duration) – used to add to cart
+const currentSubscription = computed(() => {
+    if (hasDynamicData.value && props.premiumSubscriptions) {
+        return props.premiumSubscriptions.find(
+            sub => sub.duration_value.toString() === selectedDuration.value.toString()
+        ) ?? null;
+    }
+    return null;
+});
+
 const comparisonFeatures = computed(() => {
     if (hasDynamicData.value) {
         const features: Array<{ name: string; free: boolean | string; premium: boolean | string; fav_ico?: string | null }> = [];
@@ -198,7 +211,23 @@ const comparisonFeatures = computed(() => {
                 :duration-prices="durationPrices" />
 
             <!-- Account Comparison Cards -->
+            <!-- Mobile Version -->
+            <AccountComparisonCardsMobile
+                v-if="isMobile"
+                :free-account-features="freeAccountFeatures"
+                :premium-features="premiumFeatures"
+                :current-price="currentPrice"
+                :duration-value="currentDurationValue"
+                :duration-type="currentDurationType"
+                :free-subscription-features="freeSubscription?.features"
+                :premium-subscription-features="premiumSubscriptions[0]?.features"
+                :subscription-id="currentSubscription?.id"
+                :price="currentPrice"
+                :currency="defaultCurrency" />
+            
+            <!-- Desktop/Tablet Version -->
             <AccountComparisonCards
+                v-if="!isMobile"
                 :free-account-features="freeAccountFeatures"
                 :premium-features="premiumFeatures"
                 :current-price="currentPrice"

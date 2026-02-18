@@ -53,16 +53,16 @@ const isOnline = computed(() => true);
 
             <!-- User name -->
             <div
-                class="text-2xl font-bold text-blue-900 mb-6 underline decoration-2 underline-offset-2"
+                class="text-large font-medium text-blue mb-3  "
             >
                 {{ displayName }}
             </div>
 
             <!-- Info Row -->
-            <div class="flex items-center justify-center space-x-6 mb-6">
+            <div class="flex items-center justify-between md:justify-center space-x-6 mb-6">
                 <!-- Registration Date -->
                 <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-800 mb-1">
+                    <div class="text-normal  text-black-light mb-1">
                         {{ registeredDate }}
                     </div>
                     <div class="text-xs text-gray-500">Registered</div>
@@ -70,7 +70,7 @@ const isOnline = computed(() => true);
 
                 <!-- Rating -->
                 <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-800 mb-1">
+                    <div class="text-normal  text-black-light mb-1">
                         {{ rating.toFixed(1) }}
                     </div>
                     <div class="text-xs text-gray-500">Rating</div>
@@ -78,7 +78,7 @@ const isOnline = computed(() => true);
 
                 <!-- Followers -->
                 <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-800 mb-1">
+                    <div class="text-normal  text-black-light mb-1">
                         {{ followers }}
                     </div>
                     <div class="text-xs text-gray-500">Followers</div>
@@ -87,12 +87,12 @@ const isOnline = computed(() => true);
 
             <!-- Online Status -->
             <div
-                class="w-full flex items-center justify-center space-x-2 px-4 py-2 border border-gray-300 bg-white rounded-lg"
+                class="w-full flex items-center justify-center space-x-2 px-4 py-2 border border-gray-normal bg-white rounded-lg md:rounded-md"
             >
                 <div
-                    class="w-2 h-2 rounded-full bg-green-500"
+                    class="w-2 h-2 rounded-full bgc-green"
                 ></div>
-                <span class="text-sm text-gray-800 font-medium">
+                <span class="text-sm text-black-dark font-medium">
                     Online
                 </span>
             </div>

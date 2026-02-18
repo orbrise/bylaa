@@ -36,7 +36,7 @@ const updateDuration = (key: '1' | '3' | '6') => {
     <!-- Mobile Layout -->
     <div v-if="isMobile" class="mb-5">
         <!-- Title -->
-        <h3 class=" text-left text-normal  text-black-dark mt-4 mb-1 ">Choose Duration</h3>
+        <h3 class=" text-left text-small  text-pcity mt-4 mb-1 ">Choose Duration</h3>
 
         <!-- Duration Options Container -->
         <div class="flex gap-2  items-center justify-between px-6 bg-gray-100  py-1.5 rounded-lg">
