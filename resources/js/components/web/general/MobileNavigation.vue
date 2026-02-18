@@ -45,8 +45,8 @@ const navItems: NavItem[] = [
     {
         name: 'My Bylaa',
         icon: 'profile',
-        link: route('my-profile'),
-        match: '/my-profile',
+        link: route('my-account.my-menu'),
+        match: '/my-menu',
     },
 ]
 const isActive = (match: string) => {

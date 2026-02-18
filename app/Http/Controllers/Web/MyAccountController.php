@@ -60,6 +60,14 @@ class MyAccountController extends Controller
     }
 
     /**
+     * Display the my menu page.
+     */
+    public function myMenu(): Response
+    {
+        return Inertia::render('web/accounts/Profile');
+    }
+
+    /**
      * Display the my ads page.
      */
     public function myAds(): Response

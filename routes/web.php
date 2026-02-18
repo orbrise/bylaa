@@ -35,7 +35,6 @@ Route::get('/ads', fn () => app(AdListingController::class)->index(null))->name(
 Route::get('/ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details')->where('slug', '[a-zA-Z0-9\-]+');
 Route::post('/ad/{ad}/contact-seller', [AdController::class, 'contactSeller'])->name('ad.contact-seller');
 Route::get('/seller/{id}', [WebController::class, 'sellerProfile'])->name('seller.profile');
-Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');
 Route::get('/packages', [PackageController::class, 'index'])->middleware(['auth'])->name('packages');
 Route::post('/ad/packages/store', [PackageController::class, 'store'])->middleware(['auth'])->name('packages.store');
@@ -87,12 +86,14 @@ Route::prefix('/ads')->middleware(['auth'])->group(function () {
     Route::patch('/{ad}/activate', [AdController::class, 'activate'])->name('ads.activate');
 });
 
+Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 
 
 
 // My Account routes
 Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/', [MyAccountController::class, 'myAccount'])->name('my-account');
+    Route::get('/my-menu', [MyAccountController::class, 'myMenu'])->name('my-account.my-menu');
     Route::get('/my-ads', [MyAccountController::class, 'myAds'])->name('my-account.my-ads');
     Route::get('/upgrade', [MyAccountController::class, 'upgradeAccount'])->name('my-account.upgrade');
     Route::get('/notifications', [MyAccountController::class, 'notificationCentre'])->name('my-account.notifications');
