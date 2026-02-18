@@ -65,7 +65,7 @@ watch(() => props.profileImageUrl, () => {
 
         <!-- View Profile Button -->
         <Link
-            href="/my-profile"
+            :href="route('my-profile')"
             :class="[
                 'inline-flex items-center  transition-colors relative',
                 isMobile

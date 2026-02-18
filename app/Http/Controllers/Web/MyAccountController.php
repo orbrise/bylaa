@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Helpers\ProfileCompletionHelper;
+use App\Models\User;
+use App\Models\WalletTransferRequest;
+use App\Services\AccountService;
 use App\Services\AdService;
 use App\Services\CustomerService;
 use App\Services\PackageService;
+use App\Services\WishlistService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -16,45 +20,31 @@ use Inertia\Response;
 class MyAccountController extends Controller
 {
     public function __construct(
+        protected AccountService $accountService,
         protected AdService $adService,
         protected PackageService $packageService,
         protected CustomerService $customerService,
         protected \App\Services\WalletService $walletService,
-        protected \App\Services\ContentService $contentService
+        protected \App\Services\ContentService $contentService,
+        protected WishlistService $wishlistService
     ) {}
 
     /**
      * Display the my account page.
+     * Sidebar counts (ads, wallet, messages, followers, favorites) come from AccountService via HandleInertiaRequests.
      */
     public function myAccount(): Response
     {
         try {
             $user = Auth::user();
-            
-            // Get ads count
-            $adsCount = $user ? $user->ads()->count() : 0;
-            
-            // Get or create wallet
-            $wallet = null;
-            $walletBalance = 0.0;
-            $walletCurrency = default_currency();
-            
-            if ($user) {
-                $wallet = $user->wallet;
-                if (!$wallet) {
-                    $wallet = $this->walletService->createWallet($user->id);
-                }
-                $walletBalance = $wallet ? $wallet->balance : 0.0;
-                $walletCurrency = $wallet ? $wallet->currency : default_currency();
-            }
-            
+            $counts = $user ? $this->accountService->getSidebarCounts($user) : null;
             $slug = current_page_slug();
             $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
 
             return Inertia::render('web/accounts/MyAccount', [
-                'adsCount' => $adsCount,
-                'walletBalance' => $walletBalance,
-                'walletCurrency' => $walletCurrency,
+                'adsCount' => $counts['ads_count'] ?? 0,
+                'walletBalance' => $counts['wallet_balance'] ?? 0.0,
+                'walletCurrency' => $counts['wallet_currency'] ?? default_currency(),
                 'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
@@ -174,22 +164,167 @@ class MyAccountController extends Controller
     }
 
     /**
-     * Display the my wallet page.
+     * Display the wallet page.
      */
-    public function myWallet(): Response
+    public function walletIndex(Request $request): Response
     {
+        $user = $request->user();
+        $wallet = $user->wallet;
+        if (! $wallet) {
+            $wallet = $this->walletService->createWallet($user->id);
+        }
+        $transactions = null;
+        if ($request->has('tab') && $request->tab === 'history') {
+            $perPage = $request->query('per_page', 15);
+            $transactions = $this->walletService->getTransactions($wallet->id, (int) $perPage);
+        }
         $slug = current_page_slug();
         $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
+        return Inertia::render('web/accounts/MyWallet', [
+            'wallet' => $wallet->load('user'),
+            'transactions' => $transactions,
+            'defaultCurrency' => default_currency(),
+            'pageContent' => $pageContent,
+        ]);
+    }
+
+    /**
+     * Create a wallet topup request.
+     */
+    public function walletCreateTopupRequest(Request $request)
+    {
+        $user = $request->user();
+        $wallet = $user->wallet;
+        if (! $wallet) {
+            $wallet = $this->walletService->createWallet($user->id);
+        }
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'payment_method' => ['required', 'in:whatsapp,card'],
+            'reference_text' => ['nullable', 'string', 'max:500'],
+        ]);
         try {
-            return Inertia::render('web/accounts/MyWallet', [
-                'pageContent' => $pageContent,
+            $transferRequest = WalletTransferRequest::create([
+                'wallet_id' => $wallet->id,
+                'type' => WalletTransferRequest::TYPE_TOPUP,
+                'amount' => $validated['amount'],
+                'payment_method' => $validated['payment_method'],
+                'reference_text' => $validated['reference_text'] ?? null,
+                'status' => WalletTransferRequest::STATUS_PENDING,
+            ]);
+            if ($validated['payment_method'] === 'whatsapp') {
+                $whatsappNumber = \App\Helpers\SettingsHelper::get('whatsapp_number', '1234567890');
+                $whatsappNumber = preg_replace('/[^0-9]/', '', $whatsappNumber);
+                $message = urlencode("I want to top up {$validated['amount']} in my account {$user->email}");
+                $whatsappUrl = "https://wa.me/{$whatsappNumber}?text={$message}";
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Topup request created. Redirecting to WhatsApp...',
+                    'request' => $transferRequest,
+                    'redirect_url' => $whatsappUrl,
+                ]);
+            }
+            return response()->json([
+                'success' => true,
+                'message' => 'Topup request submitted successfully. Payment method will be added later.',
+                'request' => $transferRequest,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading my wallet page: ' . $e->getMessage());
-            return Inertia::render('web/accounts/MyWallet', [
-                'pageContent' => $pageContent,
-            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to submit topup request: ' . $e->getMessage(),
+            ], 422);
         }
+    }
+
+    /**
+     * Get wallet transaction history.
+     */
+    public function walletGetTransactions(Request $request)
+    {
+        $user = $request->user();
+        $wallet = $user->wallet;
+        if (! $wallet) {
+            return response()->json(['success' => false, 'message' => 'Wallet not found'], 404);
+        }
+        $perPage = $request->query('per_page', 15);
+        $transactions = $this->walletService->getTransactions($wallet->id, (int) $perPage);
+        return response()->json(['success' => true, 'transactions' => $transactions]);
+    }
+
+    /**
+     * Get wallet topup requests.
+     */
+    public function walletGetTopupRequests(Request $request)
+    {
+        $user = $request->user();
+        $wallet = $user->wallet;
+        if (! $wallet) {
+            return response()->json(['success' => false, 'message' => 'Wallet not found'], 404);
+        }
+        $perPage = $request->query('per_page', 15);
+        $topupRequests = WalletTransferRequest::where('wallet_id', $wallet->id)
+            ->orderBy('created_at', 'desc')
+            ->paginate((int) $perPage);
+        return response()->json(['success' => true, 'requests' => $topupRequests]);
+    }
+
+    /**
+     * Display the user's favorite ads page.
+     */
+    public function favorites(): Response
+    {
+        $user = Auth::user();
+        $ads = $this->wishlistService->getWishlistedAds($user->id);
+        $formattedAds = $this->adService->formatAds($ads);
+        $formattedAds = array_map(function ($ad) {
+            $ad['is_wishlisted'] = true;
+            return $ad;
+        }, $formattedAds);
+        return Inertia::render('web/accounts/MyFavoriteAds', [
+            'ads' => $formattedAds,
+            'pagination' => $this->adService->formatPagination($ads),
+        ]);
+    }
+
+    /**
+     * Display the following / followers page.
+     */
+    public function followPage(): Response
+    {
+        $user = Auth::user();
+        $following = $user->following()
+            ->withCount('followers')
+            ->orderBy('user_follows.created_at', 'desc')
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => (string) $u->id,
+                'name' => $u->name,
+                'profile_image' => $u->profile_image,
+                'profile_image_url' => $u->profile_image_url,
+                'followers_count' => $u->followers_count,
+                'registered_at' => $u->created_at?->format('d/m/y'),
+            ]);
+        $followers = $user->followers()
+            ->withCount('followers')
+            ->orderBy('user_follows.created_at', 'desc')
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => (string) $u->id,
+                'name' => $u->name,
+                'profile_image' => $u->profile_image,
+                'profile_image_url' => $u->profile_image_url,
+                'followers_count' => $u->followers_count,
+                'registered_at' => $u->created_at?->format('d/m/y'),
+            ]);
+        $slug = current_page_slug();
+        $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+        return Inertia::render('web/accounts/MyFollow', [
+            'following' => $following,
+            'followers' => $followers,
+            'pageContent' => $pageContent,
+        ]);
     }
 
     /**

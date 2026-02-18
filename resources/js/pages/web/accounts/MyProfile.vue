@@ -7,6 +7,10 @@ import { computed } from 'vue';
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
+const profileData = computed(() => page.props.profile_data ?? null);
+const profileDisplay = computed(() => page.props.profile_display ?? null);
+const favouriteAds = computed(() => (Array.isArray(page.props.favourite_ads) ? page.props.favourite_ads : []));
+const favouriteAdsPagination = computed(() => page.props.favourite_ads_pagination ?? null);
 </script>
 
 <template>
@@ -14,7 +18,7 @@ const user = computed(() => page.props.auth?.user);
         <div class="flex min-h-screen">
             <!-- Left Sidebar -->
             <aside class="hidden lg:block w-100 mb-2 shrink-0 bg-white border-gray-200">
-                <ProfileSidebar />
+                <ProfileSidebar :profile-data="(profileData as any)" />
             </aside>
 
             <!-- Main Content - Right Side -->
@@ -31,7 +35,7 @@ const user = computed(() => page.props.auth?.user);
                     </div>
 
                     <!-- Profile Content -->
-                    <ProfileContent />
+                    <ProfileContent :profile-display="profileDisplay" />
                 </div>
             </div>
         </div>

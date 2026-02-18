@@ -5,15 +5,26 @@ import { computed } from 'vue';
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
 
+const props = withDefaults(
+    defineProps<{
+        profileData?: {
+            profile_image_url?: string | null;
+            registered_at?: string | null;
+            followers_count: number;
+            rating: number;
+        } | null;
+    }>(),
+    { profileData: null }
+);
+
 const userName = computed(() => user.value?.name || 'User');
-const userEmail = computed(() => user.value?.email || '');
 const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
 
-// Mock data - replace with actual user data
-const userId = computed(() => user.value?.id || '15559619');
-const registeredDate = computed(() => '19/12/25');
-const rating = computed(() => 0.0);
-const followers = computed(() => 0);
+const displayName = computed(() => user.value?.name || user.value?.username || 'User');
+const registeredDate = computed(() => props.profileData?.registered_at ?? '—');
+const rating = computed(() => props.profileData?.rating ?? 0);
+const followers = computed(() => props.profileData?.followers_count ?? 0);
+const profileImageUrl = computed(() => props.profileData?.profile_image_url ?? null);
 const isOnline = computed(() => true);
 </script>
 
@@ -27,18 +38,24 @@ const isOnline = computed(() => true);
         <div class="text-center relative z-10">
             <!-- Avatar -->
             <div
-                class="w-24 h-24 bg-yellow-200 rounded-full mx-auto mb-4 flex items-center justify-center relative"
+                class="w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center relative overflow-hidden bg-yellow-200 shrink-0"
             >
-                <div class="text-4xl font-bold text-gray-600">
+                <img
+                    v-if="profileImageUrl"
+                    :src="profileImageUrl"
+                    :alt="userName"
+                    class="w-full h-full object-cover"
+                />
+                <div v-else class="text-4xl font-bold text-gray-600">
                     {{ userInitial }}
                 </div>
             </div>
 
-            <!-- User ID -->
+            <!-- User name -->
             <div
                 class="text-2xl font-bold text-blue-900 mb-6 underline decoration-2 underline-offset-2"
             >
-                I{{ userId }}
+                {{ displayName }}
             </div>
 
             <!-- Info Row -->

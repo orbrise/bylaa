@@ -61,7 +61,7 @@ const menuItems = [
         badge: true,
     },
     {
-        title: 'Following',
+        title: 'Followers',
         href: route('my-account.following'),
         icon: 'followers',
         badge: true,
@@ -106,13 +106,13 @@ const isActive = (href: string) => {
 
     return false;
 };
-const adsCount = computed(() => {
-    // Try to get count from various possible Inertia prop locations
-    return page.props.ads_count ||
-        (page.props.ads as any)?.length ||
-        (page.props.pagination as any)?.total ||
-        0;
-});
+// Sidebar counts from AccountService (shared on all my-account pages via HandleInertiaRequests)
+const adsCount = computed(() => (page.props.ads_count ?? (page.props.pagination as any)?.total ?? 0));
+const walletBalance = computed(() => page.props.wallet_balance ?? 0);
+const walletCurrency = computed(() => page.props.wallet_currency ?? '');
+const messagesCount = computed(() => page.props.messages_count ?? 0);
+const followersCount = computed(() => page.props.followers_count ?? 0);
+const favoritesCount = computed(() => page.props.favorites_count ?? 0);
 
 const handleItemClick = (item: any) => {
     if (item.title === 'Messages') {
@@ -121,6 +121,13 @@ const handleItemClick = (item: any) => {
         showAccountUpdatesModal.value = true;
     }
 };
+
+const formattedWalletBalance = computed(() => {
+    const b = walletBalance.value;
+    const n = typeof b === 'number' ? b : parseFloat(String(b));
+    if (Number.isNaN(n)) return '0';
+    return n.toLocaleString('en', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+});
 
 
 
@@ -251,10 +258,30 @@ const handleItemClick = (item: any) => {
                             item.title }}</span>
                     </div>
 
-                    <!-- Ad Count Badge -->
+                    <!-- My Ads count -->
                     <div v-if="item.title === 'My Ads' && adsCount > 0"
                         class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
                         {{ adsCount }}
+                    </div>
+                    <!-- Wallet balance -->
+                    <div v-else-if="item.title === 'My Wallet'"
+                        class="ml-2 px-1.5 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
+                        {{ formattedWalletBalance }} {{ walletCurrency || '' }}
+                    </div>
+                    <!-- Messages count -->
+                    <div v-else-if="item.title === 'Messages'"
+                        class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
+                        {{ messagesCount }}
+                    </div>
+                    <!-- Followers count -->
+                    <div v-else-if="item.title === 'Followers'"
+                        class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
+                        {{ followersCount }}
+                    </div>
+                    <!-- Favourite Ads count -->
+                    <div v-else-if="item.title === 'Favourite Ads'"
+                        class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
+                        {{ favoritesCount }}
                     </div>
                 </component>
             </template>

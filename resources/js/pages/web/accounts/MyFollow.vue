@@ -46,15 +46,15 @@ const { toast } = useSweetAlert();
 const getInitialTab = () => {
     if (typeof window !== 'undefined' && window.location.search) {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('tab') === 'followers') return 'followers';
+        if (params.get('tab') === 'following') return 'following';
     }
     const url = typeof page.url === 'string' ? page.url : '';
     const q = url.indexOf('?');
     if (q !== -1) {
         const params = new URLSearchParams(url.slice(q + 1));
-        if (params.get('tab') === 'followers') return 'followers';
+        if (params.get('tab') === 'following') return 'following';
     }
-    return 'following';
+    return 'followers';
 };
 
 const activeTab = ref<'following' | 'followers'>(getInitialTab());
@@ -124,8 +124,25 @@ function avatarUrl(user: FollowUser): string {
                         </div>
                     </div>
                     <div class="mb-6 flex gap-1 border-b border-gray-200">
-                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange  pb-2 px-4   text-small  text-orange' : 'pb-2 px-4   text-small  text-black-light '">Following ({{ followingList.length }})</button>
                         <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange  pb-2 px-4   text-small  text-orange' : 'pb-2 px-4   text-small  text-black-light '">Followers ({{ followersList.length }})</button>
+                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange  pb-2 px-4   text-small  text-orange' : 'pb-2 px-4   text-small  text-black-light '">Following ({{ followingList.length }})</button>
+                    </div>
+                    <div v-show="activeTab === 'followers'">
+                        <div v-if="followersEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
+                            <p class="text-gray-500">You don't have any followers yet.</p>
+                            <p class="mt-1 text-small text-gray-400">Share your profile or ads to get more followers.</p>
+                        </div>
+                        <ul v-else class="space-y-3">
+                            <li v-for="user in followersList" :key="user.id" class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
+                                    <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
+                                    <div class="min-w-0">
+                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue  truncate block">{{ user.name }}</Link>
+                                        <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
                     <div v-show="activeTab === 'following'">
                         <div v-if="followingEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
@@ -142,23 +159,6 @@ function avatarUrl(user: FollowUser): string {
                                     </div>
                                 </div>
                                 <button :disabled="isLoading(user.id)" @click="unfollow(user)" class="shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-small font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">{{ isLoading(user.id) ? '...' : 'Unfollow' }}</button>
-                            </li>
-                        </ul>
-                    </div>
-                    <div v-show="activeTab === 'followers'">
-                        <div v-if="followersEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
-                            <p class="text-gray-500">You don't have any followers yet.</p>
-                            <p class="mt-1 text-small text-gray-400">Share your profile or ads to get more followers.</p>
-                        </div>
-                        <ul v-else class="space-y-3">
-                            <li v-for="user in followersList" :key="user.id" class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4">
-                                <div class="flex items-center gap-3 min-w-0 flex-1">
-                                    <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
-                                    <div class="min-w-0">
-                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue  truncate block">{{ user.name }}</Link>
-                                        <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
-                                    </div>
-                                </div>
                             </li>
                         </ul>
                     </div>

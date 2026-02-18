@@ -152,8 +152,31 @@ class HandleInertiaRequests extends Middleware
             'footerTopCities' => $footerTopCities ?? [],
         ];
 
+        // My Account sidebar counts (wallet, ads, messages, followers, favorites) — shared on all my-account pages
+        $ads_count = null;
+        $wallet_balance = null;
+        $wallet_currency = null;
+        $messages_count = null;
+        $followers_count = null;
+        $favorites_count = null;
+        if ($user && $user instanceof \App\Models\User && str_starts_with($request->path(), 'my-account')) {
+            $accountSidebar = app(\App\Services\AccountService::class)->getSidebarCounts($user);
+            $ads_count = $accountSidebar['ads_count'];
+            $wallet_balance = $accountSidebar['wallet_balance'];
+            $wallet_currency = $accountSidebar['wallet_currency'];
+            $messages_count = $accountSidebar['messages_count'];
+            $followers_count = $accountSidebar['followers_count'];
+            $favorites_count = $accountSidebar['favorites_count'];
+        }
+
         return [
             ...parent::share($request),
+            'ads_count' => $ads_count,
+            'wallet_balance' => $wallet_balance,
+            'wallet_currency' => $wallet_currency,
+            'messages_count' => $messages_count,
+            'followers_count' => $followers_count,
+            'favorites_count' => $favorites_count,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

@@ -62,7 +62,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     wallet: undefined,
     transactions: undefined,
-    defaultCurrency: 'USD',
+    defaultCurrency: 'PKR',
 });
 
 const activeTab = ref('wallet');
@@ -91,8 +91,9 @@ const balance = computed(() => {
     return props.wallet?.balance || 0.0;
 });
 
+// Prefer default currency from settings (e.g. PKR) so display matches admin-configured default
 const currency = computed(() => {
-    return props.wallet?.currency || props.defaultCurrency;
+    return props.defaultCurrency || props.wallet?.currency || 'PKR';
 });
 
 const handleStepChange = () => {

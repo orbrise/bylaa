@@ -1,30 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
 
-// Mock data - replace with actual followers data
-const followers = ref([
-    {
-        id: 1,
-        name: 'John Doe',
-        avatar: null,
-        initial: 'JD',
-    },
-    {
-        id: 2,
-        name: 'Jane Smith',
-        avatar: null,
-        initial: 'JS',
-    },
-    {
-        id: 3,
-        name: 'Mike Johnson',
-        avatar: null,
-        initial: 'MJ',
-    },
-]);
-
-const totalFollowers = ref(15);
+defineProps<{
+    followersList: Array<{ id: number; name: string; profile_image_url?: string | null; initial: string }>;
+    followersCount: number;
+}>();
 </script>
 
 <template>
@@ -45,15 +25,21 @@ const totalFollowers = ref(15);
         <!-- Followers List -->
         <div class="space-y-3">
             <div
-                v-for="follower in followers.slice(0, 3)"
+                v-for="follower in followersList.slice(0, 3)"
                 :key="follower.id"
                 class="flex items-center space-x-3"
             >
                 <!-- Avatar -->
                 <div
-                    class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-sm font-semibold text-gray-600 shrink-0"
+                    class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-sm font-semibold text-gray-600 shrink-0 overflow-hidden"
                 >
-                    {{ follower.initial }}
+                    <img
+                        v-if="follower.profile_image_url"
+                        :src="follower.profile_image_url"
+                        :alt="follower.name"
+                        class="w-full h-full object-cover"
+                    />
+                    <span v-else>{{ follower.initial }}</span>
                 </div>
 
                 <!-- Name -->
@@ -68,7 +54,7 @@ const totalFollowers = ref(15);
         <!-- Total Count -->
         <div class="mt-4 pt-4 border-t border-gray-200">
             <p class="text-sm text-gray-600 text-center">
-                Total: <span class="font-semibold text-gray-900">{{ totalFollowers }}</span> followers
+                Total: <span class="font-semibold text-gray-900">{{ followersCount }}</span> followers
             </p>
         </div>
     </div>

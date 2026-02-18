@@ -14,7 +14,6 @@ use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\LocationSectionController;
 use App\Http\Controllers\Web\CategorySectionController;
-use App\Http\Controllers\Web\MyWalletController;
 use App\Http\Controllers\Web\SearchAlertController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -98,17 +97,17 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/upgrade', [MyAccountController::class, 'upgradeAccount'])->name('my-account.upgrade');
     Route::get('/notifications', [MyAccountController::class, 'notificationCentre'])->name('my-account.notifications');
     Route::get('/messages', [MyAccountController::class, 'messages'])->name('my-account.messages');
-    Route::get('/wallet', [MyWalletController::class, 'index'])->name('my-account.wallet');
-    Route::post('/wallet/topup-request', [MyWalletController::class, 'createTopupRequest'])->name('my-account.wallet.topup-request');
-    Route::get('/wallet/transactions', [MyWalletController::class, 'getTransactions'])->name('my-account.wallet.transactions');
-    Route::get('/wallet/topup-requests', [MyWalletController::class, 'getTopupRequests'])->name('my-account.wallet.topup-requests');
+    Route::get('/wallet', [MyAccountController::class, 'walletIndex'])->name('my-account.wallet');
+    Route::post('/wallet/topup-request', [MyAccountController::class, 'walletCreateTopupRequest'])->name('my-account.wallet.topup-request');
+    Route::get('/wallet/transactions', [MyAccountController::class, 'walletGetTransactions'])->name('my-account.wallet.transactions');
+    Route::get('/wallet/topup-requests', [MyAccountController::class, 'walletGetTopupRequests'])->name('my-account.wallet.topup-requests');
     Route::get('/reviews', [MyAccountController::class, 'myReviews'])->name('my-account.reviews');
     Route::get('/settings', [MyAccountController::class, 'settings'])->name('my-account.settings');
     Route::get('/wishlist', function () {
         return redirect()->route('my-account.favorites');
     })->name('my-account.wishlist');
-    Route::get('/favorites', [WishlistController::class, 'favorites'])->name('my-account.favorites');
-    Route::get('/following', [FollowController::class, 'followPage'])->name('my-account.following');
+    Route::get('/favorites', [MyAccountController::class, 'favorites'])->name('my-account.favorites');
+    Route::get('/following', [MyAccountController::class, 'followPage'])->name('my-account.following');
  
 
     // Settings update routes

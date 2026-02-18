@@ -417,7 +417,91 @@ class WebController extends Controller
      */
     public function myProfile(): Response
     {
-        return Inertia::render('web/accounts/Profile');
+        $user = Auth::user();
+        $profileData = null;
+        $profileDisplay = null;
+        $favouriteAds = [];
+        $favouriteAdsPagination = null;
+
+        if ($user && $user instanceof \App\Models\User) {
+            $user->load('address.country', 'address.state');
+
+            $followers = $user->followers()
+                ->orderBy('user_follows.created_at', 'desc')
+                ->limit(10)
+                ->get(['users.id', 'users.name', 'users.profile_image']);
+
+            $followersList = $followers->map(function ($u) {
+                $name = $u->name ?? 'User';
+                $parts = preg_split('/\s+/', trim($name), 3);
+                $initial = count($parts) >= 2
+                    ? mb_strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[1], 0, 1))
+                    : mb_strtoupper(mb_substr($name, 0, 2));
+                if ($initial === '') {
+                    $initial = 'U';
+                }
+                return [
+                    'id' => $u->id,
+                    'name' => $name,
+                    'profile_image_url' => $u->profile_image ? asset('storage/' . $u->profile_image) : null,
+                    'initial' => $initial,
+                ];
+            })->toArray();
+
+            $profileData = [
+                'profile_image_url' => $user->profile_image_url,
+                'registered_at' => $user->created_at?->format('d/m/y'),
+                'followers_count' => $user->followers()->count(),
+                'rating' => 0,
+                'followers_list' => $followersList,
+            ];
+
+            // Profile tab: account, contact, imprint (read-only display)
+            $address = $user->address;
+            $profileDisplay = [
+                'account' => [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'username' => $user->username,
+                    'form_of_address' => $user->form_of_address,
+                    'birthday' => $user->birthday ? (is_string($user->birthday) ? $user->birthday : $user->birthday->format('Y-m-d')) : null,
+                    'company_name' => $user->company_name,
+                ],
+                'contact' => $address ? [
+                    'street' => $address->street,
+                    'postcode' => $address->postcode,
+                    'city' => $address->city,
+                    'website' => $address->website,
+                    'phone_number' => $address->phone_number,
+                    'country_id' => $address->country_id,
+                    'state_id' => $address->state_id,
+                    'country_name' => $address->country?->name,
+                    'state_name' => $address->state?->name,
+                ] : null,
+                'profile' => [
+                    'profile_image_url' => $user->profile_image_url,
+                    'about' => $user->about,
+                    'imprint' => $user->imprint,
+                    'display_european_dispute' => (bool) $user->display_european_dispute,
+                    'share_favorites' => (bool) $user->share_favorites,
+                ],
+            ];
+
+            $wishlisted = $this->wishlistService->getWishlistedAds($user->id, 20);
+            $favouriteAds = $this->adService->formatAds($wishlisted);
+            $favouriteAds = array_map(function ($ad) {
+                $ad['is_wishlisted'] = true;
+                return $ad;
+            }, $favouriteAds);
+            $favouriteAdsPagination = $this->adService->formatPagination($wishlisted);
+        }
+
+        return Inertia::render('web/accounts/MyProfile', [
+            'profile_data' => $profileData,
+            'profile_display' => $profileDisplay,
+            'favourite_ads' => $favouriteAds,
+            'favourite_ads_pagination' => $favouriteAdsPagination,
+        ]);
     }
 
     /**
