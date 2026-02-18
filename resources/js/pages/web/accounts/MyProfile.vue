@@ -25,11 +25,11 @@ const favouriteAdsPagination = computed(() => page.props.favourite_ads_paginatio
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container  mx-auto py-8 md:py-3.5 ">
                     <!-- Page Header -->
-                    <div class="mb-6">
-                        <h1 class="text-3xlarge font-semibold text-black-dark mb-2">
+                    <div class="mb-4">
+                        <h1 class="text-xlarge font-medium text-black-dark mb-0.5">
                             My Profile
                         </h1>
-                        <p class="text-pcity">
+                        <p class="text-small text-pcity">
                             Manage your profile information and preferences
                         </p>
                     </div>
