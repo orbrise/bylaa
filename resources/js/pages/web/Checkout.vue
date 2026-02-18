@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, provide } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
 import { useSweetAlert } from '@/composables/useSweetAlert';
@@ -308,6 +308,10 @@ const stepTitles = [
     'Payment Method',
     'Complete Order',
 ];
+
+// Provide current step title to MobileHeader
+const currentStepTitle = computed(() => stepTitles[currentStep.value - 1] || 'Checkout');
+provide('checkoutStepTitle', currentStepTitle);
 </script>
 
 <template>

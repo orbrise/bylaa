@@ -165,15 +165,15 @@ const processedPackages = computed(() => {
                     class=" md:border-b border-gray-lightest md:last:border-b">
                     <template v-if="item.isGroup">
                         <div v-for="pkg in item.items" :key="pkg.id"
-                            :class="[pkg.type === 'pole' ? 'py-0.5' : ' md:pb-4', 'flex items-center justify-between']">
+                            :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4', 'flex items-center justify-between']">
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(pkg)"
-                                    :class="[pkg.type === 'pole' ? 'w-5 h-5' : 'w-5 h-5', '  rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden']">
+                                    :class="[pkg.type === 'pole' ? 'w-5 h-5  ' : '  w-5 h-5   ' ,'  rounded-full flex items-center justify-center text-white  shrink-0 overflow-hidden']">
                                     <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                        class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
+                                        class="flex items-center justify-center  w-full h-full  [&>svg]:w-full  [&>svg]:h-full [&>svg]: block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)"
-                                        :alt="pkg.title" class="w-full h-full object-contain" />
+                                        :alt="pkg.title" class="  w-full h-full object-contain" />
                                     <span v-else class="text-large font-semibold leading-none"
                                         :class="pkg.type === 'pole' ? 'text-[8px]' : 'text-[10px]'">
                                         {{ firstLetter(pkg.title) }}
@@ -182,7 +182,7 @@ const processedPackages = computed(() => {
 
                                 <!-- Title & Duration -->
                                 <div class="flex items-center gap-2">
-                                    <span class="text-nsmall   text-black-dark">{{ pkg.title }}</span>
+                                    <span class="text-small   text-black-dark">{{ pkg.title }}</span>
                                     <span v-if="pkg.duration"
                                         class="px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm  uppercase">
                                         {{ pkg.duration }}
@@ -195,7 +195,7 @@ const processedPackages = computed(() => {
                                     {{ pkg.type === 'pole' ? '+' : '' }} {{ formatPrice(pkg.price) }}
                                 </span>
                                 <button v-if="!isMobile && onRemovePackage" type="button"
-                                    class="w-5 h-5 rounded-full bgc-orange flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
+                                    class="w-5 h-5  rounded-full bgc-orange flex items-center justify-center text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-400"
                                     aria-label="Remove package" @click="onRemovePackage(pkg)">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -210,7 +210,7 @@ const processedPackages = computed(() => {
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(item.pkg)"
-                                    class="w-7 h-7 rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
+                                    class="w-7 h-7  rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
                                     <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="processSvgIcon(item.pkg.icon)"
                                         class="flex items-center justify-center w-full h-full [&>svg]:w-5 [&>svg]:h-5  [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(item.pkg.icon)" :src="packageIconUrl(item.pkg.icon)"

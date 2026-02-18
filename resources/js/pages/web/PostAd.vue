@@ -1261,7 +1261,12 @@ const discardAd = async () => {
     </Head>
     <WebLayout :show-navbar="false" :show-search="false">
         <template #mobile-header>
-            <PostAdMobileHeader @save-draft="saveDraft" />
+            <PostAdMobileHeader 
+                :current-step="currentStep" 
+                :steps="steps" 
+                :on-back="previousStep"
+                @save-draft="saveDraft" 
+                @go-back="previousStep" />
         </template>
         <div class="container myboxpd mx-auto">
             <!-- Header - Desktop/Tablet Only -->

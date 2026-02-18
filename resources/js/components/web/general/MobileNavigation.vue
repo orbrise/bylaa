@@ -43,7 +43,7 @@ const navItems: NavItem[] = [
         match: '/my-account/messages',
     },
     {
-        name: 'Profile',
+        name: 'My Bylaa',
         icon: 'profile',
         link: route('my-profile'),
         match: '/my-profile',
@@ -145,7 +145,7 @@ const isActive = (match: string) => {
 
                 <span class="text-[10px]  font-medium" :class="item.special
                     ? 'text-orange'
-                    : 'text-gray-400'">
+                    : 'text-gray-400 mb-1 '">
                     {{ item.name }}
                 </span>
             </Link>
