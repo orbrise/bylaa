@@ -15,6 +15,7 @@ class CustomField extends Model
         'name',
         'slug',
         'type',
+        'select_option_style',
         'options',
         'validation_rules',
         'help_text',

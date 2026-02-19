@@ -15,6 +15,7 @@ interface CategoryCustomField {
     name: string;
     slug: string;
     type: string;
+    select_option_style?: 'list' | 'block' | null;
     options?: string[] | CustomFieldOption[];
     is_required?: boolean;
     help_text?: string;
@@ -317,8 +318,9 @@ const handleApplyFilters = () => {
                             </button>
                         </div>
                     </div>
-                    <!-- Select: accordion row, options listed below when expanded -->
+                    <!-- Select: block style = collapsible grid of blocks; list style = collapsible list -->
                     <div v-else-if="customField.type === 'select' && customField.options" class="border-b border-grey-dark">
+                        <!-- Header row (same for both): click to expand/collapse -->
                         <button
                             type="button"
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light hover:bg-gray-50/50 transition-colors"
@@ -333,7 +335,31 @@ const handleApplyFilters = () => {
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div v-show="isExpanded(customField.slug)" class="pb-3 pt-0 max-h-60 overflow-y-auto">
+                        <!-- Block style: grid of option blocks (collapsed by default) -->
+                        <div v-show="isExpanded(customField.slug)" v-if="(customField.select_option_style || 'list') === 'block'" class="pb-3 pt-0">
+                            <div class="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    @click="setAttribute(customField.slug, '')"
+                                    class="inline-flex items-center px-3 py-1.5 rounded-md text-small transition-colors border"
+                                    :class="!attributeValues[customField.slug] ? 'bgc-green text-white border-transparent' : 'bg-white text-black-dark border-gray-200 hover:bg-gray-50'"
+                                >
+                                    All
+                                </button>
+                                <button
+                                    v-for="opt in getSelectOptions(customField)"
+                                    :key="opt.value"
+                                    type="button"
+                                    @click="setAttribute(customField.slug, opt.value)"
+                                    class="inline-flex items-center px-3 py-1.5 rounded-md text-small transition-colors border"
+                                    :class="attributeValues[customField.slug] === opt.value ? 'bgc-green text-white border-transparent' : 'bg-white text-black-dark border-gray-200 hover:bg-gray-50'"
+                                >
+                                    {{ opt.label }}
+                                </button>
+                            </div>
+                        </div>
+                        <!-- List style: vertical list of options (collapsed by default) -->
+                        <div v-show="isExpanded(customField.slug)" v-else class="pb-3 pt-0 max-h-60 overflow-y-auto">
                             <button type="button" @click.stop="setAttribute(customField.slug, ''); toggleSection(customField.slug)"
                                 class="w-full text-left px-3 py-2 text-small text-gray-500 hover:bg-gray-50 rounded-sm">
                                 All

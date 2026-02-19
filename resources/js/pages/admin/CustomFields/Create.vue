@@ -94,6 +94,25 @@
             </p>
           </div>
 
+          <!-- Select option style (only for type Select) -->
+          <div v-if="form.type === 'select'">
+            <label for="select_option_style" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Select option style
+            </label>
+            <select
+              id="select_option_style"
+              v-model="form.select_option_style"
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+            >
+              <option value="list">List style</option>
+              <option value="block">Block style</option>
+            </select>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">How options are displayed: list (dropdown) or block.</p>
+            <p v-if="form.errors.select_option_style" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.select_option_style }}
+            </p>
+          </div>
+
           <!-- Options (for select, radio, checkbox) -->
           <div v-if="['select', 'radio', 'checkbox'].includes(form.type)">
             <label for="options" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -244,6 +263,7 @@ const form = useForm({
   name: '',
   slug: '',
   type: 'text',
+  select_option_style: 'list',
   options: [] as string[],
   help_text: '',
   is_required: false,
