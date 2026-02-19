@@ -65,7 +65,7 @@ const notificationSettings = [
 
                     <div class="mb-5 flex bg-slate-50 p-3 gap-1 rounded-md items-center ">
 
-                        <div class=" p-1 rounded-full">
+                        <div v-if="!isMobile" class=" p-1 rounded-full">
                             <!-- Bell Icon -->
                             <svg width="32" height="32" viewBox="0 0 35 35" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -74,12 +74,25 @@ const notificationSettings = [
                                     d="M23.2222 21.5714V16.8667C22.7778 16.9571 22.3333 17.0476 21.8889 17.0476H21.4444V22.4762H12.5556V16.1429C12.5556 13.6095 14.5111 11.619 17 11.619C17.0889 10.4429 17.6222 9.44762 18.3333 8.63333C18.0667 8.27143 17.5333 8 17 8C16.0222 8 15.2222 8.81429 15.2222 9.80952V10.081C12.5556 10.8952 10.7778 13.3381 10.7778 16.1429V21.5714L9 23.381V24.2857H25V23.381L23.2222 21.5714ZM15.2222 25.1905C15.2222 26.1857 16.0222 27 17 27C17.9778 27 18.7778 26.1857 18.7778 25.1905H15.2222ZM25 12.0714C25 13.7905 23.5778 15.2381 21.8889 15.2381C20.2 15.2381 18.7778 13.7905 18.7778 12.0714C18.7778 10.3524 20.2 8.90476 21.8889 8.90476C23.5778 8.90476 25 10.3524 25 12.0714Z"
                                     fill="white" />
                             </svg>
-
                         </div>
+
+                        <div v-if="isMobile"
+                            class="mb-0 flex items-center justify-center w-14 h-14 rounded-2xl bg-[#75C8FF]/15 p-4">
+                            <div class="shrink-0 w-9 h-9 bg-[#75C8FF] rounded-xl flex items-center justify-center">
+                                <svg width="15" height="18" viewBox="0 0 15 18" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M13.3333 12.8571V8.4C12.9167 8.48571 12.5 8.57143 12.0833 8.57143H11.6667V13.7143H3.33333V7.71429C3.33333 5.31429 5.16667 3.42857 7.5 3.42857C7.58333 2.31429 8.08333 1.37143 8.75 0.6C8.5 0.257143 8 0 7.5 0C6.58333 0 5.83333 0.771429 5.83333 1.71429V1.97143C3.33333 2.74286 1.66667 5.05714 1.66667 7.71429V12.8571L0 14.5714V15.4286H15V14.5714L13.3333 12.8571ZM5.83333 16.2857C5.83333 17.2286 6.58333 18 7.5 18C8.41667 18 9.16667 17.2286 9.16667 16.2857H5.83333ZM15 3.85714C15 5.48571 13.6667 6.85714 12.0833 6.85714C10.5 6.85714 9.16667 5.48571 9.16667 3.85714C9.16667 2.22857 10.5 0.857143 12.0833 0.857143C13.6667 0.857143 15 2.22857 15 3.85714Z"
+                                        fill="white" />
+                                </svg>
+
+                            </div>
+                        </div>
+
                         <div>
                             <h1 class="text-nlarge  text-black-light">Notification Centre</h1>
 
-                            <p class="text-small text-gray-lighter">
+                            <p class=" text-xsmall md:text-small text-gray-lighter">
                                 Manage which emails and push notifications you receive.
                             </p>
                         </div>
