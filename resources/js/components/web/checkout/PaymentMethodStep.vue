@@ -252,7 +252,7 @@ const canProceed = computed(() => {
                     <!-- Address Card -->
                     <div class="bgc-lighter-gray rounded-lg p-4 flex items-center gap-3">
                         <!-- Location Icon -->
-                        <div class="  flex items-center justify-center w-18 h-18 rounded-2xl bg-[#75C8FF]/15 p-1">
+                        <div class="  flex items-center justify-center w-16 h-16 rounded-2xl bg-[#75C8FF]/15 p-1">
                             <div class="shrink-0 w-10 h-10 bg-[#75C8FF] rounded-lg flex items-center justify-center">
                                 <svg width="15" height="19" viewBox="0 0 15 19" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">

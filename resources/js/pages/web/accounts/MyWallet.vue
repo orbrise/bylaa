@@ -288,12 +288,33 @@ const formatDate = (date: string): string => {
                     <!-- Page Header -->
                     <div
                         class="mb-6 flex gap-2 md:gap-0 bg-slate-50 py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
-                        <div class="bgc-blue p-1.5 rounded-full shrink-0">
+                        <div v-if="!isMobile" class="bgc-blue p-1.5 rounded-full shrink-0">
                             <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
                         </div>
+
+                        <div v-if="isMobile"
+                            class="mb-0 flex items-center justify-center w-14 h-14 rounded-2xl bg-[#75C8FF]/15 p-4">
+                            <div class="shrink-0 w-9 h-9 bg-[#75C8FF] rounded-xl flex items-center justify-center">
+                                <svg width="18" height="17" viewBox="0 0 18 17" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M11 1H7C4.17156 1 2.75733 1 1.87911 1.89244C1.00089 2.78489 1 4.22133 1 7.09511V9.12711C1 12 1 13.4373 1.87911 14.3298C2.75733 15.2222 4.17156 15.2222 7 15.2222H11C13.8284 15.2222 15.2427 15.2222 16.1218 14.3298C17.0009 13.4373 17 12.0009 17 9.12711V7.09511C17 4.22222 17 2.78489 16.1218 1.89244C15.2427 1 13.8284 1 11 1Z"
+                                        stroke="white" stroke-width="2" />
+                                    <path d="M4.55554 4.55542H7.22221" stroke="white" stroke-width="2"
+                                        stroke-linecap="round" />
+                                    <path
+                                        d="M15.2222 11.6666H13.4445C12.6062 11.6666 12.1876 11.6666 11.9271 11.4062C11.6667 11.1458 11.6667 10.7271 11.6667 9.88886C11.6667 9.05064 11.6667 8.63197 11.9271 8.37153C12.1876 8.11108 12.6062 8.11108 13.4445 8.11108H15.2222C16.0605 8.11108 16.4791 8.11108 16.7396 8.37153C17 8.63197 17 9.05064 17 9.88886C17 10.7271 17 11.1458 16.7396 11.4062C16.4791 11.6666 16.0605 11.6666 15.2222 11.6666Z"
+                                        stroke="white" stroke-width="2" />
+                                </svg>
+
+
+                            </div>
+                        </div>
+
+
                         <div class="text-left">
                             <h1 class="text-normal font-medium text-black-light ">My Wallet</h1>
                             <p class=" text-xsmall md:text-small text-gray-normal">
@@ -544,7 +565,7 @@ const formatDate = (date: string): string => {
     </WebLayout>
 
     <!-- Wallet Modal -->
-    <Dialog v-if="!isMobile" v-model:open="showWalletModal" >
+    <Dialog v-if="!isMobile" v-model:open="showWalletModal">
         <DialogContent class="w-sm p-0 overflow-hidden bg-white rounded-3xl border-none shadow-2xl">
             <!-- Custom Close Button -->
             <button @click="showWalletModal = false"
