@@ -65,6 +65,19 @@ interface CategoryContent {
     tags?: string | null;
 }
 
+interface CustomFieldOption {
+    id?: number;
+    name: string;
+}
+interface CategoryCustomField {
+    id: number;
+    name: string;
+    slug: string;
+    type: string;
+    options?: string[] | CustomFieldOption[];
+    is_required?: boolean;
+    help_text?: string;
+}
 interface Props {
     slug?: string;
     category?: AdCategory;
@@ -85,6 +98,9 @@ interface Props {
     defaultCurrency?: string;
     spotlightPackagePrice?: number;
     spotlightPriceFormatted?: string;
+    categoryCustomFields?: CategoryCustomField[];
+    carCompanies?: CustomFieldOption[];
+    initialFilters?: Record<string, unknown>;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -106,6 +122,9 @@ const props = withDefaults(defineProps<Props>(), {
     defaultCurrency: undefined,
     spotlightPackagePrice: 0,
     spotlightPriceFormatted: undefined,
+    categoryCustomFields: () => [],
+    carCompanies: () => [],
+    initialFilters: () => ({}),
 });
 
 const categoryName = computed(() => {
@@ -209,6 +228,10 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
                             :category-slug="categorySlugForUrl ?? undefined"
                             :location-slug="locationSlugForUrl ?? undefined"
                             :is-premium="isPremium"
+                            :category="category"
+                            :custom-fields="categoryCustomFields"
+                            :car-companies="carCompanies"
+                            :initial-filters="initialFilters"
                             @view-change="handleViewChange"
                         />
                     </div>

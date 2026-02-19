@@ -1,0 +1,21 @@
+name,slug,sort_order,status,is_popular
+Toyota,toyota,1,1,1
+Honda,honda,2,1,1
+Suzuki,suzuki,3,1,1
+Nissan,nissan,4,1,0
+Audi,audi,5,1,1
+BMW,bmw,6,1,1
+Mercedes,mercedes,7,1,1
+Hyundai,hyundai,8,1,1
+KIA,kia,9,1,0
+Ford,ford,10,1,0
+Chevrolet,chevrolet,11,1,0
+Volkswagen,volkswagen,12,1,0
+Mazda,mazda,13,1,0
+Lexus,lexus,14,1,0
+Land Rover,land-rover,15,1,0
+Jeep,jeep,16,1,0
+Mitsubishi,mitsubishi,17,1,0
+Peugeot,peugeot,18,1,0
+Renault,renault,19,1,0
+Tesla,tesla,20,1,0

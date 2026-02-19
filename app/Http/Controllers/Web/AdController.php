@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Models\AdContactMessage;
+use App\Models\CarCompany;
+use App\Models\CarModel;
 use App\Models\Category;
 use App\Models\CustomField;
 use App\Services\AdService;
@@ -123,18 +125,11 @@ class AdController extends Controller
     }
 
     /**
-     * Get category custom fields for the details step.
-     * Loads custom fields from main category, subcategory, and nested subcategory (all levels).
+     * Get category custom fields (and car companies for vehicle category) for listing filters or post-ad step.
+     * Returns ['customFields' => array, 'carCompanies' => array (only for vehicle category)].
      */
-    public function getCategoryCustomFields(Request $request)
+    public function getCategoryCustomFieldsForListing(int $categoryId): array
     {
-        $categoryId = $request->input('category_id');
-
-        if (!$categoryId) {
-            return response()->json(['customFields' => []]);
-        }
-
-        // Load category with all parent relationships and their custom fields
         $category = Category::with([
             'customFields' => function ($query) {
                 $query->where('is_active', true)->orderBy('sort_order');
@@ -148,12 +143,11 @@ class AdController extends Controller
         ])->find($categoryId);
 
         if (!$category) {
-            return response()->json(['customFields' => []]);
+            return ['customFields' => [], 'carCompanies' => []];
         }
 
         $allCustomFields = collect();
 
-        // Load custom fields from main category (grandparent - level 1)
         if ($category->parent && $category->parent->parent && $category->parent->parent->customFields) {
             $mainCategoryCustomFields = $category->parent->parent->customFields->map(function ($customField) {
                 return [
@@ -170,7 +164,6 @@ class AdController extends Controller
             });
             $allCustomFields = $allCustomFields->merge($mainCategoryCustomFields);
         } elseif (!$category->parent) {
-            // If current category has no parent, it's the main category itself
             if ($category->customFields) {
                 $mainCategoryCustomFields = $category->customFields->map(function ($customField) {
                     return [
@@ -189,7 +182,6 @@ class AdController extends Controller
             }
         }
 
-        // Load custom fields from subcategory (parent - level 2)
         if ($category->parent && $category->parent->customFields) {
             $subcategoryCustomFields = $category->parent->customFields->map(function ($customField) {
                 return [
@@ -207,7 +199,6 @@ class AdController extends Controller
             $allCustomFields = $allCustomFields->merge($subcategoryCustomFields);
         }
 
-        // Load custom fields from nested subcategory (current - level 3)
         if ($category->customFields) {
             $nestedSubcategoryCustomFields = $category->customFields->map(function ($customField) {
                 return [
@@ -225,11 +216,87 @@ class AdController extends Controller
             $allCustomFields = $allCustomFields->merge($nestedSubcategoryCustomFields);
         }
 
-        // Remove duplicates by slug (nested subcategory > subcategory > main category priority)
-        // Keep the most specific (nested) custom field if duplicates exist
         $uniqueCustomFields = $allCustomFields->reverse()->unique('slug')->reverse()->values();
+        $mainCategory = $this->getRootCategory($category);
+        $rootSlug = $mainCategory ? strtolower(trim($mainCategory->slug)) : '';
+        $isVehicleCategory = $rootSlug && in_array($rootSlug, ['vehicles', 'cars', 'vehicle', 'car'], true);
 
-        return response()->json(['customFields' => $uniqueCustomFields]);
+        if ($isVehicleCategory) {
+            $carCompanies = CarCompany::where('status', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
+            $carCompaniesArray = $carCompanies->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->values()->all();
+            $hasMake = $uniqueCustomFields->contains(fn ($f) => in_array($f['slug'] ?? '', ['make', 'make_company'], true));
+            $hasModel = $uniqueCustomFields->contains(fn ($f) => in_array($f['slug'] ?? '', ['model', 'car_model'], true));
+
+            $uniqueCustomFields = $uniqueCustomFields->map(function ($field) use ($carCompaniesArray) {
+                $slug = $field['slug'] ?? '';
+                if ($slug === 'make' || $slug === 'make_company') {
+                    return array_merge($field, ['slug' => 'make', 'type' => 'car_make', 'options' => $carCompaniesArray]);
+                }
+                if ($slug === 'model' || $slug === 'car_model') {
+                    return array_merge($field, ['slug' => 'model', 'type' => 'car_model', 'options' => []]);
+                }
+                return $field;
+            });
+            if (!$hasMake) {
+                $uniqueCustomFields = $uniqueCustomFields->prepend([
+                    'id' => 'car_make', 'name' => 'Make', 'slug' => 'make', 'type' => 'car_make',
+                    'options' => $carCompaniesArray, 'is_required' => true, 'help_text' => 'Vehicle manufacturer (e.g., Toyota, Honda)', 'category_level' => 'main',
+                ]);
+            }
+            if (!$hasModel) {
+                $uniqueCustomFields = $uniqueCustomFields->push([
+                    'id' => 'car_model', 'name' => 'Model', 'slug' => 'model', 'type' => 'car_model',
+                    'options' => [], 'is_required' => false, 'help_text' => 'Like: Civic, Corolla, Swift etc.', 'category_level' => 'main',
+                ]);
+            }
+            return [
+                'customFields' => $uniqueCustomFields->values()->all(),
+                'carCompanies' => $carCompaniesArray,
+            ];
+        }
+
+        return ['customFields' => $uniqueCustomFields->values()->all(), 'carCompanies' => []];
+    }
+
+    /**
+     * Get category custom fields for the details step.
+     * Loads custom fields from main category, subcategory, and nested subcategory (all levels).
+     */
+    public function getCategoryCustomFields(Request $request)
+    {
+        $categoryId = $request->input('category_id');
+
+        if (!$categoryId) {
+            return response()->json(['customFields' => []]);
+        }
+
+        $data = $this->getCategoryCustomFieldsForListing((int) $categoryId);
+        return response()->json($data);
+    }
+
+    /**
+     * Get the root (main) category by traversing parent up.
+     */
+    private function getRootCategory(Category $category): ?Category
+    {
+        $current = $category;
+        while ($current->parent_id) {
+            $current = $current->parent;
+        }
+        return $current;
+    }
+
+    /**
+     * Get car models for a car company (for post-ad details step, car category only).
+     */
+    public function getCarModels(Request $request)
+    {
+        $request->validate(['car_company_id' => ['required', 'integer', 'exists:car_companies,id']]);
+        $models = CarModel::where('car_company_id', $request->car_company_id)
+            ->where('status', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+        return response()->json(['carModels' => $models->map(fn ($m) => ['id' => $m->id, 'name' => $m->name])->values()->all()]);
     }
 
     /**

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, watch, onMounted, onUnmounted, ref } from 'vue';
-import { useSweetAlert } from '@/composables/useSweetAlert';
+import axios from 'axios';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 
 const { isMobile } = useDeviceDetection();
+const { route } = useRoute();
 
 // Track which dropdown is open (mobile only)
 const openDropdownSlug = ref<string | null>(null);
@@ -13,7 +16,7 @@ interface CustomField {
     name: string;
     slug: string;
     type: string;
-    options?: string[];
+    options?: string[] | Array<{ id: number; name: string }>;
     is_required: boolean;
     help_text?: string;
 }
@@ -31,12 +34,15 @@ interface DetailsData {
 interface Props {
     modelValue: DetailsData;
     customFields?: CustomField[];
+    /** Car companies (makes) for vehicle category only - used with CarModel for make/model filters */
+    carCompanies?: Array<{ id: number; name: string }>;
     isCompleted?: boolean;
     userPhoneNumber?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     customFields: () => [],
+    carCompanies: () => [],
     isCompleted: false,
     userPhoneNumber: '',
 });
@@ -246,6 +252,51 @@ const handleClickOutside = (event: MouseEvent) => {
     }
 };
 
+// Car model options (for car category only) - loaded when make is selected
+const carModels = ref<Array<{ id: number; name: string }>>([]);
+const carModelsLoading = ref(false);
+
+// Car make options: from prop or from custom field options (backend sends in field.options for car_make)
+const carMakeOptions = computed(() => {
+    const makeField = props.customFields?.find(f => f.slug === 'make' && f.type === 'car_make');
+    if (makeField?.options && Array.isArray(makeField.options) && makeField.options.length > 0) {
+        return makeField.options as Array<{ id: number; name: string }>;
+    }
+    return props.carCompanies || [];
+});
+
+// When make changes, fetch car models and clear model value
+watch(() => localData.value.attributes?.make, async (makeName) => {
+    if (!makeName) {
+        carModels.value = [];
+        if (localData.value.attributes?.model) {
+            updateAttribute('model', '');
+        }
+        return;
+    }
+    const company = carMakeOptions.value.find(c => c.name === makeName);
+    if (!company) {
+        carModels.value = [];
+        return;
+    }
+    carModelsLoading.value = true;
+    try {
+        const res = await axios.get(route('ads.car-models'), {
+            params: { car_company_id: company.id },
+        });
+        carModels.value = res.data.carModels ?? [];
+    } catch {
+        carModels.value = [];
+    } finally {
+        carModelsLoading.value = false;
+    }
+    // Clear model if make changed and current model is not in new list
+    const currentModel = localData.value.attributes?.model;
+    if (currentModel && !carModels.value.some(m => m.name === currentModel)) {
+        updateAttribute('model', '');
+    }
+}, { immediate: true });
+
 // Validation function to check for missing required fields
 const validateRequiredFields = (): boolean => {
     const missingFields: string[] = [];
@@ -432,7 +483,7 @@ onUnmounted(() => {
 
             <!-- Custom Fields Loop (First) -->
             <template v-if="customFields && customFields.length > 0">
-                <div v-for="customField in customFields" :key="customField.id" class="space-y-1">
+                <div v-for="customField in customFields" :key="`${customField.slug}-${customField.id}`" class="space-y-1">
                     <label class="block text-small text-gray-dark">
                         {{ customField.name }}
                         <span v-if="customField.is_required" class="text-red-500">*</span>
@@ -461,6 +512,99 @@ onUnmounted(() => {
                         @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
                         type="date" :required="customField.is_required"
                         class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
+                    <!-- Car Make (car category only: CarCompany filter) -->
+                    <div v-else-if="customField.type === 'car_make'" class="mobile-dropdown-container relative">
+                        <div class="relative">
+                            <button @click.stop="toggleDropdown(customField.slug)"
+                                type="button"
+                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-4 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <span :class="{ 'text-gray-400': !localData.attributes[customField.slug] }">
+                                    {{ localData.attributes[customField.slug] || (customField.help_text || `Select ${customField.name}`) }}
+                                </span>
+                                <svg class="h-4 w-4 text-gray-500 transition-transform shrink-0"
+                                    :class="{ 'rotate-180': openDropdownSlug === customField.slug }"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <Transition
+                                enter-active-class="transition-all duration-200 ease-out"
+                                enter-from-class="opacity-0 -translate-y-2"
+                                enter-to-class="opacity-100 translate-y-0"
+                                leave-active-class="transition-all duration-150 ease-in"
+                                leave-from-class="opacity-100 translate-y-0"
+                                leave-to-class="opacity-0 -translate-y-2">
+                                <div v-if="openDropdownSlug === customField.slug"
+                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-y-auto">
+                                    <button
+                                        v-if="customField.help_text || `Select ${customField.name}`"
+                                        @click.stop="updateAttribute(customField.slug, '')"
+                                        type="button"
+                                        class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
+                                        :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
+                                        {{ customField.help_text || `Select ${customField.name}` }}
+                                    </button>
+                                    <button
+                                        v-for="opt in carMakeOptions"
+                                        :key="opt.id"
+                                        @click.stop="updateAttribute(customField.slug, opt.name)"
+                                        type="button"
+                                        class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
+                                        :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === opt.name }">
+                                        {{ opt.name }}
+                                    </button>
+                                </div>
+                            </Transition>
+                        </div>
+                    </div>
+
+                    <!-- Car Model (car category only: CarModel filter, depends on make) -->
+                    <div v-else-if="customField.type === 'car_model'" class="mobile-dropdown-container relative">
+                        <div class="relative">
+                            <button @click.stop="toggleDropdown(customField.slug)"
+                                type="button"
+                                :disabled="!localData.attributes?.make || carModelsLoading"
+                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-4 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed">
+                                <span :class="{ 'text-gray-400': !localData.attributes[customField.slug] }">
+                                    {{ carModelsLoading ? 'Loading...' : (localData.attributes[customField.slug] || (localData.attributes?.make ? (customField.help_text || `Select ${customField.name}`) : `Select ${customField.name} first`)) }}
+                                </span>
+                                <svg class="h-4 w-4 text-gray-500 transition-transform shrink-0"
+                                    :class="{ 'rotate-180': openDropdownSlug === customField.slug }"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <Transition
+                                enter-active-class="transition-all duration-200 ease-out"
+                                enter-from-class="opacity-0 -translate-y-2"
+                                enter-to-class="opacity-100 translate-y-0"
+                                leave-active-class="transition-all duration-150 ease-in"
+                                leave-from-class="opacity-100 translate-y-0"
+                                leave-to-class="opacity-0 -translate-y-2">
+                                <div v-if="openDropdownSlug === customField.slug"
+                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-y-auto">
+                                    <button
+                                        v-if="customField.help_text || customField.name"
+                                        @click.stop="updateAttribute(customField.slug, '')"
+                                        type="button"
+                                        class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
+                                        :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
+                                        {{ customField.help_text || `Select ${customField.name}` }}
+                                    </button>
+                                    <button
+                                        v-for="opt in carModels"
+                                        :key="opt.id"
+                                        @click.stop="updateAttribute(customField.slug, opt.name)"
+                                        type="button"
+                                        class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
+                                        :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === opt.name }">
+                                        {{ opt.name }}
+                                    </button>
+                                </div>
+                            </Transition>
+                        </div>
+                    </div>
 
                     <!-- Select Dropdown -->
                     <div v-else-if="customField.type === 'select' && customField.options" class="mobile-dropdown-container relative">
@@ -500,8 +644,8 @@ onUnmounted(() => {
                                         {{ customField.help_text || `Select ${customField.name}` }}
                                     </button>
                                     <button
-                                        v-for="option in customField.options"
-                                        :key="option"
+                                        v-for="option in (customField.options as string[])"
+                                        :key="String(option)"
                                         @click.stop="updateAttribute(customField.slug, option)"
                                         type="button"
                                         class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"

@@ -311,6 +311,38 @@ class AdService
             $query->whereNotIn('id', $filters['exclude_ad_ids']);
         }
 
+        if (isset($filters['price_min']) && is_numeric($filters['price_min'])) {
+            $query->where('price', '>=', (float) $filters['price_min']);
+        }
+        if (isset($filters['price_max']) && is_numeric($filters['price_max'])) {
+            $query->where('price', '<=', (float) $filters['price_max']);
+        }
+
+        if (!empty($filters['with_picture'])) {
+            $query->whereHas('images');
+        }
+
+        // Attribute filters (custom field slug => value), e.g. ['make' => 'Toyota', 'model' => 'Corolla']
+        if (!empty($filters['attributes']) && is_array($filters['attributes'])) {
+            foreach ($filters['attributes'] as $slug => $value) {
+                if ($value === null || $value === '' || $value === 'all') {
+                    continue;
+                }
+                $query->whereHas('customFields', function ($q) use ($slug, $value) {
+                    $q->whereHas('customField', function ($cq) use ($slug) {
+                        $cq->where('slug', $slug);
+                    });
+                    $q->where(function ($q2) use ($value) {
+                        $numericVal = is_numeric($value) ? (float) $value : null;
+                        $q2->where('value_text', $value);
+                        if ($numericVal !== null) {
+                            $q2->orWhere('value_number', $numericVal);
+                        }
+                    });
+                });
+            }
+        }
+
         // Default ordering
         $query->orderBy('created_at', 'desc');
 
@@ -622,13 +654,16 @@ class AdService
 
     /**
      * Load normal ads for category (excluding ad IDs), paginated.
+     *
+     * @param  array<string, mixed>  $listingFilters  Optional: price_min, price_max, with_picture, attributes (slug => value)
      */
     public function loadNormalAdsForCategory(
         string $categorySlug,
         int $page = 1,
         int $perPage = 30,
         array $excludeAdIds = [],
-        ?string $visitorCity = null
+        ?string $visitorCity = null,
+        array $listingFilters = []
     ): LengthAwarePaginator {
         $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
         if ($categoryIds->isEmpty()) {
@@ -642,6 +677,18 @@ class AdService
         ];
         if ($visitorCity !== null && trim($visitorCity) !== '') {
             $filters['visitor_city'] = $visitorCity;
+        }
+        if (isset($listingFilters['price_min'])) {
+            $filters['price_min'] = $listingFilters['price_min'];
+        }
+        if (isset($listingFilters['price_max'])) {
+            $filters['price_max'] = $listingFilters['price_max'];
+        }
+        if (!empty($listingFilters['with_picture'])) {
+            $filters['with_picture'] = true;
+        }
+        if (!empty($listingFilters['attributes']) && is_array($listingFilters['attributes'])) {
+            $filters['attributes'] = $listingFilters['attributes'];
         }
 
         return $this->loadAdsWithRelations($filters, $perPage, true, $page);

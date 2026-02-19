@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Web\AdController;
 use App\Models\Category;
 use App\Models\Package;
 use App\Services\AdService;
@@ -102,9 +103,10 @@ class AdListingController extends Controller
                 }
                 $excludeIds = array_unique($excludeIds);
 
-                // 3. Normal ads (paginated 30), excluding featured ones
+                // 3. Normal ads (paginated 30), excluding featured ones (with optional listing filters)
                 $page = (int) request()->input('page', 1);
-                $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 30, $excludeIds, $visitorCity);
+                $listingFilters = $this->buildListingFiltersFromRequest();
+                $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 30, $excludeIds, $visitorCity, $listingFilters);
                 $ads = $normalAdsPaginated->getCollection();
                 $resultsCount = $normalAdsPaginated->total();
             } else {
@@ -234,6 +236,16 @@ class AdListingController extends Controller
             $spotlightPriceFormatted = default_currency() . ' ' . number_format($spotlightPackagePrice, 2);
         }
 
+        // Category custom fields and car companies for listing filters (when viewing a category)
+        $categoryCustomFields = [];
+        $carCompanies = [];
+        $initialFilters = $this->getInitialFiltersForView();
+        if ($category !== null) {
+            $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
+            $categoryCustomFields = $filterData['customFields'] ?? [];
+            $carCompanies = $filterData['carCompanies'] ?? [];
+        }
+
         return Inertia::render('web/AdsList', [
             'slug' => $slug,
             'category' => $category ? [
@@ -258,7 +270,63 @@ class AdListingController extends Controller
             'defaultCurrency' => default_currency(),
             'spotlightPackagePrice' => $spotlightPackagePrice,
             'spotlightPriceFormatted' => $spotlightPriceFormatted,
+            'categoryCustomFields' => $categoryCustomFields,
+            'carCompanies' => $carCompanies,
+            'initialFilters' => $initialFilters,
         ]);
+    }
+
+    /**
+     * Build listing filters array from request query for AdService.
+     *
+     * @return array{price_min?: mixed, price_max?: mixed, with_picture?: bool, attributes?: array<string, string>}
+     */
+    private function buildListingFiltersFromRequest(): array
+    {
+        $request = request();
+        $filters = [];
+
+        if ($request->filled('price_min') && is_numeric($request->input('price_min'))) {
+            $filters['price_min'] = $request->input('price_min');
+        }
+        if ($request->filled('price_max') && is_numeric($request->input('price_max'))) {
+            $filters['price_max'] = $request->input('price_max');
+        }
+        if ($request->boolean('with_picture')) {
+            $filters['with_picture'] = true;
+        }
+
+        $attributeSlugs = $request->except(['page', 'slug', 'price_min', 'price_max', 'with_picture']);
+        $attributes = [];
+        foreach ($attributeSlugs as $key => $value) {
+            if (is_string($value) && $value !== '' && $value !== 'all') {
+                $attributes[$key] = $value;
+            }
+        }
+        if ($attributes !== []) {
+            $filters['attributes'] = $attributes;
+        }
+
+        return $filters;
+    }
+
+    /**
+     * Get initial filter values for the filter modal (from current request query).
+     *
+     * @return array<string, mixed>
+     */
+    private function getInitialFiltersForView(): array
+    {
+        $request = request();
+        $out = [
+            'price_min' => $request->input('price_min', ''),
+            'price_max' => $request->input('price_max', ''),
+            'with_picture' => $request->boolean('with_picture'),
+        ];
+        foreach ($request->except(['page', 'slug', 'price_min', 'price_max', 'with_picture']) as $key => $value) {
+            $out[$key] = is_string($value) ? $value : '';
+        }
+        return $out;
     }
 
     /**

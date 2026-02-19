@@ -166,6 +166,8 @@ const formData = ref({
 
 const categoryCustomFields = ref<CustomField[]>([]);
 const categoryAttributes = categoryCustomFields; // Alias for backward compatibility
+/** Car companies (makes) for vehicle category only - used with CarModel in StepDetails */
+const carCompanies = ref<Array<{ id: number; name: string }>>([]);
 
 // ============================================
 // COMPUTED PROPERTIES
@@ -668,6 +670,7 @@ const loadDraftData = async () => {
 const loadCategoryCustomFields = async () => {
     if (!formData.value.categoryId) {
         categoryCustomFields.value = [];
+        carCompanies.value = [];
         return;
     }
 
@@ -677,10 +680,12 @@ const loadCategoryCustomFields = async () => {
         });
         const fields = response.data.customFields || response.data.attributes || [];
         categoryCustomFields.value = fields;
+        carCompanies.value = response.data.carCompanies ?? [];
         console.log('Loaded custom fields for category', formData.value.categoryId, ':', fields);
     } catch (error) {
         console.error('Failed to load category custom fields:', error);
         categoryCustomFields.value = [];
+        carCompanies.value = [];
     }
 };
 
@@ -1013,6 +1018,7 @@ watch(() => formData.value.categoryId, async (newCategoryId) => {
         await loadCategoryCustomFields();
     } else if (!newCategoryId) {
         categoryCustomFields.value = [];
+        carCompanies.value = [];
     }
 });
 
@@ -1243,6 +1249,7 @@ const discardAd = async () => {
         selectedSubcategory.value = null;
         selectedNestedSubcategory.value = null;
         categoryCustomFields.value = [];
+        carCompanies.value = [];
         // Initialize new session
         await initAdSession();
         // Reload page to start fresh
@@ -1325,7 +1332,8 @@ const discardAd = async () => {
                     @remove="removeImage" @reorder="reorderImages" />
 
                 <StepDetails ref="stepDetailsRef" v-if="currentStep === 5" v-model="detailsData"
-                    :custom-fields="categoryCustomFields" :is-completed="isStepCompleted(5)"
+                    :custom-fields="categoryCustomFields" :car-companies="carCompanies"
+                    :is-completed="isStepCompleted(5)"
                     :user-phone-number="userPhoneNumber" />
 
                 <StepAddress v-if="currentStep === 6" v-model="addressData" :is-completed="isStepCompleted(6)"

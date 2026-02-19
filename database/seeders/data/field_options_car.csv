@@ -1,0 +1,11 @@
+"id","field_id","value","parent_id","lft","rgt","depth"
+"318","39","{""en"":""Toyota""}","0","4","5",NULL
+"392","39","{""en"":""Honda""}","0","6","7",NULL
+"396","39","{""en"":""Suzuki""}","0","2","3",NULL
+"357","318","{""en"":""Yaris""}",NULL,NULL,NULL,NULL
+"358","318","{""en"":""Vitz""}",NULL,NULL,NULL,NULL
+"362","392","{""en"":""Civic""}",NULL,NULL,NULL,NULL
+"363","392","{""en"":""City""}",NULL,NULL,NULL,NULL
+"397","396","{""en"":""Alto""}",NULL,NULL,NULL,NULL
+"398","396","{""en"":""Mehran VXR""}",NULL,NULL,NULL,NULL
+"442","396","{""en"":""Swift""}",NULL,NULL,NULL,NULL

@@ -1,7 +1,27 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
+import { router } from '@inertiajs/vue3';
 import SearchFilters from './SearchFilters.vue';
 import NotificationAlertModal from './NotificationAlertModal.vue';
+
+interface CustomFieldOption {
+    id?: number;
+    name: string;
+}
+interface CategoryCustomField {
+    id: number;
+    name: string;
+    slug: string;
+    type: string;
+    options?: string[] | CustomFieldOption[];
+    is_required?: boolean;
+    help_text?: string;
+}
+interface Category {
+    id: number;
+    name: string;
+    slug: string;
+}
 
 interface Props {
     resultsCount?: number;
@@ -15,6 +35,14 @@ interface Props {
     locationSlug?: string;
     /** User has active premium subscription (instant alerts + hide upgrade box) */
     isPremium?: boolean;
+    /** Category (for filter modal: custom fields + URL) */
+    category?: Category | null;
+    /** Custom fields for the category (for filter modal) */
+    customFields?: CategoryCustomField[];
+    /** Car companies for vehicle category make dropdown */
+    carCompanies?: CustomFieldOption[];
+    /** Current filter values from URL (for pre-filling filter modal) */
+    initialFilters?: Record<string, unknown>;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -24,6 +52,10 @@ const props = withDefaults(defineProps<Props>(), {
     categorySlug: undefined,
     locationSlug: undefined,
     isPremium: false,
+    category: null,
+    customFields: () => [],
+    carCompanies: () => [],
+    initialFilters: () => ({}),
 });
 
 const showAlertModal = ref(false);
@@ -59,6 +91,41 @@ const selectView = (type: ViewType) => {
 const openFilters = () => {
     showFiltersModal.value = true;
 };
+
+/** Build listing URL with optional query params. Uses category slug and/or location slug from page. */
+function buildListingUrl(filters: Record<string, unknown>): string {
+    const catSlug = props.categorySlug ?? '';
+    const locSlug = props.locationSlug ?? '';
+    const path = catSlug && locSlug
+        ? `/${catSlug}/${locSlug}`
+        : (catSlug || locSlug)
+            ? `/${catSlug || locSlug}`
+            : '/ads';
+    const params = new URLSearchParams();
+    if (filters.price_min !== undefined && filters.price_min !== '' && filters.price_min !== null) {
+        params.set('price_min', String(filters.price_min));
+    }
+    if (filters.price_max !== undefined && filters.price_max !== '' && filters.price_max !== null) {
+        params.set('price_max', String(filters.price_max));
+    }
+    if (filters.with_picture === true) {
+        params.set('with_picture', '1');
+    }
+    for (const [key, value] of Object.entries(filters)) {
+        if (key === 'price_min' || key === 'price_max' || key === 'with_picture') continue;
+        if (value !== undefined && value !== '' && value !== null && value !== 'all') {
+            params.set(key, String(value));
+        }
+    }
+    const query = params.toString();
+    return query ? `${path}?${query}` : path;
+}
+
+function handleApplyFilters(filters: Record<string, unknown>) {
+    showFiltersModal.value = false;
+    const url = buildListingUrl(filters);
+    router.visit(url, { preserveState: false });
+}
 
 const handleClickOutside = (event: MouseEvent) => {
     if (dropdownRef.value && !dropdownRef.value.contains(event.target as Node)) {
@@ -159,7 +226,14 @@ onUnmounted(() => {
     </div>
 
     <!-- Search Filters Modal -->
-    <SearchFilters v-model="showFiltersModal" />
+    <SearchFilters
+        v-model="showFiltersModal"
+        :category="category"
+        :custom-fields="customFields"
+        :car-companies="carCompanies"
+        :initial-filters="initialFilters"
+        @apply="handleApplyFilters"
+    />
 
     <!-- Set search alert modal -->
     <NotificationAlertModal
