@@ -100,7 +100,7 @@ class AdminCustomFieldController extends Controller
     public function edit(Category $category, CustomField $customField): Response
     {
         // Ensure custom field belongs to category
-        if ($customField->category_id !== $category->id) {
+        if ($customField->category_id != $category->id) {
             abort(404, 'Custom field does not belong to this category.');
         }
 
@@ -116,7 +116,7 @@ class AdminCustomFieldController extends Controller
     public function update(Request $request, Category $category, CustomField $customField)
     {
         // Ensure custom field belongs to category
-        if ($customField->category_id !== $category->id) {
+        if ($customField->category_id != $category->id) {
             abort(404, 'Custom field does not belong to this category.');
         }
 
@@ -147,7 +147,7 @@ class AdminCustomFieldController extends Controller
     public function destroy(Category $category, CustomField $customField)
     {
         // Ensure custom field belongs to category
-        if ($customField->category_id !== $category->id) {
+        if ($customField->category_id != $category->id) {
             abort(404, 'Custom field does not belong to this category.');
         }
 
