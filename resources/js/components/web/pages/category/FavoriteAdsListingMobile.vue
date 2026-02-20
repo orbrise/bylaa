@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
@@ -91,6 +91,14 @@ const pageUrl = (page: number): string => {
 };
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
+
+// Handle wishlist change - refresh page when ad is removed from wishlist
+const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
+    // If ad was removed from wishlist, reload the page to show updated list
+    if (!isWishlisted) {
+        router.reload({ only: ['ads', 'pagination'] });
+    }
+};
 </script>
 
 <template>
@@ -120,7 +128,11 @@ const noImageUrl = asset('assets/images/no-image-available.jpg');
                     <div class="w-[60%] flex flex-col justify-between px-1 py-5 relative">
                         <!-- Heart Icon - Top Right -->
                         <div class="absolute top-3 right-0 z-10" @click.stop>
-                            <WishlistHeartButton :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" />
+                            <WishlistHeartButton
+                                :ad-id="ad.id"
+                                :is-wishlisted="ad.is_wishlisted || false"
+                                @wishlist-changed="handleWishlistChange"
+                            />
                         </div>
 
                         <!-- Title -->

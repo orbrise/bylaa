@@ -127,7 +127,7 @@ const getIconColor = (pkg: SimplePackage, index: number, fallbackColors: string[
 
 <template>
     <div v-if="packages && packages.length > 0"
-        class=" mb-8 relative overflow-hidden rounded-lg border border-gray-normal">
+        class=" mb-4 relative overflow-hidden rounded-lg border border-gray-normal">
         <!-- Content -->
         <div class=" px-4 py-3">
             <!-- Header -->

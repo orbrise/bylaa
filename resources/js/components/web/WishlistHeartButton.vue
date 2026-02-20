@@ -16,6 +16,10 @@ const props = withDefaults(defineProps<Props>(), {
     isWishlisted: false,
 });
 
+const emit = defineEmits<{
+    'wishlist-changed': [adId: number, isWishlisted: boolean];
+}>();
+
 // Local reactive state for wishlist status
 const isWishlisted = ref(props.isWishlisted);
 const isLoading = ref(false);
@@ -40,6 +44,9 @@ const toggleWishlist = async (e: Event) => {
         if (response.data.success) {
             isWishlisted.value = response.data.is_wishlisted;
             toast(response.data.message, 'success');
+
+            // Emit event when wishlist status changes
+            emit('wishlist-changed', props.adId, response.data.is_wishlisted);
         } else {
             toast(response.data.message || 'Failed to update wishlist', 'error');
         }

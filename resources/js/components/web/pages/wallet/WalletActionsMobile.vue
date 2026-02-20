@@ -22,7 +22,7 @@ const props = defineProps<Props>();
         <!-- Upgrade your ads -->
         <div class="bg-white border border-gray-normal rounded-lg p-2 flex items-center gap-2 ">
             <!-- Icon -->
-            <div class="bgc-blue p-1.5 rounded-lg shrink-0">
+            <div class="bg-[#75C8FF] p-1.5 rounded-lg shrink-0">
                 <svg width="17" height="17" viewBox="0 0 17 17" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -47,7 +47,7 @@ const props = defineProps<Props>();
         <!-- Upgrade your account -->
         <div class="bg-white border border-gray-normal rounded-lg p-2 flex items-center gap-2 ">
             <!-- Icon -->
-            <div class="bgc-blue p-1.5 rounded-lg shrink-0">
+            <div class="bg-[#75C8FF] p-1.5 rounded-lg shrink-0">
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -75,7 +75,7 @@ const props = defineProps<Props>();
         <!-- Create a home page -->
         <div class="bg-white border border-gray-normal rounded-lg p-2 flex items-center gap-2 ">
             <!-- Icon -->
-            <div class="bgc-blue p-2 rounded-lg shrink-0">
+            <div class="bg-[#75C8FF] p-2 rounded-lg shrink-0">
                 <svg width="17" height="16" viewBox="0 0 17 16" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
                     <path

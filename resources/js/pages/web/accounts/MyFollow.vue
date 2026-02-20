@@ -7,7 +7,9 @@ import { useRoute } from '@/composables/useRoute';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import axios from 'axios';
 import { asset } from '@/lib/utils';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
+const { isMobile } = useDeviceDetection();
 interface FollowUser {
     id: string;
     name: string;
@@ -112,15 +114,24 @@ function avatarUrl(user: FollowUser): string {
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container rounded-[5px] mx-auto py-4">
                     <div class="mb-5 flex gap-2 bg-slate-50 p-3 rounded-md items-center">
-                        <div class="bgc-blue p-1.5 rounded-full">
-                            <svg width="20" height="20" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <div v-if="!isMobile" class="bgc-blue p-1.5 rounded-full">
+                            <svg  width="20" height="20" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M8.9987 9.88802C10.4715 9.88802 11.6654 8.69411 11.6654 7.22135C11.6654 5.74859 10.4715 4.55469 8.9987 4.55469C7.52594 4.55469 6.33203 5.74859 6.33203 7.22135C6.33203 8.69411 7.52594 9.88802 8.9987 9.88802Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                                 <path d="M13.4436 13.4442C13.4436 11.4798 11.4534 9.88867 8.99913 9.88867C6.54491 9.88867 4.55469 11.4798 4.55469 13.4442" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </div>
+                        <div v-if="isMobile"
+                            class="mb-0 flex items-center justify-center w-14 h-14 rounded-2xl bg-[#75C8FF]/15 p-4">
+                            <div class="shrink-0 w-9 h-9 bg-[#75C8FF] rounded-xl flex items-center justify-center">
+                                <svg width="26" height="26" viewBox="0 0 18 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M8.9987 9.88802C10.4715 9.88802 11.6654 8.69411 11.6654 7.22135C11.6654 5.74859 10.4715 4.55469 8.9987 4.55469C7.52594 4.55469 6.33203 5.74859 6.33203 7.22135C6.33203 8.69411 7.52594 9.88802 8.9987 9.88802Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M13.4436 13.4442C13.4436 11.4798 11.4534 9.88867 8.99913 9.88867C6.54491 9.88867 4.55469 11.4798 4.55469 13.4442" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                        </div>
                         <div>
                             <h1 class="text-normal text-black-light">Following &amp; Followers</h1>
-                            <p class="text-small text-gray-lighter">People you follow and people who follow you.</p>
+                            <p class=" text-xsmall md:text-small text-gray-lighter">People you follow and people who follow you.</p>
                         </div>
                     </div>
                     <div class="mb-6 flex gap-1 border-b border-gray-200">
