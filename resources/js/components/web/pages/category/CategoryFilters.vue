@@ -88,6 +88,11 @@ const selectView = (type: ViewType) => {
     emit('view-change', type);
 };
 
+// Emit initial viewType on mount to sync with parent (same as mobile)
+onMounted(() => {
+    emit('view-change', viewType.value);
+});
+
 const openFilters = () => {
     showFiltersModal.value = true;
 };
@@ -143,7 +148,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="flex flex-col md:flex-row justify-evenly items-center gap-y-2">
+    <div class="hidden md:flex flex-col md:flex-row justify-evenly items-center gap-y-2">
         <!-- Left Side: Alert Button and Results -->
         <div
             class="flex flex-row-reverse md:flex-row lg:flex-row   items-center w-full justify-between md:justify-start lg:justify-start gap-1">

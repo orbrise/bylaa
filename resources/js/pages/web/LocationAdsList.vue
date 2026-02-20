@@ -3,6 +3,7 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import CategorySidebar from '@/components/web/pages/category/CategorySidebar.vue';
 import AdListing from '@/components/web/pages/category/AdListing.vue';
 import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue';
+import CategoryFiltersMobileOnly from '@/components/web/pages/category/CategoryFiltersMobileOnly.vue';
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
 import { computed, ref } from 'vue';
 import type { Ad, Pagination } from '@/types';
@@ -46,7 +47,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const resultsCount = computed(() => props.resultsCount || 0);
-const viewType = ref<ViewType>('no-image');
+const viewType = ref<ViewType>('no-image'); // Match desktop CategoryFilters default
 
 const handleViewChange = (type: ViewType) => {
     viewType.value = type;
@@ -65,6 +66,7 @@ const showNotificationModal = ref(true);
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container mx-auto pl-0 md:pl-4 py-4">
                     <div class="mb-2 md:mb-3">
+                        <CategoryFiltersMobileOnly :results-count="resultsCount" @view-change="handleViewChange" />
                         <CategoryFilters :results-count="resultsCount" @view-change="handleViewChange" />
                     </div>
 

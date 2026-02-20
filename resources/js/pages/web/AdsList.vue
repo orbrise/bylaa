@@ -5,7 +5,7 @@ import AdListing from '@/components/web/pages/category/AdListing.vue';
 import PackageAdsSection from '@/components/web/pages/category/PackageAdsSection.vue';
 import PostAdCtaSection from '@/components/web/pages/category/PostAdCtaSection.vue';
 import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue';
-import CategoryFiltersMobile from '@/components/web/pages/category/CategoryFiltersMobile.vue';
+import CategoryFiltersMobileOnly from '@/components/web/pages/category/CategoryFiltersMobileOnly.vue';
 import CategoryMobileHeader from '@/components/web/pages/category/CategoryMobileHeader.vue';
 import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
@@ -138,7 +138,7 @@ const categoryName = computed(() => {
 });
 
 const resultsCount = computed(() => props.resultsCount || 0);
-const viewType = ref<ViewType>('no-image');
+const viewType = ref<ViewType>('no-image'); // Match desktop CategoryFilters default
 
 const handleViewChange = (type: ViewType) => {
     viewType.value = type;
@@ -221,6 +221,15 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
                             :spotlight-price-formatted="displaySpotlightPriceFormatted"
                         />
 
+                        <CategoryFiltersMobileOnly
+                            :results-count="resultsCount"
+                            :category-name="categoryName"
+                            :location-name="locationTitle"
+                            :category-slug="categorySlugForUrl ?? undefined"
+                            :location-slug="locationSlugForUrl ?? undefined"
+                            :is-premium="isPremium"
+                            @view-change="handleViewChange"
+                        />
                         <CategoryFilters
                             :results-count="resultsCount"
                             :category-name="categoryName"

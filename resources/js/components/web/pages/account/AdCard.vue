@@ -226,7 +226,7 @@ function handleImageError(e: Event) {
                     <!-- Actions dropdown (My Ads page) -->
                     <div v-if="showActions" class="relative shrink-0 ml-2">
                         <button type="button" @click="showMenu = !showMenu"
-                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-1 -right-3 rounded-full hover:bg-[#1a5a96] transition-colors">
+                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-2 -right-3 rounded-full hover:bg-[#1a5a96] transition-colors">
                             <svg class=" text-[#737373] md:text-white h-5 w-5  md:w-4 md:h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path
                                     d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />

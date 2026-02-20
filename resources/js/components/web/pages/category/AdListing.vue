@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AdCard from './AdCard.vue';
-import AdCardMobile from './AdCardMobile.vue';
 import AdCardImg from './AdCardImg.vue';
 import AdCardDetails from './AdCardDetails.vue';
+import AdCardMobileSimple from './AdCardMobileSimple.vue';
 import PostAdCtaSection from './PostAdCtaSection.vue';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 import type { ViewType } from './CategoryFilters.vue';
@@ -119,27 +119,150 @@ const formatDate = (dateString: string): string => {
     if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`;
     return `${Math.floor(diffInSeconds / 604800)} weeks ago`;
 };
+
+// Sorting functionality
+const sortBy = ref('default');
+const showSortDropdown = ref(false);
+
+// Sort options
+const sortOptions = [
+    { value: 'default', label: 'Sort by default (newest first)' },
+    { value: 'oldest', label: 'Oldest First' },
+    { value: 'low-to-high', label: 'Price: Low to High' },
+    { value: 'high-to-low', label: 'Price: High to Low' },
+    { value: 'a-to-z', label: 'Sort A to Z' },
+    { value: 'z-to-a', label: 'Sort Z to A' },
+];
+
+// Get current sort label
+const currentSortLabel = computed(() => {
+    const option = sortOptions.find(opt => opt.value === sortBy.value);
+    return option ? option.label : 'Sort by default (newest first)';
+});
+
+// Toggle sort dropdown
+const toggleSortDropdown = () => {
+    showSortDropdown.value = !showSortDropdown.value;
+};
+
+// Handle sort selection
+const selectSort = (value: string) => {
+    sortBy.value = value;
+    showSortDropdown.value = false;
+};
+
+// Close dropdown when clicking outside
+const handleClickOutside = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    const sortButton = target.closest('[data-sort-button]');
+    if (!sortButton && showSortDropdown.value) {
+        showSortDropdown.value = false;
+    }
+};
+
+// Add click outside listener
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
+});
+
+// Apply sorting to formatted ads
+const sortedAds = computed(() => {
+    let sorted = [...formattedAds.value];
+
+    // Sort ads based on sortBy value
+    if (sortBy.value === 'oldest') {
+        sorted = sorted.sort((a, b) => {
+            const dateA = new Date(a.postedDate || '').getTime();
+            const dateB = new Date(b.postedDate || '').getTime();
+            return dateA - dateB;
+        });
+    } else if (sortBy.value === 'low-to-high') {
+        sorted = sorted.sort((a, b) => {
+            const priceA = a.price ? parseFloat(a.price.replace(/[^\d.]/g, '')) : 0;
+            const priceB = b.price ? parseFloat(b.price.replace(/[^\d.]/g, '')) : 0;
+            return priceA - priceB;
+        });
+    } else if (sortBy.value === 'high-to-low') {
+        sorted = sorted.sort((a, b) => {
+            const priceA = a.price ? parseFloat(a.price.replace(/[^\d.]/g, '')) : 0;
+            const priceB = b.price ? parseFloat(b.price.replace(/[^\d.]/g, '')) : 0;
+            return priceB - priceA;
+        });
+    } else if (sortBy.value === 'a-to-z') {
+        sorted = sorted.sort((a, b) => {
+            const titleA = a.title.toLowerCase();
+            const titleB = b.title.toLowerCase();
+            if (titleA < titleB) return -1;
+            if (titleA > titleB) return 1;
+            return 0;
+        });
+    } else if (sortBy.value === 'z-to-a') {
+        sorted = sorted.sort((a, b) => {
+            const titleA = a.title.toLowerCase();
+            const titleB = b.title.toLowerCase();
+            if (titleA > titleB) return -1;
+            if (titleA < titleB) return 1;
+            return 0;
+        });
+    }
+    // 'default' keeps original order (newest first - already sorted by backend)
+
+    return sorted;
+});
 </script>
 
 <template>
     <div>
-        <!-- Ads List -->
-        <div v-if="formattedAds.length > 0" class="space-y-4">
-            <!-- Mobile View - Always use AdCardMobile for mobile -->
-            <template v-if="isMobile">
-                <AdCardMobile
-                    v-for="ad in formattedAds.slice(0, 3)"
-                    :key="ad.id"
-                    :ad="ad"
-                />
-            </template>
+        <!-- Sorting Dropdown -->
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xsmall text-pcity">Sort by:</span>
+            <div class="relative inline-block" data-sort-button>
+                <button
+                    @click.stop="toggleSortDropdown"
+                    class="flex items-center space-x-2 px-2 md:px-4 py-2 bg-white border border-gray-normal rounded-sm transition-colors hover:opacity-90">
+                    <span class="text-xsmall text-pcity whitespace-nowrap flex-1 text-left">
+                        {{ currentSortLabel }}
+                    </span>
+                    <svg width="10" height="6" viewBox="0 0 8 4" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        :class="{ 'rotate-180': showSortDropdown }"
+                        class="transition-transform shrink-0">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M3.55562 3.84096L-3.3574e-08 0.768083L0.888749 -3.10843e-07L4 2.68883L7.11125 -3.88485e-08L8 0.768083L4.44437 3.84096C4.32651 3.94279 4.16667 4 4 4C3.83333 4 3.67349 3.94279 3.55562 3.84096Z" fill="#737373"/>
+                    </svg>
+                </button>
 
-            <!-- Desktop Views -->
-            <template v-else>
-                <!-- No Image View -->
+                <!-- Dropdown Menu -->
+                <div v-if="showSortDropdown"
+                    class="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-sm shadow-lg z-50 min-w-[200px]">
+                    <div class="py-1">
+                        <button
+                            v-for="option in sortOptions"
+                            :key="option.value"
+                            @click="selectSort(option.value)"
+                            :class="[
+                                'w-full text-left px-4 py-2 text-small transition-colors',
+                                sortBy === option.value
+                                    ? ' text-blue font-medium'
+                                    : 'text-pcity'
+                            ]">
+                            {{ option.label }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ads List -->
+        <div v-if="sortedAds.length > 0" class="space-y-4">
+            <!-- Mobile Views - Respect viewType for mobile dropdown functionality -->
+            <template v-if="isMobile">
+                <!-- Simple View (Mobile-specific with images) -->
                 <template v-if="viewType === 'no-image'">
-                    <AdCard
-                        v-for="ad in formattedAds"
+                    <AdCardMobileSimple
+                        v-for="ad in sortedAds"
                         :key="ad.id"
                         :ad="ad"
                     />
@@ -148,7 +271,7 @@ const formatDate = (dateString: string): string => {
                 <!-- With Image View -->
                 <template v-else-if="viewType === 'with-image'">
                     <AdCardImg
-                        v-for="ad in formattedAds"
+                        v-for="ad in sortedAds"
                         :key="ad.id"
                         :ad="ad"
                     />
@@ -157,7 +280,37 @@ const formatDate = (dateString: string): string => {
                 <!-- Details View -->
                 <template v-else-if="viewType === 'details'">
                     <AdCardDetails
-                        v-for="ad in formattedAds"
+                        v-for="ad in sortedAds"
+                        :key="ad.id"
+                        :ad="ad"
+                    />
+                </template>
+            </template>
+
+            <!-- Desktop Views -->
+            <template v-else>
+                <!-- No Image View -->
+                <template v-if="viewType === 'no-image'">
+                    <AdCard
+                        v-for="ad in sortedAds"
+                        :key="ad.id"
+                        :ad="ad"
+                    />
+                </template>
+
+                <!-- With Image View -->
+                <template v-else-if="viewType === 'with-image'">
+                    <AdCardImg
+                        v-for="ad in sortedAds"
+                        :key="ad.id"
+                        :ad="ad"
+                    />
+                </template>
+
+                <!-- Details View -->
+                <template v-else-if="viewType === 'details'">
+                    <AdCardDetails
+                        v-for="ad in sortedAds"
                         :key="ad.id"
                         :ad="ad"
                     />
