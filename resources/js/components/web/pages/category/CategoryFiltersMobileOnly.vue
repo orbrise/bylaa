@@ -41,10 +41,16 @@ const viewType = ref<ViewType>('no-image'); // Match desktop default
 // Removed dropdownRef as it's no longer needed for click outside detection
 
 const viewOptions = [
-    { value: 'no-image', label: 'Simple', icon: 'grid' }, // Maps to desktop "No images"
-    { value: 'with-image', label: 'With Images', icon: 'image' }, // Maps to desktop "With images"
-    { value: 'details', label: 'Detail', icon: 'list' }, // Maps to desktop "Details"
+    { value: 'with-image', label: 'Image', icon: 'image' }, // Maps to desktop "No images"
+    { value: 'no-image', label: 'No Images', icon: 'no image' }, // Maps to desktop "With images"
+    { value: 'details', label: 'Simple', icon: 'grid' }, // Maps to desktop "Details"
+
+    // { value: 'no-image', label: 'Simple', icon: 'grid' }, // Maps to desktop "No images"
+    // { value: 'with-image', label: 'With Images', icon: 'image' }, // Maps to desktop "With images"
+    // { value: 'details', label: 'Detail', icon: 'list' }, // Maps to desktop "Details"
 ];
+
+
 
 const emit = defineEmits<{
     'view-change': [viewType: ViewType];

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import type { FormattedAd } from '@/types';
-import WishlistMobileButton from '@/components/web/WishlistStarButton.vue';
+import WishlistHeartButton from '@/components/web/WishlistHeartButton.vue';
 import { useRoute } from '@/composables/useRoute';
 import { computed } from 'vue';
 import { asset } from '@/lib/utils';
+import { isValidSvgIcon, processSvgIcon, getPackageIconStyle } from '@/utils/packageUtils';
 
 const { route } = useRoute();
 
@@ -21,6 +22,20 @@ const locationCity = computed(() => {
     const parts = props.ad.location.split(',');
     return parts[parts.length - 1].trim();
 });
+
+// Get package icon URL (for non-SVG icons)
+const packageIconUrl = (icon: string | null | undefined): string => {
+    if (!icon || typeof icon !== 'string') return '';
+    const trimmedIcon = icon.trim();
+    if (trimmedIcon.startsWith('http') || trimmedIcon.startsWith('/')) return trimmedIcon;
+    if (trimmedIcon.includes('<svg') || trimmedIcon.includes('<SVG')) return '';
+    return asset(trimmedIcon);
+};
+
+// Get first letter of package title as fallback
+const packageFirstLetter = (title: string): string => {
+    return title ? title.charAt(0).toUpperCase() : '';
+};
 </script>
 
 <template>
@@ -38,8 +53,8 @@ const locationCity = computed(() => {
             <!-- Content Section - Right Side (60% width) -->
             <div class="flex-1 flex flex-col px-1 py-4 relative">
                 <!-- Heart Icon - Top Right Corner -->
-                <div class="absolute top-2 right-2 z-10" @click.stop>
-                    <WishlistStarButton :ad-id="props.ad.id" :is-wishlisted="props.ad.is_wishlisted || false" />
+                <div class="absolute top-3 right-4 " @click.stop>
+                    <WishlistHeartButton :ad-id="props.ad.id" :is-wishlisted="props.ad.is_wishlisted || false" />
                 </div>
 
                 <!-- Title - Top -->
@@ -86,14 +101,37 @@ const locationCity = computed(() => {
 
                         <span class="text-xsmall text-pcity">{{ props.ad.postedDate }}</span>
                     </div>
+                     <!-- Package Icons - Display package icons with ribbon colors -->
+                <div v-if="props.ad.simple_packages && props.ad.simple_packages.length > 0" class="flex items-center  gap-1.5">
+                    <div
+                        v-for="(pkg, index) in props.ad.simple_packages"
+                        :key="pkg.id || index"
+                        class="w-5 h-5 rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden"
+                        :style="getPackageIconStyle(pkg, index)"
+                        :title="pkg.title"
+                    >
+                        <!-- SVG Icon -->
+                        <span
+                            v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                            v-html="processSvgIcon(pkg.icon)"
+                            class="flex items-center justify-center p-0.5 w-6 h-6 [&>svg]:w-2 [&>svg]:h-2 [&>svg]:block [&>svg]:m-auto"
+                        />
+                        <!-- Image Icon -->
+                        <img
+                            v-else-if="packageIconUrl(pkg.icon)"
+                            :src="packageIconUrl(pkg.icon)"
+                            :alt="pkg.title"
+                            class="w-full h-full object-contain p-0.5"
+                        />
+                        <!-- Fallback: First Letter -->
+                        <span v-else class="font-semibold text-[10px] leading-none">
+                            {{ packageFirstLetter(pkg.title) }}
+                        </span>
+                    </div>
+                </div>
                 </div>
 
-                <!-- Status Icons - Colored Circles (to the right of time posted) -->
-                <div class="flex items-center gap-1.5 mb-auto">
-                    <div class="w-2 h-2 rounded-full bg-teal-400"></div>
-                    <div class="w-2 h-2 rounded-full bg-orange-400"></div>
-                    <div class="w-2 h-2 rounded-full bg-purple-400"></div>
-                </div>
+
             </div>
         </div>
         <!-- Action Buttons - Bottom -->

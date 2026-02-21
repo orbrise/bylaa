@@ -10,6 +10,8 @@ export interface AdCategory {
     id: number;
     name: string;
     slug: string;
+    icon?: string | null;
+    color?: string | null;
 }
 
 /**
@@ -123,6 +125,7 @@ export interface FormattedAd {
         is_primary: boolean;
     }>;
     category: string;
+    categoryData?: AdCategory | null; // Full category object with icon and color
     price?: string | null;
     postedDate?: string;
     visibility?: string;

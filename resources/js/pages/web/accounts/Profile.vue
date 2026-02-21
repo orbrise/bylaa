@@ -34,12 +34,34 @@ const profileImageUrl = computed(() => {
     }
     return null;
 });
+
+// Handle back navigation
+const handleBack = () => {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        // If no history, go to my-account
+        router.visit(route('my-account'));
+    }
+};
 </script>
 
 <template>
     <WebLayout :show-navbar="false" :show-search="false" :hide-mobile-header="true">
+        <!-- Back Button - Top Left (Mobile Only) -->
+        <div v-if="isMobile" class="fixed top-0 left-0 z-50 p-4 md:hidden">
+            <button
+                @click="handleBack"
+                class="flex items-center justify-center h-8 w-8 text-black-light transition-color rounded-full "
+                aria-label="Go back">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+        </div>
+
         <!-- Only show content on mobile devices -->
-        <div v-if="isMobile" class="container mx-auto px-4 pb-20 md:pb-6">
+        <div v-if="isMobile" class="container mx-auto px-4 pb-20 md:pb-6 pt-6">
             <div class="grid grid-cols-1 lg:grid-cols-3">
                 <!-- Left Column: User Profile Section -->
                 <div class="lg:col-span-1">

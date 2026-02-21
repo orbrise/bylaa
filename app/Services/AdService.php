@@ -72,6 +72,8 @@ class AdService
                 'id' => $ad->category->id,
                 'name' => $ad->category->name,
                 'slug' => $ad->category->slug,
+                'icon' => $ad->category->icon,
+                'color' => $ad->category->color,
             ] : null,
             'images' => $this->formatImages($ad->images),
             'attributes' => $this->formatAttributes($ad),
@@ -84,7 +86,7 @@ class AdService
         if ($includeDetails) {
             // Override price with formatted version for details view
             $formatted['price'] = $ad->price ? 'PKR ' . number_format((float) $ad->price, 0) : null;
-            
+
             $formatted = array_merge($formatted, [
                 'location' => trim(($ad->address ?? '') . ', ' . ($ad->city ?? '')),
                 'latitude' => $ad->latitude !== null ? (float) $ad->latitude : null,
@@ -226,7 +228,7 @@ class AdService
     public function loadAdsWithRelations(array $filters = [], int $perPage = 20, bool $loadPackages = false, ?int $page = null): LengthAwarePaginator
     {
         $userId = Auth::id();
-        
+
         $withRelations = [
             'images' => function ($query) {
                 $query->orderBy('is_primary', 'desc')->orderBy('sort_order', 'asc');
@@ -355,7 +357,7 @@ class AdService
     public function loadAdBySlug(string $slug): ?Ad
     {
         $userId = Auth::id();
-        
+
         $withRelations = [
             'images' => function ($query) {
                 $query->orderBy('is_primary', 'desc')->orderBy('sort_order', 'asc');
@@ -401,7 +403,7 @@ class AdService
         $state = State::where('slug', $slug)->first();
         if ($state) {
             $filters['state_id'] = $state->id;
-            $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+            $paginator = $this->loadAdsWithRelations($filters, $perPage, true, $page); // loadPackages = true
             return [$paginator, $state->name];
         }
 
@@ -409,7 +411,7 @@ class AdService
         if ($city) {
             $filters['state_id'] = $city->state_id;
             $filters['city_name'] = $city->name;
-            $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+            $paginator = $this->loadAdsWithRelations($filters, $perPage, true, $page); // loadPackages = true
             return [$paginator, $city->name];
         }
 
@@ -417,7 +419,7 @@ class AdService
         if ($area && $area->city) {
             $filters['state_id'] = $area->city->state_id;
             $filters['city_name'] = $area->city->name;
-            $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+            $paginator = $this->loadAdsWithRelations($filters, $perPage, true, $page); // loadPackages = true
             return [$paginator, $area->name];
         }
 
@@ -726,14 +728,14 @@ class AdService
         if ($conditionLower === 'new') {
             return 'new';
         }
-        
+
         if ($conditionLower === 'used') {
             return 'used';
         }
-        
+
         // Handle "for parts" variations
-        if (str_contains($conditionLower, 'for parts') || 
-            str_contains($conditionLower, 'not working') || 
+        if (str_contains($conditionLower, 'for parts') ||
+            str_contains($conditionLower, 'not working') ||
             $conditionLower === 'for_parts') {
             return 'for_parts';
         }

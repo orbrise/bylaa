@@ -5,6 +5,7 @@ import AdCard from './AdCard.vue';
 import AdCardImg from './AdCardImg.vue';
 import AdCardDetails from './AdCardDetails.vue';
 import AdCardMobileSimple from './AdCardMobileSimple.vue';
+import AdCardMobileNoImage from './AdCardMobileNoImage.vue';
 import PostAdCtaSection from './PostAdCtaSection.vue';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 import type { ViewType } from './CategoryFilters.vue';
@@ -61,8 +62,11 @@ const formattedAds = computed((): FormattedAd[] => {
             images: ad.images || [],
             is_wishlisted: ad.is_wishlisted || false,
             category: ad.category?.name || 'Uncategorized',
+            categoryData: ad.category || null, // Include full category object with icon and color
             postedDate: formatDate(ad.created_at),
             price: ad.price ? `PKR ${ad.price.toLocaleString()}` : null,
+            simple_packages: ad.simple_packages || [],
+            attributes: ad.attributes || {},
         };
     });
 });
@@ -259,9 +263,9 @@ const sortedAds = computed(() => {
         <div v-if="sortedAds.length > 0" class="space-y-4">
             <!-- Mobile Views - Respect viewType for mobile dropdown functionality -->
             <template v-if="isMobile">
-                <!-- Simple View (Mobile-specific with images) -->
+                <!-- No Images View - Mobile Only Component -->
                 <template v-if="viewType === 'no-image'">
-                    <AdCardMobileSimple
+                    <AdCardMobileNoImage
                         v-for="ad in sortedAds"
                         :key="ad.id"
                         :ad="ad"
@@ -277,9 +281,9 @@ const sortedAds = computed(() => {
                     />
                 </template>
 
-                <!-- Details View -->
+                <!-- Simple View (Mobile-specific with images) -->
                 <template v-else-if="viewType === 'details'">
-                    <AdCardDetails
+                    <AdCardMobileSimple
                         v-for="ad in sortedAds"
                         :key="ad.id"
                         :ad="ad"

@@ -242,11 +242,6 @@ watch(
                                 <span v-if="feature.free === false" class="text-gray-light text-xl font-light">—</span>
                                 <span v-else-if="feature.free === true"
                                     class="text-green-600 inline-flex items-center justify-center">
-                                    <!-- Check Circle -->
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
                                 </span>
                                 <span v-else class="text-black-light text-xsmall md:text-small lg:text-nsmall">{{
                                     feature.free }}</span>

@@ -130,12 +130,12 @@ class AdListingController extends Controller
                 $filters['visitor_city'] = $visitorCity;
             }
             $page = (int) request()->input('page', 1);
-            $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, 30, false, $page);
+            $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, 30, true, $page); // loadPackages = true
             $ads = $normalAdsPaginated->getCollection();
             $resultsCount = $normalAdsPaginated->total();
         }
 
-        $formattedAds = $this->adService->formatAds($ads);
+        $formattedAds = $this->adService->formatAds($ads, false, true); // loadPackages = true
 
         $paginationForFrontend = $normalAdsPaginated ? $this->adService->formatPagination($normalAdsPaginated) : null;
 
@@ -214,7 +214,7 @@ class AdListingController extends Controller
             $locationContext = $locationSlug ? $this->contentService->getLocationContextFromSlug($locationSlug) : [];
             $categoryContent = $this->contentService->getResolvedContent($locationContext);
         }
-        
+
 
         // Wallet balance and spotlight price (for SpotlightSpace: show top-up modal when balance < price)
         $walletBalance = 0.0;

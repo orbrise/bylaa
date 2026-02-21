@@ -39,16 +39,16 @@ const updateDuration = (key: '1' | '3' | '6') => {
         <h3 class=" text-left text-small  text-pcity mt-4 mb-1 ">Choose Duration</h3>
 
         <!-- Duration Options Container -->
-        <div class="flex gap-2  items-center justify-between px-6 bg-gray-100  py-1.5 rounded-lg">
+        <div class="flex gap-2  items-center justify-between px-4 bg-gray-100  py-1 rounded-lg">
             <!-- 1 Month -->
             <button
                 type="button"
                 @click="updateDuration('1')"
                 :class="[
-                    ' py-2 rounded-lg text-normal text-center transition-all flex flex-col items-center  ',
+                    'px-5 py-4 rounded-xl text-normal text-center transition-all flex flex-col items-center',
                     selectedDuration === '1'
-                        ? 'bg-white px-2 py-4 shadow-md text-black-light'
-                        : ' px-2 py-4  bg-transparent text-black-light'
+                        ? 'bg-white text-black-light drop-shadow-sm'
+                        : 'bg-transparent text-black-light'
                 ]">
                 <span class="text-normal">{{ durationPrices['1'].label }}</span>
             </button>
@@ -58,10 +58,10 @@ const updateDuration = (key: '1' | '3' | '6') => {
                 type="button"
                 @click="updateDuration('3')"
                 :class="[
-                    ' py-2 rounded-lg text-normal text-center transition-all flex flex-col items-center  ',
+                    'px-5 py-4 rounded-xl text-normal text-center transition-all flex flex-col items-center',
                     selectedDuration === '3'
-                        ? 'bg-white px-2 py-4 shadow-md text-black-light'
-                        : ' px-2 py-4  bg-transparent text-black-light'
+                        ? 'bg-white drop-shadow-sm text-black-light'
+                        : 'bg-transparent text-black-light'
                 ]">
                 <span class="text-normal ">{{ durationPrices['3'].label }}</span>
 
@@ -72,10 +72,10 @@ const updateDuration = (key: '1' | '3' | '6') => {
                 type="button"
                 @click="updateDuration('6')"
                 :class="[
-                    ' py-2 rounded-lg text-normal text-center transition-all flex flex-col items-center  ',
+                    'px-5 py-4 rounded-xl text-normal text-center transition-all flex flex-col items-center',
                     selectedDuration === '6'
-                        ? 'bg-white px-2 py-4 shadow-md text-black-light'
-                        : ' px-2 py-4  bg-transparent text-black-light'
+                        ? 'bg-white drop-shadow-sm text-black-light'
+                        : 'bg-transparent text-black-light'
                 ]">
                 <span class="text-normal">{{ durationPrices['6'].label }}</span>
             </button>
