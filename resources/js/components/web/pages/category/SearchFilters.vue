@@ -3,9 +3,10 @@ import { ref, watch, computed } from 'vue';
 import axios from 'axios';
 import { useRoute } from '@/composables/useRoute';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {useDeviceDetection} from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
-
+const { isMobile } = useDeviceDetection();
 interface CustomFieldOption {
     id?: number;
     name: string;
@@ -109,6 +110,15 @@ const mileageRangeDisplay = computed(() => {
     return `${min.toLocaleString()} - ${max.toLocaleString()} km`;
 });
 const mileageMaxPercent = computed(() => (mileageMaxNum.value / MILEAGE_RANGE_MAX) * 100);
+
+const yearRangeDisplay = computed(() => {
+    const from = attributeValues.value['year_from'];
+    const to = attributeValues.value['year_to'];
+    if (!from && !to) return '';
+    if (from && to) return `${from} – ${to}`;
+    if (from) return `From ${from}`;
+    return `To ${to}`;
+});
 
 function onMileageMaxSliderInput(e: Event) {
     const v = parseInt((e.target as HTMLInputElement).value, 10);
@@ -431,47 +441,55 @@ const handleApplyFilters = () => {
                 <!-- Modal order: Make, Condition, Body Type, Year, Price, Fuel, Mileage, Engine Power, Transmission, Color, Engine Capacity, Number of Owners -->
                 <template v-for="section in modalOrderedSections" :key="section.type === 'price' ? 'modal-price' : section.type === 'mileage' ? 'modal-mileage' : `modal-${section.field.slug}-${section.field.id}`">
                     <!-- Price section -->
-                    <div v-if="section.type === 'price'" class="py-3 border-b border-grey-dark">
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="block text-nsmall text-black-light">Price Range</label>
-                            <span class="text-nsmall text-blue">{{ priceRangeDisplay }}</span>
-                        </div>
-                        <div class="relative h-2 mb-3">
-                            <div class="absolute inset-0 bg-gray-200 rounded-full" />
-                            <div class="absolute h-2  rounded-full pointer-events-none"
-                                :style="{ left: '0%', right: (100 - priceMaxPercent) + '%' }" />
-                            <input type="range" min="0" :max="PRICE_RANGE_MAX" step="1000"
-                                :value="priceMaxNum" @input="onPriceMaxSliderInput"
-                                class="price-range-input absolute inset-0 w-full h-2 bg-transparent appearance-none cursor-pointer" />
-                        </div>
-                        <div class="flex w-full items-center gap-2">
-                            <input v-model="priceMin" type="number" min="0" step="1000" placeholder="Min"
-                                class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
-                            <span class="shrink-0 text-small text-gray-500">to</span>
-                            <input v-model="priceMax" type="number" min="0" step="1000" placeholder="Max"
-                                class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
+                    <div v-if="section.type === 'price'" class="border-b border-grey-dark">
+                        <button
+                            type="button"
+                            class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                            @click="toggleSection('price')"
+                        >
+                            <span :class="{ 'text-gray-400': !priceMin && !priceMax }">
+                                {{ (priceMin || priceMax) ? priceRangeDisplay : 'Price Range' }}
+                            </span>
+                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                                :class="{ 'rotate-180': isExpanded('price') }"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div v-show="isExpanded('price')" class="pb-3 pt-0">
+                            <div class="flex w-full items-center gap-2">
+                                <input v-model="priceMin" type="number" min="0" step="1000" placeholder="Min"
+                                    class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
+                                <span class="shrink-0 text-small text-gray-500">to</span>
+                                <input v-model="priceMax" type="number" min="0" step="1000" placeholder="Max"
+                                    class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
+                            </div>
                         </div>
                     </div>
                     <!-- Mileage section -->
-                    <div v-else-if="section.type === 'mileage'" class="py-3 border-b border-grey-dark">
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="block text-nsmall text-black-light">Mileage Range</label>
-                            <span class="text-nsmall text-blue">{{ mileageRangeDisplay }}</span>
-                        </div>
-                        <div class="relative h-2 mb-3">
-                            <div class="absolute inset-0 bg-gray-200 rounded-full" />
-                            <div class="absolute h-2 rounded-full pointer-events-none"
-                                :style="{ left: '0%', right: (100 - mileageMaxPercent) + '%' }" />
-                            <input type="range" min="0" :max="MILEAGE_RANGE_MAX" step="1000"
-                                :value="mileageMaxNum" @input="onMileageMaxSliderInput"
-                                class="price-range-input absolute inset-0 w-full h-2 bg-transparent appearance-none cursor-pointer" />
-                        </div>
-                        <div class="flex w-full items-center gap-2">
-                            <input v-model="mileageMin" type="number" min="0" step="1000" placeholder="Min"
-                                class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
-                            <span class="shrink-0 text-small text-gray-500">to</span>
-                            <input v-model="mileageMax" type="number" min="0" step="1000" placeholder="Max"
-                                class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
+                    <div v-else-if="section.type === 'mileage'" class="border-b border-grey-dark">
+                        <button
+                            type="button"
+                            class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                            @click="toggleSection('mileage')"
+                        >
+                            <span :class="{ 'text-gray-400': !mileageMin && !mileageMax }">
+                                {{ (mileageMin || mileageMax) ? mileageRangeDisplay : 'Mileage Range' }}
+                            </span>
+                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                                :class="{ 'rotate-180': isExpanded('mileage') }"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div v-show="isExpanded('mileage')" class="pb-3 pt-0">
+                            <div class="flex w-full items-center gap-2">
+                                <input v-model="mileageMin" type="number" min="0" step="1000" placeholder="Min"
+                                    class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
+                                <span class="shrink-0 text-small text-gray-500">to</span>
+                                <input v-model="mileageMax" type="number" min="0" step="1000" placeholder="Max"
+                                    class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
+                            </div>
                         </div>
                     </div>
                     <!-- Custom field (section.type === 'field') -->
@@ -487,33 +505,74 @@ const handleApplyFilters = () => {
                         />
                     </div>
                     <!-- Year: From/To range (slug === 'year') -->
-                    <div v-else-if="section.field.type === 'number' && section.field.slug === 'year'" class="py-3 border-b border-grey-dark">
-                        <label class="block text-nsmall text-black-light mb-2 font-medium text-black-dark">{{ section.field.name }}</label>
-                        <div class="flex gap-2">
-                            <div class="flex-1 min-w-0">
-                                <label class="block text-nsmall text-black-light mb-1">From</label>
-                                <input
-                                    :value="attributeValues['year_from'] ?? ''"
-                                    @input="setAttribute('year_from', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
-                                    type="number"
-                                    placeholder="Any"
-                                    min="1900"
-                                    :max="new Date().getFullYear() + 1"
-                                    class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
-                                />
+                    <div v-else-if="section.field.type === 'number' && section.field.slug === 'year'" class="border-b border-grey-dark">
+                        <button
+                            type="button"
+                            class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                            @click="toggleSection('year')"
+                        >
+                            <span :class="{ 'text-gray-400': !attributeValues['year_from'] && !attributeValues['year_to'] }">
+                                {{ yearRangeDisplay || section.field.name }}
+                            </span>
+                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                                :class="{ 'rotate-180': isExpanded('year') }"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div v-show="isExpanded('year')" class="pb-3 pt-0">
+                            <div class="flex gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-nsmall text-black-light mb-1">From</label>
+                                    <input
+                                        :value="attributeValues['year_from'] ?? ''"
+                                        @input="setAttribute('year_from', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
+                                        type="number"
+                                        placeholder="Any"
+                                        min="1900"
+                                        :max="new Date().getFullYear() + 1"
+                                        class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
+                                    />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-nsmall text-black-light mb-1">To</label>
+                                    <input
+                                        :value="attributeValues['year_to'] ?? ''"
+                                        @input="setAttribute('year_to', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
+                                        type="number"
+                                        placeholder="Any"
+                                        min="1900"
+                                        :max="new Date().getFullYear() + 1"
+                                        class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
+                                    />
+                                </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <label class="block text-nsmall text-black-light mb-1">To</label>
-                                <input
-                                    :value="attributeValues['year_to'] ?? ''"
-                                    @input="setAttribute('year_to', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
-                                    type="number"
-                                    placeholder="Any"
-                                    min="1900"
-                                    :max="new Date().getFullYear() + 1"
-                                    class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
-                                />
-                            </div>
+                        </div>
+                    </div>
+                    <!-- Engine Capacity & Number of Owners: collapsible number input -->
+                    <div v-else-if="section.field.type === 'number' && (section.field.slug === 'engine-capacity' || section.field.slug === 'number-of-owners')" class="border-b border-grey-dark">
+                        <button
+                            type="button"
+                            class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                            @click="toggleSection(section.field.slug)"
+                        >
+                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                                {{ attributeValues[section.field.slug] ?? section.field.name }}
+                            </span>
+                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                                :class="{ 'rotate-180': isExpanded(section.field.slug) }"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div v-show="isExpanded(section.field.slug)" class="pb-3 pt-0">
+                            <input
+                                :value="attributeValues[section.field.slug] ?? ''"
+                                @input="setAttribute(section.field.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
+                                type="number"
+                                :placeholder="section.field.help_text || section.field.name"
+                                class="w-full rounded-sm px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
+                            />
                         </div>
                     </div>
                     <!-- Number: direct input (no accordion) – mileage has dedicated section -->
@@ -839,35 +898,50 @@ const handleApplyFilters = () => {
                     class="w-full rounded-sm py-1.5 text-small text-black-dark placeholder-gray-400 focus:outline-none" />
             </div>
             <!-- Year: From/To range (slug === 'year') -->
-            <div v-else-if="section.field.type === 'number' && section.field.slug === 'year'" class="py-3 border-b border-grey-dark">
-                <label class="block text-nsmall text-black-light mb-2 font-medium text-black-dark">{{ section.field.name }}</label>
-                <div class="flex gap-2">
-                    <div class="flex-1 min-w-0">
-                        <label class="block text-nsmall text-black-light mb-1">From</label>
-                        <input
-                            :value="attributeValues['year_from'] ?? ''"
-                            @input="setAttribute('year_from', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
-                            type="number"
-                            placeholder="Any"
-                            min="1900"
-                            :max="new Date().getFullYear() + 1"
-                            class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
-                        />
+            <div v-else-if="section.field.type === 'number' && section.field.slug === 'year'" class="border-b border-grey-dark">
+                        <button
+                            type="button"
+                            class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                            @click="toggleSection('year')"
+                        >
+                            <span :class="{ 'text-gray-400': !attributeValues['year_from'] && !attributeValues['year_to'] }">
+                                {{ yearRangeDisplay || section.field.name }}
+                            </span>
+                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                                :class="{ 'rotate-180': isExpanded('year') }"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div v-show="isExpanded('year')" class="pb-3 pt-0">
+                            <div class="flex gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-nsmall text-black-light mb-1">From</label>
+                                    <input
+                                        :value="attributeValues['year_from'] ?? ''"
+                                        @input="setAttribute('year_from', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
+                                        type="number"
+                                        placeholder="Any"
+                                        min="1900"
+                                        :max="new Date().getFullYear() + 1"
+                                        class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
+                                    />
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-nsmall text-black-light mb-1">To</label>
+                                    <input
+                                        :value="attributeValues['year_to'] ?? ''"
+                                        @input="setAttribute('year_to', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
+                                        type="number"
+                                        placeholder="Any"
+                                        min="1900"
+                                        :max="new Date().getFullYear() + 1"
+                                        class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <label class="block text-nsmall text-black-light mb-1">To</label>
-                        <input
-                            :value="attributeValues['year_to'] ?? ''"
-                            @input="setAttribute('year_to', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
-                            type="number"
-                            placeholder="Any"
-                            min="1900"
-                            :max="new Date().getFullYear() + 1"
-                            class="w-full rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
-                        />
-                    </div>
-                </div>
-            </div>
             <!-- Mileage: same as Price (range slider + min/max inputs) -->
             <div v-else-if="section.field.slug === 'mileage' && section.field.type === 'number'" class="py-3 border-b border-grey-dark">
                 <div class="flex items-center justify-between mb-2">
@@ -888,6 +962,29 @@ const handleApplyFilters = () => {
                     <span class="shrink-0 text-small text-gray-500">to</span>
                     <input v-model="mileageMax" type="number" min="0" step="1000" placeholder="Max"
                         class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
+                </div>
+            </div>
+            <!-- Engine Capacity & Number of Owners: collapsible number input -->
+            <div v-else-if="section.field.type === 'number' && (section.field.slug === 'engine-capacity' || section.field.slug === 'number-of-owners')" class="border-b border-grey-dark">
+                <button
+                    type="button"
+                    class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                    @click="toggleSection(section.field.slug)"
+                >
+                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                        {{ attributeValues[section.field.slug] ?? section.field.name }}
+                    </span>
+                    <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                        :class="{ 'rotate-180': isExpanded(section.field.slug) }"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div v-show="isExpanded(section.field.slug)" class="pb-3 pt-0">
+                    <input :value="attributeValues[section.field.slug] ?? ''"
+                        @input="setAttribute(section.field.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
+                        type="number" :placeholder="section.field.help_text || section.field.name"
+                        class="w-full rounded-sm px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
                 </div>
             </div>
             <div v-else-if="section.field.type === 'number'" class="py-3 border-b border-grey-dark">
