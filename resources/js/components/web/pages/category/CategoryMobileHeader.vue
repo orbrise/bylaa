@@ -26,7 +26,7 @@ onUnmounted(() => {
 
 <template>
     <!-- Mobile Category Header - Only visible on mobile -->
-    <div class="md:hidden fixed top-0 right-0 left-0 z-[1000] bg-white border-b border-gray-200">
+    <div class="md:hidden fixed top-0 right-0 left-0 z-[1000] bg-white ">
         <div class="flex h-12 items-center justify-between px-4">
             <!-- Left: Back Button -->
             <button @click="goBack" class="text-black-dark transition-colors" aria-label="Go back">
@@ -36,8 +36,8 @@ onUnmounted(() => {
             </button>
 
             <!-- Center: Category Name -->
-            <h1 class="flex-1 text-center text-normal text-black-dark">
-                {{ categoryName }} for sale in UAE
+            <h1 class="flex-1 text-center font-medium text-large text-black-dark">
+                {{ categoryName }}
             </h1>
 
             <!-- Right: Empty space for symmetry -->

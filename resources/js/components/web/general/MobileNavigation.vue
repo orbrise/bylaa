@@ -73,7 +73,7 @@ const isActive = (match: string) => {
 </script>
 
 <template>
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-lightest px-2 pt-1">
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-lightest px-2 pt-1">
         <div class="flex items-center justify-around max-w-lg mx-auto h-14">
 
             <Link v-for="item in navItems" :key="item.name" :href="item.link"

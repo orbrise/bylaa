@@ -134,7 +134,7 @@ export interface FormattedAd {
     messages?: number;
     favorites?: number;
     simple_packages?: SimplePackage[];
-    attributes?: Record<string, { value: string | number | boolean | null; type: string }>;
+    attributes?: Record<string, { value: string | number | boolean | null; type: string; label?: string }>;
 }
 
 /**

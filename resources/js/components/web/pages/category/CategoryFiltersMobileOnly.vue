@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import SearchFilters from './SearchFilters.vue';
-import NotificationAlertModal from './NotificationAlertModal.vue';
+import NotificationAlertModal from './NotificationAlertModal.vue'
 
 interface Props {
     resultsCount?: number;
@@ -16,6 +17,8 @@ interface Props {
     /** User has active premium subscription (instant alerts + hide upgrade box) */
     isPremium?: boolean;
 }
+
+const { isMobile } = useDeviceDetection();
 
 const props = withDefaults(defineProps<Props>(), {
     resultsCount: 0,
@@ -66,6 +69,22 @@ const openFilters = () => {
     showFiltersModal.value = true;
 };
 
+// Feature filter buttons state
+type FeatureFilter = 'all-uae' | 'price-range' | 'years' | 'make-model';
+const activeFeatureFilter = ref<FeatureFilter>('all-uae');
+
+const featureFilterOptions: { value: FeatureFilter; label: string; hasPlus: boolean }[] = [
+    { value: 'all-uae', label: 'All UAE', hasPlus: false },
+    { value: 'price-range', label: 'Price Range', hasPlus: true },
+    { value: 'years', label: 'Years', hasPlus: true },
+    { value: 'make-model', label: 'Make/Model', hasPlus: true },
+];
+
+const selectFeatureFilter = (value: FeatureFilter) => {
+    activeFeatureFilter.value = value;
+    // TODO: Emit or integrate with search filters when ready
+};
+
 // Emit initial viewType on mount to sync with parent
 onMounted(() => {
     emit('view-change', viewType.value);
@@ -75,6 +94,8 @@ onMounted(() => {
 </script>
 
 <template>
+
+    <div v-if="isMobile" class=" mb-4 border border-gray-lightest"> </div>
     <!-- Mobile Only Component - Hidden on md and above -->
     <div class="flex flex-col md:hidden gap-2   ">
         <!-- Top Row: Three Action Buttons -->
@@ -122,7 +143,8 @@ onMounted(() => {
         </div>
 
         <!-- Bottom Row: View Options (shown when dropdown is open) -->
-        <div v-if="showDropdown" class="flex items-center justify-between gap-2">
+        <Transition name="dropdown">
+            <div v-if="showDropdown" class="flex items-center justify-between gap-2 mt-1">
             <span class="text-xsmall text-pcity">View:</span>
             <div class="flex items-center gap-1">
                 <button v-for="option in viewOptions" :key="option.value"
@@ -154,8 +176,41 @@ onMounted(() => {
                     <span>{{ option.label }}</span>
                 </button>
             </div>
+            </div>
+        </Transition>
+
+        <!-- Filter Buttons -->
+        <div v-if="isMobile" class=" mt-2 mb-2 flex  items-center justify-between gap-3">
+            <button
+                v-for="opt in featureFilterOptions"
+                :key="opt.value"
+                @click="selectFeatureFilter(opt.value)"
+                class="flex items-center  gap-1 px-2 py-2 text-xsmall  rounded-full border transition-colors"
+                :class="activeFeatureFilter === opt.value
+                    ? 'bg-blue-50 text-blue border-none'
+                    : 'bg-blue-50 text-blue border-none hover:bg-gray-50'"
+            >
+                <!-- Plus icon for unselected filter options -->
+                <svg
+                    v-if="opt.hasPlus"
+                    width="10"
+                    height="10"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    class="shrink-0"
+                >
+                    <path d="M6 3v6M3 6h6" />
+                </svg>
+                <span>{{ opt.label }}</span>
+            </button>
         </div>
     </div>
+
+    <!-- Separator -->
+    <div v-if="isMobile" class=" my-3 border border-gray-lightest"> </div>
 
     <!-- Search Filters Modal -->
     <SearchFilters v-model="showFiltersModal" />
@@ -170,4 +225,24 @@ onMounted(() => {
         :is-premium="isPremium"
     />
 </template>
+
+<style scoped>
+.dropdown-enter-active,
+.dropdown-leave-active {
+    transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.3s ease-in-out;
+    overflow: hidden;
+}
+.dropdown-enter-from,
+.dropdown-leave-to {
+    opacity: 0;
+    transform: translateY(-8px);
+    max-height: 0;
+}
+.dropdown-enter-to,
+.dropdown-leave-from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 80px;
+}
+</style>
 

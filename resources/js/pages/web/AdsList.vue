@@ -185,7 +185,7 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
         <meta v-if="pageDescription" name="description" :content="pageDescription" />
         <meta v-if="pageKeywords" name="keywords" :content="pageKeywords" />
     </Head>
-    <WebLayout>
+    <WebLayout :show-search="!isMobile" :hide-mobile-header="true">
         <!-- Mobile Header - Only visible on mobile -->
         <CategoryMobileHeader v-if="isMobile" :category-name="categoryName" />
 
@@ -201,7 +201,8 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto pl-0 md:pl-4 py-4" :class="{ 'pt-16': isMobile }">
+                <div class="container mx-auto pl-0 md:pl-4 pb-4" >
+
                     <!-- Breadcrumb -->
                     <!-- <WebBreadcrumb v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
                         :items="props.breadcrumbs" /> -->

@@ -6,6 +6,7 @@ import AdCardImg from './AdCardImg.vue';
 import AdCardDetails from './AdCardDetails.vue';
 import AdCardMobileSimple from './AdCardMobileSimple.vue';
 import AdCardMobileNoImage from './AdCardMobileNoImage.vue';
+import AdCardMobileWithImage from './AdCardMobileWithImage.vue';
 import PostAdCtaSection from './PostAdCtaSection.vue';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 import type { ViewType } from './CategoryFilters.vue';
@@ -130,7 +131,7 @@ const showSortDropdown = ref(false);
 
 // Sort options
 const sortOptions = [
-    { value: 'default', label: 'Sort by default (newest first)' },
+    { value: 'default', label: 'Newest First' },
     { value: 'oldest', label: 'Oldest First' },
     { value: 'low-to-high', label: 'Price: Low to High' },
     { value: 'high-to-low', label: 'Price: High to Low' },
@@ -141,7 +142,7 @@ const sortOptions = [
 // Get current sort label
 const currentSortLabel = computed(() => {
     const option = sortOptions.find(opt => opt.value === sortBy.value);
-    return option ? option.label : 'Sort by default (newest first)';
+    return option ? option.label : 'Newest First';
 });
 
 // Toggle sort dropdown
@@ -222,12 +223,12 @@ const sortedAds = computed(() => {
 <template>
     <div>
         <!-- Sorting Dropdown -->
-        <div class="flex items-center justify-between mb-2">
+        <div v-if="isMobile" class="flex items-center justify-between mb-5  ">
             <span class="text-xsmall text-pcity">Sort by:</span>
             <div class="relative inline-block" data-sort-button>
                 <button
                     @click.stop="toggleSortDropdown"
-                    class="flex items-center space-x-2 px-2 md:px-4 py-2 bg-white border border-gray-normal rounded-sm transition-colors hover:opacity-90">
+                    class=" w-40 flex items-center space-x-2 px-2 md:px-4 py-2 bg-white border border-gray-normal rounded-sm transition-colors hover:opacity-90">
                     <span class="text-xsmall text-pcity whitespace-nowrap flex-1 text-left">
                         {{ currentSortLabel }}
                     </span>
@@ -240,7 +241,7 @@ const sortedAds = computed(() => {
 
                 <!-- Dropdown Menu -->
                 <div v-if="showSortDropdown"
-                    class="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-sm shadow-lg z-50 min-w-[200px]">
+                    class="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-sm shadow-lg z-50 min-w-[160px]">
                     <div class="py-1">
                         <button
                             v-for="option in sortOptions"
@@ -272,9 +273,9 @@ const sortedAds = computed(() => {
                     />
                 </template>
 
-                <!-- With Image View -->
+                <!-- With Image View - Mobile: new card design with image at top -->
                 <template v-else-if="viewType === 'with-image'">
-                    <AdCardImg
+                    <AdCardMobileWithImage
                         v-for="ad in sortedAds"
                         :key="ad.id"
                         :ad="ad"

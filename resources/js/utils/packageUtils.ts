@@ -27,6 +27,51 @@ export function isValidSvgIcon(icon: string | undefined | null): boolean {
 }
 
 /**
+ * Process SVG icon with a custom color (for outlined badges).
+ */
+export function processSvgIconWithColor(icon: string | undefined | null, color: string): string {
+    if (!icon || !isValidSvgIcon(icon)) {
+        return ''
+    }
+    const safeColor = color || 'currentColor'
+    let processedIcon = icon
+        .replace(/fill="[^"]*"/gi, `fill="${safeColor}"`)
+        .replace(/fill='[^']*'/gi, `fill='${safeColor}'`)
+        .replace(/fill:\s*[^;]*/gi, `fill: ${safeColor}`)
+
+    if (!processedIcon.includes('fill=') && !processedIcon.includes('fill:')) {
+        processedIcon = processedIcon.replace(/<path/gi, `<path fill="${safeColor}"`)
+        processedIcon = processedIcon.replace(/<circle/gi, `<circle fill="${safeColor}"`)
+        processedIcon = processedIcon.replace(/<rect/gi, `<rect fill="${safeColor}"`)
+        processedIcon = processedIcon.replace(/<polygon/gi, `<polygon fill="${safeColor}"`)
+    }
+
+    processedIcon = processedIcon.replace(/stroke="[^"]*"/gi, `stroke="${safeColor}"`)
+        .replace(/stroke='[^']*'/gi, `stroke='${safeColor}'`)
+        .replace(/stroke:\s*[^;]*/gi, `stroke: ${safeColor}`)
+
+    if (!processedIcon.includes('width=') && !processedIcon.includes('width:')) {
+        processedIcon = processedIcon.replace(/<svg/gi, '<svg width="100%" height="100%"')
+    }
+
+    if (!processedIcon.includes('style=')) {
+        processedIcon = processedIcon.replace(/<svg/gi, '<svg style="display: block; width: 100%; height: 100%;"')
+    } else {
+        processedIcon = processedIcon.replace(/style="([^"]*)"/gi, (match, styles) => {
+            if (!styles.includes('display')) {
+                return `style="${styles}; display: block; width: 100%; height: 100%;"`
+            }
+            if (!styles.includes('width')) {
+                return `style="${styles}; width: 100%; height: 100%;"`
+            }
+            return match
+        })
+    }
+
+    return processedIcon
+}
+
+/**
  * Process SVG icon to ensure it displays in white and has proper dimensions
  */
 export function processSvgIcon(icon: string | undefined | null): string {

@@ -187,6 +187,7 @@ class AdService
                 $customFields[$customField->customField->slug] = [
                     'value' => $customField->display_value,
                     'type' => $customField->customField->type,
+                    'label' => $customField->customField->name,
                 ];
             }
         }

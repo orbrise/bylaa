@@ -74,7 +74,7 @@ class MyAccountController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             // Load ads with packages for MyAds page
             $ads = $this->adService->loadAdsWithRelations([
                 'user_id' => $user->id,
@@ -363,14 +363,14 @@ class MyAccountController extends Controller
             $user = Auth::user();
             // Load address relationship for profile completion calculation
             $user->load('address');
-            
+
             $address = $this->customerService->getAddress();
-            
+
             $categories = $this->customerService->getMainCategories();
             $selectedCategories = $this->customerService->getUserProfileCategories();
             $countries = $this->customerService->getCountries();
             $defaultCountry = $this->customerService->getDefaultCountry();
-            
+
             // Calculate profile completion
             $profileCompletion = ProfileCompletionHelper::calculate($user);
 
@@ -562,7 +562,7 @@ class MyAccountController extends Controller
             ]);
 
             $imageUrl = $this->customerService->uploadProfileImage($request->file('profile_image'));
-            
+
             // Get updated user data
             $user = Auth::user()->fresh();
             $profileImagePath = $user->profile_image ? asset('storage/' . $user->profile_image) : null;
@@ -580,7 +580,7 @@ class MyAccountController extends Controller
             return back()->with('success', 'Profile image uploaded successfully.')->with('image_url', $imageUrl);
         } catch (\Exception $e) {
             Log::error('Error uploading profile image: ' . $e->getMessage());
-            
+
             // Return JSON error for axios requests
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
@@ -589,7 +589,7 @@ class MyAccountController extends Controller
                     'error' => $e->getMessage(),
                 ], 422);
             }
-            
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -661,7 +661,7 @@ class MyAccountController extends Controller
         try {
             $categories = $this->customerService->getMainCategories();
             $selectedCategories = $this->customerService->getUserProfileCategories();
-            
+
             return response()->json([
                 'categories' => $categories->map(function ($category) {
                     return [
