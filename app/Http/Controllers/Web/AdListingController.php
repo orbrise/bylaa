@@ -19,7 +19,7 @@ class AdListingController extends Controller
         'admin', 'category', 'categoryListing', 'ad', 'seller', 'my-profile', 'post', 'packages', 'page',
         'cart', 'checkout', 'ads', 'my-account', 'wishlist', 'auth', 'search', 'api', 'sitemap',
         'contact-us', 'privacy-policy', 'terms', 'anti-scam', 'login', 'register', 'location',
-        'visitor-location', 'settings',
+        'visitor-location', 'settings', 'listing',
     ];
 
     public function __construct(
@@ -318,15 +318,57 @@ class AdListingController extends Controller
     private function getInitialFiltersForView(): array
     {
         $request = request();
+        $exclude = ['page', 'slug', 'price_min', 'price_max', 'with_picture', 'category', 'location'];
         $out = [
             'price_min' => $request->input('price_min', ''),
             'price_max' => $request->input('price_max', ''),
             'with_picture' => $request->boolean('with_picture'),
         ];
-        foreach ($request->except(['page', 'slug', 'price_min', 'price_max', 'with_picture']) as $key => $value) {
+        foreach ($request->except($exclude) as $key => $value) {
             $out[$key] = is_string($value) ? $value : '';
         }
         return $out;
+    }
+
+    /**
+     * Display the filters page (mobile full-screen). Expects query params: category, location (optional),
+     * plus any filter params (price_min, price_max, with_picture, etc.) for initial state.
+     */
+    public function filtersPage(): Response
+    {
+        $request = request();
+        $categorySlug = $request->query('category');
+        $locationSlug = $request->query('location');
+
+        $category = null;
+        $categoryCustomFields = [];
+        $carCompanies = [];
+        $initialFilters = $this->getInitialFiltersForView();
+
+        if ($categorySlug && is_string($categorySlug) && trim($categorySlug) !== '') {
+            $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
+            if (! $category) {
+                $category = Category::where('is_active', true)->where('slug', 'like', '%-' . $categorySlug)->first();
+            }
+            if ($category) {
+                $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
+                $categoryCustomFields = $filterData['customFields'] ?? [];
+                $carCompanies = $filterData['carCompanies'] ?? [];
+            }
+        }
+
+        return Inertia::render('web/ListingFiltersPage', [
+            'category' => $category ? [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+            ] : null,
+            'categorySlugForUrl' => $category?->slug,
+            'locationSlugForUrl' => is_string($locationSlug) && trim($locationSlug) !== '' ? trim($locationSlug) : null,
+            'categoryCustomFields' => $categoryCustomFields,
+            'carCompanies' => $carCompanies,
+            'initialFilters' => $initialFilters,
+        ]);
     }
 
     /**
@@ -452,6 +494,11 @@ class AdListingController extends Controller
             $spotlightPriceFormatted = default_currency() . ' ' . number_format($spotlightPackagePrice, 2);
         }
 
+        $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
+        $categoryCustomFields = $filterData['customFields'] ?? [];
+        $carCompanies = $filterData['carCompanies'] ?? [];
+        $initialFilters = $this->getInitialFiltersForView();
+
         return Inertia::render('web/AdsList', [
             'slug' => $resolvedCategorySlug,
             'category' => [
@@ -476,6 +523,9 @@ class AdListingController extends Controller
             'defaultCurrency' => default_currency(),
             'spotlightPackagePrice' => $spotlightPackagePrice,
             'spotlightPriceFormatted' => $spotlightPriceFormatted,
+            'categoryCustomFields' => $categoryCustomFields,
+            'carCompanies' => $carCompanies,
+            'initialFilters' => $initialFilters,
         ]);
     }
 }

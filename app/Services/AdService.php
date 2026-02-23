@@ -325,9 +325,57 @@ class AdService
             $query->whereHas('images');
         }
 
+        // Year range filter (year_from, year_to) – filter by custom field slug 'year'
+        $attributes = $filters['attributes'] ?? [];
+        if (is_array($attributes)) {
+            $yearFrom = isset($attributes['year_from']) && is_numeric($attributes['year_from']) ? (float) $attributes['year_from'] : null;
+            $yearTo = isset($attributes['year_to']) && is_numeric($attributes['year_to']) ? (float) $attributes['year_to'] : null;
+            if ($yearFrom !== null || $yearTo !== null) {
+                $query->whereHas('customFields', function ($q) use ($yearFrom, $yearTo) {
+                    $q->whereHas('customField', function ($cq) {
+                        $cq->where('slug', 'year');
+                    });
+                    $q->where(function ($q2) use ($yearFrom, $yearTo) {
+                        if ($yearFrom !== null && $yearTo !== null) {
+                            $q2->whereBetween('value_number', [$yearFrom, $yearTo]);
+                        } elseif ($yearFrom !== null) {
+                            $q2->where('value_number', '>=', $yearFrom);
+                        } else {
+                            $q2->where('value_number', '<=', $yearTo);
+                        }
+                    });
+                });
+            }
+            // Remove year_from/year_to so they are not processed as exact slug matches
+            $attributes = array_diff_key($attributes, array_flip(['year_from', 'year_to']));
+        }
+
+        // Mileage range filter (mileage_min, mileage_max) – filter by custom field slug 'mileage'
+        if (is_array($attributes)) {
+            $mileageMin = isset($attributes['mileage_min']) && is_numeric($attributes['mileage_min']) ? (float) $attributes['mileage_min'] : null;
+            $mileageMax = isset($attributes['mileage_max']) && is_numeric($attributes['mileage_max']) ? (float) $attributes['mileage_max'] : null;
+            if ($mileageMin !== null || $mileageMax !== null) {
+                $query->whereHas('customFields', function ($q) use ($mileageMin, $mileageMax) {
+                    $q->whereHas('customField', function ($cq) {
+                        $cq->where('slug', 'mileage');
+                    });
+                    $q->where(function ($q2) use ($mileageMin, $mileageMax) {
+                        if ($mileageMin !== null && $mileageMax !== null) {
+                            $q2->whereBetween('value_number', [$mileageMin, $mileageMax]);
+                        } elseif ($mileageMin !== null) {
+                            $q2->where('value_number', '>=', $mileageMin);
+                        } else {
+                            $q2->where('value_number', '<=', $mileageMax);
+                        }
+                    });
+                });
+            }
+            $attributes = array_diff_key($attributes, array_flip(['mileage_min', 'mileage_max']));
+        }
+
         // Attribute filters (custom field slug => value), e.g. ['make' => 'Toyota', 'model' => 'Corolla']
-        if (!empty($filters['attributes']) && is_array($filters['attributes'])) {
-            foreach ($filters['attributes'] as $slug => $value) {
+        if (!empty($attributes) && is_array($attributes)) {
+            foreach ($attributes as $slug => $value) {
                 if ($value === null || $value === '' || $value === 'all') {
                     continue;
                 }

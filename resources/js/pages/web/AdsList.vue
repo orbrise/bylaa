@@ -229,6 +229,10 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
                             :category-slug="categorySlugForUrl ?? undefined"
                             :location-slug="locationSlugForUrl ?? undefined"
                             :is-premium="isPremium"
+                            :category="category"
+                            :custom-fields="categoryCustomFields"
+                            :car-companies="carCompanies"
+                            :initial-filters="initialFilters"
                             @view-change="handleViewChange"
                         />
                         <CategoryFilters
