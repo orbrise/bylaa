@@ -112,8 +112,13 @@
                     </div>
                 </div>
                 <div 
-                    class="relative items-center hidden w-full h-full lg:w-1/2 lg:grid bg-cover bg-center bg-no-repeat"
-                    :style="{ backgroundImage: `url(${asset('assets/loginscreen.jpg')})` }"
+                    class="relative items-center hidden w-full h-full min-h-0 lg:w-1/2 lg:grid bg-cover bg-center bg-no-repeat"
+                    :style="{ 
+                        backgroundImage: `url(${asset('assets/images/neww.png')})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        backgroundRepeat: 'no-repeat'
+                    }"
                 >
                     
                 </div>

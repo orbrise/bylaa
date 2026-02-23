@@ -196,6 +196,8 @@ class AdminLocationController extends Controller
             'country' => $country,
             'state' => $state,
             'cities' => $cities,
+            'countries' => $this->locationService->getCountriesForSelect(),
+            'states' => $this->locationService->getStatesForSelect($country),
             'filters' => $request->only(['search']),
         ]);
     }
@@ -312,6 +314,7 @@ class AdminLocationController extends Controller
      */
     public function toggleCityTop(Request $request, Country $country, State $state, City $city)
     {
+
         if ($city->state_id != $state->id || $city->country_id != $country->id) {
             abort(404);
         }

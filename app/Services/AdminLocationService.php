@@ -51,18 +51,22 @@ class AdminLocationService
 
     /**
      * Paginate cities for a state with optional search.
+     * List is always scoped to the given country and state so only cities under that state are returned.
      */
     public function paginateCities(Request $request, Country $country, State $state): LengthAwarePaginator
     {
         $this->ensureStateBelongsToCountry($state, $country);
 
         return City::query()
-            ->where('state_id', $state->id)
             ->where('country_id', $country->id)
-            ->when($request->search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('iso_code', 'like', "%{$search}%")
-                    ->orWhere('slug', 'like', "%{$search}%");
+            ->where('state_id', $state->id)
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = $request->search;
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('iso_code', 'like', "%{$search}%")
+                        ->orWhere('slug', 'like', "%{$search}%");
+                });
             })
             ->orderBy('sort_order')
             ->orderBy('name')
