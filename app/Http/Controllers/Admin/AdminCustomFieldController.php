@@ -12,6 +12,11 @@ use Inertia\Response;
 class AdminCustomFieldController extends Controller
 {
     /**
+     * Default icon (info circle) when no icon is set. Matches AdCardMobile.vue / card default.
+     */
+    public const DEFAULT_ICON = '<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+
+    /**
      * Display a listing of all custom fields.
      */
     public function index(Request $request): Response
@@ -65,6 +70,7 @@ class AdminCustomFieldController extends Controller
     {
         return Inertia::render('admin/CustomFields/Create', [
             'category' => $category,
+            'defaultIcon' => self::DEFAULT_ICON,
         ]);
     }
 
@@ -76,6 +82,7 @@ class AdminCustomFieldController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:custom_fields,slug'],
+            'icon' => ['nullable', 'string', 'max:2000'],
             'type' => ['required', 'string', 'in:text,textarea,number,select,checkbox,radio,date'],
             'select_option_style' => ['nullable', 'string', 'in:list,block'],
             'options' => ['nullable', 'array'],
@@ -84,10 +91,14 @@ class AdminCustomFieldController extends Controller
             'is_required' => ['boolean'],
             'is_searchable' => ['boolean'],
             'is_filterable' => ['boolean'],
+            'is_highlighted' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
         ]);
 
+        if (empty($validated['icon'])) {
+            $validated['icon'] = self::DEFAULT_ICON;
+        }
         $customField = $category->customFields()->create($validated);
 
         return redirect()->route('admin.categories.custom-fields', $category)
@@ -107,6 +118,7 @@ class AdminCustomFieldController extends Controller
         return Inertia::render('admin/CustomFields/Edit', [
             'category' => $category,
             'customField' => $customField,
+            'defaultIcon' => self::DEFAULT_ICON,
         ]);
     }
 
@@ -123,6 +135,7 @@ class AdminCustomFieldController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:custom_fields,slug,' . $customField->id],
+            'icon' => ['nullable', 'string', 'max:2000'],
             'type' => ['required', 'string', 'in:text,textarea,number,select,checkbox,radio,date'],
             'select_option_style' => ['nullable', 'string', 'in:list,block'],
             'options' => ['nullable', 'array'],
@@ -131,14 +144,35 @@ class AdminCustomFieldController extends Controller
             'is_required' => ['boolean'],
             'is_searchable' => ['boolean'],
             'is_filterable' => ['boolean'],
+            'is_highlighted' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
         ]);
 
+        if (empty($validated['icon'])) {
+            $validated['icon'] = self::DEFAULT_ICON;
+        }
         $customField->update($validated);
 
         return redirect()->route('admin.categories.custom-fields', $category)
             ->with('success', 'Custom field updated successfully.');
+    }
+
+    /**
+     * Toggle is_highlighted for the custom field (from list view).
+     */
+    public function toggleHighlighted(Category $category, CustomField $customField): \Illuminate\Http\JsonResponse
+    {
+        if ($customField->category_id != $category->id) {
+            return response()->json(['success' => false, 'message' => 'Custom field does not belong to this category.'], 404);
+        }
+
+        $customField->update(['is_highlighted' => !$customField->is_highlighted]);
+
+        return response()->json([
+            'success' => true,
+            'is_highlighted' => (bool) $customField->fresh()->is_highlighted,
+        ]);
     }
 
     /**

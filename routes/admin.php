@@ -124,6 +124,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::post('/categories/{category}/custom-fields', [AdminCustomFieldController::class, 'store'])->name('categories.custom-fields.store');
     Route::get('/categories/{category}/custom-fields/{customField}/edit', [AdminCustomFieldController::class, 'edit'])->name('categories.custom-fields.edit');
     Route::put('/categories/{category}/custom-fields/{customField}', [AdminCustomFieldController::class, 'update'])->name('categories.custom-fields.update');
+    Route::patch('/categories/{category}/custom-fields/{customField}/highlighted', [AdminCustomFieldController::class, 'toggleHighlighted'])->name('categories.custom-fields.toggle-highlighted');
     Route::delete('/categories/{category}/custom-fields/{customField}', [AdminCustomFieldController::class, 'destroy'])->name('categories.custom-fields.destroy');
     
     // Custom Fields (All)

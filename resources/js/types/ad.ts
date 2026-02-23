@@ -99,7 +99,7 @@ export interface AdDetails {
     views: number;
     featured: boolean;
     images: string[]; // Array of image URLs for gallery
-    attributes?: Record<string, string | number | boolean | null | { value: any; type: string }>;
+    attributes?: Record<string, string | number | boolean | null | { value: any; type: string; label?: string; icon?: string | null; is_highlighted?: boolean }>;
     seller: AdSeller;
     created_at?: string;
     updated_at?: string;

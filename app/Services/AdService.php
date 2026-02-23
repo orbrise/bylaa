@@ -188,6 +188,8 @@ class AdService
                     'value' => $customField->display_value,
                     'type' => $customField->customField->type,
                     'label' => $customField->customField->name,
+                    'icon' => $customField->customField->icon,
+                    'is_highlighted' => $customField->customField->is_highlighted,
                 ];
             }
         }

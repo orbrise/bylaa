@@ -14,6 +14,7 @@ class CustomField extends Model
         'category_id',
         'name',
         'slug',
+        'icon',
         'type',
         'select_option_style',
         'options',
@@ -22,6 +23,7 @@ class CustomField extends Model
         'is_required',
         'is_searchable',
         'is_filterable',
+        'is_highlighted',
         'sort_order',
         'is_active',
     ];
@@ -32,6 +34,7 @@ class CustomField extends Model
         'is_required' => 'boolean',
         'is_searchable' => 'boolean',
         'is_filterable' => 'boolean',
+        'is_highlighted' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];

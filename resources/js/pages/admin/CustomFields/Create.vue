@@ -70,6 +70,39 @@
             </div>
           </div>
 
+          <!-- Icon (SVG) – add or change custom field icon -->
+          <div>
+            <label for="icon" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Icon (SVG)
+            </label>
+            <div class="flex gap-4 items-start">
+              <div class="flex-1 flex flex-col gap-2">
+                <textarea
+                  id="icon"
+                  v-model="form.icon"
+                  rows="4"
+                  class="w-full font-mono text-sm rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                  placeholder="Paste SVG markup to add or change the field icon (optional)"
+                />
+                <button
+                  type="button"
+                  @click="form.icon = defaultIcon"
+                  class="text-xs text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+                >
+                  Use default icon
+                </button>
+              </div>
+              <div class="shrink-0 w-12 h-12 rounded-lg border border-gray-200 dark:border-gray-600 flex items-center justify-center bg-gray-50 dark:bg-gray-800" title="Preview">
+                <div v-if="form.icon" class="w-8 h-8 [&>svg]:w-full [&>svg]:h-full [&>svg]:text-gray-600 dark:[&>svg]:text-gray-400" v-html="form.icon" />
+                <span v-else class="text-gray-400 dark:text-gray-500 text-xs">—</span>
+              </div>
+            </div>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Paste full SVG markup to add or change the custom field icon. Leave empty or use "Use default icon" for the default.</p>
+            <p v-if="form.errors.icon" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.icon }}
+            </p>
+          </div>
+
           <!-- Type -->
           <div>
             <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -173,6 +206,14 @@
             </label>
             <label class="flex items-center cursor-pointer">
               <input
+                v-model="form.is_highlighted"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
+              />
+              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Highlighted</span>
+            </label>
+            <label class="flex items-center cursor-pointer">
+              <input
                 v-model="form.is_active"
                 type="checkbox"
                 class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-700"
@@ -253,15 +294,23 @@ interface Category {
   slug: string
 }
 
+/** Default SVG icon shown in the input when creating a custom field (not from controller). */
+const DEFAULT_ICON_SVG = '<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>'
+
 interface Props {
   category: Category
+  defaultIcon?: string
 }
 
 const props = defineProps<Props>()
 
+/** Default icon: from server if passed, else use local constant so input is always pre-filled. */
+const defaultIcon = computed(() => props.defaultIcon ?? DEFAULT_ICON_SVG)
+
 const form = useForm({
   name: '',
   slug: '',
+  icon: defaultIcon.value || DEFAULT_ICON_SVG,
   type: 'text',
   select_option_style: 'list',
   options: [] as string[],
@@ -269,6 +318,7 @@ const form = useForm({
   is_required: false,
   is_searchable: false,
   is_filterable: false,
+  is_highlighted: false,
   is_active: true,
   sort_order: 0,
 })
