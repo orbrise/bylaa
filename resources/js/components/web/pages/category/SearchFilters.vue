@@ -565,7 +565,7 @@ const handleApplyFilters = () => {
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div v-show="isExpanded(section.field.slug)" class="pb-3 pt-0">
+                        <div v-show="isExpanded(section.field.slug)" class="pb-1 pt-0">
                             <input :value="attributeValues[section.field.slug] ?? ''"
                                 @input="setAttribute(section.field.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
                                 type="number" :placeholder="section.field.help_text || section.field.name"
@@ -834,7 +834,7 @@ const handleApplyFilters = () => {
                 </template>
 
                 <!-- Action buttons -->
-                <div class="flex gap-3 mt-6 pt-5 pb-2  border-grey-dark">
+                <div class="flex gap-3 mt-2 pt-5 pb-2  border-grey-dark">
                     <button @click="handleReset"
                         class="flex-1 py-1.5 text-small text-black-light bg-white border border-grey-dark rounded-sm  transition-colors">
                         Reset
@@ -1119,13 +1119,13 @@ const handleApplyFilters = () => {
                     <div class="grid grid-cols-2 gap-3">
                         <button type="button" @click="setAttribute(section.field.slug, '')"
                             class="inline-flex items-center justify-center px-4 py-2 rounded-full text-small transition-colors border border-gray-normal bg-white"
-                            :class="!attributeValues[section.field.slug] ? 'text-pcity border-gray-normal' : 'text-pcity'">
+                            :class="!attributeValues[section.field.slug] ? 'bgc-orange text-white' : 'text-pcity'">
                             All
                         </button>
                         <button v-for="opt in getSelectOptions(section.field)" :key="opt.value" type="button"
                             @click="setAttribute(section.field.slug, opt.value)"
                             class="inline-flex items-center justify-center px-4 py-2 rounded-full text-small transition-colors border border-gray-normal bg-white"
-                            :class="attributeValues[section.field.slug] === opt.value ? 'border-gray-normal text-pcity' : 'border-gray-normal text-pcity'">
+                            :class="attributeValues[section.field.slug] === opt.value ? 'bgc-orange text-white' : 'border-gray-normal text-pcity'">
                             {{ opt.label }}
                         </button>
                     </div>
@@ -1147,14 +1147,14 @@ const handleApplyFilters = () => {
                 <div v-show="isExpanded(section.field.slug)" class="pb-3 pt-0">
                     <div class="flex flex-wrap gap-2">
                         <button type="button" @click="setAttribute(section.field.slug, '')"
-                            class="inline-flex items-center justify-center  py-1.5 rounded-md text-small transition-colors border"
-                            :class="!attributeValues[section.field.slug] ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent w-24 ' :  ' bg-white text-pcity border-gray-normal'">
+                            class="inline-flex items-center justify-center w-24 py-1.5 rounded-md text-small transition-colors border"
+                            :class="!attributeValues[section.field.slug] ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent  ' :  '  bg-white text-pcity border-gray-normal'">
                             All
                         </button>
                         <button v-for="opt in getSelectOptions(section.field)" :key="opt.value" type="button"
                             @click="setAttribute(section.field.slug, opt.value)"
-                            class="inline-flex items-center justify-center  py-1.5 rounded-md text-small transition-colors border"
-                            :class="attributeValues[section.field.slug] === opt.value ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent  ' : 'w-24 bg-white text-pcity border-gray-normal'">
+                            class="inline-flex items-center justify-center w-24  py-1.5 rounded-md text-small transition-colors border"
+                            :class="attributeValues[section.field.slug] === opt.value ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent   ' : ' bg-white text-pcity border-gray-normal'">
                             {{ opt.label }}
                         </button>
                     </div>
@@ -1189,11 +1189,11 @@ const handleApplyFilters = () => {
                 <div v-show="isExpanded(section.field.slug)" v-if="(section.field.select_option_style || 'list') === 'block'" class="pb-3 pt-0">
                     <div class="flex flex-wrap gap-2">
                         <button type="button" @click="setAttribute(section.field.slug, '')"
-                            class="inline-flex items-center justify-center  py-1.5 rounded-md text-small transition-colors border"
-                            :class="!attributeValues[section.field.slug] ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent w-25  ' : ' bg-white text-pcity border-gray-normal'">All</button>
+                            class="inline-flex items-center justify-center w-28 py-1.5 rounded-md text-small transition-colors border"
+                            :class="!attributeValues[section.field.slug] ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent   ' : ' bg-white text-pcity border-gray-normal'">All</button>
                         <button v-for="opt in getSelectOptions(section.field)" :key="opt.value" type="button" @click="setAttribute(section.field.slug, opt.value)"
-                            class="inline-flex items-center justify-center  py-1.5 rounded-md text-small transition-colors border"
-                            :class="attributeValues[section.field.slug] === opt.value ?  '  bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent' : 'w-25  bg-white text-pcity border-gray-normal'">{{ opt.label }}</button>
+                            class="inline-flex items-center justify-center w-28  py-1.5 rounded-md text-small transition-colors border"
+                            :class="attributeValues[section.field.slug] === opt.value ?  '  bg-[#FF7262] md:bg-[#0BC47D] text-white border-transparent ' : '  bg-white text-pcity border-gray-normal'">{{ opt.label }}</button>
                     </div>
                 </div>
                 <div v-show="isExpanded(section.field.slug)" v-else class="pb-3 pt-0 max-h-60 overflow-y-auto">
