@@ -43,12 +43,39 @@
         <p v-if="importErrors.length > 5" class="mt-1 text-sm text-amber-600">...and {{ importErrors.length - 5 }} more</p>
       </div>
 
+      <!-- Country & state selection above search (same as Hub) -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Country</label>
+            <select
+              :value="country.id"
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-brand-500"
+              @change="onCountryChange($event)"
+            >
+              <option v-for="c in countries" :key="c.id" :value="c.id">{{ c.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">State</label>
+            <select
+              :value="state.id"
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:focus:border-brand-500"
+              @change="onStateChange($event)"
+            >
+              <option value="">Select a state</option>
+              <option v-for="s in states" :key="s.id" :value="s.id">{{ s.name }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <div class="flex items-center gap-4">
         <div class="flex-1">
           <input
             v-model="search"
             type="text"
-            placeholder="Search cities..."
+            placeholder="Search cities in this state..."
             class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
             @input="handleSearch"
           />
@@ -154,7 +181,10 @@
                 </td>
               </tr>
               <tr v-if="cities.data.length === 0">
-                <td colspan="8" class="px-4 py-1 text-center text-gray-500 dark:text-gray-400">No cities found</td>
+                <td colspan="8" class="px-4 py-12 text-center">
+                  <p class="text-sm font-medium text-gray-600 dark:text-gray-300">No cities in this state</p>
+                  <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">The list is empty. Add a city or select a different country/state above.</p>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -250,6 +280,8 @@ const props = defineProps<{
   country: { id: number; name: string }
   state: { id: number; name: string }
   cities: { data: City[]; links: Array<{ label: string; url: string | null; active: boolean }>; from: number; to: number; total: number }
+  countries: Array<{ id: number; name: string }>
+  states: Array<{ id: number; name: string }>
   filters: { search?: string }
 }>()
 
@@ -292,9 +324,26 @@ onMounted(() => {
   if (flash?.import_errors?.length) toast(`Import completed with ${flash.import_errors.length} error(s)`, 'warning')
 })
 
+// Search is scoped to current country and state (route includes both so results stay under same state)
 const handleSearch = useDebounceFn(() => {
-  router.get(route('admin.locations.cities.index', { country: props.country.id, state: props.state.id }), { search: search.value }, { preserveState: true, preserveScroll: true })
+  router.get(route('admin.locations.cities.index', { country: props.country.id, state: props.state.id }), { search: search.value || undefined }, { preserveState: true, preserveScroll: true })
 }, 300)
+
+const onCountryChange = (e: Event) => {
+  const target = e.target as HTMLSelectElement
+  const countryId = target.value ? Number(target.value) : null
+  if (countryId && countryId !== props.country.id) {
+    router.get(route('admin.locations.cities.hub'), { country_id: countryId })
+  }
+}
+
+const onStateChange = (e: Event) => {
+  const target = e.target as HTMLSelectElement
+  const stateId = target.value ? Number(target.value) : null
+  if (stateId && stateId !== props.state.id) {
+    router.visit(route('admin.locations.cities.index', { country: props.country.id, state: stateId }))
+  }
+}
 
 const toggleCityTop = (city: City) => {
   const newValue = !city.is_top
