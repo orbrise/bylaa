@@ -24,8 +24,13 @@ const emit = defineEmits<{
 // Inject checkout step title if available (provided by Checkout page)
 const checkoutStepTitle = inject<string | null>('checkoutStepTitle', null);
 
-// Get current URL path
+// Get current URL path (with query) and pathname (without query) for route matching
 const currentPath = computed(() => page.url);
+const pathname = computed(() => {
+    const url = page.url;
+    const q = url.indexOf('?');
+    return q >= 0 ? url.slice(0, q) : url;
+});
 
 // Search functionality for MyAds page
 const isMyAdsPage = computed(() => currentPath.value === '/my-account/my-ads');
@@ -61,6 +66,7 @@ onUnmounted(() => {
 
 // Map routes to page titles
 const routeTitleMap: Record<string, string> = {
+    '/listing/filters': 'Filters',
     '/cart': 'Cart',
     '/checkout': 'Contact Information', // Default checkout step (will be overridden by inject if available)
     '/my-account/my-ads': 'My Ads',
@@ -95,14 +101,14 @@ const pageTitle = computed(() => {
         return checkoutStepTitle;
     }
 
-    // Priority 3: Route-based title
-    if (routeTitleMap[currentPath.value]) {
-        return routeTitleMap[currentPath.value];
+    // Priority 3: Route-based title (use pathname to ignore query params)
+    if (routeTitleMap[pathname.value]) {
+        return routeTitleMap[pathname.value];
     }
 
     // Check if path starts with any route (for nested routes)
     for (const [routePath, title] of Object.entries(routeTitleMap)) {
-        if (currentPath.value.startsWith(routePath + '/') || currentPath.value === routePath) {
+        if (pathname.value === routePath || pathname.value.startsWith(routePath + '/')) {
             return title;
         }
     }

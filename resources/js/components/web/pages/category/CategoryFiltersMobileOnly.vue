@@ -1,8 +1,27 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import { router } from '@inertiajs/vue3';
+import { useRoute } from '@/composables/useRoute';
 import SearchFilters from './SearchFilters.vue';
 import NotificationAlertModal from './NotificationAlertModal.vue'
+
+interface CustomFieldOption { id?: number; name: string; }
+interface CategoryCustomField {
+    id: number;
+    name: string;
+    slug: string;
+    type: string;
+    select_option_style?: 'list' | 'block' | null;
+    options?: string[] | CustomFieldOption[];
+    is_required?: boolean;
+    help_text?: string;
+}
+interface Category {
+    id: number;
+    name: string;
+    slug: string;
+}
 
 interface Props {
     resultsCount?: number;
@@ -16,9 +35,19 @@ interface Props {
     locationSlug?: string;
     /** User has active premium subscription (instant alerts + hide upgrade box) */
     isPremium?: boolean;
+    /** Category for filters (when viewing a category listing) */
+    category?: Category | null;
+    /** Custom fields for category filters */
+    customFields?: CategoryCustomField[];
+    /** Car companies for vehicle category filters */
+    carCompanies?: CustomFieldOption[];
+    /** Initial filter values from current URL */
+    initialFilters?: Record<string, unknown>;
 }
 
-const { isMobile } = useDeviceDetection();
+const { route } = useRoute();
+/** 768px: mobile = navigate to filters page, tablet/desktop = modal */
+const { isMobile } = useDeviceDetection(768);
 
 const props = withDefaults(defineProps<Props>(), {
     resultsCount: 0,
@@ -27,6 +56,10 @@ const props = withDefaults(defineProps<Props>(), {
     categorySlug: undefined,
     locationSlug: undefined,
     isPremium: false,
+    category: null,
+    customFields: () => [],
+    carCompanies: () => [],
+    initialFilters: () => ({}),
 });
 
 const showAlertModal = ref(false);
@@ -65,9 +98,72 @@ const selectView = (type: ViewType) => {
     emit('view-change', type);
 };
 
+function buildFiltersPageUrl(): string {
+    const params = new URLSearchParams();
+    if (props.categorySlug) params.set('category', props.categorySlug);
+    if (props.locationSlug) params.set('location', props.locationSlug);
+    const filters = props.initialFilters ?? {};
+    if (filters.price_min !== undefined && filters.price_min !== '' && filters.price_min !== null) {
+        params.set('price_min', String(filters.price_min));
+    }
+    if (filters.price_max !== undefined && filters.price_max !== '' && filters.price_max !== null) {
+        params.set('price_max', String(filters.price_max));
+    }
+    if (filters.with_picture === true) {
+        params.set('with_picture', '1');
+    }
+    for (const [key, value] of Object.entries(filters)) {
+        if (key === 'price_min' || key === 'price_max' || key === 'with_picture') continue;
+        if (value !== undefined && value !== '' && value !== null && value !== 'all') {
+            params.set(key, String(value));
+        }
+    }
+    const query = params.toString();
+    return query ? `${route('listing.filters')}?${query}` : route('listing.filters');
+}
+
 const openFilters = () => {
-    showFiltersModal.value = true;
+    if (isMobile.value) {
+        router.visit(buildFiltersPageUrl(), { preserveState: false });
+    } else {
+        showFiltersModal.value = true;
+    }
 };
+
+/** Build listing URL with filters (for modal apply on tablet/desktop) */
+function buildListingUrl(filters: Record<string, unknown>): string {
+    const catSlug = props.categorySlug ?? '';
+    const locSlug = props.locationSlug ?? '';
+    const path = catSlug && locSlug
+        ? `/${catSlug}/${locSlug}`
+        : (catSlug || locSlug)
+            ? `/${catSlug || locSlug}`
+            : '/ads';
+    const params = new URLSearchParams();
+    if (filters.price_min !== undefined && filters.price_min !== '' && filters.price_min !== null) {
+        params.set('price_min', String(filters.price_min));
+    }
+    if (filters.price_max !== undefined && filters.price_max !== '' && filters.price_max !== null) {
+        params.set('price_max', String(filters.price_max));
+    }
+    if (filters.with_picture === true) {
+        params.set('with_picture', '1');
+    }
+    for (const [key, value] of Object.entries(filters)) {
+        if (key === 'price_min' || key === 'price_max' || key === 'with_picture') continue;
+        if (value !== undefined && value !== '' && value !== null && value !== 'all') {
+            params.set(key, String(value));
+        }
+    }
+    const query = params.toString();
+    return query ? `${path}?${query}` : path;
+}
+
+function handleApplyFilters(filters: Record<string, unknown>) {
+    showFiltersModal.value = false;
+    const url = buildListingUrl(filters);
+    router.visit(url, { preserveState: false });
+}
 
 // Feature filter buttons state
 type FeatureFilter = 'all-uae' | 'price-range' | 'years' | 'make-model';
@@ -212,8 +308,15 @@ onMounted(() => {
     <!-- Separator -->
     <div v-if="isMobile" class=" my-3 border border-gray-lightest"> </div>
 
-    <!-- Search Filters Modal -->
-    <SearchFilters v-model="showFiltersModal" />
+    <!-- Search Filters Modal (tablet/desktop only; mobile navigates to full page) -->
+    <SearchFilters
+        v-model="showFiltersModal"
+        :category="category"
+        :custom-fields="customFields"
+        :car-companies="carCompanies"
+        :initial-filters="initialFilters"
+        @apply="handleApplyFilters"
+    />
 
     <!-- Set search alert modal -->
     <NotificationAlertModal
