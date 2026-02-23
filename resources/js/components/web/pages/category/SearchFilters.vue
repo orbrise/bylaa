@@ -447,7 +447,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection('price')"
                         >
-                            <span :class="{ 'text-gray-400': !priceMin && !priceMax }">
+                            <span :class="{ 'text-black-dark': isExpanded('price'), 'text-gray-400': !isExpanded('price') && !priceMin && !priceMax }">
                                 {{ (priceMin || priceMax) ? priceRangeDisplay : 'Price Range' }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -473,7 +473,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection('mileage')"
                         >
-                            <span :class="{ 'text-gray-400': !mileageMin && !mileageMax }">
+                            <span :class="{ 'text-black-dark': isExpanded('mileage'), 'text-gray-400': !isExpanded('mileage') && !mileageMin && !mileageMax }">
                                 {{ (mileageMin || mileageMax) ? mileageRangeDisplay : 'Mileage Range' }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -511,7 +511,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection('year')"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues['year_from'] && !attributeValues['year_to'] }">
+                            <span :class="{ 'text-black-dark': isExpanded('year'), 'text-gray-400': !isExpanded('year') && !attributeValues['year_from'] && !attributeValues['year_to'] }">
                                 {{ yearRangeDisplay || section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -549,15 +549,15 @@ const handleApplyFilters = () => {
                             </div>
                         </div>
                     </div>
-                    <!-- Engine Capacity & Number of Owners: collapsible number input -->
+                    <!-- Engine Capacity & Number of Owners: collapsible with arrow -->
                     <div v-else-if="section.field.type === 'number' && (section.field.slug === 'engine-capacity' || section.field.slug === 'number-of-owners')" class="border-b border-grey-dark">
                         <button
                             type="button"
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection(section.field.slug)"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
-                                {{ attributeValues[section.field.slug] ?? section.field.name }}
+                            <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
+                                {{ section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
                                 :class="{ 'rotate-180': isExpanded(section.field.slug) }"
@@ -566,13 +566,10 @@ const handleApplyFilters = () => {
                             </svg>
                         </button>
                         <div v-show="isExpanded(section.field.slug)" class="pb-3 pt-0">
-                            <input
-                                :value="attributeValues[section.field.slug] ?? ''"
+                            <input :value="attributeValues[section.field.slug] ?? ''"
                                 @input="setAttribute(section.field.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
-                                type="number"
-                                :placeholder="section.field.help_text || section.field.name"
-                                class="w-full rounded-sm px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none"
-                            />
+                                type="number" :placeholder="section.field.help_text || section.field.name"
+                                class="w-full rounded-sm py-1.5 text-small text-black-dark placeholder-gray-400 border-none outline-none focus:outline-none focus:ring-0 bg-transparent" />
                         </div>
                     </div>
                     <!-- Number: direct input (no accordion) – mileage has dedicated section -->
@@ -603,7 +600,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light  transition-colors"
                             @click="toggleSection(section.field.slug)"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                            <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                                 {{ attributeValues[section.field.slug] || section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -636,7 +633,7 @@ const handleApplyFilters = () => {
                             :disabled="!attributeValues[makeSlug]"
                             @click="toggleSection(section.field.slug)"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                            <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                                 {{ carModelsLoading ? 'Loading...' : (attributeValues[section.field.slug] || (attributeValues[makeSlug] ? section.field.name : `Select ${makeSlug} first`)) }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -668,7 +665,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection(section.field.slug)"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                            <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                                 {{ attributeValues[section.field.slug] || section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -700,7 +697,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection(section.field.slug)"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                            <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                                 {{ attributeValues[section.field.slug] || section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -732,7 +729,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection(section.field.slug)"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                            <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                                 {{ attributeValues[section.field.slug] || section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -765,7 +762,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection(section.field.slug)"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                            <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                                 {{ attributeValues[section.field.slug] || section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -867,25 +864,40 @@ const handleApplyFilters = () => {
         <!-- Mobile order: Condition above Price, then rest of custom fields -->
         <template v-for="section in mobileOrderedSections" :key="section.type === 'price' ? 'standalone-price' : `standalone-${section.field.slug}-${section.field.id}`">
             <!-- Price section -->
-            <div v-if="section.type === 'price'" class="py-3 border-b border-grey-dark">
-                <div class="flex items-center justify-between mb-2">
-                    <label class="block text-nsmall text-black-light">Price Range</label>
-                    <span class="text-nsmall text-blue">{{ priceRangeDisplay }}</span>
-                </div>
-                <div class="relative h-2 mb-3">
-                    <div class="absolute inset-0 bg-gray-200/50 rounded-full" />
-                    <div class="absolute h-2  rounded-full pointer-events-none"
-                        :style="{ left: '0%', right: (100 - priceMaxPercent) + '%' }" />
-                    <input type="range" min="0" :max="PRICE_RANGE_MAX" step="1000"
-                        :value="priceMaxNum" @input="onPriceMaxSliderInput"
-                        class="price-range-input absolute inset-0 w-full h-2 bg-transparent appearance-none cursor-pointer" />
-                </div>
-                <div class="flex w-full items-center gap-2">
-                    <input v-model="priceMin" type="number" min="0" step="1000" placeholder="Min"
-                        class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
-                    <span class="shrink-0 text-small text-gray-500">to</span>
-                    <input v-model="priceMax" type="number" min="0" step="1000" placeholder="Max"
-                        class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
+            <div v-if="section.type === 'price'" class="border-b border-grey-dark">
+                <button
+                    type="button"
+                    class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                    @click="toggleSection('price')"
+                >
+                    <span :class="{ 'text-black-dark': isExpanded('price'), 'text-gray-400': !isExpanded('price') && !priceMin && !priceMax }">
+                        Price Range
+                    </span>
+                    <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                        :class="{ 'rotate-180': isExpanded('price') }"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div v-show="isExpanded('price')" class="pb-3 pt-0">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-nsmall text-blue">{{ priceRangeDisplay }}</span>
+                    </div>
+                    <div class="relative h-2 mb-3">
+                        <div class="absolute inset-0 bg-gray-200/50 rounded-full" />
+                        <div class="absolute h-2  rounded-full pointer-events-none"
+                            :style="{ left: '0%', right: (100 - priceMaxPercent) + '%' }" />
+                        <input type="range" min="0" :max="PRICE_RANGE_MAX" step="1000"
+                            :value="priceMaxNum" @input="onPriceMaxSliderInput"
+                            class="price-range-input absolute inset-0 w-full h-2 bg-transparent appearance-none cursor-pointer" />
+                    </div>
+                    <div class="flex w-full items-center gap-2">
+                        <input v-model="priceMin" type="number" min="0" step="1000" placeholder="Min"
+                            class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
+                        <span class="shrink-0 text-small text-gray-500">to</span>
+                        <input v-model="priceMax" type="number" min="0" step="1000" placeholder="Max"
+                            class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
+                    </div>
                 </div>
             </div>
             <!-- Custom field -->
@@ -904,7 +916,7 @@ const handleApplyFilters = () => {
                             class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                             @click="toggleSection('year')"
                         >
-                            <span :class="{ 'text-gray-400': !attributeValues['year_from'] && !attributeValues['year_to'] }">
+                            <span :class="{ 'text-black-dark': isExpanded('year'), 'text-gray-400': !isExpanded('year') && !attributeValues['year_from'] && !attributeValues['year_to'] }">
                                 {{ yearRangeDisplay || section.field.name }}
                             </span>
                             <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -943,36 +955,51 @@ const handleApplyFilters = () => {
                         </div>
                     </div>
             <!-- Mileage: same as Price (range slider + min/max inputs) -->
-            <div v-else-if="section.field.slug === 'mileage' && section.field.type === 'number'" class="py-3 border-b border-grey-dark">
-                <div class="flex items-center justify-between mb-2">
-                    <label class="block text-nsmall text-black-light">Mileage (KM)</label>
-                    <span class="text-nsmall text-blue">{{ mileageRangeDisplay }}</span>
-                </div>
-                <div class="relative h-2 mb-3">
-                    <div class="absolute inset-0 bg-gray-200/50 rounded-full" />
-                    <div class="absolute h-2  rounded-full pointer-events-none"
-                        :style="{ left: '0%', right: (100 - mileageMaxPercent) + '%' }" />
-                    <input type="range" min="0" :max="MILEAGE_RANGE_MAX" step="1000"
-                        :value="mileageMaxNum" @input="onMileageMaxSliderInput"
-                        class="price-range-input absolute inset-0 w-full h-2 bg-transparent appearance-none cursor-pointer" />
-                </div>
-                <div class="flex w-full items-center gap-2">
-                    <input v-model="mileageMin" type="number" min="0" step="1000" placeholder="Min"
-                        class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
-                    <span class="shrink-0 text-small text-gray-500">to</span>
-                    <input v-model="mileageMax" type="number" min="0" step="1000" placeholder="Max"
-                        class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
+            <div v-else-if="section.field.slug === 'mileage' && section.field.type === 'number'" class="border-b border-grey-dark">
+                <button
+                    type="button"
+                    class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
+                    @click="toggleSection('mileage')"
+                >
+                    <span :class="{ 'text-black-dark': isExpanded('mileage'), 'text-gray-400': !isExpanded('mileage') && !mileageMin && !mileageMax }">
+                        Mileage (KM)
+                    </span>
+                    <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
+                        :class="{ 'rotate-180': isExpanded('mileage') }"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div v-show="isExpanded('mileage')" class="pb-3 pt-0">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-nsmall text-blue">{{ mileageRangeDisplay }}</span>
+                    </div>
+                    <div class="relative h-2 mb-3">
+                        <div class="absolute inset-0 bg-gray-200/50 rounded-full" />
+                        <div class="absolute h-2  rounded-full pointer-events-none"
+                            :style="{ left: '0%', right: (100 - mileageMaxPercent) + '%' }" />
+                        <input type="range" min="0" :max="MILEAGE_RANGE_MAX" step="1000"
+                            :value="mileageMaxNum" @input="onMileageMaxSliderInput"
+                            class="price-range-input absolute inset-0 w-full h-2 bg-transparent appearance-none cursor-pointer" />
+                    </div>
+                    <div class="flex w-full items-center gap-2">
+                        <input v-model="mileageMin" type="number" min="0" step="1000" placeholder="Min"
+                            class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
+                        <span class="shrink-0 text-small text-gray-500">to</span>
+                        <input v-model="mileageMax" type="number" min="0" step="1000" placeholder="Max"
+                            class="flex-1 min-w-0 w-0 rounded px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:outline-none" />
+                    </div>
                 </div>
             </div>
-            <!-- Engine Capacity & Number of Owners: collapsible number input -->
+            <!-- Engine Capacity & Number of Owners: collapsible with arrow -->
             <div v-else-if="section.field.type === 'number' && (section.field.slug === 'engine-capacity' || section.field.slug === 'number-of-owners')" class="border-b border-grey-dark">
                 <button
                     type="button"
                     class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                     @click="toggleSection(section.field.slug)"
                 >
-                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
-                        {{ attributeValues[section.field.slug] ?? section.field.name }}
+                    <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
+                        {{ section.field.name }}
                     </span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
                         :class="{ 'rotate-180': isExpanded(section.field.slug) }"
@@ -980,14 +1007,14 @@ const handleApplyFilters = () => {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                     </svg>
                 </button>
-                <div v-show="isExpanded(section.field.slug)" class="pb-3 pt-0">
+                <div v-show="isExpanded(section.field.slug)" class="pb-1 pt-0">
                     <input :value="attributeValues[section.field.slug] ?? ''"
                         @input="setAttribute(section.field.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
                         type="number" :placeholder="section.field.help_text || section.field.name"
-                        class="w-full rounded-sm px-3 py-1.5 text-small text-black-dark placeholder-gray-400 border border-gray-200 bg-white focus:border-blue-500 focus:outline-none" />
+                        class="w-full rounded-sm  text-small text-black-dark placeholder-gray-400 border-none outline-none focus:outline-none focus:ring-0 bg-transparent" />
                 </div>
             </div>
-            <div v-else-if="section.field.type === 'number'" class="py-3 border-b border-grey-dark">
+            <div v-else-if="section.field.type === 'number'" class="pt-3 pb-1 border-b border-grey-dark">
                 <label class="block text-nsmall text-black-light mb-1.5">{{ section.field.name }}</label>
                 <input :value="attributeValues[section.field.slug] ?? ''"
                     @input="setAttribute(section.field.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
@@ -1003,7 +1030,7 @@ const handleApplyFilters = () => {
             <div v-else-if="section.field.type === 'car_make'" class="border-b border-grey-dark">
                 <button type="button" class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                     @click="toggleSection(section.field.slug)">
-                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                    <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                         {{ attributeValues[section.field.slug] || section.field.name }}
                     </span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -1041,7 +1068,7 @@ const handleApplyFilters = () => {
             <div v-else-if="section.field.slug === 'body-type' && section.field.type === 'select' && section.field.options" class="border-b border-grey-dark">
                 <button type="button" class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                     @click="toggleSection(section.field.slug)">
-                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                    <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                         {{ attributeValues[section.field.slug] || section.field.name }}
                     </span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -1079,7 +1106,7 @@ const handleApplyFilters = () => {
             <div v-else-if="section.field.slug === 'fuel-type' && section.field.type === 'select' && section.field.options" class="border-b border-grey-dark">
                 <button type="button" class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                     @click="toggleSection(section.field.slug)">
-                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                    <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                         {{ attributeValues[section.field.slug] || section.field.name }}
                     </span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -1108,7 +1135,7 @@ const handleApplyFilters = () => {
             <div v-else-if="section.field.slug === 'transmission' && section.field.type === 'select' && section.field.options" class="border-b border-grey-dark">
                 <button type="button" class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                     @click="toggleSection(section.field.slug)">
-                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">
+                    <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">
                         {{ attributeValues[section.field.slug] || section.field.name }}
                     </span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
@@ -1136,7 +1163,7 @@ const handleApplyFilters = () => {
             <div v-else-if="section.field.type === 'car_model'" class="border-b border-grey-dark">
                 <button type="button" class="w-full flex items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     :disabled="!attributeValues[makeSlug]" @click="toggleSection(section.field.slug)">
-                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">{{ carModelsLoading ? 'Loading...' : (attributeValues[section.field.slug] || (attributeValues[makeSlug] ? section.field.name : `Select ${makeSlug} first`)) }}</span>
+                    <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">{{ carModelsLoading ? 'Loading...' : (attributeValues[section.field.slug] || (attributeValues[makeSlug] ? section.field.name : `Select ${makeSlug} first`)) }}</span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" :class="{ 'rotate-180': isExpanded(section.field.slug) }"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -1153,7 +1180,7 @@ const handleApplyFilters = () => {
             <div v-else-if="section.field.type === 'select' && section.field.options && section.field.slug !== 'fuel-type'" class="border-b border-grey-dark">
                 <button type="button" class="w-full flex  items-center justify-between py-3 text-left text-nsmall text-black-light transition-colors"
                     @click="toggleSection(section.field.slug)">
-                    <span :class="{ 'text-gray-400': !attributeValues[section.field.slug] }">{{ attributeValues[section.field.slug] || section.field.name }}</span>
+                    <span :class="{ 'text-black-dark': isExpanded(section.field.slug), 'text-gray-400': !isExpanded(section.field.slug) && !attributeValues[section.field.slug] }">{{ attributeValues[section.field.slug] || section.field.name }}</span>
                     <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" :class="{ 'rotate-180': isExpanded(section.field.slug) }"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
