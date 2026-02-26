@@ -503,7 +503,7 @@ function updateLocationPanelPosition() {
             <div ref="searchWrapRef" class="flex-1 md:pl-2 md:px-1 lg:px-5 relative min-w-0">
                 <input ref="searchInputRef" v-model="searchQuery" type="text" placeholder="I am looking for..."
                     autocomplete="off"
-                    class="w-full h-12 md:h-full px-4 md:px-0 text-small md:text-medium text-gray-700 md:text-gray-400 focus:outline-none placeholder:text-gray-400 border-0  md:bg-transparent rounded-lg md:rounded-none "
+                    class="w-full h-12 md:h-full px-4 md:px-0 text-small md:text-medium xxl:text-normal text-gray-700 md:text-gray-400 focus:outline-none placeholder:text-gray-400 border-0  md:bg-transparent rounded-lg md:rounded-none "
                     @focus="onSearchFocus" />
             </div>
 
@@ -529,7 +529,7 @@ function updateLocationPanelPosition() {
                                     No image
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-small font-medium text-gray-800 truncate">{{ ad.title }}</p>
+                                    <p class="text-small xxl:text-nsmall font-medium   text-gray-800 truncate">{{ ad.title }}</p>
                                     <p v-if="ad.location_text" class="text-xsmall text-gray-500 truncate">
                                         {{ ad.location_text }}
                                         <span v-if="ad.distance_km != null" class="text-gray-600">
@@ -540,8 +540,8 @@ function updateLocationPanelPosition() {
                             </button>
                         </template>
                         <div v-else class="p-8 text-center">
-                            <p class="text-xsmall font-medium text-gray-700 mb-1">No ads found</p>
-                            <p class="text-xsmall text-gray-500">Try adjusting your search or location</p>
+                            <p class="text-xsmall xxl:text-small font-medium text-gray-700 mb-1">No ads found</p>
+                            <p class="text-xsmall xxl:text-small text-gray-500">Try adjusting your search or location</p>
                         </div>
                     </div>
                 </Transition>
@@ -555,7 +555,7 @@ function updateLocationPanelPosition() {
                 <button type="button" @click="isLocationPanelOpen = !isLocationPanelOpen"
                     class="flex items-center gap-2 px-2 text-gray-400 transition-colors min-w-0 flex-1">
                     <img :src="asset('web/images/Location.png')" alt="" class="flex-shrink-0 h-3.5 w-3">
-                    <span class="text-small text-gray-400 truncate ">{{ locationLabel
+                    <span class="text-small xxl:text-normal text-gray-400 truncate ">{{ locationLabel
                     }}</span>
                 </button>
                 <button v-if="locationLabel !== 'Location'" type="button" aria-label="Clear location (show all areas)"
@@ -575,11 +575,11 @@ function updateLocationPanelPosition() {
                                 left: locationPanelPosition.left + 'px',
                                 width: locationPanelPosition.width + 'px',
                             }">
-                            <p class="text-xsmall md:text-small text-gray-600 mb-2">Search ads near a location</p>
+                            <p class="text-xsmall md:text-small xxl:text-nsmall text-gray-600 mb-2">Search ads near a location</p>
                             <input ref="locationSearchInput" type="text" placeholder="Enter city or address..."
-                                class="w-full px-3 py-2 border border-gray-200 rounded text-xsmall md:text-small mb-2 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                                class="w-full px-3 py-2 border border-gray-200 rounded text-xsmall md:text-small xxl:text-nsmall mb-2 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                             <button type="button"
-                                class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xsmall md:text-small text-gray-700 bg-gray-100 hover:bg-gray-200 rounded transition-colors disabled:opacity-50"
+                                class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xsmall md:text-small xxl:text-nsmall text-gray-700 bg-gray-100 hover:bg-gray-200 rounded transition-colors disabled:opacity-50"
                                 :disabled="isLocating || !googlePlaceApiKey" @click="useCurrentLocation">
                                 <span v-if="isLocating">Getting location...</span>
                                 <span v-else>Use my location</span>
@@ -598,7 +598,7 @@ function updateLocationPanelPosition() {
             <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Distance -->
-            <div class="hidden md:flex items-center justify-center px-4  text-small text-gray-400 min-w-[70px]">
+            <div class="hidden md:flex items-center justify-center px-4  text-small xxl:text-normal text-gray-400 min-w-[70px]">
                 {{ distanceText }}
             </div>
 
@@ -619,7 +619,7 @@ function updateLocationPanelPosition() {
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
                 </svg>
-                <span class="hidden md:inline text-lg text-white">Search</span>
+                <span class="hidden md:inline text-nlarge xxl:text-large text-white">Search</span>
             </button>
         </form>
     </div>

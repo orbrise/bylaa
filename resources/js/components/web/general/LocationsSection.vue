@@ -108,7 +108,7 @@ const toggleAccordion = (letter: string) => {
 <template>
     <div class="rounded-lg bg-white py-4" :class="{ 'px-4': padding }">
         <!-- Top Locations -->
-        <h2 class="mb-4  flex items-center   gap-2 text-normal font-medium text-bgc-nav ">
+        <h2 class="mb-4  flex items-center   gap-2 text-normal xxl:text-large font-medium text-bgc-nav ">
             <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="11.5" cy="11.5" r="11.5" fill="#237CCA"/>
                 <path d="M12.5469 9.88965L12.6641 10.1768L12.9727 10.1992L15.7412 10.4043L13.6191 12.1973L13.3818 12.3975L13.4561 12.6992L14.1191 15.3877L11.7637 13.9277L11.5 13.7646L11.2363 13.9277L8.87988 15.3877L9.54395 12.6992L9.61816 12.3975L9.38086 12.1973L7.25781 10.4043L10.0273 10.1992L10.3359 10.1768L10.4531 9.88965L11.5 7.32324L12.5469 9.88965Z" fill="white" stroke="white"/>
@@ -128,14 +128,14 @@ const toggleAccordion = (letter: string) => {
                 v-for="location in topLocations"
                 :key="location.slug || location.name"
                 :href="locationHref(location)"
-                class="text-small text-pcity   hover:underline"
+                class="text-small xxl:text-normal text-pcity   hover:underline"
             >
                 {{ location.name }}
             </Link>
         </div>
 
         <!-- Other Popular Locations -->
-        <h2 class="  mb-2 pt-2 text-normal font-medium text-bgc-nav ">
+        <h2 class="  mb-2 pt-2 text-normal xxl:text-large font-medium text-bgc-nav ">
             Popular Locations
         </h2>
         <hr class="mb-4 text-gray-200 w-full" />
@@ -143,7 +143,7 @@ const toggleAccordion = (letter: string) => {
             <Link
                 v-for="location in otherPopularLocations"
                 :key="location.slug || location.name"
-                class="text-small text-pcity   hover:underline"
+                class="text-small xxl:text-normal text-pcity   hover:underline"
                 :href="locationHref(location)"
             >
                 {{ location.name }}

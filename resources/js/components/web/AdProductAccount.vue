@@ -160,34 +160,31 @@ const processedPackages = computed(() => {
             </div>
 
             <!-- Package List Section -->
-            <div class="grow  space-y-4 md:space-y-8 md:py-2 mt-3 md:mt-0 ">
+            <div class="grow  space-y-4 md:space-y-6 md:py-2 mt-3 md:mt-0 ">
                 <div v-for="(item, idx) in processedPackages" :key="idx"
                     class=" md:border-b border-gray-lightest md:last:border-b">
                     <template v-if="item.isGroup">
                         <div v-for="pkg in item.items" :key="pkg.id"
                             :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4 ', 'flex items-center justify-between ']">
-                            <div class="flex items-center gap-1">
+                            <div class="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 mb-6 md:mb-4">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(pkg)"
-                                    :class="[pkg.type === 'pole' ? 'w-5 h-5  ' : '  w-5 h-5   ' ,'  rounded-full flex items-center justify-center text-white  shrink-0 overflow-hidden']">
+                                    :class="[pkg.type === 'pole' ? 'w-5 h-5' : 'w-5 h-5', 'rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden']">
                                     <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                        class="flex items-center justify-center  w-full h-full  [&>svg]:w-full  [&>svg]:h-full [&>svg]: block [&>svg]:m-auto" />
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)"
-                                        :alt="pkg.title" class="  w-full h-full object-contain" />
-                                    <span v-else class="text-large font-semibold leading-none"
-                                        :class="pkg.type === 'pole' ? 'text-[8px]' : 'text-[10px]'">
+                                        :alt="pkg.title" class="w-full h-full object-contain" />
+                                    <span v-else class="font-semibold leading-none text-small">
                                         {{ firstLetter(pkg.title) }}
                                     </span>
                                 </div>
 
-                                <!-- Title & Duration -->
-                                <div class="flex items-center gap-2">
-                                    <span class="text-small   text-black-dark">{{ pkg.title }}</span>
-                                    <span v-if="pkg.duration"
-                                        class="px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm  uppercase">
-                                        {{ pkg.duration }}
-                                    </span>
-                                </div>
+                                <!-- Title (centered with icon) & Duration (below title) -->
+                                <span class="min-w-0 text-small text-black-dark">{{ pkg.title }}</span>
+                                <span v-if="pkg.duration"
+                                    class="col-start-2 w-fit px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm uppercase">
+                                    {{ pkg.duration }}
+                                </span>
                             </div>
 
                             <div class="flex items-center gap-2">
@@ -207,12 +204,12 @@ const processedPackages = computed(() => {
                     </template>
                     <template v-else>
                         <div class="flex items-center justify-between pb-2 md:pb-4">
-                            <div class="flex items-center gap-2">
+                            <div class="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(item.pkg)"
-                                    class="w-7 h-7  rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
+                                    class="w-6 h-6 rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
                                     <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="processSvgIcon(item.pkg.icon)"
-                                        class="flex items-center justify-center w-full h-full [&>svg]:w-5 [&>svg]:h-5  [&>svg]:block [&>svg]:m-auto" />
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(item.pkg.icon)" :src="packageIconUrl(item.pkg.icon)"
                                         :alt="item.pkg.title" class="w-full h-full object-contain" />
                                     <span v-else class="font-semibold text-[10px] leading-none">
@@ -220,14 +217,12 @@ const processedPackages = computed(() => {
                                     </span>
                                 </div>
 
-                                <!-- Title & Duration -->
-                                <div class="flex flex-col md:flex-row items-start md:items-center gap-1 md:gap-2">
-                                    <span class="text-nsmall text-black-dark">{{ item.pkg.title }}</span>
-                                    <span v-if="item.pkg.duration"
-                                        class="px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm uppercase">
-                                        {{ item.pkg.duration }}
-                                    </span>
-                                </div>
+                                <!-- Title (centered with icon) & Duration (below title) -->
+                                <span class="min-w-0 text-small text-black-dark">{{ item.pkg.title }}</span>
+                                <span v-if="item.pkg.duration"
+                                    class="col-start-2 w-fit px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm uppercase">
+                                    {{ item.pkg.duration }}
+                                </span>
                             </div>
 
                             <div class="flex items-center gap-2">

@@ -179,7 +179,7 @@ function handleImageError(e: Event) {
         </div>
     </div>
 
-    <div class="relative rounded-lg flex flex-col mb-4 transition-all duration-300"
+    <div class="relative rounded-lg flex flex-col my-10 transition-all duration-300"
         :class="[!activePackage ? 'bg-white border border-gray-normal px-3 py-2 md:px-4 md:py-4' : 'bg-white border border-gray-normal p-4']"
         :style="cardStyle">
 

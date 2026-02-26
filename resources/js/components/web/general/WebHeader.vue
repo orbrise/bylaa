@@ -194,15 +194,15 @@ const selectCountry = (country: string) => {
 
                 <!-- Right Side Actions -->
                 <div class="flex items-center gap-5">
-                    <NotificationBellLink size="md" />
+                    <NotificationBellLink size="md" class="hidden md-block" />
                     <CartIconLink size="md" />
 
                     <!-- User Profile (when logged in) -->
                     <div v-if="isLoggedIn" class="relative" ref="userMenuRef">
                         <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
-                            class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium px-2 py-1">
+                            class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium  px-2 py-1">
 
-                            <span class="text-medium hidden  text-gray-700 md:block">{{ userName }}</span>
+                            <span class="text-normal xxl:text-large hidden  text-gray-700 md:block">{{ userName }}</span>
                             <svg class="h-4 w-4 text-gray-700 transition-transform"
                                 :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
@@ -218,7 +218,7 @@ const selectCountry = (country: string) => {
                     <!-- Login Button (when not logged in) -->
                     <div v-else class="flex items-center">
                         <button @click="openLoginModal"
-                            class="flex items-center space-x-2 rounded-md border border-gray-light  px-2 py-1 text-medium  text-black-dark transition-colors hover:bg-gray-50">
+                            class="flex items-center space-x-2 rounded-md border border-gray-light  px-2 py-1 text-medium xxl:text-large  text-black-dark transition-colors hover:bg-gray-50">
                             <svg width="15" height="17" viewBox="0 0 17 17" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
                                 <mask id="path-1-outside-1_225_930" maskUnits="userSpaceOnUse" x="-0.800781"
@@ -241,7 +241,7 @@ const selectCountry = (country: string) => {
                     </div>
 
                     <Link :href="route('post')"
-                        class="group text-medium bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-2 py-1 text-white transition-colors rounded-sm ">
+                        class="group text-normal xxl:text-large    bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-2 py-1 text-white transition-colors rounded-sm ">
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
                             <defs>
                                 <mask id="plus-mask-header">

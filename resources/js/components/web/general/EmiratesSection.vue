@@ -46,7 +46,7 @@ const hasMore = computed(() => emirates.value.length > props.initialShowCount);
 
 <template>
     <div class=" mt-2 rounded-lg bg-white py-4 px-4 ">
-        <h2 class="pb-2 text-normal  font-medium text-bgc-nav ">Top Areas</h2>
+        <h2 class="pb-2 text-normal xxl:text-large  font-medium text-bgc-nav ">Top Areas</h2>
         <hr class="mb-4 text-gray-200" />
 
         <div v-if="loading" class="text-sm text-gray-500 dark:text-gray-400">Loading...</div>
@@ -55,7 +55,7 @@ const hasMore = computed(() => emirates.value.length > props.initialShowCount);
                 <Link
                     v-for="emirate in visibleEmirates"
                     :key="emirate.slug || emirate.name"
-                    class="text-small pb-4  text-pcity hover:underline"
+                    class="text-small xxl:text-normal pb-4  text-pcity hover:underline"
                     :href="emirateHref(emirate)"
                 >
                     {{ emirate.name }}
@@ -64,7 +64,7 @@ const hasMore = computed(() => emirates.value.length > props.initialShowCount);
             <button
                 v-if="hasMore && !showMore"
                 type="button"
-                class="mt-2 text-sm font-medium text-brand-500 hover:text-brand-600 hover:underline"
+                class="mt-2 text-small xxl:text-normal font-medium text-brand-500 hover:text-blue-600 hover:underline"
                 @click="showMore = true"
             >
                 Show more

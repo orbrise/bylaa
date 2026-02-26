@@ -38,10 +38,10 @@ const props = withDefaults(
 
                     <!-- Center - Text Content -->
                     <div class="flex-1 flex flex-col justify-center items-center   ">
-                        <h2 class="text-large font-medium  tracking-wider   text-bgc-nav text-center px-2">
+                        <h2 class="text-large  xxl:text-xlarge font-medium  tracking-wider   text-bgc-nav text-center px-2">
                             Looking to sell or rent your home?
                         </h2>
-                        <p class="text-normal  pt-1.5  text-bgc-nav text-center px-2">
+                        <p class="text-normal xxl:text-large pt-1.5  text-bgc-nav text-center px-2">
                             Reach more buyers or renters
                         </p>
                     </div>
@@ -50,9 +50,9 @@ const props = withDefaults(
                     <div class="w-64 md:w-auto lg:w-auto flex  justify-center lg:justify-end">
                         <Link
                             :href="route('post')"
-                            class="inline-flex items-center justify-center rounded-md gap-2 w-full lg:w-auto lg:mr-6 sm:w-auto px-4 py-2.5 sm:py-3 bg-white border border-gray-300  sm:text-normal  font-medium hover:bg-gray-50 transition-colors"
+                            class="inline-flex items-center justify-center rounded-md gap-2 w-full lg:w-auto lg:mr-6 sm:w-auto px-4 py-2.5 sm:py-3 bg-white border border-gray-300    font-medium hover:bg-gray-50 transition-colors"
                         >
-                            <span class="text-small font-medium text-bgc-nav">Get Started Now</span>
+                            <span class="text-small xxl:text-normal font-medium text-bgc-nav">Get Started Now</span>
                             <svg
                                 class="h-4 w-4 sm:h-5 sm:w-5"
                                 fill="none"

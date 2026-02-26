@@ -123,7 +123,7 @@ const setCurrentIndex = (index: number) => {
                 <!-- Slider Content -->
                 <div class="relative overflow-hidden min-h-[64px]">
                     <div v-for="(update, index) in updates" :key="update.id" v-show="currentIndex === index"
-                        class="flex items-center p-2 rounded-sm border transition-all duration-500" :class="[
+                        class="flex items-center gap-2 p-2 rounded-sm border transition-all duration-500" :class="[
                             update.type === 'security' ? 'border-orange bg-[#FF7262]/10' :
                                 update.type === 'profile' ? 'border-light-purple bg-[#7B7BFF]/10 ' :
                                     update.type === 'safety' ? 'border-light-green bg-[#3AB887]/10' :
@@ -132,7 +132,7 @@ const setCurrentIndex = (index: number) => {
                         ]">
 
                         <!-- Icon Container -->
-                        <div class="h-9 w-9 flex items-center justify-center mr-2 rounded-full" :class="[
+                        <div class="p-1.5 flex items-center justify-center  rounded-full" :class="[
                             update.type === 'security' ? 'bgc-orange' :
                                 update.type === 'profile' ? 'bgc-light-purple' :
                                     update.type === 'safety' ? 'bgc-light-green' :
@@ -153,7 +153,7 @@ const setCurrentIndex = (index: number) => {
 
 
                             <!-- Profile Icon  -->
-                            <svg v-else-if="update.type === 'profile'" width="20" height="20" viewBox="0 0 18 18"
+                            <svg v-else-if="update.type === 'profile'" width="19" height="19" viewBox="0 0 18 18"
                                 fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path
                                     d="M8.9987 9.88802C10.4715 9.88802 11.6654 8.69411 11.6654 7.22135C11.6654 5.74859 10.4715 4.55469 8.9987 4.55469C7.52594 4.55469 6.33203 5.74859 6.33203 7.22135C6.33203 8.69411 7.52594 9.88802 8.9987 9.88802Z"
@@ -167,7 +167,7 @@ const setCurrentIndex = (index: number) => {
                             </svg>
 
                             <!-- Safety Icon -->
-                            <svg v-else-if="update.type === 'safety'" width="22" height="23" viewBox="0 0 22 24"
+                            <svg v-else-if="update.type === 'safety'" width="22" height="22" viewBox="0 0 22 24"
                                 fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path
                                     d="M1 3.8908L10.9049 1L20.8 3.8908V9.8187C20.8 16.0491 16.8125 21.0305 10.9016 23C4.98915 21.031 1 16.048 1 9.81595V3.8908Z"
@@ -182,7 +182,7 @@ const setCurrentIndex = (index: number) => {
 
                             <!-- Notification Icon -->
 
-                            <svg v-else-if="update.type === 'notification'" width="20" height="22" viewBox="0 0 20 24"
+                            <svg v-else-if="update.type === 'notification'" width="20" height="20" viewBox="0 0 20 24"
                                 fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path
                                     d="M17.7778 17.1429V11.2C17.2222 11.3143 16.6667 11.4286 16.1111 11.4286H15.5556V18.2857H4.44444V10.2857C4.44444 7.08571 6.88889 4.57143 10 4.57143C10.1111 3.08571 10.7778 1.82857 11.6667 0.8C11.3333 0.342857 10.6667 0 10 0C8.77778 0 7.77778 1.02857 7.77778 2.28571V2.62857C4.44444 3.65714 2.22222 6.74286 2.22222 10.2857V17.1429L0 19.4286V20.5714H20V19.4286L17.7778 17.1429ZM7.77778 21.7143C7.77778 22.9714 8.77778 24 10 24C11.2222 24 12.2222 22.9714 12.2222 21.7143H7.77778ZM20 5.14286C20 7.31429 18.2222 9.14286 16.1111 9.14286C14 9.14286 12.2222 7.31429 12.2222 5.14286C12.2222 2.97143 14 1.14286 16.1111 1.14286C18.2222 1.14286 20 2.97143 20 5.14286Z"
@@ -221,7 +221,7 @@ const setCurrentIndex = (index: number) => {
 
                         <!-- Badge -->
                         <div v-if="update.badge"
-                            class="absolute top-2 left-8 bg-red-500 text-white text-[7px] font-medium px-1 rounded uppercase">
+                            class="absolute top-2 left-6 bg-red-500 text-white text-[7px] font-medium px-1 rounded uppercase">
                             {{ update.badge }}
                         </div>
                     </div>
