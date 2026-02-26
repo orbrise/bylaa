@@ -23,7 +23,7 @@ watch(() => props.profileImageUrl, () => {
 </script>
 
 <template>
-    <div class="px-6 pt-6 pb-2 text-center  ">
+    <div class=" pt-6 pb-2 text-center  ">
         <!-- Avatar -->
         <div class="flex justify-center mb-4">
             <img

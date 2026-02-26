@@ -124,7 +124,7 @@ const handleGoogleLogin = () => {
 </script>
 
 <template>
-    <div class="w-[75%] md:w-[80%] mx-auto">
+    <div class="w-96 md:w-[80%] mx-auto">
         <div class="space-y-2">
             <!-- Email/Username Field -->
             <div class="relative">
@@ -180,20 +180,20 @@ const handleGoogleLogin = () => {
         <div class=" flex flex-col gap-2 py-1 ">
             <!-- Login Button -->
             <button @click="handleLogin" :disabled="form.processing"
-                class="w-full mx-auto flex justify-center bgc-blue text-white py-2 rounded-sm font-medium text-nsmall hover:bgc-blue transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                class="w-64 md:w-full mx-auto flex justify-center bgc-blue text-white py-2 rounded-sm font-medium text-nsmall hover:bgc-blue transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed">
                 <span v-if="form.processing">Logging in...</span>
                 <span v-else>Log in</span>
             </button>
 
             <!-- Login Without Password Button -->
             <button @click="handleLoginWithoutPassword"
-                class="w-full mx-auto  bgc-grey-lightest text-pcity py-2 rounded-sm text-nsmall hover:bg-gray-200 transition-colors mb-2">
+                class="w-64 md:w-full mx-auto  bgc-grey-lightest text-pcity py-2 rounded-sm text-nsmall hover:bg-gray-200 transition-colors mb-2">
                 Log in without password
             </button>
         </div>
 
         <!-- Separator -->
-        <div class="py-2 flex items-center  w-full mx-auto ">
+        <div class="py-2 flex items-center  w-64 md:w-full mx-auto ">
             <div class="flex-1 border-t-2 border-gray-lightest"></div>
 
             <span class="mx-3 text-small text-black-light bg-white">
@@ -206,7 +206,7 @@ const handleGoogleLogin = () => {
 
         <!-- Google Login Button -->
         <button @click="handleGoogleLogin"
-            class="w-full mx-auto border border-gray-lightest  bgc-white text-black-light py-2 rounded-sm  text-nsmall transition-colors flex items-center justify-center  gap-1.5">
+            class="w-64 md:w-full mx-auto border border-gray-lightest  bgc-white text-black-light py-2 rounded-sm  text-nsmall transition-colors flex items-center justify-center  gap-1.5">
             <img :src="asset('assets/web/images/Google.png')" class="  h-4.5 w-4.5 " alt="Google" />
             <span class="text-center">Continue with Google</span>
         </button>

@@ -419,6 +419,10 @@ class AdService
                 $q->withCount('followers');
             },
             'customFields.customField',
+            'packages' => function ($query) {
+                $query->select('packages.id', 'packages.type', 'packages.title', 'packages.icon', 'packages.ribbon_color', 'packages.slug')
+                    ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'boost_options', 'items_in_list', 'starts_at', 'expires_at');
+            },
         ];
 
         // Eager load wishlist relationship for current user if authenticated

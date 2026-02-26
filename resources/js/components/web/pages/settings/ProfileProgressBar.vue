@@ -23,10 +23,10 @@ const emit = defineEmits<{
 }>();
 
 const progressSteps = computed(() => [
-    { key: 'userInfo', label: 'User Info', completed: props.profileCompletion.steps.userInfo.completed },
-    { key: 'profileImage', label: 'Profile Image', completed: props.profileCompletion.steps.profileImage.completed },
-    { key: 'profileInfo', label: 'Profile Info', completed: props.profileCompletion.steps.profileInfo.completed },
-    { key: 'contactInfo', label: 'Contact Info', completed: props.profileCompletion.steps.contactInfo.completed },
+    { key: 'userInfo', label: 'User Info', completed: props.profileCompletion.steps.userInfo.completed, icon: 'user' },
+    { key: 'profileImage', label: 'Profile Image', completed: props.profileCompletion.steps.profileImage.completed, icon: 'image' },
+    { key: 'profileInfo', label: 'Profile Info', completed: props.profileCompletion.steps.profileInfo.completed, icon: 'document' },
+    { key: 'contactInfo', label: 'Contact Info', completed: props.profileCompletion.steps.contactInfo.completed, icon: 'contact' },
 ]);
 
 const goToStep = (stepKey: string) => {
@@ -67,14 +67,22 @@ const goToStep = (stepKey: string) => {
                     ? 'bg-green-50 text-green-700 hover:bg-green-100'
                     : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
             ]" :title="step.label">
-                <div class="mb-1">
-                    <svg v-if="step.completed" class="w-5 h-5 text-green-600" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                <div class="mb-1" :class="step.completed ? 'text-green-600' : 'text-gray-400'">
+                    <!-- User Info: person -->
+                    <svg v-if="step.icon === 'user'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
-                    <svg v-else class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <!-- Profile Image: camera/image -->
+                    <svg v-else-if="step.icon === 'image'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <!-- Profile Info: document -->
+                    <svg v-else-if="step.icon === 'document'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <!-- Contact Info: phone/mail -->
+                    <svg v-else-if="step.icon === 'contact'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                 </div>
                 <span class="text-[10px] mt-0.5 text-center font-medium">{{ step.label }}</span>

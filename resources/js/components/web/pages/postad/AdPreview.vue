@@ -186,12 +186,12 @@ const detailsList = computed(() => {
                 <div
                     v-for="(image, index) in images"
                     :key="index"
-                    class="min-w-full h-full  relative"
+                    class="min-w-full h-full  relative overflow-hidden "
                 >
                     <img
                         :src="image.url"
                         :alt="previewData.title || 'Ad image'"
-                        class="w-full h-full  object-cover object-center"
+                        class="w-full h-full  object-center bg-cover "
                     />
                 </div>
 

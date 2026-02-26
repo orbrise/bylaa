@@ -165,7 +165,7 @@ const processedPackages = computed(() => {
                     class=" md:border-b border-gray-lightest md:last:border-b">
                     <template v-if="item.isGroup">
                         <div v-for="pkg in item.items" :key="pkg.id"
-                            :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4', 'flex items-center justify-between']">
+                            :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4 ', 'flex items-center justify-between ']">
                             <div class="flex items-center gap-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(pkg)"
@@ -207,7 +207,7 @@ const processedPackages = computed(() => {
                     </template>
                     <template v-else>
                         <div class="flex items-center justify-between pb-2 md:pb-4">
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-2">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(item.pkg)"
                                     class="w-7 h-7  rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
@@ -221,10 +221,10 @@ const processedPackages = computed(() => {
                                 </div>
 
                                 <!-- Title & Duration -->
-                                <div class="flex items-center gap-2">
-                                    <span class="text-nsmall   text-black-dark">{{ item.pkg.title }}</span>
+                                <div class="flex flex-col md:flex-row items-start md:items-center gap-1 md:gap-2">
+                                    <span class="text-nsmall text-black-dark">{{ item.pkg.title }}</span>
                                     <span v-if="item.pkg.duration"
-                                        class="px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm  uppercase">
+                                        class="px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm uppercase">
                                         {{ item.pkg.duration }}
                                     </span>
                                 </div>

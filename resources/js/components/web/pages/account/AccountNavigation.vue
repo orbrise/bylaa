@@ -141,7 +141,7 @@ const formattedWalletBalance = computed(() => {
                 <component :is="(item.title === 'Messages' || item.title === 'Reviews') ? 'button' : Link"
                     :href="(item.title === 'Messages' || item.title === 'Reviews') ? undefined : item.href"
                     @click="handleItemClick(item)"
-                    class="w-full flex gap-2 items-center transition-colors justify-between px-2 md:px-4 py-2 text-left group hover:text-orange cursor-pointer"
+                    class="w-full flex gap-2 items-center transition-colors justify-between  md:px-4 py-2 text-left group hover:text-orange cursor-pointer"
                     :class="isActive(item.href)
                         ? 'text-orange'
                         : 'text-black-light'

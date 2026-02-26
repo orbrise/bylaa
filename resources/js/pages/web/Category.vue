@@ -8,7 +8,7 @@ import SubcategorySection from '@/components/web/pages/subcategory/SubcategorySe
 import SubcategoryCardSection from '@/components/web/pages/subcategory/SubcategoryCardSection.vue';
 import SubcategoryItemsListSection from '@/components/web/pages/subcategory/SubcategoryItemsListSection.vue';
 import SubcategoryMobileNavbar from '@/components/web/pages/subcategory/SubcategoryMobileNavbar.vue';
-import CategoryMobileHeader from '@/components/web/pages/subcategory/CategoryMobileHeader.vue';
+import CategoryMobileHeader from '@/components/web/general/CategoryMobileHeader.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -83,7 +83,7 @@ const pageTitle = computed(() =>
     <Head :title="pageTitle" />
     <WebLayout :mainClass="layoutMainClass" :hide-mobile-header="true">
         <!-- Mobile Category Header - Replaces default header above search bar -->
-        <CategoryMobileHeader :category-name="categoryName" />
+        <CategoryMobileHeader :category-name="categoryName" :back-href="route('home')" />
 
 
 

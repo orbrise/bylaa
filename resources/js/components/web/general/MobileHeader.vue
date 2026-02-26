@@ -117,10 +117,8 @@ const pageTitle = computed(() => {
     return null;
 });
 
-// Check if back button should be shown (show on all pages except home)
-const showBackButton = computed(() => {
-    return currentPath.value !== '/';
-});
+// Check if back button should be shown (always show on mobile)
+const showBackButton = computed(() => true);
 
 // Check if icons should be shown (only on home page, hidden on cart and other pages)
 const showIcons = computed(() => {
@@ -150,36 +148,36 @@ const handleBack = (event: MouseEvent) => {
     <div class="relative" data-mobile-header>
         <!-- Header Bar -->
         <div class="flex h-12 items-center justify-between bg-white">
-            <!-- Left: Back Button or Empty Space -->
-            <div class="flex items-center w-12 justify-start">
+            <!-- Left: Back Button (flush with myboxpd boundary, no gap) -->
+            <div class="-ml-3.5  shrink-0 ">
                 <button v-if="showBackButton" @click="handleBack" type="button"
-                    class="flex items-center justify-center h-8 w-8 text-gray-700 hover:text-gray-900 transition-colors"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center p-0 text-gray-700 hover:text-gray-900 transition-colors"
                     aria-label="Go back">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
             </div>
 
             <!-- Center: Title or Logo -->
-            <div class="flex flex-1 justify-center items-center">
+            <div class="">
                 <h1 v-if="pageTitle" class="text-normal font-medium text-black-dark">
                     {{ pageTitle }}
                 </h1>
-                <Link v-else :href="route('home')" class="flex items-center">
-                    <div class="relative inline-flex items-center overflow-visible">
-                        <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-6 w-auto object-contain" />
+                <Link v-else :href="route('home')" class="">
+                    <div class="mx-auto">
+                        <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-6 shrink-0" />
                     </div>
                 </Link>
             </div>
 
-            <!-- Right: Search Icon (MyAds page), Cart and Notification Icons (home page), or Empty Space -->
-            <div class="flex items-center gap-2 w-12 justify-end">
+            <!-- Right: Search Icon (MyAds page), Cart and Notification Icons (home page) - flush with myboxpd boundary -->
+            <div class="-mr-2.5 flex shrink-0 items-center justify-end ">
                 <!-- Search Icon (only on MyAds page) -->
                 <button v-if="isMyAdsPage" @click="toggleSearch"
-                    class="flex items-center justify-center h-8 w-8 text-gray-600 transition-colors hover:text-gray-900"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center p-0 text-gray-600 transition-colors hover:text-gray-900"
                     aria-label="Search">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -192,9 +190,9 @@ const handleBack = (event: MouseEvent) => {
 
                     <!-- Notification Bell Icon -->
                     <button
-                        class="relative flex items-center justify-center h-8 w-8 text-gray-600 transition-colors hover:text-gray-900"
+                        class="relative flex h-10 w-10 shrink-0 items-center justify-center p-0 text-gray-600 transition-colors hover:text-gray-900"
                         aria-label="Notifications">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>

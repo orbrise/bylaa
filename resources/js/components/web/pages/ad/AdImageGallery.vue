@@ -109,25 +109,25 @@ const resetPan = () => {
 const handleWheel = (event: WheelEvent) => {
     // Only zoom if Ctrl/Cmd key is pressed or in fullscreen mode
     if (!event.ctrlKey && !event.metaKey && !isFullscreen.value) return;
-    
+
     event.preventDefault();
     const delta = event.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP;
     const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomLevel.value + delta));
-    
+
     if (newZoom !== zoomLevel.value) {
         // Zoom towards mouse position
         const rect = (imageContainerRef.value || imageRef.value)?.getBoundingClientRect();
         if (rect) {
             const mouseX = event.clientX - rect.left;
             const mouseY = event.clientY - rect.top;
-            
+
             const zoomChange = newZoom - zoomLevel.value;
             panX.value -= (mouseX - rect.width / 2) * zoomChange * 0.01;
             panY.value -= (mouseY - rect.height / 2) * zoomChange * 0.01;
         }
-        
+
         zoomLevel.value = newZoom;
-        
+
         if (zoomLevel.value === MIN_ZOOM) {
             resetPan();
         }
@@ -172,7 +172,7 @@ const handleTouchEnd = () => {
 
 const handleKeyDown = (event: KeyboardEvent) => {
     if (!isFullscreen.value) return;
-    
+
     if (event.key === '+' || event.key === '=') {
         event.preventDefault();
         zoomIn();
@@ -233,7 +233,7 @@ onUnmounted(() => {
                     <img
                         :src="displayImages[currentImageIndex]"
                         :alt="`Image ${currentImageIndex + 1}`"
-                        class="w-full h-full object-contain"
+                        class="w-full h-full object-cover object-center"
                         draggable="false"
                         @error="onImageError"
                     />
@@ -471,7 +471,7 @@ onUnmounted(() => {
                         </svg>
                     </button>
                 </div>
-                
+
                 <!-- Zoom Level Indicator -->
                 <div
                     v-if="zoomLevel > MIN_ZOOM"

@@ -17,8 +17,8 @@ const handleSwitchToLogin = () => {
 
         <Head title="Register" />
 
-        <div class="min-h-[60vh] flex items-center justify-center  px-4">
-            <div class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8">
+        <div class="min-h-[60vh] flex items-center justify-center pt-6 pb-18 md:px-4">
+            <div class="w-full max-w-md bg-white rounded-3xl md:p-6 ">
                 <div class="text-center mb-6">
                     <h1 class="text-2xl font-semibold text-black-light">Create an account</h1>
                     <p class="text-base text-black-light mt-1">Join for free</p>

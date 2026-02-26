@@ -19,12 +19,14 @@ const props = withDefaults(defineProps<{
     showSearch?: boolean;
     box?: boolean;
     hideMobileHeader?: boolean;
+    hideSearchOnMobile?: boolean;
 }>(), {
     mainClass: ' bgc-white',
     showNavbar: true,
     showSearch: true,
     box: true,
     hideMobileHeader: false,
+    hideSearchOnMobile: false,
 });
 
 const mainClasses = computed(() => props.mainClass);
@@ -112,7 +114,7 @@ const handleNavigate = (tab: string) => {
             <PageLoader />
         </div>
 
-        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" :hide-mobile-header="hideMobileHeader">
+        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" :hide-mobile-header="hideMobileHeader" :hide-search-on-mobile="hideSearchOnMobile">
             <template #mobile-header>
                 <slot name="mobile-header" />
             </template>

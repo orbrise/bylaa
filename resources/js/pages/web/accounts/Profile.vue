@@ -49,7 +49,7 @@ const handleBack = () => {
 <template>
     <WebLayout :show-navbar="false" :show-search="false" :hide-mobile-header="true">
         <!-- Back Button - Top Left (Mobile Only) -->
-        <div v-if="isMobile" class="fixed top-0 left-0 z-50 p-4 md:hidden">
+        <div v-if="isMobile" class="fixed top-0 left-0 z-50 px-2 pt-3 pb-4 md:hidden">
             <button
                 @click="handleBack"
                 class="flex items-center justify-center h-8 w-8 text-black-light transition-color rounded-full "
@@ -61,7 +61,7 @@ const handleBack = () => {
         </div>
 
         <!-- Only show content on mobile devices -->
-        <div v-if="isMobile" class="container mx-auto px-4 pb-20 md:pb-6 pt-6">
+        <div v-if="isMobile" class="container mx-auto  pb-20 md:pb-6 pt-6">
             <div class="grid grid-cols-1 lg:grid-cols-3">
                 <!-- Left Column: User Profile Section -->
                 <div class="lg:col-span-1">

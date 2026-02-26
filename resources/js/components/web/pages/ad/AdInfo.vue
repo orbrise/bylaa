@@ -31,12 +31,12 @@ watch(() => props.isWishlisted, (newValue) => {
 // Toggle wishlist
 const toggleWishlist = async () => {
     if (isLoading.value || !props.ad?.id) return;
-    
+
     isLoading.value = true;
-    
+
     try {
         const response = await axios.post(route('wishlist.toggle', { ad: props.ad.id }));
-        
+
         if (response.data.success) {
             isWishlisted.value = response.data.is_wishlisted;
             toast(response.data.message, 'success');
@@ -198,7 +198,7 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 </script>
 
 <template>
-    <div class=" pt-6 pb-2 bg-white">
+    <div class="hidden md:block pt-6 pb-2 bg-white">
         <!-- Title -->
         <h1 class="text-large md:text-nlarge font-semibold text-black-light mb-2 lg:mb-3">
             {{ ad.title }}
@@ -254,7 +254,7 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
                 </button>
 
 
-                <button 
+                <button
                     @click="toggleWishlist"
                     :disabled="isLoading"
                     class="text-black-light flex items-center gap-1 md:gap-2 hover:opacity-80 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
@@ -323,7 +323,7 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-3">
                 <div v-for="(attrData, key) in highlightAttributes" :key="key" class="flex items-center gap-2">
                     <!-- Icon: from custom field (DB) only; default placeholder when not set -->
-                    <div class="bg-gray-100 p-1.5 rounded-md">
+                    <div class="">
                         <div v-if="getCustomFieldIcon(attrData)" class="w-5 h-5 [&>svg]:w-full [&>svg]:h-full [&>svg]:text-[#445F77]" v-html="getCustomFieldIcon(attrData)" />
                         <svg v-else class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />

@@ -153,8 +153,8 @@ class WebController extends Controller
         // Increment view count
         $ad->incrementViews();
 
-        // Format ad data for frontend with full details
-        $adData = $this->adService->formatAd($ad, true);
+        // Format ad data for frontend with full details (include packages for badges)
+        $adData = $this->adService->formatAd($ad, true, true);
 
         // Format images as simple array of URLs for the gallery
         $adData['images'] = array_map(function ($img) {
@@ -365,7 +365,7 @@ class WebController extends Controller
     {
         try {
             $formatted = $this->adService->formatAd($ad, false, false); // No packages needed
-            
+
             // Get primary image or first image
             $primaryImage = null;
             if (!empty($formatted['images']) && is_array($formatted['images'])) {
@@ -615,10 +615,22 @@ class WebController extends Controller
             ?? ($addr?->street ?? null)
             ?? '';
 
+        // City for display: strip leading numbers, postcodes, street prefixes (e.g. "123", "54000 Lahore", "No. 5 Block A", "Block 5 Lahore")
+        $cityRaw = $addr?->city ?? null;
+        $cityDisplay = $cityRaw;
+        if ($cityDisplay) {
+            $cityDisplay = preg_replace('/^(?:No\.?\s*|#\s*)?[\d\s\-\.\/]+/i', '', $cityDisplay);
+            $cityDisplay = preg_replace('/^Block\s+[\w\-]+\s*/i', '', $cityDisplay);
+            $cityDisplay = trim($cityDisplay);
+            $cityDisplay = $cityDisplay !== '' ? $cityDisplay : null;
+        }
+
         $sellerData = [
             'id' => $seller->id,
             'name' => $seller->name,
             'location' => $location,
+            'city' => $cityDisplay,
+            'country' => $addr?->country?->name ?? null,
             'profilePicture' => $seller->profile_image_url ?? ('https://picsum.photos/seed/' . $seller->id . '/200/200.jpg'),
             'profile_image' => $seller->profile_image,
             'profile_image_url' => $seller->profile_image_url,

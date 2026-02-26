@@ -6,7 +6,7 @@ import PackageAdsSection from '@/components/web/pages/category/PackageAdsSection
 import PostAdCtaSection from '@/components/web/pages/category/PostAdCtaSection.vue';
 import CategoryFilters from '@/components/web/pages/category/CategoryFilters.vue';
 import CategoryFiltersMobileOnly from '@/components/web/pages/category/CategoryFiltersMobileOnly.vue';
-import CategoryMobileHeader from '@/components/web/pages/category/CategoryMobileHeader.vue';
+import CategoryMobileHeader from '@/components/web/general/CategoryMobileHeader.vue';
 import WebBreadcrumb, { type BreadcrumbItem } from '@/components/web/general/WebBreadcrumb.vue';
 import type { ViewType } from '@/components/web/pages/category/CategoryFilters.vue';
 import { computed, ref } from 'vue';
@@ -137,6 +137,21 @@ const categoryName = computed(() => {
         .join(' ');
 });
 
+/** Mobile header: on category page show only category name; on subcategory page show only subcategory name */
+const categoryPathTitle = computed(() => {
+    const crumbs = props.breadcrumbs;
+    if (!crumbs || crumbs.length < 2) return categoryName.value;
+    return crumbs[crumbs.length - 1]?.title ?? categoryName.value;
+});
+
+/** Back button: navigate to parent category when available */
+const categoryBackHref = computed(() => {
+    const crumbs = props.breadcrumbs;
+    if (!crumbs || crumbs.length < 2) return undefined;
+    const parentCrumb = crumbs[crumbs.length - 2];
+    return parentCrumb?.href;
+});
+
 const resultsCount = computed(() => props.resultsCount || 0);
 const viewType = ref<ViewType>('no-image'); // Match desktop CategoryFilters default
 
@@ -187,7 +202,7 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
     </Head>
     <WebLayout :show-search="!isMobile" :hide-mobile-header="true">
         <!-- Mobile Header - Only visible on mobile -->
-        <CategoryMobileHeader v-if="isMobile" :category-name="categoryName" />
+        <CategoryMobileHeader v-if="isMobile" :category-name="categoryPathTitle" :back-href="categoryBackHref" />
 
         <div class="flex ">
             <!-- Sidebar - Full Left Side -->

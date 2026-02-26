@@ -40,11 +40,11 @@ const handleGoogleLogin = () => {
 </script>
 
 <template>
-    <div class=" w-[80%] md:w-full mx-auto">
+    <div class="w-full mx-auto">
 
         <!-- Google Sign-in Button -->
         <button @click="handleGoogleLogin"
-            class=" w-[90%] mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-1.5">
+            class=" w-72 mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-1.5">
             <img :src="asset('assets/web/images/Google.png')" class=" h-4.5 w-4.5 " alt="Google" />
             <span class=" text-center">Continue with Google</span>
         </button>
@@ -147,7 +147,7 @@ const handleGoogleLogin = () => {
 
         <!-- Register Button -->
         <button @click="handleRegister" :disabled="form.processing"
-            class="w-full sm:w-[88%] mx-auto  flex items-center justify-center  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
+            class="md:w-full w-72 mx-auto  flex items-center justify-center  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
             <span v-if="form.processing">Registering...</span>
             <span v-else>Register now</span>
         </button>

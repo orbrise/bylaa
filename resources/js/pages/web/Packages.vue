@@ -110,13 +110,13 @@
                 <!-- Simple Packages (2 in 1 row) -->
                 <div v-if="simplePackages.length > 0" class=" grid gap-4 md:grid-cols-3">
                     <div v-for="pkg in simplePackages" :key="pkg.id"
-                        class="relative rounded-lg p-[1.5px] transition-all"
-                        :style="{ background: getSimplePackageGradient(pkg) }">
+                        class="relative rounded-lg border border-gray-normal p-0 transition-all md:border-0 md:p-[1.5px]"
+                        :style="!isMobile ? { background: getSimplePackageGradient(pkg) } : {}">
                         <div class="h-full rounded-[7px] bg-white dark:bg-white/3">
                             <!-- Mobile: Collapsed Header (Icon, Title, Arrow) -->
                             <button
                                 @click="toggleCard(pkg.id)"
-                                class="md:hidden w-full flex items-center justify-between px-3 py-3"
+                                class="md:hidden w-full flex items-center justify-between px-3 py-2"
                             >
                                 <div class="flex items-center gap-2 flex-1">
                                 <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"

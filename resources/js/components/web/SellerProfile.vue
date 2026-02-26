@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-gray-100/30 p-4 md:p-6" v-if="data">
+    <div class="hidden md:block bg-gray-100/30 p-4 md:p-6" v-if="data">
         <div class="flex flex-col lg:flex-row gap-4 md:gap-6 max-w-7xl mx-auto">
             <!-- Left Card - 35% width -->
             <div class="w-full lg:w-[35%] bg-white rounded-lg shadow-sm p-4 md:p-6">
