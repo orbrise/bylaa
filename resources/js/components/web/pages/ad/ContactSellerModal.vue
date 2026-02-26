@@ -2,23 +2,34 @@
 import { ref, computed, watch } from 'vue';
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
+import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import axios from 'axios';
 
 interface Props {
     open?: boolean;
     sellerName?: string;
     initialMessage?: string;
+    /** Required to send: seller user id (for chat with ad reference). */
+    sellerId?: number;
+    /** Optional: ad id so the message is linked to the ad. */
+    adId?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     open: false,
     sellerName: 'User name',
     initialMessage: '',
+    sellerId: 0,
+    adId: 0,
 });
 
 const emits = defineEmits<{
     'update:open': [value: boolean];
-    'send': [message: string, notify: boolean];
 }>();
+
+const { route } = useRoute();
+const { toast } = useSweetAlert();
 
 const isOpen = computed({
     get: () => props.open,
@@ -27,6 +38,7 @@ const isOpen = computed({
 
 const message = ref('');
 const notify = ref(true);
+const sending = ref(false);
 
 watch(() => [props.open, props.initialMessage], () => {
     if (props.open) {
@@ -44,9 +56,42 @@ const selectSuggestion = (suggestion: string) => {
     message.value = suggestion;
 };
 
-const handleSend = () => {
-    emits('send', message.value, notify.value);
-    isOpen.value = false;
+/** Send message via chat (with ad reference). No chat UI in modal — just form + success toast. */
+const handleSend = async () => {
+    const text = message.value.trim();
+    if (!text) return;
+    if (!props.sellerId) {
+        toast('Cannot send: missing seller.', 'error');
+        return;
+    }
+    if (sending.value) return;
+
+    sending.value = true;
+    try {
+        const startRes = await axios.post<{ success: boolean; conversation?: { id: number }; message?: string }>(
+            route('chat.start'),
+            { user_id: props.sellerId, ad_id: props.adId || null }
+        );
+        if (!startRes.data?.success || !startRes.data.conversation?.id) {
+            toast(startRes.data?.message ?? 'Could not start conversation', 'error');
+            return;
+        }
+        const sendRes = await axios.post<{ success: boolean }>(route('chat.send'), {
+            conversation_id: startRes.data.conversation.id,
+            body: text,
+        });
+        if (sendRes.data?.success) {
+            toast('Message sent', 'success');
+            isOpen.value = false;
+        } else {
+            toast('Failed to send message', 'error');
+        }
+    } catch (err: unknown) {
+        const ax = err as { response?: { data?: { message?: string } } };
+        toast(ax.response?.data?.message ?? 'Failed to send message', 'error');
+    } finally {
+        sending.value = false;
+    }
 };
 </script>
 
@@ -70,7 +115,7 @@ const handleSend = () => {
             <!-- Input Section -->
             <div class="mt-6 relative">
                 <textarea v-model="message" placeholder="Enter a message or choose from our suggestions"
-                    class="w-full h-30 rounded-lg border border-gray-normal p-3 text-xsmall text-black-dark placeholder-gray-400 focus:outline-none resize-none"></textarea>
+                    class="w-full h-30 rounded-lg border border-gray-normal p-3 text-small text-black-dark placeholder-gray-400 focus:outline-none resize-none"></textarea>
                 <div class="absolute bottom-3 right-3">
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="9" cy="9" r="9" fill="#FFB041" />
@@ -85,7 +130,7 @@ const handleSend = () => {
             <!-- Suggestion Chips -->
             <div class="mt-4 flex flex-wrap gap-2">
                 <button v-for="suggestion in suggestions" :key="suggestion" @click="selectSuggestion(suggestion)"
-                    class="rounded-sm border border-blue px-3 py-1.5 text-xxsmall font-medium text-blue  transition-colors">
+                    class="rounded-sm border border-blue px-3 py-1.5 text-small font-medium text-blue  transition-colors">
                     {{ suggestion }}
                 </button>
             </div>
@@ -105,9 +150,9 @@ const handleSend = () => {
             </div>
 
             <!-- Send Button -->
-            <button @click="handleSend"
-                class="mt-6 w-48 mx-auto rounded-md bgc-blue py-1.5 font-semibold text-white transition ">
-                Send
+            <button @click="handleSend" :disabled="sending"
+                class="mt-6 w-48 mx-auto rounded-md bgc-blue py-1.5 font-semibold text-white transition disabled:opacity-70">
+                {{ sending ? 'Sending...' : 'Send' }}
             </button>
 
         </DialogContent>

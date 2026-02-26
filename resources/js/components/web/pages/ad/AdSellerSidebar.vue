@@ -150,34 +150,16 @@ const revealPhone = () => {
 };
 
 const showMoreQuestions = ref(false);
-const sendContactLoading = ref(false);
 const showContactModal = ref(false);
 const contactInitialMessage = ref('');
 
 const openContactModal = (initialMessage = '') => {
-    contactInitialMessage.value = initialMessage;
-    showContactModal.value = true;
-};
-
-const handleContactSend = async (message: string, notify: boolean) => {
     if (!isLoggedIn.value) {
         openLoginModal();
         return;
     }
-    if (!props.seller?.id || !props.adId) return;
-    sendContactLoading.value = true;
-    try {
-        const res = await axios.post(route('ad.contact-seller', { ad: props.adId }), { message, notify });
-        if (res.data?.success) {
-            toast('Your message sent to seller!', 'success');
-        } else {
-            toast(res.data?.message || 'Failed to send message', 'error');
-        }
-    } catch (err: any) {
-        toast(err.response?.data?.message || 'Failed to send message', 'error');
-    } finally {
-        sendContactLoading.value = false;
-    }
+    contactInitialMessage.value = initialMessage;
+    showContactModal.value = true;
 };
 
 const emits = defineEmits<{
@@ -483,9 +465,9 @@ const bottomSectionClass = computed(() => {
                     <!-- Quick Questions: open contact modal with question text instead of sending directly -->
                     <QuickQuestions @send="openContactModal" />
 
-                    <!-- Shared contact modal -->
+                    <!-- Contact modal: input + quick messages, sends chat message and shows success toast (no full chat in modal) -->
                     <ContactSellerModal v-model:open="showContactModal" :seller-name="seller?.name"
-                        :initial-message="contactInitialMessage" @send="handleContactSend" />
+                        :seller-id="seller?.id ?? 0" :ad-id="adId" :initial-message="contactInitialMessage" />
 
                     <!-- Show More Button -->
                     <!-- <button @click="showMoreQuestions = !showMoreQuestions"

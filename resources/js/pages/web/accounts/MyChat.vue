@@ -1,178 +1,850 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
-import { Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Head, usePage, router } from '@inertiajs/vue3';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import ChatThread from '@/components/web/pages/ad/ChatThread.vue';
+import type { ChatConversation, ChatMessage } from '@/types/chat';
+import axios from 'axios';
+
+const { route } = useRoute();
+const { toast, confirm: sweetConfirm } = useSweetAlert();
+const page = usePage();
+const currentUserId = computed(() => (page.props.auth?.user as { id?: number })?.id ?? 0);
 
 const activeTab = ref('messages');
-const selectedMessage = ref(null);
+const searchQuery = ref('');
+const conversations = ref<Array<{
+    id: number;
+    ad_id: number | null;
+    ad: { id: number; title: string; slug: string } | null;
+    other_user: { id: number; name: string; profile_image_url?: string | null };
+    last_message: { id: number; body: string | null; type: string; sender_id: number; created_at: string } | null;
+    last_message_at: string | null;
+    is_starred: boolean;
+    is_archived: boolean;
+    is_deleted?: boolean;
+    unread_count: number;
+}>>([]);
+const selectedId = ref<number | null>(null);
+const selectedConversation = ref<ChatConversation | null>(null);
+const loadingList = ref(false);
+const loadingThread = ref(false);
+const showMediaGallery = ref(false);
+const mediaItems = ref<Array<{ id: number; url: string; is_sneak: boolean; viewed_at?: string | null }>>([]);
+const allMediaItems = ref<Array<{ id: number; url: string; is_sneak: boolean; viewed_at?: string | null; conversation_id: number }>>([]);
+const loadingAllMedia = ref(false);
+const sendingMediaUrl = ref<string | null>(null);
+const showMoreOptionsMenu = ref(false);
+const showContextMenu = ref(false);
+const contextMenuConversation = ref<typeof conversations.value[0] | null>(null);
+const longPressTimer = ref<ReturnType<typeof setTimeout> | null>(null);
+const preventNextClick = ref(false);
+let echoChannel: { listen: (e: string, cb: (d: unknown) => void) => void; stopListening: (e: string) => void } | null = null;
+let userChannel: { stopListening: (e: string) => void } | null = null;
 
 const tabs = [
-    { id: 'messages', label: 'Messages', icon: 'chat' },
-    { id: 'starred', label: 'Starred', icon: 'star' },
-    { id: 'archived', label: 'Archived', icon: 'folder' },
-    { id: 'deleted', label: 'Deleted', icon: 'trash' },
-    { id: 'media', label: 'Media', icon: 'image' },
-    { id: 'more', label: 'More', icon: 'menu' },
+    { id: 'messages', label: 'Messages', icon: 'chat', filter: null },
+    { id: 'starred', label: 'Starred', icon: 'star', filter: 'starred' },
+    { id: 'archived', label: 'Archived', icon: 'folder', filter: 'archived' },
+    { id: 'deleted', label: 'Deleted', icon: 'trash', filter: 'deleted' },
+    { id: 'media', label: 'Media', icon: 'image', filter: null },
+    { id: 'more', label: 'More', icon: 'menu', filter: null },
 ];
+
+const apiFilter = computed(() => {
+    const t = tabs.find((x) => x.id === activeTab.value);
+    if (activeTab.value === 'media') return null;
+    return t?.filter ?? null;
+});
+
+/** Patch a conversation in the list in place (no reload). Used when socket delivers new message. */
+function patchConversationInList(
+    conversationId: number,
+    updates: Partial<{
+        last_message: typeof conversations.value[0]['last_message'];
+        last_message_at: string | null;
+        unread_count: number;
+    }>,
+    incrementUnread = false
+) {
+    const c = conversations.value.find((x) => x.id === conversationId);
+    if (!c) return;
+    if (updates.last_message != null) c.last_message = updates.last_message;
+    if (updates.last_message_at != null) c.last_message_at = updates.last_message_at;
+    if (updates.unread_count != null) c.unread_count = updates.unread_count;
+    if (incrementUnread) c.unread_count = (c.unread_count || 0) + 1;
+    // Move to top by reordering (same list, just re-sort by last_message_at)
+    conversations.value.sort((a, b) => {
+        const ta = a.last_message_at ? new Date(a.last_message_at).getTime() : 0;
+        const tb = b.last_message_at ? new Date(b.last_message_at).getTime() : 0;
+        return tb - ta;
+    });
+}
+
+/** Messages for the thread in chronological order (oldest first, latest last). */
+const sortedThreadMessages = computed(() => {
+    const conv = selectedConversation.value;
+    if (!conv?.messages?.length) return [];
+    return [...conv.messages].sort(
+        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    );
+});
+
+async function loadConversations(silent = false) {
+    if (!silent) loadingList.value = true;
+    try {
+        const filter = apiFilter.value ? `?filter=${apiFilter.value}` : '';
+        const url = route('chat.conversations.index') + filter;
+        const { data } = await axios.get<{ data: typeof conversations.value }>(url);
+        conversations.value = data.data ?? [];
+    } catch {
+        if (!silent) conversations.value = [];
+    } finally {
+        if (!silent) loadingList.value = false;
+    }
+}
+
+async function loadAllMedia() {
+    loadingAllMedia.value = true;
+    try {
+        const { data } = await axios.get<{ data: typeof allMediaItems.value }>(route('chat.media'));
+        allMediaItems.value = data.data ?? [];
+    } catch {
+        allMediaItems.value = [];
+    } finally {
+        loadingAllMedia.value = false;
+    }
+}
+
+async function selectConversation(id: number) {
+    if (selectedId.value === id) return;
+    selectedId.value = id;
+    selectedConversation.value = null;
+    showMediaGallery.value = false;
+    loadingThread.value = true;
+    try {
+        const { data } = await axios.get<{ success: boolean; conversation?: ChatConversation }>(
+            route('chat.conversations.show', { id })
+        );
+        if (data.success && data.conversation) {
+            selectedConversation.value = data.conversation;
+            subscribeEcho(id);
+            // Refresh list in background so new chat appears without blink
+            loadConversations(true);
+        }
+    } catch {
+        selectedId.value = null;
+    } finally {
+        loadingThread.value = false;
+    }
+}
+
+function subscribeEcho(conversationId: number, retryCount = 0) {
+    try {
+        const Echo = (window as unknown as { Echo?: { private: (ch: string) => { listen: (e: string, cb: (d: unknown) => void) => void; stopListening: (e: string) => void } } }).Echo;
+        if (!Echo) {
+            if (retryCount < 10) setTimeout(() => subscribeEcho(conversationId, retryCount + 1), 300);
+            return;
+        }
+        if (!selectedConversation.value) return;
+        echoChannel?.stopListening?.('message.sent');
+        echoChannel?.stopListening?.('message.read');
+        echoChannel = Echo.private(`conversation.${conversationId}`);
+        echoChannel.listen('.message.sent', (payload: unknown) => {
+            const data = payload as { message?: ChatMessage & { conversation_id?: number } };
+            const msg = data.message;
+            if (msg) {
+                if (selectedConversation.value && selectedConversation.value.id === conversationId) {
+                    const existing = selectedConversation.value.messages.find((m) => m.id === msg.id);
+                    if (existing) {
+                        Object.assign(existing, msg);
+                    } else {
+                        selectedConversation.value.messages.push(msg);
+                    }
+                }
+                // Update list in place: last message and time for this conversation (no reload)
+                patchConversationInList(conversationId, {
+                    last_message: { id: msg.id, body: msg.body ?? null, type: msg.type, sender_id: msg.sender_id, created_at: msg.created_at },
+                    last_message_at: msg.created_at,
+                });
+            }
+        });
+        echoChannel.listen('.message.read', (payload: unknown) => {
+            const data = payload as { message_ids?: number[]; read_at?: string };
+            const ids = data.message_ids ?? [];
+            const readAt = data.read_at ?? null;
+            if (!readAt || !ids.length || !selectedConversation.value || selectedConversation.value.id !== conversationId) return;
+            for (const m of selectedConversation.value.messages) {
+                if (ids.includes(m.id)) (m as { read_at?: string | null }).read_at = readAt;
+            }
+        });
+    } catch {
+        if (retryCount < 10) setTimeout(() => subscribeEcho(conversationId, retryCount + 1), 300);
+    }
+}
+
+async function sendText(body: string) {
+    if (!selectedConversation.value) return;
+    try {
+        const { data } = await axios.post<{ success: boolean; message?: ChatMessage }>(route('chat.send'), {
+            conversation_id: selectedConversation.value.id,
+            body,
+        });
+        if (data.success && data.message) {
+            if (!selectedConversation.value.messages.find((m) => m.id === data.message!.id)) {
+                selectedConversation.value.messages.push(data.message);
+            }
+        }
+    } catch {
+        //
+    }
+}
+
+async function sendMedia(files: File[], sneak: boolean) {
+    if (!selectedConversation.value || !files.length) return;
+    const form = new FormData();
+    form.append('conversation_id', String(selectedConversation.value.id));
+    form.append('sneak', sneak ? '1' : '0');
+    files.forEach((f) => form.append('images[]', f));
+    try {
+        const { data } = await axios.post<{ success: boolean; message?: ChatMessage }>(route('chat.send-media'), form, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        if (data.success && data.message && selectedConversation.value) {
+            if (!selectedConversation.value.messages.find((m) => m.id === data.message!.id)) {
+                selectedConversation.value.messages.push(data.message);
+            }
+        }
+    } catch {
+        //
+    }
+}
+
+async function markSneakViewed(mediaId: number) {
+    try {
+        await axios.post(route('chat.sneak-viewed'), { media_id: mediaId });
+        if (selectedConversation.value) {
+            for (const msg of selectedConversation.value.messages) {
+                const m = msg.media.find((x) => x.id === mediaId);
+                if (m) {
+                    m.viewed_at = new Date().toISOString();
+                    break;
+                }
+            }
+        }
+    } catch {
+        //
+    }
+}
+
+async function toggleStarred() {
+    if (!selectedConversation.value) return;
+    try {
+        const { data } = await axios.post<{ success: boolean; is_starred: boolean }>(
+            route('chat.conversations.starred', { id: selectedConversation.value.id })
+        );
+        if (data.success) {
+            selectedConversation.value.is_starred = data.is_starred;
+            const c = conversations.value.find((x) => x.id === selectedConversation.value!.id);
+            if (c) c.is_starred = data.is_starred;
+            toast(data.is_starred ? 'Marked as favorite' : 'Removed from favorites', 'success');
+        }
+    } catch {
+        toast('Could not update favorite', 'error');
+    }
+}
+
+async function toggleArchived() {
+    if (!selectedConversation.value) return;
+    try {
+        const { data } = await axios.post<{ success: boolean; is_archived: boolean }>(
+            route('chat.conversations.archived', { id: selectedConversation.value.id })
+        );
+        if (data.success) {
+            selectedConversation.value.is_archived = data.is_archived;
+            const c = conversations.value.find((x) => x.id === selectedConversation.value!.id);
+            if (c) c.is_archived = data.is_archived;
+            selectedId.value = null;
+            selectedConversation.value = null;
+            loadConversations();
+            toast(data.is_archived ? 'Chat archived' : 'Chat unarchived', 'success');
+        }
+    } catch {
+        toast('Could not update archive', 'error');
+    }
+}
+
+async function toggleDeleted() {
+    if (!selectedConversation.value) return;
+    const isRestore = selectedConversation.value.is_deleted;
+    const msg = isRestore
+        ? 'Restore this chat? It will appear back in your messages.'
+        : 'Move this chat to trash? You can restore it later from the Deleted tab.';
+    const { isConfirmed } = await sweetConfirm(msg, isRestore ? 'Restore chat?' : 'Move to trash?');
+    if (!isConfirmed) return;
+    try {
+        const { data } = await axios.post<{ success: boolean; is_deleted: boolean }>(
+            route('chat.conversations.deleted', { id: selectedConversation.value.id })
+        );
+        if (data.success) {
+            if (selectedConversation.value) selectedConversation.value.is_deleted = data.is_deleted;
+            const c = conversations.value.find((x) => x.id === selectedConversation.value!.id);
+            if (c) c.is_deleted = data.is_deleted;
+            selectedId.value = null;
+            selectedConversation.value = null;
+            loadConversations();
+            toast(data.is_deleted ? 'Chat moved to trash' : 'Chat restored', 'success');
+        }
+    } catch {
+        toast('Could not update', 'error');
+    }
+}
+
+async function loadMediaGallery() {
+    if (!selectedConversation.value) return;
+    try {
+        const { data } = await axios.get<{ data: typeof mediaItems.value }>(
+            route('chat.conversations.media', { id: selectedConversation.value.id })
+        );
+        mediaItems.value = (data.data ?? []).map((m: { id: number; url: string; is_sneak: boolean; viewed_at?: string | null }) => ({
+            id: m.id,
+            url: m.url,
+            is_sneak: m.is_sneak,
+            viewed_at: m.viewed_at,
+        }));
+        showMediaGallery.value = true;
+    } catch {
+        mediaItems.value = [];
+    }
+}
+
+function fullMediaUrl(url: string): string {
+    if (typeof window === 'undefined') return url;
+    return url.startsWith('http') ? url : `${window.location.origin}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
+async function sendMediaFromGallery(mediaUrl: string) {
+    if (!selectedConversation.value) {
+        toast('Open a conversation first (Messages tab), then select an image to send.', 'info');
+        return;
+    }
+    const url = fullMediaUrl(mediaUrl);
+    sendingMediaUrl.value = mediaUrl;
+    try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('Failed to load image');
+        const blob = await res.blob();
+        const file = new File([blob], 'image.jpg', { type: blob.type || 'image/jpeg' });
+        await sendMedia([file], false);
+        toast('Image sent', 'success');
+    } catch {
+        toast('Could not send this image. Try uploading from the chat instead.', 'error');
+    } finally {
+        sendingMediaUrl.value = null;
+    }
+}
+
+const filteredConversations = computed(() => {
+    let list = conversations.value;
+    const q = searchQuery.value.trim().toLowerCase();
+    if (q) list = list.filter((c) => c.other_user.name.toLowerCase().includes(q));
+    return list;
+});
+
+const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
+function avatarUrl(u: { profile_image_url?: string | null }) {
+    if (!u?.profile_image_url) return placeholderAvatar;
+    const url = u.profile_image_url;
+    return url.startsWith('http') ? url : `${typeof window !== 'undefined' ? window.location.origin : ''}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
+function formatPreview(body: string | null): string {
+    if (!body) return '📷 Photo';
+    return body.length > 50 ? body.slice(0, 50) + '…' : body;
+}
+
+function shortAdTitle(title: string, maxLen = 36): string {
+    if (!title) return '';
+    return title.length > maxLen ? title.slice(0, maxLen) + '…' : title;
+}
+
+function formatTime(iso: string | null): string {
+    if (!iso) return '';
+    try {
+        const d = new Date(iso);
+        const now = new Date();
+        const isToday = d.toDateString() === now.toDateString();
+        if (isToday) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    } catch {
+        return '';
+    }
+}
+
+function openContextMenu(c: typeof conversations.value[0]) {
+    contextMenuConversation.value = c;
+    showContextMenu.value = true;
+}
+
+function closeContextMenu() {
+    showContextMenu.value = false;
+    contextMenuConversation.value = null;
+}
+
+function onRowPointerDown(c: typeof conversations.value[0], e?: MouseEvent | TouchEvent) {
+    longPressTimer.value = setTimeout(() => {
+        longPressTimer.value = null;
+        preventNextClick.value = true;
+        if (e?.preventDefault) e.preventDefault();
+        openContextMenu(c);
+    }, 500);
+}
+
+function onRowPointerUp() {
+    if (longPressTimer.value) {
+        clearTimeout(longPressTimer.value);
+        longPressTimer.value = null;
+    }
+}
+
+function onRowClick(c: typeof conversations.value[0]) {
+    if (preventNextClick.value) {
+        preventNextClick.value = false;
+        return;
+    }
+    selectConversation(c.id);
+}
+
+async function contextMarkFavorite() {
+    const c = contextMenuConversation.value;
+    if (!c) return;
+    closeContextMenu();
+    try {
+        const { data } = await axios.post<{ success: boolean; is_starred: boolean }>(route('chat.conversations.starred', { id: c.id }));
+        if (data.success) {
+            const item = conversations.value.find((x) => x.id === c.id);
+            if (item) item.is_starred = data.is_starred;
+            if (selectedConversation.value?.id === c.id) selectedConversation.value.is_starred = data.is_starred;
+            toast(data.is_starred ? 'Marked as favorite' : 'Removed from favorites', 'success');
+        }
+    } catch {
+        toast('Could not update favorite', 'error');
+    }
+}
+
+async function contextArchive() {
+    const c = contextMenuConversation.value;
+    if (!c) return;
+    closeContextMenu();
+    try {
+        const { data } = await axios.post<{ success: boolean; is_archived: boolean }>(route('chat.conversations.archived', { id: c.id }));
+        if (data.success) {
+            const item = conversations.value.find((x) => x.id === c.id);
+            if (item) item.is_archived = data.is_archived;
+            if (selectedId.value === c.id) {
+                selectedId.value = null;
+                selectedConversation.value = null;
+            }
+            loadConversations();
+            toast(data.is_archived ? 'Chat archived' : 'Chat unarchived', 'success');
+        }
+    } catch {
+        toast('Could not update archive', 'error');
+    }
+}
+
+async function contextDelete() {
+    const c = contextMenuConversation.value;
+    if (!c) return;
+    closeContextMenu();
+    const isRestore = c.is_deleted;
+    const msg = isRestore
+        ? 'Restore this chat? It will appear back in your messages.'
+        : 'Move this chat to trash? You can restore it later from the Deleted tab.';
+    const { isConfirmed } = await sweetConfirm(msg, isRestore ? 'Restore chat?' : 'Move to trash?');
+    if (!isConfirmed) return;
+    try {
+        const { data } = await axios.post<{ success: boolean; is_deleted: boolean }>(route('chat.conversations.deleted', { id: c.id }));
+        if (data.success) {
+            const item = conversations.value.find((x) => x.id === c.id);
+            if (item) item.is_deleted = data.is_deleted;
+            if (selectedId.value === c.id) {
+                selectedId.value = null;
+                selectedConversation.value = null;
+            }
+            loadConversations();
+            toast(data.is_deleted ? 'Chat moved to trash' : 'Chat restored', 'success');
+        }
+    } catch {
+        toast('Could not update', 'error');
+    }
+}
+
+watch(activeTab, (tab) => {
+    loadConversations();
+    if (tab === 'media') loadAllMedia();
+});
+watch(selectedId, (id) => {
+    if (!id && echoChannel) {
+        try {
+            echoChannel.stopListening('message.sent');
+            echoChannel.stopListening('message.read');
+        } catch {
+            //
+        }
+        echoChannel = null;
+    }
+    // Keep URL in sync so refresh reopens the same chat
+    if (typeof window === 'undefined') return;
+    const base = route('my-account.messages').split('?')[0];
+    const want = id ? `${base}?conversation=${id}` : base;
+    const cur = window.location.pathname + (window.location.search || '');
+    if (cur !== want) {
+        router.get(want, {}, { preserveState: true, preserveScroll: true });
+    }
+});
+
+function subscribeUserChannel(retryCount = 0) {
+    const userId = currentUserId.value;
+    if (!userId || typeof window === 'undefined') return;
+    const Echo = (window as unknown as { Echo?: { private: (ch: string) => { listen: (e: string, cb: (d: unknown) => void) => void; stopListening: (e: string) => void } } }).Echo;
+    if (!Echo) {
+        if (retryCount < 15) setTimeout(() => subscribeUserChannel(retryCount + 1), 300);
+        return;
+    }
+    try {
+        userChannel?.stopListening?.('.ChatMessageReceived');
+        userChannel?.stopListening?.('.ConversationListUpdated');
+        const ch = Echo.private(`App.Models.User.${userId}`);
+        ch.listen('.ConversationListUpdated', () => {
+            loadConversations(true);
+        });
+        ch.listen('.ChatMessageReceived', (payload: unknown) => {
+            const data = payload as { data?: { conversation_id?: number; body?: string | null; type?: string; sender_id?: number; created_at?: string } };
+            const d = data?.data;
+            if (!d?.conversation_id) return;
+            const conversationId = d.conversation_id;
+            const isCurrentConversation = selectedId.value === conversationId;
+            const lastMessage = {
+                id: 0,
+                body: d.body ?? null,
+                type: d.type ?? 'text',
+                sender_id: d.sender_id ?? 0,
+                created_at: d.created_at ?? new Date().toISOString(),
+            };
+            const conv = conversations.value.find((x) => x.id === conversationId);
+            if (conv) {
+                patchConversationInList(conversationId, {
+                    last_message: lastMessage,
+                    last_message_at: d.created_at ?? lastMessage.created_at,
+                }, !isCurrentConversation);
+            } else {
+                loadConversations(true);
+            }
+        });
+        userChannel = ch;
+    } catch {
+        //
+    }
+}
+
+function onVisibilityChange() {
+    if (typeof document !== 'undefined' && !document.hidden) {
+        loadConversations(true);
+    }
+}
+
+onMounted(() => {
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const conversationId = params?.get('conversation');
+    const id = conversationId ? parseInt(conversationId, 10) : NaN;
+    if (Number.isInteger(id) && id > 0) {
+        selectConversation(id);
+    }
+    subscribeUserChannel();
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+});
+
+onUnmounted(() => {
+    if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
+    if (userChannel) {
+        try {
+            userChannel.stopListening('.ChatMessageReceived');
+            userChannel.stopListening('.ConversationListUpdated');
+        } catch {
+            //
+        }
+        userChannel = null;
+    }
+});
+
+loadConversations();
 </script>
 
 <template>
-
     <Head title="Messages" />
-    <WebLayout main-class="flex-1 min-w-0 bgc-main" :show-navbar="false" :show-search="false">
-        <div class="flex flex-col md:flex-row gap-5 py-5 px-3 md:px-5 overflow-hidden ">
-            <!-- Left Sidebar - Messages List -->
-            <aside class="w-full md:w-1/2 bg-white border-r h-[520px] border-gray-200 flex flex-col rounded-md min">
+    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0" :show-navbar="false" :show-search="false">
+        <div class="flex flex-col md:flex-row overflow-hidden border border-gray-200 h-[625px]">
+            <!-- Left Sidebar - Messages List (3 columns) -->
+            <aside class="w-full md:w-3/12 shrink-0 bg-white border-r border-gray-200 flex flex-col min-h-0">
                 <!-- Search and Settings -->
                 <div class="p-3 md:p-4 flex items-center justify-between flex-shrink-0">
                     <div class="flex-1"></div>
-                    <!-- Spacer for centering if needed, or just let setttings be right aligned -->
-                    <button class="text-gray-normal hover:text-gray-600 transition-colors">
+                    <button type="button" class="text-gray-normal hover:text-gray-600 transition-colors">
                         <svg width="17" height="17" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M21.1208 12.2589C20.9331 12.0491 20.8296 11.7793 20.8296 11.5C20.8296 11.2207 20.9331 10.9509 21.1208 10.7411L22.6191 9.08533C22.7842 8.90442 22.8867 8.67679 22.912 8.4351C22.9372 8.19341 22.8838 7.95007 22.7596 7.74001L20.4185 3.76155C20.2954 3.55173 20.1081 3.38541 19.8832 3.28631C19.6583 3.1872 19.4073 3.16037 19.166 3.20963L16.9653 3.64657C16.6853 3.7034 16.3938 3.65759 16.1458 3.51779C15.8978 3.37798 15.7105 3.15384 15.6192 2.88767L14.9052 0.783457C14.8266 0.555074 14.677 0.35671 14.4775 0.216403C14.2779 0.0760954 14.0385 0.000941488 13.7931 0.00156374H9.11093C8.85567 -0.0115238 8.60307 0.0578214 8.3917 0.199008C8.18033 0.340195 8.02182 0.545462 7.94038 0.783457L7.28487 2.88767C7.19357 3.15384 7.00624 3.37798 6.75825 3.51779C6.51026 3.65759 6.21875 3.7034 5.93873 3.64657L3.67957 3.20963C3.45079 3.17787 3.21755 3.21333 3.00925 3.31155C2.80095 3.40977 2.6269 3.56634 2.50902 3.76155L0.167917 7.74001C0.040514 7.94773 -0.0167704 8.1897 0.00425325 8.43132C0.0252769 8.67295 0.123532 8.90186 0.284972 9.08533L1.77157 10.7411C1.95923 10.9509 2.06273 11.2207 2.06273 11.5C2.06273 11.7793 1.95923 12.0491 1.77157 12.2589L0.284972 13.9147C0.123532 14.0981 0.0252769 14.327 0.00425325 14.5687C-0.0167704 14.8103 0.040514 15.0523 0.167917 15.26L2.50902 19.2384C2.63204 19.4483 2.81935 19.6146 3.04426 19.7137C3.26916 19.8128 3.52017 19.8396 3.76151 19.7904L5.96215 19.3534C6.24216 19.2966 6.53367 19.3424 6.78166 19.4822C7.02966 19.622 7.21698 19.8462 7.30828 20.1123L8.02232 22.2165C8.10376 22.4545 8.26227 22.6598 8.47364 22.801C8.68501 22.9422 8.93761 23.0115 9.19287 22.9984H13.8751C14.1205 22.9991 14.3599 22.9239 14.5594 22.7836C14.759 22.6433 14.9086 22.4449 14.9871 22.2165L15.7011 20.1123C15.7924 19.8462 15.9798 19.622 16.2277 19.4822C16.4757 19.3424 16.7673 19.2966 17.0473 19.3534L19.2479 19.7904C19.4892 19.8396 19.7403 19.8128 19.9652 19.7137C20.1901 19.6146 20.3774 19.4483 20.5004 19.2384L22.8415 15.26C22.9658 15.0499 23.0191 14.8066 22.9939 14.5649C22.9687 14.3232 22.8661 14.0956 22.701 13.9147L21.1208 12.2589ZM19.3767 13.7997L20.3131 14.8345L18.8148 17.3872L17.4335 17.1112C16.5905 16.942 15.7135 17.0826 14.9691 17.5066C14.2246 17.9305 13.6645 18.6081 13.3951 19.4109L12.9503 20.6987H9.95372L9.53233 19.3879C9.26293 18.5852 8.70285 17.9075 7.95841 17.4836C7.21397 17.0596 6.33698 16.919 5.49393 17.0882L4.11267 17.3642L2.59096 14.823L3.5274 13.7882C4.10326 13.1557 4.42162 12.337 4.42162 11.4885C4.42162 10.64 4.10326 9.82125 3.5274 9.18881L2.59096 8.15395L4.08926 5.6243L5.47051 5.90026C6.31357 6.06954 7.19056 5.92887 7.935 5.50494C8.67944 5.08102 9.23952 4.40335 9.50891 3.60057L9.95372 2.30125H12.9503L13.3951 3.61207C13.6645 4.41485 14.2246 5.09251 14.9691 5.51644C15.7135 5.94037 16.5905 6.08104 17.4335 5.91176L18.8148 5.6358L20.3131 8.18845L19.3767 9.22331C18.8073 9.8543 18.4929 10.6683 18.4929 11.5115C18.4929 12.3547 18.8073 13.1687 19.3767 13.7997ZM11.452 6.90063C10.526 6.90063 9.62072 7.17037 8.85074 7.67576C8.08075 8.18115 7.48062 8.89947 7.12624 9.73989C6.77185 10.5803 6.67913 11.5051 6.85979 12.3973C7.04046 13.2895 7.48639 14.109 8.14121 14.7522C8.79603 15.3955 9.63032 15.8335 10.5386 16.011C11.4468 16.1885 12.3883 16.0974 13.2438 15.7493C14.0994 15.4012 14.8307 14.8116 15.3451 14.0553C15.8596 13.2989 16.1342 12.4097 16.1342 11.5C16.1342 10.2802 15.6409 9.1103 14.7628 8.24775C13.8848 7.3852 12.6938 6.90063 11.452 6.90063ZM11.452 13.7997C10.989 13.7997 10.5364 13.6648 10.1514 13.4121C9.76639 13.1594 9.46633 12.8003 9.28913 12.3801C9.11194 11.9598 9.06558 11.4974 9.15591 11.0514C9.24624 10.6053 9.46921 10.1955 9.79662 9.87388C10.124 9.55226 10.5412 9.33323 10.9953 9.2445C11.4494 9.15577 11.9202 9.20131 12.3479 9.37537C12.7757 9.54942 13.1413 9.84418 13.3986 10.2224C13.6558 10.6005 13.7931 11.0452 13.7931 11.5C13.7931 12.1099 13.5465 12.6948 13.1074 13.1261C12.6684 13.5574 12.0729 13.7997 11.452 13.7997Z"
-                                fill="currentColor" />
+                            <path d="M21.1208 12.2589C20.9331 12.0491 20.8296 11.7793 20.8296 11.5C20.8296 11.2207 20.9331 10.9509 21.1208 10.7411L22.6191 9.08533C22.7842 8.90442 22.8867 8.67679 22.912 8.4351C22.9372 8.19341 22.8838 7.95007 22.7596 7.74001L20.4185 3.76155C20.2954 3.55173 20.1081 3.38541 19.8832 3.28631C19.6583 3.1872 19.4073 3.16037 19.166 3.20963L16.9653 3.64657C16.6853 3.7034 16.3938 3.65759 16.1458 3.51779C15.8978 3.37798 15.7105 3.15384 15.6192 2.88767L14.9052 0.783457C14.8266 0.555074 14.677 0.35671 14.4775 0.216403C14.2779 0.0760954 14.0385 0.000941488 13.7931 0.00156374H9.11093C8.85567 -0.0115238 8.60307 0.0578214 8.3917 0.199008C8.18033 0.340195 8.02182 0.545462 7.94038 0.783457L7.28487 2.88767C7.19357 3.15384 7.00624 3.37798 6.75825 3.51779C6.51026 3.65759 6.21875 3.7034 5.93873 3.64657L3.67957 3.20963C3.45079 3.17787 3.21755 3.21333 3.00925 3.31155C2.80095 3.40977 2.6269 3.56634 2.50902 3.76155L0.167917 7.74001C0.040514 7.94773 -0.0167704 8.1897 0.00425325 8.43132C0.0252769 8.67295 0.123532 8.90186 0.284972 9.08533L1.77157 10.7411C1.95923 10.9509 2.06273 11.2207 2.06273 11.5C2.06273 11.7793 1.95923 12.0491 1.77157 12.2589L0.284972 13.9147C0.123532 14.0981 0.0252769 14.327 0.00425325 14.5687C-0.0167704 14.8103 0.040514 15.0523 0.167917 15.26L2.50902 19.2384C2.63204 19.4483 2.81935 19.6146 3.04426 19.7137C3.26916 19.8128 3.52017 19.8396 3.76151 19.7904L5.96215 19.3534C6.24216 19.2966 6.53367 19.3424 6.78166 19.4822C7.02966 19.622 7.21698 19.8462 7.30828 20.1123L8.02232 22.2165C8.10376 22.4545 8.26227 22.6598 8.47364 22.801C8.68501 22.9422 8.93761 23.0115 9.19287 22.9984H13.8751C14.1205 22.9991 14.3599 22.9239 14.5594 22.7836C14.759 22.6433 14.9086 22.4449 14.9871 22.2165L15.7011 20.1123C15.7924 19.8462 15.9798 19.622 16.2277 19.4822C16.4757 19.3424 16.7673 19.2966 17.0473 19.3534L19.2479 19.7904C19.4892 19.8396 19.7403 19.8128 19.9652 19.7137C20.1901 19.6146 20.3774 19.4483 20.5004 19.2384L22.8415 15.26C22.9658 15.0499 23.0191 14.8066 22.9939 14.5649C22.9687 14.3232 22.8661 14.0956 22.701 13.9147L21.1208 12.2589ZM19.3767 13.7997L20.3131 14.8345L18.8148 17.3872L17.4335 17.1112C16.5905 16.942 15.7135 17.0826 14.9691 17.5066C14.2246 17.9305 13.6645 18.6081 13.3951 19.4109L12.9503 20.6987H9.95372L9.53233 19.3879C9.26293 18.5852 8.70285 17.9075 7.95841 17.4836C7.21397 17.0596 6.33698 16.919 5.49393 17.0882L4.11267 17.3642L2.59096 14.823L3.5274 13.7882C4.10326 13.1557 4.42162 12.337 4.42162 11.4885C4.42162 10.64 4.10326 9.82125 3.5274 9.18881L2.59096 8.15395L4.08926 5.6243L5.47051 5.90026C6.31357 6.06954 7.19056 5.92887 7.935 5.50494C8.67944 5.08102 9.23952 4.40335 9.50891 3.60057L9.95372 2.30125H12.9503L13.3951 3.61207C13.6645 4.41485 14.2246 5.09251 14.9691 5.51644C15.7135 5.94037 16.5905 6.08104 17.4335 5.91176L18.8148 5.6358L20.3131 8.18845L19.3767 9.22331C18.8073 9.8543 18.4929 10.6683 18.4929 11.5115C18.4929 12.3547 18.8073 13.1687 19.3767 13.7997ZM11.452 6.90063C10.526 6.90063 9.62072 7.17037 8.85074 7.67576C8.08075 8.18115 7.48062 8.89947 7.12624 9.73989C6.77185 10.5803 6.67913 11.5051 6.85979 12.3973C7.04046 13.2895 7.48639 14.109 8.14121 14.7522C8.79603 15.3955 9.63032 15.8335 10.5386 16.011C11.4468 16.1885 12.3883 16.0974 13.2438 15.7493C14.0994 15.4012 14.8307 14.8116 15.3451 14.0553C15.8596 13.2989 16.1342 12.4097 16.1342 11.5C16.1342 10.2802 15.6409 9.1103 14.7628 8.24775C13.8848 7.3852 12.6938 6.90063 11.452 6.90063ZM11.452 13.7997C10.989 13.7997 10.5364 13.6648 10.1514 13.4121C9.76639 13.1594 9.46633 12.8003 9.28913 12.3801C9.11194 11.9598 9.06558 11.4974 9.15591 11.0514C9.24624 10.6053 9.46921 10.1955 9.79662 9.87388C10.124 9.55226 10.5412 9.33323 10.9953 9.2445C11.4494 9.15577 11.9202 9.20131 12.3479 9.37537C12.7757 9.54942 13.1413 9.84418 13.3986 10.2224C13.6558 10.6005 13.7931 11.0452 13.7931 11.5C13.7931 12.1099 13.5465 12.6948 13.1074 13.1261C12.6684 13.5574 12.0729 13.7997 11.452 13.7997Z" fill="currentColor" />
                         </svg>
-
                     </button>
                 </div>
                 <div class="px-3 md:px-4 mb-3 md:mb-4 flex-shrink-0">
                     <div class="relative">
-                        <input type="text" placeholder="Search messages"
+                        <input v-model="searchQuery" type="text" placeholder="Search messages"
                             class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-transparent rounded-sm text-xsmall placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-200 box-border" />
-                        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" width="22"
-                            height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M21.6628 19.7917L16.6755 14.8044C17.8763 13.206 18.5245 11.2603 18.5222 9.26112C18.5222 4.15457 14.3677 0 9.26112 0C4.15457 0 0 4.15457 0 9.26112C0 14.3677 4.15457 18.5222 9.26112 18.5222C11.2603 18.5245 13.206 17.8763 14.8044 16.6755L19.7917 21.6628C20.0442 21.8885 20.3734 22.009 20.7119 21.9995C21.0504 21.99 21.3724 21.8513 21.6119 21.6119C21.8513 21.3724 21.99 21.0504 21.9995 20.7119C22.009 20.3734 21.8885 20.0442 21.6628 19.7917ZM2.64603 9.26112C2.64603 7.95278 3.034 6.67382 3.76088 5.58598C4.48775 4.49813 5.52089 3.65026 6.72964 3.14958C7.93838 2.6489 9.26846 2.5179 10.5517 2.77314C11.8349 3.02839 13.0136 3.65841 13.9387 4.58355C14.8638 5.50868 15.4939 6.68738 15.7491 7.97058C16.0043 9.25378 15.8733 10.5839 15.3727 11.7926C14.872 13.0014 14.0241 14.0345 12.9363 14.7614C11.8484 15.4882 10.5695 15.8762 9.26112 15.8762C7.50734 15.8741 5.82599 15.1765 4.58587 13.9364C3.34576 12.6963 2.64814 11.0149 2.64603 9.26112Z"
-                                fill="#BFC8D0" />
+                        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21.6628 19.7917L16.6755 14.8044C17.8763 13.206 18.5245 11.2603 18.5222 9.26112C18.5222 4.15457 14.3677 0 9.26112 0C4.15457 0 0 4.15457 0 9.26112C0 14.3677 4.15457 18.5222 9.26112 18.5222C11.2603 18.5245 13.206 17.8763 14.8044 16.6755L19.7917 21.6628C20.0442 21.8885 20.3734 22.009 20.7119 21.9995C21.0504 21.99 21.3724 21.8513 21.6119 21.6119C21.8513 21.3724 21.99 21.0504 21.9995 20.7119C22.009 20.3734 21.8885 20.0442 21.6628 19.7917ZM2.64603 9.26112C2.64603 7.95278 3.034 6.67382 3.76088 5.58598C4.48775 4.49813 5.52089 3.65026 6.72964 3.14958C7.93838 2.6489 9.26846 2.5179 10.5517 2.77314C11.8349 3.02839 13.0136 3.65841 13.9387 4.58355C14.8638 5.50868 15.4939 6.68738 15.7491 7.97058C16.0043 9.25378 15.8733 10.5839 15.3727 11.7926C14.872 13.0014 14.0241 14.0345 12.9363 14.7614C11.8484 15.4882 10.5695 15.8762 9.26112 15.8762C7.50734 15.8741 5.82599 15.1765 4.58587 13.9364C3.34576 12.6963 2.64814 11.0149 2.64603 9.26112Z" fill="#BFC8D0" />
                         </svg>
-
                     </div>
                 </div>
-
-                <!-- Empty State Message -->
-                <div class="flex-1 px-3 md:px-4 min-h-0 overflow-y-auto">
-                    <div class="bg-message-empty rounded-md p-4">
-                        <p class="text-xsmall text-gray-normal leading-relaxed">
-                            You currently have no messages. Why don't you contact
-                            advertisers through the <span class="">"contact advertiser"</span> button on the
-                            ad page? You will then see your sent and received
-                            messages here.
-                        </p>
-                    </div>
+                <!-- Left content: Media tab = media grid; else = conversation list or empty state -->
+                <div class="flex-1 px-3 md:px-4 min-h-0 overflow-y-auto flex flex-col">
+                    <!-- Media tab: show media grid in left section -->
+                    <template v-if="activeTab === 'media'">
+                        <div class="pb-2 border-b border-gray-100 flex-shrink-0">
+                            <h3 class="text-small font-semibold text-gray-900">Media from all chats</h3>
+                            <p class="text-xxsmall text-gray-500 mt-0.5">Photos and images shared or received. Select one to send to the open chat.</p>
+                        </div>
+                        <div v-if="loadingAllMedia" class="p-4 text-xsmall text-gray-500">Loading...</div>
+                        <div v-else-if="allMediaItems.length === 0" class="flex-1 flex items-center p-4">
+                            <p class="text-xsmall text-gray-500 text-center">No shared media yet.</p>
+                        </div>
+                        <div v-else class="grid grid-cols-2 gap-2 py-3">
+                            <button
+                                v-for="m in allMediaItems"
+                                :key="m.id"
+                                type="button"
+                                class="relative block aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200 hover:ring-2 hover:ring-[#237CCA] focus:ring-2 focus:ring-[#237CCA] focus:outline-none"
+                                :disabled="sendingMediaUrl === m.url"
+                                @click="sendMediaFromGallery(m.url)"
+                            >
+                                <img v-if="!m.is_sneak || !m.viewed_at" :src="m.url" alt="" class="w-full h-full object-cover" />
+                                <div v-else class="w-full h-full flex items-center justify-center text-gray-400 text-xxsmall">Viewed</div>
+                                <div v-if="sendingMediaUrl === m.url" class="absolute inset-0 flex items-center justify-center bg-black/30 rounded-lg">
+                                    <span class="text-white text-xsmall">Sending...</span>
+                                </div>
+                            </button>
+                        </div>
+                    </template>
+                    <!-- Other tabs: conversation list or empty state -->
+                    <template v-else>
+                        <div v-if="loadingList" class="p-4 text-xsmall text-gray-500">Loading...</div>
+                        <template v-else-if="filteredConversations.length > 0">
+                            <button
+                                v-for="c in filteredConversations"
+                                :key="c.id"
+                                type="button"
+                                class="w-full flex items-center gap-3 px-2 py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded"
+                                :class="{ 'bg-orange-50': selectedId === c.id }"
+                                @click="onRowClick(c)"
+                                @contextmenu.prevent="openContextMenu(c)"
+                                @mousedown="onRowPointerDown(c, $event)"
+                                @mouseup="onRowPointerUp"
+                                @mouseleave="onRowPointerUp"
+                                @touchstart="onRowPointerDown(c, $event)"
+                                @touchend="onRowPointerUp"
+                                @touchcancel="onRowPointerUp"
+                            >
+                                <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" />
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-small font-medium text-gray-900 truncate">{{ c.other_user.name }}</span>
+                                        <span class="text-xxsmall text-gray-500 shrink-0">{{ formatTime(c.last_message_at) }}</span>
+                                    </div>
+                                    <p v-if="c.ad" class="text-xxsmall text-gray-500 truncate">📌 {{ shortAdTitle(c.ad.title) }}</p>
+                                    <p class="text-xsmall text-gray-500 truncate">{{ formatPreview(c.last_message?.body ?? null) }}</p>
+                                </div>
+                                <span v-if="c.unread_count > 0" class="shrink-0 h-5 min-w-[20px] rounded-full bg-[#237CCA] text-white text-xxsmall flex items-center justify-center px-1.5">{{ c.unread_count }}</span>
+                            </button>
+                        </template>
+                        <div v-else class="bg-message-empty rounded-md p-4">
+                            <p class="text-xsmall text-gray-normal leading-relaxed">
+                                <template v-if="activeTab === 'deleted'">No deleted chats. Chats you delete will appear here.</template>
+                                <template v-else-if="activeTab === 'archived'">No archived chats. Archive conversations from the chat header to see them here.</template>
+                                <template v-else-if="activeTab === 'starred'">No starred chats. Star conversations to see them here.</template>
+                                <template v-else>
+                                    You currently have no messages. Why don't you contact
+                                    advertisers through the <span class="">"contact advertiser"</span> button on the
+                                    ad page? You will then see your sent and received
+                                    messages here.
+                                </template>
+                            </p>
+                        </div>
+                    </template>
                 </div>
-
-                <!-- Bottom Navigation Tabs -->
-                <div
-                    class="border-t border-gray-100 p-2 flex items-center justify-between flex-shrink-0 overflow-x-auto">
-                    <template v-for="(tab, index) in tabs" :key="tab.id">
-                        <button @click="activeTab = tab.id"
-                            class="p-2 rounded-lg transition-colors relative flex-shrink-0"
-                            :class="activeTab === tab.id ? 'text-orange-500' : 'text-gray-normal hover:text-gray-600'">
-                            <!-- Chat Icon -->
-                            <svg v-if="tab.icon === 'chat'" width="20" height="20" viewBox="0 0 26 26" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M8.00156 10.2996H17.2016M8.00156 14.8996H12.6016M12.6016 24.0996C18.953 24.0996 24.1016 18.9511 24.1016 12.5996C24.1016 6.24816 18.953 1.09961 12.6016 1.09961C6.25011 1.09961 1.10156 6.24816 1.10156 12.5996C1.10156 14.6938 1.66161 16.6591 2.64026 18.3496L1.67656 23.5246L6.85156 22.5609C8.59914 23.5716 10.5828 24.1024 12.6016 24.0996Z"
-                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                            </svg>
-                            <!-- Star Icon -->
-                            <svg v-else-if="tab.icon === 'star'" width="20" height="20" viewBox="0 0 26 25" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M12.6096 19.3409L5.50187 23.0996L6.85962 15.1385L1.10156 9.50092L9.04769 8.34259L12.6016 1.09961L16.1554 8.34259L24.1016 9.50092L18.3435 15.1385L19.7013 23.0996L12.6096 19.3409Z"
-                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                            </svg>
-                            <!-- Folder Icon -->
-                            <svg v-else-if="tab.icon === 'folder'" width="20" height="20" viewBox="0 0 24 22"
-                                fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.024 4.76169e-09C9.34718 -2.05397e-05 9.66703 0.066439 9.96438 0.195393C10.2617 0.324347 10.5304 0.513138 10.7544 0.750445L10.8984 0.917889L12.576 3.05556H21.6C22.2055 3.05536 22.7887 3.28827 23.2327 3.70761C23.6766 4.12694 23.9486 4.7017 23.994 5.31667L24 5.5V19.5556C24.0002 20.1723 23.7715 20.7662 23.3598 21.2184C22.9481 21.6706 22.3838 21.9476 21.78 21.9939L21.6 22H2.4C1.79451 22.0002 1.21132 21.7673 0.767343 21.3479C0.323365 20.9286 0.0514121 20.3539 0.00600026 19.7389L1.20322e-07 19.5556V2.44444C-0.000191495 1.82774 0.228488 1.23375 0.640196 0.781552C1.05191 0.329353 1.61621 0.0523641 2.22 0.00611126L2.4 4.76169e-09H9.024ZM21.6 9.77778H2.4V19.5556H21.6V9.77778ZM9.024 2.44444H2.4V7.33333H21.6V5.5H12.576C12.2528 5.50002 11.933 5.43356 11.6356 5.30461C11.3383 5.17565 11.0696 4.98686 10.8456 4.74956L10.7016 4.58211L9.024 2.44444Z"
-                                    fill="currentColor" />
-                            </svg>
-                            <!-- Trash Icon -->
-                            <svg v-else-if="tab.icon === 'trash'" width="20" height="20" viewBox="0 0 20 22" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M3.75 22C3.0625 22 2.47417 21.7608 1.985 21.2826C1.49584 20.8043 1.25084 20.2286 1.25 19.5556V3.66667C0.895837 3.66667 0.599171 3.54933 0.360004 3.31467C0.120838 3.08 0.000837643 2.78993 4.31034e-06 2.44444C-0.000829023 2.09896 0.119171 1.80889 0.360004 1.57422C0.600838 1.33956 0.897504 1.22222 1.25 1.22222H6.25C6.25 0.875926 6.37 0.585852 6.61 0.352C6.85 0.118148 7.14667 0.000814815 7.5 0H12.5C12.8542 0 13.1512 0.117333 13.3912 0.352C13.6312 0.586667 13.7508 0.876741 13.75 1.22222H18.75C19.1042 1.22222 19.4012 1.33956 19.6412 1.57422C19.8812 1.80889 20.0008 2.09896 20 2.44444C19.9992 2.78993 19.8792 3.08041 19.64 3.31589C19.4008 3.55137 19.1042 3.6683 18.75 3.66667V19.5556C18.75 20.2278 18.5054 20.8034 18.0162 21.2826C17.5271 21.7617 16.9383 22.0008 16.25 22H3.75ZM16.25 3.66667H3.75V19.5556H16.25V3.66667ZM7.5 17.1111C7.85417 17.1111 8.15125 16.9938 8.39125 16.7591C8.63125 16.5244 8.75083 16.2344 8.75 15.8889V7.33333C8.75 6.98704 8.63 6.69696 8.39 6.46311C8.15 6.22926 7.85333 6.11193 7.5 6.11111C7.14667 6.1103 6.85 6.22763 6.61 6.46311C6.37 6.69859 6.25 6.98867 6.25 7.33333V15.8889C6.25 16.2352 6.37 16.5257 6.61 16.7603C6.85 16.995 7.14667 17.1119 7.5 17.1111ZM12.5 17.1111C12.8542 17.1111 13.1512 16.9938 13.3912 16.7591C13.6312 16.5244 13.7508 16.2344 13.75 15.8889V7.33333C13.75 6.98704 13.63 6.69696 13.39 6.46311C13.15 6.22926 12.8533 6.11193 12.5 6.11111C12.1467 6.1103 11.85 6.22763 11.61 6.46311C11.37 6.69859 11.25 6.98867 11.25 7.33333V15.8889C11.25 16.2352 11.37 16.5257 11.61 16.7603C11.85 16.995 12.1467 17.1119 12.5 17.1111Z"
-                                    fill="currentColor" />
-                            </svg>
-                            <!-- Image Icon -->
-                            <svg v-else-if="tab.icon === 'image'" width="20" height="20" viewBox="0 0 22 22" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1.10156 15.3496L6.54744 9.90373C6.99282 9.45849 7.5968 9.20837 8.22656 9.20837C8.85633 9.20837 9.46031 9.45849 9.90569 9.90373L15.3516 15.3496M12.9766 12.9746L14.8599 11.0912C15.3053 10.646 15.9093 10.3959 16.5391 10.3959C17.1688 10.3959 17.7728 10.646 18.2182 11.0912L20.1016 12.9746M12.9766 5.84961H12.9884M3.47656 20.0996H17.7266C18.3565 20.0996 18.9605 19.8494 19.4059 19.404C19.8513 18.9586 20.1016 18.3545 20.1016 17.7246V3.47461C20.1016 2.84472 19.8513 2.24063 19.4059 1.79523C18.9605 1.34983 18.3565 1.09961 17.7266 1.09961H3.47656C2.84667 1.09961 2.24258 1.34983 1.79718 1.79523C1.35178 2.24063 1.10156 2.84472 1.10156 3.47461V17.7246C1.10156 18.3545 1.35178 18.9586 1.79718 19.404C2.24258 19.8494 2.84667 20.0996 3.47656 20.0996Z"
-                                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                            </svg>
-                            <!-- Menu Icon -->
-                            <svg v-else-if="tab.icon === 'menu'" width="20" height="20" viewBox="0 0 25 17" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1.38889 17C0.995375 17 0.665745 16.864 0.400005 16.592C0.134264 16.32 0.000930715 15.9838 4.78926e-06 15.5833C-0.000921136 15.1829 0.132412 14.8467 0.400005 14.5747C0.667597 14.3027 0.997227 14.1667 1.38889 14.1667H23.6111C24.0046 14.1667 24.3347 14.3027 24.6014 14.5747C24.868 14.8467 25.0009 15.1829 25 15.5833C24.9991 15.9838 24.8657 16.3205 24.6 16.5934C24.3343 16.8663 24.0046 17.0019 23.6111 17H1.38889ZM1.38889 9.91666C0.995375 9.91666 0.665745 9.78066 0.400005 9.50866C0.134264 9.23666 0.000930715 8.90043 4.78926e-06 8.49999C-0.000921136 8.09955 0.132412 7.76332 0.400005 7.49132C0.667597 7.21933 0.997227 7.08333 1.38889 7.08333H23.6111C24.0046 7.08333 24.3347 7.21933 24.6014 7.49132C24.868 7.76332 25.0009 8.09955 25 8.49999C24.9991 8.90043 24.8657 9.23713 24.6 9.51007C24.3343 9.78302 24.0046 9.91854 23.6111 9.91666H1.38889ZM1.38889 2.83333C0.995375 2.83333 0.665745 2.69733 0.400005 2.42533C0.134264 2.15333 0.000930715 1.81711 4.78926e-06 1.41667C-0.000921136 1.01622 0.132412 0.679999 0.400005 0.408C0.667597 0.136 0.997227 0 1.38889 0H23.6111C24.0046 0 24.3347 0.136 24.6014 0.408C24.868 0.679999 25.0009 1.01622 25 1.41667C24.9991 1.81711 24.8657 2.1538 24.6 2.42675C24.3343 2.69969 24.0046 2.83522 23.6111 2.83333H1.38889Z"
-                                    fill="currentColor" />
-                            </svg>
-                            <div v-if="activeTab === tab.id"
-                                class="absolute -top-2 left-0 right-0 h-[2px] bg-orange-500">
+                <!-- More options popup (mark, archive, delete, Close) -->
+                <Teleport to="body">
+                    <div v-if="showMoreOptionsMenu" class="fixed inset-0 z-50 flex items-end justify-center pb-24 px-4 sm:pb-28" @click.self="showMoreOptionsMenu = false">
+                        <div class="bg-gray-600/50 absolute inset-0" aria-hidden="true" />
+                        <div class="relative bg-white rounded-xl shadow-lg w-full max-w-[280px] py-3 px-4">
+                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="activeTab = 'starred'; showMoreOptionsMenu = false">
+                                <span class="lowercase">mark</span>
+                                <svg class="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                </svg>
+                            </button>
+                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="activeTab = 'archived'; showMoreOptionsMenu = false">
+                                <span class="lowercase">archive</span>
+                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                </svg>
+                            </button>
+                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="activeTab = 'deleted'; showMoreOptionsMenu = false">
+                                <span class="lowercase">delete</span>
+                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                            <div class="mt-2 pt-2 border-t border-gray-100">
+                                <button type="button" class="w-full py-2.5 rounded-full text-[#237CCA] font-medium text-small hover:bg-gray-50 transition-colors" @click="showMoreOptionsMenu = false">
+                                    Close
+                                </button>
                             </div>
+                        </div>
+                    </div>
+                </Teleport>
+                <!-- Long-press / right-click context menu for chat list item (mark, archive, delete) -->
+                <Teleport to="body">
+                    <div v-if="showContextMenu" class="fixed inset-0 z-50 flex items-center justify-center px-4" @click.self="closeContextMenu">
+                        <div class="bg-gray-600/50 absolute inset-0" aria-hidden="true" />
+                        <div class="relative bg-white rounded-xl shadow-lg w-full max-w-[280px] py-3 px-4">
+                            <p v-if="contextMenuConversation" class="px-2 py-2 text-xsmall text-gray-500 border-b border-gray-100 truncate">
+                                {{ contextMenuConversation.other_user.name }}
+                            </p>
+                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="contextMarkFavorite">
+                                <span class="lowercase">mark favorite</span>
+                                <svg class="w-5 h-5 shrink-0" :class="contextMenuConversation?.is_starred ? 'text-orange-500' : 'text-gray-400'" :fill="contextMenuConversation?.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                </svg>
+                            </button>
+                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="contextArchive">
+                                <span class="lowercase">archive</span>
+                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                </svg>
+                            </button>
+                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="contextDelete">
+                                <span class="lowercase">delete</span>
+                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                            <div class="mt-2 pt-2 border-t border-gray-100">
+                                <button type="button" class="w-full py-2.5 rounded-full text-[#237CCA] font-medium text-small hover:bg-gray-50 transition-colors" @click="closeContextMenu">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </Teleport>
+                <!-- Bottom Navigation Tabs (all 6 - extra for later use) -->
+                <div class="border-t border-gray-100 p-2 flex items-center justify-between flex-shrink-0 overflow-x-auto">
+                    <template v-for="(tab, index) in tabs" :key="tab.id">
+                        <button type="button" @click="tab.id === 'more' ? (showMoreOptionsMenu = true) : (activeTab = tab.id)"
+                            class="p-2 rounded-lg transition-colors relative shrink-0"
+                            :class="activeTab === tab.id ? 'text-orange-500' : 'text-gray-normal hover:text-gray-600'">
+                            <svg v-if="tab.icon === 'chat'" width="20" height="20" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8.00156 10.2996H17.2016M8.00156 14.8996H12.6016M12.6016 24.0996C18.953 24.0996 24.1016 18.9511 24.1016 12.5996C24.1016 6.24816 18.953 1.09961 12.6016 1.09961C6.25011 1.09961 1.10156 6.24816 1.10156 12.5996C1.10156 14.6938 1.66161 16.6591 2.64026 18.3496L1.67656 23.5246L6.85156 22.5609C8.59914 23.5716 10.5828 24.1024 12.6016 24.0996Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <svg v-else-if="tab.icon === 'star'" width="20" height="20" viewBox="0 0 26 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12.6096 19.3409L5.50187 23.0996L6.85962 15.1385L1.10156 9.50092L9.04769 8.34259L12.6016 1.09961L16.1554 8.34259L24.1016 9.50092L18.3435 15.1385L19.7013 23.0996L12.6096 19.3409Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <svg v-else-if="tab.icon === 'folder'" width="20" height="20" viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M9.024 4.76169e-09C9.34718 -2.05397e-05 9.66703 0.066439 9.96438 0.195393C10.2617 0.324347 10.5304 0.513138 10.7544 0.750445L10.8984 0.917889L12.576 3.05556H21.6C22.2055 3.05536 22.7887 3.28827 23.2327 3.70761C23.6766 4.12694 23.9486 4.7017 23.994 5.31667L24 5.5V19.5556C24.0002 20.1723 23.7715 20.7662 23.3598 21.2184C22.9481 21.6706 22.3838 21.9476 21.78 21.9939L21.6 22H2.4C1.79451 22.0002 1.21132 21.7673 0.767343 21.3479C0.323365 20.9286 0.0514121 20.3539 0.00600026 19.7389L1.20322e-07 19.5556V2.44444C-0.000191495 1.82774 0.228488 1.23375 0.640196 0.781552C1.05191 0.329353 1.61621 0.0523641 2.22 0.00611126L2.4 4.76169e-09H9.024ZM21.6 9.77778H2.4V19.5556H21.6V9.77778ZM9.024 2.44444H2.4V7.33333H21.6V5.5H12.576C12.2528 5.50002 11.933 5.43356 11.6356 5.30461C11.3383 5.17565 11.0696 4.98686 10.8456 4.74956L10.7016 4.58211L9.024 2.44444Z" fill="currentColor" />
+                            </svg>
+                            <svg v-else-if="tab.icon === 'trash'" width="20" height="20" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3.75 22C3.0625 22 2.47417 21.7608 1.985 21.2826C1.49584 20.8043 1.25084 20.2286 1.25 19.5556V3.66667C0.895837 3.66667 0.599171 3.54933 0.360004 3.31467C0.120838 3.08 0.000837643 2.78993 4.31034e-06 2.44444C-0.000829023 2.09896 0.119171 1.80889 0.360004 1.57422C0.600838 1.33956 0.897504 1.22222 1.25 1.22222H6.25C6.25 0.875926 6.37 0.585852 6.61 0.352C6.85 0.118148 7.14667 0.000814815 7.5 0H12.5C12.8542 0 13.1512 0.117333 13.3912 0.352C13.6312 0.586667 13.7508 0.876741 13.75 1.22222H18.75C19.1042 1.22222 19.4012 1.33956 19.6412 1.57422C19.8812 1.80889 20.0008 2.09896 20 2.44444C19.9992 2.78993 19.8792 3.08041 19.64 3.31589C19.4008 3.55137 19.1042 3.6683 18.75 3.66667V19.5556C18.75 20.2278 18.5054 20.8034 18.0162 21.2826C17.5271 21.7617 16.9383 22.0008 16.25 22H3.75ZM16.25 3.66667H3.75V19.5556H16.25V3.66667ZM7.5 17.1111C7.85417 17.1111 8.15125 16.9938 8.39125 16.7591C8.63125 16.5244 8.75083 16.2344 8.75 15.8889V7.33333C8.75 6.98704 8.63 6.69696 8.39 6.46311C8.15 6.22926 7.85333 6.11193 7.5 6.11111C7.14667 6.1103 6.85 6.22763 6.61 6.46311C6.37 6.69859 6.25 6.98867 6.25 7.33333V15.8889C6.25 16.2352 6.37 16.5257 6.61 16.7603C6.85 16.995 7.14667 17.1119 7.5 17.1111ZM12.5 17.1111C12.8542 17.1111 13.1512 16.9938 13.3912 16.7591C13.6312 16.5244 13.7508 16.2344 13.75 15.8889V7.33333C13.75 6.98704 13.63 6.69696 13.39 6.46311C13.15 6.22926 12.8533 6.11193 12.5 6.11111C12.1467 6.1103 11.85 6.22763 11.61 6.46311C11.37 6.69859 11.25 6.98867 11.25 7.33333V15.8889C11.25 16.2352 11.37 16.5257 11.61 16.7603C11.85 16.995 12.1467 17.1119 12.5 17.1111Z" fill="currentColor" />
+                            </svg>
+                            <svg v-else-if="tab.icon === 'image'" width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1.10156 15.3496L6.54744 9.90373C6.99282 9.45849 7.5968 9.20837 8.22656 9.20837C8.85633 9.20837 9.46031 9.45849 9.90569 9.90373L15.3516 15.3496M12.9766 12.9746L14.8599 11.0912C15.3053 10.646 15.9093 10.3959 16.5391 10.3959C17.1688 10.3959 17.7728 10.646 18.2182 11.0912L20.1016 12.9746M12.9766 5.84961H12.9884M3.47656 20.0996H17.7266C18.3565 20.0996 18.9605 19.8494 19.4059 19.404C19.8513 18.9586 20.1016 18.3545 20.1016 17.7246V3.47461C20.1016 2.84472 19.8513 2.24063 19.4059 1.79523C18.9605 1.34983 18.3565 1.09961 17.7266 1.09961H3.47656C2.84667 1.09961 2.24258 1.34983 1.79718 1.79523C1.35178 2.24063 1.10156 2.84472 1.10156 3.47461V17.7246C1.10156 18.3545 1.35178 18.9586 1.79718 19.404C2.24258 19.8494 2.84667 20.0996 3.47656 20.0996Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <svg v-else-if="tab.icon === 'menu'" width="20" height="20" viewBox="0 0 25 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1.38889 17C0.995375 17 0.665745 16.864 0.400005 16.592C0.134264 16.32 0.000930715 15.9838 4.78926e-06 15.5833C-0.000921136 15.1829 0.132412 14.8467 0.400005 14.5747C0.667597 14.3027 0.997227 14.1667 1.38889 14.1667H23.6111C24.0046 14.1667 24.3347 14.3027 24.6014 14.5747C24.868 14.8467 25.0009 15.1829 25 15.5833C24.9991 15.9838 24.8657 16.3205 24.6 16.5934C24.3343 16.8663 24.0046 17.0019 23.6111 17H1.38889ZM1.38889 9.91666C0.995375 9.91666 0.665745 9.78066 0.400005 9.50866C0.134264 9.23666 0.000930715 8.90043 4.78926e-06 8.49999C-0.000921136 8.09955 0.132412 7.76332 0.400005 7.49132C0.667597 7.21933 0.997227 7.08333 1.38889 7.08333H23.6111C24.0046 7.08333 24.3347 7.21933 24.6014 7.49132C24.868 7.76332 25.0009 8.09955 25 8.49999C24.9991 8.90043 24.8657 9.23713 24.6 9.51007C24.3343 9.78302 24.0046 9.91854 23.6111 9.91666H1.38889ZM1.38889 2.83333C0.995375 2.83333 0.665745 2.69733 0.400005 2.42533C0.134264 2.15333 0.000930715 1.81711 4.78926e-06 1.41667C-0.000921136 1.01622 0.132412 0.679999 0.400005 0.408C0.667597 0.136 0.997227 0 1.38889 0H23.6111C24.0046 0 24.3347 0.136 24.6014 0.408C24.868 0.679999 25.0009 1.01622 25 1.41667C24.9991 1.81711 24.8657 2.1538 24.6 2.42675C24.3343 2.69969 24.0046 2.83522 23.6111 2.83333H1.38889Z" fill="currentColor" />
+                            </svg>
+                            <div v-if="activeTab === tab.id" class="absolute -top-2 left-0 right-0 h-[2px] bg-orange-500"></div>
                         </button>
                         <div v-if="index < tabs.length - 1" class="h-6 w-px bg-gray-200 mx-2"></div>
                     </template>
                 </div>
             </aside>
 
-            <!-- Main Content Area - Message Display -->
-            <main class="flex-1 flex-col bg-white flex min-w-0 h-[520px]">
-                <!-- Empty State -->
-                <div class="flex-1 flex items-center justify-center p-4 md:p-8 bg-white min-h-0 overflow-y-auto">
-                    <div class="text-center">
-                        <!-- Removed icon as per reference -->
+            <!-- Main Content Area - Chat thread (9 columns) -->
+            <main class="flex-1 md:w-9/12 flex flex-col bg-white min-w-0 min-h-0">
+                <!-- Media gallery overlay (single conversation) -->
+                <div v-if="showMediaGallery" class="flex flex-col h-full">
+                    <div class="flex items-center justify-between p-3 border-b flex-shrink-0">
+                        <h3 class="text-normal font-semibold">Shared media</h3>
+                        <button type="button" class="text-gray-500 hover:text-gray-700" @click="showMediaGallery = false">✕</button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-3 grid grid-cols-3 gap-2">
+                        <a v-for="m in mediaItems" :key="m.id" :href="m.url" target="_blank" rel="noopener" class="block aspect-square rounded overflow-hidden bg-gray-100">
+                            <img v-if="!m.is_sneak || !m.viewed_at" :src="m.url" alt="" class="w-full h-full object-cover" />
+                            <div v-else class="w-full h-full flex items-center justify-center text-gray-400 text-xsmall">Viewed</div>
+                        </a>
                     </div>
                 </div>
-
-                <!-- Message Input Field -->
-                <div class="rounded-md pb-2 px-3 md:px-5 flex justify-between gap-3 flex-shrink-0">
-                    <div class="flex items-center space-x-2 border border-gray-100 w-full rounded-md py-2 px-3 min-w-0">
-                        <!-- Clock Icon -->
-                        <button class="p-1 rounded-full text-blue transition-colors">
-                            <svg width="22" height="22" viewBox="0 0 35 35" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <rect width="35" height="35" rx="17.5" fill="#237CCA" />
-                                <path
-                                    d="M20.6671 8H16.2225M10.8889 18.35C10.8891 16.8371 11.3323 15.3582 12.1626 14.1003C12.9928 12.8424 14.1728 11.862 15.5534 11.283C16.934 10.7041 18.4531 10.5526 19.9187 10.8477C21.3843 11.1428 22.7306 11.8713 23.7873 12.941M23.7873 12.941C24.8439 14.0109 25.5634 15.3739 25.8549 16.8578C26.1463 18.3416 25.9967 19.8797 25.4249 21.2774C24.8531 22.6752 23.8847 23.8699 22.6423 24.7105C21.3998 25.5511 19.9391 25.9999 18.4448 26H10M23.7873 12.941L25.1118 11.6M14.4446 23.3H10M12.6668 20.6H10M18.4448 18.35L21.5561 15.2"
-                                    stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </button>
-                        <!-- Plus Icon -->
-                        <button class="p-1 rounded-xl text-black-dark hover:bg-gray-100 transition-colors">
-                            <svg width="22" height="22" viewBox="0 0 26 26" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M21.2329 5.2C22.4972 5.2 23.7097 5.70225 24.6037 6.59625C25.4978 7.49026 26 8.70279 26 9.9671V21.2329C26 22.4972 25.4978 23.7097 24.6037 24.6037C23.7097 25.4978 22.4972 26 21.2329 26H9.9671C8.70279 26 7.49026 25.4978 6.59625 24.6037C5.70225 23.7097 5.2 22.4972 5.2 21.2329V9.9671C5.2 8.70279 5.70225 7.49026 6.59625 6.59625C7.49026 5.70225 8.70279 5.2 9.9671 5.2H21.2329ZM15.6 10.4C15.2552 10.4 14.9246 10.537 14.6808 10.7808C14.437 11.0246 14.3 11.3552 14.3 11.7V14.3H11.7C11.3816 14.3 11.0743 14.4169 10.8363 14.6285C10.5984 14.8401 10.4464 15.1317 10.4091 15.4479L10.4 15.6C10.4 15.9448 10.537 16.2754 10.7808 16.5192C11.0246 16.763 11.3552 16.9 11.7 16.9H14.3V19.5C14.3 19.8184 14.4169 20.1257 14.6285 20.3637C14.8401 20.6016 15.1317 20.7536 15.4479 20.7909L15.6 20.8C15.9448 20.8 16.2754 20.663 16.5192 20.4192C16.763 20.1754 16.9 19.8448 16.9 19.5V16.9H19.5C19.8184 16.9 20.1257 16.7831 20.3637 16.5715C20.6016 16.3599 20.7536 16.0683 20.7909 15.7521L20.8 15.6C20.8 15.2552 20.663 14.9246 20.4192 14.6808C20.1754 14.437 19.8448 14.3 19.5 14.3H16.9V11.7C16.9 11.3816 16.7831 11.0743 16.5715 10.8363C16.3599 10.5984 16.0683 10.4464 15.7521 10.4091L15.6 10.4ZM16.9 0C18.3222 0 19.2764 0.6929 19.9862 1.9682C20.0692 2.11741 20.1219 2.2815 20.1415 2.4511C20.161 2.6207 20.147 2.79249 20.1002 2.95666C20.0533 3.12084 19.9746 3.27418 19.8685 3.40793C19.7624 3.54169 19.631 3.65323 19.4818 3.7362C19.3326 3.81917 19.1685 3.87194 18.9989 3.89149C18.8293 3.91105 18.6575 3.897 18.4933 3.85016C18.3292 3.80333 18.1758 3.72461 18.0421 3.61851C17.9083 3.51241 17.7968 3.38101 17.7138 3.2318C17.4265 2.7144 17.2692 2.6 16.9 2.6H3.9C3.1876 2.6 2.6 3.1876 2.6 3.9V16.8974C2.6 17.3134 2.8002 17.7008 3.1291 17.9439L3.2591 18.0284C3.40745 18.1129 3.53771 18.2258 3.64243 18.3606C3.74716 18.4955 3.82429 18.6496 3.86944 18.8143C3.91459 18.979 3.92686 19.1509 3.90556 19.3203C3.88426 19.4897 3.82981 19.6532 3.7453 19.8016C3.66079 19.95 3.5479 20.0802 3.41305 20.1849C3.2782 20.2897 3.12405 20.3668 2.95939 20.4119C2.79474 20.4571 2.6228 20.4694 2.4534 20.4481C2.284 20.4268 2.12045 20.3723 1.9721 20.2878C1.3736 19.9474 0.875862 19.4547 0.52948 18.8597C0.183099 18.2646 0.000417146 17.5885 0 16.9V3.9C0 1.7524 1.7524 0 3.9 0H16.9Z"
-                                    fill="currentColor" />
-                            </svg>
-                        </button>
-
-                        <!-- Message Input -->
-                        <input type="text"
-                            class="flex-1 px-2 py-1 bg-transparent border-none text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-0 min-w-0" />
-
-                        <!-- Emoji Icon -->
-                        <button class="p-1 text-gray-400 hover:text-gray-600 transition-colors">
-                            <img :src="asset('web/images/smile.png')" alt="smile" class="h-6 w-6" />
-                        </button>
+                <!-- Thread -->
+                <template v-else-if="selectedConversation">
+                    <div class="flex items-center justify-between gap-2 p-3 border-b border-gray-200 flex-shrink-0">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover shrink-0" />
+                            <h2 class="text-normal font-semibold truncate">{{ selectedConversation.other_user.name }}</h2>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <button type="button" class="p-2 rounded hover:bg-gray-100" :class="selectedConversation.is_starred ? 'text-orange-500' : 'text-gray-400'" title="Starred" @click="toggleStarred">
+                                <svg class="w-5 h-5" :fill="selectedConversation.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                </svg>
+                            </button>
+                            <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Archive" @click="toggleArchived">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                </svg>
+                            </button>
+                            <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Media" @click="loadMediaGallery">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14" />
+                                </svg>
+                            </button>
+                            <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" :title="selectedConversation.is_deleted ? 'Restore' : 'Move to trash'" @click="toggleDeleted">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
-                    <!-- More Options -->
-                    <button class="p-1 text-gray-500 hover:text-gray-700 transition-colors">
-                        <svg width="7" height="22" viewBox="0 0 7 31" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M3.5 6.88889C2.57174 6.88889 1.6815 6.52599 1.02513 5.88003C0.368751 5.23408 1.24002e-06 4.35797 1.27995e-06 3.44444C1.31988e-06 2.53092 0.368751 1.65481 1.02513 1.00885C1.68151 0.362895 2.57174 -1.93565e-07 3.5 -1.5299e-07C4.42826 -1.12414e-07 5.3185 0.362896 5.97487 1.00885C6.63125 1.65481 7 2.53092 7 3.44444C7 4.35797 6.63125 5.23408 5.97487 5.88003C5.3185 6.52599 4.42826 6.88889 3.5 6.88889ZM3.5 18.9444C2.57174 18.9444 1.6815 18.5815 1.02513 17.9356C0.36875 17.2896 7.13054e-07 16.4135 7.52985e-07 15.5C7.92916e-07 14.5865 0.36875 13.7104 1.02513 13.0644C1.6815 12.4185 2.57174 12.0556 3.5 12.0556C4.42826 12.0556 5.3185 12.4185 5.97487 13.0644C6.63125 13.7104 7 14.5865 7 15.5C7 16.4135 6.63125 17.2896 5.97487 17.9356C5.3185 18.5815 4.42826 18.9444 3.5 18.9444ZM3.5 31C2.57174 31 1.6815 30.6371 1.02513 29.9911C0.36875 29.3452 1.86089e-07 28.4691 2.2602e-07 27.5556C2.65951e-07 26.642 0.36875 25.7659 1.02513 25.12C1.6815 24.474 2.57174 24.1111 3.5 24.1111C4.42826 24.1111 5.3185 24.474 5.97487 25.12C6.63125 25.7659 7 26.642 7 27.5556C7 28.4691 6.63125 29.3452 5.97487 29.9911C5.31849 30.6371 4.42826 31 3.5 31Z"
-                                fill="currentColor" />
-                        </svg>
-                    </button>
+                    <ChatThread
+                        :conversation-id="selectedConversation.id"
+                        :messages="sortedThreadMessages"
+                        :other-user="selectedConversation.other_user"
+                        :current-user-id="currentUserId"
+                        :ad="selectedConversation.ad"
+                        class="flex-1 min-h-0"
+                        @send-text="sendText"
+                        @send-media="sendMedia"
+                        @mark-sneak-viewed="markSneakViewed"
+                    />
+                </template>
+                <div v-else class="flex-1 flex items-center justify-center p-4 md:p-8 min-h-0 overflow-y-auto">
+                    <p class="text-center text-xsmall text-gray-500">
+                        <template v-if="activeTab === 'media'">Select a conversation on the left (switch to Messages tab first), then choose an image from the media list to send to that chat.</template>
+                        <template v-else>Select a conversation or use "Contact advertiser" on an ad page to start a chat.</template>
+                    </p>
                 </div>
             </main>
         </div>

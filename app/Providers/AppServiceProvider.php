@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Services\GeoLocationService;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (file_exists($channels = base_path('routes/channels.php'))) {
+            require $channels;
+        }
+
+        Broadcast::routes(['middleware' => ['web', 'auth']]);
+
         // Override Fortify's logout to avoid session()->invalidate() which logs out admin users
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
             ->middleware(['web', 'auth:web'])

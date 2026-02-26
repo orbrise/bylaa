@@ -15,6 +15,7 @@ use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\LocationSectionController;
 use App\Http\Controllers\Web\CategorySectionController;
 use App\Http\Controllers\Web\SearchAlertController;
+use App\Http\Controllers\Web\ChatController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -34,6 +35,8 @@ Route::get('/category/{slug}', [CategoryController::class, 'index'])->name('cate
 Route::get('/ads', fn () => app(AdListingController::class)->index(null))->name('categoryListing');
 Route::get('/ad/{slug}', [WebController::class, 'adDetails'])->name('ad.details')->where('slug', '[a-zA-Z0-9\-]+');
 Route::post('/ad/{ad}/contact-seller', [AdController::class, 'contactSeller'])->name('ad.contact-seller');
+// Start or get chat conversation (from ad details or elsewhere)
+Route::post('/chat/start', [ChatController::class, 'startConversation'])->middleware(['auth'])->name('chat.start');
 Route::get('/seller/{id}', [WebController::class, 'sellerProfile'])->name('seller.profile');
 Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->name('post');
 Route::get('/packages', [PackageController::class, 'index'])->middleware(['auth'])->name('packages');
@@ -98,7 +101,22 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/my-ads', [MyAccountController::class, 'myAds'])->name('my-account.my-ads');
     Route::get('/upgrade', [MyAccountController::class, 'upgradeAccount'])->name('my-account.upgrade');
     Route::get('/notifications', [MyAccountController::class, 'notificationCentre'])->name('my-account.notifications');
+    Route::post('/notifications/settings', [MyAccountController::class, 'updateNotificationSettings'])->name('my-account.notifications.settings');
+    Route::post('/notifications/{id}/read', [MyAccountController::class, 'markNotificationRead'])->name('my-account.notifications.read');
+    Route::post('/notifications/{id}/delete', [MyAccountController::class, 'deleteNotification'])->name('my-account.notifications.delete');
     Route::get('/messages', [MyAccountController::class, 'messages'])->name('my-account.messages');
+    // Chat API (JSON) for messages page and chat modal
+    Route::get('/chat/conversations', [ChatController::class, 'index'])->name('chat.conversations.index');
+    Route::get('/chat/media', [ChatController::class, 'allMedia'])->name('chat.media');
+    Route::get('/chat/conversations/{id}', [ChatController::class, 'show'])->name('chat.conversations.show');
+    Route::get('/chat/conversations/{id}/messages', [ChatController::class, 'messages'])->name('chat.conversations.messages');
+    Route::post('/chat/send', [ChatController::class, 'sendMessage'])->name('chat.send');
+    Route::post('/chat/send-media', [ChatController::class, 'sendMedia'])->name('chat.send-media');
+    Route::post('/chat/sneak-viewed', [ChatController::class, 'markSneakViewed'])->name('chat.sneak-viewed');
+    Route::post('/chat/conversations/{id}/starred', [ChatController::class, 'toggleStarred'])->name('chat.conversations.starred');
+    Route::post('/chat/conversations/{id}/archived', [ChatController::class, 'toggleArchived'])->name('chat.conversations.archived');
+    Route::post('/chat/conversations/{id}/deleted', [ChatController::class, 'toggleDeleted'])->name('chat.conversations.deleted');
+    Route::get('/chat/conversations/{id}/media', [ChatController::class, 'media'])->name('chat.conversations.media');
     Route::get('/wallet', [MyAccountController::class, 'walletIndex'])->name('my-account.wallet');
     Route::post('/wallet/topup-request', [MyAccountController::class, 'walletCreateTopupRequest'])->name('my-account.wallet.topup-request');
     Route::get('/wallet/transactions', [MyAccountController::class, 'walletGetTransactions'])->name('my-account.wallet.transactions');

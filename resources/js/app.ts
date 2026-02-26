@@ -1,6 +1,9 @@
 import '../css/app.css';
 import 'sweetalert2/dist/sweetalert2.min.css';
 
+// Bootstrap Echo + Reverb for live chat (must run before app so window.Echo is set)
+import './echo';
+
 // Conditionally load admin CSS for admin pages
 if (window.location.pathname.startsWith('/admin')) {
     import('../css/admin_main.css');
@@ -10,6 +13,11 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
+import { configureEcho } from '@laravel/echo-vue';
+
+configureEcho({
+    broadcaster: 'reverb',
+});
 // Dark mode disabled - no longer importing initializeTheme
 // import { initializeTheme } from './composables/useAppearance';
 

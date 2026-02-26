@@ -7,8 +7,12 @@ import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileComp
 import MobileNavigation from '@/components/web/general/MobileNavigation.vue';
 import PageLoader from '@/components/web/general/PageLoader.vue';
 import { useRoute } from '@/composables/useRoute';
+import { useChatNotifications } from '@/composables/useChatNotifications';
 
 const page = usePage();
+
+// Subscribe to user channel for live chat message notifications (every page).
+useChatNotifications();
 const { route } = useRoute();
 const showBanner = ref(true);
 const isLoading = ref(false);

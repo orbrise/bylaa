@@ -5,6 +5,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { useLoginModal } from '@/composables/useLoginModal';
 import CartIconLink from './CartIconLink.vue';
+import NotificationBellLink from './NotificationBellLink.vue';
 import LoginModal from './LoginModal.vue';
 import RegisterModal from './RegisterModal.vue';
 import WebNavigationBar from './WebNavigationBar.vue';
@@ -193,6 +194,7 @@ const selectCountry = (country: string) => {
 
                 <!-- Right Side Actions -->
                 <div class="flex items-center gap-5">
+                    <NotificationBellLink size="md" />
                     <CartIconLink size="md" />
 
                     <!-- User Profile (when logged in) -->

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -37,6 +38,7 @@ class User extends Authenticatable
         'display_european_dispute',
         'share_favorites',
         'last_activity_at',
+        'notification_settings',
     ];
 
     /**
@@ -73,7 +75,51 @@ class User extends Authenticatable
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'last_activity_at' => 'datetime',
+            'notification_settings' => 'array',
         ];
+    }
+
+    /**
+     * Default notification preferences (category => [ push => bool, email => bool ]).
+     *
+     * @return array<string, array{push: bool, email: bool}>
+     */
+    public static function defaultNotificationSettings(): array
+    {
+        return [
+            'messages' => ['push' => true, 'email' => true],
+            'newsletter' => ['push' => true, 'email' => true],
+            'account_updates' => ['push' => true, 'email' => false],
+            'user_reviews' => ['push' => false, 'email' => true],
+        ];
+    }
+
+    /**
+     * Get merged notification settings (saved + defaults).
+     *
+     * @return array<string, array{push: bool, email: bool}>
+     */
+    public function getNotificationSettings(): array
+    {
+        $defaults = self::defaultNotificationSettings();
+        $saved = $this->notification_settings ?? [];
+        $merged = [];
+        foreach ($defaults as $category => $channels) {
+            $merged[$category] = [
+                'push' => $saved[$category]['push'] ?? $channels['push'],
+                'email' => $saved[$category]['email'] ?? $channels['email'],
+            ];
+        }
+        return $merged;
+    }
+
+    /**
+     * Check if user wants a given channel for a category (e.g. 'messages', 'push').
+     */
+    public function wantsNotification(string $category, string $channel): bool
+    {
+        $settings = $this->getNotificationSettings();
+        return (bool) ($settings[$category][$channel] ?? true);
     }
 
     /**
@@ -198,5 +244,25 @@ class User extends Authenticatable
             return false;
         }
         return $this->last_activity_at->gte(now()->subMinutes($withinMinutes));
+    }
+
+    /**
+     * Conversations where user is participant (user1 or user2).
+     */
+    public function conversationsAsUser1(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'user1_id');
+    }
+
+    public function conversationsAsUser2(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'user2_id');
+    }
+
+    public function conversationPivots(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Conversation::class, 'conversation_user')
+            ->withPivot(['is_starred', 'is_archived', 'last_read_at'])
+            ->withTimestamps();
     }
 }

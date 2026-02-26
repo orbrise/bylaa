@@ -11,8 +11,10 @@ use App\Services\AdService;
 use App\Services\CustomerService;
 use App\Services\PackageService;
 use App\Services\WishlistService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -140,22 +142,108 @@ class MyAccountController extends Controller
     }
 
     /**
-     * Display the notification centre page.
+     * Display the notification centre page (settings + list of user notifications).
      */
-    public function notificationCentre(): Response
+    public function notificationCentre(Request $request): Response
     {
         $slug = current_page_slug();
         $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+        $user = Auth::user();
+        $notificationsPaginator = null;
+        $notificationSettings = null;
+        if ($user instanceof User) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
+                $query = $user->notifications()->whereNull('deleted_at')->orderBy('created_at', 'desc');
+                $paginator = $query->paginate(20)->withQueryString();
+                $notificationsPaginator = $paginator->through(fn ($n) => [
+                    'id' => $n->id,
+                    'type' => $n->type,
+                    'data' => $n->data,
+                    'read_at' => $n->read_at?->toIso8601String() ?? null,
+                    'created_at' => $n->created_at->toIso8601String(),
+                ])->toArray();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'notification_settings')) {
+                $notificationSettings = $user->getNotificationSettings();
+            }
+        }
+        if ($notificationSettings === null) {
+            $notificationSettings = User::defaultNotificationSettings();
+        }
         try {
             return Inertia::render('web/accounts/MyNotificationCentre', [
                 'pageContent' => $pageContent,
+                'notificationsPaginator' => $notificationsPaginator,
+                'notificationSettings' => $notificationSettings,
             ]);
         } catch (\Exception $e) {
             Log::error('Error loading notification centre page: ' . $e->getMessage());
             return Inertia::render('web/accounts/MyNotificationCentre', [
                 'pageContent' => $pageContent,
+                'notificationsPaginator' => null,
+                'notificationSettings' => User::defaultNotificationSettings(),
             ]);
         }
+    }
+
+    /**
+     * Mark a notification as read.
+     */
+    public function markNotificationRead(Request $request, string $id): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user instanceof User) {
+            return redirect()->route('my-account.notifications');
+        }
+        $user->notifications()
+            ->where('id', $id)
+            ->whereNull('deleted_at')
+            ->update(['read_at' => now()]);
+        return redirect()->back()->with('success', __('Marked as read'));
+    }
+
+    /**
+     * Soft-delete a notification.
+     */
+    public function deleteNotification(Request $request, string $id): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user instanceof User) {
+            return redirect()->route('my-account.notifications');
+        }
+        $updated = DB::table('notifications')
+            ->where('id', $id)
+            ->where('notifiable_type', User::class)
+            ->where('notifiable_id', $user->id)
+            ->whereNull('deleted_at')
+            ->update(['deleted_at' => now()]);
+        if ($updated) {
+            return redirect()->back()->with('success', __('Notification removed'));
+        }
+        return redirect()->back()->with('error', __('Notification not found'));
+    }
+
+    /**
+     * Save user notification preferences (push/email per category).
+     */
+    public function updateNotificationSettings(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user instanceof User || ! \Illuminate\Support\Facades\Schema::hasColumn('users', 'notification_settings')) {
+            return redirect()->back()->with('error', __('Settings could not be saved'));
+        }
+        $defaults = User::defaultNotificationSettings();
+        $input = $request->input('settings', []);
+        $settings = [];
+        foreach ($defaults as $category => $channels) {
+            $settings[$category] = [
+                'push' => filter_var($input[$category]['push'] ?? $channels['push'], FILTER_VALIDATE_BOOLEAN),
+                'email' => filter_var($input[$category]['email'] ?? $channels['email'], FILTER_VALIDATE_BOOLEAN),
+            ];
+        }
+        $user->notification_settings = $settings;
+        $user->save();
+        return redirect()->back()->with('success', __('Notification settings saved'));
     }
 
     /**

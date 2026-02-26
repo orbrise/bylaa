@@ -54,6 +54,15 @@ class HandleInertiaRequests extends Middleware
             $cartCount = (int) \App\Models\Cart::where('user_id', $user->id)->count();
         }
 
+        // Unread notification count (excludes soft-deleted) for header bell
+        $unreadNotificationCount = 0;
+        if ($user && $user instanceof \App\Models\User && \Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
+            $unreadNotificationCount = (int) $user->notifications()
+                ->whereNull('deleted_at')
+                ->whereNull('read_at')
+                ->count();
+        }
+
         // Only load subscription for regular users (not admins)
         $profileCompletion = null;
         if ($user && $user instanceof \App\Models\User) {
@@ -194,6 +203,7 @@ class HandleInertiaRequests extends Middleware
                     && $user->activeSubscription->isActive(),
             ],
             'cartCount' => $cartCount,
+            'unreadNotificationCount' => $unreadNotificationCount,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'routes' => $this->getRoutes(),
             'defaultCurrency' => SettingsHelper::getDefaultCurrency(),

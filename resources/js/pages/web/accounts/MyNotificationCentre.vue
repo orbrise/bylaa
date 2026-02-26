@@ -1,51 +1,155 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import { useRoute } from '@/composables/useRoute';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import axios from 'axios';
 
+const { route } = useRoute();
 const { isMobile } = useDeviceDetection();
+const { toast } = useSweetAlert();
 
-const activeTab = ref('general');
+interface NotificationItem {
+    id: string;
+    type: string;
+    data: Record<string, unknown>;
+    read_at: string | null;
+    created_at: string;
+}
+
+interface PaginatorLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+interface NotificationsPaginator {
+    current_page: number;
+    data: NotificationItem[];
+    last_page: number;
+    per_page: number;
+    total: number;
+    links: PaginatorLink[];
+}
+
+interface NotificationSettingsPayload {
+    messages?: { push?: boolean; email?: boolean };
+    newsletter?: { push?: boolean; email?: boolean };
+    account_updates?: { push?: boolean; email?: boolean };
+    user_reviews?: { push?: boolean; email?: boolean };
+}
+
+const props = withDefaults(
+    defineProps<{
+        notificationsPaginator: NotificationsPaginator | null;
+        pageContent?: unknown;
+        notificationSettings?: NotificationSettingsPayload | null;
+    }>(),
+    { notificationSettings: null }
+);
+
+const activeTab = ref('your-notifications');
 
 const tabs = [
+    { id: 'your-notifications', label: 'Your notifications' },
     { id: 'general', label: 'General' },
     { id: 'search-alerts', label: 'Search alerts' },
     { id: 'favourite-ads', label: 'Favourite ads' },
     { id: 'people-follow', label: 'People you follow' },
 ];
 
+function notificationTitle(n: NotificationItem): string {
+    const d = n.data || {};
+    if (n.type === 'App\\Notifications\\ChatMessageReceivedNotification' || (d as { type?: string }).type === 'chat_message_received') {
+        const sender = (d as { sender_name?: string }).sender_name;
+        return sender ? `${sender} sent you a message` : 'New message';
+    }
+    return (d as { title?: string }).title ?? 'Notification';
+}
+
+function notificationMessage(n: NotificationItem): string {
+    const d = n.data || {};
+    const body = (d as { body?: string }).body;
+    if (body) return body;
+    return (d as { message?: string }).message ?? '';
+}
+
+function markAsRead(id: string) {
+    router.post(route('my-account.notifications.read', { id }));
+}
+
+function deleteNotification(id: string) {
+    if (!confirm('Remove this notification?')) return;
+    router.post(route('my-account.notifications.delete', { id }));
+}
+
+const defaults: NotificationSettingsPayload = {
+    messages: { push: true, email: true },
+    newsletter: { push: true, email: true },
+    account_updates: { push: true, email: false },
+    user_reviews: { push: false, email: true },
+};
+const saved = props.notificationSettings ?? defaults;
+
 const notificationSettings = [
     {
-        id: 'messages',
+        id: 'messages' as const,
         title: 'Messages',
         description: 'Be notified when you receive messages from other people.',
-        push: ref(true),
-        email: ref(true),
+        push: ref(saved.messages?.push ?? true),
+        email: ref(saved.messages?.email ?? true),
     },
     {
-        id: 'newsletter',
+        id: 'newsletter' as const,
         title: 'Newsletter',
         description: 'Get interesting information about new features, helpful tips, promotions and more.',
-        push: ref(true),
-        email: ref(true),
+        push: ref(saved.newsletter?.push ?? true),
+        email: ref(saved.newsletter?.email ?? true),
     },
     {
-        id: 'account-updates',
+        id: 'account-updates' as const,
         title: 'Account updates',
         description: 'Receive important information about your account, ads and Premium Features.',
-        push: ref(true),
-        email: ref(false),
+        push: ref(saved.account_updates?.push ?? true),
+        email: ref(saved.account_updates?.email ?? false),
     },
     {
-        id: 'user-reviews',
+        id: 'user-reviews' as const,
         title: 'User reviews',
         description: 'Receive emails enabling you to review people you\'ve previously contacted.',
-        push: ref(false),
-        email: ref(true),
+        push: ref(saved.user_reviews?.push ?? false),
+        email: ref(saved.user_reviews?.email ?? true),
     },
 ];
+
+function getSettingsPayload(): NotificationSettingsPayload {
+    const byId: Record<string, { push: boolean; email: boolean }> = {};
+    for (const s of notificationSettings) {
+        byId[s.id] = { push: s.push.value, email: s.email.value };
+    }
+    return byId as NotificationSettingsPayload;
+}
+
+let saveTimeout: ReturnType<typeof setTimeout> | null = null;
+function scheduleSave() {
+    if (saveTimeout) clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+        saveTimeout = null;
+        try {
+            await axios.post(route('my-account.notifications.settings'), { settings: getSettingsPayload() });
+            toast('Notification settings saved', 'success');
+        } catch {
+            toast('Could not save settings', 'error');
+        }
+    }, 400);
+}
+
+function onSettingChange() {
+    scheduleSave();
+}
 </script>
 
 <template>
@@ -137,6 +241,87 @@ const notificationSettings = [
 
                     <!-- Notification Settings -->
                     <div class="space-y-4">
+                        <!-- Your Notifications Tab -->
+                        <div v-if="activeTab === 'your-notifications'">
+                            <div v-if="!notificationsPaginator?.data?.length"
+                                class="flex flex-col items-center justify-center py-20 text-center">
+                                <div class="mb-4 rounded-full border-2 border-gray-400 p-2">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"
+                                            stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                        <path d="M13.73 21a2 2 0 0 1-3.46 0"
+                                            stroke="#546E7A" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <p class="text-gray-normal max-w-lg">
+                                    You have no notifications yet.
+                                </p>
+                            </div>
+                            <div v-else class="space-y-3">
+                                <div
+                                    v-for="n in notificationsPaginator?.data"
+                                    :key="n.id"
+                                    :class="[
+                                        'rounded-xl md:rounded-sm border px-4 py-3 flex flex-col gap-2',
+                                        n.read_at ? 'border-gray-normal bg-white' : 'border-message-active bg-blue-50/50'
+                                    ]"
+                                >
+                                    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-2">
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-normal font-medium text-black-light">
+                                                {{ notificationTitle(n) }}
+                                            </p>
+                                            <p v-if="notificationMessage(n)" class="text-small text-gray-normal mt-0.5 line-clamp-2">
+                                                {{ notificationMessage(n) }}
+                                            </p>
+                                            <p class="text-xsmall text-gray-lighter mt-1">
+                                                {{ new Date(n.created_at).toLocaleDateString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }}
+                                            </p>
+                                        </div>
+                                        <div class="flex flex-wrap gap-2 shrink-0">
+                                            <button
+                                                v-if="!n.read_at"
+                                                type="button"
+                                                @click="markAsRead(n.id)"
+                                                class="text-small font-medium text-message-active hover:underline"
+                                            >
+                                                Mark as read
+                                            </button>
+                                            <button
+                                                type="button"
+                                                @click="deleteNotification(n.id)"
+                                                class="text-small font-medium text-red-600 hover:underline"
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Pagination -->
+                                <div v-if="notificationsPaginator && notificationsPaginator.last_page > 1"
+                                    class="flex flex-wrap items-center justify-center gap-2 pt-4">
+                                    <template v-for="(link, idx) in notificationsPaginator.links" :key="idx">
+                                        <span
+                                            v-if="!link.url"
+                                            class="px-3 py-1 rounded border border-gray-200 bg-gray-100 text-gray-500 text-small"
+                                            v-html="link.label"
+                                        />
+                                        <Link
+                                            v-else
+                                            :href="link.url"
+                                            class="px-3 py-1 rounded border text-small transition-colors"
+                                            :class="link.active ? 'border-message-active bg-message-active/10 text-message-active' : 'border-gray-200 hover:bg-gray-50'"
+                                            v-html="link.label"
+                                        />
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- General Settings Tab Content -->
                         <div v-if="activeTab === 'general'">
                             <div v-for="setting in notificationSettings" :key="setting.id"
@@ -152,7 +337,7 @@ const notificationSettings = [
                                     <div v-if="setting.email !== undefined" class="flex items-center gap-3 md:gap-5">
                                         <span class="text-sm font-medium text-gray-500 w-10 md:w-auto">Email</span>
                                         <label class="relative inline-flex cursor-pointer items-center">
-                                            <input v-model="setting.email.value" type="checkbox" class="peer sr-only" />
+                                            <input v-model="setting.email.value" type="checkbox" class="peer sr-only" @change="onSettingChange" />
                                             <div
                                                 class="peer h-6 w-11 md:h-5 md:w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                             </div>
@@ -166,7 +351,7 @@ const notificationSettings = [
                                     <div v-if="setting.push !== undefined" class="flex items-center gap-3 md:gap-5">
                                         <span class="text-sm font-medium text-gray-500 w-10 md:w-auto">Push</span>
                                         <label class="relative inline-flex cursor-pointer items-center">
-                                            <input v-model="setting.push.value" type="checkbox" class="peer sr-only" />
+                                            <input v-model="setting.push.value" type="checkbox" class="peer sr-only" @change="onSettingChange" />
                                             <div
                                                 class="peer h-6 w-11 md:h-5 md:w-9 rounded-full bg-gray-200 transition-colors peer-checked:bg-green-500 peer-focus:outline-none">
                                             </div>
