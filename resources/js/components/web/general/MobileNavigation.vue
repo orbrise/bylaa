@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import { useRoute } from '@/composables/useRoute'
 
 const { route } = useRoute()
 const page = usePage()
+const openProfilePanel = inject<() => void>('openProfilePanel')
+const profilePanelOpen = inject<{ value: boolean }>('profilePanelOpen')
 
 const currentUrl = computed(() => page.url)
 
@@ -76,7 +78,33 @@ const isActive = (match: string) => {
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-lightest px-2 pt-1">
         <div class="flex items-center justify-around max-w-lg mx-auto h-14">
 
-            <Link v-for="item in navItems" :key="item.name" :href="item.link"
+            <template v-for="item in navItems" :key="item.name">
+            <!-- My Bylaa: open slide-in panel instead of navigating -->
+            <button
+                v-if="item.icon === 'profile' && openProfilePanel"
+                type="button"
+                @click="openProfilePanel()"
+                class="flex flex-col items-center justify-center flex-1 h-full group w-full">
+                <div>
+                    <div class="h-9 w-9 flex items-center justify-center rounded-xl transition" :class="(isActive(item.match) || profilePanelOpen?.value)
+                        ? 'bg-[#f0f7ff] text-blue'
+                        : 'text-gray-400'">
+                        <svg width="15" height="19" viewBox="0 0 15 19" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M13.9722 17.75V15.8612C13.9722 14.8592 13.5742 13.8983 12.8657 13.1899C12.1573 12.4814 11.1964 12.0834 10.1944 12.0834H4.52778C3.52585 12.0834 2.56496 12.4814 1.85649 13.1899C1.14801 13.8983 0.75 14.8592 0.75 15.8612V17.75"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path
+                                d="M7.36103 8.30556C9.44744 8.30556 11.1388 6.61419 11.1388 4.52778C11.1388 2.44137 9.44744 0.75 7.36103 0.75C5.27462 0.75 3.58325 2.44137 3.58325 4.52778C3.58325 6.61419 5.27462 8.30556 7.36103 8.30556Z"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+                <span class="text-[10px] font-medium text-gray-400 mb-1">{{ item.name }}</span>
+            </button>
+            <Link v-else :href="item.link"
                 class="flex flex-col items-center justify-center flex-1 h-full group">
                 <!-- Special Post Ad -->
                 <div v-if="item.special" class=" my-1.5">
@@ -149,6 +177,7 @@ const isActive = (match: string) => {
                     {{ item.name }}
                 </span>
             </Link>
+            </template>
 
         </div>
     </nav>

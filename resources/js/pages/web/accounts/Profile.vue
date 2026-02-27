@@ -7,14 +7,17 @@ import { computed, onMounted } from 'vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import { useRoute } from '@/composables/useRoute';
 
+const props = withDefaults(defineProps<{ asPanel?: boolean }>(), { asPanel: false });
+const emit = defineEmits<{ close: [] }>();
+
 const page = usePage();
 const { route } = useRoute();
 const { isMobile } = useDeviceDetection();
 const user = computed(() => page.props.auth?.user);
 
-// Redirect to my-account if not on mobile
+// Redirect to my-account if not on mobile (only when used as full page)
 onMounted(() => {
-    if (!isMobile.value) {
+    if (!props.asPanel && !isMobile.value) {
         router.visit(route('my-account'), { replace: true });
     }
 });
@@ -61,17 +64,53 @@ const formattedEndDate = computed(() => {
 
 // Handle back navigation
 const handleBack = () => {
-    if (window.history.length > 1) {
+    if (props.asPanel) {
+        emit('close');
+    } else if (window.history.length > 1) {
         window.history.back();
     } else {
-        // If no history, go to my-account
         router.visit(route('my-account'));
     }
 };
 </script>
 
 <template>
-    <WebLayout :show-navbar="false" :show-search="false" :hide-mobile-header="true">
+    <!-- Panel mode: render content only, full height, no WebLayout -->
+    <div v-if="asPanel" class="flex flex-col h-full bg-white overflow-auto px-4">
+        <!-- Back Button - Top Left -->
+        <div class="shrink-0 pt-3 pb-4">
+            <button
+                @click="handleBack"
+                class="flex items-center justify-center h-8 w-8 text-black-light transition-colors rounded-full hover:bg-gray-100"
+                aria-label="Go back">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="flex-1 container mx-auto pb-20 pt-2 px-0">
+            <div class="grid grid-cols-1">
+                <div>
+                    <div class="bg-white overflow-hidden">
+                        <UserProfileSection
+                            :user-name="userName"
+                            :user-email="userEmail"
+                            :profile-image-url="profileImageUrl"
+                            :is-premium="isPremium"
+                            :formatted-end-date="formattedEndDate"
+                        />
+                    </div>
+                </div>
+                <div>
+                    <AccountNavigation :show-logout="true" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full page mode: use WebLayout -->
+    <WebLayout v-else :show-navbar="false" :show-search="false" :hide-mobile-header="true">
         <!-- Back Button - Top Left (Mobile Only) -->
         <div v-if="isMobile" class="fixed top-0 left-0 z-50 px-2 pt-3 pb-4 md:hidden">
             <button

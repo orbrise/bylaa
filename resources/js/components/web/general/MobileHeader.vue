@@ -118,8 +118,9 @@ const pageTitle = computed(() => {
     return null;
 });
 
-// Check if back button should be shown (always show on mobile)
-const showBackButton = computed(() => true);
+// Check if back button should be shown (hide on home, login, register)
+const noBackButtonPaths = ['/', '/login', '/register'];
+const showBackButton = computed(() => !noBackButtonPaths.includes(pathname.value));
 
 // Check if icons should be shown (only on home page, hidden on cart and other pages)
 const showIcons = computed(() => {
@@ -148,7 +149,7 @@ const handleBack = (event: MouseEvent) => {
 <template>
     <div class="relative" data-mobile-header>
         <!-- Header Bar -->
-        <div class="flex h-12 items-center justify-between bg-white">
+        <div class="relative flex h-12 items-center justify-between bg-white">
             <!-- Left: Back Button (flush with myboxpd boundary, no gap) -->
             <div class="-ml-3.5  shrink-0 ">
                 <button v-if="showBackButton" @click="handleBack" type="button"
@@ -160,15 +161,13 @@ const handleBack = (event: MouseEvent) => {
                 </button>
             </div>
 
-            <!-- Center: Title or Logo -->
-            <div class="">
+            <!-- Center: Title or Logo (absolutely centered) -->
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                 <h1 v-if="pageTitle" class="text-normal font-medium text-black-dark">
                     {{ pageTitle }}
                 </h1>
-                <Link v-else :href="route('home')" class="">
-                    <div class="mx-auto">
-                        <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-6 shrink-0" />
-                    </div>
+                <Link v-else :href="route('home')" class="flex items-center justify-center">
+                    <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-6 shrink-0" />
                 </Link>
             </div>
 
