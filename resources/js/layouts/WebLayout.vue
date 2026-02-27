@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
 import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
 import MobileNavigation from '@/components/web/general/MobileNavigation.vue';
 import PageLoader from '@/components/web/general/PageLoader.vue';
+import Profile from '@/pages/web/accounts/Profile.vue';
 import { useRoute } from '@/composables/useRoute';
 import { useChatNotifications } from '@/composables/useChatNotifications';
 
 const page = usePage();
+
+// Profile panel state (slide-in from right on mobile)
+const profilePanelOpen = ref(false);
+const openProfilePanel = () => { profilePanelOpen.value = true; };
+const closeProfilePanel = () => { profilePanelOpen.value = false; };
+provide('openProfilePanel', openProfilePanel);
+provide('closeProfilePanel', closeProfilePanel);
+provide('profilePanelOpen', profilePanelOpen);
 
 // Subscribe to user channel for live chat message notifications (every page).
 useChatNotifications();
@@ -118,7 +127,12 @@ const handleNavigate = (tab: string) => {
             <PageLoader />
         </div>
 
-        <WebHeader :show-navbar="showNavbar" :show-search="showSearch" :hide-mobile-header="hideMobileHeader" :hide-search-on-mobile="hideSearchOnMobile">
+        <WebHeader
+            :show-navbar="showNavbar"
+            :show-search="showSearch"
+            :hide-mobile-header="hideMobileHeader || profilePanelOpen"
+            :hide-search-on-mobile="hideSearchOnMobile || profilePanelOpen"
+        >
             <template #mobile-header>
                 <slot name="mobile-header" />
             </template>
@@ -137,6 +151,53 @@ const handleNavigate = (tab: string) => {
             </main>
         </div>
         <WebFooter class="md:block hidden" />
+
+        <!-- Profile slide-in panel (mobile only) -->
+        <Teleport to="body">
+            <Transition name="profile-panel" :duration="350">
+                <div
+                    v-if="profilePanelOpen"
+                    class="md:hidden fixed inset-0 z-[1100] flex"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="My Bylaa profile">
+                    <!-- Backdrop -->
+                    <div
+                        class="profile-panel-backdrop absolute inset-0 bg-black/30"
+                        aria-hidden="true"
+                        @click="closeProfilePanel"
+                    />
+                    <!-- Panel -->
+                    <div
+                        class="profile-panel-content relative ml-auto w-[min(100%,28rem)] sm:max-w-md h-full min-h-dvh bg-white shadow-xl overflow-hidden flex flex-col"
+                        @click.stop
+                    >
+                        <Profile :as-panel="true" @close="closeProfilePanel" />
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
+
         <MobileNavigation />
     </div>
 </template>
+
+<style scoped>
+.profile-panel-enter-active .profile-panel-backdrop,
+.profile-panel-leave-active .profile-panel-backdrop {
+    transition: opacity 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.profile-panel-enter-active .profile-panel-content,
+.profile-panel-leave-active .profile-panel-content {
+    transition: transform 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
+}
+.profile-panel-enter-from .profile-panel-backdrop,
+.profile-panel-leave-to .profile-panel-backdrop {
+    opacity: 0;
+}
+.profile-panel-enter-from .profile-panel-content,
+.profile-panel-leave-to .profile-panel-content {
+    transform: translateX(100%);
+}
+</style>

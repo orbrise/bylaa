@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import SpotlightYourAd from './SpotlightYourAd.vue';
 import SpotlightUnlocked from './SpotlightUnlocked.vue';
 
@@ -141,13 +142,17 @@ const handleLearnMore = () => {
     showLearnMoreModal.value = true;
 };
 
-// Show up to 5 ad items (6th slot is the spotlight CTA card)
-const displayItems = computed(() => props.items.slice(0, 5));
+const { isMobile } = useDeviceDetection(768);
+
+// Mobile: 2 items + Try now. Desktop: 5 items + Try now
+const displayItems = computed(() =>
+    isMobile.value ? props.items.slice(0, 2) : props.items.slice(0, 5)
+);
 
 </script>
 
 <template>
-    <div class="rounded-lg bg-white overflow-hidden hidden md:block ">
+    <div class="rounded-lg bg-white overflow-hidden">
         <!-- Header with gradient background -->
         <div class="bg-gradient-3 px-4 py-2">
             <div class="flex items-center justify-between">
@@ -169,7 +174,7 @@ const displayItems = computed(() => props.items.slice(0, 5));
             <div class="bg-white  pt-6 pb-0.5   rounded-lg  ">
                 <!-- Car Images Grid -->
                 <div>
-                    <div class="grid grid-cols-6 px-2 mb-8">
+                    <div class="grid grid-cols-3 md:grid-cols-6 px-2 mb-8">
                         <!-- Regular Car Items -->
                         <div v-for="item in displayItems" :key="item.id" @click="handleItemClick(item)"
                             class="flex flex-col items-center cursor-pointer group">

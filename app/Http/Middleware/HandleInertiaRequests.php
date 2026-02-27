@@ -161,14 +161,15 @@ class HandleInertiaRequests extends Middleware
             'footerTopCities' => $footerTopCities ?? [],
         ];
 
-        // My Account sidebar counts (wallet, ads, messages, followers, favorites) — shared on all my-account pages
+        // My Account sidebar counts (wallet, ads, messages, followers, favorites) — shared for all authenticated users
+        // so the profile panel (opened from any page via mobile nav) can display correct counts
         $ads_count = null;
         $wallet_balance = null;
         $wallet_currency = null;
         $messages_count = null;
         $followers_count = null;
         $favorites_count = null;
-        if ($user && $user instanceof \App\Models\User && str_starts_with($request->path(), 'my-account')) {
+        if ($user && $user instanceof \App\Models\User) {
             $accountSidebar = app(\App\Services\AccountService::class)->getSidebarCounts($user);
             $ads_count = $accountSidebar['ads_count'];
             $wallet_balance = $accountSidebar['wallet_balance'];

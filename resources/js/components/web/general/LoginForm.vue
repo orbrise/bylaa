@@ -129,7 +129,7 @@ const handleGoogleLogin = () => {
             <!-- Email/Username Field -->
             <div class="relative">
                 <input id="email" v-model="form.email" type="text"
-                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer placeholder-red-500 appearance-none"
+                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer placeholder-red-500 appearance-none"
                     :class="{ 'border-red-500 focus:border-red-500': form.errors.email }" placeholder=" " />
                 <label for="email"
                     class="absolute left-0 top-1 text-small text-grey-lighter  transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
@@ -144,7 +144,7 @@ const handleGoogleLogin = () => {
             <!-- Password Field -->
             <div class="relative">
                 <input id="password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
-                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer text-gray-100 placeholder-slate-300 appearance-none"
+                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-gray-100 placeholder-slate-300 appearance-none"
                     :class="{ 'border-red-500 focus:border-red-500': form.errors.password }" placeholder="" />
                 <label for="password"
                     class="absolute left-0 top-1 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
@@ -152,7 +152,7 @@ const handleGoogleLogin = () => {
                     Password
                 </label>
                 <button @click="showPassword = !showPassword" type="button"
-                    class="absolute right-0 top-6 text-gray-500 hover:text-gray-700 transition-colors">
+                    class="absolute right-1 top-6 text-gray-500 hover:text-gray-700 transition-colors">
                     <svg v-if="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -206,7 +206,7 @@ const handleGoogleLogin = () => {
 
         <!-- Google Login Button -->
         <button @click="handleGoogleLogin"
-            class="w-64 md:w-full mx-auto border border-gray-lightest  bgc-white text-black-light py-2 rounded-sm  text-nsmall transition-colors flex items-center justify-center  gap-1.5">
+            class="w-64 md:w-full mx-auto border border-gray-lightest  bgc-white text-black-light py-2 rounded-sm  text-nsmall transition-colors flex items-center justify-center  gap-2">
             <img :src="asset('assets/web/images/Google.png')" class="  h-4.5 w-4.5 " alt="Google" />
             <span class="text-center">Continue with Google</span>
         </button>
@@ -228,3 +228,15 @@ const handleGoogleLogin = () => {
         </div>
     </div>
 </template>
+
+<style scoped>
+/* Override browser autofill background (yellow/amber) when selecting from suggestion box */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+    box-shadow: 0 0 0 30px transparent inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+</style>

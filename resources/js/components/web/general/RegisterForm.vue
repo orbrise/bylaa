@@ -44,7 +44,7 @@ const handleGoogleLogin = () => {
 
         <!-- Google Sign-in Button -->
         <button @click="handleGoogleLogin"
-            class=" w-72 mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-1.5">
+            class=" w-72 mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-2.5">
             <img :src="asset('assets/web/images/Google.png')" class=" h-4.5 w-4.5 " alt="Google" />
             <span class=" text-center">Continue with Google</span>
         </button>
@@ -63,7 +63,7 @@ const handleGoogleLogin = () => {
         <!-- Name Input Field -->
         <div class="mb-2 relative w-full sm:w-[88%] mx-auto">
             <input id="register-name" v-model="form.name" type="text"
-                class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.name }" placeholder=" " />
             <label for="register-name"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
@@ -78,7 +78,7 @@ const handleGoogleLogin = () => {
         <!-- Email Input Field -->
         <div class="pt-3 pb-3 relative w-full sm:w-[88%] mx-auto">
             <input id="register-email" v-model="form.email" type="email"
-                class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }" placeholder=" " />
             <label for="register-email"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm"
@@ -93,7 +93,7 @@ const handleGoogleLogin = () => {
         <!-- Password Input Field -->
         <div class="pb-3 relative w-full sm:w-[88%] mx-auto">
             <input id="register-password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
-                class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }" placeholder=" " />
             <label for="register-password"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm"
@@ -101,7 +101,7 @@ const handleGoogleLogin = () => {
                 Password
             </label>
             <button @click="showPassword = !showPassword" type="button"
-                class="absolute right-0 top-6 text-gray-500 hover:text-gray-700 transition-colors">
+                class="absolute right-1.5 top-6 text-gray-500 hover:text-gray-700 transition-colors">
                 <svg v-if="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -122,14 +122,14 @@ const handleGoogleLogin = () => {
         <div class="mb-6 relative w-full sm:w-[88%] mx-auto">
             <input id="register-password-confirmation" v-model="form.password_confirmation"
                 :type="showPasswordConfirmation ? 'text' : 'password'"
-                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-lightest focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 placeholder=" " />
             <label for="register-password-confirmation"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm ">
                 Confirm Password
             </label>
             <button @click="showPasswordConfirmation = !showPasswordConfirmation" type="button"
-                class="absolute right-0 top-6 text-gray-500 hover:text-gray-700 transition-colors">
+                class="absolute right-1.5 top-6 text-gray-500 hover:text-gray-700 transition-colors">
 
                 <svg v-if="!showPasswordConfirmation" class="w-5 h-5" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">
@@ -165,3 +165,15 @@ const handleGoogleLogin = () => {
         </div>
     </div>
 </template>
+
+<style scoped>
+/* Override browser autofill background (yellow/amber) when selecting from suggestion box */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+    box-shadow: 0 0 0 30px transparent inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+</style>

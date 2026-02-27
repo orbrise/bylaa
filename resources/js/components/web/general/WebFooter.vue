@@ -128,18 +128,18 @@ const getSocialIconBg = (iconName: string): string => {
                     <div class="w-full mt-4">
                         <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa" class="h-8 w-auto object-contain">
                     </div>
-                    <p v-if="footer.aboutUs.description" class="text-small text-black-light max-w-sm leading-relaxed" v-html="footer.aboutUs.description" />
+                    <p v-if="footer.aboutUs.description" class="text-small xxl:text-normal text-black-light max-w-sm leading-relaxed" v-html="footer.aboutUs.description" />
                 </div>
 
                 <!-- QUICK LINKS Section -->
                 <div class="lg:col-span-2 space-y-4">
-                    <h3 class="text-black-darker font-medium uppercase tracking-wide">
+                    <h3 class="text-normal xxl:text-large text-black-darker font-medium uppercase tracking-wide">
                         QUICK LINKS
                     </h3>
                     <ul class="space-y-1">
                         <li v-for="link in footer.quickLinks" :key="link.href">
                             <Link :href="link.href"
-                                class="text-small text-black-light hover:text-orange transition-colors">
+                                class="text-small xxl:text-normal text-black-light hover:text-orange transition-colors">
                                 {{ link.label }}
                             </Link>
                         </li>
@@ -148,13 +148,13 @@ const getSocialIconBg = (iconName: string): string => {
 
                 <!-- LOCATION Section -->
                 <div class="lg:col-span-2 space-y-4">
-                    <h3 class="text-black-darker font-medium uppercase tracking-wide">
+                    <h3 class="text-normal xxl:text-large text-black-darker font-medium uppercase tracking-wide">
                         LOCATION
                     </h3>
                     <ul class="space-y-1">
                         <li v-for="location in footer.locations" :key="location.href">
                             <Link :href="location.href"
-                                class="text-small text-black-light hover:text-orange transition-colors">
+                                class="text-small xxl:text-normal  text-black-light hover:text-orange transition-colors">
                                 {{ location.label }}
                             </Link>
                         </li>
@@ -163,16 +163,16 @@ const getSocialIconBg = (iconName: string): string => {
 
                 <!-- CONTACT US Section (only when contact data is loaded) -->
                 <div v-if="footer.contact.address || footer.contact.phone || footer.contact.email || (footer.contact.socialMedia && footer.contact.socialMedia.length > 0)" class="md:col-span-2 lg:col-span-3 space-y-4">
-                    <h3 class="text-black-darker font-medium uppercase tracking-wide">
+                    <h3 class="text-normal xxl:text-large text-black-darker font-medium uppercase tracking-wide">
                         {{ footer.contact.title }}
                     </h3>
                     <div class="space-y-4">
-                        <p v-if="footer.contact.address" class="text-small text-black-light leading-relaxed max-w-xs" v-html="footer.contact.address" />
-                        <p v-if="footer.contact.phone" class="text-small text-black-light">
+                        <p v-if="footer.contact.address" class="text-small xxl:text-normal text-black-light leading-relaxed max-w-xs" v-html="footer.contact.address" />
+                        <p v-if="footer.contact.phone" class="text-small xxl:text-normal text-black-light">
                             Phone: <a :href="`tel:${footer.contact.phone.replace(/[^0-9+]/g, '')}`"
                                 class="hover:text-orange transition-colors">{{ footer.contact.phone }}</a>
                         </p>
-                        <p v-if="footer.contact.email" class="text-small text-black-light">
+                        <p v-if="footer.contact.email" class="text-small xxl:text-normal text-black-light">
                             E-mail: <a :href="`mailto:${footer.contact.email}`"
                                 class="hover:text-orange transition-colors">{{ footer.contact.email }}</a>
                         </p>
@@ -235,7 +235,7 @@ const getSocialIconBg = (iconName: string): string => {
         <!-- Copyright Section (only when loaded) -->
         <div v-if="footer.copyright" class="border-t border-gray-200">
             <div class="container mx-auto px-8 sm:px-6 lg:px-11 py-3 sm:py-5">
-                <p class="text-center  text-bgc-nav  text-xsmall  tracking-wider">
+                <p class="text-center  text-bgc-nav  text-xsmall xxl:text-small  tracking-wider">
                     {{ footer.copyright }}
                 </p>
             </div>

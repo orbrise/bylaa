@@ -216,7 +216,7 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
 
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
-                <div class="container mx-auto pl-0 md:pl-4 pb-4" >
+                <div class="container mx-auto pl-0 md:pl-4 py-4" >
 
                     <!-- Breadcrumb -->
                     <!-- <WebBreadcrumb v-if="props.breadcrumbs && props.breadcrumbs.length > 0"
