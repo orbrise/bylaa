@@ -1,35 +1,23 @@
 /**
- * Laravel Echo + Reverb (real-time) bootstrap.
- * To enable real-time chat:
- * 1. Run: php artisan install:broadcasting
- * 2. Run: npm install laravel-echo pusher-js
- * 3. Add to .env: BROADCAST_CONNECTION=reverb, REVERB_APP_ID, REVERB_APP_KEY, REVERB_APP_SECRET
- * 4. Add VITE_* vars to .env (see .env.example after install:broadcasting)
- * 5. Import this file from app.ts: import './echo';
- * 6. Run: php artisan reverb:start
+ * Laravel Echo bootstrap for real-time chat (Pusher).
+ * Set VITE_PUSHER_APP_KEY and VITE_PUSHER_APP_CLUSTER in .env, BROADCAST_CONNECTION=pusher.
  */
-const key = import.meta.env.VITE_REVERB_APP_KEY;
-const host = import.meta.env.VITE_REVERB_HOST;
-const port = import.meta.env.VITE_REVERB_PORT;
-const scheme = import.meta.env.VITE_REVERB_SCHEME ?? 'https';
+const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY;
+const pusherCluster = import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'ap2';
 
-if (key && host) {
+if (pusherKey && pusherCluster) {
     import('laravel-echo')
         .then(({ default: Echo }) =>
             import('pusher-js').then(({ default: Pusher }) => {
                 (window as unknown as { Pusher: unknown }).Pusher = Pusher;
                 (window as unknown as { Echo: unknown }).Echo = new Echo({
-                    broadcaster: 'reverb',
-                    key,
-                    wsHost: host,
-                    wsPort: port ?? 80,
-                    wssPort: port ?? 443,
-                    forceTLS: scheme === 'https',
+                    broadcaster: 'pusher',
+                    key: pusherKey,
+                    cluster: pusherCluster,
+                    forceTLS: true,
                     enabledTransports: ['ws', 'wss'],
                 });
             })
         )
-        .catch(() => {
-            // laravel-echo or pusher-js not installed
-        });
+        .catch(() => { });
 }

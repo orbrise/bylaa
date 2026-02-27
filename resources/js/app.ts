@@ -16,7 +16,7 @@ import { createApp, h } from 'vue';
 import { configureEcho } from '@laravel/echo-vue';
 
 configureEcho({
-    broadcaster: 'reverb',
+    broadcaster: 'pusher',
 });
 // Dark mode disabled - no longer importing initializeTheme
 // import { initializeTheme } from './composables/useAppearance';
