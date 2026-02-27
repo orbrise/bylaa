@@ -9,6 +9,7 @@ import AccountUpdatesModal from './AccountUpdatesModal.vue';
 
 
 
+const props = withDefaults(defineProps<{ showLogout?: boolean }>(), { showLogout: false });
 const page = usePage();
 const { route } = useRoute();
 const currentPath = computed(() => page.url);
@@ -285,6 +286,20 @@ const formattedWalletBalance = computed(() => {
                     </div>
                 </component>
             </template>
+
+            <!-- Logout (only when showLogout prop is true, e.g. on Profile page) -->
+            <Link v-if="showLogout" :href="route('logout')" method="post" as="button"
+                class="w-full flex gap-2 items-center transition-colors justify-between md:px-4 py-2 text-left group hover:text-orange cursor-pointer text-black-light">
+                <div class="flex items-center space-x-2 flex-1">
+                    <svg class="transition-colors" width="20" height="20" viewBox="0 0 18 16" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M13.4444 11.5L17 8M17 8L13.4444 4.5M17 8H4.55556M9.88889 11.5V12.375C9.88889 13.0712 9.60794 13.7389 9.10784 14.2312C8.60774 14.7234 7.92947 15 7.22222 15H3.66667C2.95942 15 2.28115 14.7234 1.78105 14.2312C1.28095 13.7389 1 13.0712 1 12.375V3.625C1 2.92881 1.28095 2.26113 1.78105 1.76884C2.28115 1.27656 2.95942 1 3.66667 1H7.22222C7.92947 1 8.60774 1.27656 9.10784 1.76884C9.60794 2.26113 9.88889 2.92881 9.88889 3.625V4.5"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span class="text-medium transition-colors">Logout</span>
+                </div>
+            </Link>
         </nav>
         <ChatSettingsModal v-model="showChatSettingsModal" />
         <AccountUpdatesModal v-model="showAccountUpdatesModal" />

@@ -35,6 +35,30 @@ const profileImageUrl = computed(() => {
     return null;
 });
 
+// Subscription data (for Premium display in UserProfileSection)
+const activeSubscription = computed(() => user.value?.active_subscription);
+const subscription = computed(() => activeSubscription.value?.subscription);
+const isPremium = computed(() => {
+    return activeSubscription.value &&
+        subscription.value &&
+        parseFloat(activeSubscription.value.price || 0) > 0;
+});
+const formattedEndDate = computed(() => {
+    if (!activeSubscription.value?.end_date) return '—';
+    const endDate = new Date(activeSubscription.value.end_date);
+    const day = endDate.getDate().toString().padStart(2, '0');
+    const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const month = monthNames[endDate.getMonth()];
+    const year = endDate.getFullYear();
+    let hours = endDate.getHours();
+    const minutes = endDate.getMinutes().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    const time = `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    return `${day} ${month} ${year} ${time}`;
+});
+
 // Handle back navigation
 const handleBack = () => {
     if (window.history.length > 1) {
@@ -70,13 +94,15 @@ const handleBack = () => {
                             :user-name="userName"
                             :user-email="userEmail"
                             :profile-image-url="profileImageUrl"
+                            :is-premium="isPremium"
+                            :formatted-end-date="formattedEndDate"
                         />
                     </div>
                 </div>
 
                 <!-- Right Column: Account Navigation -->
                 <div class="lg:col-span-2">
-                    <AccountNavigation />
+                    <AccountNavigation :show-logout="true" />
                 </div>
             </div>
         </div>

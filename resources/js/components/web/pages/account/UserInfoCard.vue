@@ -151,6 +151,8 @@ const formattedEndDate = computed(() => {
             :user-name="userName"
             :user-email="userEmail"
             :profile-image-url="profileImageUrl"
+            :is-premium="isPremium"
+            :formatted-end-date="formattedEndDate"
         />
     </div>
 </template>
