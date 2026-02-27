@@ -54,7 +54,14 @@ function formatTime(iso: string) {
 }
 
 function isOwn(msg: ChatMessage) {
-    return msg.sender_id === props.currentUserId;
+    const senderId = Number(msg.sender_id);
+    const currentId = Number(props.currentUserId);
+    const otherId = Number(props.otherUser?.id);
+    // Prefer explicit current user id from auth; if missing (e.g. 0 on server), infer: only two participants
+    if (currentId > 0) {
+        return senderId === currentId;
+    }
+    return otherId > 0 && senderId !== otherId;
 }
 
 function addEmoji(emoji: string) {

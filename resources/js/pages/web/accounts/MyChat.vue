@@ -12,7 +12,12 @@ import axios from 'axios';
 const { route } = useRoute();
 const { toast, confirm: sweetConfirm } = useSweetAlert();
 const page = usePage();
-const currentUserId = computed(() => (page.props.auth?.user as { id?: number })?.id ?? 0);
+const currentUserId = computed(() => {
+    const auth = page.props.auth as { user?: { id?: number | string } } | undefined;
+    const id = auth?.user?.id;
+    const num = id != null ? Number(id) : NaN;
+    return Number.isInteger(num) && num > 0 ? num : 0;
+});
 
 const activeTab = ref('messages');
 const searchQuery = ref('');

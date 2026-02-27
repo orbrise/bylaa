@@ -48,20 +48,20 @@ class ChatController extends Controller
         return response()->json([
             'success' => true,
             'conversation' => [
-                'id' => $conversation->id,
-                'ad_id' => $conversation->ad_id,
+                'id' => (int) $conversation->id,
+                'ad_id' => $conversation->ad_id !== null ? (int) $conversation->ad_id : null,
                 'ad' => $conversation->ad ? [
-                    'id' => $conversation->ad->id,
+                    'id' => (int) $conversation->ad->id,
                     'title' => $conversation->ad->title,
                     'slug' => $conversation->ad->slug,
                 ] : null,
                 'other_user' => [
-                    'id' => $other->id,
+                    'id' => (int) $other->id,
                     'name' => $other->name,
                     'profile_image_url' => $other->profile_image_url ?? null,
                 ],
-                'is_starred' => $pivot?->is_starred ?? false,
-                'is_archived' => $pivot?->is_archived ?? false,
+                'is_starred' => (bool) ($pivot?->is_starred ?? false),
+                'is_archived' => (bool) ($pivot?->is_archived ?? false),
                 'messages' => $conversation->messages->map(fn ($m) => $this->formatMessage($m)),
             ],
         ]);
@@ -82,19 +82,19 @@ class ChatController extends Controller
             $lastMessage = $c->messages()->with('sender')->orderByDesc('created_at')->first();
             $pivot = $c->pivotFor($user);
             return [
-                'id' => $c->id,
-                'ad_id' => $c->ad_id,
-                'ad' => $c->ad ? ['id' => $c->ad->id, 'title' => $c->ad->title, 'slug' => $c->ad->slug] : null,
+                'id' => (int) $c->id,
+                'ad_id' => $c->ad_id !== null ? (int) $c->ad_id : null,
+                'ad' => $c->ad ? ['id' => (int) $c->ad->id, 'title' => $c->ad->title, 'slug' => $c->ad->slug] : null,
                 'other_user' => [
-                    'id' => $other->id,
+                    'id' => (int) $other->id,
                     'name' => $other->name,
                     'profile_image_url' => $other->profile_image_url ?? null,
                 ],
                 'last_message' => $lastMessage ? [
-                    'id' => $lastMessage->id,
+                    'id' => (int) $lastMessage->id,
                     'body' => $lastMessage->body,
                     'type' => $lastMessage->type,
-                    'sender_id' => $lastMessage->sender_id,
+                    'sender_id' => (int) $lastMessage->sender_id,
                     'created_at' => $lastMessage->created_at->toIso8601String(),
                 ] : null,
                 'last_message_at' => $c->last_message_at?->toIso8601String(),
@@ -133,21 +133,21 @@ class ChatController extends Controller
         return response()->json([
             'success' => true,
             'conversation' => [
-                'id' => $conversation->id,
-                'ad_id' => $conversation->ad_id,
+                'id' => (int) $conversation->id,
+                'ad_id' => $conversation->ad_id !== null ? (int) $conversation->ad_id : null,
                 'ad' => $conversation->ad ? [
-                    'id' => $conversation->ad->id,
+                    'id' => (int) $conversation->ad->id,
                     'title' => $conversation->ad->title,
                     'slug' => $conversation->ad->slug,
                 ] : null,
                 'other_user' => [
-                    'id' => $other->id,
+                    'id' => (int) $other->id,
                     'name' => $other->name,
                     'profile_image_url' => $other->profile_image_url ?? null,
                 ],
-                'is_starred' => $pivot?->is_starred ?? false,
-                'is_archived' => $pivot?->is_archived ?? false,
-                'is_deleted' => $pivot?->is_deleted ?? false,
+                'is_starred' => (bool) ($pivot?->is_starred ?? false),
+                'is_archived' => (bool) ($pivot?->is_archived ?? false),
+                'is_deleted' => (bool) ($pivot?->is_deleted ?? false),
                 'messages' => $conversation->messages->map(fn ($m) => $this->formatMessage($m)),
             ],
         ]);
@@ -336,23 +336,23 @@ class ChatController extends Controller
     {
         $sender = $m->relationLoaded('sender') ? $m->sender : $m->sender()->first();
         return [
-            'id' => $m->id,
-            'conversation_id' => $m->conversation_id,
-            'sender_id' => $m->sender_id,
+            'id' => (int) $m->id,
+            'conversation_id' => (int) $m->conversation_id,
+            'sender_id' => (int) $m->sender_id,
             'body' => $m->body,
             'type' => $m->type,
             'read_at' => $m->read_at?->toIso8601String(),
             'created_at' => $m->created_at->toIso8601String(),
             'sender' => $sender ? [
-                'id' => $sender->id,
+                'id' => (int) $sender->id,
                 'name' => $sender->name,
                 'profile_image_url' => $sender->profile_image_url ?? null,
             ] : null,
             'media' => ($m->relationLoaded('media') ? $m->media : $m->media()->get())->map(fn ($media) => [
-                'id' => $media->id,
+                'id' => (int) $media->id,
                 'path' => $media->path,
                 'url' => $media->url,
-                'is_sneak' => $media->is_sneak,
+                'is_sneak' => (bool) $media->is_sneak,
                 'viewed_at' => $media->viewed_at?->toIso8601String(),
             ])->toArray(),
         ];
