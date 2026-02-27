@@ -38,7 +38,7 @@ const props = withDefaults(
 
                     <!-- Center - Text Content -->
                     <div class="flex-1 flex flex-col justify-center items-center   ">
-                        <h2 class="text-large  xxl:text-xlarge font-medium  tracking-wider   text-bgc-nav text-center px-2">
+                        <h2 class="text-nlarge  xxl:text-xlarge font-medium  tracking-wider   text-bgc-nav text-center px-2">
                             Looking to sell or rent your home?
                         </h2>
                         <p class="text-normal xxl:text-large pt-1.5  text-bgc-nav text-center px-2">
