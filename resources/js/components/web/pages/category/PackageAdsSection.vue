@@ -106,7 +106,7 @@ const groupsWithAds = computed(() =>
                 class="relative"
             >
                 <span
-                    class="absolute top-2 right-2 z-10 px-2 py-1 text-xsmall font-medium rounded-md bg-gray-800/90 text-white"
+                    class="absolute top-3 right-3  px-2 py-1 text-xsmall font-medium rounded-md bg-gray-800/90 text-white"
                 >
                     {{ group.shortLabel }}
                 </span>

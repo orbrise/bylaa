@@ -199,12 +199,12 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
     <div class="bg-white border border-gray-200 rounded-[5px]">
         <nav class="divide-y divide-gray-200">
             <!-- Loading -->
-            <div v-if="loading" class="px-4 py-6 text-center text-small text-gray-500">
+            <div v-if="loading" class="px-4 py-6 text-center text-small xxl:text-normal text-gray-500">
                 Loading categories...
             </div>
 
             <!-- Error -->
-            <div v-else-if="error" class="px-4 py-6 text-center text-small text-red-600">
+            <div v-else-if="error" class="px-4 py-6 text-center text-small xxl:text-normal text-red-600">
                 Failed to load categories.
             </div>
 
@@ -240,7 +240,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                     {{ getCategoryIcon(category).letter }}
                                 </div>
                                 <span
-                                    class="text-nsmall text-black-light truncate"
+                                    class="text-nsmall xxl:text-large text-black-light truncate"
                                     :class="{ 'text-orange font-medium': isCategoryActive(category.slug, category.slug_for_url) }"
                                 >
                                     {{ category.name }}
@@ -297,7 +297,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                     <svg v-if="isSubcategoryActive(subcat, category.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                                         <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
                                     </svg>
-                                            <span class="text-small truncate">{{ subcat.name }}</span>
+                                            <span class="text-small xxl:text-normal truncate">{{ subcat.name }}</span>
                                         </Link>
                                     </div>
                                     <!-- Grandchildren: clickable with direct slug -->
@@ -322,7 +322,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                             <svg v-if="isGrandchildActive(grandchild, grandchild.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                                         <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
                                     </svg>
-                                            <span class="text-xsmall truncate">{{ grandchild.name }}</span>
+                                            <span class="text-xsmall xxl:text-nsmall truncate">{{ grandchild.name }}</span>
                                         </Link>
                                     </div>
                                 </template>
@@ -340,7 +340,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                     <svg v-if="isSubcategoryActive(subcat, category.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                                         <path d="M0 12L4.10448 6L0 0H2.01119L6.11567 6L2.01119 12H0ZM4.88433 12L8.98881 6L4.88433 0H6.89552L11 6L6.89552 12H4.88433Z" fill="#FF7262"/>
                                     </svg>
-                                    <span class="text-small truncate">{{ subcat.name }}</span>
+                                    <span class="text-small xxl:text-normal truncate">{{ subcat.name }}</span>
                                 </Link>
                             </template>
                         </div>
@@ -365,7 +365,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                             {{ getCategoryIcon(category).letter }}
                         </div>
                         <span
-                            class="text-normal text-black-light truncate"
+                            class="text-normal xxl:text-large  text-black-light truncate"
                             :class="{ 'text-orange font-medium': isCategoryActive(category.slug, category.slug_for_url) }"
                         >
                             {{ category.name }}

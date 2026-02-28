@@ -157,10 +157,10 @@ const tags = computed(() => {
         </div>
 
         <!-- Content Section (Bottom) -->
-        <div>
-            <div class="flex gap-6 items-center m-auto">
+        <div class=" bgc-grey-light px-6 py-4 space-y-2 ">
+            <div class="flex gap-6 items-center ">
                 <!-- Title -->
-                <h3 class="text-normal md:text-large font-medium text-black-light">
+                <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light">
                     {{ ad.title }}
                 </h3>
 
@@ -200,17 +200,16 @@ const tags = computed(() => {
                     <span class="text-small md:text-normal  text-gray-light">{{ locationCity || ad.location }}</span>
                 </div>
             </div>
-
             <!-- Price - Large Blue Bold -->
-            <div v-if="ad.price" class="mb-4">
-                <div class="text-large md:text-xlarge font-semibold text-blue">
+            <div v-if="ad.price" class="mb-3 ">
+                <div class="text-large md:text-xxlarge font-semibold text-blue">
                     {{ ad.price }}
                 </div>
             </div>
 
             <!-- Description -->
             <div class="mb-4">
-                <p class="text-nsmall md:text-small lg:text-nsmall text-black-light leading-relaxed line-clamp-4">
+                <p class=" w-4xl text-nsmall md:text-small lg:text-nsmall xxl:text-xlarge text-black-light leading-relaxed line-clamp-4">
                     {{ ad.description }}
                 </p>
             </div>
@@ -223,7 +222,7 @@ const tags = computed(() => {
 
                         <!-- Value -->
                         <div>
-                            <span class="text-small text-black-light">
+                            <span class="text-small xxl:text-nlarge text-black-light">
                                 {{ formatAttributeValue(
                                     typeof attrData === 'object' && attrData !== null && 'value' in attrData
                                         ? attrData.value
@@ -240,16 +239,18 @@ const tags = computed(() => {
             <!-- Tags at Bottom -->
             <div v-if="tags.length > 0" class="flex flex-wrap gap-x-4 pt-4">
                 <span v-for="(tag, index) in tags" :key="index"
-                    class="px-4 py-1.5 bg-white text-gray-light text-nsmall rounded-full">
+                    class="px-4 py-1.5 bg-white text-gray-light text-nsmall xxl:text-normal rounded-full">
                     {{ tag }}
                 </span>
             </div>
         </div>
     </Link>
-    <PostAdBanner />
+    <div class="py-4">
+        <PostAdBanner />
+    </div>
 
     <!-- Divider -->
-    <div class="border-t border-gray-200 "></div>
+    <div class="  border-t border-gray-200 "></div>
 
 
 </template>

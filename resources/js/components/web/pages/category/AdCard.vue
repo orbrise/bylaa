@@ -113,7 +113,7 @@ const tags = computed(() => {
                 </div>
                 <div class="flex items-center gap-4">
                     <!-- Title -->
-                    <h3 class="text-normal md:text-large font-medium text-black-light flex-1">
+                    <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light flex-1">
                         {{ props.ad.title }}
                     </h3>
                 </div>
@@ -151,13 +151,13 @@ const tags = computed(() => {
                         </defs>
                     </svg>
 
-                    <span class="text-small md:text-small  text-gray-light">{{ locationCity || props.ad.location }}</span>
+                    <span class="text-small xxl:text-normal  text-gray-light">{{ locationCity || props.ad.location }}</span>
                 </div>
             </div>
 
             <!-- Price - Large Bold -->
             <div v-if="props.ad.price" class="mb-2 md:mb-4 ">
-                <div class="text-large md:text-xlarge mt-2 md:mt-4 font-semibold text-blue">
+                <div class="text-large lg:text-xxlarge mt-2 md:mt-4 font-semibold text-blue">
                     {{ props.ad.price }}
                 </div>
             </div>
@@ -165,24 +165,24 @@ const tags = computed(() => {
 
         <!-- Description -->
         <div class="mb-3 md:mb-4">
-            <p class="text-nsmall md:text-small lg:text-small text-black-light leading-relaxed line-clamp-3">
+            <p class="text-nsmall md:text-small lg:text-small xxl:text-large text-black-light leading-relaxed line-clamp-3">
                 {{ props.ad.description }}
             </p>
         </div>
 
         <!-- Attributes Row with Icons -->
-        <div class="mb-4">
+        <div class="  mb-4">
             <div class="flex flex-wrap gap-x-6 gap-y-4  ">
                 <div v-for="(attrData, key) in (props.ad.attributes || { fuel: 'Petrol', year: '2022', transmission: 'Automatic', mileage: '15,000 km', color: 'Blue', type: 'Sedan' })"
                     :key="key" class="flex items-center gap-1">
                     <!-- Icon (dynamic: custom SVG, built-in type, or default) -->
-                    <div class="shrink-0 w-5 h-5 [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-5 [&>svg]:max-w-5 [&>svg]:text-[#445F77]">
+                    <div class="shrink-0 w-5 h-5 [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-6 [&>svg]:max-w-6 [&>svg]:text-[#445F77]">
                         <div class="h-full w-full" v-html="getAttributeIconSvg(key, attrData)" />
                     </div>
 
                     <!-- Value -->
                     <div>
-                        <span class="text-xsmall md:text-normal lg:text-small  text-black-light">
+                        <span class="text-xsmall md:text-normal lg:text-small xxl:text-large text-black-light">
                             {{ formatAttributeValue(
                                 typeof attrData === 'object' && attrData !== null && 'value' in attrData
                                     ? attrData.value
@@ -201,7 +201,7 @@ const tags = computed(() => {
         <div v-if="tags.length > 0" class="flex flex-wrap justify-between pt-2 md:pt-4">
             <div class="space-x-2">
                 <span v-for="(tag, index) in tags" :key="index"
-                    class=" px-1 md:px-3 lg:px-3  py-1.5  bg-white text-gray-light text-xsmall md:text-small rounded-full">
+                    class=" px-1 md:px-3 lg:px-3  py-1.5  bg-white text-gray-light text-xsmall md:text-small xxl:text-normal rounded-full">
                     {{ tag }}
                 </span>
             </div>

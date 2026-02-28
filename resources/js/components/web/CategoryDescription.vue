@@ -1,18 +1,18 @@
 <template>
-    <div v-if="hasContent" class="bg-white rounded-xl py-10 ">
+    <div v-if="hasContent" class="bg-white rounded-xl px-4 py-10 ">
         <div class=" mx-auto">
             <!-- Category Title -->
-            <h1 v-if="title" class="text-normal md:text-nlarge font-medium text-black-dark mb-2  md:text-left">
+            <h1 v-if="title" class="text-normal md:text-nlarge xxl:text-large font-medium text-black-dark mb-2  md:text-left">
                 {{ title }}
             </h1>
 
             <!-- Category Description -->
-            <p v-if="description" class="text-xsmall md:text-nsmall text-black-light leading-relaxed  md:text-left">
+            <p v-if="description" class="text-xsmall md:text-nsmall xxl:text-normal text-black-light leading-relaxed  md:text-left">
                 {{ description }}
             </p>
 
             <!-- Category body (HTML from content table) -->
-            <div v-if="content" class="text-xsmall md:text-nsmall text-black-light leading-relaxed md:text-left prose prose-sm max-w-none" v-html="content" />
+            <div v-if="content" class="text-xsmall md:text-nsmall xxl:text-normal text-black-light leading-relaxed md:text-left prose prose-sm max-w-none" v-html="content" />
         </div>
     </div>
 </template>

@@ -196,7 +196,7 @@ function handleImageError(e: Event) {
 
 
         <!-- Main Ad Content (Image + Info) -->
-        <div class="flex flex-row  rounded-md bg-white md:bg-[#F5F8FC] " :style="contentStyle">
+        <div class="flex flex-row items-start rounded-md bg-white md:bg-[#F5F8FC]" :style="contentStyle">
             <!-- Image Section -->
             <div class="relative  h-30 w-32  md:h-48 lg:w-48    ">
                 <div class="w-full h-full  rounded-xl  md:rounded-sm bg-gray-100 overflow-hidden">
@@ -206,27 +206,29 @@ function handleImageError(e: Event) {
             </div>
 
             <!-- Content Section -->
-            <div class="flex-1 flex flex-col rounded-sm ps-2 md:ps-5 pe-2 md:py-2  min-w-0 ">
+            <div class="flex-1 flex flex-col min-h-0 rounded-sm ps-2 md:ps-5 pe-2 md:py-2 min-w-0">
                 <div class="flex justify-between  items-center xl:items-start mt-2 xl:mt-0 md:mb-3">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                         <Link :href="`/ad/${ad.slug || ad.id}`"
                             class="text-nlarge font-medium text-black-light  xl:mt-6   uppercase line-clamp-1">
                             {{ ad.title }}
                         </Link>
-                        <!-- Status badge (My Ads page) -->
-                        <span v-if="showActions"
-                            class="hidden md:inline shrink-0 px-2 py-0.5 rounded text-xsmall font-medium" :class="{
+                    </div>
+                    <!-- Badge + Actions (My Ads page) -->
+                    <div v-if="showActions" class="flex items-start gap-2 shrink-0 ml-2">
+                        <!-- Status badge -->
+                        <span
+                            class="hidden md:inline shrink-0 px-2 py-0.5 rounded text-small font-medium" :class="{
                                 'bg-green-100 text-green-800': ad.status === 'Active',
                                 'bg-gray-100 text-gray-700': ad.status === 'Inactive' || ad.status === 'Draft',
                                 'bg-red-100 text-red-800': ad.status === 'Deleted'
                             }">
                             {{ ad.status }}
                         </span>
-                    </div>
-                    <!-- Actions dropdown (My Ads page) -->
-                    <div v-if="showActions" class="relative shrink-0 ml-2">
+                        <!-- Actions dropdown -->
+                        <div class="relative shrink-0">
                         <button type="button" @click="showMenu = !showMenu"
-                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-2 -right-3 rounded-full hover:bg-[#1a5a96] transition-colors">
+                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-0 right-1 rounded-full hover:bg-[#1a5a96] transition-colors">
                             <svg class=" text-[#737373] md:text-white h-5 w-5  md:w-4 md:h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path
                                     d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
@@ -248,6 +250,7 @@ function handleImageError(e: Event) {
                         <!-- Close menu when clicking outside (use mousedown so it runs before click on button) -->
                         <div v-if="showMenu" class="fixed inset-0 z-40" @mousedown="showMenu = false"
                             aria-hidden="true" />
+                        </div>
                     </div>
                     <button v-else class="bg-[#237CCA] text-white p-1 rounded-full  shrink-0 ml-2 ">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -257,15 +260,15 @@ function handleImageError(e: Event) {
                     </button>
                 </div>
 
-                <p v-if="!isMobile" class="text-black-light pb-2 line-clamp-2 text-small  leading-relaxed">
+                <p v-if="!isMobile" class="ad-card-description text-black-light pb-2 text-small leading-relaxed">
                     {{ ad.description }}
                 </p>
                 <p v-if="isMobile" class="text-blue font-medium text-nsmall mb-1 ">
                     {{ ad.price }}
                 </p>
 
-                <div class="">
-                    <div class="text-small text-black-light  md:mb-4">
+                <div class="shrink-0">
+                    <div class="text-small text-black-light  md:mt-2  md:mb-4">
                         Category {{ ad.category }}
                     </div>
                 </div>
@@ -474,5 +477,16 @@ function handleImageError(e: Event) {
     transform: translateY(-15px);
     max-height: 0;
     margin-top: 0;
+}
+
+/* Explicit line-clamp for description - ensures 2 lines with proper overflow */
+.ad-card-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    /* text-small + leading-relaxed (1.625) → 2 lines ≈ 2.85rem */
+    max-height: 2.5rem;
 }
 </style>

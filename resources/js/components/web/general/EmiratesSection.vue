@@ -64,7 +64,7 @@ const hasMore = computed(() => emirates.value.length > props.initialShowCount);
             <button
                 v-if="hasMore && !showMore"
                 type="button"
-                class="mt-2 text-small xxl:text-normal font-medium text-brand-500 hover:text-blue-600 hover:underline"
+                class="mt-2 text-small xxl:text-normal text-black-dark  hover:text-blue-600 hover:underline"
                 @click="showMore = true"
             >
                 Show more

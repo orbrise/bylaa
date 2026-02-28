@@ -161,10 +161,10 @@ const displayItems = computed(() =>
                     <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center">
                         <img :src="asset('web/images/spot.png')" alt="" class="w-4 h-4" />
                     </div>
-                    <h2 class="text-normal font-medium text-white">Spotlight Space</h2>
+                    <h2 class="text-normal xxl:text-large font-medium text-white">Spotlight Space</h2>
                 </div>
                 <button @click="handleLearnMore"
-                    class="px-2 py-1.5 bg-white transition-colors rounded-sm text-orange text-xsmall ">
+                    class="px-2 py-1.5 bg-white transition-colors rounded-sm text-orange text-xsmall xxl:text-normal ">
                     Learn more
                 </button>
             </div>
@@ -186,7 +186,7 @@ const displayItems = computed(() =>
                             </div>
                             <!-- Title -->
                             <p
-                                class="text-xsmall text-center text-black-light group-hover:text-orange-600/80 transition-colors ">
+                                class="text-xsmall xxl:text-nsmall text-center text-black-light group-hover:text-orange-600/80 transition-colors ">
                                 {{ item.title }}
                             </p>
                         </div>
@@ -206,7 +206,7 @@ const displayItems = computed(() =>
                                     <img :src="asset(spotlightData.icon)" alt="Spotlight"
                                         class="w-7 h-7 transition-transform duration-200" />
 
-                                    <p class="text-xxsmall text-white text-center leading-none">
+                                    <p class="text-xxsmall  text-white text-center leading-none">
                                         {{ spotlightData.title }}
                                     </p>
 
@@ -214,7 +214,7 @@ const displayItems = computed(() =>
                             </div>
 
                             <!-- Title -->
-                            <p class="text-xsmall text-center text-black-light
+                            <p class="text-xsmall xxl:text-nsmall text-center text-black-light
                             group-hover:text-orange-600/80 transition-colors">
                                 {{ spotlightData.subtitle }}
                             </p>

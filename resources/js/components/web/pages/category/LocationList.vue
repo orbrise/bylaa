@@ -145,17 +145,17 @@ const fallbackLocations = () => {
                             stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     </g>
                 </svg>
-                <h2 class="text-normal text-black-light">Choose Location</h2>
+                <h2 class="text-normal xxl:text-large text-black-light">Choose Location</h2>
             </div>
         </div>
 
         <!-- Loading -->
-        <div v-if="loading" class="px-4 py-6 text-center text-small text-gray-500">
+        <div v-if="loading" class="px-4 py-6 text-center text-small xxl:text-normal text-gray-500">
             Loading locations...
         </div>
 
         <!-- Error -->
-        <div v-else-if="error" class="px-4 py-6 text-center text-small text-red-600">
+        <div v-else-if="error" class="px-4 py-6 text-center text-small xxl:text-normal text-red-600">
             Failed to load locations.
         </div>
 
@@ -184,7 +184,7 @@ const fallbackLocations = () => {
                     <span v-else class="w-6 shrink-0" /> -->
                     <Link
                         :href="locationHref(state.slug)"
-                        class=" w-full flex items-center gap-2 px-3 py-1.5 pl-12 text-small  "
+                        class=" w-full flex items-center gap-2 px-3 py-1.5 pl-12 text-small xxl:text-nlarge  "
                         :class="isLocationActive(state.slug) ? '  border-t border-b border-gray-lightest  text-orange pl-10' : 'text-black-light'"
                     >
                         <svg v-if="isLocationActive(state.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
@@ -218,7 +218,7 @@ const fallbackLocations = () => {
                             <span v-else class="w-5 shrink-0" /> -->
                             <Link
                                 :href="locationHref(city.slug)"
-                                class=" w-full flex items-center gap-2 px-2 py-1  text-small  "
+                                class=" w-full flex items-center gap-2 px-2 py-1  text-small xxl:text-normal  "
                                 :class="isLocationActive(city.slug) ? ' pl-12 border-t border-b border-gray-lightest   text-orange' : '  pl-16 text-black-light'"
                             >
                             <svg v-if="isLocationActive(city.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
@@ -233,7 +233,7 @@ const fallbackLocations = () => {
                                 v-for="area in city.areas"
                                 :key="area.id"
                                 :href="locationHref(area.slug)"
-                                class=" w-full flex items-center gap-2 px-2 py-1 text-xsmall hover:text-orange"
+                                class=" w-full flex items-center gap-2 px-2 py-1 text-xsmall xxl:text-nsmall hover:text-orange"
                                 :class="isLocationActive(area.slug) ? ' pl-12 border-t border-b border-gray-lightest  text-orange' : 'text-black-light pl-16'"
                             >
                             <svg v-if="isLocationActive(area.slug)" width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
@@ -253,12 +253,12 @@ const fallbackLocations = () => {
                 v-for="loc in fallbackLocations()"
                 :key="'loc-' + loc.id"
                 :href="locationHref(loc.slug)"
-                class="block px-4 py-1 text-small "
+                class="block px-4 py-1 text-small xxl:text-normal "
                 :class="isLocationActive(loc.slug) ? 'bg-gray-50 border-l-2 border-orange text-orange ' : 'text-black-light'"
             >
                 {{ loc.name }}
             </Link>
-            <p v-if="fallbackLocations().length === 0" class="px-4 py-6 text-center text-small text-gray-500">
+            <p v-if="fallbackLocations().length === 0" class="px-4 py-6 text-center text-small xxl:text-normal text-gray-500">
                 No locations available.
             </p>
         </div>

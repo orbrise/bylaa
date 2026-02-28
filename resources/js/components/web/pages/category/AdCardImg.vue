@@ -33,11 +33,11 @@ const locationCity = computed(() => {
         </div>
 
         <!-- Text Section - Full width on mobile, 70% on larger screens -->
-        <div class="w-full sm:w-7/10 py-2 px-4 sm:p-6 flex flex-col justify-between bg-[#F5F8FC]">
+        <div class="w-full sm:w-7/10 py-2 px-4 sm:p-6 flex flex-col justify-between bgc-grey-light">
             <!-- Title and Location -->
             <div>
                 <div class="flex gap-4 items-center m-auto">
-                    <h3 class="text-small md:text-normal font-medium text-black-light">
+                    <h3 class="text-small md:text-normal xxl:text-large font-medium text-black-light">
                         {{ ad.title }}
                     </h3>
 
@@ -73,13 +73,13 @@ const locationCity = computed(() => {
                                 </linearGradient>
                             </defs>
                         </svg>
-                        <span class="text-gray-light text-xsmall md:text-small">{{ locationCity || ad.location }}</span>
+                        <span class="text-gray-light text-xsmall md:text-small xxl:text-normal ">{{ locationCity || ad.location }}</span>
                     </div>
                 </div>
 
                 <!-- Price - Large Blue Bold -->
                 <div v-if="ad.price" class="my-1">
-                    <div class="text-large md:text-large font-semibold text-blue">
+                    <div class="text-large md:text-large xxl:text-xlarge font-semibold text-blue">
                         {{ ad.price }}
                     </div>
                 </div>
@@ -88,7 +88,7 @@ const locationCity = computed(() => {
             <!-- Description -->
             <div class="mb-4">
                 <p
-                    class="text-xsmall md:text-small lg:text-nsmall text-black-light leading-relaxed break-words overflow-hidden line-clamp-4">
+                    class="text-xsmall md:text-small lg:text-nsmall xxl:text-nlarge text-black-light leading-relaxed break-words overflow-hidden line-clamp-4">
                     {{ ad.description }}
                 </p>
             </div>

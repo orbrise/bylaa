@@ -3,10 +3,10 @@
         <div class="flex flex-col gap-4 w-full">
             <!-- Prompt with icon (AdCardDetails-style layout) -->
             <div class="flex gap-2 items-center justify-start w-full">
-                <div class="shrink-0 w-10 h-10 rounded-full bgc-black-light flex items-center justify-center">
+                <div class="shrink-0 w-9 h-9 rounded-full bgc-black-light flex items-center justify-center">
                     <div v-html="categoryIcon" class="flex items-center justify-center [&>svg]:w-6 [&>svg]:h-6 [&>svg]:fill [&>svg]:text-white"></div>
                 </div>
-                <h2 class="text-normal md:text-large font-medium text-black-light">
+                <h2 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light">
                     Have a {{ displayItem }} to sell?
                 </h2>
             </div>
@@ -17,12 +17,12 @@
                     v-model="titleInput"
                     type="text"
                     placeholder="Enter your title and post your ad"
-                    class="flex-1 w-full px-4 py-2 bg-white rounded-sm border border-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/20 focus:outline-none text-sm placeholder:text-gray-400"
+                    class="flex-1 w-full px-4 py-2 bg-white rounded-sm border border-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/20 focus:outline-none text-small xxl:text-normal placeholder:text-gray-400"
                     @keydown.enter.prevent="goToPost"
                 />
                 <Link
                     :href="postHref"
-                    class="inline-flex items-center justify-center gap-2 px-3 py-1.5 bgc-orange text-white font-medium text-sm rounded-md whitespace-nowrap transition-colors">
+                    class="inline-flex items-center justify-center gap-2 px-3 py-1.5 bgc-orange text-white font-medium text-small xxl:text-normal rounded-md whitespace-nowwrap transition-colors">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M0 2.61818C0 1.9238 0.275843 1.25785 0.766848 0.766848C1.25785 0.275843 1.9238 0 2.61818 0H12.5091C13.2035 0 13.8694 0.275843 14.3604 0.766848C14.8514 1.25785 15.1273 1.9238 15.1273 2.61818V7.73353C14.6967 7.34775 14.2052 7.03595 13.6727 6.81076V2.61818C13.6727 2.30957 13.5501 2.01359 13.3319 1.79537C13.1137 1.57714 12.8177 1.45455 12.5091 1.45455H2.61818C2.30957 1.45455 2.01359 1.57714 1.79537 1.79537C1.57714 2.01359 1.45455 2.30957 1.45455 2.61818V12.5091C1.45455 12.8177 1.57714 13.1137 1.79537 13.3319C2.01359 13.5501 2.30957 13.6727 2.61818 13.6727H6.81076C7.03595 14.2052 7.34775 14.6967 7.73353 15.1273H2.61818C1.9238 15.1273 1.25785 14.8514 0.766848 14.3604C0.275843 13.8694 0 13.2035 0 12.5091V2.61818ZM11.6364 16C12.7937 16 13.9036 15.5403 14.7219 14.7219C15.5403 13.9036 16 12.7937 16 11.6364C16 10.4791 15.5403 9.36915 14.7219 8.55081C13.9036 7.73247 12.7937 7.27273 11.6364 7.27273C10.4791 7.27273 9.36915 7.73247 8.55081 8.55081C7.73247 9.36915 7.27273 10.4791 7.27273 11.6364C7.27273 12.7937 7.73247 13.9036 8.55081 14.7219C9.36915 15.5403 10.4791 16 11.6364 16ZM12.2182 8.87273V11.0545H14.4C14.5157 11.0545 14.6267 11.1005 14.7086 11.1824C14.7904 11.2642 14.8364 11.3752 14.8364 11.4909C14.8364 11.6066 14.7904 11.7176 14.7086 11.7995C14.6267 11.8813 14.5157 11.9273 14.4 11.9273H12.2182V14.1091C12.2182 14.2248 12.1722 14.3358 12.0904 14.4176C12.0085 14.4995 11.8975 14.5455 11.7818 14.5455C11.6661 14.5455 11.5551 14.4995 11.4733 14.4176C11.3914 14.3358 11.3455 14.2248 11.3455 14.1091V11.9273H9.16364C9.0479 11.9273 8.93691 11.8813 8.85508 11.7995C8.77325 11.7176 8.72727 11.6066 8.72727 11.4909C8.72727 11.3752 8.77325 11.2642 8.85508 11.1824C8.93691 11.1005 9.0479 11.0545 9.16364 11.0545H11.3455V8.87273C11.3455 8.757 11.3914 8.646 11.4733 8.56417C11.5551 8.48234 11.6661 8.43636 11.7818 8.43636C11.8975 8.43636 12.0085 8.48234 12.0904 8.56417C12.1722 8.646 12.2182 8.757 12.2182 8.87273Z" fill="white"/>
 </svg>
