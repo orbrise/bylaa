@@ -60,8 +60,10 @@ const selectSuggestion = (suggestion: string) => {
 const handleSend = async () => {
     const text = message.value.trim();
     if (!text) return;
-    if (!props.sellerId) {
-        toast('Cannot send: missing seller.', 'error');
+    const sellerId = Number(props.sellerId);
+    const adId = props.adId != null && Number(props.adId) > 0 ? Number(props.adId) : null;
+    if (!Number.isInteger(sellerId) || sellerId < 1) {
+        toast('Cannot send: seller not selected.', 'error');
         return;
     }
     if (sending.value) return;
@@ -70,14 +72,14 @@ const handleSend = async () => {
     try {
         const startRes = await axios.post<{ success: boolean; conversation?: { id: number }; message?: string }>(
             route('chat.start'),
-            { user_id: props.sellerId, ad_id: props.adId || null }
+            { user_id: sellerId, ad_id: adId }
         );
         if (!startRes.data?.success || !startRes.data.conversation?.id) {
             toast(startRes.data?.message ?? 'Could not start conversation', 'error');
             return;
         }
         const sendRes = await axios.post<{ success: boolean }>(route('chat.send'), {
-            conversation_id: startRes.data.conversation.id,
+            conversation_id: Number(startRes.data.conversation.id),
             body: text,
         });
         if (sendRes.data?.success) {

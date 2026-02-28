@@ -52,7 +52,7 @@ class Conversation extends Model
 
     public function pivotFor(User $user): ?\Illuminate\Database\Eloquent\Relations\Pivot
     {
-        return $this->participants()->where('user_id', $user->id)->first()?->pivot;
+        return $this->participants()->where('user_id', (int) $user->id)->first()?->pivot;
     }
 
     /** Get the other participant (not the given user). */

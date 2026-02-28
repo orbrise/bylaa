@@ -469,15 +469,7 @@ const bottomSectionClass = computed(() => {
                     <ContactSellerModal v-model:open="showContactModal" :seller-name="seller?.name"
                         :seller-id="seller?.id ?? 0" :ad-id="adId" :initial-message="contactInitialMessage" />
 
-                    <!-- Show More Button -->
-                    <!-- <button @click="showMoreQuestions = !showMoreQuestions"
-                        class="flex mx-auto items-center justify-center gap-2 rounded-4xl border border-gray-300 bg-gray-50 px-2 py-2 mt-3 text-small text-black-light transition-colors hover:bg-gray-100">
-                        <span>Show more</span>
-                        <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-180': showMoreQuestions }"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button> -->
+                
                 </div>
             </div>
         </div>

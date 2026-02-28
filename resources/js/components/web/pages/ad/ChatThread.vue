@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue';
+import { ref, computed, watch, nextTick, onUnmounted } from 'vue';
 import type { ChatMessage, ChatUser, ChatAdRef } from '@/types/chat';
 import { asset } from '@/lib/utils';
 
@@ -22,6 +22,7 @@ const inputText = ref('');
 const showEmoji = ref(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const sneakMode = ref(false);
+const sneakPreview = ref<{ id: number; url: string } | null>(null);
 
 const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
 const otherUserAvatar = computed(() => {
@@ -88,9 +89,33 @@ function onFileChange(e: Event) {
     if (files.length) emit('send-media', files, sneakMode.value);
 }
 
-function viewSneak(mediaId: number) {
-    emit('mark-sneak-viewed', mediaId);
+function openSneakPreview(m: { id: number; url?: string | null }) {
+    if (!m.url) return;
+    sneakPreview.value = { id: m.id, url: mediaUrl({ url: m.url }) };
 }
+
+function closeSneakPreview() {
+    if (sneakPreview.value) {
+        emit('mark-sneak-viewed', sneakPreview.value.id);
+        sneakPreview.value = null;
+    }
+}
+
+function onSneakPreviewKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') closeSneakPreview();
+}
+
+watch(sneakPreview, (val) => {
+    if (val) {
+        window.addEventListener('keydown', onSneakPreviewKeydown);
+    } else {
+        window.removeEventListener('keydown', onSneakPreviewKeydown);
+    }
+}, { immediate: true });
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', onSneakPreviewKeydown);
+});
 
 function mediaUrl(m: { url: string }) {
     const u = m.url;
@@ -118,18 +143,25 @@ function mediaUrl(m: { url: string }) {
                         <p v-if="msg.body" class="text-small whitespace-pre-wrap break-words">{{ msg.body }}</p>
                         <div v-if="msg.media?.length" class="mt-1 space-y-1">
                             <template v-for="m in msg.media" :key="m.id">
-                                <!-- Recipient: sneak already viewed → show image + label -->
-                                <div v-if="m.is_sneak && m.viewed_at && !isOwn(msg)" class="space-y-1">
-                                    <img :src="mediaUrl(m)" alt="" class="max-h-48 rounded object-cover" />
-                                    <p class="text-xxsmall text-gray-500">🖼️ Image viewed</p>
+                                <!-- Recipient: sneak already viewed → one-time view: never show image again, only placeholder -->
+                                <div v-if="m.is_sneak && m.viewed_at && !isOwn(msg)" class="flex flex-col items-center justify-center gap-3 w-full max-w-[220px] min-h-[140px] rounded-xl bg-gradient-to-b from-gray-50 to-gray-100/80 border border-gray-200/80 shadow-sm px-4 py-5">
+                                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#237CCA]/10 text-[#237CCA]">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </span>
+                                    <p class="text-xxsmall font-medium text-gray-500 tracking-wide">Image viewed</p>
                                 </div>
                                 <!-- Recipient: sneak not viewed → placeholder, tap to view once -->
                                 <div v-else-if="m.is_sneak && !isOwn(msg)" class="relative">
-                                    <button type="button" class="w-full max-w-[200px] h-32 rounded-lg bg-gray-200 flex flex-col items-center justify-center gap-2 hover:bg-gray-300 transition-colors border border-gray-300" @click="viewSneak(m.id)">
-                                        <svg class="w-10 h-10 text-[#237CCA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <span class="text-xsmall text-gray-600 font-medium">Tap to view once</span>
+                                    <button type="button" class="group w-full max-w-[220px] min-h-[140px] rounded-xl bg-gradient-to-b from-gray-50 to-gray-100 border border-gray-200 shadow-sm hover:shadow-md hover:border-[#237CCA]/30 hover:from-[#237CCA]/05 hover:to-gray-50 flex flex-col items-center justify-center gap-3 px-4 py-5 transition-all duration-200 active:scale-[0.98]" @click="openSneakPreview(m)">
+                                        <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#237CCA] text-white shadow-md group-hover:shadow-lg group-hover:scale-105 transition-all duration-200">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </span>
+                                        <span class="text-xsmall font-semibold text-gray-700 group-hover:text-[#237CCA] transition-colors">Tap to view once</span>
+                                        <span class="text-xxsmall text-gray-400">Disappears after viewing</span>
                                     </button>
                                 </div>
                                 <!-- Sender's sneak or normal image -->
@@ -193,7 +225,28 @@ function mediaUrl(m: { url: string }) {
                     <img :src="asset('web/images/smile.png')" alt="Emoji" class="h-6 w-6" />
                 </button>
             </div>
+            <!-- Send (outside input box, same row) -->
+            <button type="button" class="p-2 shrink-0 rounded-lg text-gray-500 hover:text-[#237CCA] hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:pointer-events-none" title="Send" :disabled="!inputText.trim()" @click="sendText">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22 2L11 13" />
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+                </svg>
+            </button>
         </div>
         <input ref="fileInputRef" type="file" accept="image/*" multiple class="hidden" @change="onFileChange" />
+
+        <!-- Sneak image view-once: image only, close over image, no header/footer (above header so overlay dims everything) -->
+        <Teleport to="body">
+            <div v-if="sneakPreview" class="fixed inset-0 z-[1100] flex items-center justify-center p-6 bg-black/65" @click.self="closeSneakPreview">
+                <div class="relative max-w-full max-h-[85vh]" @click.stop>
+                    <img :src="sneakPreview.url" alt="" class="max-w-full max-h-[85vh] w-auto rounded-lg object-contain" />
+                    <button type="button" class="absolute top-2 right-2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors" title="Close" @click="closeSneakPreview">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </Teleport>
     </div>
 </template>

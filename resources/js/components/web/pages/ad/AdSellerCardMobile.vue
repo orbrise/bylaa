@@ -51,6 +51,18 @@ const isCurrentUser = computed(() => {
     return uid != null && String(uid) === String(props.seller?.id);
 });
 
+/** Ensure numeric ids for ContactSellerModal (chat API expects integers). */
+const sellerIdNumber = computed(() => {
+    const id = props.seller?.id;
+    const n = id != null ? Number(id) : NaN;
+    return Number.isInteger(n) && n > 0 ? n : 0;
+});
+const adIdNumber = computed(() => {
+    const id = props.adId;
+    const n = id != null ? Number(id) : NaN;
+    return Number.isInteger(n) && n > 0 ? n : 0;
+});
+
 const isSellerOnline = computed(() => Boolean(props.seller?.isOnline));
 const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
 
@@ -410,8 +422,9 @@ const onCallClick = () => {
         <ContactSellerModal
             v-model:open="showContactModal"
             :seller-name="seller?.name"
+            :seller-id="sellerIdNumber"
+            :ad-id="adIdNumber"
             :initial-message="contactInitialMessage"
-            @send="handleContactSend"
         />
     </div>
 

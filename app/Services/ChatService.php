@@ -31,29 +31,32 @@ class ChatService
     /** @return LengthAwarePaginator<Conversation> */
     public function listConversations(User $user, ?string $filter = null, int $perPage = 20): LengthAwarePaginator
     {
+        $filter = $filter !== null ? (string) $filter : null;
+        $userId = (int) $user->id;
+
         $query = Conversation::query()
-            ->where(function ($q) use ($user) {
-                $q->where('user1_id', $user->id)->orWhere('user2_id', $user->id);
+            ->where(function ($q) use ($userId) {
+                $q->where('user1_id', $userId)->orWhere('user2_id', $userId);
             })
             ->with(['user1', 'user2', 'ad'])
             ->withCount(['messages'])
             ->orderByDesc('last_message_at');
 
         if ($filter === 'deleted') {
-            $query->whereHas('participants', function ($q) use ($user) {
-                $q->where('user_id', $user->id)->where('conversation_user.is_deleted', true);
+            $query->whereHas('participants', function ($q) use ($userId) {
+                $q->where('user_id', $userId)->where('conversation_user.is_deleted', true);
             });
         } elseif ($filter === 'starred') {
-            $query->whereHas('participants', function ($q) use ($user) {
-                $q->where('user_id', $user->id)->where('conversation_user.is_deleted', false)->where('conversation_user.is_starred', true);
+            $query->whereHas('participants', function ($q) use ($userId) {
+                $q->where('user_id', $userId)->where('conversation_user.is_deleted', false)->where('conversation_user.is_starred', true);
             });
         } elseif ($filter === 'archived') {
-            $query->whereHas('participants', function ($q) use ($user) {
-                $q->where('user_id', $user->id)->where('conversation_user.is_deleted', false)->where('conversation_user.is_archived', true);
+            $query->whereHas('participants', function ($q) use ($userId) {
+                $q->where('user_id', $userId)->where('conversation_user.is_deleted', false)->where('conversation_user.is_archived', true);
             });
         } else {
-            $query->whereHas('participants', function ($q) use ($user) {
-                $q->where('user_id', $user->id)->where('conversation_user.is_deleted', false)->where('conversation_user.is_archived', false);
+            $query->whereHas('participants', function ($q) use ($userId) {
+                $q->where('user_id', $userId)->where('conversation_user.is_deleted', false)->where('conversation_user.is_archived', false);
             });
         }
 
@@ -62,10 +65,11 @@ class ChatService
 
     public function getConversation(int $conversationId, User $user): ?Conversation
     {
+        $userId = (int) $user->id;
         $conversation = Conversation::with(['user1', 'user2', 'ad'])
             ->where('id', $conversationId)
-            ->where(function ($q) use ($user) {
-                $q->where('user1_id', $user->id)->orWhere('user2_id', $user->id);
+            ->where(function ($q) use ($userId) {
+                $q->where('user1_id', $userId)->orWhere('user2_id', $userId);
             })
             ->first();
 
@@ -120,7 +124,7 @@ class ChatService
                         'chat_message_id' => $message->id,
                         'path' => $path,
                         'disk' => 'public',
-                        'is_sneak' => $type === ChatMessage::TYPE_SNEAK_IMAGE,
+                        'is_sneak' => (string) $type === (string) ChatMessage::TYPE_SNEAK_IMAGE,
                     ]);
                 } elseif (is_array($item) && isset($item['path'])) {
                     ChatMessageMedia::create([
@@ -151,7 +155,7 @@ class ChatService
         }
         $message = $media->chatMessage;
         $conversation = $message->conversation;
-        if (! $this->userInConversation($conversation, $viewer) || $message->sender_id === $viewer->id) {
+        if (! $this->userInConversation($conversation, $viewer) || (int) $message->sender_id === (int) $viewer->id) {
             return false;
         }
         $media->update(['viewed_at' => now()]);
@@ -161,14 +165,15 @@ class ChatService
 
     public function markAsRead(Conversation $conversation, User $user): void
     {
+        $userId = (int) $user->id;
         $query = $conversation->messages()
-            ->where('sender_id', '!=', $user->id)
+            ->where('sender_id', '!=', $userId)
             ->whereNull('read_at');
         $messageIds = $query->pluck('id')->all();
         $readAt = now();
 
         $query->update(['read_at' => $readAt]);
-        $conversation->participants()->updateExistingPivot($user->id, ['last_read_at' => $readAt]);
+        $conversation->participants()->updateExistingPivot($userId, ['last_read_at' => $readAt]);
 
         if (!empty($messageIds)) {
             event(new ChatMessagesRead($conversation, $messageIds, $readAt));
@@ -180,14 +185,15 @@ class ChatService
         if (! $this->userInConversation($conversation, $user)) {
             return false;
         }
-        $pivot = $conversation->participants()->where('user_id', $user->id)->first();
+        $userId = (int) $user->id;
+        $pivot = $conversation->participants()->where('user_id', $userId)->first();
         if (! $pivot) {
-            $conversation->participants()->attach($user->id, ['is_starred' => true]);
+            $conversation->participants()->attach($userId, ['is_starred' => true]);
 
             return true;
         }
         $newVal = ! $pivot->pivot->is_starred;
-        $conversation->participants()->updateExistingPivot($user->id, ['is_starred' => $newVal]);
+        $conversation->participants()->updateExistingPivot($userId, ['is_starred' => $newVal]);
 
         return $newVal;
     }
@@ -197,9 +203,10 @@ class ChatService
         if (! $this->userInConversation($conversation, $user)) {
             return false;
         }
-        $pivot = $conversation->participants()->where('user_id', $user->id)->first();
+        $userId = (int) $user->id;
+        $pivot = $conversation->participants()->where('user_id', $userId)->first();
         $newVal = ! ($pivot?->pivot->is_archived ?? false);
-        $conversation->participants()->syncWithoutDetaching([$user->id => ['is_archived' => $newVal]]);
+        $conversation->participants()->syncWithoutDetaching([$userId => ['is_archived' => $newVal]]);
 
         return $newVal;
     }
@@ -209,9 +216,10 @@ class ChatService
         if (! $this->userInConversation($conversation, $user)) {
             return false;
         }
-        $pivot = $conversation->participants()->where('user_id', $user->id)->first();
+        $userId = (int) $user->id;
+        $pivot = $conversation->participants()->where('user_id', $userId)->first();
         $newVal = ! ($pivot?->pivot->is_deleted ?? false);
-        $conversation->participants()->syncWithoutDetaching([$user->id => ['is_deleted' => $newVal]]);
+        $conversation->participants()->syncWithoutDetaching([$userId => ['is_deleted' => $newVal]]);
 
         return $newVal;
     }
@@ -219,20 +227,22 @@ class ChatService
     /** @return LengthAwarePaginator<array{id: int, url: string, is_sneak: bool, viewed_at: ?string, conversation_id: int, created_at: string}> */
     public function getAllMediaForUser(User $user, ?int $conversationId = null, int $perPage = 24): LengthAwarePaginator
     {
+        $userId = (int) $user->id;
         $conversationIds = Conversation::query()
-            ->where(function ($q) use ($user) {
-                $q->where('user1_id', $user->id)->orWhere('user2_id', $user->id);
+            ->where(function ($q) use ($userId) {
+                $q->where('user1_id', $userId)->orWhere('user2_id', $userId);
             })
-            ->whereHas('participants', function ($q) use ($user) {
-                $q->where('user_id', $user->id)->where('conversation_user.is_deleted', false);
+            ->whereHas('participants', function ($q) use ($userId) {
+                $q->where('user_id', $userId)->where('conversation_user.is_deleted', false);
             })
             ->pluck('id');
 
         $query = ChatMessageMedia::query()
+            ->where('is_sneak', false)
             ->whereHas('chatMessage', function ($q) use ($conversationIds, $conversationId) {
                 $q->whereIn('conversation_id', $conversationIds);
                 if ($conversationId !== null) {
-                    $q->where('conversation_id', $conversationId);
+                    $q->where('conversation_id', (int) $conversationId);
                 }
             })
             ->with('chatMessage.conversation')
@@ -260,6 +270,7 @@ class ChatService
         }
 
         return ChatMessageMedia::query()
+            ->where('is_sneak', false)
             ->whereHas('chatMessage', fn ($q) => $q->where('conversation_id', $conversation->id))
             ->with('chatMessage')
             ->orderByDesc('created_at')

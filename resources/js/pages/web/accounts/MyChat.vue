@@ -42,7 +42,6 @@ const mediaItems = ref<Array<{ id: number; url: string; is_sneak: boolean; viewe
 const allMediaItems = ref<Array<{ id: number; url: string; is_sneak: boolean; viewed_at?: string | null; conversation_id: number }>>([]);
 const loadingAllMedia = ref(false);
 const sendingMediaUrl = ref<string | null>(null);
-const showMoreOptionsMenu = ref(false);
 const showContextMenu = ref(false);
 const contextMenuConversation = ref<typeof conversations.value[0] | null>(null);
 const longPressTimer = ref<ReturnType<typeof setTimeout> | null>(null);
@@ -56,7 +55,6 @@ const tabs = [
     { id: 'archived', label: 'Archived', icon: 'folder', filter: 'archived' },
     { id: 'deleted', label: 'Deleted', icon: 'trash', filter: 'deleted' },
     { id: 'media', label: 'Media', icon: 'image', filter: null },
-    { id: 'more', label: 'More', icon: 'menu', filter: null },
 ];
 
 const apiFilter = computed(() => {
@@ -598,7 +596,7 @@ loadConversations();
     <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0" :show-navbar="false" :show-search="false">
         <div class="flex flex-col md:flex-row overflow-hidden border border-gray-200 h-[625px]">
             <!-- Left Sidebar - Messages List (3 columns) -->
-            <aside class="w-full md:w-3/12 shrink-0 bg-white border-r border-gray-200 flex flex-col min-h-0">
+            <aside class="w-full md:w-4/12 shrink-0 bg-white border-r border-gray-200 flex flex-col min-h-0">
                 <!-- Search and Settings -->
                 <div class="p-3 md:p-4 flex items-center justify-between flex-shrink-0">
                     <div class="flex-1"></div>
@@ -665,6 +663,7 @@ loadConversations();
                                 @touchend="onRowPointerUp"
                                 @touchcancel="onRowPointerUp"
                             >
+                             
                                 <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" />
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between gap-2">
@@ -675,6 +674,13 @@ loadConversations();
                                     <p class="text-xsmall text-gray-500 truncate">{{ formatPreview(c.last_message?.body ?? null) }}</p>
                                 </div>
                                 <span v-if="c.unread_count > 0" class="shrink-0 h-5 min-w-[20px] rounded-full bg-[#237CCA] text-white text-xxsmall flex items-center justify-center px-1.5">{{ c.unread_count }}</span>
+                                <button type="button" class="p-1.5 shrink-0 text-gray-400 hover:text-gray-700 rounded" title="Options" @click.stop="openContextMenu(c)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="12" cy="6" r="2.5" />
+                                        <circle cx="12" cy="12" r="2.5" />
+                                        <circle cx="12" cy="18" r="2.5" />
+                                    </svg>
+                                </button>
                             </button>
                         </template>
                         <div v-else class="bg-message-empty rounded-md p-4">
@@ -692,40 +698,9 @@ loadConversations();
                         </div>
                     </template>
                 </div>
-                <!-- More options popup (mark, archive, delete, Close) -->
+                <!-- Context menu for chat list item (opened by 3-dots or right-click; mark favorite, archive, delete) -->
                 <Teleport to="body">
-                    <div v-if="showMoreOptionsMenu" class="fixed inset-0 z-50 flex items-end justify-center pb-24 px-4 sm:pb-28" @click.self="showMoreOptionsMenu = false">
-                        <div class="bg-gray-600/50 absolute inset-0" aria-hidden="true" />
-                        <div class="relative bg-white rounded-xl shadow-lg w-full max-w-[280px] py-3 px-4">
-                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="activeTab = 'starred'; showMoreOptionsMenu = false">
-                                <span class="lowercase">mark</span>
-                                <svg class="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                                </svg>
-                            </button>
-                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="activeTab = 'archived'; showMoreOptionsMenu = false">
-                                <span class="lowercase">archive</span>
-                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                                </svg>
-                            </button>
-                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="activeTab = 'deleted'; showMoreOptionsMenu = false">
-                                <span class="lowercase">delete</span>
-                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                            <div class="mt-2 pt-2 border-t border-gray-100">
-                                <button type="button" class="w-full py-2.5 rounded-full text-[#237CCA] font-medium text-small hover:bg-gray-50 transition-colors" @click="showMoreOptionsMenu = false">
-                                    Close
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </Teleport>
-                <!-- Long-press / right-click context menu for chat list item (mark, archive, delete) -->
-                <Teleport to="body">
-                    <div v-if="showContextMenu" class="fixed inset-0 z-50 flex items-center justify-center px-4" @click.self="closeContextMenu">
+                    <div v-if="showContextMenu" class="fixed inset-0 z-[100] flex items-center justify-center px-4" @click.self="closeContextMenu">
                         <div class="bg-gray-600/50 absolute inset-0" aria-hidden="true" />
                         <div class="relative bg-white rounded-xl shadow-lg w-full max-w-[280px] py-3 px-4">
                             <p v-if="contextMenuConversation" class="px-2 py-2 text-xsmall text-gray-500 border-b border-gray-100 truncate">
@@ -760,7 +735,7 @@ loadConversations();
                 <!-- Bottom Navigation Tabs (all 6 - extra for later use) -->
                 <div class="border-t border-gray-100 p-2 flex items-center justify-between flex-shrink-0 overflow-x-auto">
                     <template v-for="(tab, index) in tabs" :key="tab.id">
-                        <button type="button" @click="tab.id === 'more' ? (showMoreOptionsMenu = true) : (activeTab = tab.id)"
+                        <button type="button" @click="activeTab = tab.id"
                             class="p-2 rounded-lg transition-colors relative shrink-0"
                             :class="activeTab === tab.id ? 'text-orange-500' : 'text-gray-normal hover:text-gray-600'">
                             <svg v-if="tab.icon === 'chat'" width="20" height="20" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -778,9 +753,6 @@ loadConversations();
                             <svg v-else-if="tab.icon === 'image'" width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M1.10156 15.3496L6.54744 9.90373C6.99282 9.45849 7.5968 9.20837 8.22656 9.20837C8.85633 9.20837 9.46031 9.45849 9.90569 9.90373L15.3516 15.3496M12.9766 12.9746L14.8599 11.0912C15.3053 10.646 15.9093 10.3959 16.5391 10.3959C17.1688 10.3959 17.7728 10.646 18.2182 11.0912L20.1016 12.9746M12.9766 5.84961H12.9884M3.47656 20.0996H17.7266C18.3565 20.0996 18.9605 19.8494 19.4059 19.404C19.8513 18.9586 20.1016 18.3545 20.1016 17.7246V3.47461C20.1016 2.84472 19.8513 2.24063 19.4059 1.79523C18.9605 1.34983 18.3565 1.09961 17.7266 1.09961H3.47656C2.84667 1.09961 2.24258 1.34983 1.79718 1.79523C1.35178 2.24063 1.10156 2.84472 1.10156 3.47461V17.7246C1.10156 18.3545 1.35178 18.9586 1.79718 19.404C2.24258 19.8494 2.84667 20.0996 3.47656 20.0996Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            <svg v-else-if="tab.icon === 'menu'" width="20" height="20" viewBox="0 0 25 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M1.38889 17C0.995375 17 0.665745 16.864 0.400005 16.592C0.134264 16.32 0.000930715 15.9838 4.78926e-06 15.5833C-0.000921136 15.1829 0.132412 14.8467 0.400005 14.5747C0.667597 14.3027 0.997227 14.1667 1.38889 14.1667H23.6111C24.0046 14.1667 24.3347 14.3027 24.6014 14.5747C24.868 14.8467 25.0009 15.1829 25 15.5833C24.9991 15.9838 24.8657 16.3205 24.6 16.5934C24.3343 16.8663 24.0046 17.0019 23.6111 17H1.38889ZM1.38889 9.91666C0.995375 9.91666 0.665745 9.78066 0.400005 9.50866C0.134264 9.23666 0.000930715 8.90043 4.78926e-06 8.49999C-0.000921136 8.09955 0.132412 7.76332 0.400005 7.49132C0.667597 7.21933 0.997227 7.08333 1.38889 7.08333H23.6111C24.0046 7.08333 24.3347 7.21933 24.6014 7.49132C24.868 7.76332 25.0009 8.09955 25 8.49999C24.9991 8.90043 24.8657 9.23713 24.6 9.51007C24.3343 9.78302 24.0046 9.91854 23.6111 9.91666H1.38889ZM1.38889 2.83333C0.995375 2.83333 0.665745 2.69733 0.400005 2.42533C0.134264 2.15333 0.000930715 1.81711 4.78926e-06 1.41667C-0.000921136 1.01622 0.132412 0.679999 0.400005 0.408C0.667597 0.136 0.997227 0 1.38889 0H23.6111C24.0046 0 24.3347 0.136 24.6014 0.408C24.868 0.679999 25.0009 1.01622 25 1.41667C24.9991 1.81711 24.8657 2.1538 24.6 2.42675C24.3343 2.69969 24.0046 2.83522 23.6111 2.83333H1.38889Z" fill="currentColor" />
-                            </svg>
                             <div v-if="activeTab === tab.id" class="absolute -top-2 left-0 right-0 h-[2px] bg-orange-500"></div>
                         </button>
                         <div v-if="index < tabs.length - 1" class="h-6 w-px bg-gray-200 mx-2"></div>
@@ -789,7 +761,7 @@ loadConversations();
             </aside>
 
             <!-- Main Content Area - Chat thread (9 columns) -->
-            <main class="flex-1 md:w-9/12 flex flex-col bg-white min-w-0 min-h-0">
+            <main class="flex-1 md:w-8/12 flex flex-col bg-white min-w-0 min-h-0">
                 <!-- Media gallery overlay (single conversation) -->
                 <div v-if="showMediaGallery" class="flex flex-col h-full">
                     <div class="flex items-center justify-between p-3 border-b flex-shrink-0">

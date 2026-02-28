@@ -35,7 +35,7 @@ class ChatController extends Controller
             return response()->json(['success' => false, 'message' => 'Cannot chat with yourself'], 422);
         }
 
-        $conversation = $this->chatService->getOrCreateConversation($user->id, $otherUserId, $adId);
+        $conversation = $this->chatService->getOrCreateConversation((int) $user->id, $otherUserId, $adId);
         if ($conversation->wasRecentlyCreated) {
             event(new ConversationListUpdated($conversation));
         }
@@ -62,7 +62,7 @@ class ChatController extends Controller
                 ],
                 'is_starred' => (bool) ($pivot?->is_starred ?? false),
                 'is_archived' => (bool) ($pivot?->is_archived ?? false),
-                'messages' => $conversation->messages->map(fn ($m) => $this->formatMessage($m)),
+                'messages' => $conversation->messages->map(fn ($m) => $this->formatMessage($m, $user)),
             ],
         ]);
     }
@@ -101,7 +101,7 @@ class ChatController extends Controller
                 'is_starred' => $pivot?->is_starred ?? false,
                 'is_archived' => $pivot?->is_archived ?? false,
                 'is_deleted' => $pivot?->is_deleted ?? false,
-                'unread_count' => $c->messages()->where('sender_id', '!=', $user->id)->whereNull('read_at')->count(),
+                'unread_count' => $c->messages()->where('sender_id', '!=', (int) $user->id)->whereNull('read_at')->count(),
             ];
         });
 
@@ -148,7 +148,7 @@ class ChatController extends Controller
                 'is_starred' => (bool) ($pivot?->is_starred ?? false),
                 'is_archived' => (bool) ($pivot?->is_archived ?? false),
                 'is_deleted' => (bool) ($pivot?->is_deleted ?? false),
-                'messages' => $conversation->messages->map(fn ($m) => $this->formatMessage($m)),
+                'messages' => $conversation->messages->map(fn ($m) => $this->formatMessage($m, Auth::user())),
             ],
         ]);
     }
@@ -158,17 +158,17 @@ class ChatController extends Controller
      */
     public function messages(Request $request, int $conversationId): JsonResponse
     {
-        $conversation = Conversation::find($conversationId);
+        $conversation = Conversation::find((int) $conversationId);
         if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
 
-        $beforeId = $request->query('before_id') ? (int) $request->query('before_id') : null;
+        $beforeId = $request->query('before_id') !== null && $request->query('before_id') !== '' ? (int) $request->query('before_id') : null;
         $messages = $this->chatService->getMessages($conversation, Auth::user(), $beforeId, 30);
 
         return response()->json([
             'success' => true,
-            'messages' => $messages->map(fn ($m) => $this->formatMessage($m)),
+            'messages' => $messages->map(fn ($m) => $this->formatMessage($m, Auth::user())),
         ]);
     }
 
@@ -182,12 +182,12 @@ class ChatController extends Controller
             'body' => 'required|string|max:10000',
         ]);
 
-        $conversation = Conversation::find($request->conversation_id);
+        $conversation = Conversation::find((int) $request->conversation_id);
         if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
         }
 
-        $message = $this->chatService->sendTextMessage($conversation, Auth::user(), $request->body);
+        $message = $this->chatService->sendTextMessage($conversation, Auth::user(), (string) $request->body);
         event(new ChatMessageSent($message));
         if ($conversation->messages()->count() === 1) {
             event(new ConversationListUpdated($conversation));
@@ -195,7 +195,7 @@ class ChatController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $this->formatMessage($message),
+            'message' => $this->formatMessage($message, Auth::user()),
         ]);
     }
 
@@ -211,7 +211,7 @@ class ChatController extends Controller
             'images.*' => 'image|max:10240',
         ]);
 
-        $conversation = Conversation::find($request->conversation_id);
+        $conversation = Conversation::find((int) $request->conversation_id);
         if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
         }
@@ -225,7 +225,7 @@ class ChatController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $this->formatMessage($message),
+            'message' => $this->formatMessage($message, Auth::user()),
         ]);
     }
 
@@ -245,7 +245,7 @@ class ChatController extends Controller
      */
     public function toggleStarred(int $id): JsonResponse
     {
-        $conversation = Conversation::find($id);
+        $conversation = Conversation::find((int) $id);
         if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
@@ -258,7 +258,7 @@ class ChatController extends Controller
      */
     public function toggleArchived(int $id): JsonResponse
     {
-        $conversation = Conversation::find($id);
+        $conversation = Conversation::find((int) $id);
         if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
@@ -271,7 +271,7 @@ class ChatController extends Controller
      */
     public function toggleDeleted(int $id): JsonResponse
     {
-        $conversation = Conversation::find($id);
+        $conversation = Conversation::find((int) $id);
         if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
@@ -304,7 +304,7 @@ class ChatController extends Controller
      */
     public function media(Request $request, int $id): JsonResponse
     {
-        $conversation = Conversation::find($id);
+        $conversation = Conversation::find((int) $id);
         if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
@@ -313,10 +313,10 @@ class ChatController extends Controller
         $paginator = $this->chatService->getConversationMedia($conversation, Auth::user(), $perPage);
 
         $items = $paginator->getCollection()->map(fn ($m) => [
-            'id' => $m->id,
+            'id' => (int) $m->id,
             'url' => $m->url,
             'path' => $m->path,
-            'is_sneak' => $m->is_sneak,
+            'is_sneak' => (bool) $m->is_sneak,
             'viewed_at' => $m->viewed_at?->toIso8601String(),
             'created_at' => $m->created_at->toIso8601String(),
         ]);
@@ -332,15 +332,18 @@ class ChatController extends Controller
         ]);
     }
 
-    private function formatMessage($m): array
+    private function formatMessage($m, $viewer = null): array
     {
+        $viewer = $viewer ?? Auth::user();
         $sender = $m->relationLoaded('sender') ? $m->sender : $m->sender()->first();
+        $isRecipient = $viewer && (int) $m->sender_id !== (int) $viewer->id;
+
         return [
             'id' => (int) $m->id,
             'conversation_id' => (int) $m->conversation_id,
             'sender_id' => (int) $m->sender_id,
             'body' => $m->body,
-            'type' => $m->type,
+            'type' => (string) $m->type,
             'read_at' => $m->read_at?->toIso8601String(),
             'created_at' => $m->created_at->toIso8601String(),
             'sender' => $sender ? [
@@ -348,13 +351,16 @@ class ChatController extends Controller
                 'name' => $sender->name,
                 'profile_image_url' => $sender->profile_image_url ?? null,
             ] : null,
-            'media' => ($m->relationLoaded('media') ? $m->media : $m->media()->get())->map(fn ($media) => [
-                'id' => (int) $media->id,
-                'path' => $media->path,
-                'url' => $media->url,
-                'is_sneak' => (bool) $media->is_sneak,
-                'viewed_at' => $media->viewed_at?->toIso8601String(),
-            ])->toArray(),
+            'media' => ($m->relationLoaded('media') ? $m->media : $m->media()->get())->map(function ($media) use ($isRecipient) {
+                $hideUrl = $isRecipient && $media->is_sneak && $media->viewed_at !== null;
+                return [
+                    'id' => (int) $media->id,
+                    'path' => $hideUrl ? null : $media->path,
+                    'url' => $hideUrl ? null : $media->url,
+                    'is_sneak' => (bool) $media->is_sneak,
+                    'viewed_at' => $media->viewed_at?->toIso8601String(),
+                ];
+            })->toArray(),
         ];
     }
 }
