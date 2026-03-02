@@ -164,8 +164,8 @@ const handleImageError = (e: Event) => {
                         class="flex-1 min-w-0 bg-white rounded-lg  border border-gray-normal overflow-hidden"
                     >
                 <!-- Image Section -->
-                <div class="relative w-full h-30 bg-gray-100">
-                    <img :src="ad.image" :alt="ad.title" class="w-full h-full object-cover"
+                <div class="relative w-full h-30 p-1.5 ">
+                    <img :src="ad.image" :alt="ad.title" class="w-full h-full rounded-xl object-cover"
                         @error="handleImageError" />
                 </div>
 
