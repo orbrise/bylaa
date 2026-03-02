@@ -595,34 +595,34 @@ loadConversations();
 
 <template>
     <Head title="Messages" />
-    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0   " :show-navbar="false" :show-search="false">
-        <div class="h-full md:p-2 py-2 md:py-0 mb-14 md:mb-0">
-        <div class="flex flex-col md:flex-row overflow-hidden md:border border-gray-200  h-full  ">
+    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 bgc-main   " :show-navbar="false" :show-search="false">
+        <div class="     ">
+        <div class="flex flex-col md:flex-row overflow-hidden md:border border-gray-200 h-[720px]  md:h-[625px]  pb-4 md:pb-0  mt-4 md:mb-4">
             <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
             <aside
-                class="w-full md:w-4/12 shrink-0 bg-white md:border-r border-gray-200 flex flex-col min-h-0 h-full  "
+                class="w-full md:w-4/12 shrink-0 bg-white md:border-r border-gray-200 flex flex-col min-h-0 h-full    "
                 :class="{ 'hidden md:flex': selectedId }"
             >
                 <!-- Search and Settings -->
-                <div class="p-3 md:p-4 flex items-center justify-between flex-shrink-0">
+                <div class=" py-3 md:p-4 flex items-center justify-between flex-shrink-0">
                     <div class="flex-1"></div>
-                    <button type="button" class="text-gray-normal hover:text-gray-600 transition-colors">
+                    <button type="button" class="text-gray-normal hover:text-gray-600 transition-colors" @click="router.visit('/my-account/notifications')">
                         <svg width="17" height="17" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M21.1208 12.2589C20.9331 12.0491 20.8296 11.7793 20.8296 11.5C20.8296 11.2207 20.9331 10.9509 21.1208 10.7411L22.6191 9.08533C22.7842 8.90442 22.8867 8.67679 22.912 8.4351C22.9372 8.19341 22.8838 7.95007 22.7596 7.74001L20.4185 3.76155C20.2954 3.55173 20.1081 3.38541 19.8832 3.28631C19.6583 3.1872 19.4073 3.16037 19.166 3.20963L16.9653 3.64657C16.6853 3.7034 16.3938 3.65759 16.1458 3.51779C15.8978 3.37798 15.7105 3.15384 15.6192 2.88767L14.9052 0.783457C14.8266 0.555074 14.677 0.35671 14.4775 0.216403C14.2779 0.0760954 14.0385 0.000941488 13.7931 0.00156374H9.11093C8.85567 -0.0115238 8.60307 0.0578214 8.3917 0.199008C8.18033 0.340195 8.02182 0.545462 7.94038 0.783457L7.28487 2.88767C7.19357 3.15384 7.00624 3.37798 6.75825 3.51779C6.51026 3.65759 6.21875 3.7034 5.93873 3.64657L3.67957 3.20963C3.45079 3.17787 3.21755 3.21333 3.00925 3.31155C2.80095 3.40977 2.6269 3.56634 2.50902 3.76155L0.167917 7.74001C0.040514 7.94773 -0.0167704 8.1897 0.00425325 8.43132C0.0252769 8.67295 0.123532 8.90186 0.284972 9.08533L1.77157 10.7411C1.95923 10.9509 2.06273 11.2207 2.06273 11.5C2.06273 11.7793 1.95923 12.0491 1.77157 12.2589L0.284972 13.9147C0.123532 14.0981 0.0252769 14.327 0.00425325 14.5687C-0.0167704 14.8103 0.040514 15.0523 0.167917 15.26L2.50902 19.2384C2.63204 19.4483 2.81935 19.6146 3.04426 19.7137C3.26916 19.8128 3.52017 19.8396 3.76151 19.7904L5.96215 19.3534C6.24216 19.2966 6.53367 19.3424 6.78166 19.4822C7.02966 19.622 7.21698 19.8462 7.30828 20.1123L8.02232 22.2165C8.10376 22.4545 8.26227 22.6598 8.47364 22.801C8.68501 22.9422 8.93761 23.0115 9.19287 22.9984H13.8751C14.1205 22.9991 14.3599 22.9239 14.5594 22.7836C14.759 22.6433 14.9086 22.4449 14.9871 22.2165L15.7011 20.1123C15.7924 19.8462 15.9798 19.622 16.2277 19.4822C16.4757 19.3424 16.7673 19.2966 17.0473 19.3534L19.2479 19.7904C19.4892 19.8396 19.7403 19.8128 19.9652 19.7137C20.1901 19.6146 20.3774 19.4483 20.5004 19.2384L22.8415 15.26C22.9658 15.0499 23.0191 14.8066 22.9939 14.5649C22.9687 14.3232 22.8661 14.0956 22.701 13.9147L21.1208 12.2589ZM19.3767 13.7997L20.3131 14.8345L18.8148 17.3872L17.4335 17.1112C16.5905 16.942 15.7135 17.0826 14.9691 17.5066C14.2246 17.9305 13.6645 18.6081 13.3951 19.4109L12.9503 20.6987H9.95372L9.53233 19.3879C9.26293 18.5852 8.70285 17.9075 7.95841 17.4836C7.21397 17.0596 6.33698 16.919 5.49393 17.0882L4.11267 17.3642L2.59096 14.823L3.5274 13.7882C4.10326 13.1557 4.42162 12.337 4.42162 11.4885C4.42162 10.64 4.10326 9.82125 3.5274 9.18881L2.59096 8.15395L4.08926 5.6243L5.47051 5.90026C6.31357 6.06954 7.19056 5.92887 7.935 5.50494C8.67944 5.08102 9.23952 4.40335 9.50891 3.60057L9.95372 2.30125H12.9503L13.3951 3.61207C13.6645 4.41485 14.2246 5.09251 14.9691 5.51644C15.7135 5.94037 16.5905 6.08104 17.4335 5.91176L18.8148 5.6358L20.3131 8.18845L19.3767 9.22331C18.8073 9.8543 18.4929 10.6683 18.4929 11.5115C18.4929 12.3547 18.8073 13.1687 19.3767 13.7997ZM11.452 6.90063C10.526 6.90063 9.62072 7.17037 8.85074 7.67576C8.08075 8.18115 7.48062 8.89947 7.12624 9.73989C6.77185 10.5803 6.67913 11.5051 6.85979 12.3973C7.04046 13.2895 7.48639 14.109 8.14121 14.7522C8.79603 15.3955 9.63032 15.8335 10.5386 16.011C11.4468 16.1885 12.3883 16.0974 13.2438 15.7493C14.0994 15.4012 14.8307 14.8116 15.3451 14.0553C15.8596 13.2989 16.1342 12.4097 16.1342 11.5C16.1342 10.2802 15.6409 9.1103 14.7628 8.24775C13.8848 7.3852 12.6938 6.90063 11.452 6.90063ZM11.452 13.7997C10.989 13.7997 10.5364 13.6648 10.1514 13.4121C9.76639 13.1594 9.46633 12.8003 9.28913 12.3801C9.11194 11.9598 9.06558 11.4974 9.15591 11.0514C9.24624 10.6053 9.46921 10.1955 9.79662 9.87388C10.124 9.55226 10.5412 9.33323 10.9953 9.2445C11.4494 9.15577 11.9202 9.20131 12.3479 9.37537C12.7757 9.54942 13.1413 9.84418 13.3986 10.2224C13.6558 10.6005 13.7931 11.0452 13.7931 11.5C13.7931 12.1099 13.5465 12.6948 13.1074 13.1261C12.6684 13.5574 12.0729 13.7997 11.452 13.7997Z" fill="currentColor" />
                         </svg>
                     </button>
                 </div>
-                <div class="px-3 md:px-4 mb-3 md:mb-4 flex-shrink-0">
+                <div class="pb-3 md:px-4 mb-3 md:mb-4 flex-shrink-0">
                     <div class="relative">
                         <input v-model="searchQuery" type="text" placeholder="Search messages"
-                            class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-transparent rounded-sm text-xsmall placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-200 box-border" />
+                            class="w-full pl-10 pr-4 py-2 bg-gray-50 border md:border-none border-gray-normal rounded-sm text-xsmall placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-200 box-border" />
                         <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M21.6628 19.7917L16.6755 14.8044C17.8763 13.206 18.5245 11.2603 18.5222 9.26112C18.5222 4.15457 14.3677 0 9.26112 0C4.15457 0 0 4.15457 0 9.26112C0 14.3677 4.15457 18.5222 9.26112 18.5222C11.2603 18.5245 13.206 17.8763 14.8044 16.6755L19.7917 21.6628C20.0442 21.8885 20.3734 22.009 20.7119 21.9995C21.0504 21.99 21.3724 21.8513 21.6119 21.6119C21.8513 21.3724 21.99 21.0504 21.9995 20.7119C22.009 20.3734 21.8885 20.0442 21.6628 19.7917ZM2.64603 9.26112C2.64603 7.95278 3.034 6.67382 3.76088 5.58598C4.48775 4.49813 5.52089 3.65026 6.72964 3.14958C7.93838 2.6489 9.26846 2.5179 10.5517 2.77314C11.8349 3.02839 13.0136 3.65841 13.9387 4.58355C14.8638 5.50868 15.4939 6.68738 15.7491 7.97058C16.0043 9.25378 15.8733 10.5839 15.3727 11.7926C14.872 13.0014 14.0241 14.0345 12.9363 14.7614C11.8484 15.4882 10.5695 15.8762 9.26112 15.8762C7.50734 15.8741 5.82599 15.1765 4.58587 13.9364C3.34576 12.6963 2.64814 11.0149 2.64603 9.26112Z" fill="#BFC8D0" />
                         </svg>
                     </div>
                 </div>
                 <!-- Left content: Media tab = media grid; else = conversation list or empty state -->
-                <div class="flex-1 px-3 md:px-4 min-h-0 overflow-y-auto flex flex-col  ">
+                <div class="flex-1  md:px-4 min-h-0 overflow-y-auto flex flex-col  ">
                     <!-- Media tab: show media grid in left section -->
                     <template v-if="activeTab === 'media'">
                         <div class="pb-2 border-b border-gray-100 flex-shrink-0">
@@ -658,7 +658,7 @@ loadConversations();
                                 v-for="c in filteredConversations"
                                 :key="c.id"
                                 type="button"
-                                class="w-full flex items-center gap-3 px-2 py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded"
+                                class="w-full flex items-center gap-3 md:px-2 py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded"
                                 :class="{ 'bg-[#7B7BFF]/10  ': selectedId === c.id }"
                                 @click="onRowClick(c)"
                                 @contextmenu.prevent="openContextMenu(c)"
@@ -673,14 +673,14 @@ loadConversations();
                                 <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" />
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between ">
-                                        <span class="text-small font-medium text-gray-900 truncate">{{ c.other_user.name }}</span>
+                                        <span class="text-small font-medium text-black-dark truncate">{{ c.other_user.name }}</span>
                                         <span class="text-xxsmall text-gray-500 shrink-0">{{ formatTime(c.last_message_at) }}</span>
                                     </div>
                                     <p v-if="c.ad" class="text-xxsmall text-gray-500 truncate">📌 {{ shortAdTitle(c.ad.title) }}</p>
                                     <p class="text-xsmall text-gray-500 truncate">{{ formatPreview(c.last_message?.body ?? null) }}</p>
                                 </div>
                                 <span v-if="c.unread_count > 0" class="shrink-0 h-5 min-w-[20px] rounded-full bg-[#237CCA] text-white text-xxsmall flex items-center justify-center px-1.5">{{ c.unread_count }}</span>
-                                <button type="button" class="p-1.5 shrink-0 text-gray-400 hover:text-gray-700 rounded" title="Options" @click.stop="openContextMenu(c)">
+                                <button type="button" class="md:p-1.5 shrink-0 text-gray-400 hover:text-gray-700 rounded" title="Options" @click.stop="openContextMenu(c)">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                         <circle cx="12" cy="6" r="2.5" />
                                         <circle cx="12" cy="12" r="2.5" />
@@ -768,7 +768,7 @@ loadConversations();
 
             <!-- Main Content Area - Chat thread (9 columns). On mobile: hidden when no chat selected -->
             <main
-                class="flex-1 md:w-8/12 flex flex-col bg-white min-w-0 min-h-0"
+                class="flex-1 md:w-8/12 flex flex-col bg-white min-w-0 min-h-0 overflow-hidden"
                 :class="{ 'hidden md:flex': !selectedId }"
             >
                 <!-- Media gallery overlay (single conversation) -->
@@ -786,11 +786,11 @@ loadConversations();
                 </div>
                 <!-- Thread -->
                 <template v-else-if="selectedConversation">
-                    <div class="flex items-center justify-between gap-2 p-3 border-b border-gray-200 flex-shrink-0">
+                    <div class="flex items-center justify-between gap-2 md:px-3 py-3 border-b border-gray-200 flex-shrink-0">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
 
                             <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover shrink-0" />
-                            <h2 class="text-normal font-semibold truncate">{{ selectedConversation.other_user.name }}</h2>
+                            <h2 class="text-black-dark text-normal font-medium truncate">{{ selectedConversation.other_user.name }}</h2>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <!-- Desktop: show all 4 icons -->
@@ -820,7 +820,7 @@ loadConversations();
                             <div class="relative md:hidden">
                                 <button
                                     type="button"
-                                    class="p-2 rounded hover:bg-gray-100 text-gray-400"
+                                    class="  md:p-2 rounded hover:bg-gray-100 text-gray-400"
                                     title="Options"
                                     @click.stop="showChatHeaderMenu = !showChatHeaderMenu"
                                 >
