@@ -165,7 +165,7 @@ const tags = computed(() => {
 
         <!-- Description -->
         <div class="mb-3 md:mb-4">
-            <p class="text-nsmall md:text-small lg:text-small xxl:text-large text-black-light leading-relaxed line-clamp-3">
+            <p class=" w-4xl text-nsmall md:text-small lg:text-small xxl:text-large text-black-light leading-relaxed line-clamp-3">
                 {{ props.ad.description }}
             </p>
         </div>

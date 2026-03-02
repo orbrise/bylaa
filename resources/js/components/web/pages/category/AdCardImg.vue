@@ -25,7 +25,7 @@ const locationCity = computed(() => {
 
 <template>
     <Link :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
-        class="flex flex-col sm:flex-row gap-0 bg-[#F5F8FC] rounded-lg overflow-hidden  border-gray-200">
+        class="flex  bg-[#F5F8FC] rounded-lg overflow-hidden  border-gray-200">
         <!-- Image Section - Full width on mobile, 30% on larger screens -->
         <div class="w-full sm:w-3/10 shrink-0 bg-gray-200 overflow-hidden">
             <img :src="ad.image || noImageUrl" :alt="ad.title" class="w-full h-48 sm:h-full object-cover"
@@ -33,11 +33,11 @@ const locationCity = computed(() => {
         </div>
 
         <!-- Text Section - Full width on mobile, 70% on larger screens -->
-        <div class="w-full sm:w-7/10 py-2 px-4 sm:p-6 flex flex-col justify-between bgc-grey-light">
+        <div class="w-full sm:w-7/10 py-2 px-4 sm:p-6 flex flex-col justify-around bgc-grey-light">
             <!-- Title and Location -->
             <div>
-                <div class="flex gap-4 items-center m-auto">
-                    <h3 class="text-small md:text-normal xxl:text-large font-medium text-black-light">
+                <div class="flex gap-4 items-center mb-3  ">
+                    <h3 class="text-small md:text-normal xxl:text-large  font-medium text-black-light">
                         {{ ad.title }}
                     </h3>
 
@@ -78,7 +78,7 @@ const locationCity = computed(() => {
                 </div>
 
                 <!-- Price - Large Blue Bold -->
-                <div v-if="ad.price" class="my-1">
+                <div v-if="ad.price" class="my-3">
                     <div class="text-large md:text-large xxl:text-xlarge font-semibold text-blue">
                         {{ ad.price }}
                     </div>

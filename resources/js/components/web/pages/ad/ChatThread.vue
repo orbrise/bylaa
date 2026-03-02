@@ -133,13 +133,13 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Messages -->
-        <div class="flex-1 overflow-y-auto p-3 space-y-2 min-h-0">
+        <div class="flex-1 overflow-y-auto p-3 space-y-6 min-h-0">
             <template v-for="msg in messages" :key="msg.id">
-                <div :class="['flex gap-2', isOwn(msg) ? 'justify-end' : 'justify-start']">
+                <div :class="['flex gap-3', isOwn(msg) ? 'justify-end' : 'justify-start']">
                     <template v-if="!isOwn(msg)">
                         <img :src="otherUserAvatar" alt="" class="h-8 w-8 rounded-full object-cover flex-shrink-0" />
                     </template>
-                    <div :class="['max-w-[80%] rounded-lg px-3 py-2', isOwn(msg) ? 'bg-[#237CCA] text-white shadow-sm' : 'bg-gray-100 text-gray-800']">
+                    <div :class="['max-w-[80%] rounded-xl drop-shadow-md px-3 py-2 mb-3', isOwn(msg) ? ' bg-[#17B782] md:bg-[#237CCA] text-white shadow-lg drop-shadow-lg' : 'bg-gray-50 text-gray-800']">
                         <p v-if="msg.body" class="text-small whitespace-pre-wrap break-words">{{ msg.body }}</p>
                         <div v-if="msg.media?.length" class="mt-1 space-y-1">
                             <template v-for="m in msg.media" :key="m.id">
@@ -187,7 +187,7 @@ function mediaUrl(m: { url: string }) {
                         </div>
                     </div>
                     <template v-if="isOwn(msg)">
-                        <div class="w-8 flex-shrink-0" />
+                        <div class="w-8 h-8 rounded-full flex-shrink-0" />
                     </template>
                 </div>
             </template>
@@ -202,8 +202,8 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div class="flex-shrink-0  py-1 md:py-1 px-3 md:px-3 flex items-center gap-2">
-            <div class="flex items-center gap-2 border border-gray-100 w-full rounded-lg py-1 px-3 min-w-0 bg-white shadow-sm">
+        <div class="flex-shrink-0  py-1 md:py-1 px-2 md:px-3 flex items-center gap-2">
+            <div class="flex items-center gap-2 border border-gray-100 w-full rounded-lg py-1 px-2md:px-3 min-w-0 bg-white shadow-sm">
                 <!-- Send once (sneak) image – blue circle with stopwatch -->
                 <button type="button" class="p-1 rounded-full shrink-0 text-[#237CCA] transition-colors hover:opacity-90" title="Send one-time image" @click="triggerFileInput(true)">
                     <svg width="30" height="30" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">

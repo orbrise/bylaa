@@ -293,7 +293,7 @@ const sortedAds = computed(() => {
             </template>
 
             <!-- Desktop Views -->
-            <template v-else>
+            <template v-if="!isMobile">
                 <!-- No Image View -->
                 <template v-if="viewType === 'no-image'">
                     <AdCard

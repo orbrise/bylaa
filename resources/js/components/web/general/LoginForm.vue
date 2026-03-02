@@ -124,7 +124,7 @@ const handleGoogleLogin = () => {
 </script>
 
 <template>
-    <div class="w-96 md:w-[80%] mx-auto">
+    <div class="w-80 mx-auto">
         <div class="space-y-2">
             <!-- Email/Username Field -->
             <div class="relative">

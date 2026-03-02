@@ -44,6 +44,7 @@ const loadingAllMedia = ref(false);
 const sendingMediaUrl = ref<string | null>(null);
 const showContextMenu = ref(false);
 const contextMenuConversation = ref<typeof conversations.value[0] | null>(null);
+const showChatHeaderMenu = ref(false);
 const longPressTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 const preventNextClick = ref(false);
 let echoChannel: { listen: (e: string, cb: (d: unknown) => void) => void; stopListening: (e: string) => void } | null = null;
@@ -126,6 +127,7 @@ async function selectConversation(id: number) {
     if (selectedId.value === id) return;
     selectedId.value = id;
     selectedConversation.value = null;
+    showChatHeaderMenu.value = false;
     showMediaGallery.value = false;
     loadingThread.value = true;
     try {
@@ -593,10 +595,14 @@ loadConversations();
 
 <template>
     <Head title="Messages" />
-    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0" :show-navbar="false" :show-search="false">
-        <div class="flex flex-col md:flex-row overflow-hidden border border-gray-200 h-[625px]">
-            <!-- Left Sidebar - Messages List (3 columns) -->
-            <aside class="w-full md:w-4/12 shrink-0 bg-white border-r border-gray-200 flex flex-col min-h-0">
+    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0   " :show-navbar="false" :show-search="false">
+        <div class="h-full md:p-2 py-2 md:py-0 mb-14 md:mb-0">
+        <div class="flex flex-col md:flex-row overflow-hidden md:border border-gray-200  h-full  ">
+            <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
+            <aside
+                class="w-full md:w-4/12 shrink-0 bg-white md:border-r border-gray-200 flex flex-col min-h-0 h-full  "
+                :class="{ 'hidden md:flex': selectedId }"
+            >
                 <!-- Search and Settings -->
                 <div class="p-3 md:p-4 flex items-center justify-between flex-shrink-0">
                     <div class="flex-1"></div>
@@ -616,7 +622,7 @@ loadConversations();
                     </div>
                 </div>
                 <!-- Left content: Media tab = media grid; else = conversation list or empty state -->
-                <div class="flex-1 px-3 md:px-4 min-h-0 overflow-y-auto flex flex-col">
+                <div class="flex-1 px-3 md:px-4 min-h-0 overflow-y-auto flex flex-col  ">
                     <!-- Media tab: show media grid in left section -->
                     <template v-if="activeTab === 'media'">
                         <div class="pb-2 border-b border-gray-100 flex-shrink-0">
@@ -653,7 +659,7 @@ loadConversations();
                                 :key="c.id"
                                 type="button"
                                 class="w-full flex items-center gap-3 px-2 py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded"
-                                :class="{ 'bg-orange-50': selectedId === c.id }"
+                                :class="{ 'bg-[#7B7BFF]/10  ': selectedId === c.id }"
                                 @click="onRowClick(c)"
                                 @contextmenu.prevent="openContextMenu(c)"
                                 @mousedown="onRowPointerDown(c, $event)"
@@ -663,10 +669,10 @@ loadConversations();
                                 @touchend="onRowPointerUp"
                                 @touchcancel="onRowPointerUp"
                             >
-                             
+
                                 <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" />
                                 <div class="min-w-0 flex-1">
-                                    <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center justify-between ">
                                         <span class="text-small font-medium text-gray-900 truncate">{{ c.other_user.name }}</span>
                                         <span class="text-xxsmall text-gray-500 shrink-0">{{ formatTime(c.last_message_at) }}</span>
                                     </div>
@@ -760,8 +766,11 @@ loadConversations();
                 </div>
             </aside>
 
-            <!-- Main Content Area - Chat thread (9 columns) -->
-            <main class="flex-1 md:w-8/12 flex flex-col bg-white min-w-0 min-h-0">
+            <!-- Main Content Area - Chat thread (9 columns). On mobile: hidden when no chat selected -->
+            <main
+                class="flex-1 md:w-8/12 flex flex-col bg-white min-w-0 min-h-0"
+                :class="{ 'hidden md:flex': !selectedId }"
+            >
                 <!-- Media gallery overlay (single conversation) -->
                 <div v-if="showMediaGallery" class="flex flex-col h-full">
                     <div class="flex items-center justify-between p-3 border-b flex-shrink-0">
@@ -779,30 +788,81 @@ loadConversations();
                 <template v-else-if="selectedConversation">
                     <div class="flex items-center justify-between gap-2 p-3 border-b border-gray-200 flex-shrink-0">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
+
                             <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover shrink-0" />
                             <h2 class="text-normal font-semibold truncate">{{ selectedConversation.other_user.name }}</h2>
                         </div>
-                        <div class="flex items-center gap-1 flex-shrink-0">
-                            <button type="button" class="p-2 rounded hover:bg-gray-100" :class="selectedConversation.is_starred ? 'text-orange-500' : 'text-gray-400'" title="Starred" @click="toggleStarred">
-                                <svg class="w-5 h-5" :fill="selectedConversation.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                                </svg>
-                            </button>
-                            <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Archive" @click="toggleArchived">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                                </svg>
-                            </button>
-                            <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Media" @click="loadMediaGallery">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14" />
-                                </svg>
-                            </button>
-                            <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" :title="selectedConversation.is_deleted ? 'Restore' : 'Move to trash'" @click="toggleDeleted">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <!-- Desktop: show all 4 icons -->
+                            <div class="hidden md:flex items-center gap-1">
+                                <button type="button" class="p-2 rounded hover:bg-gray-100" :class="selectedConversation.is_starred ? 'text-orange-500' : 'text-gray-400'" title="Starred" @click="toggleStarred">
+                                    <svg class="w-5 h-5" :fill="selectedConversation.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Archive" @click="toggleArchived">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Media" @click="loadMediaGallery">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14" />
+                                    </svg>
+                                </button>
+                                <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" :title="selectedConversation.is_deleted ? 'Restore' : 'Move to trash'" @click="toggleDeleted">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <!-- Mobile: 3-dots dropdown -->
+                            <div class="relative md:hidden">
+                                <button
+                                    type="button"
+                                    class="p-2 rounded hover:bg-gray-100 text-gray-400"
+                                    title="Options"
+                                    @click.stop="showChatHeaderMenu = !showChatHeaderMenu"
+                                >
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="6" r="2.5" />
+                                        <circle cx="12" cy="12" r="2.5" />
+                                        <circle cx="12" cy="18" r="2.5" />
+                                    </svg>
+                                </button>
+                                <Teleport to="body">
+                                    <div v-if="showChatHeaderMenu" class="fixed inset-0 z-40" aria-hidden="true" @click="showChatHeaderMenu = false" />
+                                </Teleport>
+                                <div
+                                    v-if="showChatHeaderMenu"
+                                    class="absolute right-0 top-full mt-1 py-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+                                >
+                                    <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" :class="selectedConversation.is_starred ? 'text-orange-500' : ''" @click="toggleStarred(); showChatHeaderMenu = false">
+                                        <svg class="w-5 h-5 shrink-0" :fill="selectedConversation.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                        </svg>
+                                        <span>{{ selectedConversation.is_starred ? 'Remove from favorites' : 'Mark favorite' }}</span>
+                                    </button>
+                                    <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" @click="toggleArchived(); showChatHeaderMenu = false">
+                                        <svg class="w-5 h-5 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                        </svg>
+                                        <span>Archive</span>
+                                    </button>
+                                    <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" @click="loadMediaGallery(); showChatHeaderMenu = false">
+                                        <svg class="w-5 h-5 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14" />
+                                        </svg>
+                                        <span>Media</span>
+                                    </button>
+                                    <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" @click="toggleDeleted(); showChatHeaderMenu = false">
+                                        <svg class="w-5 h-5 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                        <span>{{ selectedConversation.is_deleted ? 'Restore' : 'Move to trash' }}</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <ChatThread
@@ -824,6 +884,7 @@ loadConversations();
                     </p>
                 </div>
             </main>
+        </div>
         </div>
     </WebLayout>
 </template>

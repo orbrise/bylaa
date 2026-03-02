@@ -44,13 +44,13 @@ const handleGoogleLogin = () => {
 
         <!-- Google Sign-in Button -->
         <button @click="handleGoogleLogin"
-            class=" w-72 mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-2.5">
+            class=" w-64 md:w-90 mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-2.5">
             <img :src="asset('assets/web/images/Google.png')" class=" h-4.5 w-4.5 " alt="Google" />
             <span class=" text-center">Continue with Google</span>
         </button>
 
         <!-- Separator -->
-        <div class="pt-5 pb-3 flex items-center px-4 sm:px-6">
+        <div class="pt-5 pb-3 flex items-center px-16 md:px-12">
             <div class="flex-1 border-t border-gray-darkest"></div>
 
             <span class="mx-3 text-small text-black-light bg-white">
@@ -61,7 +61,7 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Name Input Field -->
-        <div class="mb-2 relative w-full sm:w-[88%] mx-auto">
+        <div class="mb-2 relative w-80 md:w-90 mx-auto">
             <input id="register-name" v-model="form.name" type="text"
                 class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.name }" placeholder=" " />
@@ -76,7 +76,7 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Email Input Field -->
-        <div class="pt-3 pb-3 relative w-full sm:w-[88%] mx-auto">
+        <div class="pt-3 pb-3 relative w-80 md:w-90 mx-auto">
             <input id="register-email" v-model="form.email" type="email"
                 class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }" placeholder=" " />
@@ -91,7 +91,7 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Password Input Field -->
-        <div class="pb-3 relative w-full sm:w-[88%] mx-auto">
+        <div class="pb-3 relative w-80 md:w-90 mx-auto">
             <input id="register-password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
                 class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }" placeholder=" " />
@@ -119,7 +119,7 @@ const handleGoogleLogin = () => {
         </div>
 
         <!-- Password Confirmation Input Field -->
-        <div class="mb-6 relative w-full sm:w-[88%] mx-auto">
+        <div class="mb-6 relative w-80 md:w-90 mx-auto">
             <input id="register-password-confirmation" v-model="form.password_confirmation"
                 :type="showPasswordConfirmation ? 'text' : 'password'"
                 class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
@@ -147,7 +147,7 @@ const handleGoogleLogin = () => {
 
         <!-- Register Button -->
         <button @click="handleRegister" :disabled="form.processing"
-            class="md:w-full w-72 mx-auto  flex items-center justify-center  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
+            class=" w-64 md:w-90 mx-auto  flex items-center justify-center  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
             <span v-if="form.processing">Registering...</span>
             <span v-else>Register now</span>
         </button>
