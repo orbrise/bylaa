@@ -39,17 +39,12 @@ const canShowPremiumFeatures = computed(() => {
         !activePackage.value;
 });
 
-// Format location for mobile: show only city and country
-const getMobileLocation = (location?: string): string => {
-    if (!location) return '';
-    const parts = location.split(',').map(p => p.trim()).filter(p => p);
-
-    // If location has 2 or more parts, take last 2 (city and country)
-    // If only 1 part, return it as is
-    if (parts.length >= 2) {
-        return `${parts[parts.length - 2]}, ${parts[parts.length - 1]}`;
-    }
-    return parts[0] || '';
+// Format location for mobile: show only city (backend uses "address, city" format - city is last part)
+const getMobileLocation = (ad: { location?: string; city?: string }): string => {
+    if (ad.city) return ad.city;
+    if (!ad.location) return '';
+    const parts = ad.location.split(/[,|]/).map(p => p.trim()).filter(p => p);
+    return parts[parts.length - 1] || parts[0] || '';
 };
 </script>
 
@@ -57,17 +52,17 @@ const getMobileLocation = (location?: string): string => {
     <!-- Mobile Ad Card - Horizontal Layout -->
     <div class="bg-white rounded-xl border border-gray-normal mb-4 overflow-hidden">
         <Link :href="`/ad/${ad.slug || ad.id}`"
-            class="flex h-[130px] cursor-pointer hover:bg-gray-50 transition-colors">
+            class="flex h-[125px] cursor-pointer hover:bg-gray-50 transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
-            <div class="relative w-[130px] h-full flex-shrink-0 p-1.5 ">
+            <div class="relative w-[140px] h-full flex-shrink-0 p-1.5 ">
                 <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
                     @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
             </div>
             <!-- Content Section (Right - Flex Grow) -->
-            <div class="flex-1 pt-4 pl-2 relative">
+            <div class="flex-1 min-w-0 pt-4 pl-1.5 relative">
 
                 <!-- Package Badge (Top Right) -->
-                <div v-if="activePackage" class="absolute top-0 right-1">
+                <div v-if="activePackage" class="absolute top-0 right-1.5">
                     <span
                         class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[10px] font-medium"
                         :style="{
@@ -78,14 +73,14 @@ const getMobileLocation = (location?: string): string => {
                     </span>
                 </div>
 
-                <div class="pr-16 "> <!-- Padding right to avoid overlap with badge -->
+                <div class="pr-16 min-w-0"> <!-- Padding right to avoid overlap with badge -->
                     <!-- Title -->
-                    <div class="text-normal font-medium text-black-light leading-tight mb-1 line-clamp-1">
+                    <div class="text-normal font-medium text-black-light leading-tight mb-1 line-clamp-1 min-w-0">
                         {{ ad.title }}
                     </div>
 
                     <!-- Price -->
-                    <div v-if="ad.price" class="text-nsmall font-medium text-blue mb-1">
+                    <div v-if="ad.price" class="text-nsmall font-medium text-blue mb-0.5">
                         {{ ad.price }}
                     </div>
                 </div>
@@ -94,20 +89,20 @@ const getMobileLocation = (location?: string): string => {
                 <div class="">
                     <!-- Category Tag -->
                     <span
-                        class="inline-flex items-center p-1 mb-1.5 rounded-full text-xsmall  bg-blue-50 text-blue">
+                        class="inline-flex items-center py-1 px-2 mb-1.5 rounded-full text-xsmall  bg-blue-50 text-blue">
                         {{ ad.category }}
                     </span>
 
                     <!-- Location -->
                     <div class="flex items-center gap-1 text-xsmall text-pcity">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        <!-- Mobile: Show city and country only -->
-                        <span class="md:hidden truncate ">{{ getMobileLocation(ad.location) }}</span>
+                        <!-- Mobile: Show city only -->
+                        <span class="md:hidden truncate min-w-0">{{ getMobileLocation(ad) }}</span>
                         <!-- Desktop/Tablet: Show full location -->
                         <span class="hidden md:inline truncate max-w-[110px]">{{ ad.location }}</span>
                     </div>
@@ -115,7 +110,7 @@ const getMobileLocation = (location?: string): string => {
 
                 <!-- Favorite Star (Bottom Right) -->
                 <button @click.prevent.stop
-                    class="absolute bottom-2 right-3 text-gray-400 hover:text-yellow-400 transition-colors">
+                    class="absolute bottom-2 right-2 text-gray-400 hover:text-yellow-400 transition-colors">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round"

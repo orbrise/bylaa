@@ -40,6 +40,8 @@ const formattedAds = computed((): FormattedAd[] => {
             title: ad.title,
             description: ad.description || '',
             location: ad.city || ad.address || 'Location not specified',
+            city: ad.city,
+            country: ad.country,
             image: imageUrl,
             imageCount: ad.images?.length || 0,
             images: ad.images || [],

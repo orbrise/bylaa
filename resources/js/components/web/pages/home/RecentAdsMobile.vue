@@ -121,7 +121,7 @@ const handleImageError = (e: Event) => {
 <template>
     <section v-if="allAds && allAds.length > 0" class="md:hidden bg-white  pt-4 pb-8 mb-4">
         <!-- Header -->
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center justify-between px-1 mb-6">
             <div class="flex items-center gap-1">
                 <svg width="18" height="18" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path

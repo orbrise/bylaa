@@ -11,6 +11,7 @@ import PostAdCtaSection from './PostAdCtaSection.vue';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 import type { ViewType } from './CategoryFilters.vue';
 import { useRoute } from '@/composables/useRoute';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import { asset } from '@/lib/utils';
 
 interface Props {
@@ -33,8 +34,11 @@ const props = withDefaults(defineProps<Props>(), {
     pagination: undefined,
     viewType: 'with-image',
     showPostAdCta: true,
-    isMobile: false,
+    isMobile: undefined,
 });
+
+// Always detect mobile from viewport - use internal detection for correct mobile/desktop switch
+const { isMobile: isMobileView } = useDeviceDetection(768);
 
 // Format ads for display
 const formattedAds = computed((): FormattedAd[] => {
@@ -223,7 +227,7 @@ const sortedAds = computed(() => {
 <template>
     <div>
         <!-- Sorting Dropdown -->
-        <div v-if="isMobile" class="flex items-center justify-between mb-5  ">
+        <div v-if="isMobileView" class="flex items-center justify-between mb-5  ">
             <span class="text-xsmall text-pcity">Sort by:</span>
             <div class="relative inline-block" data-sort-button>
                 <button
@@ -263,7 +267,7 @@ const sortedAds = computed(() => {
         <!-- Ads List -->
         <div v-if="sortedAds.length > 0" class="space-y-4">
             <!-- Mobile Views - Respect viewType for mobile dropdown functionality -->
-            <template v-if="isMobile">
+            <template v-if="isMobileView">
                 <!-- No Images View - Mobile Only Component -->
                 <template v-if="viewType === 'no-image'">
                     <AdCardMobileNoImage
@@ -293,7 +297,7 @@ const sortedAds = computed(() => {
             </template>
 
             <!-- Desktop Views -->
-            <template v-if="!isMobile">
+            <template v-if="!isMobileView">
                 <!-- No Image View -->
                 <template v-if="viewType === 'no-image'">
                     <AdCard

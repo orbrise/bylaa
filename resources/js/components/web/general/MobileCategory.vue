@@ -41,7 +41,7 @@ const toggleShowAll = () => {
     <section class="md:hidden bg-white mb-4">
         <div class="container mx-auto   py-3">
             <!-- Header -->
-            <div class="flex items-center justify-between  mb-4">
+            <div class="flex items-center justify-between px-1 mb-4">
                 <h2 class="text-normal  text-black-dark">Browse Categories</h2>
                 <button v-if="hasMoreCategories" @click="toggleShowAll" class="text-small  text-blue transition-colors">
                     {{ showAllCategories ? 'Show less' : 'See all' }}

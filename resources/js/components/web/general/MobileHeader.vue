@@ -172,7 +172,7 @@ const handleBack = (event: MouseEvent) => {
             </div>
 
             <!-- Right: Search Icon (MyAds page), Cart and Notification Icons (home page) - flush with myboxpd boundary -->
-            <div class="-mr-2.5 flex shrink-0 items-center justify-end ">
+            <div class=" flex shrink-0 items-center justify-end ">
                 <!-- Search Icon (only on MyAds page) -->
                 <button v-if="isMyAdsPage" @click="toggleSearch"
                     class="flex h-10 w-10 shrink-0 items-center justify-center p-0 text-gray-600 transition-colors hover:text-gray-900"
@@ -200,7 +200,7 @@ const handleBack = (event: MouseEvent) => {
                         v-model="mobileSearchQuery"
                         type="text"
                         placeholder="Search your ads..."
-                        class="w-full px-4 py-2.5 pl-10 pr-4 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                        class="w-full md:px-4 py-2.5 pl-10 pr-4 text-sm bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
                         autofocus
                     />
                     <!-- Search Icon inside input -->

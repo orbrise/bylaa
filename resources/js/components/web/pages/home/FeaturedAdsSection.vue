@@ -44,7 +44,7 @@ const featuredAds = computed(() => {
 <template>
     <section class="md:hidden bg-white  ">
         <!-- Header -->
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between px-1 mb-3">
             <div class="flex items-start gap-2">
                 <!-- Icon -->
                 <svg width="20" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
