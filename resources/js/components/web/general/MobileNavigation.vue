@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3'
+import { Link, usePage, router } from '@inertiajs/vue3'
 import { computed, inject } from 'vue'
 import { useRoute } from '@/composables/useRoute'
 
@@ -9,6 +9,15 @@ const openProfilePanel = inject<() => void>('openProfilePanel')
 const profilePanelOpen = inject<{ value: boolean }>('profilePanelOpen')
 
 const currentUrl = computed(() => page.url)
+const isLoggedIn = computed(() => !!page.props.auth?.user)
+
+function handleProfileClick() {
+    if (!isLoggedIn.value) {
+        router.visit(route('login'))
+    } else if (openProfilePanel) {
+        openProfilePanel()
+    }
+}
 
 type NavItem = {
     name: string
@@ -79,11 +88,11 @@ const isActive = (match: string) => {
         <div class="flex items-center justify-around max-w-lg mx-auto h-14">
 
             <template v-for="item in navItems" :key="item.name">
-            <!-- My Bylaa: open slide-in panel instead of navigating -->
+            <!-- My Bylaa: redirect to login if guest, else open slide-in panel -->
             <button
-                v-if="item.icon === 'profile' && openProfilePanel"
+                v-if="item.icon === 'profile'"
                 type="button"
-                @click="openProfilePanel()"
+                @click="handleProfileClick"
                 class="flex flex-col items-center justify-center flex-1 h-full group w-full">
                 <div>
                     <div class="h-9 w-9 flex items-center justify-center rounded-xl transition" :class="(isActive(item.match) || profilePanelOpen?.value)
