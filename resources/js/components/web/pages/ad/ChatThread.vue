@@ -112,9 +112,9 @@ function onFileChange(e: Event) {
     if (files.length) emit('send-media', files, sneakMode.value);
 }
 
-function openSneakPreview(m: { id: number; url?: string | null }) {
+function openSneakPreview(m: { id: number | string; url?: string | null }) {
     if (!m.url) return;
-    sneakPreview.value = { id: m.id, url: mediaUrl({ url: m.url }) };
+    sneakPreview.value = { id: Number(m.id), url: mediaUrl({ url: String(m.url) }) };
 }
 
 function closeSneakPreview() {
@@ -182,7 +182,7 @@ function mediaUrl(m: { url: string }) {
                         <div v-if="msg.media?.length" class="mt-1 space-y-1">
                             <template v-for="m in msg.media" :key="m.id">
                                 <!-- Recipient: sneak already viewed → one-time view: never show image again, only placeholder -->
-                                <div v-if="m.is_sneak && m.viewed_at && !isOwn(msg)" class="flex flex-col items-center justify-center gap-3 w-full max-w-[220px] min-h-[140px] rounded-xl bg-gradient-to-b from-gray-50 to-gray-100/80 border border-gray-200/80 shadow-sm px-4 py-5">
+                                <div v-if="!!m.is_sneak && !!m.viewed_at && !isOwn(msg)" class="flex flex-col items-center justify-center gap-3 w-full max-w-[220px] min-h-[140px] rounded-xl bg-gradient-to-b from-gray-50 to-gray-100/80 border border-gray-200/80 shadow-sm px-4 py-5">
                                     <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#237CCA]/10 text-[#237CCA]">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -191,7 +191,7 @@ function mediaUrl(m: { url: string }) {
                                     <p class="text-xxsmall font-medium text-gray-500 tracking-wide">Image viewed</p>
                                 </div>
                                 <!-- Recipient: sneak not viewed → placeholder, tap to view once -->
-                                <div v-else-if="m.is_sneak && !isOwn(msg)" class="relative">
+                                <div v-else-if="!!m.is_sneak && !isOwn(msg)" class="relative">
                                     <button type="button" class="group w-full max-w-[220px] min-h-[140px] rounded-xl bg-gradient-to-b from-gray-50 to-gray-100 border border-gray-200 shadow-sm hover:shadow-md hover:border-[#237CCA]/30 hover:from-[#237CCA]/05 hover:to-gray-50 flex flex-col items-center justify-center gap-3 px-4 py-5 transition-all duration-200 active:scale-[0.98]" @click="openSneakPreview(m)">
                                         <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#237CCA] text-white shadow-md group-hover:shadow-lg group-hover:scale-105 transition-all duration-200">
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -203,7 +203,7 @@ function mediaUrl(m: { url: string }) {
                                     </button>
                                 </div>
                                 <!-- Sender's sneak or normal image -->
-                                <div v-else-if="m.is_sneak && isOwn(msg)" class="space-y-1">
+                                <div v-else-if="!!m.is_sneak && isOwn(msg)" class="space-y-1">
                                     <img :src="mediaUrl(m)" alt="" class="max-h-48 rounded object-cover" />
                                     <p v-if="m.viewed_at" class="text-xxsmall opacity-80">Viewed</p>
                                 </div>

@@ -41,9 +41,15 @@ const showMediaGallery = ref(false);
 const mediaItems = ref<Array<{ id: number; url: string; is_sneak: boolean; viewed_at?: string | null }>>([]);
 const allMediaItems = ref<Array<{ id: number; url: string; is_sneak: boolean; viewed_at?: string | null; conversation_id: number }>>([]);
 const loadingAllMedia = ref(false);
+const loadingMoreMedia = ref(false);
+const mediaCurrentPage = ref(1);
+const mediaLastPage = ref(1);
+const mediaPerPage = 8;
 const sendingMediaUrl = ref<string | null>(null);
 const showContextMenu = ref(false);
 const contextMenuConversation = ref<typeof conversations.value[0] | null>(null);
+const contextMenuButtonRef = ref<HTMLElement | null>(null);
+const contextMenuDropdownRef = ref<HTMLElement | null>(null);
 const showChatHeaderMenu = ref(false);
 const longPressTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 const preventNextClick = ref(false);
@@ -74,7 +80,7 @@ function patchConversationInList(
     }>,
     incrementUnread = false
 ) {
-    const c = conversations.value.find((x) => x.id === conversationId);
+    const c = conversations.value.find((x) => Number(x.id) === Number(conversationId));
     if (!c) return;
     if (updates.last_message != null) c.last_message = updates.last_message;
     if (updates.last_message_at != null) c.last_message_at = updates.last_message_at;
@@ -113,18 +119,46 @@ async function loadConversations(silent = false) {
 
 async function loadAllMedia() {
     loadingAllMedia.value = true;
+    mediaCurrentPage.value = 1;
     try {
-        const { data } = await axios.get<{ data: typeof allMediaItems.value }>(route('chat.media'));
+        const { data } = await axios.get<{ data: typeof allMediaItems.value; meta?: { current_page: number; last_page: number; per_page: number; total: number } }>(
+            route('chat.media'),
+            { params: { per_page: mediaPerPage, page: 1 } }
+        );
         allMediaItems.value = data.data ?? [];
+        mediaLastPage.value = data.meta?.last_page ?? 1;
     } catch {
         allMediaItems.value = [];
+        mediaLastPage.value = 1;
     } finally {
         loadingAllMedia.value = false;
     }
 }
 
+async function loadMoreMedia() {
+    if (loadingMoreMedia.value || mediaCurrentPage.value >= mediaLastPage.value) return;
+    loadingMoreMedia.value = true;
+    const nextPage = mediaCurrentPage.value + 1;
+    try {
+        const { data } = await axios.get<{ data: typeof allMediaItems.value; meta?: { current_page: number; last_page: number } }>(
+            route('chat.media'),
+            { params: { per_page: mediaPerPage, page: nextPage } }
+        );
+        const newItems = data.data ?? [];
+        allMediaItems.value = [...allMediaItems.value, ...newItems];
+        mediaCurrentPage.value = nextPage;
+        mediaLastPage.value = data.meta?.last_page ?? nextPage;
+    } catch {
+        //
+    } finally {
+        loadingMoreMedia.value = false;
+    }
+}
+
+const hasMoreMedia = computed(() => mediaCurrentPage.value < mediaLastPage.value);
+
 async function selectConversation(id: number) {
-    if (selectedId.value === id) return;
+    if (Number(selectedId.value) === Number(id)) return;
     selectedId.value = id;
     selectedConversation.value = null;
     showChatHeaderMenu.value = false;
@@ -162,8 +196,8 @@ function subscribeEcho(conversationId: number, retryCount = 0) {
             const data = payload as { message?: ChatMessage & { conversation_id?: number } };
             const msg = data.message;
             if (msg) {
-                if (selectedConversation.value && selectedConversation.value.id === conversationId) {
-                    const existing = selectedConversation.value.messages.find((m) => m.id === msg.id);
+                if (selectedConversation.value && Number(selectedConversation.value.id) === Number(conversationId)) {
+                    const existing = selectedConversation.value.messages.find((m) => Number(m.id) === Number(msg.id));
                     if (existing) {
                         Object.assign(existing, msg);
                     } else {
@@ -178,12 +212,13 @@ function subscribeEcho(conversationId: number, retryCount = 0) {
             }
         });
         echoChannel.listen('.message.read', (payload: unknown) => {
-            const data = payload as { message_ids?: number[]; read_at?: string };
-            const ids = data.message_ids ?? [];
+            const data = payload as { message_ids?: (number | string)[]; read_at?: string };
+            const ids = (data.message_ids ?? []).map((id) => Number(id));
             const readAt = data.read_at ?? null;
-            if (!readAt || !ids.length || !selectedConversation.value || selectedConversation.value.id !== conversationId) return;
+            if (!readAt || !ids.length || !selectedConversation.value || Number(selectedConversation.value.id) !== Number(conversationId)) return;
+            const idsSet = new Set(ids);
             for (const m of selectedConversation.value.messages) {
-                if (ids.includes(m.id)) (m as { read_at?: string | null }).read_at = readAt;
+                if (idsSet.has(Number(m.id))) (m as { read_at?: string | null }).read_at = readAt;
             }
         });
     } catch {
@@ -195,11 +230,12 @@ async function sendText(body: string) {
     if (!selectedConversation.value) return;
     try {
         const { data } = await axios.post<{ success: boolean; message?: ChatMessage }>(route('chat.send'), {
-            conversation_id: selectedConversation.value.id,
+            conversation_id: Number(selectedConversation.value.id),
             body,
         });
         if (data.success && data.message) {
-            if (!selectedConversation.value.messages.find((m) => m.id === data.message!.id)) {
+            const newId = Number(data.message.id);
+            if (!selectedConversation.value.messages.find((m) => Number(m.id) === newId)) {
                 selectedConversation.value.messages.push(data.message);
             }
         }
@@ -211,7 +247,7 @@ async function sendText(body: string) {
 async function sendMedia(files: File[], sneak: boolean) {
     if (!selectedConversation.value || !files.length) return;
     const form = new FormData();
-    form.append('conversation_id', String(selectedConversation.value.id));
+    form.append('conversation_id', String(Number(selectedConversation.value.id)));
     form.append('sneak', sneak ? '1' : '0');
     files.forEach((f) => form.append('images[]', f));
     try {
@@ -219,7 +255,8 @@ async function sendMedia(files: File[], sneak: boolean) {
             headers: { 'Content-Type': 'multipart/form-data' },
         });
         if (data.success && data.message && selectedConversation.value) {
-            if (!selectedConversation.value.messages.find((m) => m.id === data.message!.id)) {
+            const newId = Number(data.message.id);
+            if (!selectedConversation.value.messages.find((m) => Number(m.id) === newId)) {
                 selectedConversation.value.messages.push(data.message);
             }
         }
@@ -232,8 +269,9 @@ async function markSneakViewed(mediaId: number) {
     try {
         await axios.post(route('chat.sneak-viewed'), { media_id: mediaId });
         if (selectedConversation.value) {
+            const mediaIdNum = Number(mediaId);
             for (const msg of selectedConversation.value.messages) {
-                const m = msg.media.find((x) => x.id === mediaId);
+                const m = msg.media.find((x) => Number(x.id) === mediaIdNum);
                 if (m) {
                     m.viewed_at = new Date().toISOString();
                     break;
@@ -253,7 +291,7 @@ async function toggleStarred() {
         );
         if (data.success) {
             selectedConversation.value.is_starred = data.is_starred;
-            const c = conversations.value.find((x) => x.id === selectedConversation.value!.id);
+            const c = conversations.value.find((x) => Number(x.id) === Number(selectedConversation.value!.id));
             if (c) c.is_starred = data.is_starred;
             toast(data.is_starred ? 'Marked as favorite' : 'Removed from favorites', 'success');
         }
@@ -270,7 +308,7 @@ async function toggleArchived() {
         );
         if (data.success) {
             selectedConversation.value.is_archived = data.is_archived;
-            const c = conversations.value.find((x) => x.id === selectedConversation.value!.id);
+            const c = conversations.value.find((x) => Number(x.id) === Number(selectedConversation.value!.id));
             if (c) c.is_archived = data.is_archived;
             selectedId.value = null;
             selectedConversation.value = null;
@@ -296,7 +334,7 @@ async function toggleDeleted() {
         );
         if (data.success) {
             if (selectedConversation.value) selectedConversation.value.is_deleted = data.is_deleted;
-            const c = conversations.value.find((x) => x.id === selectedConversation.value!.id);
+            const c = conversations.value.find((x) => Number(x.id) === Number(selectedConversation.value!.id));
             if (c) c.is_deleted = data.is_deleted;
             selectedId.value = null;
             selectedConversation.value = null;
@@ -389,14 +427,27 @@ function formatTime(iso: string | null): string {
     }
 }
 
-function openContextMenu(c: typeof conversations.value[0]) {
+function openContextMenu(c: typeof conversations.value[0], event?: Event) {
+    if (contextMenuConversation.value && Number(contextMenuConversation.value.id) === Number(c.id)) {
+        closeContextMenu();
+        return;
+    }
     contextMenuConversation.value = c;
     showContextMenu.value = true;
+    contextMenuButtonRef.value = (event?.currentTarget as HTMLElement) ?? null;
 }
 
 function closeContextMenu() {
     showContextMenu.value = false;
     contextMenuConversation.value = null;
+    contextMenuButtonRef.value = null;
+}
+
+function handleContextMenuClickOutside(e: MouseEvent) {
+    if (!showContextMenu.value) return;
+    const target = e.target as Node;
+    if (contextMenuDropdownRef.value?.contains(target) || contextMenuButtonRef.value?.contains(target)) return;
+    closeContextMenu();
 }
 
 function onRowPointerDown(c: typeof conversations.value[0], e?: MouseEvent | TouchEvent) {
@@ -416,6 +467,7 @@ function onRowPointerUp() {
 }
 
 function onRowClick(c: typeof conversations.value[0]) {
+    closeContextMenu();
     if (preventNextClick.value) {
         preventNextClick.value = false;
         return;
@@ -430,9 +482,9 @@ async function contextMarkFavorite() {
     try {
         const { data } = await axios.post<{ success: boolean; is_starred: boolean }>(route('chat.conversations.starred', { id: c.id }));
         if (data.success) {
-            const item = conversations.value.find((x) => x.id === c.id);
+            const item = conversations.value.find((x) => Number(x.id) === Number(c.id));
             if (item) item.is_starred = data.is_starred;
-            if (selectedConversation.value?.id === c.id) selectedConversation.value.is_starred = data.is_starred;
+            if (selectedConversation.value && Number(selectedConversation.value.id) === Number(c.id)) selectedConversation.value.is_starred = data.is_starred;
             toast(data.is_starred ? 'Marked as favorite' : 'Removed from favorites', 'success');
         }
     } catch {
@@ -447,9 +499,9 @@ async function contextArchive() {
     try {
         const { data } = await axios.post<{ success: boolean; is_archived: boolean }>(route('chat.conversations.archived', { id: c.id }));
         if (data.success) {
-            const item = conversations.value.find((x) => x.id === c.id);
+            const item = conversations.value.find((x) => Number(x.id) === Number(c.id));
             if (item) item.is_archived = data.is_archived;
-            if (selectedId.value === c.id) {
+            if (Number(selectedId.value) === Number(c.id)) {
                 selectedId.value = null;
                 selectedConversation.value = null;
             }
@@ -474,9 +526,9 @@ async function contextDelete() {
     try {
         const { data } = await axios.post<{ success: boolean; is_deleted: boolean }>(route('chat.conversations.deleted', { id: c.id }));
         if (data.success) {
-            const item = conversations.value.find((x) => x.id === c.id);
+            const item = conversations.value.find((x) => Number(x.id) === Number(c.id));
             if (item) item.is_deleted = data.is_deleted;
-            if (selectedId.value === c.id) {
+            if (Number(selectedId.value) === Number(c.id)) {
                 selectedId.value = null;
                 selectedConversation.value = null;
             }
@@ -491,6 +543,14 @@ async function contextDelete() {
 watch(activeTab, (tab) => {
     loadConversations();
     if (tab === 'media') loadAllMedia();
+});
+watch(showContextMenu, (isOpen) => {
+    if (typeof document === 'undefined') return;
+    if (isOpen) {
+        setTimeout(() => document.addEventListener('click', handleContextMenuClickOutside), 0);
+    } else {
+        document.removeEventListener('click', handleContextMenuClickOutside);
+    }
 });
 watch(selectedId, (id) => {
     if (!id && echoChannel) {
@@ -532,7 +592,7 @@ function subscribeUserChannel(retryCount = 0) {
             const d = data?.data;
             if (!d?.conversation_id) return;
             const conversationId = d.conversation_id;
-            const isCurrentConversation = selectedId.value === conversationId;
+            const isCurrentConversation = Number(selectedId.value) === Number(conversationId);
             const lastMessage = {
                 id: 0,
                 body: d.body ?? null,
@@ -540,7 +600,7 @@ function subscribeUserChannel(retryCount = 0) {
                 sender_id: d.sender_id ?? 0,
                 created_at: d.created_at ?? new Date().toISOString(),
             };
-            const conv = conversations.value.find((x) => x.id === conversationId);
+            const conv = conversations.value.find((x) => Number(x.id) === Number(conversationId));
             if (conv) {
                 patchConversationInList(conversationId, {
                     last_message: lastMessage,
@@ -578,6 +638,7 @@ onMounted(() => {
 onUnmounted(() => {
     if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibilityChange);
+        document.removeEventListener('click', handleContextMenuClickOutside);
     }
     if (userChannel) {
         try {
@@ -597,7 +658,7 @@ loadConversations();
     <Head title="Messages" />
     <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 bgc-main   " :show-navbar="false" :show-search="false">
         <div class="     ">
-        <div class="flex flex-col md:flex-row overflow-hidden md:border border-gray-200 h-[720px]  md:h-[625px]  pb-4 md:pb-0  mt-4 md:mb-4">
+        <div class="flex flex-col md:flex-row gap-5 overflow-hidden md:border border-gray-200 h-[720px]  md:h-[625px]  pb-4 md:pb-0  mt-4 md:mb-4">
             <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
             <aside
                 class="w-full md:w-4/12 shrink-0 bg-white md:border-r border-gray-200 flex flex-col min-h-0 h-full    "
@@ -633,20 +694,31 @@ loadConversations();
                         <div v-else-if="allMediaItems.length === 0" class="flex-1 flex items-center p-4">
                             <p class="text-xsmall text-gray-500 text-center">No shared media yet.</p>
                         </div>
-                        <div v-else class="grid grid-cols-2 gap-2 py-3">
+                        <div v-else class="flex flex-col flex-1 min-h-0">
+                            <div class="grid grid-cols-2 gap-2 py-3 flex-1 content-start">
+                                <button
+                                    v-for="m in allMediaItems"
+                                    :key="m.id"
+                                    type="button"
+                                    class="relative block aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200 hover:ring-2 hover:ring-[#237CCA] focus:ring-2 focus:ring-[#237CCA] focus:outline-none"
+                                    :disabled="String(sendingMediaUrl) === String(m.url)"
+                                    @click="sendMediaFromGallery(m.url)"
+                                >
+                                    <img v-if="!m.is_sneak || !m.viewed_at" :src="m.url" alt="" class="w-full h-full object-cover" />
+                                    <div v-else class="w-full h-full flex items-center justify-center text-gray-400 text-xxsmall">Viewed</div>
+                                    <div v-if="String(sendingMediaUrl) === String(m.url)" class="absolute inset-0 flex items-center justify-center bg-black/30 rounded-lg">
+                                        <span class="text-white text-xsmall">Sending...</span>
+                                    </div>
+                                </button>
+                            </div>
                             <button
-                                v-for="m in allMediaItems"
-                                :key="m.id"
+                                v-if="hasMoreMedia"
                                 type="button"
-                                class="relative block aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200 hover:ring-2 hover:ring-[#237CCA] focus:ring-2 focus:ring-[#237CCA] focus:outline-none"
-                                :disabled="sendingMediaUrl === m.url"
-                                @click="sendMediaFromGallery(m.url)"
+                                class="mt-3 py-2.5 w-full rounded-lg border border-gray-200 text-xsmall font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors disabled:opacity-50"
+                                :disabled="loadingMoreMedia"
+                                @click="loadMoreMedia"
                             >
-                                <img v-if="!m.is_sneak || !m.viewed_at" :src="m.url" alt="" class="w-full h-full object-cover" />
-                                <div v-else class="w-full h-full flex items-center justify-center text-gray-400 text-xxsmall">Viewed</div>
-                                <div v-if="sendingMediaUrl === m.url" class="absolute inset-0 flex items-center justify-center bg-black/30 rounded-lg">
-                                    <span class="text-white text-xsmall">Sending...</span>
-                                </div>
+                                {{ loadingMoreMedia ? 'Loading...' : 'Load more' }}
                             </button>
                         </div>
                     </template>
@@ -654,12 +726,13 @@ loadConversations();
                     <template v-else>
                         <div v-if="loadingList" class="p-4 text-xsmall text-gray-500">Loading...</div>
                         <template v-else-if="filteredConversations.length > 0">
-                            <button
+                            <div
                                 v-for="c in filteredConversations"
                                 :key="c.id"
-                                type="button"
-                                class="w-full flex items-center gap-3 md:px-2 py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded"
-                                :class="{ 'bg-[#7B7BFF]/10  ': selectedId === c.id }"
+                                role="button"
+                                tabindex="0"
+                                class="w-full flex items-center gap-3 md:px-2 py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded cursor-pointer"
+                                :class="{ 'bg-[#7B7BFF]/10  ': Number(selectedId) === Number(c.id) }"
                                 @click="onRowClick(c)"
                                 @contextmenu.prevent="openContextMenu(c)"
                                 @mousedown="onRowPointerDown(c, $event)"
@@ -668,8 +741,8 @@ loadConversations();
                                 @touchstart="onRowPointerDown(c, $event)"
                                 @touchend="onRowPointerUp"
                                 @touchcancel="onRowPointerUp"
+                                @keydown.enter="onRowClick(c)"
                             >
-
                                 <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" />
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between ">
@@ -680,14 +753,41 @@ loadConversations();
                                     <p class="text-xsmall text-gray-500 truncate">{{ formatPreview(c.last_message?.body ?? null) }}</p>
                                 </div>
                                 <span v-if="c.unread_count > 0" class="shrink-0 h-5 min-w-[20px] rounded-full bg-[#237CCA] text-white text-xxsmall flex items-center justify-center px-1.5">{{ c.unread_count }}</span>
-                                <button type="button" class="md:p-1.5 shrink-0 text-gray-400 hover:text-gray-700 rounded" title="Options" @click.stop="openContextMenu(c)">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                        <circle cx="12" cy="6" r="2.5" />
-                                        <circle cx="12" cy="12" r="2.5" />
-                                        <circle cx="12" cy="18" r="2.5" />
-                                    </svg>
-                                </button>
-                            </button>
+                                <div class="relative shrink-0">
+                                    <button type="button" class="md:p-1.5 text-gray-400 hover:text-gray-700 rounded" title="Options" @click.stop="openContextMenu(c, $event)">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="12" cy="6" r="2.5" />
+                                            <circle cx="12" cy="12" r="2.5" />
+                                            <circle cx="12" cy="18" r="2.5" />
+                                        </svg>
+                                    </button>
+                                    <div
+                                        v-if="showContextMenu && contextMenuConversation && Number(contextMenuConversation.id) === Number(c.id)"
+                                        ref="contextMenuDropdownRef"
+                                        class="absolute right-0 top-full mt-1 z-50 bg-white rounded-lg shadow-lg border border-gray-200 py-1 min-w-[180px]"
+                                        @click.stop
+                                    >
+                                        <button type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextMarkFavorite">
+                                            <span class="">Mark As Favorite</span>
+                                            <svg class="w-5 h-5 shrink-0" text-gray-normal :class="contextMenuConversation?.is_starred ? 'text-orange-500' : 'text-gray-400'" :fill="contextMenuConversation?.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextArchive">
+                                            <span class="">Archive</span>
+                                            <svg class="w-5 h-5 text-gray-normal shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextDelete">
+                                            <span class="">Delete</span>
+                                            <svg class="w-5 h-5 text-gray-normal shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </template>
                         <div v-else class="bg-message-empty rounded-md p-4">
                             <p class="text-xsmall text-gray-normal leading-relaxed">
@@ -704,40 +804,6 @@ loadConversations();
                         </div>
                     </template>
                 </div>
-                <!-- Context menu for chat list item (opened by 3-dots or right-click; mark favorite, archive, delete) -->
-                <Teleport to="body">
-                    <div v-if="showContextMenu" class="fixed inset-0 z-[100] flex items-center justify-center px-4" @click.self="closeContextMenu">
-                        <div class="bg-gray-600/50 absolute inset-0" aria-hidden="true" />
-                        <div class="relative bg-white rounded-xl shadow-lg w-full max-w-[280px] py-3 px-4">
-                            <p v-if="contextMenuConversation" class="px-2 py-2 text-xsmall text-gray-500 border-b border-gray-100 truncate">
-                                {{ contextMenuConversation.other_user.name }}
-                            </p>
-                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="contextMarkFavorite">
-                                <span class="lowercase">mark favorite</span>
-                                <svg class="w-5 h-5 shrink-0" :class="contextMenuConversation?.is_starred ? 'text-orange-500' : 'text-gray-400'" :fill="contextMenuConversation?.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                                </svg>
-                            </button>
-                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="contextArchive">
-                                <span class="lowercase">archive</span>
-                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                                </svg>
-                            </button>
-                            <button type="button" class="w-full flex items-center justify-between gap-3 py-3 text-left text-gray-900 text-small hover:bg-gray-50 rounded-lg px-2 -mx-2 transition-colors" @click="contextDelete">
-                                <span class="lowercase">delete</span>
-                                <svg class="w-5 h-5 text-[#237CCA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                            <div class="mt-2 pt-2 border-t border-gray-100">
-                                <button type="button" class="w-full py-2.5 rounded-full text-[#237CCA] font-medium text-small hover:bg-gray-50 transition-colors" @click="closeContextMenu">
-                                    Close
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </Teleport>
                 <!-- Bottom Navigation Tabs (all 6 - extra for later use) -->
                 <div class="border-t border-gray-100 p-2 flex items-center justify-between flex-shrink-0 overflow-x-auto">
                     <template v-for="(tab, index) in tabs" :key="tab.id">
