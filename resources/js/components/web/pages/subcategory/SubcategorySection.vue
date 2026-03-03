@@ -117,11 +117,11 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                     </div>
 
                     <!-- Category Info -->
-                    <div class="absolute bottom-0 left-0 w-full p-4">
-                        <h3 class="text-2xl font-semibold text-white mb-1">
+                    <div class="absolute bottom-0 left-2 w-full p-4">
+                        <h3 class="text-2xl font-semibold text-white ">
                             {{ subcategory.name }}
                         </h3>
-                        <p class="text-sm text-gray-200">
+                        <p class="text-sm text-white">
                             {{ (subcategory.ads_count ?? 43230).toLocaleString() }} active listings
                         </p>
                     </div>
@@ -158,11 +158,11 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                     </div>
 
                     <!-- Category Info -->
-                    <div class="absolute bottom-0 left-0 w-full p-3">
-                        <h3 class="line-clamp-1 text-base font-medium text-white ">
+                    <div class="absolute bottom-0 left-3 w-full p-3">
+                        <h3 class="line-clamp-1 text-base font-medium text-white mb-0.5">
                             {{ subcategory.name }}
                         </h3>
-                        <p class="text-xsmall text-gray-200 ">{{ (subcategory.ads_count ?? 0).toLocaleString() }} ads
+                        <p class="text-xsmall text-white ">{{ (subcategory.ads_count ?? 0).toLocaleString() }} ads
                         </p>
                     </div>
                 </Link>

@@ -44,7 +44,7 @@ onUnmounted(() => {
         <div class="flex h-12 items-center justify-between px-3">
             <!-- Left: Back Button -->
             <button @click="goBack" class="text-black-dark transition-colors" aria-label="Go back">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="h-5 w-5" fill="none" stroke="#434343" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
             </button>

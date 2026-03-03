@@ -427,7 +427,7 @@ const walletActions = [
         </div>
 
         <!-- Upgrade your ads section -->
-        <div class="rounded-md px-6 py-8 bgc-gray-light mt-6">
+        <div v-if="!isMobile" class="rounded-md px-6 py-8 bgc-gray-light mt-6">
             <div class="flex items-center space-x-2 mb-8">
                 <div class="bgc-blue p-2 rounded-full flex-shrink-0">
                     <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">

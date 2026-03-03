@@ -1,5 +1,5 @@
 <template>
-    <div v-if="hasContent" class="bg-white rounded-lg px-4 py-10 ">
+    <div v-if="hasContent" class="bg-white rounded-lg  py-10 " :class="{ 'px-4': padding }">
         <div class=" mx-auto">
             <!-- Category Title -->
             <h1 v-if="title" class="text-normal md:text-nlarge xxl:text-large font-medium text-black-dark mb-2  md:text-left">
@@ -24,12 +24,14 @@ interface Props {
     title?: string | null;
     description?: string | null;
     content?: string | null;
+    padding?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     title: null,
     description: null,
     content: null,
+    padding: true,
 });
 
 const hasContent = computed(() =>

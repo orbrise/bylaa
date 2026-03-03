@@ -107,7 +107,7 @@ const pageTitle = computed(() =>
 
                 <!-- Category content (title + description from content table; default when none) -->
                 <CategoryDescription class="mt-6" :title="props.categoryContent?.title"
-                    :description="props.categoryContent?.description" :content="props.categoryContent?.content" />
+                    :description="props.categoryContent?.description" :content="props.categoryContent?.content"  />
             </div>
 
             <!-- Floating Action Button -->

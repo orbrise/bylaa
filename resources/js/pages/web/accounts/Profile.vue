@@ -76,23 +76,25 @@ const handleBack = () => {
 
 <template>
     <!-- Panel mode: render content only, full height, no WebLayout -->
-    <div v-if="asPanel" class="flex flex-col h-full bg-white overflow-auto px-4">
+    <div v-if="asPanel" class="flex flex-col h-full bg-white px-4">
         <!-- Back Button - Top Left -->
-        <div class="shrink-0 pt-3 pb-4">
+        <div class="shrink-0 pt-4 ">
             <button
                 @click="handleBack"
-                class="flex items-center justify-center h-8 w-8 text-black-light transition-colors rounded-full hover:bg-gray-100"
+                class="text-black-dark transition-colors"
                 aria-label="Go back">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M0.318083 6.22234L6.46383 -1.34296e-07L8 1.55531L2.62233 7L8 12.4447L6.46383 14L0.318082 7.77766C0.114414 7.57139 -3.67213e-07 7.29166 -3.41715e-07 7C-3.16217e-07 6.70834 0.114414 6.42861 0.318083 6.22234Z"
+                        fill="currentColor" />
                 </svg>
             </button>
         </div>
 
-        <div class="flex-1 container mx-auto pb-20 pt-2 px-0">
+        <div class="flex-1 container mx-auto pb-10  px-0">
             <div class="grid grid-cols-1">
                 <div>
-                    <div class="bg-white overflow-hidden">
+                    <div class="bg-white ">
                         <UserProfileSection
                             :user-name="userName"
                             :user-email="userEmail"

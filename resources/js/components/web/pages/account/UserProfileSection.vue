@@ -28,9 +28,9 @@ watch(() => props.profileImageUrl, () => {
 </script>
 
 <template>
-    <div class=" pt-6 pb-2 text-center  ">
+    <div class="  pb-2 text-center  ">
         <!-- Avatar -->
-        <div class="flex justify-center mb-4">
+        <div class="flex justify-center mb-3">
             <img
                 v-if="profileImageUrl && !avatarLoadFailed"
                 :key="profileImageUrl"
@@ -52,14 +52,14 @@ watch(() => props.profileImageUrl, () => {
         </h3>
 
         <!-- Email -->
-        <p class="text-small text-bgc-light mb-4">
+        <p class="text-small text-bgc-light mb-2">
             {{ userEmail }}
         </p>
 
         <!-- Upgrade to Premium Link or Premium Account (mobile only) -->
         <template v-if="isMobile">
             <!-- Premium Account: SVG + text in blue, expires date below -->
-            <div v-if="isPremium" class="mb-6 flex flex-col items-center gap-1">
+            <div v-if="isPremium" class="mb-4 flex flex-col items-center gap-1">
                 <div class="flex items-center justify-center gap-1.5">
                     <svg width="15" height="20" viewBox="0 0 19 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
