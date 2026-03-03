@@ -208,7 +208,10 @@ class ChatController extends Controller
             'conversation_id' => 'required|integer|exists:conversations,id',
             'sneak' => 'boolean',
             'images' => 'required|array',
-            'images.*' => 'mimes:jpeg,jpg,png,webp,svg|max:1024',
+            'images.*' => 'required|image|max:1024',
+        ], [
+            'images.*.image' => 'Each file must be an image (jpeg, png, webp, or svg).',
+            'images.*.max' => 'Each image must be 1 MB or smaller.',
         ]);
 
         $conversation = Conversation::find((int) $request->conversation_id);
@@ -217,10 +220,36 @@ class ChatController extends Controller
         }
 
         $type = $request->boolean('sneak') ? \App\Models\ChatMessage::TYPE_SNEAK_IMAGE : \App\Models\ChatMessage::TYPE_IMAGE;
-        $message = $this->chatService->sendMessage($conversation, Auth::user(), $type, null, $request->file('images', []));
-        event(new ChatMessageSent($message));
-        if ($conversation->messages()->count() === 1) {
-            event(new ConversationListUpdated($conversation));
+        $files = $request->file('images');
+        if (! is_array($files)) {
+            $files = $files ? [$files] : [];
+        }
+
+        try {
+            $message = $this->chatService->sendMessage($conversation, Auth::user(), $type, null, $files);
+        } catch (\Throwable $e) {
+            Log::error('Chat send-media failed: ' . $e->getMessage(), [
+                'conversation_id' => $conversation->id,
+                'exception' => get_class($e),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to upload image. Please try again.',
+            ], 500);
+        }
+
+        try {
+            event(new ChatMessageSent($message));
+            if ($conversation->messages()->count() === 1) {
+                event(new ConversationListUpdated($conversation));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Chat broadcast (send-media) failed: ' . $e->getMessage(), [
+                'conversation_id' => $conversation->id,
+                'message_id' => $message->id,
+            ]);
         }
 
         return response()->json([

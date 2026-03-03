@@ -253,6 +253,9 @@ async function sendText(body: string) {
     }
 }
 
+const uploadingMedia = ref(false);
+const uploadingMediaPreviews = ref<string[]>([]);
+
 async function sendMedia(files: File[], sneak: boolean) {
     if (!selectedConversation.value || !files.length) return;
     const valid = files.filter(isValidMediaFile);
@@ -260,22 +263,42 @@ async function sendMedia(files: File[], sneak: boolean) {
         toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB. Some files were skipped.', 'warning');
     }
     if (!valid.length) return;
+    const previewUrls = valid.map((f) => URL.createObjectURL(f));
+    uploadingMedia.value = true;
+    uploadingMediaPreviews.value = previewUrls;
     const form = new FormData();
     form.append('conversation_id', String(Number(selectedConversation.value.id)));
     form.append('sneak', sneak ? '1' : '0');
     valid.forEach((f) => form.append('images[]', f));
     try {
+        const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content;
         const { data } = await axios.post<{ success: boolean; message?: ChatMessage }>(route('chat.send-media'), form, {
-            headers: { 'Content-Type': 'multipart/form-data' },
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(csrfToken && { 'X-CSRF-TOKEN': csrfToken }),
+            },
         });
         if (data.success && data.message && selectedConversation.value) {
             const newId = Number(data.message.id);
             if (!selectedConversation.value.messages.find((m) => Number(m.id) === newId)) {
                 selectedConversation.value.messages.push(data.message);
             }
+            toast('Sent', 'success');
         }
-    } catch {
-        //
+    } catch (err: unknown) {
+        const ax = err as { response?: { data?: { message?: string; errors?: Record<string, string[]> }; status?: number } };
+        const data = ax.response?.data;
+        let msg = data?.message;
+        if (!msg && data?.errors) {
+            const first = Object.values(data.errors).flat()[0];
+            if (first) msg = first;
+        }
+        if (!msg) msg = ax.response?.status === 422 ? 'Invalid image. Use jpeg, png, webp or svg under 1 MB.' : 'Failed to send image.';
+        toast(msg, 'error');
+    } finally {
+        uploadingMedia.value = false;
+        previewUrls.forEach((url) => URL.revokeObjectURL(url));
+        uploadingMediaPreviews.value = [];
     }
 }
 
@@ -955,6 +978,8 @@ loadConversations();
                         :other-user="selectedConversation.other_user"
                         :current-user-id="currentUserId"
                         :ad="selectedConversation.ad"
+                        :uploading-media="uploadingMedia"
+                        :uploading-media-previews="uploadingMediaPreviews"
                         class="flex-1 min-h-0"
                         @send-text="sendText"
                         @send-media="sendMedia"
