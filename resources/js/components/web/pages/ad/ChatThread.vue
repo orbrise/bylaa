@@ -25,6 +25,8 @@ const props = defineProps<{
     otherUser: ChatUser;
     currentUserId: number;
     ad?: ChatAdRef | null;
+    uploadingMedia?: boolean;
+    uploadingMediaPreviews?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -255,6 +257,26 @@ function mediaUrl(m: { url: string }) {
                     </template>
                 </div>
             </template>
+            <!-- Uploading media preview -->
+            <div v-if="props.uploadingMedia && props.uploadingMediaPreviews?.length" class="flex gap-3 justify-end">
+                <div class="max-w-[80%] rounded-xl drop-shadow-md px-3 py-2 mb-3 bg-[#17B782] md:bg-[#237CCA] text-white shadow-lg drop-shadow-lg">
+                    <div class="relative flex flex-wrap gap-1">
+                        <div v-for="(url, i) in props.uploadingMediaPreviews" :key="i" class="relative">
+                            <img :src="url" alt="" class="max-h-32 rounded object-cover opacity-80" />
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center rounded bg-black/40">
+                            <span class="flex items-center gap-2 text-white text-xsmall font-medium">
+                                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                </svg>
+                                Uploading...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <img :src="currentUserAvatar" alt="" class="h-8 w-8 rounded-full object-cover shrink-0" @error="($event.target as HTMLImageElement).src = placeholderAvatar" />
+            </div>
             <div ref="messagesEndRef" />
         </div>
 

@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,13 +11,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
-
         // Seed roles and permissions first
         $this->call([
             RolePermissionSeeder::class,
@@ -30,6 +21,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
         ]);
 
+        // Seed categories and attributes
         $this->call([
             CategorySeeder::class,
             CategoryAttributeSeeder::class,
@@ -42,6 +34,18 @@ class DatabaseSeeder extends Seeder
             CitySeeder::class,
         ]);
 
+        // Update cities and city areas from CSV (if files exist)
+        $this->call([
+            CitiesUpdateFromCsvSeeder::class,
+            CityAreasUpdateFromCsvSeeder::class,
+        ]);
+
+        // Seed car companies and field options (for car category)
+        $this->call([
+            CarCompanySeeder::class,
+            FieldOptionsCarSeeder::class,
+        ]);
+
         // Seed subscriptions
         $this->call([
             SubscriptionSeeder::class,
@@ -51,6 +55,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PackageSeeder::class,
             PageSeeder::class,
+            WebsitePageSeeder::class,
         ]);
 
         // Default category content (meta/templates with wildcards)
