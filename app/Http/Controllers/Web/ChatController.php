@@ -208,7 +208,7 @@ class ChatController extends Controller
             'conversation_id' => 'required|integer|exists:conversations,id',
             'sneak' => 'boolean',
             'images' => 'required|array',
-            'images.*' => 'image|max:10240',
+            'images.*' => 'mimes:jpeg,jpg,png,webp,svg|max:1024',
         ]);
 
         $conversation = Conversation::find((int) $request->conversation_id);

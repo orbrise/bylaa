@@ -2,9 +2,20 @@
 import { ref, computed, watch, nextTick, onUnmounted, onMounted } from 'vue';
 import type { ChatMessage, ChatUser, ChatAdRef } from '@/types/chat';
 import { asset } from '@/lib/utils';
-import {useDeviceDetection} from '@/composables/useDeviceDetection';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 
 const { isMobile } = useDeviceDetection();
+const { toast } = useSweetAlert();
+
+const MAX_MEDIA_SIZE_BYTES = 1024 * 1024; // 1 MB
+const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+
+function isValidMediaFile(file: File): boolean {
+    const type = (file.type || '').toLowerCase();
+    const allowed = ALLOWED_MEDIA_TYPES.includes(type) || (type === 'image/jpeg' && ALLOWED_MEDIA_TYPES.includes('image/jpg'));
+    return allowed && file.size <= MAX_MEDIA_SIZE_BYTES;
+}
 
 const props = defineProps<{
     conversationId: number;
@@ -109,7 +120,13 @@ function onFileChange(e: Event) {
     const input = e.target as HTMLInputElement;
     const files = input.files ? Array.from(input.files) : [];
     input.value = '';
-    if (files.length) emit('send-media', files, sneakMode.value);
+    if (!files.length) return;
+    const valid = files.filter(isValidMediaFile);
+    const rejected = files.length - valid.length;
+    if (rejected) {
+        toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB. Some files were skipped.', 'warning');
+    }
+    if (valid.length) emit('send-media', valid, sneakMode.value);
 }
 
 function openSneakPreview(m: { id: number | string; url?: string | null }) {
@@ -300,7 +317,7 @@ function mediaUrl(m: { url: string }) {
             </button>
             </div>
         </div>
-        <input ref="fileInputRef" type="file" accept="image/*" multiple class="hidden" @change="onFileChange" />
+        <input ref="fileInputRef" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml" multiple class="hidden" @change="onFileChange" />
 
         <!-- Sneak image view-once: image only, close over image, no header/footer (above header so overlay dims everything) -->
         <Teleport to="body">

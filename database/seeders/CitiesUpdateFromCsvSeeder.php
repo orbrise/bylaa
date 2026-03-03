@@ -107,7 +107,6 @@ class CitiesUpdateFromCsvSeeder extends Seeder
             $slug = $this->ensureUniqueCitySlug($countryId, $stateId, $slug, $id);
 
             $sortOrder = (int) ($row['sorting'] ?? 0);
-            $active = (int) ($row['active'] ?? 0);
 
             $data = [
                 'country_id' => $countryId,
@@ -116,7 +115,7 @@ class CitiesUpdateFromCsvSeeder extends Seeder
                 'iso_code' => null,
                 'slug' => $slug,
                 'is_top' => false,
-                'is_popular' => (bool) $active,
+                'is_popular' => false,
                 'sort_order' => $sortOrder,
             ];
 

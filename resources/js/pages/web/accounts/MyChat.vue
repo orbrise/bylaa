@@ -11,6 +11,15 @@ import axios from 'axios';
 
 const { route } = useRoute();
 const { toast, confirm: sweetConfirm } = useSweetAlert();
+
+const MAX_MEDIA_SIZE_BYTES = 1024 * 1024; // 1 MB
+const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+
+function isValidMediaFile(file: File): boolean {
+    const type = (file.type || '').toLowerCase();
+    const allowed = ALLOWED_MEDIA_TYPES.includes(type) || (type === 'image/jpeg' && ALLOWED_MEDIA_TYPES.includes('image/jpg'));
+    return allowed && file.size <= MAX_MEDIA_SIZE_BYTES;
+}
 const page = usePage();
 const currentUserId = computed(() => {
     const auth = page.props.auth as { user?: { id?: number | string } } | undefined;
@@ -246,10 +255,15 @@ async function sendText(body: string) {
 
 async function sendMedia(files: File[], sneak: boolean) {
     if (!selectedConversation.value || !files.length) return;
+    const valid = files.filter(isValidMediaFile);
+    if (valid.length < files.length) {
+        toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB. Some files were skipped.', 'warning');
+    }
+    if (!valid.length) return;
     const form = new FormData();
     form.append('conversation_id', String(Number(selectedConversation.value.id)));
     form.append('sneak', sneak ? '1' : '0');
-    files.forEach((f) => form.append('images[]', f));
+    valid.forEach((f) => form.append('images[]', f));
     try {
         const { data } = await axios.post<{ success: boolean; message?: ChatMessage }>(route('chat.send-media'), form, {
             headers: { 'Content-Type': 'multipart/form-data' },
@@ -381,6 +395,10 @@ async function sendMediaFromGallery(mediaUrl: string) {
         if (!res.ok) throw new Error('Failed to load image');
         const blob = await res.blob();
         const file = new File([blob], 'image.jpg', { type: blob.type || 'image/jpeg' });
+        if (!isValidMediaFile(file)) {
+            toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB.', 'warning');
+            return;
+        }
         await sendMedia([file], false);
         toast('Image sent', 'success');
     } catch {

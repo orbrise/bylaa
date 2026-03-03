@@ -16,10 +16,12 @@ const props = withDefaults(defineProps<Props>(), {
     initialShowCount: 12,
 });
 
+const INCREMENT = 12;
+
 /* -------------------- STATE (loaded from API) -------------------- */
 const emirates = ref<LocationItem[]>([]);
 const loading = ref(true);
-const showMore = ref(false);
+const visibleCount = ref(props.initialShowCount);
 
 /* -------------------- LOAD DATA -------------------- */
 onMounted(async () => {
@@ -38,10 +40,12 @@ const emirateHref = (item: LocationItem) =>
     route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') });
 
 /* -------------------- COMPUTED -------------------- */
-const visibleEmirates = computed(() =>
-    showMore.value ? emirates.value : emirates.value.slice(0, props.initialShowCount),
-);
-const hasMore = computed(() => emirates.value.length > props.initialShowCount);
+const visibleEmirates = computed(() => emirates.value.slice(0, visibleCount.value));
+const hasMore = computed(() => emirates.value.length > visibleCount.value);
+
+const loadMore = () => {
+    visibleCount.value = Math.min(visibleCount.value + INCREMENT, emirates.value.length);
+};
 </script>
 
 <template>
@@ -62,10 +66,10 @@ const hasMore = computed(() => emirates.value.length > props.initialShowCount);
                 </Link>
             </div>
             <button
-                v-if="hasMore && !showMore"
+                v-if="hasMore"
                 type="button"
                 class="mt-2 text-small xxl:text-normal text-black-dark  hover:text-blue-600 hover:underline"
-                @click="showMore = true"
+                @click="loadMore"
             >
                 Show more
             </button>

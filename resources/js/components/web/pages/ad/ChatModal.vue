@@ -8,6 +8,17 @@ import axios from 'axios';
 import { useLoginModal } from '@/composables/useLoginModal';
 import { useRoute } from '@/composables/useRoute';
 import { usePage } from '@inertiajs/vue3';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+
+const { toast } = useSweetAlert();
+const MAX_MEDIA_SIZE_BYTES = 1024 * 1024; // 1 MB
+const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+
+function isValidMediaFile(file: File): boolean {
+    const type = (file.type || '').toLowerCase();
+    const allowed = ALLOWED_MEDIA_TYPES.includes(type) || (type === 'image/jpeg' && ALLOWED_MEDIA_TYPES.includes('image/jpg'));
+    return allowed && file.size <= MAX_MEDIA_SIZE_BYTES;
+}
 
 interface Props {
     open?: boolean;
@@ -112,10 +123,15 @@ async function sendText(body: string) {
 
 async function sendMedia(files: File[], sneak: boolean) {
     if (!conversation.value || !files.length) return;
+    const valid = files.filter(isValidMediaFile);
+    if (valid.length < files.length) {
+        toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB. Some files were skipped.', 'warning');
+    }
+    if (!valid.length) return;
     const form = new FormData();
     form.append('conversation_id', String(conversation.value.id));
     form.append('sneak', sneak ? '1' : '0');
-    files.forEach((f) => form.append('images[]', f));
+    valid.forEach((f) => form.append('images[]', f));
     try {
         const { data } = await axios.post<{ success: boolean; message?: ChatMessage }>(
             route('chat.send-media'),
