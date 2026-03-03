@@ -10,10 +10,12 @@ const { route } = useRoute();
 /* -------------------- PROPS -------------------- */
 interface Props {
     initialShowCount?: number;
+    padding?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     initialShowCount: 12,
+    padding: true,
 });
 
 const INCREMENT = 12;
@@ -49,7 +51,7 @@ const loadMore = () => {
 </script>
 
 <template>
-    <div class=" mt-2 rounded-lg bg-white py-4 px-4 ">
+    <div class=" mt-2 rounded-lg bg-white py-4" :class="{ 'px-4': padding } ">
         <h2 class="pb-2 text-normal xxl:text-large  font-medium text-bgc-nav ">Top Areas</h2>
         <hr class="mb-4 text-gray-200" />
 

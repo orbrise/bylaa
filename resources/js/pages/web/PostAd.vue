@@ -1268,14 +1268,14 @@ const discardAd = async () => {
     </Head>
     <WebLayout :show-navbar="false" :show-search="false">
         <template #mobile-header>
-            <PostAdMobileHeader 
-                :current-step="currentStep" 
-                :steps="steps" 
+            <PostAdMobileHeader
+                :current-step="currentStep"
+                :steps="steps"
                 :on-back="previousStep"
-                @save-draft="saveDraft" 
+                @save-draft="saveDraft"
                 @go-back="previousStep" />
         </template>
-        <div class="container myboxpd mx-auto">
+        <div class="container md:myboxpd mx-auto">
             <!-- Header - Desktop/Tablet Only -->
             <div v-if="!isMobile" class="mb-1 grid grid-cols-3 items-center mt-4  pe-6 ">
                 <div></div>
@@ -1303,7 +1303,7 @@ const discardAd = async () => {
             </div>
 
             <!-- Form Content -->
-            <div class="bg-white md:px-6 pb-10 ">
+            <div class="bg-white md:px-6 pt-4 md:pt-0 pb-10 md:pb-0 ">
                 <!-- Progress Bar -->
                 <PostAdProgressBar :current-step="currentStep" :total-steps="steps.length" />
 

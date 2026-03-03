@@ -188,7 +188,7 @@ const imageScore = computed(() => {
         </div>
 
         <!-- Upload Area -->
-        <div class="space-y-4 md:border border-dashed border-gray-normal  p-2 ">
+        <div class="space-y-4 md:border border-dashed border-gray-normal  p-1 md:p-2 ">
             <!-- Hidden Input -->
             <input ref="fileInput" type="file" multiple
                 accept="image/jpeg,image/jpg,image/png,image/webp,.jpeg,.jpg,.png,.webp" @change="handleFileChange"

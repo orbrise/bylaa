@@ -1,4 +1,4 @@
-<script setup lang="ts">
+    <script setup lang="ts">
 import { computed, watch, onMounted, onUnmounted, ref } from 'vue';
 import axios from 'axios';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';

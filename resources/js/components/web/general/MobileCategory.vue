@@ -39,7 +39,7 @@ const toggleShowAll = () => {
 
 <template>
     <section class="md:hidden bg-white mb-4">
-        <div class="container mx-auto   py-3">
+        <div class="container mx-auto py-3">
             <!-- Header -->
             <div class="flex items-center justify-between px-1 mb-4">
                 <h2 class="text-normal  text-black-dark">Browse Categories</h2>
@@ -48,7 +48,7 @@ const toggleShowAll = () => {
                 </button>
             </div>
             <!-- Categories Grid -->
-            <div class="grid grid-cols-4 gap-y-6 gap-x-6">
+            <div class="grid grid-cols-4 gap-y-6 gap-x-7">
                 <Link v-for="category in visibleCategories" :key="category.id" :href="route('listing', { slug: category.slug })"
                     class="flex flex-col items-center group">
                     <!-- Category Icon Component -->

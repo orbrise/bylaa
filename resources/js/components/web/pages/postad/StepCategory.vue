@@ -257,7 +257,7 @@ const getSoftColor = (color: string) => {
                 <!-- <h3 class="text-lg font-semibold text-gray-900">
                     {{ selectedCategory.name }}
                 </h3> -->
-                <div class="flex items-center gap-2 md:bg-blue-50 p-2">
+                <div class="flex items-center gap-2 md:bg-blue-50 px-0.5 md:px-2 py-2">
                     <div v-if="hasValidIcon(selectedCategory.icon)"
                      class=" hidden md:flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
@@ -290,7 +290,7 @@ const getSoftColor = (color: string) => {
 
                 </div>
 
-                <div v-if="subcategories.length > 0" class=" md:flex md:flex-wrap space-y-2  gap-2 px-2 pb-4">
+                <div v-if="subcategories.length > 0" class=" md:flex md:flex-wrap space-y-2  gap-2 px-1 md:px-2 pb-4">
                     <button v-for="subcat in subcategories" :key="subcat.id" @click="emit('select-subcategory', subcat)"
                         :class="[
                             'flex items-center rounded-lg md:rounded-sm border px-4 py-2 text-center text-small transition-colors',

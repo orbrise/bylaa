@@ -160,7 +160,7 @@ const toggleProTip = () => {
         <div>
             <button
                 @click="toggleProTip"
-                class="flex w-full items-center px-5 gap-1 text-left transition-colors hover:text-green-600"
+                class="flex w-full  items-center px-6 gap-1 text-left transition-colors hover:text-green-600"
             >
                 <span class="text-small   text-green">Pro tip</span>
                 <svg

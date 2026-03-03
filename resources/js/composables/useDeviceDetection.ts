@@ -12,23 +12,19 @@ import { ref, onMounted, onUnmounted } from 'vue';
  * // isMobile.value will be true if window width < 768px
  */
 export function useDeviceDetection(breakpoint: number = 768) {
-    const updateIsMobile = () => {
-        if (typeof window === 'undefined') return false;
-        return window.innerWidth < breakpoint;
-    };
-    const isMobile = ref(updateIsMobile());
+    const isMobile = ref(false);
 
-    const handleResize = () => {
-        isMobile.value = updateIsMobile();
+    const checkDevice = () => {
+        isMobile.value = window.innerWidth < breakpoint;
     };
 
     onMounted(() => {
-        isMobile.value = updateIsMobile();
-        window.addEventListener('resize', handleResize);
+        checkDevice();
+        window.addEventListener('resize', checkDevice);
     });
 
     onUnmounted(() => {
-        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('resize', checkDevice);
     });
 
     return {

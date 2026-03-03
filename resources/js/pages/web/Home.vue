@@ -139,9 +139,9 @@ onMounted(async () => {
             <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 ">
                 <!-- LEFT PANEL -->
                 <div class="lg:col-span-8 hidden md:block ">
-                    <LocationsSection />
+                    <LocationsSection :padding="false" />
 
-                    <EmiratesSection />
+                    <EmiratesSection :padding="false" />
                 </div>
 
                 <!-- RIGHT PANEL -->
