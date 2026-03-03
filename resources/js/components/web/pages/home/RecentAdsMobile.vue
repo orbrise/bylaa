@@ -80,26 +80,28 @@ const handleTouchEnd = () => {
     touchEndX.value = 0;
 };
 
-// Format time ago (e.g., "15 min ago")
-const formatTimeAgo = (dateString?: string): string => {
-    if (!dateString) return '';
+// Format time ago from ISO date, or show backend human string as-is (e.g. "2 days ago")
+const formatPostedDate = (ad: { postedDate?: string; created_at?: string }): string => {
+    const iso = ad.created_at || ad.postedDate;
+    if (!iso) return '';
 
-    try {
-        const date = new Date(dateString);
-        const now = new Date();
-        const diffMs = now.getTime() - date.getTime();
-        const diffMins = Math.floor(diffMs / 60000);
-        const diffHours = Math.floor(diffMs / 3600000);
-        const diffDays = Math.floor(diffMs / 86400000);
-
-        if (diffMins < 1) return 'Just now';
-        if (diffMins < 60) return `${diffMins} min ago`;
-        if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-        if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
-        return date.toLocaleDateString();
-    } catch {
-        return '';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        // Not a valid date (e.g. backend sent "2 days ago") – use as-is
+        return ad.postedDate || '';
     }
+
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins} min ago`;
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
 // Get location city name
@@ -165,7 +167,7 @@ const handleImageError = (e: Event) => {
                     >
                 <!-- Image Section -->
                 <div class="relative w-full h-30 p-1.5 ">
-                    <img :src="ad.image" :alt="ad.title" class="w-full h-full rounded-xl object-cover"
+                    <img :src="ad.image" :alt="ad.title" class="w-full h-full rounded-lg object-cover"
                         @error="handleImageError" />
                 </div>
 
@@ -194,7 +196,7 @@ const handleImageError = (e: Event) => {
                                     fill="#737373" stroke="#737373" stroke-width="0.2" />
                             </svg>
                             <span class="text-gray-500 ml-0.5">
-                                {{ formatTimeAgo(ad.postedDate) }}
+                                {{ formatPostedDate(ad) }}
                             </span>
                         </div>
                         <div class="flex items-center gap-1 ">
