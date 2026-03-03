@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onUnmounted, onMounted } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import type { ChatMessage, ChatUser, ChatAdRef } from '@/types/chat';
 import { asset } from '@/lib/utils';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 
+const page = usePage();
 const { isMobile } = useDeviceDetection();
 const { toast } = useSweetAlert();
 
@@ -56,6 +58,13 @@ const sneakPreview = ref<{ id: number; url: string } | null>(null);
 const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
 const otherUserAvatar = computed(() => {
     const u = props.otherUser;
+    if (!u?.profile_image_url) return placeholderAvatar;
+    const url = u.profile_image_url;
+    return url.startsWith('http') ? url : `${typeof window !== 'undefined' ? window.location.origin : ''}${url.startsWith('/') ? '' : '/'}${url}`;
+});
+
+const currentUserAvatar = computed(() => {
+    const u = page.props.auth?.user as { profile_image_url?: string | null } | undefined;
     if (!u?.profile_image_url) return placeholderAvatar;
     const url = u.profile_image_url;
     return url.startsWith('http') ? url : `${typeof window !== 'undefined' ? window.location.origin : ''}${url.startsWith('/') ? '' : '/'}${url}`;
@@ -188,11 +197,11 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Messages: fixed height, scroll when content overflows, scrollbar hidden -->
-        <div ref="messagesScrollRef" class="messages-scroll flex-1 min-h-0 overflow-y-auto md:px-3 py-6 space-y-6">
+        <div ref="messagesScrollRef" class="messages-scroll flex-1 min-h-0 overflow-y-auto px-3 py-6 space-y-6">
             <template v-for="msg in messages" :key="msg.id">
                 <div :class="['flex gap-3', isOwn(msg) ? 'justify-end' : 'justify-start']">
                     <template v-if="!isOwn(msg)">
-                        <img :src="otherUserAvatar" alt="" class="h-8 w-8 rounded-full object-cover flex-shrink-0" />
+                        <img :src="otherUserAvatar" alt="" class="h-8 w-8 rounded-full object-cover flex-shrink-0" @error="($event.target as HTMLImageElement).src = placeholderAvatar" />
                     </template>
                     <div :class="['max-w-[80%] rounded-xl drop-shadow-md px-3 py-2 mb-3', isOwn(msg) ? ' bg-[#17B782] md:bg-[#237CCA] text-white shadow-lg drop-shadow-lg' : 'bg-gray-50 text-black-dark']">
                         <p v-if="msg.body" class="  text-small whitespace-pre-wrap break-words">{{ msg.body }}</p>
@@ -242,7 +251,7 @@ function mediaUrl(m: { url: string }) {
                         </div>
                     </div>
                     <template v-if="isOwn(msg)">
-                        <div class="w-8 h-8 rounded-full flex-shrink-0" />
+                        <img :src="currentUserAvatar" alt="" class="h-8 w-8 rounded-full object-cover flex-shrink-0" @error="($event.target as HTMLImageElement).src = placeholderAvatar" />
                     </template>
                 </div>
             </template>
@@ -257,7 +266,7 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div class="flex-shrink-0  py-1 md:py-1  md:px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
+        <div class="flex-shrink-0  py-1 md:py-1  px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
             <!-- Mobile: dropdown button with Send one-time image + Attach image -->
             <div v-if="isMobile" ref="mobileDropdownRef" class="relative border border-gray-normal bgc-lighter-gray rounded-full transition-colors">
                 <button type="button" class="p-2 shrink-0 rounded-lg transition-colors flex items-center gap-0.5" :class="showMobileDropdown ? 'text-[#237CCA] bg-gray-50' : 'text-gray-500 '" title="More options" @click.stop="showMobileDropdown = !showMobileDropdown">
