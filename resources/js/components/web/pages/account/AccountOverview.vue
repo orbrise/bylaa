@@ -113,13 +113,13 @@ const setCurrentIndex = (index: number) => {
 </script>
 
 <template>
-    <div class="space-y-2  ">
+    <div class="space-y-2 mb-16 md:mb-0 ">
 
         <!-- Bylaa Updates Slider -->
-        <div class="border border-gray-lightest rounded-sm space-y-2 pb-4">
-            <h3 class="text-nsmall  text-bgc-light pt-3 px-6">Bylaa Updates</h3>
+        <div class="border border-gray-lightest rounded-sm space-y-2 pb-3">
+            <h3 class="text-nsmall  text-bgc-light pt-3 px-2 md:px-6">Bylaa Updates</h3>
 
-            <div class="px-6 relative">
+            <div class="px-2 md:px-6 relative">
                 <!-- Slider Content -->
                 <div class="relative overflow-hidden min-h-[64px]">
                     <div v-for="(update, index) in updates" :key="update.id" v-show="currentIndex === index"
@@ -239,8 +239,8 @@ const setCurrentIndex = (index: number) => {
         </div>
 
         <!-- Account Cards Section -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <AccountCard title="My Wallet" icon="wallet" content="" button-text="Go to My Wallet"
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 ">
+            <AccountCard  title="My Wallet" icon="wallet" content="" button-text="Go to My Wallet"
                 :button-href="route('my-account.wallet')" :balance="formattedBalance" status="Active" />
 
             <AccountCard title="My Ads" icon="megaphone" :content="adsCountText" button-text="Go to My Ads"

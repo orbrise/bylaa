@@ -5,6 +5,7 @@ import { router } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
+import CustomSelect from '@/components/web/general/CustomSelect.vue';
 
 const { route } = useRoute();
 const { toast } = useSweetAlert();
@@ -366,6 +367,14 @@ onUnmounted(() => {
     autocompleteInstance = null;
 });
 
+// Options for CustomSelect (expects { id, name })
+const countryOptions = computed(() =>
+    (props.countries || []).map((c) => ({ id: c.id, name: c.name }))
+);
+const stateOptions = computed(() =>
+    states.value.map((s) => ({ id: s.id, name: s.name }))
+);
+
 // Use browser geolocation + reverse geocode to fill form
 const useCurrentLocation = () => {
     if (!props.googlePlaceApiKey) {
@@ -560,7 +569,7 @@ const saveAddress = async () => {
 </script>
 
 <template>
-    <div class="max-w-3xl">
+    <div class="max-w-3xl pb-16 md:pb-0">
         <form class="space-y-3" @submit.prevent="saveAddress">
             <!-- Street -->
             <div>
@@ -582,7 +591,7 @@ const saveAddress = async () => {
                 <div class="relative">
                     <input id="street" v-model="street" type="text" ref="addressSearchInput" autocomplete="off"
                         placeholder="Search address (postcode & city auto-fill)"
-                        class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                        class="w-full indent-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <p v-if="googlePlaceApiKey" class="mt-1 text-xs text-gray-lighter">
                     Search or use current location to auto-fill postcode, city and coordinates.
@@ -597,36 +606,35 @@ const saveAddress = async () => {
                 <div>
                     <label for="postcode" class="block text-nsmall font-medium text-black-light mb-1">Postcode</label>
                     <input id="postcode" v-model="postcode" type="text" placeholder="Auto-filled or enter manually"
-                        class="w-full px-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                        class="w-full indent-2 py-1.5 border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <div>
                     <label for="city" class="block text-nsmall font-medium text-black-light mb-1">City</label>
                     <input id="city" v-model="city" type="text" placeholder="Auto-filled or enter manually"
-                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                        class="w-full indent-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
             </div>
 
-            <!-- Country and State -->
+            <!-- Country and State (using CustomSelect) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="country" class="block text-nsmall font-medium text-black-light mb-1">Country</label>
-                    <select id="country" v-model="countryId"
-                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent">
-                        <option :value="null">Select Country</option>
-                        <option v-for="country in props.countries" :key="country.id" :value="country.id">
-                            {{ country.name }}
-                        </option>
-                    </select>
+                    <label for="country" class="block text-sm text-black-dark mb-1">Country</label>
+                    <CustomSelect
+                        v-model="countryId"
+                        :options="countryOptions"
+                        placeholder="Please select"
+                        orange-focus
+                    />
                 </div>
                 <div>
-                    <label for="state" class="block text-nsmall font-medium text-black-light mb-1">State</label>
-                    <select id="state" v-model="stateId" :disabled="!countryId || isLoadingStates"
-                        class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed">
-                        <option :value="null">Select State</option>
-                        <option v-for="state in states" :key="state.id" :value="state.id">
-                            {{ state.name }}
-                        </option>
-                    </select>
+                    <label for="state" class="block text-sm text-black-dark mb-1">State</label>
+                    <CustomSelect
+                        v-model="stateId"
+                        :options="stateOptions"
+                        placeholder="Please select"
+                        :disabled="!countryId || isLoadingStates"
+                        orange-focus
+                    />
                 </div>
             </div>
 
@@ -634,7 +642,7 @@ const saveAddress = async () => {
             <div>
                 <label for="website" class="block text-nsmall font-medium text-black-light mb-1">Website</label>
                 <input id="website" v-model="website" type="url"
-                    class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                    class="w-full indent-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
             </div>
 
             <!-- Contact Number -->
@@ -642,7 +650,7 @@ const saveAddress = async () => {
                 <label for="phone_number" class="block text-nsmall font-medium text-black-light mb-1">Contact
                     Number</label>
                 <input id="phone_number" v-model="phoneNumber" type="tel"
-                    class="w-full px-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent"
+                    class="w-full indent-2 py-1.5  border border-gray-normal text-black-light text-small rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent"
                     placeholder="Enter your contact number" />
             </div>
 

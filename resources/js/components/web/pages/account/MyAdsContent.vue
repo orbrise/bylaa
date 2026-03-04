@@ -89,21 +89,19 @@ const props = withDefaults(defineProps<Props>(), {
 
 const activeTab = ref('all');
 const searchQuery = ref('');
-const sortBy = ref('default');
+const sortBy = ref('oldest-first');
 const showSortDropdown = ref(false);
 
 // Sort options
 const sortOptions = [
-    { value: 'low-to-high', label: 'Low to High' },
-    { value: 'high-to-low', label: 'High to Low' },
-    { value: 'a-to-z', label: 'Sort A to Z' },
-    { value: 'z-to-a', label: 'Sort Z to A' },
+    { value: 'oldest-first', label: 'Oldest First' },
+    { value: 'newest-first', label: 'Newest First' },
 ];
 
 // Get current sort label
 const currentSortLabel = computed(() => {
     const option = sortOptions.find(opt => opt.value === sortBy.value);
-    return option ? option.label : 'Sort by default (oldest first)';
+    return option ? option.label : 'Oldest First';
 });
 
 // Toggle sort dropdown
@@ -216,37 +214,20 @@ const filteredAds = computed(() => {
         );
     }
 
-    // Sort ads based on sortBy value
-    if (sortBy.value === 'low-to-high') {
+    // Sort ads based on sortBy value (by posted date)
+    if (sortBy.value === 'oldest-first') {
         filtered = [...filtered].sort((a, b) => {
-            const priceA = a.price ? parseFloat(a.price.replace(/[^\d.]/g, '')) : 0;
-            const priceB = b.price ? parseFloat(b.price.replace(/[^\d.]/g, '')) : 0;
-            return priceA - priceB;
+            const dateA = new Date(a.postedDate || 0).getTime();
+            const dateB = new Date(b.postedDate || 0).getTime();
+            return dateA - dateB;
         });
-    } else if (sortBy.value === 'high-to-low') {
+    } else if (sortBy.value === 'newest-first') {
         filtered = [...filtered].sort((a, b) => {
-            const priceA = a.price ? parseFloat(a.price.replace(/[^\d.]/g, '')) : 0;
-            const priceB = b.price ? parseFloat(b.price.replace(/[^\d.]/g, '')) : 0;
-            return priceB - priceA;
-        });
-    } else if (sortBy.value === 'a-to-z') {
-        filtered = [...filtered].sort((a, b) => {
-            const titleA = a.title.toLowerCase();
-            const titleB = b.title.toLowerCase();
-            if (titleA < titleB) return -1;
-            if (titleA > titleB) return 1;
-            return 0;
-        });
-    } else if (sortBy.value === 'z-to-a') {
-        filtered = [...filtered].sort((a, b) => {
-            const titleA = a.title.toLowerCase();
-            const titleB = b.title.toLowerCase();
-            if (titleA > titleB) return -1;
-            if (titleA < titleB) return 1;
-            return 0;
+            const dateA = new Date(a.postedDate || 0).getTime();
+            const dateB = new Date(b.postedDate || 0).getTime();
+            return dateB - dateA;
         });
     }
-    // 'default' keeps original order (oldest first)
 
     return filtered;
 });
@@ -351,9 +332,9 @@ const walletActions = [
 
         <!-- Navigation Tabs -->
         <div class="border-b border-gray-200 overflow-x-auto">
-            <nav class="flex  min-w-max">
+            <nav class="flex gap-8 min-w-max">
                 <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id"
-                    class="px-3 py-3  mx-auto md:mx-0 text-small border-b-2 transition-colors" :class="activeTab === tab.id
+                    class=" py-3   text-small border-b-2 transition-colors" :class="activeTab === tab.id
                         ? 'border-orange text-orange'
                         : 'border-transparent text-gray-light'
                         ">
@@ -404,7 +385,7 @@ const walletActions = [
                                 :key="option.value"
                                 @click="selectSort(option.value)"
                                 :class="[
-                                    'w-full text-left px-4 py-2 text-small transition-colors',
+                                    'w-full text-left px-2 py-2 text-small transition-colors',
                                     sortBy === option.value
                                         ? ' text-blue font-medium'
                                         : 'text-pcity'

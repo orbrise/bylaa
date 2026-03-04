@@ -7,6 +7,8 @@ import { ref } from 'vue';
 import ChatSettingsModal from './ChatSettingsModal.vue';
 import AccountUpdatesModal from './AccountUpdatesModal.vue';
 
+// import AccountUpdatesModal from './AccountUpdatesModal.vue';
+
 
 
 const props = withDefaults(defineProps<{ showLogout?: boolean }>(), { showLogout: false });
@@ -118,8 +120,6 @@ const favoritesCount = computed(() => page.props.favorites_count ?? 0);
 const handleItemClick = (item: any) => {
     if (item.title === 'Messages') {
         showChatSettingsModal.value = true;
-    } else if (item.title === 'Reviews') {
-        showAccountUpdatesModal.value = true;
     }
 };
 
@@ -139,8 +139,8 @@ const formattedWalletBalance = computed(() => {
     <div class="bg-white rounded-lg  md:border border-gray-200 overflow-hidden">
         <nav class="pt-2">
             <template v-for="item in menuItems" :key="item.href">
-                <component :is="(item.title === 'Messages' || item.title === 'Reviews') ? 'button' : Link"
-                    :href="(item.title === 'Messages' || item.title === 'Reviews') ? undefined : item.href"
+                <component :is="item.title === 'Messages' ? 'button' : Link"
+                    :href="item.title === 'Messages' ? undefined : item.href"
                     @click="handleItemClick(item)"
                     class="w-full flex gap-2 items-center transition-colors justify-between  md:px-4 py-2 text-left group hover:text-orange cursor-pointer"
                     :class="isActive(item.href)

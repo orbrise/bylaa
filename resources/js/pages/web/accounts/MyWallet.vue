@@ -329,7 +329,7 @@ const formatDate = (date: string): string => {
                     <div class="mb-5 border-b border-gray-200 overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'py-1 px-1 text-medium transition-colors border-b-2 outline-none',
+                                'pb-2  text-medium transition-colors border-b-2 outline-none',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
                                     : 'border-transparent text-black-light hover:text-gray-600 ',

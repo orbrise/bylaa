@@ -17,7 +17,7 @@ defineProps<Props>();
 </script>
 
 <template>
-    <div class="relative flex h-full rounded-lg min-h-[200px] flex-col bgc-gray-light px-6 pt-6">
+    <div class="relative flex h-full rounded-lg min-h-[200px] flex-col bgc-gray-light px-2 md:px-6 pt-6 ">
         <!-- Status -->
         <div v-if="status" class="absolute right-6 top-6">
             <p class="text-nsmall text-bgc-light">{{ status }}</p>

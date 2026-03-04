@@ -45,7 +45,7 @@ const goToStep = (stepKey: string) => {
 </script>
 
 <template>
-    <div class="mb-6 bg-white rounded-lg border border-gray-200 p-4">
+    <div class="mb-3 md:mb-5 bg-white rounded-lg border border-gray-200 p-2">
         <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-semibold text-gray-800">Profile Completion</h3>
             <span class="text-sm font-medium text-gray-600">{{ profileCompletion.percentage }}%</span>

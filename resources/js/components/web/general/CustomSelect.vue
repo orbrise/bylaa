@@ -1,4 +1,4 @@
-<script setup lang="ts">
+;<script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 
 interface Option {
@@ -11,11 +11,14 @@ interface Props {
     options: Option[];
     placeholder?: string;
     disabled?: boolean;
+    /** When true, use orange focus ring to match form fields (e.g. ContactTab) */
+    orangeFocus?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     placeholder: 'Select...',
     disabled: false,
+    orangeFocus: false,
 });
 
 const emit = defineEmits<{
@@ -67,8 +70,11 @@ onBeforeUnmount(() => {
             type="button"
             :disabled="disabled"
             @click="toggleDropdown"
-            class="relative mt-1 flex w-full items-center rounded-sm border border-gray-300 bg-white px-2 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
-            :class="{ 'text-gray-500': !selectedLabel }"
+            class="relative mt-1 flex w-full items-center border bg-white px-2 py-1 text-left disabled:cursor-not-allowed disabled:opacity-50"
+            :class="[
+                orangeFocus ? 'rounded-md border-gray-normal text-black-light focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent' : 'rounded-sm border-gray-300 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200',
+                { 'text-gray-500': !selectedLabel }
+            ]"
         >
             <span class="flex-1 truncate pr-6">{{ selectedLabel ?? placeholder }}</span>
             <svg

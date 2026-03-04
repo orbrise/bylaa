@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container rounded-[5px] mx-auto  py-4">
                     <!-- Header Banner -->
-                    <div class="mb-5 flex gap-2  bg-slate-50 p-3 rounded-md items-center ">
+                    <div class="mb-2 md:mb-5 flex gap-2  bg-slate-50 p-2 rounded-md items-center ">
                         <div v-if="!isMobile" class=" bgc-blue p-1.5 rounded-full ">
                             <!-- Bell Icon -->
                             <svg width="17" height="17" viewBox="0 0 19 18" fill="none"
@@ -66,11 +66,15 @@ const props = withDefaults(defineProps<Props>(), {
                     </div>
 
 
-                    <!-- Section Header -->
-                    <div class="mb-6">
-                        <h2 class="text-small  text-black-light border-b-2 border-orange pb-1 inline-block">
-                            Favourite Ads
-                        </h2>
+                    <!-- Navigation Tabs -->
+                    <div class="border-b border-gray-200 overflow-x-auto mb-4">
+                        <nav class="flex min-w-max">
+                            <button
+                                class="  pt-4 pb-2  text-small border-b-2 transition-colors border-orange text-orange"
+                            >
+                                Favourite Ads
+                            </button>
+                        </nav>
                     </div>
 
                     <!-- Ads Listing -->

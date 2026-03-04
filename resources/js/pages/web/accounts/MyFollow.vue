@@ -113,7 +113,7 @@ function avatarUrl(user: FollowUser): string {
             </aside>
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container rounded-[5px] mx-auto py-4">
-                    <div class="mb-5 flex gap-2 bg-slate-50 p-3 rounded-md items-center">
+                    <div class="mb-5 flex gap-2 bg-slate-50 px-2 py-3 rounded-md items-center">
                         <div v-if="!isMobile" class="bgc-blue p-1.5 rounded-full">
                             <svg  width="20" height="20" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M8.9987 9.88802C10.4715 9.88802 11.6654 8.69411 11.6654 7.22135C11.6654 5.74859 10.4715 4.55469 8.9987 4.55469C7.52594 4.55469 6.33203 5.74859 6.33203 7.22135C6.33203 8.69411 7.52594 9.88802 8.9987 9.88802Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -134,9 +134,9 @@ function avatarUrl(user: FollowUser): string {
                             <p class=" text-xsmall md:text-small text-gray-lighter">People you follow and people who follow you.</p>
                         </div>
                     </div>
-                    <div class="mb-6 flex gap-1 border-b border-gray-200">
-                        <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange  pb-2 px-4   text-small  text-orange' : 'pb-2 px-4   text-small  text-black-light '">Followers ({{ followersList.length }})</button>
-                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange  pb-2 px-4   text-small  text-orange' : 'pb-2 px-4   text-small  text-black-light '">Following ({{ followingList.length }})</button>
+                    <div class="mb-6 flex gap-6 border-b border-gray-200">
+                        <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange  pb-2  text-small  text-orange' : 'pb-2   text-small  text-black-light '">Followers ({{ followersList.length }})</button>
+                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange  pb-2  text-small  text-orange' : 'pb-2   text-small  text-black-light '">Following ({{ followingList.length }})</button>
                     </div>
                     <div v-show="activeTab === 'followers'">
                         <div v-if="followersEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
@@ -144,7 +144,7 @@ function avatarUrl(user: FollowUser): string {
                             <p class="mt-1 text-small text-gray-400">Share your profile or ads to get more followers.</p>
                         </div>
                         <ul v-else class="space-y-3">
-                            <li v-for="user in followersList" :key="user.id" class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4">
+                            <li v-for="user in followersList" :key="user.id" class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white px-2 py-4">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                                     <div class="min-w-0">

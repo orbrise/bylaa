@@ -127,9 +127,9 @@ const getIconColor = (pkg: SimplePackage, index: number, fallbackColors: string[
 
 <template>
     <div v-if="packages && packages.length > 0"
-        class=" mb-4 relative overflow-hidden rounded-lg border border-gray-normal">
+        class="  relative overflow-hidden rounded-lg ">
         <!-- Content -->
-        <div class=" px-4 py-3">
+        <div class="  ">
             <!-- Header -->
             <div class=" flex items-center gap-1">
                 <!-- Lightning bolt icon -->

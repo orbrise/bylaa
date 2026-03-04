@@ -167,7 +167,7 @@ function handleImageError(e: Event) {
     <!-- Simple Package Badge (Top) -->
     <!-- Only show this if we are NOT showing the special top-right badge style, or maybe strictly follow "when a package is selected... display like image" -->
     <!-- The user request implies replacing the default look when a package is present. Assuming "selected" means ad has packages. -->
-    <div v-if="!activePackage && ad.simple_packages && ad.simple_packages.length > 0" class="flex flex-wrap gap-2">
+    <div v-if="!activePackage && ad.simple_packages && ad.simple_packages.length > 0" class="flex flex-wrap gap-2  ">
         <div v-for="(pkg, index) in ad.simple_packages" :key="index"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium text-white" :style="{
                 backgroundColor: pkg.ribbon_color || '#3b82f6'
@@ -180,7 +180,7 @@ function handleImageError(e: Event) {
     </div>
 
     <div class="relative rounded-lg flex flex-col my-10 transition-all duration-300"
-        :class="[!activePackage ? 'bg-white border border-gray-normal px-3 py-2 md:px-4 md:py-4' : 'bg-white border border-gray-normal p-4']"
+        :class="[!activePackage ? 'bg-white border border-gray-normal px-2 py-2 md:px-4 md:py-4' : 'bg-white border border-gray-normal p-2 md:p-4']"
         :style="cardStyle">
 
         <!-- Top Right Package Badge -->
@@ -228,8 +228,8 @@ function handleImageError(e: Event) {
                         <!-- Actions dropdown -->
                         <div class="relative shrink-0">
                         <button type="button" @click="showMenu = !showMenu"
-                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-0 right-1 rounded-full hover:bg-[#1a5a96] transition-colors">
-                            <svg class=" text-[#737373] md:text-white h-5 w-5  md:w-4 md:h-4" fill="currentColor" viewBox="0 0 24 24">
+                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-0.5 -right-1 rounded-full hover:bg-[#1a5a96] transition-colors">
+                            <svg class=" text-[#737373] md:text-white h-6 w-6  md:w-4 md:h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path
                                     d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
                             </svg>
@@ -427,14 +427,19 @@ function handleImageError(e: Event) {
             </div>
         </Transition>
 
-
+        <template v-if="packages && packages.length > 0 && !hasPackages">
+        <div class="border-t border-gray-normal mt-6"></div>
         <!-- Premium Features Section -->
+         <!-- Mobile Premium Features Banner - Show after every ad -->
+        <div class="pt-5">
+        <PremiumFeaturesMobile v-if="isMobile" :packages="packages" :ad-id="ad.id" />
+        </div>
 
         <!-- Desktop/Tablet Premium Features Banner -->
-        <PremiumFeatures v-if="!isMobile && packages && packages.length > 0" :packages="packages" :ad-id="ad.id" />
+        <PremiumFeatures v-if="!isMobile" :packages="packages" :ad-id="ad.id" />
+        </template>
     </div>
-    <!-- Mobile Premium Features Banner - Show after every ad -->
-    <PremiumFeaturesMobile v-if="isMobile && packages && packages.length > 0" :packages="packages" :ad-id="ad.id" />
+
 
 
 </template>

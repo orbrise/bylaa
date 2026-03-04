@@ -129,7 +129,7 @@ const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
                     <!-- Text Section - Right (60% width) -->
                     <div class="w-[60%] flex flex-col justify-between px-1 py-5 relative">
                         <!-- Heart Icon - Top Right -->
-                        <div class="absolute top-3 right-0 z-10" @click.stop>
+                        <div class="absolute top-2 -right-3 z-10" @click.stop>
                             <WishlistHeartButton
                                 :ad-id="ad.id"
                                 :is-wishlisted="ad.is_wishlisted || false"

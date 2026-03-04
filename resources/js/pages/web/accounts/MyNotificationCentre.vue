@@ -143,8 +143,7 @@ const tabs = [
     { id: 'your-notifications', label: 'Your notifications' },
     { id: 'general', label: 'General' },
     { id: 'search-alerts', label: 'Search alerts' },
-    { id: 'favourite-ads', label: 'Favourite ads' },
-    { id: 'people-follow', label: 'People you follow' },
+
 ];
 
 function isChatMessageNotification(n: NotificationItem): boolean {
@@ -323,7 +322,7 @@ function onSettingChange() {
                 <div class="container mt-4  pb-16 md:pb-0 rounded-[5px] mx-auto  ">
                     <!-- Page Header -->
 
-                    <div class="mb-5 flex bg-slate-50 p-3 gap-1 rounded-md items-center ">
+                    <div class="mb-3 md:mb-5 flex bg-slate-50 p-2 gap-1 rounded-md items-center ">
 
                         <div v-if="!isMobile" class=" p-1 rounded-full">
                             <!-- Bell Icon -->
@@ -382,9 +381,9 @@ function onSettingChange() {
 
                     <!-- Tabs -->
                     <div class="mb-5 border-b border-gray-200 overflow-x-auto scrollbar-hide">
-                        <nav class="flex space-x-4 min-w-max">
+                        <nav class="flex gap-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'py-4 px-3 text-normal transition-colors border-b-2',
+                                'pt-4 pb-2  text-normal transition-colors border-b-2',
                                 activeTab === tab.id
                                     ? 'border-message-active text-message-active'
                                     : 'border-transparent text-black-light ',
@@ -395,7 +394,7 @@ function onSettingChange() {
                     </div>
 
                     <!-- Browser notifications banner (mobile) -->
-                    <div v-if="browserNotificationsSupported && isMobile" class="mb-4 rounded-sm border p-3"
+                    <div v-if="browserNotificationsSupported && isMobile" class="mb-4 rounded-sm border px-2 py-3"
                         :class="isGranted ? 'border-green-500/50 bg-green-50' : isDenied ? 'border-orange bg-orange-400/3' : 'border-message-active/50 bg-blue-50/50'">
                         <div class="flex flex-col gap-3">
                             <div>
@@ -527,7 +526,7 @@ function onSettingChange() {
                         <!-- General Settings Tab Content -->
                         <div v-if="activeTab === 'general'">
                             <div v-for="setting in notificationSettings" :key="setting.id"
-                                class="rounded-xl md:rounded-sm border border-gray-normal bg-white px-4 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-6 mb-4">
+                                class="rounded-xl md:rounded-sm border border-gray-normal bg-white px-2 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-6 mb-4">
                                 <div class="flex-1">
                                     <h3 class="text-normal font-medium text-black-light mb-1">{{ setting.title }}</h3>
                                     <p class=" text-xsmall md:text-small text-gray-normal">{{ setting.description }}</p>
