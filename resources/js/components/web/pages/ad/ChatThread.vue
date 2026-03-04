@@ -190,16 +190,16 @@ function mediaUrl(m: { url: string }) {
 </script>
 
 <template>
-    <div class="flex flex-col h-full min-h-0 overflow-hidden">
+    <div class="flex flex-col h-full px-2 min-h-0 overflow-hidden">
         <!-- Ad reference bar -->
-        <div v-if="ad" class="flex-shrink-0  border border-gray-normal md:border-none rounded-sm  px-3 py-2 bg-gray-50">
+        <div v-if="ad" class="flex-shrink-0     py-2 bg-gray-50">
             <a :href="`/ad/${ad.slug}`" target="_blank" class="text-xsmall text-blue hover:underline">
                 📌 {{ ad.title }}
             </a>
         </div>
 
         <!-- Messages: fixed height, scroll when content overflows, scrollbar hidden -->
-        <div ref="messagesScrollRef" class="messages-scroll flex-1 min-h-0 overflow-y-auto px-3 py-6 space-y-6">
+        <div ref="messagesScrollRef" class="messages-scroll flex-1 min-h-0 overflow-y-auto py-6 space-y-6">
             <template v-for="msg in messages" :key="msg.id">
                 <div :class="['flex gap-3', isOwn(msg) ? 'justify-end' : 'justify-start']">
                     <template v-if="!isOwn(msg)">

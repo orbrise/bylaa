@@ -702,11 +702,11 @@ loadConversations();
         <div class="flex flex-col md:flex-row gap-5 overflow-hidden  h-[720px]  md:h-[625px]  pb-4 md:pb-0  mt-4 md:mb-4">
             <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
             <aside
-                class="w-full md:w-4/12 shrink-0 bg-white rounded-md flex flex-col min-h-0 h-full    "
+                class="w-full px-2 md:w-4/12 shrink-0 bg-white rounded-md flex flex-col min-h-0 h-full    "
                 :class="{ 'hidden md:flex': selectedId }"
             >
                 <!-- Search and Settings -->
-                <div class=" py-3 md:p-4 flex items-center justify-between flex-shrink-0">
+                <div class=" py-3  flex items-center justify-between flex-shrink-0">
                     <div class="flex-1"></div>
                     <button type="button" class="text-gray-normal hover:text-gray-600 transition-colors" @click="router.visit('/my-account/notifications')">
                         <svg width="17" height="17" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -714,7 +714,7 @@ loadConversations();
                         </svg>
                     </button>
                 </div>
-                <div class="pb-3 md:px-4 mb-3 md:mb-4 flex-shrink-0">
+                <div class="pb-3 mb-3 md:mb-4 flex-shrink-0">
                     <div class="relative">
                         <input v-model="searchQuery" type="text" placeholder="Search messages"
                             class="w-full pl-10 pr-4 py-2 bg-gray-50 border md:border-none border-gray-normal rounded-sm text-xsmall placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-200 box-border" />
@@ -724,7 +724,7 @@ loadConversations();
                     </div>
                 </div>
                 <!-- Left content: Media tab = media grid; else = conversation list or empty state -->
-                <div class="flex-1  md:px-4 min-h-0 overflow-y-auto flex flex-col  ">
+                <div class="flex-1   min-h-0 overflow-y-auto flex flex-col  ">
                     <!-- Media tab: show media grid in left section -->
                     <template v-if="activeTab === 'media'">
                         <div class="pb-2 border-b border-gray-100 flex-shrink-0">
@@ -772,7 +772,7 @@ loadConversations();
                                 :key="c.id"
                                 role="button"
                                 tabindex="0"
-                                class="w-full flex items-center gap-3 md:px-2 py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded cursor-pointer"
+                                class="w-full flex items-center gap-3  py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded cursor-pointer"
                                 :class="{ 'bg-[#7B7BFF]/10  ': Number(selectedId) === Number(c.id) }"
                                 @click="onRowClick(c)"
                                 @contextmenu.prevent="openContextMenu(c)"
@@ -795,7 +795,7 @@ loadConversations();
                                 </div>
                                 <span v-if="c.unread_count > 0" class="shrink-0 h-5 min-w-[20px] rounded-full bg-[#237CCA] text-white text-xxsmall flex items-center justify-center px-1.5">{{ c.unread_count }}</span>
                                 <div class="relative shrink-0">
-                                    <button type="button" class="md:p-1.5 text-gray-400 hover:text-gray-700 rounded" title="Options" @click.stop="openContextMenu(c, $event)">
+                                    <button type="button" class=" text-gray-400 hover:text-gray-700 rounded" title="Options" @click.stop="openContextMenu(c, $event)">
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                             <circle cx="12" cy="6" r="2.5" />
                                             <circle cx="12" cy="12" r="2.5" />
@@ -893,7 +893,7 @@ loadConversations();
                 </div>
                 <!-- Thread -->
                 <template v-else-if="selectedConversation">
-                    <div class="flex items-center justify-between gap-2 px-3 py-3 border-b border-gray-200 flex-shrink-0">
+                    <div class="flex items-center justify-between gap-2 px-2 py-3  flex-shrink-0">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
 
                             <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover shrink-0" />
