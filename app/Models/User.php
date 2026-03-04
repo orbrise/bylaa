@@ -114,6 +114,15 @@ class User extends Authenticatable
     }
 
     /**
+     * The channel on which broadcast notifications are sent.
+     * All push notifications use this channel: App.Models.User.{id}
+     */
+    public function receivesBroadcastNotificationsOn(object $notification): string
+    {
+        return 'App.Models.User.' . $this->getKey();
+    }
+
+    /**
      * Check if user wants a given channel for a category (e.g. 'messages', 'push').
      */
     public function wantsNotification(string $category, string $channel): bool

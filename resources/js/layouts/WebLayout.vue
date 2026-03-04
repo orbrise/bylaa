@@ -8,7 +8,7 @@ import MobileNavigation from '@/components/web/general/MobileNavigation.vue';
 import PageLoader from '@/components/web/general/PageLoader.vue';
 import Profile from '@/pages/web/accounts/Profile.vue';
 import { useRoute } from '@/composables/useRoute';
-import { useChatNotifications } from '@/composables/useChatNotifications';
+import { useNotificationBroadcast } from '@/composables/useNotificationBroadcast';
 
 const page = usePage();
 
@@ -20,8 +20,8 @@ provide('openProfilePanel', openProfilePanel);
 provide('closeProfilePanel', closeProfilePanel);
 provide('profilePanelOpen', profilePanelOpen);
 
-// Subscribe to user channel for live chat message notifications (every page).
-useChatNotifications();
+// Subscribe to user channel for real-time notifications (header count + MyNotificationCentre list).
+useNotificationBroadcast();
 const { route } = useRoute();
 const showBanner = ref(true);
 const isLoading = ref(false);

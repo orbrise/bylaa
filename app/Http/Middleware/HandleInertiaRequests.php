@@ -54,13 +54,18 @@ class HandleInertiaRequests extends Middleware
             $cartCount = (int) \App\Models\Cart::where('user_id', $user->id)->count();
         }
 
-        // Unread notification count (excludes soft-deleted) for header bell
+        // Unread notification count for header bell (excludes soft-deleted when column exists)
         $unreadNotificationCount = 0;
-        if ($user && $user instanceof \App\Models\User && \Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
-            $unreadNotificationCount = (int) $user->notifications()
-                ->whereNull('deleted_at')
-                ->whereNull('read_at')
-                ->count();
+        if ($user && $user instanceof \App\Models\User) {
+            try {
+                $query = $user->notifications()->whereNull('read_at');
+                if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
+                    $query = $query->whereNull('deleted_at');
+                }
+                $unreadNotificationCount = (int) $query->count();
+            } catch (\Throwable $e) {
+                Log::warning('Failed to get unread notification count: ' . $e->getMessage());
+            }
         }
 
         // Only load subscription for regular users (not admins)

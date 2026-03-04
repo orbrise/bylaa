@@ -108,12 +108,19 @@ export function useSweetAlert() {
         })
     }
 
+    /** Message/chat bubble icon for toast - gradient circle + white icon */
+    const messageIconHtml =
+        '<div class="swal2-message-icon-wrap">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
+        '</svg></div>'
+
     /**
      * Show toast notification
      */
     const toast = (
         message: string,
-        icon: 'success' | 'error' | 'warning' | 'info' = 'success',
+        icon: 'success' | 'error' | 'warning' | 'info' | 'message' = 'success',
         options?: Partial<SweetAlertOptions>
     ) => {
         const Toast = Swal.mixin({
@@ -138,11 +145,17 @@ export function useSweetAlert() {
             },
         })
 
-        return Toast.fire({
-            icon,
-            title: message,
-            ...options,
-        })
+        const fireOptions =
+            icon === 'message'
+                ? {
+                      iconHtml: messageIconHtml,
+                      title: message,
+                      customClass: { popup: 'swal2-toast-message' },
+                      ...options,
+                  }
+                : { icon, title: message, ...options }
+
+        return Toast.fire(fireOptions)
     }
 
     /**

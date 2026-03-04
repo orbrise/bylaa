@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -143,8 +144,9 @@ class MyAccountController extends Controller
 
     /**
      * Display the notification centre page (settings + list of user notifications).
+     * Returns JsonResponse for load-more (format=json), Inertia Response otherwise.
      */
-    public function notificationCentre(Request $request): Response
+    public function notificationCentre(Request $request): Response|JsonResponse
     {
         $slug = current_page_slug();
         $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
@@ -152,23 +154,30 @@ class MyAccountController extends Controller
         $notificationsPaginator = null;
         $notificationSettings = null;
         if ($user instanceof User) {
+            $query = $user->notifications()->orderBy('created_at', 'desc');
             if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
-                $query = $user->notifications()->whereNull('deleted_at')->orderBy('created_at', 'desc');
-                $paginator = $query->paginate(20)->withQueryString();
-                $notificationsPaginator = $paginator->through(fn ($n) => [
-                    'id' => $n->id,
-                    'type' => $n->type,
-                    'data' => $n->data,
-                    'read_at' => $n->read_at?->toIso8601String() ?? null,
-                    'created_at' => $n->created_at->toIso8601String(),
-                ])->toArray();
+                $query->whereNull('deleted_at');
             }
+            $perPage = (int) $request->get('per_page', 6);
+            $perPage = max(1, min(50, $perPage));
+            $paginator = $query->paginate($perPage)->withQueryString();
+            $notificationsPaginator = $paginator->through(fn ($n) => [
+                'id' => $n->id,
+                'type' => $n->type,
+                'data' => $n->data,
+                'read_at' => $n->read_at?->toIso8601String() ?? null,
+                'created_at' => $n->created_at->toIso8601String(),
+            ])->toArray();
             if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'notification_settings')) {
                 $notificationSettings = $user->getNotificationSettings();
             }
         }
         if ($notificationSettings === null) {
             $notificationSettings = User::defaultNotificationSettings();
+        }
+        $wantsList = $request->wantsJson() && (in_array($request->get('format'), ['json', 'list'], true) || $request->get('only') === 'list');
+        if ($wantsList) {
+            return response()->json(['notificationsPaginator' => $notificationsPaginator]);
         }
         try {
             return Inertia::render('web/accounts/MyNotificationCentre', [
@@ -187,6 +196,23 @@ class MyAccountController extends Controller
     }
 
     /**
+     * Mark all notifications as read.
+     */
+    public function markAllNotificationsRead(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user instanceof User) {
+            return redirect()->route('my-account.notifications');
+        }
+        $query = $user->notifications()->whereNull('read_at');
+        if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
+            $query->whereNull('deleted_at');
+        }
+        $query->update(['read_at' => now()]);
+        return redirect()->back()->with('success', __('All notifications marked as read'));
+    }
+
+    /**
      * Mark a notification as read.
      */
     public function markNotificationRead(Request $request, string $id): RedirectResponse
@@ -195,10 +221,11 @@ class MyAccountController extends Controller
         if (! $user instanceof User) {
             return redirect()->route('my-account.notifications');
         }
-        $user->notifications()
-            ->where('id', $id)
-            ->whereNull('deleted_at')
-            ->update(['read_at' => now()]);
+        $query = $user->notifications()->where('id', $id);
+        if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
+            $query->whereNull('deleted_at');
+        }
+        $query->update(['read_at' => now()]);
         return redirect()->back()->with('success', __('Marked as read'));
     }
 
@@ -211,12 +238,16 @@ class MyAccountController extends Controller
         if (! $user instanceof User) {
             return redirect()->route('my-account.notifications');
         }
-        $updated = DB::table('notifications')
+        $query = DB::table('notifications')
             ->where('id', $id)
             ->where('notifiable_type', User::class)
-            ->where('notifiable_id', $user->id)
-            ->whereNull('deleted_at')
-            ->update(['deleted_at' => now()]);
+            ->where('notifiable_id', $user->id);
+        if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
+            $query->whereNull('deleted_at');
+            $updated = $query->update(['deleted_at' => now()]);
+        } else {
+            $updated = $query->delete();
+        }
         if ($updated) {
             return redirect()->back()->with('success', __('Notification removed'));
         }

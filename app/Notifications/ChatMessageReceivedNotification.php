@@ -3,16 +3,21 @@
 namespace App\Notifications;
 
 use App\Models\ChatMessage;
-use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ChatMessageReceivedNotification extends Notification implements ShouldBroadcast, ShouldQueue
+/**
+ * Sent when a user receives a chat message.
+ * - Always stored in database (appears in Notification Centre).
+ * - Push (broadcast) sent only when user has "Messages" push setting on.
+ * - Email sent only when user has "Messages" email setting on.
+ *
+ * Runs synchronously (no queue): DB + push broadcast are immediate.
+ */
+class ChatMessageReceivedNotification extends Notification implements ShouldBroadcast
 {
-    use Queueable;
-
     public function __construct(
         public ChatMessage $message
     ) {
@@ -25,10 +30,30 @@ class ChatMessageReceivedNotification extends Notification implements ShouldBroa
     public function via(object $notifiable): array
     {
         $channels = ['database'];
-        if ($notifiable instanceof \App\Models\User && $notifiable->wantsNotification('messages', 'push')) {
-            $channels[] = 'broadcast';
+        if ($notifiable instanceof \App\Models\User) {
+            if ($notifiable->wantsNotification('messages', 'email')) {
+                $channels[] = 'mail';
+            }
+            if ($notifiable->wantsNotification('messages', 'push')) {
+                $channels[] = 'broadcast';
+            }
         }
         return $channels;
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $payload = $this->buildPayload();
+        $sender = $payload['sender_name'] ?? 'Someone';
+        $body = $payload['body'] ?? '';
+        $ad = $payload['ad'] ?? null;
+        $adTitle = $ad['title'] ?? 'an ad';
+
+        return (new MailMessage)
+            ->subject($sender . ' sent you a message')
+            ->line($sender . ' sent you a message about "' . $adTitle . '".')
+            ->line($body)
+            ->action('View message', url('/my-account/messages'));
     }
 
     /**
@@ -46,20 +71,12 @@ class ChatMessageReceivedNotification extends Notification implements ShouldBroa
      */
     public function toBroadcast(object $notifiable): BroadcastMessage
     {
-        return new BroadcastMessage([
+        return (new BroadcastMessage([
             'id' => $this->id ?? null,
             'type' => 'chat_message_received',
             'data' => $this->buildPayload(),
             'created_at' => now()->toIso8601String(),
-        ]);
-    }
-
-    /**
-     * Event name for Echo to listen to (e.g. .listen('ChatMessageReceived', ...)).
-     */
-    public function broadcastAs(): string
-    {
-        return 'ChatMessageReceived';
+        ]))->onConnection('sync');
     }
 
     /**

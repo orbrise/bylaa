@@ -16,13 +16,15 @@ use App\Models\State;
 use App\Models\Country;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CheckoutService
 {
     public function __construct(
-        protected PackageService $packageService
+        protected PackageService $packageService,
+        protected UserNotificationService $userNotificationService
     ) {}
 
     /**
@@ -1051,6 +1053,7 @@ class CheckoutService
             ->get();
 
         $userId = (int) $order->user_id;
+        $user = User::find($userId);
         foreach ($items as $item) {
             $subscriptionId = $item->subscription_id ? (int) $item->subscription_id : null;
             if (! $subscriptionId) {
@@ -1073,6 +1076,15 @@ class CheckoutService
                 'start_date' => $startDate,
                 'end_date' => $endDate,
             ]);
+            if ($user) {
+                $this->userNotificationService->sendAccountUpdate(
+                    $user,
+                    'subscription_created',
+                    'Subscription activated',
+                    'Your ' . ($sub->title ?? 'Premium') . ' subscription has been activated successfully.',
+                    url('/my-account')
+                );
+            }
         }
     }
 

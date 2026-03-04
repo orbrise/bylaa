@@ -2,6 +2,7 @@ import { onMounted, onUnmounted } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
+import { incrementUnreadNotificationCount } from '@/composables/useUnreadNotificationCount';
 
 declare global {
     interface Window {
@@ -46,6 +47,7 @@ export function useChatNotifications() {
                 };
                 const d = data?.data;
                 if (!d) return;
+                incrementUnreadNotificationCount();
                 const senderName = d.sender_name ?? 'Someone';
                 const body = d.body?.trim();
                 const preview = body ? (body.length > 60 ? body.slice(0, 60) + '…' : body) : '📷 Sent a photo';

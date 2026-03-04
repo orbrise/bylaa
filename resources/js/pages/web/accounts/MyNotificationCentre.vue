@@ -1,16 +1,48 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import AccountSidebar from '@/components/web/pages/account/AccountSidebar.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import { broadcastNotificationsRef, removeFromBroadcastList } from '@/composables/useNotificationBroadcast';
+import { resetUnreadNotificationCount } from '@/composables/useUnreadNotificationCount';
+import { useBrowserNotifications } from '@/composables/useBrowserNotifications';
 import { useRoute } from '@/composables/useRoute';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import axios from 'axios';
 
 const { route } = useRoute();
 const { isMobile } = useDeviceDetection();
-const { toast } = useSweetAlert();
+const { toast, confirm: sweetConfirm, info } = useSweetAlert();
+const { isSupported: browserNotificationsSupported, isGranted, isDenied, canAsk, requestPermission, syncPermission } = useBrowserNotifications();
+
+const requestingPermission = ref(false);
+
+async function allowBrowserNotifications() {
+    requestingPermission.value = true;
+    try {
+        const granted = await requestPermission();
+        if (granted) {
+            toast('Browser notifications enabled. You\'ll receive alerts even when the tab is in the background.', 'success');
+        } else if (isDenied.value) {
+            // Show modal with step-by-step instructions when blocked
+            const instructionsHtml = `<div class="text-left space-y-3">
+                <p class="font-medium">To enable notifications for Bylaa:</p>
+                <ol class="list-decimal list-inside space-y-2 text-sm">
+                    <li>Click the <strong>lock icon</strong> or <strong>info icon</strong> in the address bar (left of the URL)</li>
+                    <li>Find <strong>Notifications</strong> and change it to <strong>Allow</strong></li>
+                    <li>Refresh this page</li>
+                </ol>
+                <p class="text-sm text-gray-600">Or go to: Browser Settings → Privacy and security → Site settings → Notifications</p>
+            </div>`;
+            info('', 'How to enable notifications', { html: instructionsHtml });
+        }
+    } finally {
+        requestingPermission.value = false;
+    }
+}
+
+onMounted(() => syncPermission());
 
 interface NotificationItem {
     id: string;
@@ -53,6 +85,60 @@ const props = withDefaults(
 
 const activeTab = ref('your-notifications');
 
+/** Accumulated server notifications (initial + loaded via Show more) */
+const accumulatedNotifications = ref<NotificationItem[]>([]);
+
+/** Current page and last page for Show more */
+const currentPage = ref(1);
+const lastPage = ref(1);
+const loadingMore = ref(false);
+
+/** Sync from props on load and when props change (e.g. after router.reload) */
+watch(
+    () => props.notificationsPaginator,
+    (p) => {
+        if (!p) return;
+        if (p.current_page === 1) {
+            accumulatedNotifications.value = [...(p.data ?? [])];
+            currentPage.value = p.current_page;
+            lastPage.value = p.last_page;
+        }
+    },
+    { immediate: true }
+);
+
+/** Merged list: broadcast notifications (real-time) + accumulated server data, deduplicated, sorted by date */
+const displayedNotifications = computed(() => {
+    const serverData = accumulatedNotifications.value;
+    const serverIds = new Set(serverData.map((n) => n.id));
+    const fromBroadcast = broadcastNotificationsRef.value.filter((n) => n.id && !serverIds.has(n.id));
+    const merged = [...fromBroadcast, ...serverData] as NotificationItem[];
+    return merged.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+});
+
+const hasMore = computed(() => currentPage.value < lastPage.value);
+
+async function loadMore() {
+    if (loadingMore.value || !hasMore.value) return;
+    loadingMore.value = true;
+    try {
+        const nextPage = currentPage.value + 1;
+        const res = await axios.get(route('my-account.notifications'), {
+            params: { page: nextPage, per_page: 6, format: 'json' },
+        });
+        const paginator = res.data?.notificationsPaginator;
+        if (paginator?.data?.length) {
+            accumulatedNotifications.value = [...accumulatedNotifications.value, ...paginator.data];
+            currentPage.value = paginator.current_page;
+            lastPage.value = paginator.last_page;
+        }
+    } catch {
+        // ignore
+    } finally {
+        loadingMore.value = false;
+    }
+}
+
 const tabs = [
     { id: 'your-notifications', label: 'Your notifications' },
     { id: 'general', label: 'General' },
@@ -61,11 +147,35 @@ const tabs = [
     { id: 'people-follow', label: 'People you follow' },
 ];
 
+function isChatMessageNotification(n: NotificationItem): boolean {
+    const d = n.data || {};
+    return n.type === 'App\\Notifications\\ChatMessageReceivedNotification' || (d as { type?: string }).type === 'chat_message_received';
+}
+
+function notificationSenderName(n: NotificationItem): string {
+    const d = n.data || {};
+    return (d as { sender_name?: string }).sender_name ?? 'Someone';
+}
+
 function notificationTitle(n: NotificationItem): string {
     const d = n.data || {};
-    if (n.type === 'App\\Notifications\\ChatMessageReceivedNotification' || (d as { type?: string }).type === 'chat_message_received') {
-        const sender = (d as { sender_name?: string }).sender_name;
+    if (isChatMessageNotification(n)) {
+        const sender = notificationSenderName(n);
         return sender ? `${sender} sent you a message` : 'New message';
+    }
+    if ((d as { type?: string }).type === 'newsletter') {
+        return (d as { title?: string }).title ?? 'Newsletter';
+    }
+    if ((d as { type?: string }).type === 'account_update') {
+        const subtype = (d as { subtype?: string }).subtype;
+        if (subtype === 'subscription_created') return 'Subscription activated';
+        if (subtype === 'subscription_near_expire') return 'Subscription expiring soon';
+        if (subtype === 'account_created') return 'Welcome!';
+        return (d as { title?: string }).title ?? 'Account update';
+    }
+    if ((d as { type?: string }).type === 'user_review') {
+        const reviewer = (d as { reviewer_name?: string }).reviewer_name;
+        return reviewer ? `${reviewer} left a review` : 'New review';
     }
     return (d as { title?: string }).title ?? 'Notification';
 }
@@ -74,16 +184,54 @@ function notificationMessage(n: NotificationItem): string {
     const d = n.data || {};
     const body = (d as { body?: string }).body;
     if (body) return body;
+    if ((d as { type?: string }).type === 'user_review') {
+        const adTitle = (d as { ad_title?: string }).ad_title;
+        return adTitle ? `Review on your ad: ${adTitle}` : 'Someone left a review on your ad.';
+    }
     return (d as { message?: string }).message ?? '';
 }
 
-function markAsRead(id: string) {
-    router.post(route('my-account.notifications.read', { id }));
+async function markAsRead(id: string) {
+    try {
+        await axios.post(route('my-account.notifications.read', { id }));
+        removeFromBroadcastList(id);
+        toast('Marked as read', 'success');
+        router.reload();
+    } catch {
+        toast('Could not mark as read', 'error');
+    }
 }
 
-function deleteNotification(id: string) {
-    if (!confirm('Remove this notification?')) return;
-    router.post(route('my-account.notifications.delete', { id }));
+const hasUnread = computed(() => displayedNotifications.value.some((n) => !n.read_at));
+const markingAllRead = ref(false);
+
+async function markAllAsRead() {
+    if (!hasUnread.value || markingAllRead.value) return;
+    markingAllRead.value = true;
+    try {
+        await axios.post(route('my-account.notifications.read-all'));
+        broadcastNotificationsRef.value = broadcastNotificationsRef.value.map((n) => ({ ...n, read_at: new Date().toISOString() }));
+        accumulatedNotifications.value = accumulatedNotifications.value.map((n) => ({ ...n, read_at: new Date().toISOString() }));
+        resetUnreadNotificationCount();
+        toast('All notifications marked as read', 'success');
+    } catch {
+        toast('Could not mark all as read', 'error');
+    } finally {
+        markingAllRead.value = false;
+    }
+}
+
+async function deleteNotification(id: string) {
+    const { isConfirmed } = await sweetConfirm('Remove this notification?', 'Delete notification');
+    if (!isConfirmed) return;
+    try {
+        await axios.post(route('my-account.notifications.delete', { id }));
+        removeFromBroadcastList(id);
+        toast('Notification removed', 'success');
+        router.reload();
+    } catch {
+        toast('Could not remove notification', 'error');
+    }
 }
 
 const defaults: NotificationSettingsPayload = {
@@ -125,12 +273,20 @@ const notificationSettings = [
     },
 ];
 
+const idToBackendKey: Record<string, keyof NotificationSettingsPayload> = {
+    messages: 'messages',
+    newsletter: 'newsletter',
+    'account-updates': 'account_updates',
+    'user-reviews': 'user_reviews',
+};
+
 function getSettingsPayload(): NotificationSettingsPayload {
-    const byId: Record<string, { push: boolean; email: boolean }> = {};
+    const payload: NotificationSettingsPayload = {};
     for (const s of notificationSettings) {
-        byId[s.id] = { push: s.push.value, email: s.email.value };
+        const key = idToBackendKey[s.id] ?? s.id;
+        payload[key] = { push: s.push.value, email: s.email.value };
     }
-    return byId as NotificationSettingsPayload;
+    return payload;
 }
 
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -202,14 +358,25 @@ function onSettingChange() {
                         </div>
                     </div>
 
-                    <!-- Push Notifications Disabled Warning -->
-                    <div v-if="!isMobile" class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
-                        <div class="flex flex-col">
-                            <p class="  text-normal text-black-light ">Push notifications disabled</p>
-
-                            <p class="text-small text-gray-lighter">
-                                To get notifications: Browser settings > Allow notifications from Bylaa
-                            </p>
+                    <!-- Browser notifications banner -->
+                    <div v-if="browserNotificationsSupported && !isMobile" class="mb-4 rounded-sm border p-3"
+                        :class="isGranted ? 'border-green-500/50 bg-green-50' : isDenied ? 'border-orange bg-orange-400/3' : 'border-message-active/50 bg-blue-50/50'">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <p class="text-normal text-black-light font-medium">
+                                    {{ isGranted ? 'Browser notifications enabled' : isDenied ? 'Notifications blocked' : 'Allow browser notifications' }}
+                                </p>
+                                <p class="text-small text-gray-lighter mt-0.5">
+                                    {{ isGranted ? 'You\'ll receive alerts on your desktop even when this tab is in the background.' : isDenied ? 'Enable notifications in your browser settings (address bar or site settings) to get alerts.' : 'Get instant alerts on your desktop when you receive messages, even when this tab is in the background.' }}
+                                </p>
+                            </div>
+                            <button v-if="!isGranted"
+                                type="button"
+                                @click="allowBrowserNotifications"
+                                :disabled="requestingPermission"
+                                class="shrink-0 px-4 py-2 rounded-md bg-message-active text-white text-small font-medium hover:opacity-90 disabled:opacity-60 transition-opacity">
+                                {{ requestingPermission ? 'Asking...' : canAsk ? 'Allow notifications' : 'Enable in browser settings' }}
+                            </button>
                         </div>
                     </div>
 
@@ -227,14 +394,25 @@ function onSettingChange() {
                         </nav>
                     </div>
 
-                    <!-- Push Notifications Disabled Warning -->
-                    <div v-if="isMobile" class="mb-4 rounded-sm border border-orange bg-orange-400/3 p-3">
-                        <div class="flex flex-col">
-                            <p class="  text-normal text-black-light ">Push notifications disabled</p>
-
-                            <p class="text-small text-gray-lighter">
-                                To get notifications: Browser settings > Allow notifications from Bylaa
-                            </p>
+                    <!-- Browser notifications banner (mobile) -->
+                    <div v-if="browserNotificationsSupported && isMobile" class="mb-4 rounded-sm border p-3"
+                        :class="isGranted ? 'border-green-500/50 bg-green-50' : isDenied ? 'border-orange bg-orange-400/3' : 'border-message-active/50 bg-blue-50/50'">
+                        <div class="flex flex-col gap-3">
+                            <div>
+                                <p class="text-normal text-black-light font-medium">
+                                    {{ isGranted ? 'Browser notifications enabled' : isDenied ? 'Notifications blocked' : 'Allow browser notifications' }}
+                                </p>
+                                <p class="text-small text-gray-lighter mt-0.5">
+                                    {{ isGranted ? 'You\'ll receive alerts even when the app is in the background.' : isDenied ? 'Enable in browser settings to get alerts.' : 'Get instant alerts when you receive messages.' }}
+                                </p>
+                            </div>
+                            <button v-if="!isGranted"
+                                type="button"
+                                @click="allowBrowserNotifications"
+                                :disabled="requestingPermission"
+                                class="w-full sm:w-auto px-4 py-2 rounded-md bg-message-active text-white text-small font-medium hover:opacity-90 disabled:opacity-60 transition-opacity">
+                                {{ requestingPermission ? 'Asking...' : canAsk ? 'Allow notifications' : 'Enable in browser settings' }}
+                            </button>
                         </div>
                     </div>
 
@@ -243,7 +421,19 @@ function onSettingChange() {
                     <div class="space-y-4">
                         <!-- Your Notifications Tab -->
                         <div v-if="activeTab === 'your-notifications'">
-                            <div v-if="!notificationsPaginator?.data?.length"
+                            <!-- Mark all as read button -->
+                            <div v-if="displayedNotifications.length && hasUnread"
+                                class="mb-4 flex justify-end">
+                                <button
+                                    type="button"
+                                    @click="markAllAsRead"
+                                    :disabled="markingAllRead"
+                                    class="text-small font-medium text-gray-normal hover:text-green-500 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    {{ markingAllRead ? 'Marking...' : 'Mark all as read' }}
+                                </button>
+                            </div>
+                            <div v-if="!displayedNotifications.length"
                                 class="flex flex-col items-center justify-center py-20 text-center">
                                 <div class="mb-4 rounded-full border-2 border-gray-400 p-2">
                                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
@@ -263,61 +453,73 @@ function onSettingChange() {
                             </div>
                             <div v-else class="space-y-3">
                                 <div
-                                    v-for="n in notificationsPaginator?.data"
-                                    :key="n.id"
+                                    v-for="n in displayedNotifications"
+                                    :key="n.id || `broadcast-${n.created_at}`"
                                     :class="[
-                                        'rounded-xl md:rounded-sm border px-4 py-3 flex flex-col gap-2',
-                                        n.read_at ? 'border-gray-normal bg-white' : 'border-message-active bg-blue-50/50'
+                                        'rounded-xl md:rounded-sm border border-gray-normal px-4 py-3 flex flex-col gap-2',
+                                        n.read_at ? ' bg-white' : '  bg-blue-50/50'
                                     ]"
                                 >
-                                    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-2">
+                                    <div class="flex flex-col flex-row items-start justify-between gap-2">
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-normal font-medium text-black-light">
-                                                {{ notificationTitle(n) }}
-                                            </p>
-                                            <p v-if="notificationMessage(n)" class="text-small text-gray-normal mt-0.5 line-clamp-2">
-                                                {{ notificationMessage(n) }}
-                                            </p>
+                                            <template v-if="isChatMessageNotification(n)">
+                                                <p class="text-normal text-black-light">
+                                                    <span class="font-semibold">{{ notificationSenderName(n) }}</span>
+                                                    <span class="text-gray-normal font-normal"> sent you a message</span>
+                                                </p>
+                                                <p v-if="notificationMessage(n)" class="text-small text-gray-normal mt-0.5 line-clamp-2">
+                                                    {{ notificationMessage(n) }}
+                                                </p>
+                                            </template>
+                                            <template v-else>
+                                                <p class="text-normal font-medium text-black-light">
+                                                    {{ notificationTitle(n) }}
+                                                </p>
+                                                <p v-if="notificationMessage(n)" class="text-small text-gray-normal mt-0.5 line-clamp-2">
+                                                    {{ notificationMessage(n) }}
+                                                </p>
+                                            </template>
                                             <p class="text-xsmall text-gray-lighter mt-1">
-                                                {{ new Date(n.created_at).toLocaleDateString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }}
+                                                {{ new Date(n.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }}
                                             </p>
                                         </div>
-                                        <div class="flex flex-wrap gap-2 shrink-0">
+                                        <div class="flex items-center gap-1 shrink-0">
                                             <button
                                                 v-if="!n.read_at"
                                                 type="button"
                                                 @click="markAsRead(n.id)"
-                                                class="text-small font-medium text-message-active hover:underline"
+                                                class="p-2 rounded-md  hover:text-green-500 hover:bg-green-100 transition-colors"
+                                                title="Mark as read"
+                                                aria-label="Mark as read"
                                             >
-                                                Mark as read
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                </svg>
                                             </button>
                                             <button
                                                 type="button"
                                                 @click="deleteNotification(n.id)"
-                                                class="text-small font-medium text-red-600 hover:underline"
+                                                class="p-2 rounded-md hover:text-red-600 hover:bg-red-50 transition-colors"
+                                                title="Delete"
+                                                aria-label="Delete"
                                             >
-                                                Delete
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
                                             </button>
                                         </div>
                                     </div>
                                 </div>
-                                <!-- Pagination -->
-                                <div v-if="notificationsPaginator && notificationsPaginator.last_page > 1"
-                                    class="flex flex-wrap items-center justify-center gap-2 pt-4">
-                                    <template v-for="(link, idx) in notificationsPaginator.links" :key="idx">
-                                        <span
-                                            v-if="!link.url"
-                                            class="px-3 py-1 rounded border border-gray-200 bg-gray-100 text-gray-500 text-small"
-                                            v-html="link.label"
-                                        />
-                                        <Link
-                                            v-else
-                                            :href="link.url"
-                                            class="px-3 py-1 rounded border text-small transition-colors"
-                                            :class="link.active ? 'border-message-active bg-message-active/10 text-message-active' : 'border-gray-200 hover:bg-gray-50'"
-                                            v-html="link.label"
-                                        />
-                                    </template>
+                                <!-- Show more -->
+                                <div v-if="hasMore" class="flex justify-center py-2">
+                                    <button
+                                        type="button"
+                                        @click="loadMore"
+                                        :disabled="loadingMore"
+                                        class="px-6 py-2.5 rounded-lg border border-gray-normal text-gray-normal  hover:text-orange-500 hover:border-orange-500 font-medium text-sm disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                                    >
+                                        {{ loadingMore ? 'Loading...' : 'Show more' }}
+                                    </button>
                                 </div>
                             </div>
                         </div>

@@ -6,6 +6,7 @@ const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY;
 const pusherCluster = import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'ap2';
 
 if (pusherKey && pusherCluster) {
+    const csrfToken = () => document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
     import('laravel-echo')
         .then(({ default: Echo }) =>
             import('pusher-js').then(({ default: Pusher }) => {
@@ -16,6 +17,13 @@ if (pusherKey && pusherCluster) {
                     cluster: pusherCluster,
                     forceTLS: true,
                     enabledTransports: ['ws', 'wss'],
+                    authEndpoint: `${window.location.origin}/broadcasting/auth`,
+                    auth: {
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken(),
+                            Accept: 'application/json',
+                        },
+                    },
                 });
             })
         )

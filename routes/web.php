@@ -102,6 +102,7 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/upgrade', [MyAccountController::class, 'upgradeAccount'])->name('my-account.upgrade');
     Route::get('/notifications', [MyAccountController::class, 'notificationCentre'])->name('my-account.notifications');
     Route::post('/notifications/settings', [MyAccountController::class, 'updateNotificationSettings'])->name('my-account.notifications.settings');
+    Route::post('/notifications/read-all', [MyAccountController::class, 'markAllNotificationsRead'])->name('my-account.notifications.read-all');
     Route::post('/notifications/{id}/read', [MyAccountController::class, 'markNotificationRead'])->name('my-account.notifications.read');
     Route::post('/notifications/{id}/delete', [MyAccountController::class, 'deleteNotification'])->name('my-account.notifications.delete');
     Route::get('/messages', [MyAccountController::class, 'messages'])->name('my-account.messages');

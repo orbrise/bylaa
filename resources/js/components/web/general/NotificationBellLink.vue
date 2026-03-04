@@ -2,9 +2,11 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { useUnreadNotificationCount } from '@/composables/useUnreadNotificationCount';
 
 const { route } = useRoute();
 const page = usePage();
+const { unreadCount } = useUnreadNotificationCount();
 
 const props = withDefaults(defineProps<{
     /** Size variant: sm = compact (mobile/small header), md = default (large header) */
@@ -14,15 +16,6 @@ const props = withDefaults(defineProps<{
 });
 
 const isLoggedIn = computed(() => !!page.props.auth?.user);
-
-const unreadCount = computed(() => {
-    const props = page.props as Record<string, unknown> | undefined;
-    if (!props || typeof props !== 'object') return 0;
-    const raw = props.unreadNotificationCount;
-    if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, Math.floor(raw));
-    const n = Number(raw);
-    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
-});
 
 const sizeClasses = computed(() =>
     props.size === 'sm'
@@ -35,7 +28,7 @@ const sizeClasses = computed(() =>
     <Link
         v-if="isLoggedIn"
         :href="route('my-account.notifications')"
-        class="relative flex items-center justify-center rounded-md text-gray-600 transition-colors hover:text-gray-900"
+        class="relative flex items-center justify-center rounded-md text-gray-600 transition-colors"
         :class="sizeClasses"
         :aria-label="unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'"
     >
@@ -45,7 +38,7 @@ const sizeClasses = computed(() =>
         </svg>
         <span
             v-if="unreadCount > 0"
-            class="absolute right-0 -top-0.5 md:right-1 md:top-0 z-10 flex h-3.5 w-3.5 min-w-[14px] items-center justify-center rounded-full bgc-orange px-1 text-[9px] font-semibold text-white"
+            class="absolute right-0 -top-0.5 md:right-1 md:top-0 z-10 flex h-3.5 w-3.5 bgc-orange items-center justify-center rounded-full px-1 text-[9px] font-semibold text-white"
         >
             {{ unreadCount > 99 ? '99+' : unreadCount }}
         </span>
