@@ -697,12 +697,12 @@ loadConversations();
 
 <template>
     <Head title="Messages" />
-    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 bgc-main   " :show-navbar="false" :show-search="false">
-        <div class="     ">
-        <div class="flex flex-col md:flex-row gap-5 overflow-hidden  h-[720px]  md:h-[625px]  pb-4 md:pb-0  mt-4 md:mb-4">
+    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden bgc-main" :show-navbar="false" :show-search="false" :constrain-viewport="true">
+        <div class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div class="flex flex-col md:flex-row gap-5 overflow-hidden flex-1 min-h-0 pb-14 md:pb-4 mt-4 md:mb-4">
             <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
             <aside
-                class="w-full px-2 md:w-4/12 shrink-0 bg-white rounded-md flex flex-col min-h-0 h-full    "
+                class="w-full px-2 md:w-4/12 shrink-0 bg-white rounded-md flex flex-col min-h-0 h-full overflow-hidden"
                 :class="{ 'hidden md:flex': selectedId }"
             >
                 <!-- Search and Settings -->
@@ -831,18 +831,18 @@ loadConversations();
                             </div>
                         </template>
                         <div v-else class="bg-message-empty rounded-md p-4">
-                            <p class="text-xsmall text-gray-normal leading-relaxed">
+                        <p class="text-xsmall text-gray-normal leading-relaxed">
                                 <template v-if="activeTab === 'deleted'">No deleted chats. Chats you delete will appear here.</template>
                                 <template v-else-if="activeTab === 'archived'">No archived chats. Archive conversations from the chat header to see them here.</template>
                                 <template v-else-if="activeTab === 'starred'">No starred chats. Star conversations to see them here.</template>
                                 <template v-else>
-                                    You currently have no messages. Why don't you contact
-                                    advertisers through the <span class="">"contact advertiser"</span> button on the
-                                    ad page? You will then see your sent and received
-                                    messages here.
+                            You currently have no messages. Why don't you contact
+                            advertisers through the <span class="">"contact advertiser"</span> button on the
+                            ad page? You will then see your sent and received
+                            messages here.
                                 </template>
-                            </p>
-                        </div>
+                        </p>
+                    </div>
                     </template>
                 </div>
                 <!-- Bottom Navigation Tabs (all 6 - extra for later use) -->
@@ -873,9 +873,9 @@ loadConversations();
                 </div>
             </aside>
 
-            <!-- Main Content Area - Chat thread (9 columns). On mobile: hidden when no chat selected -->
+            <!-- Main Content Area - Chat thread (9 columns). On mobile: hidden when no chat selected. Scroll inside, not page. -->
             <main
-                class="flex-1 md:w-8/12 flex flex-col  rounded-md bg-white min-w-0 min-h-0 overflow-hidden"
+                class="flex-1 md:w-8/12 flex flex-col rounded-md bg-white min-w-0 min-h-0 overflow-hidden"
                 :class="{ 'hidden md:flex': !selectedId }"
             >
                 <!-- Media gallery overlay (single conversation) -->
@@ -910,19 +910,19 @@ loadConversations();
                                 <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Archive" @click="toggleArchived">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                                    </svg>
-                                </button>
+                            </svg>
+                        </button>
                                 <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Media" @click="loadMediaGallery">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14" />
-                                    </svg>
-                                </button>
+                            </svg>
+                        </button>
                                 <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" :title="selectedConversation.is_deleted ? 'Restore' : 'Move to trash'" @click="toggleDeleted">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
-                                </button>
-                            </div>
+                        </button>
+                    </div>
                             <!-- Mobile: 3-dots dropdown -->
                             <div class="relative md:hidden">
                                 <button
@@ -935,8 +935,8 @@ loadConversations();
                                         <circle cx="12" cy="6" r="2.5" />
                                         <circle cx="12" cy="12" r="2.5" />
                                         <circle cx="12" cy="18" r="2.5" />
-                                    </svg>
-                                </button>
+                        </svg>
+                    </button>
                                 <Teleport to="body">
                                     <div v-if="showChatHeaderMenu" class="fixed inset-0 z-40" aria-hidden="true" @click="showChatHeaderMenu = false" />
                                 </Teleport>

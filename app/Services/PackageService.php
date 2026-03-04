@@ -36,6 +36,16 @@ class PackageService
                     }
                 }
                 
+                $pkgCurrency = $package->currency ?? $currency;
+                $pkgPrice = $package->price ?? $totalPrice;
+                $priceInDefault = null;
+                if ($pkgCurrency && $pkgCurrency !== default_currency()) {
+                    $converted = convert_to_default_currency((float) $pkgPrice, $pkgCurrency);
+                    if ($converted !== null) {
+                        $priceInDefault = $converted;
+                    }
+                }
+
                 return [
                     'id' => $package->id,
                     'type' => $package->type,
@@ -49,11 +59,12 @@ class PackageService
                     'sort_order' => $package->sort_order,
                     'recommended' => $package->recommended,
                     'country' => $package->country,
-                    'price' => $package->price ?? $totalPrice,
-                    'currency' => $package->currency ?? $currency,
+                    'price' => $pkgPrice,
+                    'currency' => $pkgCurrency,
+                    'price_in_default_currency' => $priceInDefault,
                     'original_price' => $totalPrice,
                     'cut_price' => $totalPrice,
-                    'promotion_price' => $package->price ?? $totalPrice,
+                    'promotion_price' => $pkgPrice,
                     'has_discount' => $package->price !== null && $package->price < $totalPrice && $totalPrice > 0,
                     'discount_amount' => $package->price !== null && $package->price < $totalPrice ? ($totalPrice - $package->price) : 0,
                     'simple_packages' => $package->simplePackages->map(function ($sp) {

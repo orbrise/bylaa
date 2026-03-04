@@ -84,6 +84,7 @@ function scrollToBottom() {
 }
 
 watch(() => props.messages.length, () => scrollToBottom(), { flush: 'post' });
+watch(() => props.conversationId, () => scrollToBottom(), { immediate: true });
 
 function formatTime(iso: string) {
     try {
@@ -119,7 +120,10 @@ function sendText() {
     emit('send-text', text);
     inputText.value = '';
     showEmoji.value = false;
-    nextTick(() => resizeTextarea());
+    nextTick(() => {
+        resizeTextarea();
+        scrollToBottom();
+    });
 }
 
 function triggerFileInput(sneak: boolean) {
@@ -190,7 +194,7 @@ function mediaUrl(m: { url: string }) {
 </script>
 
 <template>
-    <div class="flex flex-col h-full px-2 min-h-0 overflow-hidden">
+    <div class="flex flex-col h-full min-h-0 overflow-hidden px-2 md:max-h-full">
         <!-- Ad reference bar -->
         <div v-if="ad" class="flex-shrink-0     py-2 bg-gray-50">
             <a :href="`/ad/${ad.slug}`" target="_blank" class="text-xsmall text-blue hover:underline">
@@ -288,7 +292,7 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div class="flex-shrink-0  py-1 md:py-1  px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
+        <div class="flex-shrink-0  py-2 md:py-1  px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
             <!-- Mobile: dropdown button with Send one-time image + Attach image -->
             <div v-if="isMobile" ref="mobileDropdownRef" class="relative border border-gray-normal bgc-lighter-gray rounded-full transition-colors">
                 <button type="button" class="p-2 shrink-0 rounded-lg transition-colors flex items-center gap-0.5" :class="showMobileDropdown ? 'text-[#237CCA] bg-gray-50' : 'text-gray-500 '" title="More options" @click.stop="showMobileDropdown = !showMobileDropdown">

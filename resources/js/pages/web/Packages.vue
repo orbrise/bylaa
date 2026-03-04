@@ -48,16 +48,18 @@
 
                             <!-- Package Content -->
                             <div class="relative flex-1 flex flex-col px-4 py-5" :style="getPackageContentStyle(pkg)">
-                                <!-- Price Display (Top Right) -->
+                                <!-- Price Display (Top Right) - Package currency and default currency -->
                                 <div class="absolute top-4 right-4 text-right">
                                     <div class="text-large font-semibold text-black-light dark:text-white/90">
-                                        {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.price ?? pkg.promotion_price ??
-                                            0) }}
+                                        {{ pkg.currency || props.defaultCurrency || 'AED' }} {{ formatPrice(pkg.price ?? pkg.promotion_price ?? 0) }}
+                                    </div>
+                                    <div v-if="pkg.price_in_default_currency != null && (pkg.currency || '') !== (props.defaultCurrency || '')"
+                                        class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                                        {{ props.defaultCurrency || 'PKR' }} {{ formatPrice(pkg.price_in_default_currency) }}
                                     </div>
                                     <div v-if="(pkg.original_price ?? pkg.cut_price ?? 0) > 0 && (pkg.original_price ?? pkg.cut_price ?? 0) > (pkg.price ?? pkg.promotion_price ?? 0)"
-                                        class="text-xs text-[#FF7262] line-through opacity-80">
-                                        {{ pkg.currency || 'AED' }} {{ formatPrice(pkg.original_price ?? pkg.cut_price
-                                            ?? 0) }}
+                                        class="text-xs text-[#FF7262] line-through opacity-80 mt-0.5">
+                                        {{ pkg.currency || props.defaultCurrency || 'AED' }} {{ formatPrice(pkg.original_price ?? pkg.cut_price ?? 0) }}
                                     </div>
                                 </div>
 
@@ -400,6 +402,7 @@ interface Package {
     recommended: boolean
     price?: number
     currency?: string
+    price_in_default_currency?: number | null
     original_price?: number
     cut_price?: number
     promotion_price?: number

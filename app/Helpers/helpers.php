@@ -47,6 +47,31 @@ if (!function_exists('default_currency')) {
     }
 }
 
+if (!function_exists('convert_to_default_currency')) {
+    /**
+     * Convert an amount from a given currency to the default currency (from settings).
+     *
+     * @param float $amount
+     * @param string $fromCurrency
+     * @return float|null Returns converted amount, or null if conversion not available
+     */
+    function convert_to_default_currency(float $amount, string $fromCurrency): ?float
+    {
+        $defaultCurrency = default_currency();
+        if ($fromCurrency === $defaultCurrency) {
+            return $amount;
+        }
+        $rates = config('currencies.exchange_rates_to_pkr', []);
+        $rateFrom = $rates[$fromCurrency] ?? null;
+        $rateDefault = $rates[$defaultCurrency] ?? 1;
+        if ($rateFrom === null || $rateFrom <= 0) {
+            return null;
+        }
+        $amountInPkr = $amount * $rateFrom;
+        return round($amountInPkr / $rateDefault, 2);
+    }
+}
+
 if (!function_exists('current_page_slug')) {
     /**
      * Get the pages table slug for the current request (excluding app URL; uses route/path).

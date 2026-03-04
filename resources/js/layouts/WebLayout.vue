@@ -33,6 +33,8 @@ const props = withDefaults(defineProps<{
     box?: boolean;
     hideMobileHeader?: boolean;
     hideSearchOnMobile?: boolean;
+    /** When true, layout is fixed to viewport height - no page scroll (e.g. chat page) */
+    constrainViewport?: boolean;
 }>(), {
     mainClass: ' bgc-white',
     showNavbar: true,
@@ -40,6 +42,7 @@ const props = withDefaults(defineProps<{
     box: true,
     hideMobileHeader: false,
     hideSearchOnMobile: false,
+    constrainViewport: false,
 });
 
 const mainClasses = computed(() => props.mainClass);
@@ -121,7 +124,7 @@ const handleNavigate = (tab: string) => {
 
 
 <template>
-    <div class=" container mx-auto min-h-screen flex flex-col bg-white">
+    <div class="container mx-auto flex flex-col bg-white" :class="constrainViewport ? 'h-screen min-h-0 overflow-hidden' : 'min-h-screen'">
         <!-- Global Page Loader Overlay -->
         <div v-if="isLoading" class="fixed inset-0 z-[9999] flex items-center justify-center bg-white/80">
             <PageLoader />
@@ -145,7 +148,7 @@ const handleNavigate = (tab: string) => {
                 class="px-4 py-2  md:block hidden" />
         </div>
 
-        <div class="flex-1 flex">
+        <div class="flex-1 flex min-h-0 overflow-hidden">
             <main :class="[mainElementClasses, mainClasses]">
                 <slot />
             </main>
