@@ -306,7 +306,7 @@ const stepTitles = [
     'Contact Information',
     'Billing Address',
     'Payment Method',
-    'Complete Order',
+    'Order Completed',
 ];
 
 // Provide current step title to MobileHeader

@@ -97,9 +97,11 @@ const pageTitle = computed(() => {
         return props.title;
     }
 
-    // Priority 2: Checkout step title (injected)
-    if (checkoutStepTitle && currentPath.value === '/checkout') {
-        return checkoutStepTitle;
+    // Priority 2: Checkout step title (injected) - use pathname to match /checkout with or without query params
+    if (checkoutStepTitle && pathname.value === '/checkout') {
+        return typeof checkoutStepTitle === 'object' && 'value' in checkoutStepTitle
+            ? (checkoutStepTitle as { value: string }).value
+            : checkoutStepTitle;
     }
 
     // Priority 3: Route-based title (use pathname to ignore query params)
