@@ -144,7 +144,7 @@ const onProductImageError = (e: Event) => {
                         d="m22.72 10.35 -1.84 -1.48a1.09 1.09 0 0 1 -0.4 -1l0.25 -2.34a2.09 2.09 0 0 0 -2.3 -2.31l-2.35 0.25a1.09 1.09 0 0 1 -1 -0.4l-1.45 -1.81a2.16 2.16 0 0 0 -3.26 0L8.89 3.1a1.09 1.09 0 0 1 -1 0.4l-2.32 -0.25a2.09 2.09 0 0 0 -2.3 2.31l0.25 2.34a1.09 1.09 0 0 1 -0.4 1l-1.84 1.45a2.09 2.09 0 0 0 0 3.26l1.84 1.48a1.1 1.1 0 0 1 0.4 1l-0.25 2.35a2.07 2.07 0 0 0 0.6 1.7 2 2 0 0 0 1.7 0.6l2.35 -0.25a1.09 1.09 0 0 1 1 0.4l1.48 1.84a2.09 2.09 0 0 0 3.26 0l1.48 -1.84a1.09 1.09 0 0 1 1 -0.4l2.35 0.25a2 2 0 0 0 1.7 -0.6 2.07 2.07 0 0 0 0.6 -1.7l-0.25 -2.35a1.1 1.1 0 0 1 0.4 -1l1.84 -1.48a2.09 2.09 0 0 0 0 -3.26Zm-10.32 4.7a1.79 1.79 0 0 1 -2.67 0.19L7.29 12.8a1 1 0 1 1 1.42 -1.42L11 13.63l3.91 -5.21a1 1 0 0 1 1.6 1.2Z"
                         fill="#0bc47d" stroke-width="1"></path>
                 </svg>
-                <img :src="asset('web/images/Thanks.png')" alt="Thank you for your purchase!"
+                <img v-if="isMobile" :src="asset('web/images/Thanks.png')" alt="Thank you for your purchase!"
                             class=" w-16 h-16  items-center  object-contain" />
             </div>
             <div>
@@ -164,12 +164,12 @@ const onProductImageError = (e: Event) => {
 
         <!-- Order Details Card -->
         <div class="bg-white rounded-md md:rounded-sm border border-gray-normal overflow-hidden mb-6">
-            <div class=" md:bg-[#F9FAFC] px-4 py-3 md:border-b border-gray-normal flex justify-between items-center">
+            <div class=" md:bg-[#F9FAFC] px-2 py-3 md:border-b border-gray-normal flex justify-between items-center">
                 <h3 class="text-normal font-semibold text-black-light">Order details</h3>
                 <!-- <span class="text-nsmall font-bold text-light-blue">{{ formatPrice(total) }}</span> -->
             </div>
 
-            <div class="px-4 py-2 md:py-6">
+            <div class="px-2 py-2 md:py-6">
                 <!-- Subscription items -->
                 <div v-if="subscriptionItems.length > 0" class="mb-5 space-y-3">
                     <div v-for="item in subscriptionItems" :key="item.id" class="flex items-center justify-between">
@@ -192,44 +192,45 @@ const onProductImageError = (e: Event) => {
                 <template v-if="adPackageItems.length > 0">
                     <div v-for="item in adPackageItems" :key="item.id"
                         :class="{ 'mt-4 pt-4 border-t border-gray-lightest': subscriptionItems.length > 0 }"
-                        class="flex items-start justify-between gap-4">
-                        <div class="flex items-start gap-3 flex-1 min-w-0">
-                            <div
-                                class="w-12 h-12 rounded-sm border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center bg-white">
-                                <img :src="getProductImageUrl(item.product)" :alt="item.product!.title"
-                                    class="max-w-full max-h-full object-contain" @error="onProductImageError" />
-                            </div>
-                            <div class="flex-1 min-w-0">
+                        class="flex items-start gap-3">
+                        <div
+                            class="w-12 h-12 rounded-sm border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center bg-white">
+                            <img :src="getProductImageUrl(item.product)" :alt="item.product!.title"
+                                class="max-w-full max-h-full object-contain" @error="onProductImageError" />
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                            <!-- Product title row: title on left, price on right -->
+                            <div class="flex items-center justify-between gap-2">
                                 <p class="text-nsmall font-medium text-black-light">"{{ item.product!.title }}"</p>
-                                <div class="space-y-1.5 mt-1">
-                                    <div v-for="pkg in item.packages" :key="pkg.id"
-                                        class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <span :style="packageIconStyle(pkg)"
-                                                class="w-6 h-6 min-w-6 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
-                                                <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                                    class="flex items-center justify-center w-full h-full [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto" />
-                                                <img v-else-if="packageIconUrl(pkg.icon)"
-                                                    :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
-                                                    class="w-full h-full   object-contain" />
-                                                <span v-else class="font-semibold text-[8px] leading-none">
-                                                    {{ packageFirstLetter(pkg.title) }}
-                                                </span>
-                                            </span>
-                                            <span class="text-xxsmall text-black-light truncate">{{ pkg.title
-                                                }}</span>
-                                            <span v-if="pkg.duration"
-                                                class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase shrink-0">{{
-                                                    pkg.duration }}</span>
-                                        </div>
-                                        <!-- <span class="text-xxsmall font-medium text-light-blue shrink-0">{{
-                                            formatPrice(pkg.price) }}</span> -->
-                                    </div>
+                                <span class="text-nsmall font-medium text-light-blue shrink-0">{{ formatPrice(item.price) }}</span>
+                            </div>
+                            <!-- Package rows: icon+title on left, duration on right (aligned with its package) -->
+                            <div v-for="pkg in item.packages" :key="pkg.id"
+                                class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span :style="packageIconStyle(pkg)"
+                                        class="w-6 h-6 min-w-6 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden">
+                                        <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                            class="flex items-center justify-center w-full h-full [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto" />
+                                        <img v-else-if="packageIconUrl(pkg.icon)"
+                                            :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
+                                            class="w-full h-full object-contain" />
+                                        <span v-else class="font-semibold text-[8px] leading-none">
+                                            {{ packageFirstLetter(pkg.title) }}
+                                        </span>
+                                    </span>
+                                    <span class="text-xxsmall text-black-light truncate">{{ pkg.title }}</span>
+                                    <!-- Desktop: duration next to package -->
+                                    <span v-if="pkg.duration && !isMobile"
+                                        class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase shrink-0">{{
+                                            pkg.duration }}</span>
                                 </div>
+                                <!-- Mobile: duration on right, aligned with its package title -->
+                                <span v-if="pkg.duration && isMobile"
+                                    class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase shrink-0">{{
+                                        pkg.duration }}</span>
                             </div>
                         </div>
-                        <span class="text-nsmall font-medium text-light-blue shrink-0">{{ formatPrice(item.price)
-                            }}</span>
                     </div>
                 </template>
 

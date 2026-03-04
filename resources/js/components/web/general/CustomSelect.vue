@@ -1,0 +1,120 @@
+<script setup lang="ts">
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+
+interface Option {
+    id: number;
+    name: string;
+}
+
+interface Props {
+    modelValue: number | null;
+    options: Option[];
+    placeholder?: string;
+    disabled?: boolean;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    placeholder: 'Select...',
+    disabled: false,
+});
+
+const emit = defineEmits<{
+    'update:modelValue': [value: number | null];
+}>();
+
+const isOpen = ref(false);
+const selectRef = ref<HTMLElement | null>(null);
+
+const selectedLabel = computed(() => {
+    if (props.modelValue == null) return null;
+    const opt = props.options.find((o) => o.id === props.modelValue);
+    return opt?.name ?? null;
+});
+
+const toggleDropdown = () => {
+    if (props.disabled) return;
+    isOpen.value = !isOpen.value;
+};
+
+const selectOption = (option: Option) => {
+    emit('update:modelValue', option.id);
+    isOpen.value = false;
+};
+
+const selectEmpty = () => {
+    emit('update:modelValue', null);
+    isOpen.value = false;
+};
+
+const handleClickOutside = (event: MouseEvent) => {
+    if (selectRef.value && !selectRef.value.contains(event.target as Node)) {
+        isOpen.value = false;
+    }
+};
+
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleClickOutside);
+});
+</script>
+
+<template>
+    <div ref="selectRef" class="relative w-full">
+        <button
+            type="button"
+            :disabled="disabled"
+            @click="toggleDropdown"
+            class="relative mt-1 flex w-full items-center rounded-sm border border-gray-300 bg-white px-2 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
+            :class="{ 'text-gray-500': !selectedLabel }"
+        >
+            <span class="flex-1 truncate pr-6">{{ selectedLabel ?? placeholder }}</span>
+            <svg
+                class="absolute right-2 h-4 w-4 shrink-0 transition-transform"
+                :class="{ 'rotate-180': isOpen }"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+            >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        </button>
+
+        <Transition
+            enter-active-class="transition duration-100 ease-out"
+            enter-from-class="opacity-0 -translate-y-1"
+            enter-to-class="opacity-100 translate-y-0"
+            leave-active-class="transition duration-75 ease-in"
+            leave-from-class="opacity-100 translate-y-0"
+            leave-to-class="opacity-0 -translate-y-1"
+        >
+            <div
+                v-if="isOpen"
+                class="absolute left-0 top-full z-50 mt-1 w-full overflow-hidden rounded-sm border border-gray-200 bg-white shadow-lg"
+            >
+                <ul class="max-h-48 overflow-y-auto py-1 scrollbar-hide" role="listbox">
+                    <li
+                        @click="selectEmpty"
+                        class="cursor-pointer px-2 py-1.5 text-black-dark hover:bg-gray-100"
+                        :class="{ 'bg-blue-50 text-blue-600': modelValue == null }"
+                        role="option"
+                    >
+                        {{ placeholder }}
+                    </li>
+                    <li
+                        v-for="option in options"
+                        :key="option.id"
+                        @click="selectOption(option)"
+                        class="cursor-pointer px-2 py-1.5 text-black-dark hover:bg-gray-100"
+                        :class="{ 'bg-blue-50 text-blue-600': modelValue === option.id }"
+                        role="option"
+                    >
+                        {{ option.name }}
+                    </li>
+                </ul>
+            </div>
+        </Transition>
+    </div>
+</template>

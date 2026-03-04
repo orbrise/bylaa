@@ -129,7 +129,7 @@ const processedPackages = computed(() => {
 </script>
 
 <template>
-    <div class="border border-gray-normal rounded-lg px-3 py-2 md:p-4 bg-white md:bg-[#f9fbfc] mb-6">
+    <div class="border border-gray-normal rounded-lg px-2 py-2 md:p-4 bg-white md:bg-[#f9fbfc] mb-6">
         <!-- Product Title -->
         <h2 class="text-normal text-black-light md:mb-3">"{{ product.title }}"</h2>
 
@@ -203,7 +203,7 @@ const processedPackages = computed(() => {
                         </div>
                     </template>
                     <template v-else>
-                        <div class="flex items-center justify-between pb-2 md:pb-4">
+                        <div class="flex items-start justify-between pb-2 md:pb-4">
                             <div class="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(item.pkg)"

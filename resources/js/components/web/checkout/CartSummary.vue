@@ -119,7 +119,7 @@ const onProductImageError = (e: Event) => {
 <template>
     <div class="space-y-4 lg:w-sm md:w-full w-full">
         <div class="bg-white rounded-md md:rounded-xl border border-gray-lightest overflow-hidden">
-            <div class="md:bg-[#F9FAFC] p-3 md:border-b border-gray-lightest flex items-center justify-between">
+            <div class="md:bg-[#F9FAFC] p-2 md:border-b border-gray-lightest flex items-center justify-between">
                 <h3 v-if="!isMobile" class="text-normal font-medium text-black-light">Shopping Cart</h3>
                 <h3 v-else class="text-normal font-medium text-black-light">Order Summary</h3>
                 <Link v-if="!isMobile" :href="route('cart')" class="text-small text-black-light hover:text-gray-900">
@@ -127,7 +127,7 @@ const onProductImageError = (e: Event) => {
                 </Link>
             </div>
 
-            <div class="p-4">
+            <div class="p-2">
                 <div class="space-y-4 mb-6">
                     <!-- Subscription items: premium icon + description + price -->
                     <div v-for="item in subscriptionItems" :key="item.id" class="flex items-start justify-between">
@@ -164,12 +164,12 @@ const onProductImageError = (e: Event) => {
                             <div class="flex-1 min-w-0">
                                 <p class="text-xsmall font-medium text-black-light truncate mb-1">"{{
                                     item.product!.title }}"</p>
-                                <div class="space-y-0.5">
+                                <div class="space-y-2">
                                     <div v-for="pkg in item.packages" :key="pkg.id"
                                         class="text-xxsmall text-gray-normal flex items-center justify-between gap-1.5">
                                         <div class="flex items-center gap-1.5 truncate">
                                             <span :style="packageIconStyle(pkg)"
-                                                :class="[pkg.type === 'pole' ? 'w-4 h-4' : 'w-4 h-4', 'min-w-4 p-0.5 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden shadow-xs']">
+                                                :class="[pkg.type === 'pole' ? 'w-4 h-4' : 'w-4.5 h-4.5', 'min-w-4 p-1 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden shadow-xs']">
                                                 <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
                                                     class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
                                                 <img v-else-if="packageIconUrl(pkg.icon)"

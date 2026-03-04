@@ -227,7 +227,7 @@ const getCountryDisplayText = computed(() => {
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto bg-white p-3 ">
+    <div class="max-w-4xl mx-auto bg-white  py-3 md:p-3 ">
         <!-- Tabs -->
         <!-- Mobile Design -->
         <div v-if="isMobile" class="bg-gray-100 rounded-lg p-1 mb-8 flex items-center">
@@ -294,19 +294,19 @@ const getCountryDisplayText = computed(() => {
                               Actually reference shows bg-[#F9FBFC] or similar. Let's stick to border and standard bg for now unless specified.
                               Wait, reference image card background is very light, almost white.
                          -->
-                            <div class="bg-premium-column mb-3 py-3 flex justify-between items-center">
-                                <h4 class="font-semibold text-black-light text-nlarge px-6">
+                            <div class="bg-premium-column mb-3 px-2 py-3 flex justify-between items-center">
+                                <h4 class="font-semibold text-black-light text-nlarge ">
                                     Billing address
                                 </h4>
                                 <button @click.stop="handleDeleteAddress(address.id)"
-                                    class=" top-4 right-4 bgc-orange text-white text-xsmall font-bold px-3 py-1 mx-6 rounded-full hover:opacity-90 transition-opacity z-10"
+                                    class="  bgc-orange text-white text-xsmall font-bold px-3 py-1  rounded-full hover:opacity-90 transition-opacity z-10"
                                     aria-label="Delete address">
                                     Delete
                                 </button>
                             </div>
 
                             <div>
-                                <div class="text-small text-black-light  pb-3 px-6">
+                                <div class="text-small text-black-light  pb-3 px-2">
                                     <p v-if="address.company" class="">{{ address.company }}</p>
                                     <p>{{ address.firstName }} {{ address.lastName }}</p>
                                     <p>{{ address.street }}</p>
@@ -365,7 +365,7 @@ const getCountryDisplayText = computed(() => {
                             </Label>
                             <Input id="companyName" v-model="form.companyName"
                                 @update:model-value="updateField('companyName', $event)" type="text"
-                                class="w-full rounded-sm  border-gray-normal text-black-dark" placeholder="" />
+                                class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark" placeholder="" />
                             <InputError :message="errors?.companyName" />
                         </div>
 
@@ -376,7 +376,7 @@ const getCountryDisplayText = computed(() => {
                             </Label>
                             <Input id="lastName" v-model="form.lastName"
                                 @update:model-value="updateField('lastName', $event)" type="text" required
-                                class="w-full rounded-sm  border-gray-normal text-black-dark" placeholder="" />
+                                class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark" placeholder="" />
                             <InputError :message="errors?.lastName" />
                         </div>
 
@@ -387,7 +387,7 @@ const getCountryDisplayText = computed(() => {
                             </Label>
                             <Input id="postcode" v-model="form.postcode"
                                 @update:model-value="updateField('postcode', $event)" type="text"
-                                class="w-full rounded-sm  border-gray-normal text-black-dark " placeholder="" />
+                                class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark " placeholder="" />
                             <InputError :message="errors?.postcode" />
                         </div>
 
@@ -399,7 +399,7 @@ const getCountryDisplayText = computed(() => {
                             <button
                                 type="button"
                                 @click="toggleEmirateDropdown"
-                                class="w-full h-10 rounded-sm text-black-dark border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-blue-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
+                                class="w-full h-10 rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-blue-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
                                 :class="{ 'ring-1 ring-blue-500/50': emirateDropdownOpen }">
                                 <span :class="{ 'text-gray-400': !form.emirate }">{{ getEmirateDisplayText }}</span>
                                 <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
@@ -441,7 +441,7 @@ const getCountryDisplayText = computed(() => {
                             </Label>
                             <Input id="firstName" v-model="form.firstName"
                                 @update:model-value="updateField('firstName', $event)" type="text" required
-                                class="w-full rounded-sm  border-gray-normal text-black-dark" placeholder="" />
+                                class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark" placeholder="" />
                             <InputError :message="errors?.firstName" />
                         </div>
 
@@ -451,7 +451,7 @@ const getCountryDisplayText = computed(() => {
                                 Street, house number<span class="text-red-500 ml-1">*</span>
                             </Label>
                             <Input id="street" v-model="form.street" @update:model-value="updateField('street', $event)"
-                                type="text" required class="w-full rounded-sm  border-gray-normal text-black-dark "
+                                type="text" required class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark "
                                 placeholder="" />
                             <InputError :message="errors?.street" />
                         </div>
@@ -462,7 +462,7 @@ const getCountryDisplayText = computed(() => {
                                 City<span class="text-red-500 ml-1">*</span>
                             </Label>
                             <Input id="city" v-model="form.city" @update:model-value="updateField('city', $event)"
-                                type="text" required class="w-full rounded-sm  border-gray-normal text-black-dark "
+                                type="text" required class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark "
                                 placeholder="" />
                             <InputError :message="errors?.city" />
                         </div>
@@ -475,7 +475,7 @@ const getCountryDisplayText = computed(() => {
                             <button
                                 type="button"
                                 @click="toggleCountryDropdown"
-                                class="w-full h-10 rounded-sm text-black-dark border border-gray-normal bg-white px-3 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-blue-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
+                                class="w-full h-10 rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-blue-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
                                 :class="{ 'ring-1 ring-blue-500/50': countryDropdownOpen }">
                                 <span>{{ getCountryDisplayText }}</span>
                                 <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
@@ -516,7 +516,7 @@ const getCountryDisplayText = computed(() => {
                     </div>
                 </template>
             </div>
-            
+
         </div>
     </div>
 </template>

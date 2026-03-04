@@ -438,7 +438,9 @@ onUnmounted(() => {
                         inputmode="decimal"
                         placeholder="Price"
                         required
-                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
+                        class="w-full rounded-sm border border-gray-normal indent-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
                     <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
                 </div>
             </div>
@@ -455,6 +457,7 @@ onUnmounted(() => {
                     placeholder="Phone number"
                     :user-phone-number="props.userPhoneNumber"
                 />
+
             </div>
 
 
@@ -473,7 +476,8 @@ onUnmounted(() => {
                             @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
                             type="text" :placeholder="customField.help_text || customField.name"
                             :required="customField.is_required"
-                            class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
+                            class="w-full rounded-sm border border-gray-normal indent-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                         <!-- Chevron for select-like appearance if needed, otherwise plain input -->
                     </div>
 
@@ -483,13 +487,14 @@ onUnmounted(() => {
                         @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
                         type="number" :placeholder="customField.help_text || customField.name"
                         :required="customField.is_required"
-                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        class="w-full rounded-sm border border-gray-normal indent-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
 
                     <!-- Date Input -->
                     <input v-else-if="customField.type === 'date'" :value="localData.attributes[customField.slug] || ''"
                         @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
                         type="date" :required="customField.is_required"
-                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+
+                        class="w-full rounded-sm border border-gray-normal indent-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
 
                     <!-- Car Make (car category only: CarCompany filter) -->
                     <div v-else-if="customField.type === 'car_make'" class="mobile-dropdown-container relative">
@@ -554,7 +559,7 @@ onUnmounted(() => {
                             <button @click.stop="toggleDropdown(customField.slug)"
                                 type="button"
                                 :disabled="!localData.attributes?.make || carModelsLoading"
-                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-4 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed">
+                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-2 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-60 disabled:cursor-not-allowed">
                                 <span :class="{ 'text-gray-400': !localData.attributes[customField.slug] }">
                                     {{ carModelsLoading ? 'Loading...' : (localData.attributes[customField.slug] || (localData.attributes?.make ? (customField.help_text || `Select ${customField.name}`) : `Select ${customField.name} first`)) }}
                                 </span>
@@ -695,7 +700,7 @@ onUnmounted(() => {
                         @input="updateWebsite(($event.target as HTMLInputElement).value)"
                         type="url"
                         placeholder="Website"
-                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        class="w-full rounded-sm border border-gray-normal indent-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <button v-if="localData.website" @click="updateWebsite('')"
                         class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

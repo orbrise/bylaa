@@ -313,7 +313,6 @@ const stepTitles = [
 const currentStepTitle = computed(() => stepTitles[currentStep.value - 1] || 'Checkout');
 provide('checkoutStepTitle', currentStepTitle);
 </script>
-
 <template>
 
     <Head title="Checkout - Bylaa" />
@@ -329,8 +328,8 @@ provide('checkoutStepTitle', currentStepTitle);
                 </div>
             </div>
 
-            <!-- Step Indicator -->
-            <div class="max-w-4xl mx-auto   p-6 ">
+            <!-- Step Indicator (hidden on mobile when on Complete Order step) -->
+            <div v-if="!isMobile || currentStep !== 4" class="max-w-4xl mx-auto px-4 md:px-6 py-6">
                 <div class="flex mx-auto items-center justify-between">
                     <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center md:flex-1  ">
                         <div class="flex items-center">

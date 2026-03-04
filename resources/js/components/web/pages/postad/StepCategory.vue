@@ -145,7 +145,7 @@ const getSoftColor = (color: string) => {
         <!-- Main Categories -->
         <div v-if="!selectedCategory" class="space-y-4">
             <!-- Mobile: Card-style grid layout (like MobileCategory) -->
-            <div class="grid grid-cols-2 md:hidden gap-y-6 gap-x-6  ">
+            <div class="grid grid-cols-2 md:hidden gap-y-2 gap-x-2  ">
                 <button v-for="category in categories" :key="category.id"
                     @click="emit('select-main-category', category)"
                     class="flex flex-col items-center group  rounded-lg p-4 border border-grey-lightest hover:border-light-purple transition-transform group-active:scale-95">
@@ -257,7 +257,7 @@ const getSoftColor = (color: string) => {
                 <!-- <h3 class="text-lg font-semibold text-gray-900">
                     {{ selectedCategory.name }}
                 </h3> -->
-                <div class="flex items-center gap-2 md:bg-blue-50 px-0.5 md:px-2 py-2">
+                <div class="flex items-center gap-2 md:bg-blue-50  md:px-2 py-2">
                     <div v-if="hasValidIcon(selectedCategory.icon)"
                      class=" hidden md:flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
@@ -290,10 +290,10 @@ const getSoftColor = (color: string) => {
 
                 </div>
 
-                <div v-if="subcategories.length > 0" class=" md:flex md:flex-wrap space-y-2  gap-2 px-1 md:px-2 pb-4">
+                <div v-if="subcategories.length > 0" class=" md:flex md:flex-wrap space-y-2  gap-2  md:px-2 pb-4">
                     <button v-for="subcat in subcategories" :key="subcat.id" @click="emit('select-subcategory', subcat)"
                         :class="[
-                            'flex items-center rounded-lg md:rounded-sm border px-4 py-2 text-center text-small transition-colors',
+                            'flex items-center rounded-lg md:rounded-sm border indent-2  py-2 text-center text-small transition-colors',
                             selectedSubcategory?.id === subcat.id
                                 ? 'border-light-purple md:bg-blue-50  text-black-light md:text-blue   w-full md:w-auto '
                                 : 'border-grey-lightest bg-white text-black-light hover:bg-gray-50 w-full md:w-auto ',

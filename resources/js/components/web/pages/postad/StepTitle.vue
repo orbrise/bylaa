@@ -90,7 +90,7 @@ const calculateScore = computed(() => {
             </div>
         </div>
         <input v-model="value" type="text" maxlength="70" placeholder="Brand New Audi A5"
-            class="w-full rounded-sm border border-gray-normal bg-white px-4 py-1 text-normal text-black-dark focus:border-lavender focus:outline-none" />
+            class="w-full rounded-sm border border-gray-normal bg-white indent-2 py-1 text-normal text-black-dark focus:border-lavender focus:outline-none" />
         <!-- Ad Visibility Score Mobile -->
 
         <!-- Ad Visibility Score Desktop/Tablet -->

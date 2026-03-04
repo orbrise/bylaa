@@ -246,7 +246,7 @@ const toggleTipsList = () => {
 
                  <!--Helper Info Button-->
         <div v-if="isMobile" class="mb-3">
-            <button @click="toggleTipsList" class="w-full flex items-center justify-between bgc-lighter-gray rounded-lg px-4 py-3 text-small text-gray-500 hover:bg-gray-100 transition-colors">
+            <button @click="toggleTipsList" class="w-full flex items-center justify-between bgc-lighter-gray rounded-lg px-2 py-3 text-small text-gray-500 hover:bg-gray-100 transition-colors">
                 <span>Helper Info</span>
                 <svg
                     class="h-4 w-4 text-gray-500 transition-transform"

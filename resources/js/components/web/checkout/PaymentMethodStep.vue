@@ -250,7 +250,7 @@ const canProceed = computed(() => {
                     </div>
 
                     <!-- Address Card -->
-                    <div class="bgc-lighter-gray rounded-lg p-4 flex items-center gap-3">
+                    <div class="bgc-lighter-gray rounded-lg px-3 py-4 flex items-center gap-3">
                         <!-- Location Icon -->
                         <div class="  flex items-center justify-center w-16 h-16 rounded-2xl bg-[#75C8FF]/15 p-1">
                             <div class="shrink-0 w-10 h-10 bg-[#75C8FF] rounded-lg flex items-center justify-center">
@@ -290,7 +290,7 @@ const canProceed = computed(() => {
                     <div class="md:p-6">
                         <div class=" space-y-4 md:space-y-2">
                             <!-- My Wallet -->
-                            <div class="group rounded-lg border border-gray-normal md:border-none  px-4 transition-all"
+                            <div class="group rounded-lg border border-gray-normal md:border-none  px-3 transition-all"
                                 :class="selectedMethod === 'wallet' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
                                 <div @click="isMobile ? toggleWalletCollapse() : selectMethod('wallet')"
                                     class="flex items-center justify-between md:mb-4 py-2.5 cursor-pointer">
@@ -300,7 +300,7 @@ const canProceed = computed(() => {
                                             <div class="relative">
                                                 <!-- Green dot indicator -->
                                                 <div v-if="selectedMethod === 'wallet'"
-                                                    class="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
+                                                    class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
                                                 </div>
                                                 <svg width="18" height="16" viewBox="0 0 18 16" fill="none"
                                                     xmlns="http://www.w3.org/2000/svg">
@@ -364,7 +364,7 @@ const canProceed = computed(() => {
                             <div v-if="!isMobile" class="border-b border-gray-normal"></div>
 
                             <!-- Credit Card -->
-                            <div class="group rounded-lg border border-gray-normal md:border-none px-4 py-2.5 md:py-0 transition-all"
+                            <div class="group rounded-lg border border-gray-normal md:border-none px-3 py-2.5 md:py-0 transition-all"
                                 :class="selectedMethod === 'credit_card' ? 'border-blue  bg-blue-50/40 ring-1 ring-blue-500   ' : 'border-transparent'">
                                 <div @click="isMobile ? toggleCreditCardCollapse() : selectMethod('credit_card')"
                                     class="cursor-pointer flex items-center justify-between md:pt-2">
@@ -373,7 +373,7 @@ const canProceed = computed(() => {
                                         <div class="relative">
                                             <!-- Green dot indicator -->
                                             <div v-if="selectedMethod === 'credit_card'"
-                                                class="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
+                                                class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
                                             </div>
                                             <svg width="19" height="15" viewBox="0 0 19 15" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
@@ -434,7 +434,7 @@ const canProceed = computed(() => {
                             <div v-if="!isMobile" class="border-b border-gray-normal"></div>
 
                             <!-- Debit Card -->
-                            <div class="group rounded-lg border border-gray-normal md:border-none px-4 py-2.5 mb-1 md:py-0 transition-all"
+                            <div class="group rounded-lg border border-gray-normal md:border-none px-3 py-2.5 mb-1 md:py-0 transition-all"
                                 :class="selectedMethod === 'debit_card' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
                                 <div @click="isMobile ? toggleDebitCardCollapse() : selectMethod('debit_card')"
                                     class="cursor-pointer flex items-center justify-between md:pt-2">
@@ -443,7 +443,7 @@ const canProceed = computed(() => {
                                         <div class="relative">
                                             <!-- Green dot indicator -->
                                             <div v-if="selectedMethod === 'debit_card'"
-                                                class="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
+                                                class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
                                             </div>
                                             <svg width="19" height="15" viewBox="0 0 19 15" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">

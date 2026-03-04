@@ -124,7 +124,7 @@ const subscriptionCartItems = computed(() =>
 
                     <!-- Shopping Cart Input Field -->
                     <div class="relative">
-                        <div class="bg-gray-100 rounded-lg px-4 py-2.5 flex items-center justify-between">
+                        <div class="bg-gray-100 rounded-lg px-2 py-2.5 flex items-center justify-between">
                             <span class="text-normal text-black-dark">Shopping cart</span>
                             <button
                                 @click="emptyCart"
@@ -216,7 +216,7 @@ const subscriptionCartItems = computed(() =>
                         <!-- Empty Cart Button -->
                         <div class="flex items-center justify-center md:justify-end pb-24 md:pb-0 ">
                             <button @click="emptyCart"
-                                class=" w-full md:w-auto px-4 py-2.5 md:py-1.5 border border-[#DBE6F0] md:border-[#1ABCFE] text-small  text-gray-600 md:text-[#1ABCFE] font-medium  rounded-lg md:rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
+                                class=" w-full md:w-auto px-2 py-2.5 md:py-1.5 border border-[#DBE6F0] md:border-[#1ABCFE] text-small  text-gray-600 md:text-[#1ABCFE] font-medium  rounded-lg md:rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart
                             </button>
                         </div>

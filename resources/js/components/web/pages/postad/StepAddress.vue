@@ -4,6 +4,7 @@ import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
+import CustomSelect from '@/components/web/general/CustomSelect.vue';
 
 const { route } = useRoute();
 
@@ -484,7 +485,8 @@ onUnmounted(() => {
                         ref="addressSearchInput"
                         autocomplete="off"
                         placeholder="Search address (postcode & city auto-fill)"
-                        class="w-full rounded-sm border border-gray-300 px-2 py-1  text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                        class="w-full rounded-sm border border-gray-300 indent-2 py-1  text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+
                     />
 
                 </div>
@@ -499,7 +501,7 @@ onUnmounted(() => {
                     @input="updateField('city', ($event.target as HTMLInputElement).value)"
                     type="text"
                     placeholder="Auto-filled or enter manually"
-                    class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                    class="mt-1 w-full rounded-sm border border-gray-300 indent-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                 />
             </div>
             <div>
@@ -509,36 +511,29 @@ onUnmounted(() => {
                     @input="updateField('postalCode', ($event.target as HTMLInputElement).value)"
                     type="text"
                     placeholder="Auto-filled or enter manually"
-                    class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+
+                    class="mt-1 w-full rounded-sm border border-gray-300 indent-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                 />
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label class="block text-small text-gray-dark">Country</label>
-                    <select
-                        :value="localData.country_id ?? ''"
-                        @change="updateField('country_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
-                        class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
-                    >
-                        <option value="">Select Country</option>
-                        <option v-for="country in props.countries" :key="country.id" :value="country.id">
-                            {{ country.name }}
-                        </option>
-                    </select>
+                    <CustomSelect
+                        :model-value="localData.country_id ?? null"
+                        :options="props.countries"
+                        placeholder="Select Country"
+                        @update:model-value="(v) => updateField('country_id', v)"
+                    />
                 </div>
                 <div>
-                    <label class="block text-small text-gray-dark">State <span class="text-red-500">* </span> </label>
-                    <select
-                        :value="localData.state_id ?? ''"
-                        @change="updateField('state_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
+                    <label class="block text-small text-gray-dark">State <span class="text-red-500">*</span></label>
+                    <CustomSelect
+                        :model-value="localData.state_id ?? null"
+                        :options="states"
+                        placeholder="Select State"
                         :disabled="!localData.country_id || isLoadingStates"
-                        class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <option value="">Select State</option>
-                        <option v-for="state in states" :key="state.id" :value="state.id">
-                            {{ state.name }}
-                        </option>
-                    </select>
+                        @update:model-value="(v) => updateField('state_id', v)"
+                    />
                 </div>
             </div>
             <p v-if="localData.latitude != null && localData.longitude != null" class="mt-1 text-xs text-gray-500">

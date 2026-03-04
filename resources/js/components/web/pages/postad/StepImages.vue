@@ -280,7 +280,7 @@ const imageScore = computed(() => {
         </div>
         <!--Add Image Button Mobile-->
         <div v-if="isMobile" class="mt-6">
-            <button @click="triggerUpload" class=" text-small  w-full rounded-md border border-light-purple text-black-light px-4 py-2.5">Add Image</button>
+            <button @click="triggerUpload" class=" text-small text-center  w-full rounded-md border border-light-purple text-black-light px-2 py-2.5">Add Image</button>
         </div>
 
         <div class="mt-8">
