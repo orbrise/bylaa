@@ -377,15 +377,8 @@ const isStepValid = (step: number): boolean => {
         case 6:
             const addressValid = (
                 formData.value.address.trim().length > 0 &&
-                formData.value.city.trim().length > 0 &&
-                formData.value.postalCode.trim().length > 0
+                formData.value.city.trim().length > 0
             );
-            console.log('Step 6 Validation:', {
-                addressValid,
-                address: formData.value.address,
-                city: formData.value.city,
-                postalCode: formData.value.postalCode
-            });
             return addressValid;
         case 7:
             // Review step is always valid if all previous steps are completed

@@ -42,7 +42,7 @@ const calculateScore = computed(() => {
     // 60+: very high (80-100 points)
 
     if (length >= 60) {
-        return 90; // Very high
+        return 100; // Max - bar fully filled at 60+ chars
     } else if (length >= 40) {
         return 70; // High
     } else if (length >= 20) {
@@ -56,27 +56,11 @@ const calculateScore = computed(() => {
     return 0;
 });
 
-// Calculate score for mobile visibility score (should result in "Low" when title is filled)
-// Low = score < 30, so we'll return a score between 20-29 when title has content
-const mobileVisibilityScore = computed(() => {
-    const length = value.value.trim().length;
-
-    if (length === 0) {
-        return 0;
-    } else if (length >= 10) {
-        // Return a score that results in "Low" (between 0-29)
-        // We'll use 25 to ensure it's in the Low range
-        return 25;
-    } else {
-        // Very short title, still Low but lower score
-        return 15;
-    }
-});
 </script>
 
 <template>
     <!-- Ad Visibility Score Mobile -->
-        <AdVisibilityScoreMobile  :score="mobileVisibilityScore" />
+        <AdVisibilityScoreMobile :score="calculateScore" />
 
     <div class="space-y-2 pt-5">
         <div class="flex items-center justify-between">

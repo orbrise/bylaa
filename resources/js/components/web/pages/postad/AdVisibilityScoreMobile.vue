@@ -101,16 +101,20 @@ const visibilityScore = computed(() => {
     return Math.min(100, Math.max(0, score));
 });
 
-// Get score level and text
+// Get score level and text - same logic as AdVisibilityScore.vue
 const scoreLevel = computed(() => {
     const score = visibilityScore.value;
 
-    if (score >= 60) {
-        return { level: 'high', text: 'High', color: '#FF7262' }; // green
-    } else if (score >= 30) {
-        return { level: 'medium', text: 'Medium', color: '#FF7262' }; // amber/yellow
+    if (score >= 80) {
+        return { level: 'good', text: 'Good', color: '#22c55e' }; // green
+    } else if (score >= 60) {
+        return { level: 'high', text: 'High', color: '#3b82f6' }; // blue
+    } else if (score >= 40) {
+        return { level: 'medium', text: 'Medium', color: '#f59e0b' }; // amber
+    } else if (score >= 20) {
+        return { level: 'low', text: 'Low', color: '#eab308' }; // yellow
     } else {
-        return { level: 'low', text: 'Low', color: '#FF7262' }; // red
+        return { level: 'low', text: 'Low', color: '#ef4444' }; // red
     }
 });
 
@@ -142,7 +146,7 @@ const toggleProTip = () => {
                     class="h-full transition-all duration-300 ease-out"
                     :style="{
                         width: `${progressPercentage}%`,
-                        backgroundColor: '#FFBE47' // yellow color
+                        backgroundColor: scoreLevel.color
                     }"
                 ></div>
             </div>

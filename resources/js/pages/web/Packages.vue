@@ -83,12 +83,26 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- Mobile-only Select Button (new line, right-aligned at bottom) -->
+                                <button @click="selectPackage(pkg)"
+                                    class="mt-4 self-end rounded-sm px-3 py-1.5 text-medium font-semibold text-black-light bg-transparent border transition-all hover:bg-gray-50 flex md:hidden items-center justify-center gap-2"
+                                    :style="{ borderColor: pkg.ribbon_color || '#d1d5db' }"
+                                    :disabled="loadingPackageId === pkg.id" :class="{
+                                        'ring-2 ring-brand-500 ring-offset-2': selectedPromotionPackages[pkg.id],
+                                        'cursor-not-allowed opacity-80': loadingPackageId === pkg.id
+                                    }">
+                                    <div v-if="loadingPackageId === pkg.id">
+                                        <ButtonLoader color="#333" style="transform: scale(0.5);" />
+                                    </div>
+                                    <span v-else>{{ selectedPromotionPackages[pkg.id] ? 'Selected' : 'Buy Now' }}</span>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Select Button - Separate from card -->
+                        <!-- Select Button - Separate from card (desktop only) -->
                         <button @click="selectPackage(pkg)"
-                            class="mt-6 w-full rounded-xs py-1.5 text-large text-center font-semibold text-white transition-all hover:opacity-90 relative overflow-hidden flex items-center justify-center min-h-[40px] gap-2"
+                            class="mt-6 w-full rounded-xs py-1.5 text-large text-center font-semibold text-white transition-all hover:opacity-90 relative overflow-hidden hidden md:flex items-center justify-center min-h-[40px] gap-2"
                             :disabled="loadingPackageId === pkg.id" :class="{
                                 'ring-2 ring-brand-500 ring-offset-2': selectedPromotionPackages[pkg.id],
                                 'cursor-not-allowed opacity-80': loadingPackageId === pkg.id

@@ -125,7 +125,7 @@ const handleDeleteAddress = (addressId: number) => {
 const handleNext = () => {
     if (activeTab.value === 'existing' && selectedAddressId.value) {
         emit('next');
-    } else if (activeTab.value === 'new' && form.value.street && form.value.postcode && form.value.city) {
+    } else if (activeTab.value === 'new' && form.value.street && form.value.city) {
         emit('save-new-address', { ...form.value });
     }
 };
@@ -163,7 +163,7 @@ const canProceed = computed(() => {
     if (activeTab.value === 'existing') {
         return selectedAddressId.value !== null;
     } else {
-        return form.value.street && form.value.postcode && form.value.city;
+        return form.value.street && form.value.city;
     }
 });
 
@@ -383,10 +383,10 @@ const getCountryDisplayText = computed(() => {
                         <!-- Postcode -->
                         <div>
                             <Label for="postcode" class="text-sm  text-black-dark mb-1 block">
-                                Postcode<span class="text-red-500 ml-1">*</span>
+                                Postcode
                             </Label>
                             <Input id="postcode" v-model="form.postcode"
-                                @update:model-value="updateField('postcode', $event)" type="text" required
+                                @update:model-value="updateField('postcode', $event)" type="text"
                                 class="w-full rounded-sm  border-gray-normal text-black-dark " placeholder="" />
                             <InputError :message="errors?.postcode" />
                         </div>

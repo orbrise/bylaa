@@ -1,6 +1,7 @@
     <script setup lang="ts">
 import { computed, watch, onMounted, onUnmounted, ref } from 'vue';
 import axios from 'axios';
+import PhoneNumberWithCountryCode from '@/components/web/general/PhoneNumberWithCountryCode.vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import { useRoute } from '@/composables/useRoute';
 import { useSweetAlert } from '@/composables/useSweetAlert';
@@ -179,35 +180,17 @@ const localData = computed({
 // Helper functions to update individual fields and emit immediately
 // These ensure formData is updated immediately when inputs change
 const updatePrice = (value: string) => {
+    // Only allow numbers and one decimal point
+    let filtered = value.replace(/[^\d.]/g, '');
+    const dotIndex = filtered.indexOf('.');
+    if (dotIndex !== -1) {
+        filtered = filtered.slice(0, dotIndex + 1) + filtered.slice(dotIndex + 1).replace(/\./g, '');
+    }
     emit('update:modelValue', {
         ...localData.value,
-        price: value
+        price: filtered
     });
 };
-
-const updatePhoneNumber = (value: string) => {
-    phoneNumberInput.value = value;
-    const fullNumber = selectedCountryCode.value + (value ? ' ' + value : '');
-    emit('update:modelValue', {
-        ...localData.value,
-        phoneNumber: fullNumber.trim()
-    });
-};
-
-const selectCountryCode = (code: string) => {
-    selectedCountryCode.value = code;
-    showCountryDropdown.value = false;
-    // Update phone number with new country code
-    const fullNumber = code + (phoneNumberInput.value ? ' ' + phoneNumberInput.value : '');
-    emit('update:modelValue', {
-        ...localData.value,
-        phoneNumber: fullNumber.trim()
-    });
-};
-
-const selectedCountry = computed(() => {
-    return countryCodes.find(c => c.code === selectedCountryCode.value) || countryCodes[0];
-});
 
 const updateWebsite = (value: string) => {
     emit('update:modelValue', {
@@ -226,16 +209,29 @@ const updateAttribute = (slug: string, value: any) => {
         ...localData.value,
         attributes: newAttributes
     });
-    // Close dropdown after selection
+    // Close dropdown after selection and clear search
     openDropdownSlug.value = null;
+    makeSearchQuery.value = '';
+    modelSearchQuery.value = '';
+    if (slug in selectSearchQueries.value) {
+        selectSearchQueries.value = { ...selectSearchQueries.value, [slug]: '' };
+    }
 };
 
-// Toggle dropdown for mobile
+// Toggle dropdown
 const toggleDropdown = (slug: string) => {
     if (openDropdownSlug.value === slug) {
         openDropdownSlug.value = null;
+        makeSearchQuery.value = '';
+        modelSearchQuery.value = '';
+        if (slug in selectSearchQueries.value) {
+            selectSearchQueries.value = { ...selectSearchQueries.value, [slug]: '' };
+        }
     } else {
         openDropdownSlug.value = slug;
+        if (slug === 'make') makeSearchQuery.value = '';
+        else if (slug === 'model') modelSearchQuery.value = '';
+        else selectSearchQueries.value = { ...selectSearchQueries.value, [slug]: '' };
     }
 };
 
@@ -245,16 +241,16 @@ const handleClickOutside = (event: MouseEvent) => {
     if (!target.closest('.mobile-dropdown-container')) {
         openDropdownSlug.value = null;
     }
-    // Close country code dropdown
-    if (showCountryDropdown.value && countryDropdownRef.value && !countryDropdownRef.value.contains(target)) {
-        showCountryDropdown.value = false;
-        countrySearchQuery.value = '';
-    }
 };
 
 // Car model options (for car category only) - loaded when make is selected
 const carModels = ref<Array<{ id: number; name: string }>>([]);
 const carModelsLoading = ref(false);
+
+// Search queries for dropdowns
+const makeSearchQuery = ref('');
+const modelSearchQuery = ref('');
+const selectSearchQueries = ref<Record<string, string>>({});
 
 // Car make options: from prop or from custom field options (backend sends in field.options for car_make)
 const carMakeOptions = computed(() => {
@@ -264,6 +260,32 @@ const carMakeOptions = computed(() => {
     }
     return props.carCompanies || [];
 });
+
+// Filtered options for search
+const filteredCarMakeOptions = computed(() => {
+    const opts = carMakeOptions.value;
+    const q = makeSearchQuery.value.trim().toLowerCase();
+    if (!q) return opts;
+    return opts.filter((o) => o.name.toLowerCase().includes(q));
+});
+
+const filteredCarModels = computed(() => {
+    const opts = carModels.value;
+    const q = modelSearchQuery.value.trim().toLowerCase();
+    if (!q) return opts;
+    return opts.filter((o) => o.name.toLowerCase().includes(q));
+});
+
+function getFilteredSelectOptions(customField: CustomField): string[] {
+    const opts = (customField.options as string[]) || [];
+    const q = (selectSearchQueries.value[customField.slug] || '').trim().toLowerCase();
+    if (!q) return opts;
+    return opts.filter((o) => String(o).toLowerCase().includes(q));
+}
+
+function setSelectSearch(slug: string, value: string) {
+    selectSearchQueries.value = { ...selectSearchQueries.value, [slug]: value };
+}
 
 // When make changes, fetch car models and clear model value
 watch(() => localData.value.attributes?.make, async (makeName) => {
@@ -413,70 +435,26 @@ onUnmounted(() => {
                         :value="localData.price"
                         @input="updatePrice(($event.target as HTMLInputElement).value)"
                         type="text"
+                        inputmode="decimal"
                         placeholder="Price"
                         required
-                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <!-- Clear 'X' button simulation if needed, but not functional logic requested -->
                 </div>
             </div>
 
              <!-- Phone Number Field -->
              <div class="space-y-1">
-                <label class="block text-small text-gray-dark">Phone number<span class="text-red-500">* </span>  <span class="text-small text-gray-dark text-end">     &nbsp; &nbsp; &nbsp; This phone number will be shown on your ad.</span></label>
-                <div class="relative flex items-center">
-                    <!-- Country Code Selector -->
-                    <div ref="countryDropdownRef" class="relative">
-                        <button
-                            type="button"
-                            @click="showCountryDropdown = !showCountryDropdown"
-                            class="flex items-center gap-1.5 px-2 py-1.5 border border-gray-normal rounded-l-sm bg-white text-black-dark hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                        >
-
-                            <span class="text-sm font-medium">{{ selectedCountry.code }}</span>
-                            <svg class="w-4 h-4 text-gray-normal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-
-                        <!-- Country Dropdown -->
-                        <div
-                            v-if="showCountryDropdown"
-                            class="absolute z-50 mt-1 w-64 max-h-60 overflow-y-auto bg-white border border-gray-normal rounded-sm "
-                        >
-                            <div class="p-2">
-                                <input
-                                    type="text"
-                                    placeholder="Search country..."
-                                    v-model="countrySearchQuery"
-                                    class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500 mb-2"
-                                />
-                            </div>
-                            <div class="max-h-48 overflow-y-auto">
-                                <button
-                                    v-for="country in filteredCountries"
-                                    :key="country.code"
-                                    type="button"
-                                    @click="selectCountryCode(country.code)"
-                                    class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-gray-50 transition-colors"
-                                    :class="{ 'bg-blue-50': country.code === selectedCountryCode }"
-                                >
-                                    <span class="text-lg">{{ country.flag }}</span>
-                                    <span class="flex-1">{{ country.name }}</span>
-                                    <span class="text-gray-600 font-medium">{{ country.code }}</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Phone Number Input -->
-                    <input
-                        :value="phoneNumberInput"
-                        @input="updatePhoneNumber(($event.target as HTMLInputElement).value)"
-                        type="tel"
-                        :placeholder="props.userPhoneNumber ? parsePhoneNumber(props.userPhoneNumber).number : 'Phone number'"
-                        required
-                        class="flex-1 rounded-r-sm border border-gray-normal border-l-0 px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                </div>
+                <label class="block text-small text-gray-dark">
+                    <span class="block md:inline">Phone number<span class="text-red-500">* </span></span>
+                    <span class="block md:inline text-small text-gray-dark mt-1 md:mt-0 md:ml-2">This phone number will be shown on your ad.</span>
+                </label>
+                <PhoneNumberWithCountryCode
+                    :model-value="localData.phoneNumber"
+                    @update:model-value="(v) => emit('update:modelValue', { ...localData, phoneNumber: v })"
+                    placeholder="Phone number"
+                    :user-phone-number="props.userPhoneNumber"
+                />
             </div>
 
 
@@ -495,7 +473,7 @@ onUnmounted(() => {
                             @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
                             type="text" :placeholder="customField.help_text || customField.name"
                             :required="customField.is_required"
-                            class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                            class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                         <!-- Chevron for select-like appearance if needed, otherwise plain input -->
                     </div>
 
@@ -505,20 +483,20 @@ onUnmounted(() => {
                         @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : '')"
                         type="number" :placeholder="customField.help_text || customField.name"
                         :required="customField.is_required"
-                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
 
                     <!-- Date Input -->
                     <input v-else-if="customField.type === 'date'" :value="localData.attributes[customField.slug] || ''"
                         @input="updateAttribute(customField.slug, ($event.target as HTMLInputElement).value)"
                         type="date" :required="customField.is_required"
-                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
 
                     <!-- Car Make (car category only: CarCompany filter) -->
                     <div v-else-if="customField.type === 'car_make'" class="mobile-dropdown-container relative">
                         <div class="relative">
                             <button @click.stop="toggleDropdown(customField.slug)"
                                 type="button"
-                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-4 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-2 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
                                 <span :class="{ 'text-gray-400': !localData.attributes[customField.slug] }">
                                     {{ localData.attributes[customField.slug] || (customField.help_text || `Select ${customField.name}`) }}
                                 </span>
@@ -536,24 +514,35 @@ onUnmounted(() => {
                                 leave-from-class="opacity-100 translate-y-0"
                                 leave-to-class="opacity-0 -translate-y-2">
                                 <div v-if="openDropdownSlug === customField.slug"
-                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-y-auto">
-                                    <button
-                                        v-if="customField.help_text || `Select ${customField.name}`"
-                                        @click.stop="updateAttribute(customField.slug, '')"
-                                        type="button"
-                                        class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
-                                        :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
-                                        {{ customField.help_text || `Select ${customField.name}` }}
-                                    </button>
-                                    <button
-                                        v-for="opt in carMakeOptions"
-                                        :key="opt.id"
-                                        @click.stop="updateAttribute(customField.slug, opt.name)"
-                                        type="button"
-                                        class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
-                                        :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === opt.name }">
-                                        {{ opt.name }}
-                                    </button>
+                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-hidden flex flex-col">
+                                    <div class="p-2 border-b border-gray-100 shrink-0">
+                                        <input
+                                            v-model="makeSearchQuery"
+                                            type="text"
+                                            placeholder="Search make..."
+                                            class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            @click.stop
+                                        />
+                                    </div>
+                                    <div class="overflow-y-auto max-h-48">
+                                        <button
+                                            v-if="customField.help_text || `Select ${customField.name}`"
+                                            @click.stop="updateAttribute(customField.slug, '')"
+                                            type="button"
+                                            class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
+                                            :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
+                                            {{ customField.help_text || `Select ${customField.name}` }}
+                                        </button>
+                                        <button
+                                            v-for="opt in filteredCarMakeOptions"
+                                            :key="opt.id"
+                                            @click.stop="updateAttribute(customField.slug, opt.name)"
+                                            type="button"
+                                            class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
+                                            :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === opt.name }">
+                                            {{ opt.name }}
+                                        </button>
+                                    </div>
                                 </div>
                             </Transition>
                         </div>
@@ -583,24 +572,35 @@ onUnmounted(() => {
                                 leave-from-class="opacity-100 translate-y-0"
                                 leave-to-class="opacity-0 -translate-y-2">
                                 <div v-if="openDropdownSlug === customField.slug"
-                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-y-auto">
-                                    <button
-                                        v-if="customField.help_text || customField.name"
-                                        @click.stop="updateAttribute(customField.slug, '')"
-                                        type="button"
-                                        class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
-                                        :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
-                                        {{ customField.help_text || `Select ${customField.name}` }}
-                                    </button>
-                                    <button
-                                        v-for="opt in carModels"
-                                        :key="opt.id"
-                                        @click.stop="updateAttribute(customField.slug, opt.name)"
-                                        type="button"
-                                        class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
-                                        :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === opt.name }">
-                                        {{ opt.name }}
-                                    </button>
+                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-hidden flex flex-col">
+                                    <div class="p-2 border-b border-gray-100 shrink-0">
+                                        <input
+                                            v-model="modelSearchQuery"
+                                            type="text"
+                                            placeholder="Search model..."
+                                            class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            @click.stop
+                                        />
+                                    </div>
+                                    <div class="overflow-y-auto max-h-48">
+                                        <button
+                                            v-if="customField.help_text || customField.name"
+                                            @click.stop="updateAttribute(customField.slug, '')"
+                                            type="button"
+                                            class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
+                                            :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
+                                            {{ customField.help_text || `Select ${customField.name}` }}
+                                        </button>
+                                        <button
+                                            v-for="opt in filteredCarModels"
+                                            :key="opt.id"
+                                            @click.stop="updateAttribute(customField.slug, opt.name)"
+                                            type="button"
+                                            class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
+                                            :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === opt.name }">
+                                            {{ opt.name }}
+                                        </button>
+                                    </div>
                                 </div>
                             </Transition>
                         </div>
@@ -612,7 +612,7 @@ onUnmounted(() => {
                         <div class="relative">
                             <button @click.stop="toggleDropdown(customField.slug)"
                                 type="button"
-                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-4 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                class="w-full flex items-center justify-between rounded-sm border border-gray-normal bg-white px-2 py-1 text-left text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
                                 <span :class="{ 'text-gray-400': !localData.attributes[customField.slug] }">
                                     {{ localData.attributes[customField.slug] || (customField.help_text || `Select ${customField.name}`) }}
                                 </span>
@@ -634,24 +634,36 @@ onUnmounted(() => {
                                 leave-to-class="opacity-0 -translate-y-2"
                             >
                                 <div v-if="openDropdownSlug === customField.slug"
-                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-y-auto">
-                                    <button
-                                        v-if="customField.help_text || `Select ${customField.name}`"
-                                        @click.stop="updateAttribute(customField.slug, '')"
-                                        type="button"
-                                        class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
-                                        :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
-                                        {{ customField.help_text || `Select ${customField.name}` }}
-                                    </button>
-                                    <button
-                                        v-for="option in (customField.options as string[])"
-                                        :key="String(option)"
-                                        @click.stop="updateAttribute(customField.slug, option)"
-                                        type="button"
-                                        class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
-                                        :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === option }">
-                                        {{ option }}
-                                    </button>
+                                    class="absolute top-full left-0 right-0 mt-1 w-full bg-white border border-gray-normal rounded-sm shadow-lg z-50 max-h-60 overflow-hidden flex flex-col">
+                                    <div class="p-2 border-b border-gray-100 shrink-0">
+                                        <input
+                                            :value="(selectSearchQueries[customField.slug] ?? '')"
+                                            @input="setSelectSearch(customField.slug, ($event.target as HTMLInputElement).value)"
+                                            type="text"
+                                            :placeholder="`Search ${customField.name}...`"
+                                            class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            @click.stop
+                                        />
+                                    </div>
+                                    <div class="overflow-y-auto max-h-48">
+                                        <button
+                                            v-if="customField.help_text || `Select ${customField.name}`"
+                                            @click.stop="updateAttribute(customField.slug, '')"
+                                            type="button"
+                                            class="w-full text-left px-4 py-2 text-small text-gray-500 hover:bg-gray-50 transition-colors"
+                                            :class="{ 'bg-gray-50': !localData.attributes[customField.slug] }">
+                                            {{ customField.help_text || `Select ${customField.name}` }}
+                                        </button>
+                                        <button
+                                            v-for="option in getFilteredSelectOptions(customField)"
+                                            :key="String(option)"
+                                            @click.stop="updateAttribute(customField.slug, option)"
+                                            type="button"
+                                            class="w-full text-left px-4 py-2 text-small text-black-dark hover:bg-gray-50 transition-colors"
+                                            :class="{ 'bg-gray-50 font-medium': localData.attributes[customField.slug] === option }">
+                                            {{ option }}
+                                        </button>
+                                    </div>
                                 </div>
                             </Transition>
                         </div>
@@ -683,7 +695,7 @@ onUnmounted(() => {
                         @input="updateWebsite(($event.target as HTMLInputElement).value)"
                         type="url"
                         placeholder="Website"
-                        class="w-full rounded-sm border border-gray-normal px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        class="w-full rounded-sm border border-gray-normal px-2 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                     <button v-if="localData.website" @click="updateWebsite('')"
                         class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

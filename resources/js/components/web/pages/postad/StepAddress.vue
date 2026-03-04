@@ -484,7 +484,7 @@ onUnmounted(() => {
                         ref="addressSearchInput"
                         autocomplete="off"
                         placeholder="Search address (postcode & city auto-fill)"
-                        class="w-full rounded-sm border border-gray-300 px-4 py-1  text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                        class="w-full rounded-sm border border-gray-300 px-2 py-1  text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                     />
 
                 </div>
@@ -499,7 +499,7 @@ onUnmounted(() => {
                     @input="updateField('city', ($event.target as HTMLInputElement).value)"
                     type="text"
                     placeholder="Auto-filled or enter manually"
-                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                    class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                 />
             </div>
             <div>
@@ -509,7 +509,7 @@ onUnmounted(() => {
                     @input="updateField('postalCode', ($event.target as HTMLInputElement).value)"
                     type="text"
                     placeholder="Auto-filled or enter manually"
-                    class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                    class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                 />
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -518,7 +518,7 @@ onUnmounted(() => {
                     <select
                         :value="localData.country_id ?? ''"
                         @change="updateField('country_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
-                        class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                        class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                     >
                         <option value="">Select Country</option>
                         <option v-for="country in props.countries" :key="country.id" :value="country.id">
@@ -532,7 +532,7 @@ onUnmounted(() => {
                         :value="localData.state_id ?? ''"
                         @change="updateField('state_id', ($event.target as HTMLSelectElement).value ? Number(($event.target as HTMLSelectElement).value) : null)"
                         :disabled="!localData.country_id || isLoadingStates"
-                        class="mt-1 w-full rounded-sm border border-gray-300 px-4 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="mt-1 w-full rounded-sm border border-gray-300 px-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <option value="">Select State</option>
                         <option v-for="state in states" :key="state.id" :value="state.id">

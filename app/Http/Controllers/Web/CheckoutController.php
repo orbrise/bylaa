@@ -194,7 +194,7 @@ class CheckoutController extends Controller
     {
         $validated = $request->validate([
             'street' => 'required|string|max:255',
-            'postcode' => 'required|string|max:50',
+            'postcode' => 'nullable|string|max:50',
             'city' => 'required|string|max:100',
             'country' => 'required|string|max:100',
             'emirate' => 'nullable|string|max:100',
