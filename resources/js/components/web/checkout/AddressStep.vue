@@ -285,10 +285,10 @@ const getCountryDisplayText = computed(() => {
                     <div v-if="existingAddresses.length > 0" class="space-y-4 mb-12">
                         <div v-for="address in existingAddresses" :key="address.id"
                             @click="selectExistingAddress(address)" :class="[
-                                'relative border-2 rounded-lg transition-all cursor-pointer bg-light-blue/20',
+                                'relative rounded-lg transition-all cursor-pointer bg-light-blue/20',
                                 selectedAddressId === address.id
-                                    ? 'border-blue-500'
-                                    : 'border-gray-200'
+                                    ? 'ring-2 ring-blue-500 border-2 border-transparent'
+                                    : 'border-2 border-gray-200'
                             ]">
                             <!-- Note: bg-light-blue/20 is a guess, if not present I might need to check app.css or use a known one. Reference image background looks very light gray/blue/white.
                               Actually reference shows bg-[#F9FBFC] or similar. Let's stick to border and standard bg for now unless specified.
@@ -520,3 +520,15 @@ const getCountryDisplayText = computed(() => {
         </div>
     </div>
 </template>
+
+<style scoped>
+/* Remove autofill/suggestion background from input fields */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px white inset !important;
+    box-shadow: 0 0 0 30px white inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+</style>

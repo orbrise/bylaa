@@ -157,9 +157,11 @@ const handleBack = (event: MouseEvent) => {
                 <button v-if="showBackButton" @click="handleBack" type="button"
                     class="flex h-10 w-10 shrink-0 items-center justify-center p-0 text-gray-700 hover:text-gray-900 transition-colors"
                     aria-label="Go back">
-                    <svg class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M0.318083 6.22234L6.46383 -1.34296e-07L8 1.55531L2.62233 7L8 12.4447L6.46383 14L0.318082 7.77766C0.114414 7.57139 -3.67213e-07 7.29166 -3.41715e-07 7C-3.16217e-07 6.70834 0.114414 6.42861 0.318083 6.22234Z"
+                        fill="currentColor" />
+                </svg>
                 </button>
             </div>
 

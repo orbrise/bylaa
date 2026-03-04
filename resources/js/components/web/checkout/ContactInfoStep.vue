@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/default/InputError.vue';
@@ -84,11 +84,23 @@ const toggleEmirateDropdown = () => {
     }
 };
 
+const countryDropdownOpenAbove = ref(false);
+
 const toggleCountryDropdown = () => {
     countryDropdownOpen.value = !countryDropdownOpen.value;
     if (countryDropdownOpen.value) {
         emirateDropdownOpen.value = false;
+        nextTick(() => updateCountryDropdownPosition());
     }
+};
+
+const updateCountryDropdownPosition = () => {
+    const trigger = countryDropdownRef.value?.querySelector('button');
+    if (!trigger) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
+    const maxDropdownHeight = 240; // max-h-60
+    countryDropdownOpenAbove.value = spaceBelow < maxDropdownHeight;
 };
 
 const selectEmirate = (emirateName: string) => {
@@ -133,7 +145,7 @@ const getCountryDisplayText = computed(() => {
     <div class="md:max-w-[65%] mx-auto bg-white mt-3">
         <!-- <h2 class="text-2xl font-semibold text-gray-900 mb-6">Contact & Address Information</h2> -->
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-10 md:pb-0 ">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:pb-0 ">
             <!-- Left Column -->
             <div class="space-y-4">
                 <!-- Company Name -->
@@ -245,34 +257,38 @@ const getCountryDisplayText = computed(() => {
                 </div>
 
                 <!-- Country -->
-                <div class="relative" ref="countryDropdownRef">
-                    <Label for="country" class="text-sm  text-black-dark mb-1 block">
+                <div ref="countryDropdownRef">
+                    <Label for="country" class="text-sm text-black-dark mb-1 block">
                         Country
                     </Label>
-                    <button
-                        type="button"
-                        @click="toggleCountryDropdown"
-                        class="w-full h-10  rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
-                        :class="{ 'ring-1 ring-black-500/50': countryDropdownOpen }">
-                        <span>{{ getCountryDisplayText }}</span>
-                        <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
-                            :class="{ 'rotate-180': countryDropdownOpen }" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <!-- Dropdown Options -->
-                    <div v-if="countryDropdownOpen"
-                        class="absolute z-50 w-full mt-1 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto">
+                    <div class="relative">
                         <button
-                            v-for="country in countries"
-                            :key="country.id"
                             type="button"
-                            @click="selectCountry(country.name)"
-                            class="w-full px-3 py-2 text-left text-sm text-black-dark hover:bg-gray-50 transition-colors"
-                            :class="{ 'bg-gray-50': form.country === country.name }">
-                            {{ country.name }}
+                            @click="toggleCountryDropdown"
+                            class="w-full h-10 rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
+                            :class="{ 'ring-1 ring-black-500/50': countryDropdownOpen }">
+                            <span>{{ getCountryDisplayText }}</span>
+                            <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
+                                :class="{ 'rotate-180': countryDropdownOpen }" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
                         </button>
+                        <!-- Dropdown Options (opens above when no space below, positioned just above input) -->
+                        <div v-if="countryDropdownOpen"
+                            data-country-dropdown
+                            class="absolute left-0 right-0 z-50 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto"
+                            :class="countryDropdownOpenAbove ? 'bottom-full mb-0.5' : 'top-full mt-1'">
+                            <button
+                                v-for="country in countries"
+                                :key="country.id"
+                                type="button"
+                                @click="selectCountry(country.name)"
+                                class="w-full px-3 py-2 text-left text-sm text-black-dark hover:bg-gray-50 transition-colors"
+                                :class="{ 'bg-gray-50': form.country === country.name }">
+                                {{ country.name }}
+                            </button>
+                        </div>
                     </div>
                     <InputError :message="errors?.country" />
                 </div>
@@ -293,3 +309,15 @@ const getCountryDisplayText = computed(() => {
         </div>
     </div>
 </template>
+
+<style scoped>
+/* Remove autofill/suggestion background from input fields */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px white inset !important;
+    box-shadow: 0 0 0 30px white inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+</style>
