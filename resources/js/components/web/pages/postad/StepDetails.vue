@@ -335,9 +335,11 @@ const validateRequiredFields = (): boolean => {
         missingFields.push('Phone number');
     }
 
-    // Check required custom fields
+    // Check required custom fields: make is required, model is not required
     if (props.customFields && props.customFields.length > 0) {
-        const requiredFields = props.customFields.filter(field => field.is_required);
+        const requiredFields = props.customFields.filter(field =>
+            field.slug === 'make' || (field.is_required && field.slug !== 'model')
+        );
 
         requiredFields.forEach(customField => {
             const value = localData.value.attributes[customField.slug];
@@ -467,7 +469,7 @@ onUnmounted(() => {
                 <div v-for="customField in customFields" :key="`${customField.slug}-${customField.id}`" class="space-y-1">
                     <label class="block text-small text-gray-dark">
                         {{ customField.name }}
-                        <span v-if="customField.is_required" class="text-red-500">*</span>
+                        <span v-if="customField.slug === 'make' || (customField.is_required && customField.slug !== 'model')" class="text-red-500">*</span>
                     </label>
 
                     <!-- Text Input -->

@@ -30,7 +30,8 @@ const selectRef = ref<HTMLElement | null>(null);
 
 const selectedLabel = computed(() => {
     if (props.modelValue == null) return null;
-    const opt = props.options.find((o) => o.id === props.modelValue);
+    const val = Number(props.modelValue);
+    const opt = props.options.find((o) => Number(o.id) === val);
     return opt?.name ?? null;
 });
 
@@ -40,7 +41,8 @@ const toggleDropdown = () => {
 };
 
 const selectOption = (option: Option) => {
-    emit('update:modelValue', option.id);
+    const id = typeof option.id === 'number' ? option.id : Number(option.id);
+    emit('update:modelValue', Number.isNaN(id) ? null : id);
     isOpen.value = false;
 };
 
@@ -114,7 +116,7 @@ onBeforeUnmount(() => {
                         :key="option.id"
                         @click="selectOption(option)"
                         class="cursor-pointer px-2 py-1.5 text-black-dark hover:bg-gray-100"
-                        :class="{ 'bg-blue-50 text-blue-600': modelValue === option.id }"
+                        :class="{ 'bg-blue-50 text-blue-600': Number(modelValue) === Number(option.id) }"
                         role="option"
                     >
                         {{ option.name }}

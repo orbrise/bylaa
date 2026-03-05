@@ -12,18 +12,8 @@ const user = computed(() => page.props.auth?.user);
 const userName = computed(() => user.value?.name || 'User');
 const userEmail = computed(() => user.value?.email || '');
 
-// Profile image: use profile_image_url from backend, or build from profile_image path
-const profileImageUrl = computed(() => {
-    const u = user.value as { profile_image_url?: string; profile_image?: string } | undefined;
-    if (!u) return null;
-    if (u.profile_image_url) return u.profile_image_url;
-    if (u.profile_image) {
-        const path = u.profile_image.replace(/^\//, '');
-        const origin = typeof window !== 'undefined' ? window.location.origin : '';
-        return `${origin}/storage/${path}`;
-    }
-    return null;
-});
+// Profile image URL comes from server (HandleInertiaRequests + User.profile_image_url)
+const profileImageUrl = computed(() => (user.value as { profile_image_url?: string } | undefined)?.profile_image_url ?? null);
 
 // Subscription data
 const activeSubscription = computed(() => user.value?.active_subscription);

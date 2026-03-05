@@ -52,8 +52,13 @@ const street = ref(props.address?.street || '');
 const postcode = ref(props.address?.postcode || '');
 const city = ref(props.address?.city || '');
 const website = ref(props.address?.website || '');
-const countryId = ref<number | null>(props.address?.country_id || props.defaultCountryId || null);
-const stateId = ref<number | null>(props.address?.state_id || null);
+const toId = (v: unknown): number | null => {
+    if (v == null) return null;
+    const n = Number(v);
+    return Number.isNaN(n) ? null : n;
+};
+const countryId = ref<number | null>(toId(props.address?.country_id ?? props.defaultCountryId));
+const stateId = ref<number | null>(toId(props.address?.state_id));
 const phoneNumber = ref(props.address?.phone_number || '');
 const latitude = ref<number | null>(
     props.address?.latitude != null ? Number(props.address.latitude) : null
@@ -319,15 +324,15 @@ const loadStates = async (countryIdValue: number) => {
     }
 };
 
-// Watch for prop changes
+// Watch for prop changes (sync from server after save/reload)
 watch(() => props.address, (newAddress) => {
     if (newAddress) {
         street.value = newAddress.street || '';
         postcode.value = newAddress.postcode || '';
         city.value = newAddress.city || '';
         website.value = newAddress.website || '';
-        countryId.value = newAddress.country_id || props.defaultCountryId || null;
-        stateId.value = newAddress.state_id || null;
+        countryId.value = toId(newAddress.country_id ?? props.defaultCountryId);
+        stateId.value = toId(newAddress.state_id);
         phoneNumber.value = newAddress.phone_number || '';
         latitude.value = newAddress.latitude != null ? Number(newAddress.latitude) : null;
         longitude.value = newAddress.longitude != null ? Number(newAddress.longitude) : null;
@@ -341,7 +346,7 @@ watch(countryId, async (newCountryId, oldCountryId) => {
         await loadStates(newCountryId);
         // Only reset state if: not filling from API AND (country actually changed OR current state is not in new states)
         if (!isFillingFromApi.value && newCountryId !== oldCountryId) {
-            const isStateValid = currentStateId && states.value.some(s => s.id === currentStateId);
+            const isStateValid = currentStateId && states.value.some(s => Number(s.id) === Number(currentStateId));
             if (!isStateValid) {
                 stateId.value = null;
             }
@@ -367,12 +372,12 @@ onUnmounted(() => {
     autocompleteInstance = null;
 });
 
-// Options for CustomSelect (expects { id, name })
+// Options for CustomSelect (expects { id, name }) - ensure numeric ids
 const countryOptions = computed(() =>
-    (props.countries || []).map((c) => ({ id: c.id, name: c.name }))
+    (props.countries || []).map((c) => ({ id: Number(c.id), name: c.name }))
 );
 const stateOptions = computed(() =>
-    states.value.map((s) => ({ id: s.id, name: s.name }))
+    states.value.map((s) => ({ id: Number(s.id), name: s.name }))
 );
 
 // Use browser geolocation + reverse geocode to fill form
@@ -544,8 +549,8 @@ const saveAddress = async () => {
             postcode: postcode.value,
             city: city.value,
             website: website.value,
-            country_id: countryId.value,
-            state_id: stateId.value,
+            country_id: countryId.value != null ? toId(countryId.value) : null,
+            state_id: stateId.value != null ? toId(stateId.value) : null,
             phone_number: phoneNumber.value,
             latitude: latitude.value,
             longitude: longitude.value,

@@ -21,28 +21,11 @@ const props = withDefaults(defineProps<Props>(), {
 const profilePhoto = ref<File | null>(null);
 const isUploadingPhoto = ref(false);
 
-// Helper function to get image URL
-const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) {
-        return '';
-    }
-    // If it's already a full URL (starts with http:// or https://), use it directly
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-        return imagePath;
-    }
-    // If it starts with /storage/, use it as is
-    if (imagePath.startsWith('/storage/')) {
-        return imagePath;
-    }
-    // Otherwise, prepend /storage/
-    return `/storage/${imagePath}`;
-};
+// Profile image URL comes from backend (controller) - use as-is
+const profilePhotoPreview = ref(props.profileImage || '');
 
-const profilePhotoPreview = ref(getImageUrl(props.profileImage));
-
-// Load initial profile image and watch for changes
 watch(() => props.profileImage, (newImage) => {
-    profilePhotoPreview.value = getImageUrl(newImage);
+    profilePhotoPreview.value = newImage || '';
 }, { immediate: true, deep: true });
 
 const validateImage = (file: File): string | null => {
@@ -61,38 +44,7 @@ const validateImage = (file: File): string | null => {
     return null;
 };
 
-const validateImageDimensions = (file: File): Promise<string | null> => {
-    return new Promise((resolve) => {
-        // Skip dimension validation for SVG files
-        if (file.type === 'image/svg+xml' || file.type === 'image/svg') {
-            resolve(null);
-            return;
-        }
-
-        const img = new Image();
-        const objectUrl = URL.createObjectURL(file);
-
-        img.onload = () => {
-            URL.revokeObjectURL(objectUrl);
-
-            // Validate dimensions (max 500x500)
-            if (img.width > 500 || img.height > 500) {
-                resolve('Image dimensions must not exceed 500x500 pixels.');
-            } else {
-                resolve(null);
-            }
-        };
-
-        img.onerror = () => {
-            URL.revokeObjectURL(objectUrl);
-            resolve('Failed to load image. Please try another file.');
-        };
-
-        img.src = objectUrl;
-    });
-};
-
-const handlePhotoChange = async (event: Event) => {
+const handlePhotoChange = (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (!target.files || !target.files[0]) {
         return;
@@ -100,22 +52,12 @@ const handlePhotoChange = async (event: Event) => {
 
     const file = target.files[0];
 
-    // Validate file type and size
+    // Validate file type and size (max 1MB)
     const validationError = validateImage(file);
     if (validationError) {
         toast(validationError, 'error');
         target.value = ''; // Reset input
         return;
-    }
-
-    // Validate dimensions (skip for SVG)
-    if (file.type !== 'image/svg+xml') {
-        const dimensionError = await validateImageDimensions(file);
-        if (dimensionError) {
-            toast(dimensionError, 'error');
-            target.value = ''; // Reset input
-            return;
-        }
     }
 
     // Set file and preview
@@ -127,7 +69,7 @@ const handlePhotoChange = async (event: Event) => {
     reader.readAsDataURL(file);
 
     // Auto-upload the image
-    await uploadProfileImage();
+    uploadProfileImage();
 };
 
 const uploadProfileImage = async () => {
@@ -151,19 +93,12 @@ const uploadProfileImage = async () => {
         if (response.data?.success) {
             toast(response.data.message || 'Profile image uploaded successfully', 'success');
 
-            // Update preview with the new image URL from response
+            // Update preview with URL from controller (full URL)
             if (response.data?.profile_image) {
                 profilePhotoPreview.value = response.data.profile_image;
-            } else if (response.data?.image_url) {
-                profilePhotoPreview.value = response.data.image_url;
             }
 
-            // Small delay to ensure database update is complete, then reload (including profile completion)
-            setTimeout(() => {
-                router.reload({
-                    only: ['user', 'profileCompletion'],
-                });
-            }, 100);
+            router.reload({ only: ['user', 'profileCompletion'] });
         } else {
             toast('Failed to upload profile image', 'error');
         }
@@ -179,7 +114,7 @@ const uploadProfileImage = async () => {
         toast(errorMessage, 'error');
 
         // Reset preview on error using the helper function
-        profilePhotoPreview.value = getImageUrl(props.profileImage);
+        profilePhotoPreview.value = props.profileImage || '';
     } finally {
         isUploadingPhoto.value = false;
     }

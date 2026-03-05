@@ -507,7 +507,7 @@ class MyAccountController extends Controller
                     'form_of_address' => $user->form_of_address,
                     'birthday' => $user->birthday,
                     'company_name' => $user->company_name,
-                    'profile_image' => $user->profile_image ? asset('storage/' . $user->profile_image) : null,
+                    'profile_image' => $user->profile_image_url,
                     'about' => $user->about,
                     'imprint' => $user->imprint,
                     'display_european_dispute' => $user->display_european_dispute,
@@ -561,7 +561,7 @@ class MyAccountController extends Controller
                         'form_of_address' => $user->form_of_address,
                         'birthday' => $user->birthday,
                         'company_name' => $user->company_name,
-                        'profile_image' => $user->profile_image ? asset('storage/' . $user->profile_image) : null,
+                        'profile_image' => $user->profile_image_url,
                         'about' => $user->about,
                         'imprint' => $user->imprint,
                         'display_european_dispute' => $user->display_european_dispute,
@@ -677,26 +677,22 @@ class MyAccountController extends Controller
     {
         try {
             $validated = $request->validate([
-                'profile_image' => 'required|image|mimes:jpeg,png,webp,svg|max:10240', // 10MB max
+                'profile_image' => 'required|image|mimes:jpeg,jpg,png,webp,svg|max:10240', // 10MB max
             ]);
 
-            $imageUrl = $this->customerService->uploadProfileImage($request->file('profile_image'));
+            $this->customerService->uploadProfileImage($request->file('profile_image'));
 
-            // Get updated user data
             $user = Auth::user()->fresh();
-            $profileImagePath = $user->profile_image ? asset('storage/' . $user->profile_image) : null;
 
-            // Return JSON response for axios requests
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Profile image uploaded successfully.',
-                    'image_url' => $imageUrl,
-                    'profile_image' => $profileImagePath,
+                    'profile_image' => $user->profile_image_url,
                 ]);
             }
 
-            return back()->with('success', 'Profile image uploaded successfully.')->with('image_url', $imageUrl);
+            return back()->with('success', 'Profile image uploaded successfully.');
         } catch (\Exception $e) {
             Log::error('Error uploading profile image: ' . $e->getMessage());
 
@@ -731,11 +727,28 @@ class MyAccountController extends Controller
                 'longitude' => 'nullable|numeric',
             ]);
 
-            $this->customerService->saveAddress($validated);
+            $this->customerService->saveAddress([
+                ...$validated,
+                'country_id' => isset($validated['country_id']) ? (int) $validated['country_id'] : null,
+                'state_id' => isset($validated['state_id']) ? (int) $validated['state_id'] : null,
+            ]);
+
+            if ($request->expectsJson() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Address saved successfully.',
+                ], 200);
+            }
 
             return back()->with('success', 'Address saved successfully.');
         } catch (\Exception $e) {
             Log::error('Error saving address: ' . $e->getMessage());
+            if ($request->expectsJson() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }

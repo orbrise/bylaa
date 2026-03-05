@@ -103,9 +103,10 @@ class CustomerService
     {
         $user = Auth::user();
         
-        // Validate file type
-        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg', 'image/svg+xml'];
-        if (!in_array($file->getMimeType(), $allowedMimes)) {
+        // Validate file type (include image/jpg - some browsers send this)
+        $allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg', 'image/svg+xml'];
+        $mime = $file->getMimeType();
+        if (!in_array($mime, $allowedMimes)) {
             throw new \Exception('Invalid file type. Only JPG, PNG, WebP, and SVG are allowed.');
         }
         
@@ -114,22 +115,19 @@ class CustomerService
             throw new \Exception('File size exceeds maximum allowed size of 1MB.');
         }
         
-        // Generate unique filename
-        $filename = 'profile_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $path = 'profiles/' . $filename;
-        
-        // Store image (resizing will be handled by frontend or a separate image processing service)
-        // For now, we'll store the original and validate dimensions on upload
-        // Skip dimension validation for SVG files as they are vector-based
-        $isSvg = in_array($file->getMimeType(), ['image/svg', 'image/svg+xml']);
-        if (!$isSvg) {
-            $imageInfo = getimagesize($file->getRealPath());
-            if ($imageInfo && ($imageInfo[0] > 500 || $imageInfo[1] > 500)) {
-                throw new \Exception('Image dimensions must not exceed 500x500 pixels.');
-            }
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        if ($ext === 'jpeg' || in_array($mime, ['image/jpeg', 'image/jpg'])) {
+            $ext = 'jpg';
+        } elseif (in_array($mime, ['image/svg', 'image/svg+xml'])) {
+            $ext = 'svg';
         }
+        $filename = 'profile_' . $user->id . '_' . time() . '.' . $ext;
         
-        Storage::disk('public')->putFileAs('profiles', $file, $filename);
+        // Use storeAs on UploadedFile (Laravel's recommended way)
+        $path = $file->storeAs('profiles', $filename, 'public');
+        if ($path === false) {
+            throw new \Exception('Failed to save profile image. Check storage permissions: storage/app/public/profiles');
+        }
         
         // Delete old profile image if exists
         if ($user->profile_image) {

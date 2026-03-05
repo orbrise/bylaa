@@ -202,7 +202,9 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $user,
+                'user' => $user ? array_merge($user->toArray(), [
+                    'profile_image_url' => $user->profile_image_url,
+                ]) : null,
                 'admin' => $request->user('admin'),
                 'isPremium' => $user && $user instanceof \App\Models\User
                     && $user->activeSubscription
