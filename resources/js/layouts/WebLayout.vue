@@ -172,7 +172,7 @@ const handleNavigate = (tab: string) => {
                     />
                     <!-- Panel -->
                     <div
-                        class="profile-panel-content relative ml-auto w-[min(100%,28rem)] sm:max-w-md h-full min-h-dvh bg-white shadow-xl overflow-hidden flex flex-col"
+                        class="profile-panel-content relative w-full h-full min-h-dvh bg-white shadow-xl overflow-hidden flex flex-col"
                         @click.stop
                     >
                         <Profile :as-panel="true" @close="closeProfilePanel" />

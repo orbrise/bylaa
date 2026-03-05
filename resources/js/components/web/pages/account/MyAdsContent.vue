@@ -332,7 +332,7 @@ const walletActions = [
 
         <!-- Navigation Tabs -->
         <div class="border-b border-gray-200 overflow-x-auto">
-            <nav class="flex gap-8 min-w-max">
+            <nav class="flex gap-5 min-w-max">
                 <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id"
                     class=" py-3   text-small border-b-2 transition-colors" :class="activeTab === tab.id
                         ? 'border-orange text-orange'
@@ -344,7 +344,7 @@ const walletActions = [
         </div>
 
         <!-- Search and Sort Bar -->
-        <div class="flex items-center justify-between  md:gap-4 pb-2 md:pb-5">
+        <div class="flex items-center justify-between  md:gap-4  ">
             <div class="text-black-dark text-small">
                 {{ adsCountLabel.count }} {{ adsCountLabel.label }}
             </div>
@@ -364,15 +364,15 @@ const walletActions = [
                 <div class="relative inline-block" data-sort-button>
                     <button
                         @click.stop="toggleSortDropdown"
-                        class="flex items-center space-x-2 px-2 md:px-4 py-2 bg-[#7B7BFF] md:bg-[#237CCA] rounded-sm transition-colors hover:opacity-90 w-full">
-                        <span class="text-small text-white whitespace-nowrap flex-1 text-left">
+                        class="flex items-center space-x-2 px-2  md:px-4 py-2 border border-gray-normal md:border-none bg-white md:bg-[#237CCA] rounded-sm transition-colors hover:opacity-90 w-full">
+                        <span class="text-small text-gray-600 md:text-white whitespace-nowrap flex-1 text-left">
                             {{ currentSortLabel }}
                         </span>
-                        <svg width="15" height="15" viewBox="0 0 20 17" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        <svg  width="15" height="15" viewBox="0 0 20 17" fill="none" xmlns="http://www.w3.org/2000/svg"
                             :class="{ 'rotate-180': showSortDropdown }"
-                            class="transition-transform shrink-0">
+                            class="transition-transform shrink-0 text-gray-600 md:text-white">
                             <path d="M17 0V12H20L16 17L12 12H15V0H17ZM9 14V16H0V14H9ZM11 7V9H0V7H11ZM11 0V2H0V0H11Z"
-                                fill="white" />
+                                fill="currentColor" />
                         </svg>
                     </button>
 

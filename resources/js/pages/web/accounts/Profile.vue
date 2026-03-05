@@ -76,9 +76,9 @@ const handleBack = () => {
 
 <template>
     <!-- Panel mode: render content only, full height, no WebLayout -->
-    <div v-if="asPanel" class="flex flex-col h-full bg-white px-4">
+    <div v-if="asPanel" class="flex flex-col w-full h-full bg-white px-4">
         <!-- Back Button - Top Left -->
-        <div class="shrink-0 pt-4 ">
+        <div class="shrink-0 pt-3 ">
             <button
                 @click="handleBack"
                 class="text-black-dark transition-colors"

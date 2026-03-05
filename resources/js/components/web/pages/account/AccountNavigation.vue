@@ -137,12 +137,12 @@ const formattedWalletBalance = computed(() => {
 
 <template>
     <div class="bg-white rounded-lg  md:border border-gray-200 overflow-hidden">
-        <nav class="pt-2">
+        <nav class="pt-1 md:pt-2">
             <template v-for="item in menuItems" :key="item.href">
                 <component :is="item.title === 'Messages' ? 'button' : Link"
                     :href="item.title === 'Messages' ? undefined : item.href"
                     @click="handleItemClick(item)"
-                    class="w-full flex gap-2 items-center transition-colors justify-between  md:px-4 py-2 text-left group hover:text-orange cursor-pointer"
+                    class="w-full flex gap-2 items-center transition-colors justify-between  md:px-4 py-1.5 md:py-2 text-left group hover:text-orange cursor-pointer"
                     :class="isActive(item.href)
                         ? 'text-orange'
                         : 'text-black-light'

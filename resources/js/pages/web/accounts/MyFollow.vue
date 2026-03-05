@@ -161,7 +161,7 @@ function avatarUrl(user: FollowUser): string {
                             <p class="mt-1 text-small text-gray-400">Follow sellers from their ad or profile page.</p>
                         </div>
                         <ul v-else class="space-y-3">
-                            <li v-for="user in followingList" :key="user.id" class="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white p-4">
+                            <li v-for="user in followingList" :key="user.id" class="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white px-2 py-4">
                                 <div class="flex items-center gap-3 min-w-0">
                                     <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                                     <div class="min-w-0">
