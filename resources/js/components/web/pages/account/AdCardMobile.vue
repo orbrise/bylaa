@@ -39,6 +39,13 @@ const canShowPremiumFeatures = computed(() => {
         !activePackage.value;
 });
 
+// Show first 3 words of title, then line-clamp for overflow
+const titleFirstThreeWords = computed(() => {
+    const t = props.ad.title?.trim() || '';
+    const words = t.split(/\s+/).filter(Boolean);
+    return words.slice(0, 3).join(' ') || t;
+});
+
 // Format location for mobile: show only city (backend uses "address, city" format - city is last part)
 const getMobileLocation = (ad: { location?: string; city?: string }): string => {
     if (ad.city) return ad.city;
@@ -76,7 +83,7 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
                 <div class="pr-16 min-w-0"> <!-- Padding right to avoid overlap with badge -->
                     <!-- Title -->
                     <div class="text-normal font-medium text-black-light leading-tight mb-1 line-clamp-1 min-w-0">
-                        {{ ad.title }}
+                        {{ titleFirstThreeWords }}
                     </div>
 
                     <!-- Price -->

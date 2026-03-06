@@ -723,8 +723,8 @@ loadConversations();
                         </svg>
                     </div>
                 </div>
-                <!-- Left content: Media tab = media grid; else = conversation list or empty state -->
-                <div class="flex-1   min-h-0 overflow-y-auto flex flex-col  ">
+                <!-- Left content: Media tab = media grid; else = conversation list or empty state. Scroll when content exceeds, scrollbar hidden. -->
+                <div class="conversations-scroll flex-1 min-h-0 overflow-y-auto flex flex-col scrollbar-hide">
                     <!-- Media tab: show media grid in left section -->
                     <template v-if="activeTab === 'media'">
                         <div class="pb-2 border-b border-gray-100 flex-shrink-0">
@@ -997,3 +997,13 @@ loadConversations();
         </div>
     </WebLayout>
 </template>
+
+<style scoped>
+.conversations-scroll {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+}
+.conversations-scroll::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+</style>
