@@ -422,7 +422,7 @@ function onSettingChange() {
                         <div v-if="activeTab === 'your-notifications'">
                             <!-- Mark all as read button -->
                             <div v-if="displayedNotifications.length && hasUnread"
-                                class="mb-4 flex justify-end">
+                                class="mb-3 flex justify-end">
                                 <button
                                     type="button"
                                     @click="markAllAsRead"

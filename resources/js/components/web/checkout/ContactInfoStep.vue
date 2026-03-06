@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed } from 'vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/default/InputError.vue';
 import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
+import CustomSelect from '@/components/web/general/CustomSelect.vue';
 
 interface Emirate {
     id: number;
@@ -71,73 +72,39 @@ const canProceed = computed(() => {
     return form.value.firstName && form.value.lastName && form.value.street && form.value.city;
 });
 
-// Custom dropdown state
-const emirateDropdownOpen = ref(false);
-const countryDropdownOpen = ref(false);
-const emirateDropdownRef = ref<HTMLElement | null>(null);
-const countryDropdownRef = ref<HTMLElement | null>(null);
+// Options for CustomSelect (id + name)
+const emirateOptions = computed(() =>
+    (props.emirates ?? []).map((e) => ({ id: e.id, name: e.name }))
+);
+const countryOptions = computed(() =>
+    (props.countries ?? []).map((c) => ({ id: c.id, name: c.name }))
+);
 
-const toggleEmirateDropdown = () => {
-    emirateDropdownOpen.value = !emirateDropdownOpen.value;
-    if (emirateDropdownOpen.value) {
-        countryDropdownOpen.value = false;
-    }
-};
-
-const countryDropdownOpenAbove = ref(false);
-
-const toggleCountryDropdown = () => {
-    countryDropdownOpen.value = !countryDropdownOpen.value;
-    if (countryDropdownOpen.value) {
-        emirateDropdownOpen.value = false;
-        nextTick(() => updateCountryDropdownPosition());
-    }
-};
-
-const updateCountryDropdownPosition = () => {
-    const trigger = countryDropdownRef.value?.querySelector('button');
-    if (!trigger) return;
-    const triggerRect = trigger.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - triggerRect.bottom;
-    const maxDropdownHeight = 240; // max-h-60
-    countryDropdownOpenAbove.value = spaceBelow < maxDropdownHeight;
-};
-
-const selectEmirate = (emirateName: string) => {
-    updateField('emirate', emirateName);
-    emirateDropdownOpen.value = false;
-};
-
-const selectCountry = (countryName: string) => {
-    updateField('country', countryName);
-    countryDropdownOpen.value = false;
-};
-
-// Close dropdowns when clicking outside
-const handleClickOutside = (event: MouseEvent) => {
-    if (emirateDropdownRef.value && !emirateDropdownRef.value.contains(event.target as Node)) {
-        emirateDropdownOpen.value = false;
-    }
-    if (countryDropdownRef.value && !countryDropdownRef.value.contains(event.target as Node)) {
-        countryDropdownOpen.value = false;
-    }
-};
-
-onMounted(() => {
-    document.addEventListener('click', handleClickOutside);
+// Two-way binding: CustomSelect uses id, form stores name
+const emirateModelValue = computed({
+    get: () => {
+        const name = form.value.emirate;
+        if (!name) return null;
+        const opt = props.emirates?.find((e) => e.name === name);
+        return opt?.id ?? null;
+    },
+    set: (id: number | null) => {
+        const name = id == null ? '' : props.emirates?.find((e) => e.id === id)?.name ?? '';
+        updateField('emirate', name);
+    },
 });
 
-onUnmounted(() => {
-    document.removeEventListener('click', handleClickOutside);
-});
-
-// Get display text for selected values
-const getEmirateDisplayText = computed(() => {
-    return form.value.emirate || 'Please select';
-});
-
-const getCountryDisplayText = computed(() => {
-    return form.value.country || 'Please select';
+const countryModelValue = computed({
+    get: () => {
+        const name = form.value.country;
+        if (!name) return null;
+        const opt = props.countries?.find((c) => c.name === name);
+        return opt?.id ?? null;
+    },
+    set: (id: number | null) => {
+        const name = id == null ? '' : props.countries?.find((c) => c.id === id)?.name ?? '';
+        updateField('country', name);
+    },
 });
 </script>
 
@@ -182,42 +149,18 @@ const getCountryDisplayText = computed(() => {
                 </div>
 
                 <!-- Emirate -->
-                <div class="relative" ref="emirateDropdownRef">
-                    <Label for="emirate" class="text-sm  text-black-dark mb-1 block">
+                <div>
+                    <Label for="emirate" class="text-sm text-black-dark mb-1 block">
                         Emirate
                     </Label>
-                    <button
-                        type="button"
-                        @click="toggleEmirateDropdown"
-                        class="w-full h-10  rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
-                        :class="{ 'ring-1 ring-black-500/50': emirateDropdownOpen }">
-                        <span :class="{ 'text-gray-400': !form.emirate }">{{ getEmirateDisplayText }}</span>
-                        <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
-                            :class="{ 'rotate-180': emirateDropdownOpen }" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <!-- Dropdown Options -->
-                    <div v-if="emirateDropdownOpen"
-                        class="absolute z-50 w-full mt-1 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto">
-                        <button
-                            type="button"
-                            @click="selectEmirate('')"
-                            class="w-full px-3 py-2 text-left text-sm text-gray-400 hover:bg-gray-50 transition-colors"
-                            :class="{ 'bg-gray-50': !form.emirate }">
-                            Please select
-                        </button>
-                        <button
-                            v-for="emirate in emirates"
-                            :key="emirate.id"
-                            type="button"
-                            @click="selectEmirate(emirate.name)"
-                            class="w-full px-3 py-2 text-left text-sm text-black-dark hover:bg-gray-50 transition-colors"
-                            :class="{ 'bg-gray-50': form.emirate === emirate.name }">
-                            {{ emirate.name }}
-                        </button>
-                    </div>
+                    <CustomSelect
+                        :model-value="emirateModelValue"
+                        @update:model-value="emirateModelValue = $event"
+                        :options="emirateOptions"
+                        placeholder="Please select"
+                        searchable
+                        orange-focus
+                    />
                     <InputError :message="errors?.emirate" />
                 </div>
             </div>
@@ -257,39 +200,18 @@ const getCountryDisplayText = computed(() => {
                 </div>
 
                 <!-- Country -->
-                <div ref="countryDropdownRef">
+                <div>
                     <Label for="country" class="text-sm text-black-dark mb-1 block">
                         Country
                     </Label>
-                    <div class="relative">
-                        <button
-                            type="button"
-                            @click="toggleCountryDropdown"
-                            class="w-full h-10 rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
-                            :class="{ 'ring-1 ring-black-500/50': countryDropdownOpen }">
-                            <span>{{ getCountryDisplayText }}</span>
-                            <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
-                                :class="{ 'rotate-180': countryDropdownOpen }" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <!-- Dropdown Options (opens above when no space below, positioned just above input) -->
-                        <div v-if="countryDropdownOpen"
-                            data-country-dropdown
-                            class="absolute left-0 right-0 z-50 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto"
-                            :class="countryDropdownOpenAbove ? 'bottom-full mb-0.5' : 'top-full mt-1'">
-                            <button
-                                v-for="country in countries"
-                                :key="country.id"
-                                type="button"
-                                @click="selectCountry(country.name)"
-                                class="w-full px-3 py-2 text-left text-sm text-black-dark hover:bg-gray-50 transition-colors"
-                                :class="{ 'bg-gray-50': form.country === country.name }">
-                                {{ country.name }}
-                            </button>
-                        </div>
-                    </div>
+                    <CustomSelect
+                        :model-value="countryModelValue"
+                        @update:model-value="countryModelValue = $event"
+                        :options="countryOptions"
+                        placeholder="Please select"
+                        searchable
+                        orange-focus
+                    />
                     <InputError :message="errors?.country" />
                 </div>
             </div>

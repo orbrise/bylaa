@@ -4,8 +4,10 @@ import { Link } from '@inertiajs/vue3'
 import { useRoute } from '@/composables/useRoute'
 import { fetchLocationsSection } from '@/api/locationsSection'
 import type { LocationItem } from '@/api/locationsSection'
+import {useDeviceDetection} from '@/composables/useDeviceDetection'
 
 const { route } = useRoute()
+const { isMobile } = useDeviceDetection()
 
 /* -------------------- STATE (loaded from API) -------------------- */
 const topLocations = ref<LocationItem[]>([])
@@ -45,7 +47,7 @@ const groupedLocations = computed(() =>
 <template>
     <div class="rounded-lg bg-white ">
         <!-- Title -->
-        <h2 class="mb-3 border border-gray-200 px-4 py-2 text-large font-medium text-black-light">
+        <h2 class="mb-3 border border-gray-200 px-2 py-2 text-large font-medium text-black-light">
             Popular locations
         </h2>
 
@@ -54,14 +56,14 @@ const groupedLocations = computed(() =>
         </div>
         <template v-else>
             <!-- Top locations (top states) -->
-            <div v-if="topLocations.length > 0" class="border-b border-gray-200 px-4 pt-2 pb-4">
+            <div v-if="topLocations.length > 0" class="border-b border-gray-200 px-2 pt-2 pb-4">
                 <h3 class="mb-2 text-small xxl:text-nlarge font-medium text-gray-600">Top locations</h3>
                 <div class="flex flex-wrap gap-2">
                     <Link
                         v-for="loc in topLocations"
                         :key="loc.slug || loc.name"
                         :href="locationHref(loc)"
-                        class="rounded-full bgc-gray-light px-3 py-1 text-small xxl:text-normal text-black-light transition hover:underline"
+                        class="rounded-full bgc-gray-light px-2 py-1 text-small xxl:text-normal text-black-light transition hover:underline"
                     >
                         {{ loc.name }}
                     </Link>
@@ -69,7 +71,7 @@ const groupedLocations = computed(() =>
             </div>
 
             <!-- Alphabet Groups (all cities) -->
-            <div class=" border border-gray-normal px-3 pt-8 pb-8 space-y-7     ">
+            <div class=" border border-gray-normal px-2 pt-8 pb-8 space-y-7     ">
                 <div v-for="group in groupedLocations" :key="group.letter" class="">
                     <!-- Row 1: Locations -->
                     <div class="flex flex-wrap gap-3">
@@ -98,7 +100,7 @@ const groupedLocations = computed(() =>
         </template>
 
         <!-- Jobs in Job Market Section -->
-        <div class="border border-gray-normal  my-10 p-4">
+        <div v-if="!isMobile" class="border border-gray-normal  my-10 p-4">
           <div>
             <h3 class="text-normal xxl:text-large   text-black-dark mb-2">
                 Jobs in Job Market United Arab Emirates

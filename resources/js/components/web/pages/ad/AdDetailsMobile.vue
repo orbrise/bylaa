@@ -40,7 +40,7 @@ const emits = defineEmits<{
         <hr class="w-full border-gray-lightest pb-2" />
 
         <!-- Main Content -->
-        <div class="container mx-auto pt-8 pb-16">
+        <div class="container mx-auto pt-2 pb-16">
             <div class="flex-1">
                 <!-- Navigation Buttons -->
                 <!-- <AdNavigation

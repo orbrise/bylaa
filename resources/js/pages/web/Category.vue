@@ -13,6 +13,7 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 interface Subcategory {
     id: number;
@@ -51,7 +52,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { route } = useRoute();
-
+const { isMobile } = useDeviceDetection();
 const categoryName = computed(() => {
     return props.category?.name || 'Category';
 });
@@ -87,10 +88,12 @@ const pageTitle = computed(() =>
 
 
 
-        <!-- Mobile Category Navbar - Only visible on mobile -->
-        <SubcategoryMobileNavbar :current-category-slug="props.category?.slug || ''" />
+        <!-- Mobile Category Navbar - Full width with white bg (breaks out of main padding) -->
+        <div class="md:hidden -mx-4 px-4 bg-white">
+            <SubcategoryMobileNavbar :current-category-slug="props.category?.slug || ''" />
+        </div>
 
-        <div class="container mx-auto py-2">
+        <div class="container mx-auto md:py-2">
 
             <!-- Page Header -->
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
@@ -106,9 +109,11 @@ const pageTitle = computed(() =>
                 <LocationsSection v-if="isRealEstateCategory" :padding="true" />
 
                 <!-- Category content (title + description from content table; default when none) -->
+                 <div v-if="!isMobile">
                 <CategoryDescription class="mt-6" :title="props.categoryContent?.title"
                     :description="props.categoryContent?.description" :content="props.categoryContent?.content"  />
-            </div>
+                </div>
+                </div>
 
             <!-- Floating Action Button -->
             <FloatingActionButtons />

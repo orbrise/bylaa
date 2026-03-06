@@ -62,7 +62,7 @@ const calculateScore = computed(() => {
     <!-- Ad Visibility Score Mobile -->
         <AdVisibilityScoreMobile :score="calculateScore" />
 
-    <div class="space-y-2 pt-5">
+    <div class="space-y-2 pt-5 ">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
                 <div v-if="!isMobile" class="flex h-7 w-7 items-center justify-center rounded-full"

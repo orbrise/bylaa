@@ -161,7 +161,7 @@ const handleShare = async () => {
                     v-for="(image, index) in displayImages"
                     :key="index"
                     @click.stop="goToImage(index)"
-                    class="shrink-0 w-18 h-14 rounded-lg overflow-hidden transition-all"
+                    class="shrink-0 w-18 h-14 rounded-xl overflow-hidden transition-all"
                     :class="index === currentImageIndex ? 'border-2 border-white' : 'border-2 border-white/30'"
                 >
                     <img

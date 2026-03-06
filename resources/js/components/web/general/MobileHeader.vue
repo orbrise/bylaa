@@ -189,8 +189,8 @@ const handleBack = (event: MouseEvent) => {
 
                 <!-- Cart and Notification Icons (only on home page) -->
                 <template v-else-if="showIcons">
-                    <NotificationBellLink size="sm" />
                     <CartIconLink size="sm" />
+                    <NotificationBellLink size="sm" />
                 </template>
             </div>
         </div>

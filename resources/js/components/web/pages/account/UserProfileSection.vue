@@ -52,7 +52,7 @@ watch(() => props.profileImageUrl, () => {
         </h3>
 
         <!-- Email -->
-        <p class="text-small text-bgc-light mb-1.5">
+        <p class="text-small text-bgc-light mb-1.5 md:mb-5">
             {{ userEmail }}
         </p>
 
@@ -91,7 +91,7 @@ watch(() => props.profileImageUrl, () => {
                 'inline-flex items-center  transition-colors relative',
                 isMobile
                     ? 'w-64 py-4 px-4 border border-gray-normal bg-white rounded-sm text-orange text-small'
-                    : 'text-small w-40 py-2 border-2 border-text-light-blue text-light-blue rounded-md justify-center gap-2'
+                    : 'text-small w-64  mb-5 py-2 border-2 border-text-light-blue text-light-blue rounded-md justify-center gap-2'
             ]">
             <!-- Mobile: Centered group (Person Icon + Text) -->
             <div v-if="isMobile" class="flex items-center gap-2   absolute left-1/2 transform -translate-x-1/2">

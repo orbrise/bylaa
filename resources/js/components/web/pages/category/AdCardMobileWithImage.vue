@@ -42,6 +42,13 @@ const packageFirstLetter = (title: string): string => {
     return title ? title.charAt(0).toUpperCase() : '';
 };
 
+// First 5 words of title, then line-clamp handles overflow
+const titleFirstFiveWords = computed(() => {
+    const t = props.ad?.title || '';
+    const words = t.trim().split(/\s+/).slice(0, 5);
+    return words.join(' ');
+});
+
 function formatAttributeValue(value: any, attributeType?: string): string {
     if (value === null || value === undefined || value === '') {
         return 'Not specified';
@@ -170,7 +177,7 @@ const onImageError = (e: Event) => {
             />
 
             <!-- Top-Left: Package Badges -->
-            <div class="absolute top-2 left-2 flex items-center gap-1">
+            <div class="absolute top-3 left-2 flex items-center gap-1">
                 <div
                     v-for="(pkg, index) in (
                         props.ad.simple_packages || []
@@ -183,17 +190,17 @@ const onImageError = (e: Event) => {
                     <span
                         v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
                         v-html="processSvgIcon(pkg.icon)"
-                        class="flex h-full w-full items-center justify-center p-1 [&>svg]:m-auto [&>svg]:block [&>svg]:h-3 [&>svg]:w-3"
+                        class="flex h-full w-full items-center justify-center p-1 [&>svg]:m-auto [&>svg]:block [&>svg]:h-4 [&>svg]:w-4"
                     />
                     <img
                         v-else-if="packageIconUrl(pkg.icon)"
                         :src="packageIconUrl(pkg.icon)"
                         :alt="pkg.title"
-                        class="h-3.5 w-3.5 object-contain"
+                        class="h-4 w-4 object-contain"
                     />
                     <span
                         v-else
-                        class="text-[8px] leading-none font-semibold text-white"
+                        class="text-[10px] leading-none font-semibold text-white"
                     >
                         {{ packageFirstLetter(pkg.title) }}
                     </span>
@@ -226,7 +233,7 @@ const onImageError = (e: Event) => {
         </div>
 
         <!-- Content Section (same structure as No Images) -->
-        <div class="p-4">
+        <div class="px-3 py-4">
             <!-- Price and Best Price -->
             <div class="flex items-center gap-1.5">
                 <span
@@ -243,11 +250,11 @@ const onImageError = (e: Event) => {
             <h5
                 class="text-nlarge text-black-dark mb-1.5 line-clamp-1 font-medium"
             >
-                {{ props.ad.title }}
+                {{ titleFirstFiveWords }}
             </h5>
 
             <!-- Location and Time -->
-            <div class="text-small text-pcity mb-4 flex items-center gap-3">
+            <div class="text-small text-pcity mb-2 flex items-center gap-3">
                 <div class="flex items-center gap-1">
                     <svg
                         width="13"
@@ -339,7 +346,7 @@ const onImageError = (e: Event) => {
         </div>
 
         <!-- Feature Tags (Premium, Low Mileage, Verified) -->
-        <div class="flex items-center gap-2 px-4 pb-4.5">
+        <div class="flex items-center gap-1.5 px-3.5 pb-4.5">
             <!-- Package Type Button -->
             <button
                 v-if="firstPackage"
@@ -383,13 +390,12 @@ const onImageError = (e: Event) => {
 
             <!-- Low Mileage Button -->
             <button
-                v-if="hasLowMileage"
-                @click.stop
+
                 class="text-xsmall border-dark-green text-dark-green flex items-center gap-1.5 rounded-full border px-2 py-1.5 font-medium"
             >
                 <svg
-                    width="9"
-                    height="9"
+                    width="13"
+                    height="13"
                     viewBox="0 0 9 9"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -409,13 +415,12 @@ const onImageError = (e: Event) => {
 
             <!-- Verified Button -->
             <button
-                v-if="isVerified"
-                @click.stop
+
                 class="text-xsmall border-orange text-orange flex items-center gap-1.5 rounded-full border px-2 py-1.5 font-medium"
             >
                 <svg
-                    width="10"
-                    height="10"
+                    width="15"
+                    height="15"
                     viewBox="0 0 10 10"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -430,7 +435,7 @@ const onImageError = (e: Event) => {
             </button>
         </div>
         <!-- Action Buttons: Share and View Details -->
-        <div class="flex gap-2 px-4 pb-4">
+        <div class="flex justify-between items-center space-x-3 px-3 pb-4">
             <button
                 @click.stop
                 class="border-gray-normal text-pcity text-small flex flex-1 items-center justify-center gap-1.5 rounded-md border bg-white px-3 py-2.5 font-medium transition-colors hover:bg-gray-50"

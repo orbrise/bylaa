@@ -165,7 +165,7 @@ const processedPackages = computed(() => {
                     class=" md:border-b border-gray-lightest md:last:border-b">
                     <template v-if="item.isGroup">
                         <div v-for="pkg in item.items" :key="pkg.id"
-                            :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4 ', 'flex items-center justify-between ']">
+                            :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4 ', 'flex items-start justify-between ']">
                             <div class="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 mb-6 md:mb-4">
                                 <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
                                 <div :style="getPackageIconStyle(pkg)"

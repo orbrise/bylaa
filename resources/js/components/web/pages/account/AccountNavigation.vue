@@ -4,7 +4,6 @@ import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { ref } from 'vue';
-import ChatSettingsModal from './ChatSettingsModal.vue';
 import AccountUpdatesModal from './AccountUpdatesModal.vue';
 
 // import AccountUpdatesModal from './AccountUpdatesModal.vue';
@@ -15,7 +14,6 @@ const props = withDefaults(defineProps<{ showLogout?: boolean }>(), { showLogout
 const page = usePage();
 const { route } = useRoute();
 const currentPath = computed(() => page.url);
-const showChatSettingsModal = ref(false);
 const showAccountUpdatesModal = ref(false);
 
 
@@ -117,11 +115,6 @@ const messagesCount = computed(() => page.props.messages_count ?? 0);
 const followersCount = computed(() => page.props.followers_count ?? 0);
 const favoritesCount = computed(() => page.props.favorites_count ?? 0);
 
-const handleItemClick = (item: any) => {
-    if (item.title === 'Messages') {
-        showChatSettingsModal.value = true;
-    }
-};
 
 const formattedWalletBalance = computed(() => {
     const b = walletBalance.value;
@@ -139,9 +132,8 @@ const formattedWalletBalance = computed(() => {
     <div class="bg-white rounded-lg  md:border border-gray-200 overflow-hidden">
         <nav class="pt-1 md:pt-2">
             <template v-for="item in menuItems" :key="item.href">
-                <component :is="item.title === 'Messages' ? 'button' : Link"
-                    :href="item.title === 'Messages' ? undefined : item.href"
-                    @click="handleItemClick(item)"
+                <Link
+                    :href="item.href"
                     class="w-full flex gap-2 items-center transition-colors justify-between  md:px-4 py-1.5 md:py-2 text-left group hover:text-orange cursor-pointer"
                     :class="isActive(item.href)
                         ? 'text-orange'
@@ -284,7 +276,7 @@ const formattedWalletBalance = computed(() => {
                         class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
                         {{ favoritesCount }}
                     </div>
-                </component>
+                </Link>
             </template>
 
             <!-- Logout (only when showLogout prop is true, e.g. on Profile page) -->
@@ -301,7 +293,6 @@ const formattedWalletBalance = computed(() => {
                 </div>
             </Link>
         </nav>
-        <ChatSettingsModal v-model="showChatSettingsModal" />
         <AccountUpdatesModal v-model="showAccountUpdatesModal" />
     </div>
 </template>

@@ -36,6 +36,13 @@ const packageIconUrl = (icon: string | null | undefined): string => {
 const packageFirstLetter = (title: string): string => {
     return title ? title.charAt(0).toUpperCase() : '';
 };
+
+// First 3 words of title, then line-clamp handles overflow
+const titleFirstThreeWords = computed(() => {
+    const t = props.ad?.title || '';
+    const words = t.trim().split(/\s+/).slice(0, 3);
+    return words.join(' ');
+});
 </script>
 
 <template>
@@ -58,8 +65,8 @@ const packageFirstLetter = (title: string): string => {
                 </div>
 
                 <!-- Title - Top -->
-                <h3 class="text-small font-medium text-black-dark   line-clamp-1">
-                    {{ props.ad.title }}
+                <h3 class="text-small font-medium text-black-dark mb-1 line-clamp-1">
+                    {{ titleFirstThreeWords }}
                 </h3>
 
                 <!-- Price - Large Blue Bold -->
@@ -135,7 +142,7 @@ const packageFirstLetter = (title: string): string => {
             </div>
         </div>
         <!-- Action Buttons - Bottom -->
-        <div class="flex items-center gap-2 mt-auto px-3 py-3 ">
+        <div class="flex items-center gap-3 mt-auto px-2 py-3 ">
             <!-- Share Button -->
             <button @click.stop
                 class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-normal rounded-md  transition-colors">

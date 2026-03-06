@@ -103,7 +103,7 @@ const getSoftColor = (color: string) => {
 </script>
 
 <template>
-    <div class="space-y-5">
+    <div class="space-y-5 ">
 
         <!-- Custom Category Header Area -->
         <div class="mt-6">

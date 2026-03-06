@@ -1270,7 +1270,7 @@ const discardAd = async () => {
         </template>
         <div class="container md:myboxpd mx-auto">
             <!-- Header - Desktop/Tablet Only -->
-            <div v-if="!isMobile" class="mb-1 grid grid-cols-3 items-center mt-4  pe-6 ">
+            <div v-if="!isMobile" class="mb-1 myboxpd grid grid-cols-3 items-center mt-4  pe-8 ">
                 <div></div>
                 <h1 class="justify-self-center text-xxlarge font-medium text-black-light">{{ pageTitle }}</h1>
                 <div class="flex items-center justify-end gap-3">
@@ -1296,7 +1296,7 @@ const discardAd = async () => {
             </div>
 
             <!-- Form Content -->
-            <div class="bg-white md:px-6 pt-4 md:pt-0 pb-10 md:pb-0 ">
+            <div class="bg-white md:px-21.5  pt-4 md:pt-0 pb-10 md:pb-0 ">
                 <!-- Progress Bar -->
                 <PostAdProgressBar :current-step="currentStep" :total-steps="steps.length" />
 

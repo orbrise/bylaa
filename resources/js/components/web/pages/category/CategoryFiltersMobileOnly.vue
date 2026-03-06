@@ -276,7 +276,7 @@ onMounted(() => {
         </Transition>
 
         <!-- Filter Buttons -->
-        <div v-if="isMobile" class=" mt-2 mb-2 flex  items-center justify-between gap-3">
+        <div v-if="isMobile" class=" mt-2 mb-2 flex  items-center justify-between ">
             <button
                 v-for="opt in featureFilterOptions"
                 :key="opt.value"

@@ -449,7 +449,7 @@ onUnmounted(() => {
 
              <!-- Phone Number Field -->
              <div class="space-y-1">
-                <label class="block text-small text-gray-dark">
+                <label class="block text-small md:flex justify-between text-gray-dark">
                     <span class="block md:inline">Phone number<span class="text-red-500">* </span></span>
                     <span class="block md:inline text-small text-gray-dark mt-1 md:mt-0 md:ml-2">This phone number will be shown on your ad.</span>
                 </label>

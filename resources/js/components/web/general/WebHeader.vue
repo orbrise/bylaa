@@ -195,8 +195,8 @@ const selectCountry = (country: string) => {
                 <div class="flex gap-5">
                     <!-- Right Side Actions -->
                     <div class="flex items-center ">
-                        <NotificationBellLink size="md" />
                         <CartIconLink size="md" />
+                        <NotificationBellLink size="md" />
                     </div>
                     <div class="flex items-center gap-5">
                         <!-- User Profile (when logged in) -->

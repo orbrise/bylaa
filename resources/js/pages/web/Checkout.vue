@@ -328,10 +328,10 @@ provide('checkoutStepTitle', currentStepTitle);
                 </div>
             </div>
 
-            <!-- Step Indicator (hidden on mobile when on Complete Order step) -->
-            <div v-if="!isMobile || currentStep !== 4" class="max-w-4xl mx-auto px-4 md:px-6 py-6">
-                <div class="flex mx-auto items-center justify-between">
-                    <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center md:flex-1  ">
+            <!-- Step Indicator (hidden on Complete Order step for both mobile and desktop) -->
+            <div v-if="currentStep !== 4" class="max-w-5xl mx-auto px-4 md:px-6 py-6">
+                <div class="flex mx-auto items-center justify-between md:justify-center  gap-10 ">
+                    <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center   ">
                         <div class="flex items-center">
                             <div :class="[
                                 'w-7 h-7 rounded-full flex items-center justify-center text-sm ',
