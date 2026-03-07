@@ -493,8 +493,11 @@ class CheckoutService
             $productImage = 'https://via.placeholder.com/300x200?text=No+Image';
         }
         $product = [
+            'id' => $ad?->id,
             'title' => $ad ? $ad->title : 'Ad packages',
             'image' => $productImage,
+            'description' => $ad?->description,
+            'price' => $ad?->price !== null ? (float) $ad->price : null,
         ];
         $typeMap = [0 => 'gallery', 1 => 'pole', 2 => 'top'];
         $packages = [];
@@ -627,8 +630,11 @@ class CheckoutService
             $productImage = 'https://via.placeholder.com/300x200?text=No+Image';
         }
         $product = [
+            'id' => $ad?->id,
             'title' => $ad ? $ad->title : 'Ad packages',
             'image' => $productImage,
+            'description' => $ad?->description,
+            'price' => $ad?->price !== null ? (float) $ad->price : null,
         ];
 
         $packageIds = $rows->pluck('package_id')->unique();

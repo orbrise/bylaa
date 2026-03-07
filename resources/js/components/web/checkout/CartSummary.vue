@@ -120,9 +120,9 @@ const onProductImageError = (e: Event) => {
     <div class="space-y-4 lg:w-sm md:w-full w-full">
         <div class="bg-white rounded-md md:rounded-xl border border-gray-lightest overflow-hidden">
             <div class="md:bg-[#F9FAFC] p-2 md:border-b border-gray-lightest flex items-center justify-between">
-                <h3 v-if="!isMobile" class="text-normal font-medium text-black-light">Shopping Cart</h3>
+                <h3 v-if="!isMobile" class="text-normal xxl:text-nlarge font-medium text-black-light">Shopping Cart</h3>
                 <h3 v-else class="text-normal font-medium text-black-light">Order Summary</h3>
-                <Link v-if="!isMobile" :href="route('cart')" class="text-small text-black-light hover:text-gray-900">
+                <Link v-if="!isMobile" :href="route('cart')" class="text-small xxl:text-normal text-black-light hover:text-gray-900">
                     Edit
                 </Link>
             </div>
@@ -142,9 +142,9 @@ const onProductImageError = (e: Event) => {
                                         fill="white" />
                                 </svg>
                             </div>
-                            <p class="text-xsmall w-48 text-black-light pt-1">{{ item.description || item.title }}</p>
+                            <p class="text-xsmall xxl:text-small w-48 text-black-light pt-1">{{ item.description || item.title }}</p>
                         </div>
-                        <span class="text-nsmall font-medium text-light-blue ml-4 pt-1">{{ formatPrice(item.price)
+                        <span class="text-nsmall xxl:text-normal font-medium text-light-blue ml-4 pt-1">{{ formatPrice(item.price)
                         }}</span>
                     </div>
 
@@ -162,11 +162,11 @@ const onProductImageError = (e: Event) => {
                                 />
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-xsmall font-medium text-black-light truncate mb-1">"{{
+                                <p class="text-xsmall xxl:text-small font-medium text-black-light truncate mb-1">"{{
                                     item.product!.title }}"</p>
                                 <div class="space-y-2">
                                     <div v-for="pkg in item.packages" :key="pkg.id"
-                                        class="text-xxsmall text-gray-normal flex items-center justify-between gap-1.5">
+                                        class="text-xxsmall xxl:text-xsmall text-gray-normal flex items-center justify-between gap-1.5">
                                         <div class="flex items-center gap-1.5 truncate">
                                             <span :style="packageIconStyle(pkg)"
                                                 :class="[pkg.type === 'pole' ? 'w-4 h-4' : 'w-4.5 h-4.5', 'min-w-4 p-1 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden shadow-xs']">
@@ -179,7 +179,7 @@ const onProductImageError = (e: Event) => {
                                                     {{ packageFirstLetter(pkg.title) }}
                                                 </span>
                                             </span>
-                                            <span class="truncate">{{ pkg.title }}</span>
+                                            <span class="truncate   ">{{ pkg.title }}</span>
                                         </div>
                                         <span class="shrink-0 ml-2">{{ formatPrice(pkg.price) }}</span>
                                     </div>
@@ -192,8 +192,8 @@ const onProductImageError = (e: Event) => {
 
                 <div class="pt-6 border-t border-gray-lightest">
                     <div class="flex items-center justify-between">
-                        <span class="text-normal font-medium text-black-light">Total</span>
-                        <span class="text-nsmall font-semibold text-light-blue">{{ formatPrice(total) }}</span>
+                        <span class="text-normal xxl:text-nlarge font-medium text-black-light">Total</span>
+                        <span class="text-nsmall xxl:text-normal font-semibold text-light-blue">{{ formatPrice(total) }}</span>
                     </div>
                 </div>
             </div>

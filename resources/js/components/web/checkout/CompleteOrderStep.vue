@@ -21,10 +21,10 @@ interface AdPackageItem {
 interface CartItem {
     id: number;
     type?: 'ad_package' | 'subscription';
-    title: string; git
+    title: string;
     description: string;
     price: number;
-    product?: { id?: string | number; title: string; image: string; description?: string };
+    product?: { id?: string | number; title: string; image: string; description?: string; price?: number | string };
     packages?: AdPackageItem[];
 }
 
@@ -32,7 +32,7 @@ interface AdProduct {
     id?: string | number;
     title: string;
     image: string;
-    price?: number;
+    price?: number | string;
     description?: string;
     category?: { name: string; url: string };
 }
@@ -69,6 +69,26 @@ const hasItems = computed(() => props.items?.length > 0);
 const firstAdProduct = computed(() =>
     adPackageItems.value.length > 0 ? adPackageItems.value[0].product : props.adProduct
 );
+/** First ad package item (for fallback title/description when product lacks them) */
+const firstAdItem = computed(() =>
+    adPackageItems.value.length > 0 ? adPackageItems.value[0] : null
+);
+/** Resolved title: product.title or item.title */
+const resolvedAdTitle = computed(() =>
+    firstAdProduct.value?.title || firstAdItem.value?.title || ''
+);
+/** Resolved description: product.description or item.description */
+const resolvedAdDescription = computed(() =>
+    firstAdProduct.value?.description ?? firstAdItem.value?.description ?? ''
+);
+/** Resolved price: ad listing price (from StepDetails) or fallback to package total */
+const resolvedAdPrice = computed(() => {
+    const adPrice = firstAdProduct.value?.price;
+    if (adPrice != null && (typeof adPrice === 'number' ? adPrice : parseFloat(String(adPrice))) > 0) {
+        return typeof adPrice === 'number' ? adPrice : parseFloat(String(adPrice));
+    }
+    return firstAdItem.value?.price ?? 0;
+});
 const allPackagesFromItems = computed(() => {
     const list: AdPackageItem[] = [];
     adPackageItems.value.forEach((item) => item.packages && list.push(...item.packages));
@@ -165,7 +185,7 @@ const onProductImageError = (e: Event) => {
         <!-- Order Details Card -->
         <div class="bg-white rounded-md md:rounded-sm border border-gray-normal overflow-hidden mb-6">
             <div class=" md:bg-[#F9FAFC] px-2 py-3 md:border-b border-gray-normal flex justify-between items-center">
-                <h3 class="text-normal font-semibold text-black-light">Order details</h3>
+                <h3 class="text-normal xxl:text-nlarge font-semibold text-black-light">Order details</h3>
                 <!-- <span class="text-nsmall font-bold text-light-blue">{{ formatPrice(total) }}</span> -->
             </div>
 
@@ -181,10 +201,10 @@ const onProductImageError = (e: Event) => {
                                         d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                                 </svg>
                             </div>
-                            <span class="text-nsmall font-medium text-black-light">{{ item.title || item.description
+                            <span class="text-nsmall xxl:text-normal font-medium text-black-light">{{ item.title || item.description
                                 }}</span>
                         </div>
-                        <span class="text-nsmall font-medium text-light-blue">{{ formatPrice(item.price) }}</span>
+                        <span class="text-nsmall xxl:text-normal font-medium text-light-blue">{{ formatPrice(item.price) }}</span>
                     </div>
                 </div>
 
@@ -196,13 +216,13 @@ const onProductImageError = (e: Event) => {
                         <div
                             class="w-12 h-12 rounded-sm border border-gray-100 overflow-hidden shrink-0 flex items-center justify-center bg-white">
                             <img :src="getProductImageUrl(item.product)" :alt="item.product!.title"
-                                class="max-w-full max-h-full object-contain" @error="onProductImageError" />
+                                class="max-w-full max-h-full object-cover" @error="onProductImageError" />
                         </div>
                         <div class="flex-1 min-w-0 flex flex-col gap-1.5">
                             <!-- Product title row: title on left, price on right -->
                             <div class="flex items-center justify-between gap-2">
-                                <p class="text-nsmall font-medium text-black-light">"{{ item.product!.title }}"</p>
-                                <span class="text-nsmall font-medium text-light-blue shrink-0">{{ formatPrice(item.price) }}</span>
+                                <p class="text-nsmall xxl:text-nlarge font-medium text-black-light">"{{ item.product!.title }}"</p>
+                                <span class="text-nsmall xxl:text-nlarge font-medium text-light-blue shrink-0">{{ formatPrice(item.price) }}</span>
                             </div>
                             <!-- Package rows: icon+title on left, duration on right (aligned with its package) -->
                             <div v-for="pkg in item.packages" :key="pkg.id"
@@ -219,7 +239,7 @@ const onProductImageError = (e: Event) => {
                                             {{ packageFirstLetter(pkg.title) }}
                                         </span>
                                     </span>
-                                    <span class="text-xxsmall text-black-light truncate">{{ pkg.title }}</span>
+                                    <span class="text-xxsmall xxl:text-small text-black-light truncate">{{ pkg.title }}</span>
                                     <!-- Desktop: duration next to package -->
                                     <span v-if="pkg.duration && !isMobile"
                                         class="px-1 py-0.5 bgc-green text-white text-xxsmall font-medium rounded-sm uppercase shrink-0">{{
@@ -262,11 +282,11 @@ const onProductImageError = (e: Event) => {
 
                 <!-- Subtotal & Total -->
                 <div class="mt-5 pt-4 border-t border-gray-lightest space-y-3">
-                    <div class="flex justify-between text-nsmall">
+                    <div class="flex justify-between text-nsmall xxl:text-nlarge">
                         <span class="text-black-light">Subtotal</span>
                         <span class="font-medium text-black-dark">{{ formatPrice(orderSubtotal) }}</span>
                     </div>
-                    <div class="flex justify-between text-normal font-semibold">
+                    <div class="flex justify-between text-normal xxl:text-nlarge font-semibold">
                         <span class="text-black-light">Total</span>
                         <span class="text-light-blue">{{ formatPrice(total) }}</span>
                     </div>
@@ -297,22 +317,26 @@ const onProductImageError = (e: Event) => {
         <div v-if="firstAdProduct && !isMobile"
             class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-12">
             <div class="bg-premium-column px-4 py-3 border-b border-gray-normal flex justify-between items-center">
-                <h3 class="text-normal font-semibold text-black-light">Ad details</h3>
-                <span v-if="firstAdProduct?.id != null" class="text-nsmall font-semibold text-black-light">(ID. {{
+                <h3 class="text-normal xxl:text-nlarge font-semibold text-black-light">Ad details</h3>
+                <span v-if="firstAdProduct?.id != null" class="text-nsmall xxl:text-normal font-semibold text-black-light">(ID. {{
                     firstAdProduct.id }})</span>
             </div>
             <div class="px-6 py-8">
                 <div class="flex flex-col md:flex-row gap-6">
-                    <div class="w-full md:w-52 h-40 bg-gray-50 rounded-md overflow-hidden shrink-0">
-                        <img :src="getProductImageUrl(firstAdProduct)" :alt="firstAdProduct.title"
+                    <!-- Left: image -->
+                    <div class="w-full h-40 md:w-52 md:h-48 bg-gray-50 rounded-md overflow-hidden shrink-0">
+                        <img :src="getProductImageUrl(firstAdProduct)" :alt="resolvedAdTitle"
                             class="w-full h-full object-cover" @error="onProductImageError" />
                     </div>
-                    <div class="flex-1 py-4">
-                        <h4 class="text-normal font-medium text-black-light mb-2 uppercase tracking-wide">{{
-                            firstAdProduct.title }}</h4>
-                        <p v-if="firstAdProduct?.description"
-                            class="text-small text-black-light leading-relaxed whitespace-pre-line">
-                            {{ firstAdProduct.description }}
+                    <!-- Right: title, price, description -->
+                    <div class="flex flex-col justify-center gap-2 ">
+                        <h4 class="text-normal xxl:text-nlarge font-medium text-black-light  uppercase tracking-wide">{{
+                            resolvedAdTitle }}</h4>
+                        <p v-if="resolvedAdPrice > 0"
+                            class="text-nlarge xxl:text-xlarge font-semibold text-blue ">{{ formatPrice(resolvedAdPrice) }}</p>
+                        <p v-if="resolvedAdDescription"
+                            class="w-lg text-small text-black-light leading-relaxed whitespace-pre-line line-clamp-4 ">
+                            {{ resolvedAdDescription }}
                         </p>
                     </div>
                 </div>

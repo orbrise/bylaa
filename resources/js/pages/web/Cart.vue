@@ -143,7 +143,7 @@ const subscriptionCartItems = computed(() =>
                 <div  class="max-w-3xl mx-auto bg-white rounded-sm  md:border border-gray-200 overflow-hidden">
                     <!-- Cart Header -->
                     <div v-if="!isMobile" class="flex items-center justify-between px-4 py-2.5 border-gray-200 bg-premium-column">
-                        <h2 class="text-normal font-medium text-black-light">Shopping cart</h2>
+                        <h2 class="text-normal xxl:text-nlarge font-medium text-black-light">Shopping cart</h2>
 
                     </div>
 
@@ -206,9 +206,9 @@ const subscriptionCartItems = computed(() =>
                     <div v-if="cartItems.length > 0" class="md:p-6">
                         <!-- Total -->
                         <div class="flex items-start justify-between mb-8 md:px-8">
-                            <span class="text-normal font-medium text-black-light">Total:</span>
+                            <span class="text-normal xxl:text-large font-medium text-black-light">Total:</span>
                             <div class="text-right">
-                                <span class="text-normal font-medium text-blue">{{ formatPrice(total) }}</span>
+                                <span class="text-normal xxl:text-large font-medium text-blue">{{ formatPrice(total) }}</span>
                                 <p class="text-xxsmall text-gray-dark  ">Additional taxes may apply.</p>
                             </div>
                         </div>
@@ -216,7 +216,7 @@ const subscriptionCartItems = computed(() =>
                         <!-- Empty Cart Button -->
                         <div class="flex items-center justify-center md:justify-end pb-24 md:pb-0 ">
                             <button @click="emptyCart"
-                                class=" w-full md:w-auto px-2 py-2.5 md:py-1.5 border border-[#DBE6F0] md:border-[#1ABCFE] text-small  text-gray-600 md:text-[#1ABCFE] font-medium  rounded-lg md:rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
+                                class=" w-full md:w-auto px-2 py-2.5 md:py-1.5 border border-[#DBE6F0] md:border-[#1ABCFE] text-small xxl:text-nsmall text-gray-600 md:text-[#1ABCFE] font-medium  rounded-lg md:rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart
                             </button>
                         </div>

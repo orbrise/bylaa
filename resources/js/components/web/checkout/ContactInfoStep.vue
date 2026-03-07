@@ -155,7 +155,7 @@ const getCountryDisplayText = computed(() => {
                     </Label>
                     <Input id="companyName" v-model="form.companyName"
                         @update:model-value="updateField('companyName', $event)" type="text"
-                        class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark" placeholder="" />
+                        class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark" placeholder="" />
                     <InputError :message="errors?.companyName" />
                 </div>
 
@@ -165,7 +165,7 @@ const getCountryDisplayText = computed(() => {
                         Last name<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="lastName" v-model="form.lastName" @update:model-value="updateField('lastName', $event)"
-                        type="text" required class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark"
+                        type="text" required class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark"
                         placeholder="" />
                     <InputError :message="errors?.lastName" />
                 </div>
@@ -176,7 +176,7 @@ const getCountryDisplayText = computed(() => {
                         Postcode
                     </Label>
                     <Input id="postcode" v-model="form.postcode" @update:model-value="updateField('postcode', $event)"
-                        type="text" class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark "
+                        type="text" class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark "
                         placeholder="" />
                     <InputError :message="errors?.postcode" />
                 </div>
@@ -189,7 +189,7 @@ const getCountryDisplayText = computed(() => {
                     <button
                         type="button"
                         @click="toggleEmirateDropdown"
-                        class="w-full h-10  rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
+                        class="w-full h-10 text-small xxl:text-normal rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1  shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
                         :class="{ 'ring-1 ring-black-500/50': emirateDropdownOpen }">
                         <span :class="{ 'text-gray-400': !form.emirate }">{{ getEmirateDisplayText }}</span>
                         <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
@@ -204,7 +204,7 @@ const getCountryDisplayText = computed(() => {
                         <button
                             type="button"
                             @click="selectEmirate('')"
-                            class="w-full px-3 py-2 text-left text-sm text-gray-400 hover:bg-gray-50 transition-colors"
+                            class="w-full px-3 py-2 text-left text-small xxl:text-normal text-gray-400 hover:bg-gray-50 transition-colors"
                             :class="{ 'bg-gray-50': !form.emirate }">
                             Please select
                         </button>
@@ -213,7 +213,7 @@ const getCountryDisplayText = computed(() => {
                             :key="emirate.id"
                             type="button"
                             @click="selectEmirate(emirate.name)"
-                            class="w-full px-3 py-2 text-left text-sm text-black-dark hover:bg-gray-50 transition-colors"
+                            class="w-full px-3 py-2 text-left text-small xxl:text-normal text-black-dark hover:bg-gray-50 transition-colors"
                             :class="{ 'bg-gray-50': form.emirate === emirate.name }">
                             {{ emirate.name }}
                         </button>
@@ -241,7 +241,7 @@ const getCountryDisplayText = computed(() => {
                         Street, house number<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="street" v-model="form.street" @update:model-value="updateField('street', $event)"
-                        type="text" required class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark "
+                        type="text" required class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark "
                         placeholder="" />
                     <InputError :message="errors?.street" />
                 </div>
@@ -252,7 +252,7 @@ const getCountryDisplayText = computed(() => {
                         City<span class="text-red-500 ml-1">*</span>
                     </Label>
                     <Input id="city" v-model="form.city" @update:model-value="updateField('city', $event)" type="text"
-                        required class="w-full indent-1 rounded-sm  border-gray-normal text-black-dark " placeholder="" />
+                        required class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark " placeholder="" />
                     <InputError :message="errors?.city" />
                 </div>
 
@@ -265,7 +265,7 @@ const getCountryDisplayText = computed(() => {
                         <button
                             type="button"
                             @click="toggleCountryDropdown"
-                            class="w-full h-10 rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
+                            class="w-full h-10 text-small xxl:text-normal rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1  shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
                             :class="{ 'ring-1 ring-black-500/50': countryDropdownOpen }">
                             <span>{{ getCountryDisplayText }}</span>
                             <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
@@ -284,7 +284,7 @@ const getCountryDisplayText = computed(() => {
                                 :key="country.id"
                                 type="button"
                                 @click="selectCountry(country.name)"
-                                class="w-full px-3 py-2 text-left text-sm text-black-dark hover:bg-gray-50 transition-colors"
+                                class="w-full px-3 py-2 text-left text-small xxl:text-normal text-black-dark hover:bg-gray-50 transition-colors"
                                 :class="{ 'bg-gray-50': form.country === country.name }">
                                 {{ country.name }}
                             </button>

@@ -36,13 +36,13 @@
                             <!-- Package Header with Background Color -->
                             <div class="relative flex items-center justify-between px-4 py-2 text-white"
                                 :style="getPackageHeaderStyle(pkg)">
-                                <h3 class="text-large font-semibold">{{ pkg.title }}</h3>
+                                <h3 class="text-large xxl:text-xlarge font-semibold">{{ pkg.title }}</h3>
 
                                 <!-- Best Seller Badge (Plus Package Only) -->
                                 <div v-if="pkg.title.toLowerCase().includes('plus')"
                                     class="flex items-center pl-3 pr-4 py-1.5"
                                     style="background: linear-gradient(90deg, #E31D47 0%, #FF5A5A 100%); clip-path: polygon(0% 0%, 100% 0%, 88% 50%, 100% 100%, 0% 100%);">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider">Best Seller</span>
+                                    <span class=" text-[10px]  font-bold uppercase tracking-wider">Best Seller</span>
                                 </div>
                             </div>
 
@@ -50,15 +50,15 @@
                             <div class="relative flex-1 flex flex-col px-4 py-5" :style="getPackageContentStyle(pkg)">
                                 <!-- Price Display (Top Right) - Package currency and default currency -->
                                 <div class="absolute top-4 right-4 text-right">
-                                    <div class="text-large font-semibold text-black-light dark:text-white/90">
+                                    <div class="text-large xxl:text-xlarge font-semibold text-black-light dark:text-white/90">
                                         {{ pkg.currency || props.defaultCurrency || 'AED' }} {{ formatPrice(pkg.price ?? pkg.promotion_price ?? 0) }}
                                     </div>
                                     <div v-if="pkg.price_in_default_currency != null && (pkg.currency || '') !== (props.defaultCurrency || '')"
-                                        class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                                        class="text-xsmall xxl:text-small text-gray-600 dark:text-gray-400 mt-0.5">
                                         {{ props.defaultCurrency || 'PKR' }} {{ formatPrice(pkg.price_in_default_currency) }}
                                     </div>
                                     <div v-if="(pkg.original_price ?? pkg.cut_price ?? 0) > 0 && (pkg.original_price ?? pkg.cut_price ?? 0) > (pkg.price ?? pkg.promotion_price ?? 0)"
-                                        class="text-xs text-[#FF7262] line-through opacity-80 mt-0.5">
+                                        class="text-xsmall xxl:text-small text-[#FF7262] line-through opacity-80 mt-0.5">
                                         {{ pkg.currency || props.defaultCurrency || 'AED' }} {{ formatPrice(pkg.original_price ?? pkg.cut_price ?? 0) }}
                                     </div>
                                 </div>
@@ -73,7 +73,7 @@
                                             <span v-if="isValidSvgIcon(sp.icon)" v-html="processSvgIcon(sp.icon)"
                                                 class="flex items-center justify-center w-4 h-4 [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto"></span>
                                             <span v-else
-                                                class="text-sm font-semibold flex items-center justify-center">{{
+                                                class="text-small xxl:text-nsmall font-semibold flex items-center justify-center">{{
                                                     sp.title.charAt(0).toUpperCase() }}</span>
                                         </div>
 
@@ -104,7 +104,7 @@
 
                         <!-- Select Button - Separate from card (desktop only) -->
                         <button @click="selectPackage(pkg)"
-                            class="mt-6 w-full rounded-xs py-1.5 text-large text-center font-semibold text-white transition-all hover:opacity-90 relative overflow-hidden hidden md:flex items-center justify-center min-h-[40px] gap-2"
+                            class="mt-6 w-full rounded-xs py-1.5 text-large xxl:text-xlarge text-center font-semibold text-white transition-all hover:opacity-90 relative overflow-hidden hidden md:flex items-center justify-center min-h-[40px] gap-2"
                             :disabled="loadingPackageId === pkg.id" :class="{
                                 'ring-2 ring-brand-500 ring-offset-2': selectedPromotionPackages[pkg.id],
                                 'cursor-not-allowed opacity-80': loadingPackageId === pkg.id
@@ -167,7 +167,7 @@
                                     <span v-else class="text-sm font-semibold flex items-center justify-center">{{
                                         pkg.title.charAt(0).toUpperCase() }}</span>
                                 </div>
-                                <h3 class="text-normal font-medium text-black-light dark:text-white/90">
+                                <h3 class="text-normal xxl:text-large font-medium text-black-light dark:text-white/90">
                                     {{ pkg.title }}
                                 </h3>
                                 </div>
@@ -214,7 +214,7 @@
                                             {{ option.formatted_duration }}
                                         </span>
                                     </div>
-                                    <span class="text-xsmall font-medium text-black-light dark:text-white/90">
+                                    <span class="text-xsmall xxl:text-small font-medium text-black-light dark:text-white/90">
                                         {{ option.formatted_price }}
                                     </span>
                                 </label>
@@ -230,8 +230,8 @@
 
                 <!-- Total Section -->
                 <div class=" flex items-center justify-between  px-4 py-3 dark:border-gray-700 dark:bg-gray-800/50">
-                    <span class="text-normal font-medium text-black-light dark:text-white/90">Total</span>
-                    <span class="text-large font-medium text-black-light dark:text-white/90">
+                    <span class="text-normal  font-medium text-black-light dark:text-white/90">Total</span>
+                    <span class="text-large xxl:text-xlarge font-medium text-black-light dark:text-white/90">
                         {{ formatPrice(totalPrice) }} {{ props.defaultCurrency || 'PKR' }}
                     </span>
                 </div>

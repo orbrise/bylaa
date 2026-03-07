@@ -284,7 +284,7 @@ const canProceed = computed(() => {
                 <!-- Payment Method Selection -->
                 <div class="bg-white rounded-xl md:border border-gray-light overflow-hidden">
                     <div class="md:bg-[#f9fbfc]  md:px-6 md:py-3 pb-3 md:border-b border-gray-normal">
-                        <h2 class=" text-large md:text-normal font-medium text-black-light">Select payment method</h2>
+                        <h2 class=" text-large md:text-normal xxl:text-nlarge font-medium text-black-light">Select payment method</h2>
                     </div>
 
                     <div class="md:p-6">
@@ -356,7 +356,7 @@ const canProceed = computed(() => {
                                                     d="M12 4v16m8-8H4" />
                                             </svg>
                                         </button>
-                                        <span class="text-[10px] text-green font-medium">Upload Money</span>
+                                        <span class="text-[10px] xxl:text-xsmall text-green font-medium">Upload Money</span>
                                     </div>
                                 </div>
                             </div>

@@ -131,7 +131,7 @@ const processedPackages = computed(() => {
 <template>
     <div class="border border-gray-normal rounded-lg px-2 py-2 md:p-4 bg-white md:bg-[#f9fbfc] mb-6">
         <!-- Product Title -->
-        <h2 class="text-normal text-black-light md:mb-3">"{{ product.title }}"</h2>
+        <h2 class="text-normal xxl:text-nlarge text-black-light md:mb-3">"{{ product.title }}"</h2>
 
         <div class="md:border-t border-gray-lightest  pt-2 md:pt-4 flex gap-3">
             <!-- Product Image Section -->
@@ -180,7 +180,7 @@ const processedPackages = computed(() => {
                                 </div>
 
                                 <!-- Title (centered with icon) & Duration (below title) -->
-                                <span class="min-w-0 text-small text-black-dark">{{ pkg.title }}</span>
+                                <span class="min-w-0 text-small xxl:text-normal text-black-dark">{{ pkg.title }}</span>
                                 <span v-if="pkg.duration"
                                     class="col-start-2 w-fit px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm uppercase">
                                     {{ pkg.duration }}
@@ -188,7 +188,7 @@ const processedPackages = computed(() => {
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <span class="text-nsmall  text-[#237CCA] md:text-gray-600 ">
+                                <span class="text-nsmall xxl:text-normal text-[#237CCA] md:text-gray-600 ">
                                     {{ pkg.type === 'pole' ? '+' : '' }} {{ formatPrice(pkg.price) }}
                                 </span>
                                 <button v-if="!isMobile && onRemovePackage" type="button"
@@ -218,7 +218,7 @@ const processedPackages = computed(() => {
                                 </div>
 
                                 <!-- Title (centered with icon) & Duration (below title) -->
-                                <span class="min-w-0 text-small text-black-dark">{{ item.pkg.title }}</span>
+                                <span class="min-w-0 text-small xxl:text-normal text-black-dark">{{ item.pkg.title }}</span>
                                 <span v-if="item.pkg.duration"
                                     class="col-start-2 w-fit px-1 py-0.5 bg-blue-100 text-black-light text-xxsmall font-medium rounded-sm uppercase">
                                     {{ item.pkg.duration }}
@@ -226,7 +226,7 @@ const processedPackages = computed(() => {
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <span class="text-nsmall  text-[#237CCA] md:text-gray-600">
+                                <span class="text-nsmall xxl:text-normal  text-[#237CCA] md:text-gray-600">
                                     {{ formatPrice(item.pkg.price) }}
                                 </span>
                                 <button v-if="!isMobile && onRemovePackage" type="button"
@@ -246,8 +246,8 @@ const processedPackages = computed(() => {
 
         <!-- Subtotal Section -->
         <div v-if="!isMobile" class="mt-6 flex justify-end items-center gap-2">
-            <span class="text-normal text-black-dark">Subtotal</span>
-            <span class="text-normal text-black-dark">{{ formatPrice(subtotal) }}</span>
+            <span class="text-normal xxl:text-nlarge text-black-dark">Subtotal</span>
+            <span class="text-normal xxl:text-nlarge text-black-dark">{{ formatPrice(subtotal) }}</span>
         </div>
     </div>
 </template>
