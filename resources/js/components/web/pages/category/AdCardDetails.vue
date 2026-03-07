@@ -160,7 +160,7 @@ const tags = computed(() => {
         <div class=" bgc-grey-light px-6 py-4 space-y-2 ">
             <div class="flex gap-6 items-center ">
                 <!-- Title -->
-                <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light">
+                <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light line-clamp-1">
                     {{ ad.title }}
                 </h3>
 
@@ -209,7 +209,7 @@ const tags = computed(() => {
 
             <!-- Description -->
             <div class="mb-4">
-                <p class=" w-4xl text-nsmall md:text-small lg:text-nsmall xxl:text-xlarge text-black-light leading-relaxed line-clamp-4">
+                <p class=" max-w-4xl text-nsmall md:text-small lg:text-nsmall xxl:text-xlarge text-black-light leading-relaxed line-clamp-4">
                     {{ ad.description }}
                 </p>
             </div>

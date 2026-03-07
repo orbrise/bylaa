@@ -37,7 +37,7 @@ const locationCity = computed(() => {
             <!-- Title and Location -->
             <div>
                 <div class="flex gap-4 items-center mb-3  ">
-                    <h3 class="text-small md:text-normal xxl:text-xlarge  font-medium text-black-light">
+                    <h3 class="text-small md:text-normal xxl:text-xlarge  font-medium text-black-light line-clamp-1">
                         {{ ad.title }}
                     </h3>
 

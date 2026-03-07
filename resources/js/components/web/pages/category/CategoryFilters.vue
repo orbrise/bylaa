@@ -162,8 +162,8 @@ onUnmounted(() => {
                         fill="#237CCA" />
                 </svg>
 
-                <span class="text-small xxl:text-normal">Set search alert</span>
-                <span class="hidden sm:hidden md:hidden lg:hidden xl:hidden">Alert</span>
+                <span class="text-small xxl:text-normal lg:hidden xl:inline ">Set search alert</span>
+                <span class=" md:hidden lg:inline xl:hidden">Alert</span>
                 <span v-if="hasNewAlert"
                     class="absolute -top-2 -right-2 w-4 h-4 bgc-orange rounded-full border-2 border-white"></span>
             </button>
