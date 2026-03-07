@@ -36,8 +36,6 @@ const emits = defineEmits<{
             :back-href="categoryBackHref"
         />
 
-        <!-- Full-width horizontal line -->
-        <hr class="w-full border-gray-lightest pb-2" />
 
         <!-- Main Content -->
         <div class="container mx-auto pt-2 pb-16">

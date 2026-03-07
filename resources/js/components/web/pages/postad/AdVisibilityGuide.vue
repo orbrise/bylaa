@@ -167,7 +167,7 @@ const toggleTipsList = () => {
                         </div>
                     </div>
                     <div class="relative">
-                        <h3 class="text-medium sm:text-large font-medium text-black-dark">Ad visibility score</h3>
+                        <h3 class="text-medium text-large  font-medium text-black-dark">Ad visibility score</h3>
                         <span
                             class="absolute -right-1 -top-4 rounded-full bgc-dark-red px-1.5 py-0.5 text-[10px] font-bold text-white uppercase italic">New</span>
                     </div>
@@ -234,12 +234,12 @@ const toggleTipsList = () => {
                     </div>
 
                 </div>
-                <div v-if="!isMobile" class="flex items-center justify-between w-full  max-w-56 md:max-w-72  mx-auto mb-3 ">
-                    <span class="text-[11px] font-medium text-gray-light">very low</span>
-                    <span class="text-[11px] font-medium text-gray-light">very high</span>
+                <div v-if="!isMobile" class="flex items-center justify-between  w-72 mx-auto mb-3 ">
+                    <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very low</span>
+                    <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very high</span>
                 </div>
 
-                <p v-if="!isMobile" class="md:max-w-md max-w-sm mx-auto text-small text-gray-500 text-start">
+                <p v-if="!isMobile" class="md:max-w-md max-w-sm mx-auto text-small  text-gray-500 text-start">
                     Your score affects your predicted position in the search results! To improve it, check the tips
                     below.
                 </p>
@@ -299,7 +299,7 @@ const toggleTipsList = () => {
                                     d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                             </svg>
                         </div>
-                        <p class="text-[13px] text-gray-500 leading-tight">{{ tip.text }}</p>
+                        <p class="text-[13px] xxl:text-small text-gray-500 leading-tight">{{ tip.text }}</p>
                     </li>
                     </ul>
                 </Transition>
@@ -309,7 +309,7 @@ const toggleTipsList = () => {
             <div v-if="!isMobile" class="flex flex-col items-center justify-between pb-4">
                 <div class="w-full flex flex-col items-center gap-6">
                     <div class="relative inline-block px-4 ">
-                        <h3 class="text-medium sm:text-large font-medium text-black-dark text-center ">
+                        <h3 class="text-medium text-large  font-medium text-black-dark text-center ">
                             Neutral Background
                         </h3>
                     </div>
@@ -356,7 +356,7 @@ const toggleTipsList = () => {
                             </div>
 
                             <div class="w-full mt-4">
-                                <p class="text-small text-black-light leading-relaxed text-center text-justify-center">
+                                <p class="text-small  text-black-light leading-relaxed text-center text-justify-center">
                                     {{ currentText }}
                                 </p>
                             </div>

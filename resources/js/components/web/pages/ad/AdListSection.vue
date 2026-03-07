@@ -13,8 +13,8 @@ const props = withDefaults(defineProps<AdListSectionProps>(), {
 </script>
 
 <template>
-    <div v-if="ads && ads.length > 0" class="mt-4 md:mt-8 hidden md:block">
-        <h2 class="text-normal md:text-large font-medium text-black-light mb-2">
+    <div v-if="ads && ads.length > 0" class="mt-6  hidden md:block">
+        <h2 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light mb-6 ">
             {{ title }}
         </h2>
         <div class="grid grid-cols-1 gap-6">

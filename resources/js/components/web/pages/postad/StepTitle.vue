@@ -81,16 +81,16 @@ const calculateScore = computed(() => {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                     </svg>
                 </div>
-                <h2 class="text-large font-medium text-black-light">
+                <h2 class="text-large md:text-xlarge  font-medium text-black-light">
                     Title<span class="text-orange ml-0.5">*</span>
                 </h2>
             </div>
-            <div class="text-xsmall font-medium text-green">
+            <div class="text-xsmall xxl:text-small font-medium text-green">
                 Characters: {{ value.length }} / 70
             </div>
         </div>
         <input v-model="value" type="text" maxlength="70" placeholder="Brand New Audi A5"
-            class="w-full rounded-sm border border-gray-normal bg-white indent-2 py-1 text-normal text-black-dark focus:border-lavender focus:outline-none" />
+            class="w-full rounded-sm border border-gray-normal bg-white indent-2 py-1 text-normal  text-black-dark focus:border-lavender focus:outline-none" />
         <!-- Ad Visibility Score Mobile -->
 
         <!-- Ad Visibility Score Desktop/Tablet -->

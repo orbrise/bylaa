@@ -248,12 +248,12 @@ const bottomSectionClass = computed(() => {
 
 
         <!-- Seller Profile Card -->
-        <div class="relative mt-10 rounded-xl border border-gray-200 bg-white ">
+        <div class="relative  rounded-xl border border-gray-200 bg-white ">
             <!-- Online status: top right corner of box -->
             <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
                 <span
                     :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
-                <span class="text-small text-gray-500">
+                <span class="text-small xxl:text-normal text-gray-500">
                     {{ isSellerOnline ? 'Online' : 'Offline' }}
                 </span>
             </div>
@@ -275,14 +275,14 @@ const bottomSectionClass = computed(() => {
                 <!-- Username + Follow -->
                 <div class="flex items-center justify-between  pt-2 pb-4 ">
                     <Link :href="seller?.id ? `/seller/${seller.id}` : '#'"
-                        class=" text-normal text-blue ml-3 hover:underline">
+                        class=" text-normal xxl:text-large text-blue ml-2 hover:underline">
                         {{ seller?.name || 'Unknown User' }}
                     </Link>
 
                     <div v-if="!isCurrentUser" ref="followDropdownRef1" class="relative inline-block">
                         <button :disabled="followLoading"
                             @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
-                            :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small text-center  text-blue'">
+                            :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small xxl:text-normal  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small xxl:text-normal text-center  text-blue'">
                             <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
                             <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -293,7 +293,7 @@ const bottomSectionClass = computed(() => {
                         <div v-if="isFollowing && followDropdownOpen"
                             class="absolute right-0 top-full z-10 mt-1 min-w-[107px] rounded-sm border border-gray-200 bg-white ">
                             <button @click.stop="doUnfollow"
-                                class="w-full px-4 py-2 text-left text-small text-black-light">
+                                class="w-full px-4 py-2 text-left text-small xxl:text-normal text-black-light">
                                 Unfollow
                             </button>
                         </div>
@@ -303,28 +303,28 @@ const bottomSectionClass = computed(() => {
                 <!-- Stats -->
                 <div class="mb-4 flex justify-between ">
                     <div class="text-center">
-                        <div class="py-1 text-small text-black-light">
+                        <div class="py-1 text-small xxl:text-normal text-black-light">
                             {{ seller?.registeredDate || 'N/A' }}
                         </div>
-                        <div class="text-small text-gray-light">Registered</div>
+                        <div class="text-small xxl:text-normal text-gray-light">Registered</div>
                     </div>
 
                     <div class="text-center">
-                        <div class="py-1 text-black-light text-small ">
+                        <div class="py-1 text-black-light text-small xxl:text-normal ">
                             {{ seller?.rating?.toFixed(1) || '0.0' }}
                         </div>
-                        <div class="text-small text-gray-light">Rating</div>
+                        <div class="text-small xxl:text-normal text-gray-light">Rating</div>
                     </div>
 
                     <div class="text-center">
-                        <div class="py-1 text-black-light text-small">{{ followerCount }}</div>
-                        <div class="text-small text-gray-light">Followers</div>
+                        <div class="py-1 text-black-light text-small xxl:text-normal">{{ followerCount }}</div>
+                        <div class="text-small xxl:text-normal text-gray-light">Followers</div>
                     </div>
                 </div>
 
                 <!-- Phone reveal -->
                 <button v-if="fullPhoneNumber && !showPhone" @click="showPhone = true"
-                    class=" mb-2 text-small text-black-light flex w-full items-center justify-center gap-2 rounded-sm border border-blue py-2 ">
+                    class=" mb-2 text-small xxl:text-normal text-black-light flex w-full items-center px-4 gap-2 rounded-sm border border-blue py-2 ">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M15.0667 16C13.2148 16 11.3852 15.5964 9.57778 14.7893C7.77037 13.9822 6.12593 12.8376 4.64444 11.3556C3.16296 9.87348 2.01867 8.22904 1.21156 6.42222C0.404444 4.61541 0.000592593 2.78578 0 0.933334C0 0.666667 0.0888888 0.444444 0.266667 0.266667C0.444444 0.0888888 0.666667 0 0.933334 0H4.53333C4.74074 0 4.92593 0.0705184 5.08889 0.211555C5.25185 0.352593 5.34815 0.519111 5.37778 0.711111L5.95556 3.82222C5.98519 4.05926 5.97778 4.25926 5.93333 4.42222C5.88889 4.58519 5.80741 4.72593 5.68889 4.84444L3.53333 7.02222C3.82963 7.57037 4.18133 8.09985 4.58844 8.61067C4.99556 9.12148 5.44385 9.61422 5.93333 10.0889C6.39259 10.5481 6.87407 10.9742 7.37778 11.3671C7.88148 11.76 8.41481 12.1191 8.97778 12.4444L11.0667 10.3556C11.2 10.2222 11.3742 10.1224 11.5893 10.056C11.8044 9.98963 12.0154 9.97096 12.2222 10L15.2889 10.6222C15.4963 10.6815 15.6667 10.789 15.8 10.9449C15.9333 11.1007 16 11.2747 16 11.4667V15.0667C16 15.3333 15.9111 15.5556 15.7333 15.7333C15.5556 15.9111 15.3333 16 15.0667 16ZM2.68889 5.33333L4.15556 3.86667L3.77778 1.77778H1.8C1.87407 2.38519 1.97778 2.98519 2.11111 3.57778C2.24444 4.17037 2.43704 4.75556 2.68889 5.33333ZM10.6444 13.2889C11.2222 13.5407 11.8113 13.7407 12.4116 13.8889C13.0119 14.037 13.6154 14.1333 14.2222 14.1778V12.2222L12.1333 11.8L10.6444 13.2889Z"
@@ -334,7 +334,7 @@ const bottomSectionClass = computed(() => {
                 </button>
 
                 <div v-if="fullPhoneNumber && showPhone"
-                    class="mb-2 flex w-full items-center justify-center gap-2 rounded-sm border border-gray-300 py-2.5 text-small">
+                    class="mb-2 flex w-full items-center px-4 gap-2 rounded-sm border border-gray-300 py-2.5 text-small xxl:text-normal">
                     <a :href="`tel:${fullPhoneNumber}`" class="text-blue hover:underline">
                         {{ fullPhoneNumber }}
                     </a>
@@ -345,11 +345,12 @@ const bottomSectionClass = computed(() => {
 
                 <!-- Imprint -->
                 <button @click="onImprintClick"
-                    class="text-small mt-2 flex w-full items-center justify-center gap-2 rounded-sm border border-blue py-2 text-black-light transition-colors">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" />
-                    </svg>
+                    class="text-small xxl:text-normal mt-2 flex w-full items-center px-4 gap-2 rounded-sm border border-blue py-2 text-black-light transition-colors">
+                    <svg width="14" height="18" viewBox="0 0 15 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5.0625 9.9375H9.9375M5.0625 13.1875H7.5M1 2.625V15.625C1 16.056 1.1712 16.4693 1.47595 16.774C1.7807 17.0788 2.19402 17.25 2.625 17.25H12.375C12.806 17.25 13.2193 17.0788 13.524 16.774C13.8288 16.4693 14 16.056 14 15.625V6.15288C14 5.93639 13.9567 5.7221 13.8727 5.52257C13.7887 5.32305 13.6657 5.14232 13.5109 4.991L9.90338 1.46312C9.59979 1.16628 9.19209 1.00005 8.7675 1H2.625C2.19402 1 1.7807 1.1712 1.47595 1.47595C1.1712 1.7807 1 2.19402 1 2.625Z" stroke="#237CCA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9.125 1V4.25C9.125 4.68098 9.29621 5.0943 9.60095 5.39905C9.9057 5.7038 10.319 5.875 10.75 5.875H14" stroke="#237CCA" stroke-width="1" stroke-linejoin="round"/>
+</svg>
+
                     Imprint
                 </button>
             </div>
@@ -367,12 +368,12 @@ const bottomSectionClass = computed(() => {
                         d="M8.298 0.126819C8.69262 -0.0208285 9.12379 -0.040077 9.53 0.0718194L9.702 0.126819L16.702 2.75182C17.0569 2.88491 17.3667 3.11612 17.5953 3.41852C17.8239 3.72092 17.9618 4.08205 17.993 4.45982L18 4.62482V9.98782C18 11.6082 17.5624 13.1986 16.7336 14.591C15.9048 15.9834 14.7154 17.1262 13.291 17.8988L13.025 18.0378L9.671 19.7148C9.48632 19.807 9.28461 19.8601 9.07847 19.8708C8.87233 19.8815 8.66621 19.8495 8.473 19.7768L8.329 19.7148L4.975 18.0378C3.52561 17.3131 2.29878 16.2105 1.424 14.8464C0.549233 13.4824 0.0589805 11.9074 0.00500011 10.2878L0 9.98782V4.62482C5.81505e-06 4.24595 0.107627 3.87487 0.310334 3.55479C0.513041 3.23471 0.802495 2.97879 1.145 2.81682L1.298 2.75182L8.298 0.126819ZM9 1.99982L2 4.62482V9.98782C2.00003 11.2428 2.33745 12.4747 2.97696 13.5546C3.61646 14.6345 4.53451 15.5225 5.635 16.1258L5.87 16.2488L9 17.8138L12.13 16.2488C13.2527 15.6876 14.2039 14.8347 14.8839 13.7797C15.5638 12.7246 15.9476 11.5061 15.995 10.2518L16 9.98782V4.62482L9 1.99982ZM12.433 6.56082C12.613 6.38147 12.8544 6.27735 13.1084 6.26959C13.3623 6.26184 13.6097 6.35103 13.8003 6.51907C13.9908 6.6871 14.1103 6.92137 14.1344 7.17429C14.1585 7.42722 14.0854 7.67983 13.93 7.88082L13.847 7.97482L8.613 13.2098C8.42235 13.4004 8.16832 13.5144 7.89917 13.5301C7.63002 13.5458 7.36449 13.462 7.153 13.2948L7.057 13.2098L4.653 10.8058C4.47175 10.6263 4.36597 10.3842 4.35732 10.1293C4.34867 9.87429 4.4378 9.62565 4.60647 9.43424C4.77513 9.24282 5.01058 9.12312 5.26462 9.09962C5.51866 9.07611 5.77208 9.1506 5.973 9.30782L6.067 9.39082L7.835 11.1588L12.433 6.56082Z"
                         fill="white" />
                 </svg>
-                <span class="font-medium text-normal text-white">Safety Tips</span>
+                <span class="font-medium text-normal xxl:text-large text-white">Safety Tips</span>
             </div>
 
             <!-- Content -->
             <div class=" ">
-                <p class="mb-1 px-3 py-2 text-small text-black-light">
+                <p class="mb-1 px-3 py-2 text-small xxl:text-normal text-black-light">
                     {{ safetyTips[currentIndex] }}
                 </p>
 
@@ -385,7 +386,7 @@ const bottomSectionClass = computed(() => {
                         </svg>
                     </button>
 
-                    <span class="text-small text-black-light">
+                    <span class="text-small xxl:text-normal text-black-light">
                         {{ currentIndex + 1 }} / {{ safetyTips.length }}
                     </span>
 
@@ -404,7 +405,7 @@ const bottomSectionClass = computed(() => {
             <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
                 <span
                     :class="isSellerOnline ? 'h-2.5 w-2.5 rounded-full bg-green-500' : 'h-2.5 w-2.5 rounded-full bg-gray-300'" />
-                <span class="text-small text-gray-500">
+                <span class="text-small xxl:text-normal text-gray-500">
                     {{ isSellerOnline ? 'Online' : 'Offline' }}
                 </span>
             </div>
@@ -426,17 +427,17 @@ const bottomSectionClass = computed(() => {
                 <!-- Username + Follow -->
                 <div class="flex items-center justify-between  pt-2 pb-4">
                     <Link v-if="seller?.id" :href="`/seller/${seller.id}`"
-                        class="text-normal ml-3 text-blue hover:underline">
+                        class="text-normal xxl:text-large ml-3 text-blue hover:underline">
                         {{ seller?.name || 'Unknown User' }}
                     </Link>
-                    <span v-else class="text-normal text-blue">
+                    <span v-else class="text-normal xxl:text-large text-blue">
                         {{ seller?.name || 'Unknown User' }}
                     </span>
 
                     <div v-if="!isCurrentUser" ref="followDropdownRef2" class="relative inline-block">
                         <button :disabled="followLoading"
                             @click.stop="isFollowing ? (followDropdownOpen = !followDropdownOpen) : toggleFollow()"
-                            :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small text-center  text-blue'">
+                            :class="isFollowing ? 'rounded-sm border border-blue px-3 py-1 text-small xxl:text-normal  text-blue ' : 'rounded-sm border border-blue px-4 py-1 text-small xxl:text-normal text-center  text-blue'">
                             <span>{{ followLoading ? '...' : (isFollowing ? 'Following' : 'Follow') }}</span>
                             <svg v-if="isFollowing && !followLoading" class="ml-1 inline h-3.5 w-3.5 text-black-light"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -447,7 +448,7 @@ const bottomSectionClass = computed(() => {
                         <div v-if="isFollowing && followDropdownOpen"
                             class="absolute right-0 top-full z-10 mt-1 min-w-[107px] rounded-sm border border-gray-200 bg-white ">
                             <button @click.stop="doUnfollow"
-                                class="w-full px-3 py-2 text-left text-small text-black-light">
+                                class="w-full px-3 py-2 text-left text-small xxl:text-normal text-black-light">
                                 Unfollow
                             </button>
                         </div>
@@ -469,7 +470,7 @@ const bottomSectionClass = computed(() => {
                     <ContactSellerModal v-model:open="showContactModal" :seller-name="seller?.name"
                         :seller-id="seller?.id ?? 0" :ad-id="adId" :initial-message="contactInitialMessage" />
 
-                
+
                 </div>
             </div>
         </div>

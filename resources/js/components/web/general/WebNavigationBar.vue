@@ -47,14 +47,14 @@ onUnmounted(() => {
     <nav class="relative z-[100] myboxpd" style="background-color: white">
         <div class="container mx-auto  ">
             <!-- CATEGORY ROW -->
-            <div class="scrollbar-hide hidden md:flex flex-nowrap pt-2 pb-1
+            <div class="scrollbar-hide hidden md:flex flex-nowrap pt-2  pb-1
          overflow-x-auto overflow-visible
          cursor-grab active:cursor-grabbing
          justify-start text-normal xxl:text-large lg:justify-between">
                 <!-- Categories -->
                 <Link v-for="(category, index) in categories" :key="category.id" :href="route('listing', { slug: category.slug })"
                     :class="[
-                        'relative text-normal xxl:text-large text-bgc-nav flex shrink-0 items-center px-2.5 py-1 pb-2 transition-colors hover:text-bgc-nav',
+                        'relative text-normal xxl:text-large text-bgc-nav flex shrink-0 items-center py-1 pb-2 transition-colors hover:text-bgc-nav',
                         index === 0 ? ' pl-0' : '',
                         'before:absolute before:-top-2 before:left-1/2 before:-translate-x-1/2 before:h-[2px] before:w-0 before:bg-[#ff7262] before:z-[20] before:transition-all hover:before:w-[80%]'
                     ]">

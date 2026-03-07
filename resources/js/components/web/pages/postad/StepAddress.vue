@@ -447,7 +447,7 @@ onUnmounted(() => {
 <template>
     <div class="space-y-3">
         <div class="flex items-center gap-2">
-            <h2 class="text-nlarge font-medium text-black-light">Address</h2>
+            <h2 class="text-nlarge xxl:text-xlarge font-medium text-black-light">Address</h2>
             <svg v-if="isCompleted" class="h-5 w-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd"
                     d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
@@ -457,12 +457,12 @@ onUnmounted(() => {
         <div class="space-y-3">
             <div>
                 <div class="flex items-center justify-between">
-                <label class="block text-small text-gray-dark">Postal address</label>
+                <label class="block text-small xxl:text-normal text-gray-dark">Postal address</label>
                 <button
                         type="button"
                         @click="useCurrentLocation"
                         :disabled="!googlePlaceApiKey || isLocating"
-                        class="flex items-center  gap-1.5 text-xs text-gray-500 hover:text-black-dark disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="flex items-center  gap-1.5 text-xs xxl:text-small text-gray-500 hover:text-black-dark disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {{ isLocating ? 'Locating...' : 'Use current location' }}
                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -485,39 +485,39 @@ onUnmounted(() => {
                         ref="addressSearchInput"
                         autocomplete="off"
                         placeholder="Search address (postcode & city auto-fill)"
-                        class="w-full rounded-sm border border-gray-300 indent-2 py-1  text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                        class="w-full rounded-sm border border-gray-300 indent-2 py-1 text-small xxl:text-normal text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
 
                     />
 
                 </div>
-                <p v-if="googlePlaceApiKey" class="mt-1 text-xs text-gray-500">
+                <p v-if="googlePlaceApiKey" class="mt-1 text-xsmall  text-gray-500">
                     Search or use current location to auto-fill postcode, city, country and coordinates.
                 </p>
             </div>
             <div>
-                <label class="block text-small text-gray-dark">City</label>
+                <label class="block text-small xxl:text-normal text-gray-dark">City</label>
                 <input
                     :value="localData.city"
                     @input="updateField('city', ($event.target as HTMLInputElement).value)"
                     type="text"
                     placeholder="Auto-filled or enter manually"
-                    class="mt-1 w-full rounded-sm border border-gray-300 indent-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                    class="mt-1 w-full rounded-sm border border-gray-300 indent-2 py-1 text-small xxl:text-normal text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                 />
             </div>
             <div>
-                <label class="block text-small text-gray-dark">Postal Code</label>
+                <label class="block text-small xxl:text-normal text-gray-dark">Postal Code</label>
                 <input
                     :value="localData.postalCode"
                     @input="updateField('postalCode', ($event.target as HTMLInputElement).value)"
                     type="text"
                     placeholder="Auto-filled or enter manually"
 
-                    class="mt-1 w-full rounded-sm border border-gray-300 indent-2 py-1 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
+                    class="mt-1 w-full rounded-sm border border-gray-300 indent-2 py-1 text-small xxl:text-normal text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200"
                 />
             </div>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                    <label class="block text-small text-gray-dark">Country</label>
+                    <label class="block text-small xxl:text-normal text-gray-dark">Country</label>
                     <CustomSelect
                         :model-value="localData.country_id ?? null"
                         :options="props.countries"
@@ -526,7 +526,7 @@ onUnmounted(() => {
                     />
                 </div>
                 <div>
-                    <label class="block text-small text-gray-dark">State <span class="text-red-500">*</span></label>
+                    <label class="block text-small xxl:text-normal text-gray-dark">State <span class="text-red-500">*</span></label>
                     <CustomSelect
                         :model-value="localData.state_id ?? null"
                         :options="states"
@@ -536,10 +536,10 @@ onUnmounted(() => {
                     />
                 </div>
             </div>
-            <p v-if="localData.latitude != null && localData.longitude != null" class="mt-1 text-xs text-gray-500">
+            <p v-if="localData.latitude != null && localData.longitude != null" class="mt-1 text-xsmall text-gray-500">
                 Coordinates: {{ (localData.latitude as number)?.toFixed(5) }}, {{ (localData.longitude as number)?.toFixed(5) }}
             </p>
-            <p class="mt-2 text-xsmall text-gray-dark">
+            <p class="mt-2 text-xsmall  text-gray-dark">
                 Please ensure the city is correct. You cannot change it later, even with a Premium Feature.
             </p>
         </div>

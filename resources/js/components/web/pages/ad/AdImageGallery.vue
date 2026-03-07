@@ -217,7 +217,7 @@ onUnmounted(() => {
     <div class="relative">
         <!-- Main Image - Card Style with Rounded Top Corners -->
         <div class="relative bg-white">
-            <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden rounded-t-lg">
+            <div class="aspect-[4/3]  relative overflow-hidden rounded-t-lg">
                 <div
                     ref="imageContainerRef"
                     class="w-full h-full relative"
@@ -233,7 +233,7 @@ onUnmounted(() => {
                     <img
                         :src="displayImages[currentImageIndex]"
                         :alt="`Image ${currentImageIndex + 1}`"
-                        class="w-full h-full object-cover object-center"
+                        class="w-full h-full object-cover object-center rounded-lg "
                         draggable="false"
                         @error="onImageError"
                     />
@@ -326,7 +326,7 @@ onUnmounted(() => {
                 <!-- Image Counter - Bottom Right Corner -->
                 <div
                     v-if="displayImages.length > 1"
-                    class="absolute bottom-3 right-3 bg-black bg-opacity-80 text-white text-sm px-3 py-1.5 rounded-md font-medium"
+                    class="absolute bottom-3 right-3 bg-black bg-opacity-80 text-white text-small xxl:text-normal px-3 py-1.5 rounded-md font-medium"
                 >
                     {{ currentImageIndex + 1 }}/{{ displayImages.length }}
                 </div>

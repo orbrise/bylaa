@@ -65,7 +65,7 @@ const emits = defineEmits<{
                     <AdListSection
                         v-if="similarAds && similarAds.length > 0"
                         :ads="similarAds"
-                        class="font-medium text-large"
+                        class="font-medium text-large xxl:text-xlarge"
                         title="You might also be interested in the following Locanto ads"
                     />
 
@@ -92,23 +92,23 @@ const emits = defineEmits<{
 
         <!-- More info about this ad -->
         <div class="bg-white lg:w-xl xl:w-5xl py-10 rounded-md">
-            <h3 class="text-black-light font-semibold text-normal md:text-large mb-2">
+            <h3 class="text-black-light font-semibold text-normal md:text-large xxl:text-xlarge mb-2">
                 More info about this ad
             </h3>
             <p v-if="ad" class="text-black-light my-3">
-                <span class="text-small md:text-normal font-medium">
+                <span class="text-small md:text-normal xxl:text-xlarge font-medium">
                     {{ ad.title }}
                 </span>
                 has been posted in the
-                <span class="font-medium text-small md:text-large">
+                <span class="font-medium text-small md:text-large xxl:text-xlarge">
                     {{ ad.category }}
                 </span>
                 category on
-                <span class="font-medium text-small md:text-large">
+                <span class="font-medium text-small md:text-large xxl:text-xlarge">
                     {{ siteName }}
                 </span>
             </p>
-            <p v-if="ad" class="text-black-light text-xsmall md:text-small leading-relaxed">
+            <p v-if="ad" class="text-black-light text-xsmall md:text-small xxl:text-normal leading-relaxed">
                 {{ ad.description }}
             </p>
         </div>

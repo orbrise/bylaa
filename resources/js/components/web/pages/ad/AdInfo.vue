@@ -200,17 +200,17 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 <template>
     <div class="hidden md:block pt-6 pb-2 bg-white">
         <!-- Title -->
-        <h1 class="text-large md:text-nlarge font-semibold text-black-light mb-2 lg:mb-3">
+        <h1 class="text-large md:text-nlarge xxl:text-xlarge font-medium text-black-light mb-2 ">
             {{ ad.title }}
         </h1>
         <!-- Price - Large Blue Bold -->
         <div v-if="ad.price" class="mb-2 lg:mb-3">
-            <div class="text-xlarge   font-bold text-blue-darker">
+            <div class="text-xlarge xxl:text-xxlarge   font-semibold text-blue-darker">
                 {{ ad.price }}
             </div>
         </div>
         <!-- Location with Pink Icon -->
-        <div class="flex justify-between  items-center  mb-3 ">
+        <div class="flex justify-between  items-end  mb-3 ">
             <!-- Left side - Location -->
             <div class="flex items-center gap-2 ">
                 <svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -243,13 +243,13 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
                     </defs>
                 </svg>
 
-                <span class=" font-medium text-normal text-black-light">{{ locationCity || ad.location }}</span>
+                <span class=" font-medium text-normal xxl:text-large text-black-light">{{ locationCity || ad.location }}</span>
 
             </div>
 
             <!-- Right side - Posted, Save, Share buttons -->
             <div class="flex   gap-3 md:gap-5 lg:gap-6 items-center  ">
-                <button class="    text-black-light text-xsmall md:text-small ">
+                <button class="    text-black-light text-xsmall md:text-small xxl:text-normal ">
                     Posted: {{ ad.created_at ? formatDate(ad.created_at) : '' }}
                 </button>
 
@@ -273,7 +273,7 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
                             stroke-width="0.5" />
                     </svg>
 
-                    <p class="text-xsmall md:small text-black-light">
+                    <p class="text-xsmall md:small xxl:text-normal text-black-light">
                         {{ isWishlisted ? 'Saved' : 'Save' }}
                     </p>
                 </button>
@@ -284,7 +284,7 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
                             fill="#445F77" />
                     </svg>
 
-                    <p class=" text-xsmall  md:text-small text-black-light ">Share</p>
+                    <p class=" text-xsmall  md:text-small xxl:text-normal text-black-light ">Share</p>
                 </button>
             </div>
         </div>
@@ -296,19 +296,19 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 
         <!-- Description Section -->
         <div class=" mb-3 md:mb-4">
-            <h3 class="text-nlarge md:text-large font-medium text-black-light mb-3 ">Description</h3>
-            <p class="text-black-light text-small leading-relaxed whitespace-pre-line mb-2">
+            <h3 class="text-nlarge md:text-large xxl:text-xlarge font-medium text-black-light mb-3 ">Description</h3>
+            <p class="text-black-light text-small xxl:text-large leading-relaxed whitespace-pre-line mb-4">
                 {{ ad.description }}
             </p>
-            <div v-if="ad.attributes && ad.attributes.mileage" class="text-black-light text-small mb-2">
+            <div v-if="ad.attributes && ad.attributes.mileage" class="text-black-light text-small xxl:text-large mb-2">
                 Mileage: {{ formatAttributeValue(ad.attributes.mileage) }} kms
             </div>
-            <div class="text-black-light text-small mb-2">
+            <div class="text-black-light text-small xxl:text-large mb-2">
                 GCC Specs
             </div>
-            <div class="mt-4 text-small">
-                <p class="text-black-light">+971528542444</p>
+            <div class="mt-4 text-small xxl:text-large">
                 <p class="text-black-light">Call / Whatsapp us:</p>
+                <p class="text-black-light">+971528542444</p>
                 <p class="text-black-light">+971529340555</p>
             </div>
         </div>
@@ -319,11 +319,11 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 
         <!-- Highlights: attributes with is_highlighted true from DB; value, label, icon from custom fields (DB) -->
         <div v-if="Object.keys(highlightAttributes).length > 0" class=" mb-4 ">
-            <h3 class="text-nlarge font-medium text-black-light mb-2 md:mb-4">Highlights</h3>
+            <h3 class="text-nlarge xxl:text-xlarge font-medium text-black-light mb-2 md:mb-4">Highlights</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-3">
                 <div v-for="(attrData, key) in highlightAttributes" :key="key" class="flex items-center gap-2">
                     <!-- Icon: from custom field (DB) only; default placeholder when not set -->
-                    <div class="">
+                    <div class="bg-gray-100 rounded-sm p-2.5">
                         <div v-if="getCustomFieldIcon(attrData)" class="w-5 h-5 [&>svg]:w-full [&>svg]:h-full [&>svg]:text-[#445F77]" v-html="getCustomFieldIcon(attrData)" />
                         <svg v-else class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -332,10 +332,10 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 
                     <!-- Value -->
                     <div class="flex-1">
-                        <div class="text-small text-gray-light">
+                        <div class="text-small xxl:text-normal text-gray-light">
                             {{ getAttributeLabel(key, attrData) }}
                         </div>
-                        <div class="text-xsmall text-black-light">
+                        <div class="text-xsmall xxl:text-nlarge text-black-light">
                             {{ formatAttributeValue(
                                 typeof attrData === 'object' && attrData !== null && 'value' in attrData
                                     ? attrData.value
@@ -356,7 +356,7 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 
         <!-- More details: attributes with is_highlighted false; icons and labels from custom fields (DB) -->
         <div v-if="Object.keys(moreDetailsAttributes).length > 0" class="mb-4">
-            <h3 class="text-nlarge  font-medium text-black-light mb-2 md:mb-3">More details</h3>
+            <h3 class="text-nlarge xxl:text-xlarge font-medium text-black-light mb-2 md:mb-3">More details</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
                 <div v-for="(attrData, key) in moreDetailsAttributes" :key="key" class="flex items-center gap-2">
                     <div class="shrink-0">
@@ -368,10 +368,10 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 
                     <!-- Value -->
                     <div class="flex-1">
-                        <div class="text-small text-gray-light">
+                        <div class="text-small xxl:text-normal text-gray-light">
                             {{ getAttributeLabel(key, attrData) }}
                         </div>
-                        <div class="text-small font-medium text-black-light">
+                        <div class="text-small xxl:text-nlarge font-medium text-black-light">
                             {{ formatAttributeValue(
                                 typeof attrData === 'object' && attrData !== null && 'value' in attrData
                                     ? attrData.value
@@ -388,11 +388,11 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
 
         <!-- Ad ID and Actions -->
         <div class="flex items-center justify-between pt-2">
-            <div class="text-small text-black-light">
+            <div class="text-small xxl:text-nlarge text-black-light">
                 Ad ID: {{ ad.id || 'N/A' }}
             </div>
             <div class="flex items-center gap-10">
-                <button class="text-small text-black-light flex items-center gap-1">
+                <button class="text-small xxl:text-nlarge text-black-light flex items-center gap-1">
                     <svg width="16" height="20" viewBox="0 0 16 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M1 11.4293C1.93464 10.5132 3.19124 10 4.5 10C5.80876 10 7.06536 10.5132 8 11.4293C8.93464 12.3454 10.1912 12.8586 11.5 12.8586C12.8088 12.8586 14.0654 12.3454 15 11.4293V2.42929C14.0654 3.34542 12.8088 3.85857 11.5 3.85857C10.1912 3.85857 8.93464 3.34542 8 2.42929C7.06536 1.51315 5.80876 1 4.5 1C3.19124 1 1.93464 1.51315 1 2.42929V11.4293ZM1 11.4293V18.4293"
@@ -400,7 +400,7 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
                     </svg>
                     Flag
                 </button>
-                <button class="text-small text-black-light  flex items-center gap-1">
+                <button class="text-small xxl:text-nlarge text-black-light  flex items-center gap-1">
                     <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M9.5 0C4.256 0 0 4.256 0 9.5C0 14.744 4.256 19 9.5 19C14.744 19 19 14.744 19 9.5C19 4.256 14.744 0 9.5 0ZM1.9 9.5C1.9 5.301 5.301 1.9 9.5 1.9C11.2575 1.9 12.8725 2.4985 14.155 3.5055L3.5055 14.155C2.46205 12.828 1.89642 11.1881 1.9 9.5ZM9.5 17.1C7.7425 17.1 6.1275 16.5015 4.845 15.4945L15.4945 4.845C16.538 6.17195 17.1036 7.81193 17.1 9.5C17.1 13.699 13.699 17.1 9.5 17.1Z"
@@ -414,11 +414,11 @@ const moreDetailsAttributes = computed((): Record<string, AttrData | string | nu
         <div class="border-t border-gray-200 mt-4"></div>
 
         <!-- Related Searches Section -->
-        <div class="my-2">
-            <h3 class=" text-nlarge md:text-large font-medium text-black-light mb-2 ">Related Searches</h3>
+        <div class="my-5">
+            <h3 class=" text-nlarge md:text-large xxl:text-xlarge font-medium text-black-light mb-2 ">Related Searches</h3>
             <div class="flex flex-wrap gap-3">
                 <button v-for="search in relatedSearches" :key="search"
-                    class="flex items-center gap-1 px-3 py-2 bg-gray-200 rounded-4xl text-xsmall text-black-light hover:bg-gray-50 hover:border-gray-400 transition-colors">
+                    class="flex items-center gap-1 mt-2 px-3 py-2 bg-gray-200 rounded-4xl text-xsmall xxl:text-normal text-black-light hover:bg-gray-50 hover:border-gray-400 transition-colors">
                     <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path fill-rule="evenodd" clip-rule="evenodd"
                             d="M11.3651 10.2436C12.3545 8.96748 12.8208 7.3622 12.6691 5.75433C12.5175 4.14647 11.7592 2.6568 10.5486 1.58839C9.33795 0.519983 7.76594 -0.0469099 6.15235 0.00304145C4.53875 0.0529928 3.00478 0.716036 1.86252 1.85728C0.719253 2.99932 0.0543065 4.53449 0.00318192 6.14995C-0.0479427 7.76542 0.518602 9.3396 1.58736 10.5517C2.65613 11.7638 4.14667 12.5226 5.75525 12.6734C7.36382 12.8243 8.96937 12.3559 10.2447 11.3636L10.2788 11.3994L13.6447 14.7674C13.7184 14.8411 13.806 14.8996 13.9023 14.9395C13.9986 14.9795 14.1018 15 14.2061 15C14.3103 15 14.4136 14.9795 14.5099 14.9395C14.6062 14.8996 14.6937 14.8411 14.7675 14.7674C14.8412 14.6936 14.8997 14.6061 14.9396 14.5097C14.9795 14.4134 15 14.3101 15 14.2058C15 14.1015 14.9795 13.9982 14.9396 13.9018C14.8997 13.8055 14.8412 13.7179 14.7675 13.6442L11.4008 10.2769L11.3651 10.2436ZM9.71784 2.98049C10.1658 3.42142 10.5221 3.94672 10.7662 4.52609C11.0102 5.10546 11.1372 5.72744 11.1397 6.35615C11.1423 6.98485 11.0204 7.60784 10.7811 8.18918C10.5418 8.77052 10.1898 9.29871 9.74537 9.74328C9.30098 10.1878 8.773 10.54 8.19189 10.7794C7.61078 11.0188 6.98804 11.1408 6.35959 11.1382C5.73113 11.1356 5.1094 11.0086 4.53026 10.7645C3.95112 10.5203 3.42603 10.1639 2.98527 9.71574C2.10446 8.8201 1.61309 7.61256 1.61821 6.35615C1.62332 5.09973 2.1245 3.89623 3.01258 3.0078C3.90065 2.11937 5.10367 1.61799 6.35959 1.61288C7.6155 1.60776 8.82257 2.09932 9.71784 2.98049Z"

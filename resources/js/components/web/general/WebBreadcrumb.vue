@@ -15,9 +15,10 @@ const props = defineProps<Props>();
 </script>
 
 <template>
-    <nav v-if="items && items.length > 0" class="mb-1 flex items-center space-x-2 text-xsmall">
+    <nav v-if="items && items.length > 0" class="mb-1 flex items-start space-x-2 text-xsmall">
         <template v-for="(item, index) in items" :key="index">
             <!-- Home Icon (first item) -->
+            <div class="flex items-center gap-2">
             <Link v-if="index === 0 && item.href" :href="item.href" class="text-gray-light">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -42,12 +43,13 @@ const props = defineProps<Props>();
 
             <!-- Breadcrumb Item -->
             <Link v-if="item.href && index < items.length - 1" :href="item.href"
-                class="text-black-light hover:text-black-dark">
+                class="text-black-light hover:text-black-dark text-normal xxl:text-normal">
                 {{ item.title }}
             </Link>
-            <span v-else :class="index === items.length - 1 ? 'text-orange text-small' : 'text-gray-light'">
-                {{ item.title }}
-            </span>
+            <span v-else :class="index === items.length - 1 ? 'text-orange text-small xxl:text-normal' : 'text-gray-light'">
+                    {{ item.title }}
+                </span>
+            </div>
         </template>
     </nav>
 

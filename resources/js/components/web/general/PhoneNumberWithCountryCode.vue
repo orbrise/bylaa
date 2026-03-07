@@ -182,7 +182,7 @@ onUnmounted(() => {
                 class="flex items-center gap-1.5 px-2 py-1 border border-gray-normal rounded-l-sm bg-white text-black-dark hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
             >
                 <span class="text-md">{{ selectedCountry.flag }}</span>
-                <span class="text-sm font-medium">{{ selectedCountry.code }}</span>
+                <span class="text-small xxl:text-nsmall font-medium">{{ selectedCountry.code }}</span>
                 <svg class="w-4 h-4 text-gray-normal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -190,14 +190,14 @@ onUnmounted(() => {
 
             <div
                 v-if="showCountryDropdown"
-                class="absolute z-50 mt-1 w-64 max-h-60 overflow-y-auto bg-white border border-gray-normal rounded-sm shadow-lg"
+                class="absolute z-50 mt-1 w-64 md:w-72 max-h-60 overflow-y-auto bg-white border border-gray-normal rounded-sm shadow-lg"
             >
                 <div class="p-2">
                     <input
                         v-model="countrySearchQuery"
                         type="text"
                         placeholder="Search country..."
-                        class="w-full px-3 py-1 text-sm border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500 mb-2"
+                        class="w-full px-3 py-1 text-small  border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500 mb-2"
                     />
                 </div>
                 <div class="max-h-48 overflow-y-auto">
@@ -206,12 +206,12 @@ onUnmounted(() => {
                         :key="country.code"
                         type="button"
                         @click="selectCountryCode(country.code)"
-                        class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left hover:bg-gray-50 transition-colors"
+                        class="w-full flex items-center gap-2 px-3 py-2 text-small xxl:text-normal text-left hover:bg-gray-50 transition-colors"
                         :class="{ 'bg-blue-50': country.code === selectedCountryCode }"
                     >
                         <span class="text-md">{{ country.flag }}</span>
-                        <span class="flex-1">{{ country.name }}</span>
-                        <span class="text-gray-600 font-medium">{{ country.code }}</span>
+                        <span class="flex-1 text-small xxl:text-nsmall">{{ country.name }}</span>
+                        <span class="text-gray-600 font-medium text-small xxl:text-nsmall">{{ country.code }}</span>
                     </button>
                 </div>
             </div>
@@ -222,7 +222,7 @@ onUnmounted(() => {
             type="tel"
             :placeholder="effectivePlaceholder"
             required
-            class="flex-1 min-w-0 rounded-r-sm border border-gray-normal border-l-0 px-4 py-1 text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-inset"
+            class="flex-1 min-w-0 rounded-r-sm border border-gray-normal border-l-0 px-4 py-1 text-small xxl:text-normal text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-inset"
             @input="updatePhoneNumber(($event.target as HTMLInputElement).value)"
         />
     </div>

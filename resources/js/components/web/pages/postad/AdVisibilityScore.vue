@@ -49,7 +49,7 @@ const scoreLevel = computed(() => {
                     <div class=" w-8">
                         <img :src="asset('web/images/Gauge.png')" alt="Bylaa">
                     </div>
-                    <h3 class="text-large font-medium    text-black-dark">Ad visibility score</h3>
+                    <h3 class="text-large  font-medium    text-black-dark">Ad visibility score</h3>
                     <div class="absolute -right-1 -top-4">
                         <span
                             class="rounded-full bgc-dark-red px-2 py-0.5 text-[8px] uppercase font-black text-white">New</span>
@@ -116,9 +116,9 @@ const scoreLevel = computed(() => {
                         <!-- <span class="text-[11px] font-medium text-gray-light">very high</span> -->
                     </div>
                 </div>
-                <div class="flex items-center justify-between w-56 mx-auto mb-3">
-                    <span class="text-[11px] font-medium text-gray-light">very low</span>
-                    <span class="text-[11px] font-medium text-gray-light">very high</span>
+                <div class="flex items-center  justify-between w-60 mx-auto mb-3">
+                    <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very low</span>
+                    <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very high</span>
                 </div>
 
                 <!-- Info Box -->
@@ -128,7 +128,7 @@ const scoreLevel = computed(() => {
                     </div>
 
                     <div class="flex w-full items-end pt-1.5">
-                        <p class="text-xsmall leading-tight text-gray-normal">
+                        <p class="text-xsmall xxl:text-small leading-tight text-gray-normal">
                             Your score affects your predicted position in the search results.
                         </p>
                     </div>
@@ -136,7 +136,7 @@ const scoreLevel = computed(() => {
 
                 <!-- Pro Tip Box -->
                 <div class="w-full pl-9 pt-3">
-                    <p class="text-xsmall leading-snug">
+                    <p class="text-xsmall xxl:text-small leading-snug">
                         <span class="font-semibold text-black-dark">Pro tip:</span>
                         <span class=" text-gray-normal"> Descriptive, specific ads will be shown
                             higher up

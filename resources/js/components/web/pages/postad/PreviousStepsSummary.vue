@@ -54,7 +54,7 @@ const handleImageError = (event: Event) => {
                                     clip-rule="evenodd" />
                             </svg>
                         </div>
-                        <div class="text-nlarge font-medium text-black-light">{{ item.name }}</div>
+                        <div class="text-nlarge xxl:text-large font-medium text-black-light">{{ item.name }}</div>
                     </div>
                     <button @click="handleEdit(item.step)" class="text-small font-medium text-blue hover:underline">
                         (Change {{ item.name }})
@@ -73,8 +73,8 @@ const handleImageError = (event: Event) => {
                     </div>
                     <!-- Show text value if no images or as fallback -->
                     <div v-if="!item.images || item.images.length === 0"
-                        :class="['text-small text-black-dark ', item.name === 'Description' ? 'overflow-y-auto h-80' : '']">{{ item.value }}</div>
-                    <div v-else class="mt-2 text-small text-gray-600 ">{{ item.value }}</div>
+                        :class="['text-small xxl:text-normal text-black-dark ', item.name === 'Description' ? 'overflow-y-auto h-80' : '']">{{ item.value }}</div>
+                    <div v-else class="mt-2 text-small  text-gray-600 ">{{ item.value }}</div>
                 </div>
             </div>
         </div>

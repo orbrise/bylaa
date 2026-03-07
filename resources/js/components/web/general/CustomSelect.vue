@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
             type="button"
             :disabled="disabled"
             @click="toggleDropdown"
-            class="relative mt-1 flex w-full items-center border bg-white px-2 py-1 text-left disabled:cursor-not-allowed disabled:opacity-50"
+            class="relative mt-1 flex w-full items-center border bg-white px-2 py-1 text-left text-small xxl:text-normal disabled:cursor-not-allowed disabled:opacity-50"
             :class="[
                 orangeFocus ? 'rounded-md border-gray-normal text-black-dark focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent' : 'rounded-sm border-gray-300 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200',
                 { 'text-gray-500': !selectedLabel }

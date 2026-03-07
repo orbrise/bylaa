@@ -180,9 +180,9 @@ const imageScore = computed(() => {
                             fill="white" />
                     </svg>
                 </div>
-                <h2 class="text-nlarge font-medium text-black-light">Images<span class="text-red-500">*</span></h2>
+                <h2 class="text-nlarge xxl:text-xlarge font-medium text-black-light">Images<span class="text-red-500">*</span></h2>
             </div>
-            <div class="text-xsmall md:text-small px-1 md:px-0 " :class="uploadedImages.length > 0 ? 'text-green' : 'text-gray-normal'">
+            <div class="text-xsmall md:text-small xxl:text-nsmall px-1 md:px-0 " :class="uploadedImages.length > 0 ? 'text-green' : 'text-gray-normal'">
                 {{ uploadedImages.length }}/20 images uploaded
             </div>
         </div>
@@ -251,7 +251,7 @@ const imageScore = computed(() => {
                         </svg>
                     </div>
                 </div>
-                <span v-if="!isMobile" class="text-xsmall text-black-light ">Add Image</span>
+                <span v-if="!isMobile" class="text-xsmall  text-black-light ">Add Image</span>
                 </div>
             </div>
 

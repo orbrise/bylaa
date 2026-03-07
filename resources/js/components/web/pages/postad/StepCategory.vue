@@ -119,7 +119,7 @@ const getSoftColor = (color: string) => {
                     </svg>
 
                 </div>
-                <h2 v-if="!isMobile" class="text-normal font-medium text-black-light">
+                <h2 v-if="!isMobile" class="text-normal xxl:text-large font-medium text-black-light">
                     Category<span class="text-orange">*</span>
                 </h2>
                 <h2  v-if="isMobile" class="text-normal font-medium text-black-light">
@@ -128,14 +128,14 @@ const getSoftColor = (color: string) => {
             </div>
 
             <div class="mb-6">
-                <p class="text-gray-normal text-small ">Recommended categories:</p>
+                <p class="text-gray-normal text-small xxl:text-nsmall ">Recommended categories:</p>
                 <div  v-if="!isMobile" class="flex flex-wrap gap-3">
                     <button type="button"
-                        class="px-2 py-1 bg-white border border-grey-lightest rounded-sm text-blue text-small hover:bg-gray-50 transition-colors">
+                        class="px-2 py-1 bg-white border border-grey-lightest rounded-sm text-blue text-small xxl:text-nsmall hover:bg-gray-50 transition-colors">
                         Education & Training
                     </button>
                     <button type="button"
-                        class="px-2 py-1 bg-white border border-grey-lightest rounded-sm text-blue text-small hover:bg-gray-50 transition-colors">
+                        class="px-2 py-1 bg-white border border-grey-lightest rounded-sm text-blue text-small xxl:text-nsmall hover:bg-gray-50 transition-colors">
                         Transportation & Logistics
                     </button>
                 </div>
@@ -186,7 +186,7 @@ const getSoftColor = (color: string) => {
                         <span class="text-xs font-semibold text-white">{{ category.name ?
                             category.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
-                    <span class="text-nsmall font-medium text-black-light text-center">
+                    <span class="text-nsmall xxl:text-nlarge font-medium text-black-light text-center">
                         {{ category.name }}
                     </span>
                 </button>
@@ -200,7 +200,7 @@ const getSoftColor = (color: string) => {
                     @click="emit('back-to-subcategories')" class="text-blue hover:underline text-small">
                     ← Back to subcategories
                 </button>
-                <button v-else @click="emit('back-to-categories')" class="text-blue hover:underline text-small">
+                <button v-else @click="emit('back-to-categories')" class="text-blue hover:underline text-small xxl:text-nsmall">
                     ← Back to categories
                 </button>
             </div>
@@ -216,11 +216,11 @@ const getSoftColor = (color: string) => {
                     </div>
                     <div v-else class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedSubcategory.color || '#f3f4f6' }">
-                        <span class="text-sm font-semibold text-white">{{ selectedSubcategory.name ?
+                        <span class="text-small  font-semibold text-white">{{ selectedSubcategory.name ?
                             selectedSubcategory.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <div class="flex gap-2 items-center">
-                        <span class="text-nlarge font-medium text-black-light">
+                        <span class="text-normal font-medium text-black-light">
                             {{ selectedSubcategory.name }}
                         </span>
                         <span>
@@ -266,7 +266,7 @@ const getSoftColor = (color: string) => {
                     </div>
                     <div v-else class="flex items-center justify-center rounded-full p-1.5 h-8 w-8"
                         :style="{ backgroundColor: selectedCategory.color || '#f3f4f6' }">
-                        <span class="text-sm font-semibold text-white">{{ selectedCategory.name ?
+                        <span class="text-small font-semibold text-white">{{ selectedCategory.name ?
                             selectedCategory.name.charAt(0).toUpperCase() : '' }}</span>
                     </div>
                     <div class="flex gap-2 items-center flex-wrap">
@@ -290,12 +290,12 @@ const getSoftColor = (color: string) => {
 
                 </div>
 
-                <div v-if="subcategories.length > 0" class=" md:flex md:flex-wrap space-y-2  gap-2  md:px-2 pb-4">
+                <div v-if="subcategories.length > 0" class=" md:flex md:flex-wrap space-y-2 md:space-y-0 gap-3  md:px-2 pb-4">
                     <button v-for="subcat in subcategories" :key="subcat.id" @click="emit('select-subcategory', subcat)"
                         :class="[
-                            'flex items-center rounded-lg md:rounded-sm border indent-2  py-2 text-center text-small transition-colors',
+                            'flex items-center rounded-lg md:rounded-sm border  px-2 py-2 text-center text-small transition-colors',
                             selectedSubcategory?.id === subcat.id
-                                ? 'border-light-purple md:bg-blue-50  text-black-light md:text-blue   w-full md:w-auto '
+                                ? 'border-[#7B7BFF] md:border-[#DBE6F0] md:bg-blue-50  text-black-light md:text-blue   w-full md:w-auto '
                                 : 'border-grey-lightest bg-white text-black-light hover:bg-gray-50 w-full md:w-auto ',
                         ]">
                         <!-- <div v-if="subcat.icon" class="mr-2 flex items-center justify-center rounded p-1 shrink-0"
@@ -308,7 +308,7 @@ const getSoftColor = (color: string) => {
                         </span>
                     </button>
                 </div>
-                <div v-else class="text-sm text-gray-500">
+                <div v-else class="text-small xxl:text-nsmall text-gray-500">
                     No subcategories available for this category.
                 </div>
             </div>
@@ -322,11 +322,11 @@ const getSoftColor = (color: string) => {
                     d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
                     clip-rule="evenodd" />
             </svg>
-            <span class="text-small text-black-dark">
+            <span class="text-small xxl:text-nsmall text-black-dark">
                 <span class="">Selected:</span>
-                <span class=" text-small text-green">{{ categoryPath }}</span>
+                <span class=" text-small xxl:text-nsmall text-green">{{ categoryPath }}</span>
             </span>
-            <button @click="emit('change-selection')" class="ml-auto text-small  text-blue-600 ">
+            <button @click="emit('change-selection')" class="ml-auto text-small xxl:text-nsmall text-blue ">
                 Change
             </button>
         </div>

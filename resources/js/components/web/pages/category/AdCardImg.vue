@@ -37,7 +37,7 @@ const locationCity = computed(() => {
             <!-- Title and Location -->
             <div>
                 <div class="flex gap-4 items-center mb-3  ">
-                    <h3 class="text-small md:text-normal xxl:text-large  font-medium text-black-light">
+                    <h3 class="text-small md:text-normal xxl:text-xlarge  font-medium text-black-light">
                         {{ ad.title }}
                     </h3>
 
@@ -79,7 +79,7 @@ const locationCity = computed(() => {
 
                 <!-- Price - Large Blue Bold -->
                 <div v-if="ad.price" class="my-3">
-                    <div class="text-large md:text-large xxl:text-xlarge font-semibold text-blue">
+                    <div class="text-large md:text-large xxl:text-xxlarge font-semibold text-blue">
                         {{ ad.price }}
                     </div>
                 </div>
@@ -88,7 +88,7 @@ const locationCity = computed(() => {
             <!-- Description -->
             <div class="mb-4">
                 <p
-                    class="text-xsmall md:text-small lg:text-nsmall xxl:text-nlarge text-black-light leading-relaxed break-words overflow-hidden line-clamp-4">
+                    class="text-xsmall md:text-small lg:text-nsmall xxl:text-large text-black-light leading-relaxed break-words overflow-hidden line-clamp-4">
                     {{ ad.description }}
                 </p>
             </div>

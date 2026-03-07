@@ -20,7 +20,7 @@ const handleSend = (question: string) => {
     <div class="space-y-3">
         <div v-for="(question, index) in questions" :key="index"
             class="flex w-full items-center justify-between rounded-sm border border-blue bg-white px-4 py-2">
-            <span class="text-small text-blue">{{ question }}</span>
+            <span class="text-small xxl:text-normal text-blue">{{ question }}</span>
             <button @click="handleSend(question)" class="text-gray-light hover:text-gray-700">
                 <svg width="20" height="20" viewBox="0 0 21 21" fill="none"
                     xmlns="http://www.w3.org/2000/svg">
