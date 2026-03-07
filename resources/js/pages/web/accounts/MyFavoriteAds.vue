@@ -58,8 +58,8 @@ const props = withDefaults(defineProps<Props>(), {
                         </div>
 
                         <div>
-                            <h1 class="text-normal  text-black-light">Favourite Ads</h1>
-                            <p class="text-small text-gray-lighter">
+                            <h1 class="text-nlarge xxl:text-xlarge  text-black-light">Favourite Ads</h1>
+                            <p class="text-small xxl:text-nsmall text-gray-lighter">
                                 Favourite Ads lets you save interesting ads so that you can access them again later.
                             </p>
                         </div>
@@ -70,7 +70,7 @@ const props = withDefaults(defineProps<Props>(), {
                     <div class="border-b border-gray-200 overflow-x-auto mb-4">
                         <nav class="flex min-w-max">
                             <button
-                                class="  pt-4 pb-2  text-small border-b-2 transition-colors border-orange text-orange"
+                                class="  pt-4 pb-2  text-small xxl:text-normal border-b-2 transition-colors border-orange text-orange"
                             >
                                 Favourite Ads
                             </button>

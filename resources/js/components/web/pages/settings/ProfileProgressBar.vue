@@ -47,7 +47,7 @@ const goToStep = (stepKey: string) => {
 <template>
     <div class="mb-3 md:mb-5 bg-white rounded-lg border border-gray-200 p-2">
         <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-semibold text-gray-800">Profile Completion</h3>
+            <h3 class="text-sm xxl:text-nsmall font-semibold text-gray-800">Profile Completion</h3>
             <span class="text-sm font-medium text-gray-600">{{ profileCompletion.percentage }}%</span>
         </div>
 
@@ -85,7 +85,7 @@ const goToStep = (stepKey: string) => {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                 </div>
-                <span class="text-[10px] mt-0.5 text-center font-medium">{{ step.label }}</span>
+                <span class="text-[10px] xxl:text-xsmall mt-0.5 text-center font-medium">{{ step.label }}</span>
             </button>
         </div>
     </div>

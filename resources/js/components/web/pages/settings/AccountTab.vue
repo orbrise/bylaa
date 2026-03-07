@@ -178,7 +178,7 @@ const savePassword = async () => {
         <form class="space-y-5">
             <!-- Form of address -->
             <div>
-                <label class="block text-normal font-medium text-black-light mb-2">Form of address</label>
+                <label class="block text-normal  font-medium text-black-light mb-2">Form of address</label>
                 <div class="flex space-x-4">
                     <button type="button" @click="formOfAddress = 'Mr'" :class="[
                         'px-3 py-2 border-2 rounded-md text-small font-medium transition-colors',

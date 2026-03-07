@@ -92,7 +92,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
             </div>
 
             <!-- Subtitle -->
-            <p class="mb-3 text-xsmall md:text-small text-white">
+            <p class="mb-3 text-xsmall md:text-small xxl:text-nsmall text-white">
                 Add a Premium Feature to stand out in the search results!
             </p>
 
@@ -112,7 +112,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
                                 d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                         </svg>
                     </div>
-                    <span class="text-small font-medium text-black-light">{{ pkg.title }}</span>
+                    <span class="text-small xxl:text-nsmall font-medium text-black-light">{{ pkg.title }}</span>
                 </button>
             </div>
         </div>

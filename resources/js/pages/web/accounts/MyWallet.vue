@@ -316,8 +316,8 @@ const formatDate = (date: string): string => {
 
 
                         <div class="text-left">
-                            <h1 class="text-normal font-medium text-black-light ">My Wallet</h1>
-                            <p class=" text-xsmall md:text-small text-gray-normal">
+                            <h1 class="text-normal xxl:text-large font-medium text-black-light ">My Wallet</h1>
+                            <p class=" text-xsmall md:text-small xxl:text-nsmall text-gray-normal">
                                 Get the most out of Locanto by adding money to your Wallet. It's easy to use and offers
                                 a faster way
                                 to get Premium Features.
@@ -329,7 +329,7 @@ const formatDate = (date: string): string => {
                     <div class="mb-5 border-b border-gray-200 overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'pb-2  text-medium transition-colors border-b-2 outline-none',
+                                'pb-2  text-nsmall xxl:text-normal transition-colors border-b-2 outline-none',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
                                     : 'border-transparent text-black-light hover:text-gray-600 ',
@@ -348,7 +348,7 @@ const formatDate = (date: string): string => {
                             <!-- Left: Balance -->
                             <div
                                 class="flex-1 flex flex-col items-center justify-center bg-[#ECFDF5] md:bg-white  rounded-sm  md:border-r-2  border-green  p-4 md:p-2">
-                                <p class="text-large font-semibold text-green ">
+                                <p class="text-large xxl:text-xlarge font-semibold text-green ">
                                     {{ formatCurrency(balance, currency) }}
                                 </p>
                                 <div class="flex items-center space-x-1">
@@ -361,7 +361,7 @@ const formatDate = (date: string): string => {
                                             stroke-linecap="round" />
                                     </svg>
 
-                                    <span class="text-small  text-green">Active</span>
+                                    <span class="text-small xxl:text-normal  text-green">Active</span>
                                 </div>
                             </div>
 
@@ -375,13 +375,13 @@ const formatDate = (date: string): string => {
                                             d="M12 4v16m8-8H4" />
                                     </svg>
                                 </button>
-                                <span class="text-small text-yellow-500 md:text-green-500">Upload Money</span>
+                                <span class="text-small xxl:text-normal text-yellow-500 md:text-green-500">Upload Money</span>
                             </div>
                         </div>
 
                         <!-- Use your balance to: -->
                         <div class="mb-4">
-                            <h2 class="text-nlarge font-medium text-black-light mb-2">Use your balance to:</h2>
+                            <h2 class="text-nlarge xxl:text-large font-medium text-black-light mb-2">Use your balance to:</h2>
 
                             <!-- Mobile Version -->
                             <div class="md:hidden">
@@ -403,13 +403,13 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-nlarge font-medium text-gray-light ">Upgrade your ads</h3>
-                                            <p class="text-small text-gray-light">Get up to 10x more views</p>
+                                            <h3 class="text-nlarge xxl:text-large font-medium text-gray-light ">Upgrade your ads</h3>
+                                            <p class="text-small xxl:text-nsmall text-gray-light">Get up to 10x more views</p>
                                         </div>
                                     </div>
                                     <div class="flex justify-center">
                                         <Link :href="walletActions[0].href"
-                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue text-nsmall  rounded-sm transition-colors ">
+                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue text-nsmall xxl:text-normal rounded-sm transition-colors ">
                                             {{ walletActions[0].buttonText }}
                                         </Link>
                                     </div>
@@ -431,15 +431,15 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-nlarge font-medium text-gray-light ">Upgrade your account
+                                            <h3 class="text-nlarge xxl:text-large font-medium text-gray-light ">Upgrade your account
                                             </h3>
-                                            <p class="text-small text-gray-light">Discover your account's full potential
+                                            <p class="text-small xxl:text-nsmall text-gray-light">Discover your account's full potential
                                             </p>
                                         </div>
                                     </div>
                                     <div class="flex justify-center">
                                         <Link :href="walletActions[1].href"
-                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue text-nsmall rounded-sm transition-colors ">
+                                            class="py-2.5 px-5 bg-white border border-gray-darker text-blue text-nsmall xxl:text-normal rounded-sm transition-colors ">
                                             {{ walletActions[1].buttonText }}
                                         </Link>
                                     </div>
@@ -459,14 +459,14 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-nlarge font-medium text-gray-light ">Create a home page
+                                            <h3 class="text-nlarge xxl:text-large font-medium text-gray-light ">Create a home page
                                             </h3>
-                                            <p class="text-small text-gray-light">Boost your business growth</p>
+                                            <p class="text-small xxl:text-nsmall text-gray-light">Boost your business growth</p>
                                         </div>
                                     </div>
                                     <div class="flex justify-center">
                                         <Link :href="walletActions[2].href"
-                                            class="py-2.5 px-8 bg-white border border-gray-darker text-blue text-nsmall rounded-sm  transition-colors ">
+                                            class="py-2.5 px-8 bg-white border border-gray-darker text-blue text-nsmall xxl:text-normal rounded-sm  transition-colors ">
                                             {{ walletActions[2].buttonText }}
                                         </Link>
                                     </div>
@@ -480,9 +480,9 @@ const formatDate = (date: string): string => {
                         <div v-if="transactions && transactions.data && transactions.data.length > 0">
                             <div class="rounded-lg border border-gray-200 bg-white overflow-hidden">
                                 <table class="w-full">
-                                    <thead class="bg-gray-50">
+                                    <thead class="bg-gray-50 ">
                                         <tr>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                            <th class=" px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                                                 Type</th>
                                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                                                 Amount</th>

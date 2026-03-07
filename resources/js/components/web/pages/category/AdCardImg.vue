@@ -78,8 +78,8 @@ const locationCity = computed(() => {
                 </div>
 
                 <!-- Price - Large Blue Bold -->
-                <div v-if="ad.price" class="my-3">
-                    <div class="text-large md:text-large xxl:text-xxlarge font-semibold text-blue">
+                <div v-if="ad.price" class="">
+                    <div class="text-large md:text-large xxl:text-xxlarge font-semibold text-blue my-3">
                         {{ ad.price }}
                     </div>
                 </div>

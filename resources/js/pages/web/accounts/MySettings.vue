@@ -85,8 +85,8 @@ const tabs = [
                             </div>
                         </div>
                         <div class="text-left">
-                            <h1 class=" text-normal md:text-nlarge font-medium text-black-light ">Settings</h1>
-                            <p class=" text-xsmall  md:text-small  text-gray-normal">
+                            <h1 class=" text-normal md:text-nlarge xxl:text-large font-medium text-black-light ">Settings</h1>
+                            <p class=" text-xsmall  md:text-small xxl:text-nsmall text-gray-normal">
                                 Manage your account’s settings, add or change your profile photo and update your
                                 personal details.
                             </p>
@@ -99,7 +99,7 @@ const tabs = [
                     <div class="mb-4 border-b border-gray-200">
                         <nav class="flex gap-8">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
-                                'pt-4 pb-2  text-sm font-medium transition-colors border-b-2',
+                                'pt-4 pb-2  text-small xxl:text-normal font-medium transition-colors border-b-2',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
                                     : 'border-transparent text-black-light ',

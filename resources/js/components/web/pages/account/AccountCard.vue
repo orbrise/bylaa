@@ -79,26 +79,26 @@ defineProps<Props>();
             </div>
 
             <div>
-                <h3 class="text-normal font-medium text-bgc-light">
+                <h3 class="text-normal xxl:text-nlarge font-medium text-bgc-light">
                     {{ title }}
                 </h3>
 
                 <template v-if="balance">
-                    <p class=" text-small text-bgc-lighter">My Balance</p>
-                    <p class="mt-1 text-normal font-semibold text-blue-darker">
+                    <p class=" text-small xxl:text-nsmall text-bgc-lighter">My Balance</p>
+                    <p class="mt-1 text-normal xxl:text-nlarge font-semibold text-blue-darker">
                         {{ balance }}
                     </p>
                 </template>
                 <template v-else-if="count !== undefined">
-                    <p class=" text-small text-bgc-lighter">Total {{ title }}</p>
-                    <p class="mt-1 text-normal font-semibold text-blue-darker">
+                    <p class=" text-small xxl:text-nsmall text-bgc-lighter">Total {{ title }}</p>
+                    <p class="mt-1 text-normal xxl:text-nlarge font-semibold text-blue-darker">
                         {{ count }}
                     </p>
-                    <p class="mt-1 text-small text-gray-light">
+                    <p class="mt-1 text-small xxl:text-nsmall text-gray-light">
                         {{ content }}
                     </p>
                 </template>
-                <p v-else class="text-small text-gray-light">
+                <p v-else class="text-small xxl:text-nsmall text-gray-light">
                     {{ content }}
                 </p>
             </div>
@@ -107,7 +107,7 @@ defineProps<Props>();
         <!-- FOOTER -->
         <div class="mt-auto flex justify-center pb-4">
             <Link :href="buttonHref"
-                class="py-2 px-4 bg-white border border-gray-darker text-blue rounded-sm text-small transition-colors  ">
+                class="py-2 px-4 bg-white border border-gray-darker text-blue rounded-sm text-small xxl:text-nsmall transition-colors  ">
                 {{ buttonText }}
             </Link>
         </div>

@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
-import { useDeviceDetection } from '@/composables/useDeviceDetection';
-
-const { isMobile } = useDeviceDetection(768);
 
 interface Subcategory {
     id: number;
@@ -33,33 +30,13 @@ function slugForUrl(subcategory: Subcategory): string {
     return subcategory.slug_for_url ?? subcategory.slug;
 }
 
-// Determine if card should have light blue or white background based on row (desktop: 3 cols)
+// Determine if card should have light blue or white background based on row
 const getCardBackground = (index: number): string => {
-    const rowNumber = Math.floor(index / 3);
+    // Calculate row number (0-based)
+    const rowNumber = Math.floor(index / 3); // 3 items per row on large screens
+
+    // Even rows (0, 2, 4...) get light blue, odd rows (1, 3, 5...) get white
     return rowNumber % 2 === 0 ? 'bgc-gray-light' : 'bg-white ';
-};
-
-// Get item classes: mobile (1 col, alternating) vs desktop (3 cols, alternating rows)
-const getItemClasses = (index: number): string[] => {
-    const base = 'group flex items-center justify-center px-4 py-2.5 text-center transition-all';
-
-    if (isMobile.value) {
-        // Mobile: grid-cols-1, 1st row (even index) = bg + no border, 2nd row (odd) = border + no bg
-        const isEvenRow = index % 2 === 0;
-        return [
-            base,
-            isEvenRow ? 'bgc-gray-light border-0' : 'bg-white border border-gray-normal hover:border-gray-400 hover:bg-gray-50',
-        ];
-    }
-
-    // Desktop/tablet: grid-cols-3, alternating rows
-    return [
-        base,
-        getCardBackground(index),
-        Math.floor(index / 3) % 2 === 1
-            ? 'border border-gray-normal hover:border-white hover:bg-[#F5F8FC]'
-            : 'border hover:border-gray-300/80 border-white hover:bg-white',
-    ];
 };
 
 </script>
@@ -67,13 +44,17 @@ const getItemClasses = (index: number): string[] => {
 <template>
     <div class="rounded-lg py-2">
         <!-- Subcategories Grid Style -->
-        <div v-if="subcategories.length > 0" class="mb-8 md:pt-2">
-            <div class="grid gap-3" :class="isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'">
+        <div v-if="subcategories.length > 0" class="mb-8 pt-2">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <Link
                     v-for="(subcategory, index) in subcategories"
                     :key="subcategory.id"
                     :href="route('listing', { slug: slugForUrl(subcategory) })"
-                    :class="getItemClasses(index)"
+                    :class="[
+                        'group flex items-center justify-center px-4 py-2.5 text-center transition-all',
+                        getCardBackground(index),
+                        Math.floor(index / 3) % 2 === 1 ? 'border border-gray-normal hover:border-white hover:bg-[#F5F8FC]' :  ' border hover:border-gray-300/80 border-white hover:bg-white'
+                    ]"
                     >
                     <!-- Icon with color -->
                     <div v-if="subcategory.icon" class="flex items-center justify-center mb-2">

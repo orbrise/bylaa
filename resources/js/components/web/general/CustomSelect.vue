@@ -1,5 +1,5 @@
 ;<script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 
 interface Option {
     id: number;
@@ -13,15 +13,12 @@ interface Props {
     disabled?: boolean;
     /** When true, use orange focus ring to match form fields (e.g. ContactTab) */
     orangeFocus?: boolean;
-    /** When true, show a search input to filter options */
-    searchable?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     placeholder: 'Select...',
     disabled: false,
     orangeFocus: false,
-    searchable: false,
 });
 
 const emit = defineEmits<{
@@ -30,44 +27,20 @@ const emit = defineEmits<{
 
 const isOpen = ref(false);
 const selectRef = ref<HTMLElement | null>(null);
-const searchQuery = ref('');
-const openAbove = ref(false);
-
-const updateDropdownPosition = () => {
-    const trigger = selectRef.value?.querySelector('button');
-    if (!trigger) return;
-    const rect = trigger.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const maxDropdownHeight = 192; // max-h-48
-    openAbove.value = spaceBelow < maxDropdownHeight;
-};
-
-const filteredOptions = computed(() => {
-    if (!props.searchable || !searchQuery.value.trim()) return props.options;
-    const q = searchQuery.value.trim().toLowerCase();
-    return props.options.filter((o) => o.name.toLowerCase().includes(q));
-});
 
 const selectedLabel = computed(() => {
     if (props.modelValue == null) return null;
-    const val = Number(props.modelValue);
-    const opt = props.options.find((o) => Number(o.id) === val);
+    const opt = props.options.find((o) => o.id === props.modelValue);
     return opt?.name ?? null;
 });
 
 const toggleDropdown = () => {
     if (props.disabled) return;
     isOpen.value = !isOpen.value;
-    if (isOpen.value) nextTick(updateDropdownPosition);
 };
 
-watch(isOpen, (open) => {
-    if (!open) searchQuery.value = '';
-});
-
 const selectOption = (option: Option) => {
-    const id = typeof option.id === 'number' ? option.id : Number(option.id);
-    emit('update:modelValue', Number.isNaN(id) ? null : id);
+    emit('update:modelValue', option.id);
     isOpen.value = false;
 };
 
@@ -97,9 +70,9 @@ onBeforeUnmount(() => {
             type="button"
             :disabled="disabled"
             @click="toggleDropdown"
-            class="relative mt-1 flex w-full items-center border bg-white px-2 py-1 text-left text-small xxl:text-normal disabled:cursor-not-allowed disabled:opacity-50"
+            class="relative mt-1 flex w-full items-center border bg-white px-2 py-1 text-left disabled:cursor-not-allowed disabled:opacity-50"
             :class="[
-                orangeFocus ? 'rounded-md border-gray-normal text-black-dark focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent' : 'rounded-sm border-gray-300 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200',
+                orangeFocus ? 'rounded-md border-gray-normal text-black-light focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent' : 'rounded-sm border-gray-300 text-black-dark focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-200',
                 { 'text-gray-500': !selectedLabel }
             ]"
         >
@@ -125,33 +98,23 @@ onBeforeUnmount(() => {
         >
             <div
                 v-if="isOpen"
-                class="absolute left-0 right-0 z-50 w-full overflow-hidden rounded-sm border border-gray-200 bg-white shadow-lg"
-                :class="openAbove ? 'bottom-full mb-0.5' : 'top-full mt-1'"
+                class="absolute left-0 top-full z-50 mt-1 w-full overflow-hidden rounded-sm border border-gray-200 bg-white shadow-lg"
             >
-                <div v-if="searchable" class="border-b border-gray-200 p-2">
-                    <input
-                        v-model="searchQuery"
-                        type="text"
-                        placeholder="Search..."
-                        class="w-full rounded border border-gray-300 px-2 py-1.5 text-sm text-black-dark placeholder-gray-400 focus:border-orange focus:outline-none focus:ring-1 focus:ring-orange"
-                        @click.stop
-                    />
-                </div>
                 <ul class="max-h-48 overflow-y-auto py-1 scrollbar-hide" role="listbox">
                     <li
                         @click="selectEmpty"
                         class="cursor-pointer px-2 py-1.5 text-black-dark hover:bg-gray-100"
-                        :class="{ 'bg-gray-50 text-blue-600': modelValue == null }"
+                        :class="{ 'bg-blue-50 text-blue-600': modelValue == null }"
                         role="option"
                     >
                         {{ placeholder }}
                     </li>
                     <li
-                        v-for="option in filteredOptions"
+                        v-for="option in options"
                         :key="option.id"
                         @click="selectOption(option)"
                         class="cursor-pointer px-2 py-1.5 text-black-dark hover:bg-gray-100"
-                        :class="{ 'bg-blue-50 text-blue-600': Number(modelValue) === Number(option.id) }"
+                        :class="{ 'bg-blue-50 text-blue-600': modelValue === option.id }"
                         role="option"
                     >
                         {{ option.name }}

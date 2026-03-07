@@ -60,12 +60,12 @@ const tabs = [
                         </div>
 
                         <div>
-                            <h1 class="text-nlarge text-black-light">
+                            <h1 class="text-nlarge xxl:text-large text-black-light">
                             Reviews
                             </h1>
 
                             <p
-                                class="text-xsmall md:text-small text-gray-lighter"
+                                class="text-xsmall md:text-small xxl:text-nsmall text-gray-lighter"
                             >
                             View feedback about you and your ads and share
                             your thoughts on how others are doing by

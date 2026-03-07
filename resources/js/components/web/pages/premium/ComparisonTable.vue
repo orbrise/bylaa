@@ -22,7 +22,7 @@ const faqs = ref([
     {
         question: 'Which account type suits me best?',
         answer: `
-      <ul class="list-disc pl-5 space-y-2 text-xsmall text-gray-lighter">
+      <ul class="list-disc pl-5 space-y-2 text-xsmall xxl:text-small text-gray-lighter">
         <li>
           Here is a summary of the different types of accounts available to help you pick what’s right for you:
         </li>
@@ -42,7 +42,7 @@ const faqs = ref([
     {
         question: "What's the difference between a premium account and a premium ad?",
         answer: `
-      <p class="text-xsmall text-gray-lighter">
+      <p class="text-xsmall xxl:text-small text-gray-lighter">
         A Premium Account gives you ongoing benefits across the platform,
         while a Premium Ad boosts a single listing for more visibility.
       </p>
@@ -396,7 +396,7 @@ watch(
                     </button>
 
                     <!-- Answer -->
-                    <div v-show="activeIndex === index" class="px-6 pb-6  text-xsmall text-gray-lighter ">
+                    <div v-show="activeIndex === index" class="px-6 pb-6  text-xsmall  text-gray-lighter ">
                         <div v-html="faq.answer"></div>
                     </div>
                 </div>

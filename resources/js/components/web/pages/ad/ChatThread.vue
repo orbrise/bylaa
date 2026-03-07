@@ -197,7 +197,7 @@ function mediaUrl(m: { url: string }) {
     <div class="flex flex-col h-full min-h-0 overflow-hidden px-2 md:max-h-full">
         <!-- Ad reference bar -->
         <div v-if="ad" class="flex-shrink-0     py-2 bg-gray-50">
-            <a :href="`/ad/${ad.slug}`" target="_blank" class="text-xsmall text-blue hover:underline">
+            <a :href="`/ad/${ad.slug}`" target="_blank" class="text-xsmall xxl:text-small text-blue hover:underline">
                 📌 {{ ad.title }}
             </a>
         </div>

@@ -130,25 +130,25 @@ function avatarUrl(user: FollowUser): string {
                             </div>
                         </div>
                         <div>
-                            <h1 class="text-normal text-black-light">Following &amp; Followers</h1>
-                            <p class=" text-xsmall md:text-small text-gray-lighter">People you follow and people who follow you.</p>
+                            <h1 class="text-nlarge xxl:text-large text-black-light">Following &amp; Followers</h1>
+                            <p class=" text-xsmall md:text-small xxl:text-nsmall text-gray-lighter">People you follow and people who follow you.</p>
                         </div>
                     </div>
                     <div class="mb-6 flex gap-6 border-b border-gray-200">
-                        <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange  pb-2  text-small  text-orange' : 'pb-2   text-small  text-black-light '">Followers ({{ followersList.length }})</button>
-                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange  pb-2  text-small  text-orange' : 'pb-2   text-small  text-black-light '">Following ({{ followingList.length }})</button>
+                        <button type="button" @click="activeTab = 'followers'" :class="activeTab === 'followers' ? 'border-b-2 border-orange  pb-2  text-small xxl:text-normal text-orange' : 'pb-2   text-small xxl:text-normal  text-black-light '">Followers ({{ followersList.length }})</button>
+                        <button type="button" @click="activeTab = 'following'" :class="activeTab === 'following' ? 'border-b-2 border-orange  pb-2  text-small xxl:text-normal text-orange' : 'pb-2   text-small xxl:text-normal  text-black-light '">Following ({{ followingList.length }})</button>
                     </div>
                     <div v-show="activeTab === 'followers'">
                         <div v-if="followersEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
                             <p class="text-gray-500">You don't have any followers yet.</p>
-                            <p class="mt-1 text-small text-gray-400">Share your profile or ads to get more followers.</p>
+                            <p class="mt-1 text-small xxl:text-nsmall text-gray-400">Share your profile or ads to get more followers.</p>
                         </div>
                         <ul v-else class="space-y-3">
                             <li v-for="user in followersList" :key="user.id" class="flex items-center gap-4 rounded-lg border border-gray-200 bg-white px-2 py-4">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                                     <div class="min-w-0">
-                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue  truncate block">{{ user.name }}</Link>
+                                        <Link :href="`/seller/${user.id}`" class="font-medium  text-normal text-blue  truncate block">{{ user.name }}</Link>
                                         <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
                                     </div>
                                 </div>
@@ -158,7 +158,7 @@ function avatarUrl(user: FollowUser): string {
                     <div v-show="activeTab === 'following'">
                         <div v-if="followingEmpty" class="rounded-lg border border-gray-200 bg-white p-8 text-center">
                             <p class="text-gray-500">You are not following anyone yet.</p>
-                            <p class="mt-1 text-small text-gray-400">Follow sellers from their ad or profile page.</p>
+                            <p class="mt-1 text-small xxl:text-nsmall text-gray-400">Follow sellers from their ad or profile page.</p>
                         </div>
                         <ul v-else class="space-y-3">
                             <li v-for="user in followingList" :key="user.id" class="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white px-2 py-4">

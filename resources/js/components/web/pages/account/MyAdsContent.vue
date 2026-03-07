@@ -323,8 +323,8 @@ const walletActions = [
             </div>
 
             <div class="text-left">
-                <h1 class="text-normal font-medium text-black-light">My Ads</h1>
-                <p class=" text-xsmall md:text-small text-gray-normal">
+                <h1 class="text-normal xxl:text-large font-medium text-black-light">My Ads</h1>
+                <p class=" text-xsmall md:text-small xxl:text-nsmall text-gray-normal">
                     Manage all of your ads in one place, renew expiring or expired ads or add Premium Features.
                 </p>
             </div>
@@ -334,7 +334,7 @@ const walletActions = [
         <div class="border-b border-gray-200 overflow-x-auto">
             <nav class="flex gap-5 min-w-max">
                 <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id"
-                    class=" py-3   text-small border-b-2 transition-colors" :class="activeTab === tab.id
+                    class=" py-3   text-small xxl:text-normal border-b-2 transition-colors" :class="activeTab === tab.id
                         ? 'border-orange text-orange'
                         : 'border-transparent text-gray-light'
                         ">
@@ -345,7 +345,7 @@ const walletActions = [
 
         <!-- Search and Sort Bar -->
         <div class="flex items-center justify-between  md:gap-4  ">
-            <div class="text-black-dark text-small">
+            <div class="text-black-dark text-small xxl:text-nsmall">
                 {{ adsCountLabel.count }} {{ adsCountLabel.label }}
             </div>
             <div class="flex  items-center space-x-2 sm:w-full md:w-auto">
@@ -419,7 +419,7 @@ const walletActions = [
                 </div>
                 <div class="flex-1">
                     <h3 class="text-large font-medium text-gray-light">Upgrade your ads</h3>
-                    <p class="text-sm text-gray-light">Get up to 10x more views</p>
+                    <p class="text-small xxl:text-nsmall text-gray-light">Get up to 10x more views</p>
                 </div>
             </div>
             <div class="flex justify-center">

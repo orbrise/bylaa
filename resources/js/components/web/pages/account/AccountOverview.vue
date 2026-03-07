@@ -117,7 +117,7 @@ const setCurrentIndex = (index: number) => {
 
         <!-- Bylaa Updates Slider -->
         <div class="border border-gray-lightest rounded-sm space-y-2 pb-3">
-            <h3 class="text-nsmall  text-bgc-light pt-3 px-2 md:px-6">Bylaa Updates</h3>
+            <h3 class="text-nsmall xxl:text-nlarge text-bgc-light pt-3 px-2 md:px-6">Bylaa Updates</h3>
 
             <div class="px-2 md:px-6 relative">
                 <!-- Slider Content -->
@@ -208,13 +208,13 @@ const setCurrentIndex = (index: number) => {
                         </div>
 
                         <!-- Text & Link -->
-                        <div class="flex flex-wrap items-center text-small">
-                            <span class="text-bgc-light mr-1 text-small ">{{ update.text }}</span>
+                        <div class="flex flex-wrap items-center text-small ">
+                            <span class="text-bgc-light mr-1 text-small xxl:text-normal ">{{ update.text }}</span>
                             <Link v-if="update.link.startsWith('/') || update.link.includes('http')" :href="update.link"
-                                class="text-light-blue text-small hover:underline">
+                                class="text-light-blue text-small xxl:text-nsmall hover:underline">
                                 {{ update.linkText }}
                             </Link>
-                            <a v-else :href="update.link" class="text-light-blue text-small hover:underline">
+                            <a v-else :href="update.link" class="text-light-blue text-small xxl:text-nsmall hover:underline">
                                 {{ update.linkText }}
                             </a>
                         </div>

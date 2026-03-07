@@ -349,9 +349,9 @@ function onSettingChange() {
                         </div>
 
                         <div>
-                            <h1 class="text-nlarge  text-black-light">Notification Centre</h1>
+                            <h1 class="text-nlarge xxl:text-large text-black-light">Notification Centre</h1>
 
-                            <p class=" text-xsmall md:text-small text-gray-lighter">
+                            <p class=" text-xsmall md:text-small xxl:text-nsmall text-gray-lighter">
                                 Manage which emails and push notifications you receive.
                             </p>
                         </div>
@@ -529,7 +529,7 @@ function onSettingChange() {
                                 class="rounded-xl md:rounded-sm border border-gray-normal bg-white px-2 py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-6 mb-4">
                                 <div class="flex-1">
                                     <h3 class="text-normal font-medium text-black-light mb-1">{{ setting.title }}</h3>
-                                    <p class=" text-xsmall md:text-small text-gray-normal">{{ setting.description }}</p>
+                                    <p class=" text-xsmall md:text-small xxl:text-nsmall text-gray-normal">{{ setting.description }}</p>
                                 </div>
 
                                 <div

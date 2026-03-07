@@ -78,10 +78,10 @@ const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undef
                             </div>
                         </div>
                         <div>
-                            <h1 class="text-normal font-medium text-bgc-light ">
+                            <h1 class="text-normal xxl:text-large font-medium text-bgc-light ">
                                 {{ pageTitle }}
                             </h1>
-                            <p class=" text-xsmall md:text-small  text-bgc-darker">
+                            <p class=" text-xsmall md:text-small xxl:text-nsmall text-bgc-darker">
                                 {{ pageDescription || 'Manage your account settings and preferences' }}
                             </p>
                         </div>
