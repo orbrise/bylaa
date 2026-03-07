@@ -79,7 +79,7 @@ const emits = defineEmits<{
                 </div>
 
                 <!-- Right Sidebar - Seller Info (desktop only) -->
-                <div v-if="ad" class="hidden lg:block lg:w-96 lg:shrink-0">
+                <div v-if="ad" class="hidden lg:block lg:w-96 lg:shrink-0 mt-10 ">
                     <AdSellerSidebar
                         :seller="ad.seller"
                         :ad-id="ad.id"
