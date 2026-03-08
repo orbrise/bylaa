@@ -11,6 +11,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -288,9 +289,10 @@ class AdService
         }
 
         // Boost city-scoped: ad_package.boost_options contains 'city' (or legacy boost_scope='city'). Only show to visitors in that ad's city.
-        // Skip this filter when loading user's own ads (My Ads page) so all ads are visible regardless of package type.
+        // Skip when: loading user's own ads (My Ads), or when skip_city_boost_filter for featured ads (show all ads with packages).
         $isOwnAds = isset($filters['user_id']);
-        if (! $isOwnAds) {
+        $skipCityBoost = !empty($filters['skip_city_boost_filter']);
+        if (! $isOwnAds && ! $skipCityBoost) {
             $visitorCity = isset($filters['visitor_city']) ? trim((string) $filters['visitor_city']) : null;
             $visitorCityNorm = $visitorCity !== '' ? strtolower($visitorCity) : null;
 
@@ -339,6 +341,12 @@ class AdService
                         ->orWhere('ad_package.expires_at', '>', now());
                 });
             });
+            // Order by most recently packaged when requested (for featured ads)
+            if (!empty($filters['order_by_latest_package'])) {
+                $query->orderByDesc(
+                    DB::raw('(SELECT MAX(ad_package.created_at) FROM ad_package WHERE ad_package.ad_id = ads.id)')
+                );
+            }
         }
 
         // Year range filter (year_from, year_to) – filter by custom field slug 'year'
@@ -410,8 +418,10 @@ class AdService
             }
         }
 
-        // Default ordering
-        $query->orderBy('created_at', 'desc');
+        // Default ordering (skip if order_by_latest_package already set)
+        if (empty($filters['has_packages']) || empty($filters['order_by_latest_package'])) {
+            $query->orderBy('created_at', 'desc');
+        }
 
         return $query->paginate($perPage, ['*'], 'page', $page);
     }

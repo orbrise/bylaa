@@ -29,11 +29,14 @@ class WebController extends Controller
      */
     public function home(): Response
     {
-        // Load featured ads: only ads that have purchased packages (visible to all users)
+        // Load featured ads: all ads that have purchased packages (not expired)
+        // skip_city_boost_filter: show all ads with packages regardless of visitor city (featured section should always have content)
         $featuredAdsQuery = $this->adService->loadAdsWithRelations([
             'status' => 'active',
             'has_packages' => true,
-        ], 3, true); // Load 3 ads with packages
+            'skip_city_boost_filter' => true,
+            'order_by_latest_package' => true,
+        ], 100, true); // Load up to 100 featured ads
 
         // Format ads for frontend
         $featuredAds = collect($featuredAdsQuery->items())->map(function ($ad) {
