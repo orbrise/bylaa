@@ -6,6 +6,7 @@ import { useSweetAlert } from '@/composables/useSweetAlert';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import PremiumFeaturesMobile from './PremiumFeaturesMobile.vue';
+import WishlistStarButton from '@/components/web/WishlistStarButton.vue';
 import { isValidSvgIcon, processSvgIcon, darkenColor, hexToRgba } from '@/utils/packageUtils';
 import { asset } from '@/lib/utils';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
@@ -252,12 +253,8 @@ function handleImageError(e: Event) {
                             aria-hidden="true" />
                         </div>
                     </div>
-                    <button v-else class="bg-[#237CCA] text-white p-1 rounded-full  shrink-0 ml-2 ">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                            <path
-                                d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
-                        </svg>
-                    </button>
+                    <WishlistStarButton v-else :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="md"
+                        class="shrink-0 ml-2" />
                 </div>
 
                 <div v-if="!isMobile && ad.description" class="ad-card-description-wrapper">

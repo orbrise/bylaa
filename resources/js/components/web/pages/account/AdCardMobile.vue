@@ -2,6 +2,9 @@
 import { Link } from '@inertiajs/vue3';
 import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
+import WishlistHeartButton from '@/components/web/WishlistHeartButton.vue';
+import WishlistStarButton from '@/components/web/WishlistStarButton.vue';
+import WishlistSimpleStarButton from '@/components/web/WishlistSimpleStarButton.vue';
 import { computed } from 'vue';
 import { asset } from '@/lib/utils';
 
@@ -19,11 +22,14 @@ interface Props {
     };
     showPackages?: boolean;
     packages?: SimplePackage[];
+    /** Wishlist icon: 'star' (with bg), 'simpleStar' (no bg), or 'heart'. Default: 'heart' */
+    wishlistIcon?: 'star' | 'simpleStar' | 'heart';
 }
 
 const props = withDefaults(defineProps<Props>(), {
     showPackages: true,
     packages: () => [],
+    wishlistIcon: 'heart',
 });
 
 const activePackage = computed(() => {
@@ -115,15 +121,12 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
                     </div>
                 </div>
 
-                <!-- Favorite Star (Bottom Right) -->
-                <button @click.prevent.stop
-                    class="absolute bottom-2 right-2 text-gray-400 hover:text-yellow-400 transition-colors">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                    </svg>
-                </button>
+                <!-- Favorite / Wishlist (Bottom Right) -->
+                <div class="absolute bottom-2 right-2" @click.stop>
+                    <WishlistStarButton v-if="wishlistIcon === 'star'" :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="sm" />
+                    <WishlistSimpleStarButton v-else-if="wishlistIcon === 'simpleStar'" :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="sm" />
+                    <WishlistHeartButton v-else :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" />
+                </div>
 
             </div>
         </Link>

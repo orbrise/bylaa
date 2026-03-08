@@ -37,8 +37,11 @@ const props = withDefaults(defineProps<Props>(), {
     isMobile: undefined,
 });
 
-// Always detect mobile from viewport - use internal detection for correct mobile/desktop switch
-const { isMobile: isMobileView } = useDeviceDetection(768);
+// Use parent's isMobile when provided; otherwise detect from viewport (768px breakpoint)
+const { isMobile: isMobileFromDetection } = useDeviceDetection(768);
+const isMobileView = computed(() =>
+    props.isMobile !== undefined ? props.isMobile : isMobileFromDetection.value
+);
 
 // Format ads for display
 const formattedAds = computed((): FormattedAd[] => {

@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { router } from '@inertiajs/vue3';
+import axios from 'axios';
 import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import InputError from '@/components/default/InputError.vue';
 import CartSummary from './CartSummary.vue';
 import BillingAddressDisplay from './BillingAddressDisplay.vue';
+import UploadMoneyModal from '@/components/web/pages/account/UploadMoneyModal.vue';
 import { asset } from '@/lib/utils';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import { useSweetAlert } from '@/composables/useSweetAlert';
+import { useRoute } from '@/composables/useRoute';
 
 interface PaymentMethod {
     id: string;
@@ -96,9 +101,12 @@ const emit = defineEmits<{
     (e: 'changeAddress'): void;
 }>();
 
+const { route } = useRoute();
+const { toast } = useSweetAlert();
 const selectedMethod = ref(props.formData?.paymentMethod || '');
 const selectedCard = ref(props.formData?.selectedCard || '');
 const showUploadModal = ref(false);
+const isUploadSubmitting = ref(false);
 const { isMobile } = useDeviceDetection(768);
 const walletCollapsed = ref(false); // Default open
 const creditCardCollapsed = ref(true);
@@ -226,6 +234,40 @@ const canProceed = computed(() => {
     }
     return true;
 });
+
+const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File | null; referenceText: string }) => {
+    if (!data.amount || parseFloat(data.amount) <= 0) return;
+    isUploadSubmitting.value = true;
+    try {
+        const formData = new FormData();
+        formData.append('amount', data.amount);
+        formData.append('payment_method', 'whatsapp');
+        if (data.slipImage) {
+            formData.append('slip_image', data.slipImage);
+        }
+        if (data.referenceText) {
+            formData.append('reference_text', data.referenceText);
+        }
+        const response = await axios.post(route('my-account.wallet.topup-request'), formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        if (response.data.success) {
+            toast(response.data.message || 'Topup request submitted successfully!', 'success');
+            showUploadModal.value = false;
+            if (response.data.redirect_url) {
+                window.open(response.data.redirect_url, '_blank');
+            }
+            router.reload();
+        } else {
+            toast(response.data.message || 'Failed to submit topup request.', 'error');
+        }
+    } catch (err: any) {
+        const msg = err?.response?.data?.message || 'Failed to submit topup request.';
+        toast(msg, 'error');
+    } finally {
+        isUploadSubmitting.value = false;
+    }
+};
 </script>
 
 <template>
@@ -539,5 +581,10 @@ const canProceed = computed(() => {
                 <CartSummary :items="cartItems" :total="total" :currency="currency" :adProduct="adProduct" />
             </div>
         </div>
+
+        <!-- Upload Money Modal -->
+        <UploadMoneyModal :model-value="showUploadModal" :currency="walletCurrencyDisplay"
+            :is-submitting="isUploadSubmitting" @update:open="showUploadModal = $event"
+            @submit="handleUploadMoneySubmit" />
     </div>
 </template>

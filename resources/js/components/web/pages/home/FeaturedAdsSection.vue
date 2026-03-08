@@ -30,15 +30,8 @@ const props = withDefaults(defineProps<Props>(), {
     seeAllLink: '/ads',
 });
 
-// Limit to 3 featured ads for display
-const featuredAds = computed(() => {
-    // Debug: Log received ads
-    if (import.meta.env.DEV) {
-        console.log('FeaturedAdsSection - Received ads:', props.ads);
-        console.log('FeaturedAdsSection - Ads count:', props.ads?.length || 0);
-    }
-    return props.ads ? props.ads.slice(0, 3) : [];
-});
+// Show all featured ads (ads with packages that are not expired)
+const featuredAds = computed(() => props.ads ?? []);
 </script>
 
 <template>
@@ -67,7 +60,7 @@ const featuredAds = computed(() => {
         <!-- Featured Ads List -->
         <div v-if="featuredAds.length > 0" class="space-y-4">
             <ResponsiveAdCard v-for="ad in featuredAds" :key="ad.id" :ad="ad" :show-packages="true"
-                :packages="packages" />
+                :packages="packages" wishlist-icon="simpleStar" />
         </div>
         <!-- Empty State (for testing) -->
         <div v-else class="text-center py-8 text-gray-500 text-sm">

@@ -269,9 +269,9 @@ const isVerified = computed(() => {
 
         <!-- Three Buttons: Package Type, Low Mileage, Verified -->
         <div class="flex items-center gap-3  pb-1.5">
-            <!-- Package Type Button -->
+            <!-- Package Type Button - only when ad has a package -->
             <button
-
+                v-if="firstPackage"
                 class="flex items-center gap-1.5 px-2 py-1.5 rounded-full text-xsmall font-medium border "
                 :style="{
                     color: firstPackage.ribbon_color || '#8B5CF6',

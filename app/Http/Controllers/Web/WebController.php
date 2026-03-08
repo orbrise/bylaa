@@ -29,10 +29,10 @@ class WebController extends Controller
      */
     public function home(): Response
     {
-        // Load featured ads (active ads, limit to 3)
-        // Try to get featured ads first, if none, get any active ads
+        // Load featured ads: only ads that have purchased packages (visible to all users)
         $featuredAdsQuery = $this->adService->loadAdsWithRelations([
             'status' => 'active',
+            'has_packages' => true,
         ], 3, true); // Load 3 ads with packages
 
         // Format ads for frontend

@@ -19,6 +19,8 @@ interface Props {
     };
     showPackages?: boolean;
     packages?: SimplePackage[];
+    /** Wishlist icon: 'star' (with bg), 'simpleStar' (no bg), or 'heart'. Passed to AdCard/AdCardMobile */
+    wishlistIcon?: 'star' | 'simpleStar' | 'heart';
 }
 
 const props = defineProps<Props>();

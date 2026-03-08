@@ -185,7 +185,7 @@ const formattedAds = computed((): FormattedAd[] => {
             views: ad.views || 0,
             messages: 0, // TODO: Add messages count
             favorites: 0, // TODO: Add favorites count
-            price: ad.price ? `₹${ad.price.toLocaleString()}` : null,
+            price: ad.price != null ? String(ad.price) : null,
             postedDate: ad.created_at || '', // Include created_at as postedDate
             simple_packages: ad.simple_packages || [], // Include simple packages
         };

@@ -44,7 +44,7 @@
                             <input v-model="amount" type="number" step="0.01" min="0.01" required placeholder="0.00"
                                 class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all" />
                         </div>
-                        <p class="mt-1 text-xs text-gray-500">Minimum amount: {{ formatCurrency(0.01, currency) }}</p>
+                        <p class="mt-1 text-xs text-gray-500">Minimum amount: {{ formatCurrency(0.01, displayCurrency) }}</p>
                     </div>
 
                     <!-- Slip Image Upload -->
@@ -132,20 +132,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import Dialog from '@/components/ui/dialog/Dialog.vue';
 import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 import { formatCurrency } from '@/utils/currencyFormat';
 
 interface Props {
     modelValue: boolean;
-    currency: string;
+    currency?: string;
     isSubmitting?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+    currency: '',
     isSubmitting: false,
 });
+
+const page = usePage();
+const displayCurrency = computed(() =>
+    (page.props as { defaultCurrency?: string }).defaultCurrency || props.currency || 'PKR'
+);
 
 const emit = defineEmits<{
     'update:open': [value: boolean];

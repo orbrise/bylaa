@@ -62,7 +62,7 @@ class AdService
             'slug' => $ad->slug,
             'title' => $ad->title,
             'description' => $ad->description,
-            'price' => $ad->price,
+            'price' => $ad->price ? default_currency() . ' ' . number_format((float) $ad->price, 0) : null,
             'city' => $ad->city,
             'address' => $ad->address,
             'status' => $ad->status,
@@ -84,8 +84,8 @@ class AdService
         ];
 
         if ($includeDetails) {
-            // Override price with formatted version for details view
-            $formatted['price'] = $ad->price ? 'PKR ' . number_format((float) $ad->price, 0) : null;
+            // Override price with formatted version for details view (already formatted above with default currency)
+            $formatted['price'] = $ad->price ? default_currency() . ' ' . number_format((float) $ad->price, 0) : null;
 
             $formatted = array_merge($formatted, [
                 'location' => trim(($ad->address ?? '') . ', ' . ($ad->city ?? '')),
@@ -288,28 +288,32 @@ class AdService
         }
 
         // Boost city-scoped: ad_package.boost_options contains 'city' (or legacy boost_scope='city'). Only show to visitors in that ad's city.
-        $visitorCity = isset($filters['visitor_city']) ? trim((string) $filters['visitor_city']) : null;
-        $visitorCityNorm = $visitorCity !== '' ? strtolower($visitorCity) : null;
+        // Skip this filter when loading user's own ads (My Ads page) so all ads are visible regardless of package type.
+        $isOwnAds = isset($filters['user_id']);
+        if (! $isOwnAds) {
+            $visitorCity = isset($filters['visitor_city']) ? trim((string) $filters['visitor_city']) : null;
+            $visitorCityNorm = $visitorCity !== '' ? strtolower($visitorCity) : null;
 
-        $cityScopedBoost = function ($pq) {
-            $pq->where('packages.type', 2)
-                ->whereJsonContains('ad_package.boost_options', 'city')
-                ->where(function ($eq) {
-                    $eq->whereNull('ad_package.expires_at')
-                        ->orWhere('ad_package.expires_at', '>', now());
-                });
-        };
-
-        if ($visitorCityNorm !== null) {
-            $query->where(function ($q) use ($visitorCityNorm, $cityScopedBoost) {
-                $q->whereDoesntHave('packages', $cityScopedBoost)
-                    ->orWhereHas('packages', function ($pq) use ($visitorCityNorm, $cityScopedBoost) {
-                        $cityScopedBoost($pq);
-                        $pq->whereRaw('LOWER(TRIM(ads.city)) = ?', [$visitorCityNorm]);
+            $cityScopedBoost = function ($pq) {
+                $pq->where('packages.type', 2)
+                    ->whereJsonContains('ad_package.boost_options', 'city')
+                    ->where(function ($eq) {
+                        $eq->whereNull('ad_package.expires_at')
+                            ->orWhere('ad_package.expires_at', '>', now());
                     });
-            });
-        } else {
-            $query->whereDoesntHave('packages', $cityScopedBoost);
+            };
+
+            if ($visitorCityNorm !== null) {
+                $query->where(function ($q) use ($visitorCityNorm, $cityScopedBoost) {
+                    $q->whereDoesntHave('packages', $cityScopedBoost)
+                        ->orWhereHas('packages', function ($pq) use ($visitorCityNorm, $cityScopedBoost) {
+                            $cityScopedBoost($pq);
+                            $pq->whereRaw('LOWER(TRIM(ads.city)) = ?', [$visitorCityNorm]);
+                        });
+                });
+            } else {
+                $query->whereDoesntHave('packages', $cityScopedBoost);
+            }
         }
 
         if (!empty($filters['exclude_ad_ids'] ?? [])) {
@@ -325,6 +329,16 @@ class AdService
 
         if (!empty($filters['with_picture'])) {
             $query->whereHas('images');
+        }
+
+        // Only ads that have purchased packages (simple, promotion, or boost) – for featured ads
+        if (!empty($filters['has_packages'])) {
+            $query->whereHas('packages', function ($pq) {
+                $pq->where(function ($q) {
+                    $q->whereNull('ad_package.expires_at')
+                        ->orWhere('ad_package.expires_at', '>', now());
+                });
+            });
         }
 
         // Year range filter (year_from, year_to) – filter by custom field slug 'year'
