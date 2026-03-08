@@ -116,9 +116,9 @@ const scoreLevel = computed(() => {
                         <!-- <span class="text-[11px] font-medium text-gray-light">very high</span> -->
                     </div>
                 </div>
-                <div class="flex items-center  justify-between w-60 mx-auto mb-3">
+                <div class="flex items-center  justify-between w-[57%] mx-auto mb-3">
                     <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very low</span>
-                    <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very high</span>
+                    <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light ">very high</span>
                 </div>
 
                 <!-- Info Box -->

@@ -203,9 +203,9 @@ const subscriptionCartItems = computed(() =>
                     </div>
 
                     <!-- Cart Footer -->
-                    <div v-if="cartItems.length > 0" class="md:p-6">
+                    <div v-if="cartItems.length > 0" class="md:px-4 md:py-4">
                         <!-- Total -->
-                        <div class="flex items-start justify-between mb-8 md:px-8">
+                        <div class="flex items-start justify-between mb-5 md:px-8">
                             <span class="text-normal xxl:text-large font-medium text-black-light">Total:</span>
                             <div class="text-right">
                                 <span class="text-normal xxl:text-large font-medium text-blue">{{ formatPrice(total) }}</span>

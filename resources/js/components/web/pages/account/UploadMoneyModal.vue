@@ -1,38 +1,28 @@
 <template>
     <Dialog :open="modelValue" @update:open="$emit('update:open', $event)">
         <DialogContent class="w-sm p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
-            <!-- Custom Close Button -->
-            <button @click="closeModal"
-                class="absolute top-3 right-3 z-50 p-1.5 bg-white rounded-full hover:bg-gray-50 transition-colors shadow-sm">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="12" cy="12" r="11" fill="#FF7D6B" />
-                    <path d="M15 9L9 15M9 9L15 15" stroke="white" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" />
-                </svg>
-            </button>
-
             <!-- Header Section with Gradient -->
-            <div class="relative px-6 pt-6 pb-4 bg-gradient-to-br from-brand-500 to-brand-600">
-                <div class="flex items-center gap-2.5 mb-1.5">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm">
-                        <svg class="w-5 h-5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="relative px-6 pt-6  bg-gradient-to-br from-brand-500 to-brand-600">
+                <div class="py-2">
+                <div class="flex items-center gap-1 mt-4 mb-2">
+                        <svg class="w-4.5 h-4.5 text-black-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
-                    </div>
-                    <h2 class="text-xl font-bold text-black-light">Upload Money</h2>
+                    <h2 class="text-xlarge font-medium text-black-light">Upload Money</h2>
                 </div>
-                <p class="text-xs text-black-light">Add funds to your wallet by uploading a payment slip</p>
+                <p class="text-xsmall xxl:text-small text-black-light">Add funds to your wallet by uploading a payment slip</p>
             </div>
+        </div>
 
             <!-- Form Content -->
-            <div class="px-6 py-4">
+            <div class="px-6  pt-2  pb-4">
                 <form @submit.prevent="handleSubmit" class="space-y-4">
                     <!-- Amount Input -->
                     <div>
-                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor"
+                        <label class="flex items-center gap-1 text-nsmall font-medium text-black-light mb-2">
+                            <svg class="w-6 h-6 text-brand-500" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             Amount <span class="text-red-500">*</span>
@@ -49,10 +39,10 @@
 
                     <!-- Slip Image Upload -->
                     <div>
-                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor"
+                        <label class="flex items-center gap-1 text-nsmall font-medium text-black-light mb-2">
+                            <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                             Payment Slip Image
@@ -94,10 +84,10 @@
 
                     <!-- Reference Text -->
                     <div>
-                        <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-2">
-                            <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor"
+                        <label class="flex items-center gap-1 text-nsmall font-medium text-black-light mb-2">
+                            <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                             </svg>
                             Reference <span class="text-xs font-normal text-gray-500">(Optional)</span>
@@ -110,11 +100,11 @@
                     <!-- Action Buttons -->
                     <div class="flex gap-2 pt-1">
                         <button type="button" @click="closeModal"
-                            class="flex-1 px-4 py-2 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all">
+                            class="flex-1 px-4 py-2 text-nsmall font-medium text-black-light bg-white border-2 border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all">
                             Cancel
                         </button>
                         <button type="submit" :disabled="isSubmitting || !amount || parseFloat(amount) <= 0"
-                            class="flex-1 px-4 py-2 text-sm font-semibold text-green-400 border-2 border-green-400 bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all disabled:shadow-none flex items-center justify-center gap-2">
+                            class="flex-1 px-4 py-2 text-sm font-semibold text-green border-2 border-green bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all disabled:shadow-none flex items-center justify-center gap-2">
                             <svg v-if="isSubmitting" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="#FF7262" stroke-width="4">
                                 </circle>

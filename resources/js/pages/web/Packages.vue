@@ -255,7 +255,7 @@
                 </div>
 
                 <!-- Skip Option -->
-                <div class="mt-4 text-center">
+                <div class="mt-8 mb-3 text-center">
                     <button @click="skipPackages"
                         class="text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-400 dark:hover:text-brand-300">
                         Skip for now - Continue without package

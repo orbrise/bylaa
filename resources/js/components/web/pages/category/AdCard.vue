@@ -107,7 +107,7 @@ const tags = computed(() => {
                         </svg>
                     </div>
                     <div
-                        class="absolute -top-1 -right-1 w-5 h-5 bg-blue rounded-full flex items-center justify-center text-white text-xsmall font-medium">
+                        class="absolute -top-2 -right-2 w-5 h-5 mx-auto bgc-blue rounded-full flex items-center justify-center text-white text-xsmall font-medium">
                         {{ props.ad.imageCount }}
                     </div>
                 </div>

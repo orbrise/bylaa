@@ -387,18 +387,18 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                                             </span>
                                         </div>
                                     </div>
-                                    <div class="flex flex-col items-center flex-1">
+                                    <div class="flex flex-col items-center gap-1 flex-1">
                                         <p v-if="walletInsufficient" class="text-xsmall text-orange mb-2 w-56 ">
                                             Your wallet balance is less than the order total. Top up to pay with wallet.
                                         </p>
                                         <button @click="showUploadModal = true"
                                             class="mb-1 bgc-green text-white rounded-xl px-2 transition-colors ">
-                                            <svg class="h-4 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="h-5 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M12 4v16m8-8H4" />
                                             </svg>
                                         </button>
-                                        <span class="text-[10px] xxl:text-xsmall text-green font-medium">Upload Money</span>
+                                        <span class="text-[10px] xxl:text-small text-green font-medium">Upload Money</span>
                                     </div>
                                 </div>
                             </div>

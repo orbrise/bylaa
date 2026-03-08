@@ -162,11 +162,11 @@ const onProductImageError = (e: Event) => {
                                 />
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-xsmall xxl:text-small font-medium text-black-light truncate mb-1">"{{
+                                <p class="text-xsmall xxl:text-nsmall font-medium text-black-light truncate mb-1">"{{
                                     item.product!.title }}"</p>
                                 <div class="space-y-2">
                                     <div v-for="pkg in item.packages" :key="pkg.id"
-                                        class="text-xxsmall xxl:text-xsmall text-gray-normal flex items-center justify-between gap-1.5">
+                                        class="text-small xxl:text-nsmall text-gray-normal flex items-center justify-between gap-1.5">
                                         <div class="flex items-center gap-1.5 truncate">
                                             <span :style="packageIconStyle(pkg)"
                                                 :class="[pkg.type === 'pole' ? 'w-4 h-4' : 'w-4.5 h-4.5', 'min-w-4 p-1 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden shadow-xs']">

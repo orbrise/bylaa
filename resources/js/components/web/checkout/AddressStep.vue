@@ -511,7 +511,7 @@ const getCountryDisplayText = computed(() => {
                                 { 'cursor-not-allowed opacity-80': !canProceed || loading }
                             ]">
                             <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
-                            <span>Select payment method</span>
+                            <span>Save</span>
                         </button>
                     </div>
                 </template>

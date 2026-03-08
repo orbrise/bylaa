@@ -27,7 +27,7 @@
                 </div>
 
                 <!-- Modal Content -->
-                <div class="px-6 py-4">
+                <div class="px-6 pb-4">
                     <!-- Validation Errors Alert -->
                     <div v-if="validationErrors && validationErrors.length > 0"
                         class="mb-4 rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-900/20">

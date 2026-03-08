@@ -182,7 +182,7 @@ onUnmounted(() => {
                 class="flex items-center gap-1.5 px-2 py-1 border border-gray-normal rounded-l-sm bg-white text-black-dark hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
             >
                 <span class="text-md">{{ selectedCountry.flag }}</span>
-                <span class="text-small xxl:text-nsmall font-medium">{{ selectedCountry.code }}</span>
+                <span class="text-xsmall font-medium">{{ selectedCountry.code }}</span>
                 <svg class="w-4 h-4 text-gray-normal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -222,7 +222,7 @@ onUnmounted(() => {
             type="tel"
             :placeholder="effectivePlaceholder"
             required
-            class="flex-1 min-w-0 rounded-r-sm border border-gray-normal border-l-0 px-4 py-1 text-small xxl:text-normal text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-inset"
+            class="flex-1 min-w-0 rounded-r-sm border border-gray-normal border-l-0 px-4 py-1.5 md:py-1 text-small xxl:text-normal text-black-dark placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-inset"
             @input="updatePhoneNumber(($event.target as HTMLInputElement).value)"
         />
     </div>

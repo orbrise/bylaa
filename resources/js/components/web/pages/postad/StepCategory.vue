@@ -175,7 +175,7 @@ const getSoftColor = (color: string) => {
             <div class="hidden md:grid md:grid-cols-3 gap-3">
                 <button v-for="category in categories" :key="category.id"
                     @click="emit('select-main-category', category)"
-                    class="flex items-center gap-2 rounded-sm border border-grey-lightest bg-white px-2 py-1 transition-colors">
+                    class="flex items-end gap-2 rounded-sm border border-grey-lightest bg-white px-2 py-1.5 transition-colors">
                     <div v-if="hasValidIcon(category.icon)" class="flex items-center justify-center rounded-full p-1.5"
                         :style="{ backgroundColor: category.color || '#f3f4f6' }">
                         <div class="flex items-center justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-none [&>svg]:text-white"

@@ -234,7 +234,7 @@ const toggleTipsList = () => {
                     </div>
 
                 </div>
-                <div v-if="!isMobile" class="flex items-center justify-between  w-72 mx-auto mb-3 ">
+                <div v-if="!isMobile" class="flex items-center justify-between  w-[52%] mx-auto mb-3 ">
                     <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very low</span>
                     <span class="text-[11px] xxl:text-xsmall font-medium text-gray-light">very high</span>
                 </div>
