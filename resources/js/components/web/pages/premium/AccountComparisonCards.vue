@@ -73,7 +73,7 @@ watch(
 <template>
     <div v-if="!isMobile" class="flex  flex-col-reverse  md:flex-row justify-between lg:justify-center mx-auto  gap-6 md:gap-7 lg:gap-10 mb-4">
         <!-- Free Account -->
-        <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-full md:w-72 lg:w-80 mx-auto  lg:mx-0  ">
+        <div class="border border-gray-200 rounded-lg px-6 py-3 bg-white w-full  lg:w-80 mx-auto  lg:mx-0  ">
             <h3 class="  text-large  md:text-large font-medium text-black-light mb-1">Free Account</h3>
             <p class=" text-xsmall  md:text-nsmall text-gray-light mb-1">Explore basic features</p>
             <div class=" text-xlarge md:text-xlarge font-semibold text-black-light ">
@@ -105,7 +105,7 @@ watch(
         </div>
 
         <!-- Premium Account -->
-        <div class="border border-gray-200 rounded-lg px-6 py-3  w-full md:w-72 lg:w-80 mx-auto lg:mx-0">
+        <div class="border border-gray-200 rounded-lg px-6 py-3  w-full  lg:w-80 mx-auto lg:mx-0">
             <h3 class=" text-large  md:text-large font-medium text-black-light mb-1">Premium</h3>
             <p class="text-xsmall  md:text-nsmall text-gray-light mb-1">Best for getting noticed</p>
             <div class="text-xlarge md:text-xlarge font-semibold text-black-light ">

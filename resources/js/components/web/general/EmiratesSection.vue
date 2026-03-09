@@ -70,7 +70,7 @@ const loadMore = () => {
             <button
                 v-if="hasMore"
                 type="button"
-                class="mt-2 text-small xxl:text-normal text-black-dark  hover:text-blue-600 hover:underline"
+                class="mt-2 text-small xxl:text-normal font-medium text-black-dark  hover:text-blue-600 hover:underline"
                 @click="loadMore"
             >
                 Show more

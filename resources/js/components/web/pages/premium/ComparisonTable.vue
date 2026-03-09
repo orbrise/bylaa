@@ -369,7 +369,7 @@ watch(
             </p>
         </section>
 
-        <section v-if="!isMobile" class="max-w-5xl mx-auto px-4 pt-15 pb-10">
+        <section v-if="!isMobile" class="max-w-5xl mx-auto px-4 md:px-0 pt-15 pb-10">
             <!-- Header -->
             <div class="text-center mb-5">
                 <h2 class="text-xxlarge font-medium text-black-dark">FAQs</h2>

@@ -204,7 +204,7 @@ const selectCountry = (country: string) => {
                             <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                                 class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium  px-2 py-1">
 
-                                <span class="text-normal xxl:text-large hidden  text-gray-700 md:block">{{ userName }}</span>
+                                <span class=" text-nsmall lg:text-normal xxl:text-large hidden  text-gray-700 md:block">{{ userName }}</span>
                                 <svg class="h-4 w-4 text-gray-700 transition-transform"
                                     :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
@@ -220,7 +220,7 @@ const selectCountry = (country: string) => {
                         <!-- Login Button (when not logged in) -->
                         <div v-else class="flex items-center">
                             <button @click="openLoginModal"
-                                class="flex items-center space-x-2 rounded-md border border-gray-light  px-2 py-1 text-medium xxl:text-large  text-black-dark transition-colors hover:bg-gray-50">
+                                class="flex items-center space-x-2 rounded-md border border-gray-light  px-2 py-1 text-nsmall lg:text-medium xxl:text-large  text-black-dark transition-colors hover:bg-gray-50">
                                 <svg width="15" height="17" viewBox="0 0 17 17" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <mask id="path-1-outside-1_225_930" maskUnits="userSpaceOnUse" x="-0.800781"
@@ -243,7 +243,7 @@ const selectCountry = (country: string) => {
                         </div>
 
                         <Link :href="route('post')"
-                            class="group text-normal xxl:text-large    bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-2 py-1 text-white transition-colors rounded-sm ">
+                            class="group text-nsmall lg:text-normal xxl:text-large    bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-2 py-1 text-white transition-colors rounded-sm ">
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
                                 <defs>
                                     <mask id="plus-mask-header">
@@ -282,7 +282,7 @@ const selectCountry = (country: string) => {
             <div v-show="isSearchBarVisible"
                 :class="{ 'hidden md:block': hideSearchOnMobile }"
                 class="search-bar-container border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-1 md:py-4">
-                <div class="container mx-auto px-4 md:px-6 lg:px-18">
+                <div class="container mx-auto px-4  lg:px-18">
                     <div class="overflow-hidden transition-all duration-300 ease-in-out" :class="isSearchBarVisible
                         ? 'max-h-[120px] opacity-100'
                         : 'mt-0 max-h-0 opacity-0'

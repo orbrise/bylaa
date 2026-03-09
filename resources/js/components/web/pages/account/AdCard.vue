@@ -199,7 +199,7 @@ function handleImageError(e: Event) {
         <!-- Main Ad Content (Image + Info) -->
         <div class="flex flex-row items-start rounded-md bg-white md:bg-[#F5F8FC]" :style="contentStyle">
             <!-- Image Section -->
-            <div class="relative  h-30 w-32  md:h-48 lg:w-48    ">
+            <div class="relative  h-30 w-32  md:h-48 md:w-48  lg:h-40  lg:w-40    ">
                 <div class="w-full h-full  rounded-xl  md:rounded-sm bg-gray-100 overflow-hidden">
                     <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title"
                         class="w-full h-full " @error="handleImageError" />

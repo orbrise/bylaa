@@ -110,7 +110,7 @@ const pageTitle = computed(() =>
 
                 <!-- Category content (title + description from content table; default when none) -->
                  <div v-if="!isMobile">
-                <CategoryDescription class="mt-6" :title="props.categoryContent?.title"
+                <CategoryDescription class="lg:mt-6" :title="props.categoryContent?.title"
                     :description="props.categoryContent?.description" :content="props.categoryContent?.content"
                     :padding="props.category?.slug === 'real-estate' || props.category?.slug === 'jobs' || props.category?.slug === 'for-sale'" />
                 </div>

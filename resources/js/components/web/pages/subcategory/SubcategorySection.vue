@@ -78,7 +78,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
                             </div>
                         </div>
 
-                        <h3 class="flex-1 text-normal xxl:text-large text-black-dark hover:text-orange">
+                        <h3 class="flex-1 text-nsmall lg:text-normal xxl:text-large text-black-dark hover:text-orange">
                             {{ subcategory.name }}
                         </h3>
                     </div>

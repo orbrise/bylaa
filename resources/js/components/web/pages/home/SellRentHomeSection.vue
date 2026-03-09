@@ -20,7 +20,7 @@ const props = withDefaults(
     <section class=" mt-6 bgc-main ">
         <div class="container mx-auto  ">
             <div class="bg-linear-to-r from-[#e0eff5] to-[#f3e5e1] rounded-lg px-2">
-                <div class="flex flex-col lg:flex-row items-center gap-4 sm:gap-5 md:gap-6 lg:gap-8 lg:pb-0 pb-3">
+                <div class="flex flex-col lg:flex-row items-center gap-4  lg:gap-8 lg:pb-0 pb-3">
                     <!-- Left Side - House Image -->
                     <div class=" lg:w-auto flex justify-center lg:justify-start" v-if="props.houseImagePath">
                         <img
@@ -38,10 +38,10 @@ const props = withDefaults(
 
                     <!-- Center - Text Content -->
                     <div class="flex-1 flex flex-col justify-center items-center   ">
-                        <h2 class="text-nlarge  xxl:text-xlarge font-medium  tracking-wider   text-bgc-nav text-center px-2">
+                        <h2 class=" text-normal lg:text-nlarge  xxl:text-xlarge font-medium  tracking-wider   text-bgc-nav text-center px-2">
                             Looking to sell or rent your home?
                         </h2>
-                        <p class="text-normal xxl:text-large pt-1.5  text-bgc-nav text-center px-2">
+                        <p class=" text-nsmall lg:text-normal xxl:text-large pt-1.5  text-bgc-nav text-center px-2">
                             Reach more buyers or renters
                         </p>
                     </div>
@@ -52,7 +52,7 @@ const props = withDefaults(
                             :href="route('post')"
                             class="inline-flex items-center justify-center rounded-md gap-2 w-full lg:w-auto lg:mr-6 sm:w-auto px-4 py-2.5 sm:py-3 bg-white border border-gray-300    font-medium hover:bg-gray-50 transition-colors"
                         >
-                            <span class="text-small xxl:text-normal font-medium text-bgc-nav">Get Started Now</span>
+                            <span class=" text-small xxl:text-normal font-medium text-bgc-nav">Get Started Now</span>
                             <svg
                                 class="h-4 w-4 sm:h-5 sm:w-5"
                                 fill="none"
