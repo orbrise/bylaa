@@ -329,12 +329,12 @@ provide('checkoutStepTitle', currentStepTitle);
             </div>
 
             <!-- Step Indicator (hidden on Complete Order step for both mobile and desktop) -->
-            <div v-if="currentStep !== 4" class=" px-4 md:px-8 mx-auto   py-6">
-                <div class="flex mx-auto items-center justify-between   gap-10 ">
+            <div v-if="currentStep !== 4" class=" px-4 lg:px-8 mx-auto   py-6">
+                <div class="flex mx-auto items-center justify-between lg:justify-evenly xl:justify-center xl:gap-10 xxl:gap-24  ">
                     <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center   ">
                         <div class="flex items-center">
                             <div :class="[
-                                'w-7 h-7 md:w-9 md:h-7 rounded-full flex items-center justify-center text-sm ',
+                                'w-7 h-7  rounded-full flex items-center justify-center text-sm ',
                                 currentStep > index + 1
                                     ? 'bgc-green text-white'
                                     : currentStep === index + 1

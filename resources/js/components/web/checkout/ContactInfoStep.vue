@@ -142,7 +142,7 @@ const getCountryDisplayText = computed(() => {
 </script>
 
 <template>
-    <div class="md:max-w-[65%] mx-auto bg-white mt-3">
+    <div class="lg:max-w-[85%] xl:max-w-[65%] mx-auto bg-white mt-3">
         <!-- <h2 class="text-2xl font-semibold text-gray-900 mb-6">Contact & Address Information</h2> -->
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:pb-0 ">

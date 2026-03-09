@@ -150,7 +150,7 @@ const onProductImageError = (e: Event) => {
 
                     <!-- Ad package items: ad product image + packages list -->
                     <template v-for="item in adPackageItems" :key="item.id">
-                        <div class="flex items-start gap-4"
+                        <div class="flex items-start gap-3"
                             :class="{ 'mt-4 pt-4 border-t border-gray-lightest': subscriptionItems.length > 0 || adPackageItems.indexOf(item) > 0 }">
                             <div
                                 class="w-16 h-16 bg-white border border-gray-100 rounded-sm overflow-hidden shrink-0 flex items-center justify-center">
@@ -162,7 +162,7 @@ const onProductImageError = (e: Event) => {
                                 />
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-xsmall xxl:text-nsmall font-medium text-black-light truncate mb-1">"{{
+                                <p class="text-xsmall md:text-nsmall xxl:text-nsmall font-medium text-black-light truncate mb-1">"{{
                                     item.product!.title }}"</p>
                                 <div class="space-y-2">
                                     <div v-for="pkg in item.packages" :key="pkg.id"

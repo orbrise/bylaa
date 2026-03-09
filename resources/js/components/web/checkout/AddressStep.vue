@@ -227,7 +227,7 @@ const getCountryDisplayText = computed(() => {
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto bg-white  py-3 md:p-3 ">
+    <div class="max-w-4xl mx-auto bg-white  py-3 lg:p-3 ">
         <!-- Tabs -->
         <!-- Mobile Design -->
         <div v-if="isMobile" class="bg-gray-100 rounded-lg p-1 mb-8 flex items-center">
@@ -279,7 +279,7 @@ const getCountryDisplayText = computed(() => {
         <div class="">
             <!-- Existing Address Tab -->
             <div v-if="activeTab === 'existing'">
-                <div class="max-w-xl pb-10 md:pb-0">
+                <div class="max-w-xl md:max-w-md lg:max-w-lg xl:max-w-xl  pb-10 md:pb-0">
                     <h3 class="text-nlarge font-semibold text-black-light mb-6 ">Select billing address</h3>
 
                     <div v-if="existingAddresses.length > 0" class="space-y-4 mb-12">

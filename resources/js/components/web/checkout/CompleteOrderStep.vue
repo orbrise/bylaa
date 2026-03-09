@@ -154,9 +154,9 @@ const onProductImageError = (e: Event) => {
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto py-2 md:p-4 ">
+    <div class="max-w-4xl mx-auto py-2 lg:p-4 ">
         <!-- Success Header -->
-        <div class="flex flex-col md:flex-row items-center justify-center md:gap-2  mb-6 md:mb-10">
+        <div class="flex flex-col md:flex-row items-center justify-center md:gap-2  mb-6 lg:mb-10">
             <div class="flex justify-center mb-3">
                 <svg v-if="!isMobile" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="Check-Badge--Streamline-Ultimate"
                     height="60" width="60">

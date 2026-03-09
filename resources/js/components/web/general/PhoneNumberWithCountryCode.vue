@@ -179,7 +179,7 @@ onUnmounted(() => {
             <button
                 type="button"
                 @click="showCountryDropdown = !showCountryDropdown"
-                class="flex items-center gap-1.5 px-2 py-1 border border-gray-normal rounded-l-sm bg-white text-black-dark hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                class="flex items-center gap-1.5 px-2 py-1 md:py-0.5 lg:py-1  border border-gray-normal rounded-l-sm bg-white text-black-dark hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-colors"
             >
                 <span class="text-md">{{ selectedCountry.flag }}</span>
                 <span class="text-xsmall font-medium">{{ selectedCountry.code }}</span>
@@ -197,7 +197,7 @@ onUnmounted(() => {
                         v-model="countrySearchQuery"
                         type="text"
                         placeholder="Search country..."
-                        class="w-full px-3 py-1 text-small  border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500 mb-2"
+                        class="w-full px-3 py-1  text-small  border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-blue-500 mb-2"
                     />
                 </div>
                 <div class="max-h-48 overflow-y-auto">
@@ -206,7 +206,7 @@ onUnmounted(() => {
                         :key="country.code"
                         type="button"
                         @click="selectCountryCode(country.code)"
-                        class="w-full flex items-center gap-2 px-3 py-2 text-small xxl:text-normal text-left hover:bg-gray-50 transition-colors"
+                        class="w-full flex items-center gap-2 px-3 py-2  text-small xxl:text-normal text-left hover:bg-gray-50 transition-colors"
                         :class="{ 'bg-blue-50': country.code === selectedCountryCode }"
                     >
                         <span class="text-md">{{ country.flag }}</span>
