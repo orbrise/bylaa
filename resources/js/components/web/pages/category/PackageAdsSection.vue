@@ -82,7 +82,7 @@ const toFormattedAd = (ad: FormattedAdFromApi): FormattedAd => {
         is_wishlisted: ad.is_wishlisted || false,
         category: categoryName,
         postedDate: formatDate(ad.created_at),
-        price: ad.price != null ? `PKR ${Number(ad.price).toLocaleString()}` : null,
+        price: ad.price != null ? (typeof ad.price === 'number' ? Number(ad.price).toLocaleString() : String(ad.price)) : null,
     };
 };
 

@@ -72,7 +72,7 @@ const formattedAds = computed((): FormattedAd[] => {
             category: ad.category?.name || 'Uncategorized',
             categoryData: ad.category || null, // Include full category object with icon and color
             postedDate: formatDate(ad.created_at),
-            price: ad.price ? `PKR ${ad.price.toLocaleString()}` : null,
+            price: ad.price != null ? (typeof ad.price === 'number' ? ad.price.toLocaleString() : String(ad.price)) : null,
             simple_packages: ad.simple_packages || [],
             attributes: ad.attributes || {},
         };

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import type { Ad, Pagination, FormattedAd } from '@/types';
 import { useRoute } from '@/composables/useRoute';
@@ -17,6 +17,10 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { route } = useRoute();
+
+// Load more: show 5 initially, then +5 per click
+const ADS_PER_PAGE = 5;
+const visibleCount = ref(ADS_PER_PAGE);
 
 // Format ads for display (same logic as AdListing)
 const formattedAds = computed((): FormattedAd[] => {
@@ -48,7 +52,7 @@ const formattedAds = computed((): FormattedAd[] => {
             is_wishlisted: ad.is_wishlisted || false,
             category: ad.category?.name || 'Uncategorized',
             postedDate: formatDate(ad.created_at),
-            price: ad.price ? `AED ${ad.price.toLocaleString()}` : null,
+            price: ad.price != null ? (typeof ad.price === 'number' ? ad.price.toLocaleString() : String(ad.price)) : null,
         };
     });
 });
@@ -94,6 +98,21 @@ const pageUrl = (page: number): string => {
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
+// Ads to display (first N ads)
+const visibleAds = computed(() => formattedAds.value.slice(0, visibleCount.value));
+
+// Whether there are more ads to load
+const hasMore = computed(() => visibleCount.value < formattedAds.value.length);
+
+function loadMore() {
+    visibleCount.value = Math.min(visibleCount.value + ADS_PER_PAGE, formattedAds.value.length);
+}
+
+// Reset when ads change (e.g. new page)
+watch(() => props.ads, () => {
+    visibleCount.value = ADS_PER_PAGE;
+}, { deep: true });
+
 // Handle wishlist change - refresh page when ad is removed from wishlist
 const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
     // If ad was removed from wishlist, reload the page to show updated list
@@ -104,11 +123,11 @@ const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
 </script>
 
 <template>
-    <div class="pb-18">
+    <div class="pb-13">
         <!-- Ads List -->
         <div v-if="formattedAds.length > 0" class="space-y-4">
             <div
-                v-for="ad in formattedAds"
+                v-for="ad in visibleAds"
                 :key="ad.id"
                 class="bg-white rounded-lg overflow-hidden border border-gray-normal"
             >
@@ -157,6 +176,14 @@ const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
                     </div>
                 </Link>
             </div>
+            <button
+                v-if="hasMore"
+                type="button"
+                class="w-full py-3 mt-4 rounded-lg border border-gray-normal text-small font-medium text-black-dark transition-colors"
+                @click="loadMore"
+            >
+                Load more
+            </button>
         </div>
         <div v-else class="text-center py-12">
             <p class="text-gray-500 text-normal">No favorite ads found.</p>
