@@ -197,9 +197,9 @@ function handleImageError(e: Event) {
 
 
         <!-- Main Ad Content (Image + Info) -->
-        <div class="flex flex-row items-start rounded-md bg-white md:bg-[#F5F8FC]" :style="contentStyle">
+        <div class="flex flex-row items-start rounded-lg bg-white md:bg-[#F5F8FC]" :style="contentStyle">
             <!-- Image Section -->
-            <div class="relative  h-30 w-32  md:h-48 md:w-48  lg:h-40  lg:w-40    ">
+            <div class="relative  h-30 w-32  md:h-44 md:w-48  lg:h-44  lg:w-40 xl:w-56 xl:h-52   ">
                 <div class="w-full h-full  rounded-xl  md:rounded-sm bg-gray-100 overflow-hidden">
                     <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title"
                         class="w-full h-full " @error="handleImageError" />
@@ -207,7 +207,7 @@ function handleImageError(e: Event) {
             </div>
 
             <!-- Content Section -->
-            <div class="flex-1 flex flex-col min-h-0 rounded-sm ps-2 md:ps-5 pe-2 md:py-2 min-w-0">
+            <div class="flex-1 flex flex-col  min-h-0 rounded-sm ps-2 md:ps-3 pe-2 md:py-2 min-w-0">
                 <div class="flex justify-between  items-center xl:items-start mt-2 xl:mt-0 md:mb-3">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                         <Link :href="`/ad/${ad.slug || ad.id}`"
@@ -229,7 +229,7 @@ function handleImageError(e: Event) {
                         <!-- Actions dropdown -->
                         <div class="relative shrink-0">
                         <button type="button" @click="showMenu = !showMenu"
-                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-0.5 -right-1 rounded-full hover:bg-[#1a5a96] transition-colors">
+                            class="  md:bg-[#237CCA] text-white  p-0.5 md:p-1  relative -top-0.5 -right-0.5 md:-right-0 rounded-full hover:bg-[#1a5a96] transition-colors">
                             <svg class=" text-[#737373] md:text-white h-6 w-6  md:w-4 md:h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path
                                     d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
@@ -258,7 +258,7 @@ function handleImageError(e: Event) {
                 </div>
 
                 <div v-if="!isMobile && ad.description" class="ad-card-description-wrapper">
-                    <p class="ad-card-description max-w-2xl text-black-light pb-2 text-small xxl:text-normal leading-relaxed">
+                    <p class="ad-card-description max-w-sm xl:max-w-2xl text-black-light pb-2 text-small xxl:text-normal leading-relaxed line-clamp-2">
                         {{ ad.description }}
                     </p>
                 </div>

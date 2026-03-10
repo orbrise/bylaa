@@ -18,10 +18,23 @@ const props = withDefaults(defineProps<RecentAdsMobileProps>(), {
 
 const { route } = useRoute();
 
-// Use all ads instead of limiting
-const allAds = computed(() => {
-    return props.ads || [];
-});
+const ADS_PER_PAGE = 6;
+
+// All ads
+const allAds = computed(() => props.ads || []);
+
+// How many ads to show (starts at 5, increases by 5 on Load more)
+const visibleCount = ref(ADS_PER_PAGE);
+
+// Ads to display (first N ads)
+const visibleAds = computed(() => allAds.value.slice(0, visibleCount.value));
+
+// Whether there are more ads to load
+const hasMore = computed(() => visibleCount.value < allAds.value.length);
+
+function loadMore() {
+    visibleCount.value = Math.min(visibleCount.value + ADS_PER_PAGE, allAds.value.length);
+}
 
 // Slider state
 const currentIndex = ref(0);
@@ -32,7 +45,7 @@ const sliderRef = ref<HTMLElement | null>(null);
 
 // Calculate how many slides we can show (2 cards per slide)
 const slidesCount = computed(() => {
-    return Math.max(1, Math.ceil(allAds.value.length / 2));
+    return Math.max(1, Math.ceil(visibleAds.value.length / 2));
 });
 
 // Check if we can go to next slide
@@ -160,7 +173,7 @@ const handleImageError = (e: Event) => {
                     class="flex gap-4 min-w-full"
                 >
                     <Link
-                        v-for="ad in allAds.slice(slideIndex * 2, slideIndex * 2 + 2)"
+                        v-for="ad in visibleAds.slice(slideIndex * 2, slideIndex * 2 + 2)"
                         :key="ad.id"
                         :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
                         class="flex-1 min-w-0 bg-white rounded-lg  border border-gray-normal overflow-hidden"
@@ -220,6 +233,16 @@ const handleImageError = (e: Event) => {
                     </Link>
                 </div>
             </div>
+
+            <!-- Load more button -->
+            <button
+                v-if="hasMore"
+                type="button"
+                class="w-full py-3 mt-4 rounded-lg border border-gray-normal text-small font-medium text-black-dark transition-colors"
+                @click="loadMore"
+            >
+                Load more
+            </button>
 
             <!-- Pagination Dots (only show if more than 1 slide) -->
             <div v-if="slidesCount > 1" class="flex justify-center gap-2 mt-4">

@@ -234,6 +234,33 @@ const filteredAds = computed(() => {
 
 const totalAds = computed(() => props.pagination?.total || formattedAds.value.length);
 
+// Load more - mobile only: show 5 initially, then +5 per click
+const ADS_PER_PAGE = 5;
+const visibleCount = ref(ADS_PER_PAGE);
+
+// For mobile: show first N ads. For desktop: show all.
+const adsToShow = computed(() => {
+    if (!isMobile.value) return filteredAds.value;
+    return filteredAds.value.slice(0, visibleCount.value);
+});
+
+// Mobile only: whether there are more ads to load
+const hasMore = computed(() =>
+    isMobile.value && visibleCount.value < filteredAds.value.length
+);
+
+function loadMore() {
+    visibleCount.value = Math.min(visibleCount.value + ADS_PER_PAGE, filteredAds.value.length);
+}
+
+// Reset visible count when filters change (tab, search, sort) or ads change
+watch([activeTab, searchQuery, sortBy], () => {
+    visibleCount.value = ADS_PER_PAGE;
+});
+watch(() => props.ads, () => {
+    visibleCount.value = ADS_PER_PAGE;
+}, { deep: true });
+
 /** Count of ads in each tab (before search filter) */
 const activeCount = computed(() => formattedAds.value.filter(ad => ad.status === 'Active').length);
 const inactiveCount = computed(() => formattedAds.value.filter(ad => ad.status !== 'Active').length);
@@ -400,8 +427,17 @@ const walletActions = [
 
         <!-- Ad Listing -->
         <div v-if="filteredAds.length > 0" class="space-y-4">
-            <AdCard v-for="ad in filteredAds" :key="ad.id" :ad="ad" :show-packages="true" :packages="availablePackages"
+            <AdCard v-for="ad in adsToShow" :key="ad.id" :ad="ad" :show-packages="true" :packages="availablePackages"
                 :show-actions="true" />
+            <!-- Load more button - mobile only -->
+            <button
+                v-if="hasMore"
+                type="button"
+                class="w-full py-3 mt-4 rounded-lg border border-gray-normal text-small font-medium text-black-dark transition-colors md:hidden"
+                @click="loadMore"
+            >
+                Load more
+            </button>
         </div>
         <div v-else class="text-center py-12">
             <p class="text-gray-500 text-lg">No ads found.</p>
@@ -429,6 +465,5 @@ const walletActions = [
                 </Link>
             </div>
         </div>
-
     </div>
 </template>

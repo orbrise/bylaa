@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AdCard from './AdCard.vue';
 import AdCardImg from './AdCardImg.vue';
@@ -181,6 +181,10 @@ onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
 });
 
+// Load more - mobile only: show 5 initially, then +5 per click
+const ADS_PER_PAGE = 5;
+const visibleCount = ref(ADS_PER_PAGE);
+
 // Apply sorting to formatted ads
 const sortedAds = computed(() => {
     let sorted = [...formattedAds.value];
@@ -225,6 +229,26 @@ const sortedAds = computed(() => {
 
     return sorted;
 });
+
+// For mobile: show first N ads (load more). For desktop: show all.
+const adsToShow = computed(() => {
+    if (!isMobileView.value) return sortedAds.value;
+    return sortedAds.value.slice(0, visibleCount.value);
+});
+
+// Mobile only: whether there are more ads to load
+const hasMore = computed(() =>
+    isMobileView.value && visibleCount.value < sortedAds.value.length
+);
+
+function loadMore() {
+    visibleCount.value = Math.min(visibleCount.value + ADS_PER_PAGE, sortedAds.value.length);
+}
+
+// Reset visible count when ads change (e.g. new page, different category)
+watch(() => props.ads, () => {
+    visibleCount.value = ADS_PER_PAGE;
+}, { deep: true });
 </script>
 
 <template>
@@ -269,12 +293,12 @@ const sortedAds = computed(() => {
 
         <!-- Ads List -->
         <div v-if="sortedAds.length > 0" class="space-y-4">
-            <!-- Mobile Views - Respect viewType for mobile dropdown functionality -->
+            <!-- Mobile Views - Respect viewType for mobile dropdown functionality. Load more: show 5 initially, +5 per click -->
             <template v-if="isMobileView">
                 <!-- No Images View - Mobile Only Component -->
                 <template v-if="viewType === 'no-image'">
                     <AdCardMobileNoImage
-                        v-for="ad in sortedAds"
+                        v-for="ad in adsToShow"
                         :key="ad.id"
                         :ad="ad"
                     />
@@ -283,7 +307,7 @@ const sortedAds = computed(() => {
                 <!-- With Image View - Mobile: new card design with image at top -->
                 <template v-else-if="viewType === 'with-image'">
                     <AdCardMobileWithImage
-                        v-for="ad in sortedAds"
+                        v-for="ad in adsToShow"
                         :key="ad.id"
                         :ad="ad"
                     />
@@ -292,11 +316,21 @@ const sortedAds = computed(() => {
                 <!-- Simple View (Mobile-specific with images) -->
                 <template v-else-if="viewType === 'details'">
                     <AdCardMobileSimple
-                        v-for="ad in sortedAds"
+                        v-for="ad in adsToShow"
                         :key="ad.id"
                         :ad="ad"
                     />
                 </template>
+
+                <!-- Load more button - mobile only -->
+                <button
+                    v-if="hasMore"
+                    type="button"
+                    class="w-full py-3 mt-4 rounded-lg border border-gray-normal text-small font-medium text-black-dark transition-colors"
+                    @click="loadMore"
+                >
+                    Load more
+                </button>
             </template>
 
             <!-- Desktop Views -->

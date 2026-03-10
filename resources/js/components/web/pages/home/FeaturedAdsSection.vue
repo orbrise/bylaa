@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import ResponsiveAdCard from '@/components/web/pages/account/ResponsiveAdCard.vue';
 import type { FormattedAd } from '@/types';
@@ -30,8 +30,21 @@ const props = withDefaults(defineProps<Props>(), {
     seeAllLink: '/ads',
 });
 
-// Show all featured ads (ads with packages that are not expired)
+const ADS_PER_PAGE = 5;
+const visibleCount = ref(ADS_PER_PAGE);
+
+// All featured ads (ads with packages that are not expired)
 const featuredAds = computed(() => props.ads ?? []);
+
+// Ads to display (first N ads)
+const visibleAds = computed(() => featuredAds.value.slice(0, visibleCount.value));
+
+// Whether there are more ads to load
+const hasMore = computed(() => visibleCount.value < featuredAds.value.length);
+
+function loadMore() {
+    visibleCount.value = Math.min(visibleCount.value + ADS_PER_PAGE, featuredAds.value.length);
+}
 </script>
 
 <template>
@@ -59,8 +72,16 @@ const featuredAds = computed(() => props.ads ?? []);
 
         <!-- Featured Ads List -->
         <div v-if="featuredAds.length > 0" class="space-y-4">
-            <ResponsiveAdCard v-for="ad in featuredAds" :key="ad.id" :ad="ad" :show-packages="true"
+            <ResponsiveAdCard v-for="ad in visibleAds" :key="ad.id" :ad="ad" :show-packages="true"
                 :packages="packages" wishlist-icon="simpleStar" />
+            <button
+                v-if="hasMore"
+                type="button"
+                class="w-full py-3 rounded-lg border border-gray-normal text-small font-medium text-black-dark transition-colors"
+                @click="loadMore"
+            >
+                Load more
+            </button>
         </div>
         <!-- Empty State (for testing) -->
         <div v-else class="text-center py-8 text-gray-500 text-sm">
