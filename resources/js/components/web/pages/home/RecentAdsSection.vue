@@ -1,23 +1,81 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
+import { useRoute } from '@/composables/useRoute'
+import type { FormattedAd } from '@/types'
 
-const ads = [
-  { title: 'What Is Orthopedic Surgery', icon: '📞', iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
-  { title: 'Efficient Mushroom AC Plant |', icon: '📞', iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
-  { title: 'Snacks Packing Machine for', icon: '⚙️', iconBg: 'bg-amber-100', iconColor: 'text-amber-700' },
-  { title: 'Best home Vastu advisor near me', icon: '🏠', iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
-  { title: 'Natural Lapis Lazuli Gemstone', icon: '💎', iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
-  { title: 'Professional Vastu tips for house', icon: '🏠', iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
-]
+interface RecentAdsSectionProps {
+  ads: FormattedAd[]
+}
+
+const props = withDefaults(defineProps<RecentAdsSectionProps>(), {
+  ads: () => [],
+})
+
+const { route } = useRoute()
+
+const ICON_BG_CLASSES = ['bg-purple-100', 'bg-amber-100', 'bg-blue-100'] as const
+const ICON_COLOR_CLASSES = ['text-purple-600', 'text-amber-700', 'text-blue-600'] as const
+
+type CategoryParent = {
+  name?: string | null
+  icon?: string | null
+}
+
+type CategoryDataWithParent = FormattedAd['categoryData'] & {
+  parent?: CategoryParent | null
+  parent_name?: string | null
+  parent_icon?: string | null
+}
+
+type RecentAdItem = {
+  id: number
+  categoryName: string
+  adTitle: string
+  href: string
+  iconHtml: string
+  iconText: string
+  iconBg: string
+  iconColor: string
+}
+
+const getCategoryData = (ad: FormattedAd): CategoryDataWithParent | null =>
+  (ad.categoryData as CategoryDataWithParent | null) || null
+
+const getParentCategoryName = (categoryData: CategoryDataWithParent | null): string =>
+  (categoryData?.parent?.name || categoryData?.parent_name || '').trim()
+
+const getParentCategoryIcon = (categoryData: CategoryDataWithParent | null): string =>
+  (categoryData?.parent?.icon || categoryData?.parent_icon || '').trim()
+
+const ads = computed(() => {
+  return props.ads.map((ad, i): RecentAdItem => {
+    const categoryData = getCategoryData(ad)
+    const parentName = getParentCategoryName(categoryData)
+    const categoryName = parentName || categoryData?.name?.trim() || ad.category.trim() || 'Other'
+    const iconHtml = getParentCategoryIcon(categoryData)
+    const iconText = categoryName.charAt(0).toUpperCase() || '?'
+
+    return {
+      id: ad.id,
+      categoryName,
+      adTitle: ad.title.trim(),
+      href: route('ad.details', { slug: ad.slug || String(ad.id) }),
+      iconHtml,
+      iconText,
+      iconBg: ICON_BG_CLASSES[i % ICON_BG_CLASSES.length],
+      iconColor: ICON_COLOR_CLASSES[i % ICON_COLOR_CLASSES.length],
+    }
+  })
+})
 
 // duplicate for seamless loop
-const marqueeAds = computed(() => [...ads, ...ads])
+const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.value, ...ads.value] : []))
 </script>
 
 <template>
-  <div class="bg-white rounded-lg  p-6 pb-10">
-    <h2 class=" recent-heading leading-8 text-normal xxl:text-large font-medium text-bgc-nav pb-6">
+  <div class="bg-white rounded-lg p-6 pb-10">
+    <h2 class="recent-heading leading-8 text-normal xxl:text-large font-medium text-bgc-nav pb-6">
       What's Currently Happening <br>at Bylaa?
     </h2>
 
@@ -27,11 +85,11 @@ const marqueeAds = computed(() => [...ads, ...ads])
       <div class="marquee">
         <div
           v-for="(ad, index) in marqueeAds"
-          :key="index"
+          :key="`${ad.id}-${index}`"
           class="mb-3"
         >
           <Link
-            href="#"
+            :href="ad.href"
             class="flex items-start space-x-3 p-3 bg-gray-100 rounded-xl hover:bg-gray-100 transition-colors"
           >
             <!-- icon -->
@@ -39,16 +97,15 @@ const marqueeAds = computed(() => [...ads, ...ads])
               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
               :class="ad.iconBg"
             >
-              <span class="text-xl" :class="ad.iconColor">
-                {{ ad.icon }}
-              </span>
+              <span v-if="ad.iconHtml" class="text-xl recent-icon-html" :class="ad.iconColor" v-html="ad.iconHtml" />
+              <span v-else class="text-xl" :class="ad.iconColor">{{ ad.iconText }}</span>
             </div>
 
             <!-- text -->
-            <div class="flex-1 min-w-0 ">
-              <div class="text-xsmall xxl:text-small font-medium text-bgc-dark mb-1">New ad:</div>
-              <div class="text-xsmall xxl:text-small font-medium text-bgc-darkest                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            truncate">
-                {{ ad.title }}
+            <div class="flex-1 min-w-0">
+              <div class="text-xsmall xxl:text-small font-medium text-bgc-dark mb-1">{{ ad.categoryName }}</div>
+              <div class="text-xsmall xxl:text-small font-medium text-bgc-darkest truncate">
+                {{ ad.adTitle }}
               </div>
             </div>
           </Link>
@@ -72,5 +129,17 @@ const marqueeAds = computed(() => [...ads, ...ads])
 .marquee {
   animation: marquee-up 20s linear infinite;
   will-change: transform;
+}
+
+/* Force uploaded parent SVG icon visibility */
+.recent-icon-html :deep(svg) {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.recent-icon-html :deep(svg *) {
+  fill: currentColor !important;
+  stroke: currentColor !important;
 }
 </style>

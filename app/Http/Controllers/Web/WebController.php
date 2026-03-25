@@ -394,6 +394,47 @@ class WebController extends Controller
             // Format price
             $price = $ad->price ? 'AED ' . number_format((float) $ad->price, 0) : null;
 
+            // Format category for frontend (name + icon/color for RecentAdsSection)
+            $categoryName = 'Uncategorized';
+            if ($ad->category) {
+                $categoryName = $ad->category->name ?? 'Uncategorized';
+            } elseif (isset($formatted['category']) && is_array($formatted['category'])) {
+                $categoryName = $formatted['category']['name'] ?? 'Uncategorized';
+            } elseif (isset($formatted['category']) && is_string($formatted['category'])) {
+                $categoryName = $formatted['category'];
+            }
+
+            $categoryData = null;
+            if ($ad->category) {
+                if (! $ad->category->relationLoaded('parent')) {
+                    $ad->category->load('parent');
+                }
+                $parent = $ad->category->parent;
+                $categoryData = [
+                    'id' => $ad->category->id,
+                    'name' => $ad->category->name,
+                    'slug' => $ad->category->slug,
+                    'icon' => $ad->category->icon,
+                    'color' => $ad->category->color,
+                    'parent' => $parent ? [
+                        'id' => $parent->id,
+                        'name' => $parent->name,
+                        'slug' => $parent->slug,
+                        'icon' => $parent->icon,
+                        'color' => $parent->color,
+                    ] : null,
+                ];
+            } elseif (isset($formatted['category']) && is_array($formatted['category'])) {
+                $categoryData = [
+                    'id' => $formatted['category']['id'] ?? 0,
+                    'name' => $formatted['category']['name'] ?? $categoryName,
+                    'slug' => $formatted['category']['slug'] ?? '',
+                    'icon' => $formatted['category']['icon'] ?? null,
+                    'color' => $formatted['category']['color'] ?? null,
+                    'parent' => $formatted['category']['parent'] ?? null,
+                ];
+            }
+
             return [
                 'id' => $formatted['id'] ?? $ad->id,
                 'slug' => $formatted['slug'] ?? $ad->slug,
@@ -401,6 +442,8 @@ class WebController extends Controller
                 'description' => $formatted['description'] ?? $ad->description ?? '',
                 'location' => $location,
                 'image' => $primaryImage ?? asset('assets/images/no-image-available.jpg'),
+                'category' => $categoryName,
+                'categoryData' => $categoryData,
                 'price' => $price,
                 'postedDate' => $ad->created_at ? $ad->created_at->diffForHumans() : '',
                 'created_at' => $ad->created_at ? $ad->created_at->toISOString() : '',

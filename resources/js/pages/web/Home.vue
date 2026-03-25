@@ -147,7 +147,7 @@ onMounted(async () => {
                 <!-- RIGHT PANEL -->
                 <div class="space-y-6 lg:col-span-4 hidden md:block ">
                     <BlogSection />
-                    <RecentAdsSection />
+                    <RecentAdsSection :ads="props.recentAds" />
                 </div>
             </div>
 
