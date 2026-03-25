@@ -104,6 +104,7 @@ class CustomerService
     {
         $user = Auth::user();
         $oldProfileImage = $user->profile_image;
+        $originalBytes = (int) ($file->getSize() ?: 0);
         
         // Validate file type (include image/jpg - some browsers send this)
         $allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
@@ -164,7 +165,12 @@ class CustomerService
         if ($finalSizeBytes > $targetBytes) {
             $targetKb = (int) ceil($targetBytes / 1024);
             $finalKb = (int) ceil($finalSizeBytes / 1024);
-            $warning = "Could not compress under {$targetKb}KB. Uploaded image is {$finalKb}KB.";
+            $originalKb = (int) ceil($originalBytes / 1024);
+            if ($originalBytes > 0 && $finalSizeBytes < $originalBytes) {
+                $warning = "Could not reach {$targetKb}KB, but image was optimized from {$originalKb}KB to {$finalKb}KB.";
+            } else {
+                $warning = "Could not compress under {$targetKb}KB. Uploaded image is {$finalKb}KB.";
+            }
         }
         
         // Delete previous file only after new file is persisted, and never delete the newly saved file.

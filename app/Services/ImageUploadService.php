@@ -29,37 +29,33 @@ class ImageUploadService
         ?string $outputExtension = null
     ): string
     {
-        $debug = $this->isCompressionDebugEnabled();
-        if ($debug) {
-            Log::debug('Image upload start', [
-                'original_name' => $file->getClientOriginalName(),
-                'mime' => $file->getMimeType(),
-                'size_bytes' => $file->getSize(),
-                'disk' => $disk,
-                'path' => $path,
-                'filename' => $filename,
-                'force_compression' => $forceCompression,
-                'target_max_bytes' => $targetMaxBytes,
-                'target_width' => $targetWidth,
-                'target_height' => $targetHeight,
-                'output_extension' => $outputExtension,
-            ]);
-        }
+        $this->logStep('upload_start', [
+            'original_name' => $file->getClientOriginalName(),
+            'mime' => $file->getMimeType(),
+            'size_bytes' => $file->getSize(),
+            'disk' => $disk,
+            'path' => $path,
+            'filename' => $filename,
+            'force_compression' => $forceCompression,
+            'compression_enabled' => $this->isCompressionEnabled(),
+            'target_max_bytes' => $targetMaxBytes,
+            'target_width' => $targetWidth,
+            'target_height' => $targetHeight,
+            'output_extension' => $outputExtension,
+        ]);
 
         $storedPath = $filename
             ? $file->storeAs($path, $filename, $disk)
             : $file->store($path, $disk);
 
         $fullPath = Storage::disk($disk)->path($storedPath);
-        if ($debug) {
-            Log::debug('Image upload stored', [
-                'stored_path' => $storedPath,
-                'full_path' => $fullPath,
-                'exists' => file_exists($fullPath),
-                'writable' => is_writable(dirname($fullPath)),
-                'initial_bytes' => @filesize($fullPath) ?: 0,
-            ]);
-        }
+        $this->logStep('upload_stored', [
+            'stored_path' => $storedPath,
+            'full_path' => $fullPath,
+            'exists' => file_exists($fullPath),
+            'writable' => is_writable(dirname($fullPath)),
+            'initial_bytes' => @filesize($fullPath) ?: 0,
+        ]);
 
         if ($forceCompression || $this->isCompressionEnabled()) {
             $processedPath = $this->compressImage($fullPath, $targetMaxBytes, $targetWidth, $targetHeight, $outputExtension);
@@ -67,13 +63,16 @@ class ImageUploadService
             if (str_starts_with($processedPath, $diskRoot)) {
                 $storedPath = ltrim(substr($processedPath, strlen($diskRoot)), DIRECTORY_SEPARATOR);
             }
-            if ($debug) {
-                Log::debug('Image upload processed', [
-                    'processed_path' => $processedPath,
-                    'stored_path_after_process' => $storedPath,
-                    'final_bytes' => @filesize($processedPath) ?: 0,
-                ]);
-            }
+            $this->logStep('upload_processed', [
+                'processed_path' => $processedPath,
+                'stored_path_after_process' => $storedPath,
+                'final_bytes' => @filesize($processedPath) ?: 0,
+            ]);
+        } else {
+            $this->logStep('upload_processing_skipped', [
+                'reason' => 'compression disabled and forceCompression=false',
+                'full_path' => $fullPath,
+            ]);
         }
 
         return $storedPath;
@@ -88,17 +87,20 @@ class ImageUploadService
     ): string
     {
         if (! file_exists($fullPath)) {
+            $this->logStep('compress_skip', ['reason' => 'file_missing', 'full_path' => $fullPath]);
             return $fullPath;
         }
 
         // Skip SVG compression (handled by different tooling).
         $extension = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
         if ($extension === 'svg') {
+            $this->logStep('compress_skip', ['reason' => 'svg', 'full_path' => $fullPath]);
             return $fullPath;
         }
 
         if (! class_exists(ImageManager::class)) {
             Log::warning('Intervention Image class not found. Image compression skipped.');
+            $this->logStep('compress_skip', ['reason' => 'image_manager_class_missing', 'full_path' => $fullPath]);
             return $fullPath;
         }
 
@@ -107,8 +109,13 @@ class ImageUploadService
         if (! $manager) {
             // For forced resize/target flows, fail clearly instead of silently skipping.
             if ($targetMaxBytes || ($targetWidth && $targetHeight)) {
+                $this->logStep('compress_fail', [
+                    'reason' => 'gd_imagick_missing_for_forced_processing',
+                    'full_path' => $fullPath,
+                ]);
                 throw new \RuntimeException('Image processing is unavailable on server (GD/Imagick missing). Please contact hosting support.');
             }
+            $this->logStep('compress_skip', ['reason' => 'gd_imagick_missing', 'full_path' => $fullPath]);
             return $fullPath;
         }
 
@@ -132,7 +139,11 @@ class ImageUploadService
             foreach ($attemptQualities as $attemptQuality) {
                 $image = $manager->read($fullPath);
                 if ($targetWidth && $targetHeight) {
-                    $image->cover($targetWidth, $targetHeight);
+                    if (method_exists($image, 'coverDown')) {
+                        $image->coverDown($targetWidth, $targetHeight);
+                    } else {
+                        $image->cover($targetWidth, $targetHeight);
+                    }
                 }
                 $encoder = match ($targetExtension) {
                     'jpg', 'jpeg' => new JpegEncoder(quality: $attemptQuality, progressive: true, strip: true),
@@ -162,15 +173,13 @@ class ImageUploadService
                             $renamed = true;
                         }
                     }
-                    if ($this->isCompressionDebugEnabled()) {
-                        Log::debug('Image replace attempt', [
-                            'tmp_path' => $tmpPath,
-                            'target_path' => $targetPath,
-                            'renamed' => $renamed,
-                            'tmp_exists_after' => file_exists($tmpPath),
-                            'target_exists_after' => file_exists($targetPath),
-                        ]);
-                    }
+                    $this->logStep('replace_attempt', [
+                        'tmp_path' => $tmpPath,
+                        'target_path' => $targetPath,
+                        'renamed' => $renamed,
+                        'tmp_exists_after' => file_exists($tmpPath),
+                        'target_exists_after' => file_exists($targetPath),
+                    ]);
                     if ($isConverting && $targetPath !== $fullPath && file_exists($fullPath)) {
                         @unlink($fullPath);
                     }
@@ -197,7 +206,11 @@ class ImageUploadService
                         $scaledHeight = max(1, (int) floor($targetHeight * $scale));
                         foreach ($retryQualities as $attemptQuality) {
                             $image = $manager->read($fullPath);
-                            $image->cover($scaledWidth, $scaledHeight);
+                            if (method_exists($image, 'coverDown')) {
+                                $image->coverDown($scaledWidth, $scaledHeight);
+                            } else {
+                                $image->cover($scaledWidth, $scaledHeight);
+                            }
                             $encoder = match ($targetExtension) {
                                 'jpg', 'jpeg' => new JpegEncoder(quality: $attemptQuality, progressive: true, strip: true),
                                 'webp' => new WebpEncoder(quality: $attemptQuality, strip: true),
@@ -224,16 +237,14 @@ class ImageUploadService
                                         $renamed = true;
                                     }
                                 }
-                                if ($this->isCompressionDebugEnabled()) {
-                                    Log::debug('Image replace attempt (downscale)', [
-                                        'tmp_path' => $tmpPath,
-                                        'target_path' => $targetPath,
-                                        'renamed' => $renamed,
-                                        'scaled_width' => $scaledWidth,
-                                        'scaled_height' => $scaledHeight,
-                                        'quality' => $attemptQuality,
-                                    ]);
-                                }
+                                $this->logStep('replace_attempt_downscale', [
+                                    'tmp_path' => $tmpPath,
+                                    'target_path' => $targetPath,
+                                    'renamed' => $renamed,
+                                    'scaled_width' => $scaledWidth,
+                                    'scaled_height' => $scaledHeight,
+                                    'quality' => $attemptQuality,
+                                ]);
                                 if ($isConverting && $targetPath !== $fullPath && file_exists($fullPath)) {
                                     @unlink($fullPath);
                                 }
@@ -253,20 +264,18 @@ class ImageUploadService
             }
 
             $finalSize = @filesize($fullPath) ?: 0;
-            if ($this->isCompressionDebugEnabled()) {
-                Log::debug('Image compression result', [
-                    'path' => $fullPath,
-                    'extension' => $targetExtension,
-                    'quality' => $quality,
-                    'original_bytes' => $originalSize,
-                    'optimized_bytes' => $optimizedSize,
-                    'final_bytes' => $finalSize,
-                    'replaced_original' => $didReplace,
-                    'target_max_bytes' => $targetMaxBytes,
-                    'target_width' => $targetWidth,
-                    'target_height' => $targetHeight,
-                ]);
-            }
+            $this->logStep('compress_result', [
+                'path' => $fullPath,
+                'extension' => $targetExtension,
+                'quality' => $quality,
+                'original_bytes' => $originalSize,
+                'optimized_bytes' => $optimizedSize,
+                'final_bytes' => $finalSize,
+                'replaced_original' => $didReplace,
+                'target_max_bytes' => $targetMaxBytes,
+                'target_width' => $targetWidth,
+                'target_height' => $targetHeight,
+            ]);
 
             if ($targetMaxBytes && $finalSize > 0 && $finalSize > $targetMaxBytes) {
                 throw new \RuntimeException('Image could not be compressed under the target size.');
@@ -308,5 +317,10 @@ class ImageUploadService
         }
 
         return filter_var(SettingsHelper::get('image_compression_debug', false), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    private function logStep(string $step, array $context = []): void
+    {
+        Log::info('ImageUploadService.' . $step, $context);
     }
 }
