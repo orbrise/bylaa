@@ -21,6 +21,9 @@ interface Props {
     adsCount?: number;
     walletBalance?: number;
     walletCurrency?: string;
+    messagesCount?: number;
+    followersCount?: number;
+    purchasesCount?: number;
     pageContent?: PageContent | null;
 }
 
@@ -28,6 +31,9 @@ const props = withDefaults(defineProps<Props>(), {
     adsCount: 0,
     walletBalance: 0.0,
     walletCurrency: 'AED',
+    messagesCount: 0,
+    followersCount: 0,
+    purchasesCount: 0,
     pageContent: null,
 });
 
@@ -91,7 +97,8 @@ const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undef
 
                     <!-- Account Content -->
                     <AccountOverview :user="user" :ads-count="adsCount" :wallet-balance="walletBalance"
-                        :wallet-currency="walletCurrency" />
+                        :wallet-currency="walletCurrency" :messages-count="messagesCount"
+                        :followers-count="followersCount" :purchases-count="purchasesCount" />
                 </div>
             </div>
         </div>

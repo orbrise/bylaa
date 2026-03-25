@@ -913,8 +913,8 @@ class CheckoutService
             WalletTransaction::create([
                 'wallet_id' => $wallet->id,
                 'amount' => $total,
-                'debit' => $total,
-                'credit' => 0,
+                'debit' => 0,
+                'credit' => $total,
                 'type' => WalletTransaction::TYPE_PURCHASE,
                 'status' => WalletTransaction::STATUS_COMPLETED,
             ]);

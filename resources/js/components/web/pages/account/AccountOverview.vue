@@ -17,16 +17,25 @@ interface Props {
     adsCount?: number;
     walletBalance?: number;
     walletCurrency?: string;
+    messagesCount?: number;
+    followersCount?: number;
+    purchasesCount?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     adsCount: 0,
     walletBalance: 0.0,
     walletCurrency: 'AED',
+    messagesCount: 0,
+    followersCount: 0,
+    purchasesCount: 0,
 });
 
 const page = usePage();
 const defaultCurrency = computed(() => (page.props as any).defaultCurrency || props.walletCurrency);
+const messagesCount = computed(() => Number(props.messagesCount ?? (page.props as any).messages_count ?? 0));
+const followersCount = computed(() => Number(props.followersCount ?? (page.props as any).followers_count ?? 0));
+const purchasesCount = computed(() => Number(props.purchasesCount ?? 0));
 
 const formattedBalance = computed(() => {
     return formatCurrency(props.walletBalance, defaultCurrency.value);
@@ -246,17 +255,17 @@ const setCurrentIndex = (index: number) => {
             <AccountCard title="My Ads" icon="megaphone" :content="adsCountText" button-text="Go to My Ads"
                 :button-href="route('my-account.my-ads')" :count="adsCount" />
 
-            <AccountCard title="Messages" icon="messages" content="No new messages" button-text="Go to messages"
-                button-href="/my-account/messages" />
+            <AccountCard title="Messages" icon="messages" content="" button-text="Go to messages"
+                button-href="/my-account/messages" :count="messagesCount" />
 
-            <AccountCard title="Followers" icon="followers" content="You currently have no followers"
-                button-text="View my followers" button-href="/my-account/followers" />
+            <AccountCard title="Followers" icon="followers" content=""
+                button-text="View my followers" :button-href="route('my-account.following')" :count="followersCount" />
         </div>
 
         <!-- Purchases Card (Full Width) -->
         <div class="mt-6">
-            <AccountCard title="Purchases" icon="purchases" content="You do not have any current purchases"
-                button-text="Go to my purchases" button-href="/my-account/purchases" />
+            <AccountCard title="Purchases" icon="purchases" content=""
+                button-text="Go to my purchases" button-href="/my-account/my-purchase" :count="purchasesCount" />
         </div>
     </div>
 </template>

@@ -106,6 +106,7 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::post('/notifications/{id}/read', [MyAccountController::class, 'markNotificationRead'])->name('my-account.notifications.read');
     Route::post('/notifications/{id}/delete', [MyAccountController::class, 'deleteNotification'])->name('my-account.notifications.delete');
     Route::get('/messages', [MyAccountController::class, 'messages'])->name('my-account.messages');
+    Route::get('/my-purchase' , [MyAccountController::class, 'myPurchase'])->name('my-account.my-purchase');
     // Chat API (JSON) for messages page and chat modal
     Route::get('/chat/conversations', [ChatController::class, 'index'])->name('chat.conversations.index');
     Route::get('/chat/media', [ChatController::class, 'allMedia'])->name('chat.media');

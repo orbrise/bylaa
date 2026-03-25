@@ -42,6 +42,7 @@ class MyAccountController extends Controller
         try {
             $user = Auth::user();
             $counts = $user ? $this->accountService->getSidebarCounts($user) : null;
+            $purchasesCount = $this->accountService->getMyPurchasesCount($user);
             $slug = current_page_slug();
             $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
 
@@ -49,6 +50,9 @@ class MyAccountController extends Controller
                 'adsCount' => $counts['ads_count'] ?? 0,
                 'walletBalance' => $counts['wallet_balance'] ?? 0.0,
                 'walletCurrency' => $counts['wallet_currency'] ?? default_currency(),
+                'messagesCount' => $counts['messages_count'] ?? 0,
+                'followersCount' => $counts['followers_count'] ?? 0,
+                'purchasesCount' => $purchasesCount,
                 'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
@@ -58,6 +62,49 @@ class MyAccountController extends Controller
                 'adsCount' => 0,
                 'walletBalance' => 0.0,
                 'walletCurrency' => default_currency(),
+                'messagesCount' => 0,
+                'followersCount' => 0,
+                'purchasesCount' => 0,
+                'pageContent' => $pageContent,
+            ]);
+        }
+    }
+
+    public function myPurchase(): Response
+    {
+        try {
+            $user = Auth::user();
+            $counts = $user ? $this->accountService->getSidebarCounts($user) : null;
+            $purchases = $this->accountService->getMyPurchases($user);
+            $slug = current_page_slug();
+            $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
+            return Inertia::render('web/accounts/MyPurchase', [
+                'adsCount' => $counts['ads_count'] ?? 0,
+                'walletBalance' => $counts['wallet_balance'] ?? 0.0,
+                'walletCurrency' => $counts['wallet_currency'] ?? default_currency(),
+                'purchases' => $purchases,
+                'defaultCurrency' => \App\Helpers\SettingsHelper::getDefaultCurrency(),
+                'pageContent' => $pageContent,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error loading my account page: ' . $e->getMessage());
+            $pageContent = $this->contentService->getPagesContentbySlug('my-account');
+            return Inertia::render('web/accounts/MyPurchase', [
+                'adsCount' => 0,
+                'walletBalance' => 0.0,
+                'walletCurrency' => default_currency(),
+                'purchases' => [
+                    'data' => [],
+                    'links' => [],
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'from' => null,
+                    'to' => null,
+                    'total' => 0,
+                    'per_page' => 10,
+                ],
+                'defaultCurrency' => \App\Helpers\SettingsHelper::getDefaultCurrency(),
                 'pageContent' => $pageContent,
             ]);
         }
