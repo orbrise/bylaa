@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\MediaSettingsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
@@ -165,7 +166,7 @@ class AdminCategoryController extends Controller
             'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'thumb_image' => $this->categoryThumbImageRules(),
             'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -195,7 +196,8 @@ class AdminCategoryController extends Controller
 
         // Handle thumb_image upload
         if ($request->hasFile('thumb_image')) {
-            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+            $targetBytes = MediaSettingsHelper::getTargetMaxBytes('categories');
+            $data['thumb_image'] = app(\App\Services\ImageUploadService::class)->upload($request->file('thumb_image'), 'categories', 'public', null, true, $targetBytes, MediaSettingsHelper::getMaxWidth('categories'), MediaSettingsHelper::getMaxHeight('categories'), 'webp');
         }
 
         $category = Category::create($data);
@@ -284,7 +286,7 @@ class AdminCategoryController extends Controller
             'is_active' => ['boolean'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'thumb_image' => $this->categoryThumbImageRules(),
             'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -309,7 +311,8 @@ class AdminCategoryController extends Controller
 
         // Handle thumb_image upload
         if ($request->hasFile('thumb_image')) {
-            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+            $targetBytes = MediaSettingsHelper::getTargetMaxBytes('categories');
+            $data['thumb_image'] = app(\App\Services\ImageUploadService::class)->upload($request->file('thumb_image'), 'categories', 'public', null, true, $targetBytes, MediaSettingsHelper::getMaxWidth('categories'), MediaSettingsHelper::getMaxHeight('categories'), 'webp');
         }
 
         $category->children()->create($data);
@@ -354,7 +357,7 @@ class AdminCategoryController extends Controller
             'is_active' => ['boolean'],
             'icon' => ['nullable'],
             'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-            'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+            'thumb_image' => $this->categoryThumbImageRules(),
             'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -380,7 +383,8 @@ class AdminCategoryController extends Controller
             if ($subcategory->thumb_image) {
                 Storage::disk('public')->delete($subcategory->thumb_image);
             }
-            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+            $targetBytes = MediaSettingsHelper::getTargetMaxBytes('categories');
+            $data['thumb_image'] = app(\App\Services\ImageUploadService::class)->upload($request->file('thumb_image'), 'categories', 'public', null, true, $targetBytes, MediaSettingsHelper::getMaxWidth('categories'), MediaSettingsHelper::getMaxHeight('categories'), 'webp');
         }
 
         $subcategory->update($data);
@@ -418,7 +422,7 @@ class AdminCategoryController extends Controller
                 'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
                 'icon' => ['nullable'],
                 'icon_file' => ['nullable', 'file', 'mimes:svg', 'max:512'],
-                'thumb_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg,webp', 'max:2048'],
+                'thumb_image' => $this->categoryThumbImageRules(),
                 'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -489,7 +493,8 @@ class AdminCategoryController extends Controller
             if ($category->thumb_image) {
                 Storage::disk('public')->delete($category->thumb_image);
             }
-            $data['thumb_image'] = $request->file('thumb_image')->store('categories', 'public');
+            $targetBytes = MediaSettingsHelper::getTargetMaxBytes('categories');
+            $data['thumb_image'] = app(\App\Services\ImageUploadService::class)->upload($request->file('thumb_image'), 'categories', 'public', null, true, $targetBytes, MediaSettingsHelper::getMaxWidth('categories'), MediaSettingsHelper::getMaxHeight('categories'), 'webp');
         }
 
         try {
@@ -654,6 +659,16 @@ class AdminCategoryController extends Controller
 
         return redirect()->route('admin.categories.index', $redirectParams)
             ->with('success', $message);
+    }
+
+    private function categoryThumbImageRules(): array
+    {
+        return [
+            'nullable',
+            'image',
+            'mimes:jpeg,png,jpg,gif,webp',
+            'max:' . MediaSettingsHelper::getMaxSizeKb('categories'),
+        ];
     }
 }
 

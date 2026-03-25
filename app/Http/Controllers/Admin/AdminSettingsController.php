@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\MediaSettingsHelper;
 use App\Helpers\SettingsHelper;
 use App\Models\Country;
 use App\Models\Setting;
@@ -29,6 +30,24 @@ class AdminSettingsController extends Controller
                 'email' => SettingsHelper::get('email'),
                 'address' => SettingsHelper::get('address'),
                 'footer_message' => SettingsHelper::get('footer_message'),
+                'image_compression_enabled' => filter_var(SettingsHelper::get('image_compression_enabled', false), FILTER_VALIDATE_BOOLEAN),
+                'image_compression_quality' => (int) SettingsHelper::get('image_compression_quality', 80),
+                'image_max_size_mb_general' => MediaSettingsHelper::getMaxSizeMb('general'),
+                'image_max_width_general' => MediaSettingsHelper::getMaxWidth('general'),
+                'image_max_height_general' => MediaSettingsHelper::getMaxHeight('general'),
+                'image_max_size_mb_ads' => MediaSettingsHelper::getMaxSizeMb('ads'),
+                'image_max_width_ads' => MediaSettingsHelper::getMaxWidth('ads'),
+                'image_max_height_ads' => MediaSettingsHelper::getMaxHeight('ads'),
+                'image_max_size_mb_profiles' => MediaSettingsHelper::getMaxSizeMb('profiles'),
+                'image_max_width_profiles' => MediaSettingsHelper::getMaxWidth('profiles'),
+                'image_max_height_profiles' => MediaSettingsHelper::getMaxHeight('profiles'),
+                'image_max_size_mb_categories' => MediaSettingsHelper::getMaxSizeMb('categories'),
+                'image_max_width_categories' => MediaSettingsHelper::getMaxWidth('categories'),
+                'image_max_height_categories' => MediaSettingsHelper::getMaxHeight('categories'),
+                'image_target_max_kb_general' => MediaSettingsHelper::getTargetMaxKb('general'),
+                'image_target_max_kb_ads' => MediaSettingsHelper::getTargetMaxKb('ads'),
+                'image_target_max_kb_profiles' => MediaSettingsHelper::getTargetMaxKb('profiles'),
+                'image_target_max_kb_categories' => MediaSettingsHelper::getTargetMaxKb('categories'),
             ];
             $emailSettings = [
                 'smtp_host' => SettingsHelper::get('smtp_host'),
@@ -69,6 +88,24 @@ class AdminSettingsController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'footer_message' => ['nullable', 'string', 'max:2000'],
+            'image_compression_enabled' => ['nullable', 'boolean'],
+            'image_compression_quality' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'image_max_size_mb_general' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_general' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_general' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_size_mb_ads' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_ads' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_ads' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_size_mb_profiles' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_profiles' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_profiles' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_size_mb_categories' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_categories' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_categories' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_target_max_kb_general' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_target_max_kb_ads' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_target_max_kb_profiles' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_target_max_kb_categories' => ['nullable', 'integer', 'min:1', 'max:10240'],
         ]);
         try {
             $countryId = $validated['country_id'] ?? null;
@@ -98,6 +135,24 @@ class AdminSettingsController extends Controller
             } else {
                 SettingsHelper::set('footer_message', $validated['footer_message']);
             }
+            SettingsHelper::set('image_compression_enabled', ! empty($validated['image_compression_enabled']) ? 'true' : 'false');
+            SettingsHelper::set('image_compression_quality', (string) ($validated['image_compression_quality'] ?? 80));
+            SettingsHelper::set('image_max_size_mb_general', (string) ($validated['image_max_size_mb_general'] ?? 10));
+            SettingsHelper::set('image_max_width_general', (string) ($validated['image_max_width_general'] ?? 1024));
+            SettingsHelper::set('image_max_height_general', (string) ($validated['image_max_height_general'] ?? 900));
+            SettingsHelper::set('image_max_size_mb_ads', (string) ($validated['image_max_size_mb_ads'] ?? 10));
+            SettingsHelper::set('image_max_width_ads', (string) ($validated['image_max_width_ads'] ?? 1024));
+            SettingsHelper::set('image_max_height_ads', (string) ($validated['image_max_height_ads'] ?? 900));
+            SettingsHelper::set('image_max_size_mb_profiles', (string) ($validated['image_max_size_mb_profiles'] ?? 10));
+            SettingsHelper::set('image_max_width_profiles', (string) ($validated['image_max_width_profiles'] ?? 1024));
+            SettingsHelper::set('image_max_height_profiles', (string) ($validated['image_max_height_profiles'] ?? 900));
+            SettingsHelper::set('image_max_size_mb_categories', (string) ($validated['image_max_size_mb_categories'] ?? 10));
+            SettingsHelper::set('image_max_width_categories', (string) ($validated['image_max_width_categories'] ?? 1024));
+            SettingsHelper::set('image_max_height_categories', (string) ($validated['image_max_height_categories'] ?? 900));
+            SettingsHelper::set('image_target_max_kb_general', (string) ($validated['image_target_max_kb_general'] ?? 500));
+            SettingsHelper::set('image_target_max_kb_ads', (string) ($validated['image_target_max_kb_ads'] ?? 500));
+            SettingsHelper::set('image_target_max_kb_profiles', (string) ($validated['image_target_max_kb_profiles'] ?? 500));
+            SettingsHelper::set('image_target_max_kb_categories', (string) ($validated['image_target_max_kb_categories'] ?? 500));
             return redirect()->route('admin.settings.index')->with('success', 'Settings updated successfully.');
         } catch (\Throwable $e) {
             Log::warning('Admin settings update failed: ' . $e->getMessage());

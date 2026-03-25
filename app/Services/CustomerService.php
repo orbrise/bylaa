@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Helpers\MediaSettingsHelper;
 use App\Models\User;
 use App\Models\UserAddress;
 use App\Models\Category;
@@ -99,39 +100,57 @@ class CustomerService
     /**
      * Upload and update profile image
      */
-    public function uploadProfileImage(UploadedFile $file): string
+    public function uploadProfileImage(UploadedFile $file): array
     {
         $user = Auth::user();
+        $oldProfileImage = $user->profile_image;
         
         // Validate file type (include image/jpg - some browsers send this)
-        $allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg', 'image/svg+xml'];
+        $allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
         $mime = $file->getMimeType();
         if (!in_array($mime, $allowedMimes)) {
-            throw new \Exception('Invalid file type. Only JPG, PNG, WebP, and SVG are allowed.');
+            throw new \Exception('Invalid file type. Only JPG, PNG, WebP, and GIF are allowed.');
         }
         
-        // Validate file size (max 1 MB)
-        if ($file->getSize() > 1 * 1024 * 1024) {
-            throw new \Exception('File size exceeds maximum allowed size of 1MB.');
+        $maxSizeMb = MediaSettingsHelper::getMaxSizeMb('profiles');
+        if ($file->getSize() > $maxSizeMb * 1024 * 1024) {
+            throw new \Exception("File size exceeds maximum allowed size of {$maxSizeMb}MB.");
         }
+
+        // Force profile images to WebP for stronger compression.
+        $ext = 'webp';
+        $filename = 'profile_' . $user->id . '_' . Str::uuid()->toString() . '.' . $ext;
         
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-        if ($ext === 'jpeg' || in_array($mime, ['image/jpeg', 'image/jpg'])) {
-            $ext = 'jpg';
-        } elseif (in_array($mime, ['image/svg', 'image/svg+xml'])) {
-            $ext = 'svg';
-        }
-        $filename = 'profile_' . $user->id . '_' . time() . '.' . $ext;
-        
-        // Use storeAs on UploadedFile (Laravel's recommended way)
-        $path = $file->storeAs('profiles', $filename, 'public');
+        $targetBytes = MediaSettingsHelper::getTargetMaxBytes('profiles') ?? (500 * 1024);
+        $targetWidth = MediaSettingsHelper::getMaxWidth('profiles');
+        $targetHeight = MediaSettingsHelper::getMaxHeight('profiles');
+        $path = app(ImageUploadService::class)->upload(
+            $file,
+            'profiles',
+            'public',
+            $filename,
+            true,
+            $targetBytes,
+            $targetWidth,
+            $targetHeight,
+            'webp'
+        );
         if ($path === false) {
             throw new \Exception('Failed to save profile image. Check storage permissions: storage/app/public/profiles');
         }
+
+        $fullPath = Storage::disk('public')->path($path);
+        $finalSizeBytes = @filesize($fullPath) ?: 0;
+        $warning = null;
+        if ($finalSizeBytes > $targetBytes) {
+            $targetKb = (int) ceil($targetBytes / 1024);
+            $finalKb = (int) ceil($finalSizeBytes / 1024);
+            $warning = "Could not compress under {$targetKb}KB. Uploaded image is {$finalKb}KB.";
+        }
         
-        // Delete old profile image if exists
-        if ($user->profile_image) {
-            Storage::disk('public')->delete($user->profile_image);
+        // Delete previous file only after new file is persisted, and never delete the newly saved file.
+        if ($oldProfileImage && $oldProfileImage !== $path) {
+            Storage::disk('public')->delete($oldProfileImage);
         }
         
         // Update user profile image
@@ -142,7 +161,12 @@ class CustomerService
         // Refresh user model to get updated data
         $user->refresh();
         
-        return asset('storage/' . $path);
+        return [
+            'url' => $user->profile_image_url,
+            'warning' => $warning,
+            'final_kb' => (int) ceil($finalSizeBytes / 1024),
+            'target_kb' => (int) ceil($targetBytes / 1024),
+        ];
     }
     
     /**

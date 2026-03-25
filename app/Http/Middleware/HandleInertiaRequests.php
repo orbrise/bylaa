@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Helpers\ProfileCompletionHelper;
+use App\Helpers\MediaSettingsHelper;
 use App\Helpers\SettingsHelper;
 use App\Models\Category;
 use App\Models\City;
@@ -221,6 +222,7 @@ class HandleInertiaRequests extends Middleware
             'visitorLocation' => $visitorLocation,
             'webLocations' => $webLocations,
             'googlePlaceApiKey' => $googlePlaceApiKey,
+            'mediaLimits' => MediaSettingsHelper::getFrontendLimits(),
         ];
     }
 

@@ -118,3 +118,6 @@ temp/
 *.swo
 /resources/views/samples/*
 /docs/*
+public/.user.ini
+public/.htaccess
+

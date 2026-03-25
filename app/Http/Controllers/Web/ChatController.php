@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Helpers\MediaSettingsHelper;
 use App\Events\ChatMessageSent;
 use App\Events\ConversationListUpdated;
 use App\Http\Controllers\Controller;
@@ -10,6 +11,7 @@ use App\Services\ChatService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ChatController extends Controller
 {
@@ -208,10 +210,15 @@ class ChatController extends Controller
             'conversation_id' => 'required|integer|exists:conversations,id',
             'sneak' => 'boolean',
             'images' => 'required|array',
-            'images.*' => 'required|image|max:1024',
+            'images.*' => [
+                'required',
+                'image',
+                'mimes:jpeg,png,jpg,gif,webp',
+                'max:' . MediaSettingsHelper::getMaxSizeKb('general'),
+            ],
         ], [
-            'images.*.image' => 'Each file must be an image (jpeg, png, webp, or svg).',
-            'images.*.max' => 'Each image must be 1 MB or smaller.',
+            'images.*.image' => 'Each file must be an image (jpeg, png, webp, or gif).',
+            'images.*.max' => 'Each image exceeds the configured max upload size.',
         ]);
 
         $conversation = Conversation::find((int) $request->conversation_id);

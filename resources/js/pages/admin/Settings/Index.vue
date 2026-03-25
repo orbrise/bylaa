@@ -152,6 +152,108 @@
             </form>
           </div>
 
+          <!-- Images Tab -->
+          <div v-show="activeTab === 'images'">
+            <form @submit.prevent="submit">
+              <div class="space-y-4">
+                <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
+                  <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">Compression</h3>
+                  <div class="flex items-center mb-4">
+                    <input id="image_compression_enabled" v-model="form.image_compression_enabled" type="checkbox"
+                      class="w-4 h-4 text-brand-600 bg-gray-100 border-gray-300 rounded focus:ring-brand-500 dark:bg-gray-700 dark:border-gray-600">
+                    <label for="image_compression_enabled" class="ml-2 text-sm text-gray-900 dark:text-gray-300">
+                      Enable image compression
+                    </label>
+                  </div>
+                  <div v-if="form.image_compression_enabled">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">Compression quality (1-100)</label>
+                    <input v-model="form.image_compression_quality" type="number" min="1" max="100"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                </div>
+
+                <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
+                  <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">General Image Limits</h3>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input v-model="form.image_max_size_mb_general" type="number" min="1" max="50" placeholder="Max Size (MB)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_width_general" type="number" min="100" max="12000" placeholder="Max Width (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_height_general" type="number" min="100" max="12000" placeholder="Max Height (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                  <div class="mt-3">
+                    <input v-model="form.image_target_max_kb_general" type="number" min="1" max="10240"
+                      placeholder="Target compressed max size (KB) (optional)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      If set, images will be recompressed until they are under this size (or fail).
+                    </p>
+                  </div>
+                </div>
+
+                <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
+                  <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">Ads Image Limits</h3>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input v-model="form.image_max_size_mb_ads" type="number" min="1" max="50" placeholder="Max Size (MB)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_width_ads" type="number" min="100" max="12000" placeholder="Max Width (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_height_ads" type="number" min="100" max="12000" placeholder="Max Height (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                  <div class="mt-3">
+                    <input v-model="form.image_target_max_kb_ads" type="number" min="1" max="10240"
+                      placeholder="Target compressed max size (KB) (optional)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                </div>
+
+                <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
+                  <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">Profile Image Limits</h3>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input v-model="form.image_max_size_mb_profiles" type="number" min="1" max="50" placeholder="Max Size (MB)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_width_profiles" type="number" min="100" max="12000" placeholder="Max Width (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_height_profiles" type="number" min="100" max="12000" placeholder="Max Height (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                  <div class="mt-3">
+                    <input v-model="form.image_target_max_kb_profiles" type="number" min="1" max="10240"
+                      placeholder="Target compressed max size (KB) (optional)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                </div>
+
+                <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
+                  <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">Category Image Limits</h3>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input v-model="form.image_max_size_mb_categories" type="number" min="1" max="50" placeholder="Max Size (MB)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_width_categories" type="number" min="100" max="12000" placeholder="Max Width (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    <input v-model="form.image_max_height_categories" type="number" min="100" max="12000" placeholder="Max Height (px)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                  <div class="mt-3">
+                    <input v-model="form.image_target_max_kb_categories" type="number" min="1" max="10240"
+                      placeholder="Target compressed max size (KB) (optional)"
+                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  </div>
+                </div>
+
+                <div>
+                  <button type="submit" :disabled="form.processing"
+                    class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span v-if="form.processing">Saving...</span>
+                    <span v-else>Save Image Settings</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
           <!-- Payment Methods Tab -->
           <div v-show="activeTab === 'payment'">
             <form @submit.prevent="submitPaymentMethods">
@@ -422,6 +524,24 @@ interface Props {
     email: string | null
     address: string | null
     footer_message: string | null
+    image_compression_enabled?: boolean
+    image_compression_quality?: number
+    image_max_size_mb_general?: number
+    image_max_width_general?: number
+    image_max_height_general?: number
+    image_max_size_mb_ads?: number
+    image_max_width_ads?: number
+    image_max_height_ads?: number
+    image_max_size_mb_profiles?: number
+    image_max_width_profiles?: number
+    image_max_height_profiles?: number
+    image_max_size_mb_categories?: number
+    image_max_width_categories?: number
+    image_max_height_categories?: number
+    image_target_max_kb_general?: number | null
+    image_target_max_kb_ads?: number | null
+    image_target_max_kb_profiles?: number | null
+    image_target_max_kb_categories?: number | null
   }
   emailSettings?: {
     smtp_host?: string | null
@@ -441,6 +561,7 @@ const activeTab = ref('general')
 
 const tabs = [
   { id: 'general', name: 'General' },
+  { id: 'images', name: 'Images' },
   { id: 'email', name: 'Email' },
   { id: 'payment', name: 'Payment Methods' },
   { id: 'other', name: 'Other Settings' },
@@ -453,6 +574,24 @@ const form = useForm({
   email: props.settings.email || '',
   address: props.settings.address || '',
   footer_message: props.settings.footer_message || '',
+  image_compression_enabled: props.settings.image_compression_enabled ?? false,
+  image_compression_quality: props.settings.image_compression_quality ?? 80,
+  image_max_size_mb_general: props.settings.image_max_size_mb_general ?? 10,
+  image_max_width_general: props.settings.image_max_width_general ?? 1024,
+  image_max_height_general: props.settings.image_max_height_general ?? 900,
+  image_max_size_mb_ads: props.settings.image_max_size_mb_ads ?? 10,
+  image_max_width_ads: props.settings.image_max_width_ads ?? 1024,
+  image_max_height_ads: props.settings.image_max_height_ads ?? 900,
+  image_max_size_mb_profiles: props.settings.image_max_size_mb_profiles ?? 10,
+  image_max_width_profiles: props.settings.image_max_width_profiles ?? 1024,
+  image_max_height_profiles: props.settings.image_max_height_profiles ?? 900,
+  image_max_size_mb_categories: props.settings.image_max_size_mb_categories ?? 10,
+  image_max_width_categories: props.settings.image_max_width_categories ?? 1024,
+  image_max_height_categories: props.settings.image_max_height_categories ?? 900,
+  image_target_max_kb_general: props.settings.image_target_max_kb_general ?? 500,
+  image_target_max_kb_ads: props.settings.image_target_max_kb_ads ?? 500,
+  image_target_max_kb_profiles: props.settings.image_target_max_kb_profiles ?? 500,
+  image_target_max_kb_categories: props.settings.image_target_max_kb_categories ?? 500,
 })
 
 const emailForm = useForm({

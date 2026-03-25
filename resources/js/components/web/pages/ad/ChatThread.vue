@@ -10,13 +10,18 @@ const page = usePage();
 const { isMobile } = useDeviceDetection();
 const { toast } = useSweetAlert();
 
-const MAX_MEDIA_SIZE_BYTES = 1024 * 1024; // 1 MB
-const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+type MediaLimit = { max_size_mb?: number };
+const generalMediaLimits = computed<MediaLimit>(() => {
+    const mediaLimits = ((page.props as any)?.mediaLimits ?? {}) as Record<string, MediaLimit>;
+    return mediaLimits.general ?? {};
+});
 
-function isValidMediaFile(file: File): boolean {
+async function isValidMediaFile(file: File): Promise<boolean> {
+    const allowedMediaTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    const maxMediaSizeBytes = Number(generalMediaLimits.value.max_size_mb || 10) * 1024 * 1024;
     const type = (file.type || '').toLowerCase();
-    const allowed = ALLOWED_MEDIA_TYPES.includes(type) || (type === 'image/jpeg' && ALLOWED_MEDIA_TYPES.includes('image/jpg'));
-    return allowed && file.size <= MAX_MEDIA_SIZE_BYTES;
+    const allowed = allowedMediaTypes.includes(type) || (type === 'image/jpeg' && allowedMediaTypes.includes('image/jpg'));
+    return allowed && file.size <= maxMediaSizeBytes;
 }
 
 const props = defineProps<{
@@ -131,15 +136,17 @@ function triggerFileInput(sneak: boolean) {
     fileInputRef.value?.click();
 }
 
-function onFileChange(e: Event) {
+async function onFileChange(e: Event) {
     const input = e.target as HTMLInputElement;
     const files = input.files ? Array.from(input.files) : [];
     input.value = '';
     if (!files.length) return;
-    const valid = files.filter(isValidMediaFile);
+    const checked = await Promise.all(files.map(async (file) => ({ file, isValid: await isValidMediaFile(file) })));
+    const valid = checked.filter((item) => item.isValid).map((item) => item.file);
     const rejected = files.length - valid.length;
     if (rejected) {
-        toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB. Some files were skipped.', 'warning');
+        const maxSizeMb = Number(generalMediaLimits.value.max_size_mb || 10);
+        toast(`Images must be JPG, PNG, WebP, or GIF, max ${maxSizeMb}MB. Some files were skipped.`, 'warning');
     }
     if (valid.length) emit('send-media', valid, sneakMode.value);
 }
@@ -352,7 +359,7 @@ function mediaUrl(m: { url: string }) {
             </button>
             </div>
         </div>
-        <input ref="fileInputRef" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml" multiple class="hidden" @change="onFileChange" />
+        <input ref="fileInputRef" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif" multiple class="hidden" @change="onFileChange" />
 
         <!-- Sneak image view-once: image only, close over image, no header/footer (above header so overlay dims everything) -->
         <Teleport to="body">

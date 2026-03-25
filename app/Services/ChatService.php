@@ -119,7 +119,7 @@ class ChatService
 
             foreach ($mediaFiles as $item) {
                 if ($item instanceof UploadedFile) {
-                    $path = $item->store('chat/'.$conversation->id, 'public');
+                    $path = app(ImageUploadService::class)->upload($item, 'chat/'.$conversation->id, 'public', null, true, \App\Helpers\MediaSettingsHelper::getTargetMaxBytes('general'), \App\Helpers\MediaSettingsHelper::getMaxWidth('general'), \App\Helpers\MediaSettingsHelper::getMaxHeight('general'), 'webp');
                     ChatMessageMedia::create([
                         'chat_message_id' => $message->id,
                         'path' => $path,

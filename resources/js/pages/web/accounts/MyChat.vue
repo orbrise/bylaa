@@ -12,15 +12,20 @@ import axios from 'axios';
 const { route } = useRoute();
 const { toast, confirm: sweetConfirm } = useSweetAlert();
 
-const MAX_MEDIA_SIZE_BYTES = 1024 * 1024; // 1 MB
-const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
+type MediaLimit = { max_size_mb?: number };
+const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+const page = usePage();
+const generalMediaLimits = computed<MediaLimit>(() => {
+    const mediaLimits = ((page.props as any)?.mediaLimits ?? {}) as Record<string, MediaLimit>;
+    return mediaLimits.general ?? {};
+});
 
 function isValidMediaFile(file: File): boolean {
+    const maxMediaSizeBytes = Number(generalMediaLimits.value.max_size_mb || 10) * 1024 * 1024;
     const type = (file.type || '').toLowerCase();
     const allowed = ALLOWED_MEDIA_TYPES.includes(type) || (type === 'image/jpeg' && ALLOWED_MEDIA_TYPES.includes('image/jpg'));
-    return allowed && file.size <= MAX_MEDIA_SIZE_BYTES;
+    return allowed && file.size <= maxMediaSizeBytes;
 }
-const page = usePage();
 const currentUserId = computed(() => {
     const auth = page.props.auth as { user?: { id?: number | string } } | undefined;
     const id = auth?.user?.id;
@@ -260,7 +265,8 @@ async function sendMedia(files: File[], sneak: boolean) {
     if (!selectedConversation.value || !files.length) return;
     const valid = files.filter(isValidMediaFile);
     if (valid.length < files.length) {
-        toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB. Some files were skipped.', 'warning');
+        const maxSizeMb = Number(generalMediaLimits.value.max_size_mb || 10);
+        toast(`Images must be JPG, PNG, WebP, or GIF and under ${maxSizeMb}MB. Some files were skipped.`, 'warning');
     }
     if (!valid.length) return;
     const previewUrls = valid.map((f) => URL.createObjectURL(f));
@@ -293,7 +299,7 @@ async function sendMedia(files: File[], sneak: boolean) {
             const first = Object.values(data.errors).flat()[0];
             if (first) msg = first;
         }
-        if (!msg) msg = ax.response?.status === 422 ? 'Invalid image. Use jpeg, png, webp or svg under 1 MB.' : 'Failed to send image.';
+        if (!msg) msg = ax.response?.status === 422 ? 'Invalid image. Use JPG, PNG, WebP, or GIF within configured limits.' : 'Failed to send image.';
         toast(msg, 'error');
     } finally {
         uploadingMedia.value = false;
@@ -419,7 +425,8 @@ async function sendMediaFromGallery(mediaUrl: string) {
         const blob = await res.blob();
         const file = new File([blob], 'image.jpg', { type: blob.type || 'image/jpeg' });
         if (!isValidMediaFile(file)) {
-            toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB.', 'warning');
+            const maxSizeMb = Number(generalMediaLimits.value.max_size_mb || 10);
+            toast(`Images must be JPG, PNG, WebP, or GIF and under ${maxSizeMb}MB.`, 'warning');
             return;
         }
         await sendMedia([file], false);

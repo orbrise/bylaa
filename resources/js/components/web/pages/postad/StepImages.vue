@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import Swal from 'sweetalert2';
 import draggable from 'vuedraggable';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { isMobile } = useDeviceDetection();
+const page = usePage();
 
 interface UploadedImage {
     path: string;
@@ -46,6 +47,10 @@ const emit = defineEmits<{
 
 const fileInput = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);
+const adLimits = computed(() => {
+    const mediaLimits = ((page.props as any)?.mediaLimits ?? {}) as Record<string, { max_size_mb?: number; max_width?: number; max_height?: number }>;
+    return mediaLimits.ads ?? mediaLimits.general ?? {};
+});
 
 // Watch for changes from parent
 const internalImages = computed({
@@ -93,34 +98,35 @@ const handleFileChange = async (event: Event) => {
 
     const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp', '.gif'];
     const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-    const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
+    const maxFileSizeMb = Number(adLimits.value.max_size_mb || 10);
+    const maxFileSize = maxFileSizeMb * 1024 * 1024;
 
-    const validFiles = files.filter(file => {
+    const validFiles: File[] = [];
+    const fileChecks = await Promise.all(files.map(async (file) => {
         const fileName = file.name.toLowerCase();
         const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
         const isValidExtension = allowedExtensions.includes(fileExtension);
         const isValidMimeType = allowedMimeTypes.includes(file.type);
         const isValidSize = file.size <= maxFileSize;
-        return (isValidExtension || isValidMimeType) && isValidSize;
-    });
+        const isValid = (isValidExtension || isValidMimeType) && isValidSize;
+        if (isValid) {
+            validFiles.push(file);
+        }
+        return { file, isValidExtension, isValidMimeType, isValidSize };
+    }));
 
     if (validFiles.length < files.length) {
         const reasons: string[] = [];
-        files.forEach(file => {
-            const fileName = file.name.toLowerCase();
-            const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
-            const isValidExtension = allowedExtensions.includes(fileExtension);
-            const isValidMimeType = allowedMimeTypes.includes(file.type);
-            const isValidSize = file.size <= maxFileSize;
+        fileChecks.forEach(({ file, isValidExtension, isValidMimeType, isValidSize }) => {
             if (!isValidExtension && !isValidMimeType) {
                 reasons.push(`${file.name} (invalid format)`);
             } else if (!isValidSize) {
-                reasons.push(`${file.name} (file too large, max 5MB)`);
+                reasons.push(`${file.name} (file too large, max ${maxFileSizeMb}MB)`);
             }
         });
         Swal.fire({
             title: 'Some files removed',
-            text: `${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to 5MB are allowed.`,
+            text: `${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to ${maxFileSizeMb}MB are allowed.`,
             icon: 'warning',
         });
     }
@@ -191,7 +197,7 @@ const imageScore = computed(() => {
         <div class="space-y-4 md:border border-dashed border-gray-normal  p-1 md:p-2 ">
             <!-- Hidden Input -->
             <input ref="fileInput" type="file" multiple
-                accept="image/jpeg,image/jpg,image/png,image/webp,.jpeg,.jpg,.png,.webp" @change="handleFileChange"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,.jpeg,.jpg,.png,.webp,.gif" @change="handleFileChange"
                 class="hidden  "/>
 
             <div v-if="loading" class="text-center text-sm text-gray-500">

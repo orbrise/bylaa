@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Helpers;
+
+class MediaSettingsHelper
+{
+    private const DEFAULTS = [
+        'general' => ['size_mb' => 10, 'max_width' => 1024, 'max_height' => 900, 'target_kb' => 500],
+        'ads' => ['size_mb' => 10, 'max_width' => 1024, 'max_height' => 900, 'target_kb' => 500],
+        'profiles' => ['size_mb' => 10, 'max_width' => 1024, 'max_height' => 900, 'target_kb' => 500],
+        'categories' => ['size_mb' => 10, 'max_width' => 1024, 'max_height' => 900, 'target_kb' => 500],
+    ];
+
+    public static function getMaxSizeMb(string $type): int
+    {
+        $default = self::DEFAULTS[$type]['size_mb'] ?? self::DEFAULTS['general']['size_mb'];
+        $value = (int) SettingsHelper::get("image_max_size_mb_{$type}", 0);
+        if ($value <= 0) {
+            $value = (int) SettingsHelper::get('image_max_size_mb_general', $default);
+        }
+        return max(1, $value);
+    }
+
+    public static function getMaxSizeKb(string $type): int
+    {
+        return self::getMaxSizeMb($type) * 1024;
+    }
+
+    public static function getMaxWidth(string $type): int
+    {
+        $default = self::DEFAULTS[$type]['max_width'] ?? self::DEFAULTS['general']['max_width'];
+        $value = (int) SettingsHelper::get("image_max_width_{$type}", 0);
+        if ($value <= 0) {
+            $value = (int) SettingsHelper::get('image_max_width_general', $default);
+        }
+        return max(1, $value);
+    }
+
+    public static function getMaxHeight(string $type): int
+    {
+        $default = self::DEFAULTS[$type]['max_height'] ?? self::DEFAULTS['general']['max_height'];
+        $value = (int) SettingsHelper::get("image_max_height_{$type}", 0);
+        if ($value <= 0) {
+            $value = (int) SettingsHelper::get('image_max_height_general', $default);
+        }
+        return max(1, $value);
+    }
+
+    public static function getDimensionsRule(string $type): string
+    {
+        return 'dimensions:max_width=' . self::getMaxWidth($type) . ',max_height=' . self::getMaxHeight($type);
+    }
+
+    public static function getFrontendLimits(): array
+    {
+        $types = ['general', 'ads', 'profiles', 'categories'];
+        $limits = [];
+        foreach ($types as $type) {
+            $limits[$type] = [
+                'max_size_mb' => self::getMaxSizeMb($type),
+                'max_width' => self::getMaxWidth($type),
+                'max_height' => self::getMaxHeight($type),
+                'target_max_kb' => self::getTargetMaxKb($type),
+            ];
+        }
+        return $limits;
+    }
+
+    public static function getTargetMaxKb(string $type): ?int
+    {
+        $default = self::DEFAULTS[$type]['target_kb'] ?? self::DEFAULTS['general']['target_kb'];
+        $value = (int) SettingsHelper::get("image_target_max_kb_{$type}", 0);
+        if ($value <= 0) {
+            $value = (int) SettingsHelper::get('image_target_max_kb_general', $default);
+        }
+
+        return $value > 0 ? $value : null;
+    }
+
+    public static function getTargetMaxBytes(string $type): ?int
+    {
+        $kb = self::getTargetMaxKb($type);
+        return $kb ? $kb * 1024 : null;
+    }
+}
+

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\MediaSettingsHelper;
 use App\Models\Ad;
 use App\Models\AdContactMessage;
 use App\Models\CarCompany;
@@ -10,6 +11,7 @@ use App\Models\CarModel;
 use App\Models\Category;
 use App\Models\CustomField;
 use App\Services\AdService;
+use App\Services\ImageUploadService;
 use App\Services\SubscriptionLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +26,8 @@ class AdController extends Controller
 {
     public function __construct(
         protected AdService $adService,
-        protected SubscriptionLimitService $subscriptionLimitService
+        protected SubscriptionLimitService $subscriptionLimitService,
+        protected ImageUploadService $imageUploadService
     ) {}
     /**
      * Initialize ad creation session.
@@ -309,7 +312,11 @@ class AdController extends Controller
     public function uploadImages(Request $request)
     {
         $request->validate([
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:5120', // 5MB max
+            'images.*' => [
+                'image',
+                'mimes:jpeg,png,jpg,gif,webp',
+                'max:' . MediaSettingsHelper::getMaxSizeKb('ads'),
+            ],
         ]);
 
         $user = Auth::user();
@@ -344,10 +351,18 @@ class AdController extends Controller
         }
 
         $uploadedImages = [];
+        $targetBytes = MediaSettingsHelper::getTargetMaxBytes('ads');
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $image) {
-                $path = $image->store('ad-drafts', 'public');
+                try {
+                    $path = $this->imageUploadService->upload($image, 'ad-drafts', 'public', null, true, $targetBytes, null, null, 'webp');
+                } catch (\Throwable $e) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $e->getMessage(),
+                    ], 422);
+                }
                 $uploadedImages[] = [
                     'path' => $path,
                     'url' => Storage::url($path),

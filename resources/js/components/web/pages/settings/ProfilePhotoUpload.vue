@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import Swal from 'sweetalert2';
 
 const { route } = useRoute();
 const { toast } = useSweetAlert();
 const { isMobile } = useDeviceDetection();
+const page = usePage();
 interface Props {
     profileImage?: string;
 }
@@ -17,9 +19,15 @@ const props = withDefaults(defineProps<Props>(), {
     profileImage: '',
 });
 
+type MediaLimit = { max_size_mb?: number; max_width?: number; max_height?: number; target_max_kb?: number };
+
 // Profile photo
 const profilePhoto = ref<File | null>(null);
 const isUploadingPhoto = ref(false);
+const profileLimits = () => {
+    const mediaLimits = ((page.props as any)?.mediaLimits ?? {}) as Record<string, MediaLimit>;
+    return (mediaLimits.profiles ?? mediaLimits.general ?? {}) as MediaLimit;
+};
 
 // Profile image URL comes from backend (controller) - use as-is
 const profilePhotoPreview = ref(props.profileImage || '');
@@ -28,23 +36,25 @@ watch(() => props.profileImage, (newImage) => {
     profilePhotoPreview.value = newImage || '';
 }, { immediate: true, deep: true });
 
-const validateImage = (file: File): string | null => {
+const validateImage = async (file: File): Promise<string | null> => {
     // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg', 'image/svg+xml'];
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
     if (!allowedTypes.includes(file.type)) {
-        return 'Invalid file type. Only JPG, PNG, WebP, and SVG are allowed.';
+        return 'Invalid file type. Only JPG, PNG, WebP, and GIF are allowed.';
     }
 
-    // Validate file size (max 1MB)
-    const maxSize = 1 * 1024 * 1024; // 1MB
+    // Validate file size (max 10MB)
+    const currentLimits = profileLimits();
+    const maxSizeMb = Number(currentLimits.max_size_mb || 10);
+    const maxSize = maxSizeMb * 1024 * 1024;
     if (file.size > maxSize) {
-        return 'File size exceeds maximum allowed size of 1MB.';
+        return `File size exceeds maximum allowed size of ${maxSizeMb}MB.`;
     }
 
     return null;
 };
 
-const handlePhotoChange = (event: Event) => {
+const handlePhotoChange = async (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (!target.files || !target.files[0]) {
         return;
@@ -52,12 +62,30 @@ const handlePhotoChange = (event: Event) => {
 
     const file = target.files[0];
 
-    // Validate file type and size (max 1MB)
-    const validationError = validateImage(file);
+    // Validate file type and size (max 10MB)
+    const validationError = await validateImage(file);
     if (validationError) {
         toast(validationError, 'error');
         target.value = ''; // Reset input
         return;
+    }
+
+    // Ask confirmation if file is likely to exceed the target compressed size.
+    const currentLimits = profileLimits();
+    const targetKb = Number(currentLimits.target_max_kb || 0);
+    if (targetKb > 0 && file.size > targetKb * 1024) {
+        const result = await Swal.fire({
+            title: 'Large image',
+            text: `This image is larger than the target (${targetKb}KB). We will try to compress it, but it may not reach the target. Continue?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Upload anyway',
+            cancelButtonText: 'Cancel',
+        });
+        if (!result.isConfirmed) {
+            target.value = '';
+            return;
+        }
     }
 
     // Set file and preview
@@ -92,6 +120,9 @@ const uploadProfileImage = async () => {
 
         if (response.data?.success) {
             toast(response.data.message || 'Profile image uploaded successfully', 'success');
+            if (response.data?.warning) {
+                toast(response.data.warning, 'warning');
+            }
 
             // Update preview with URL from controller (full URL)
             if (response.data?.profile_image) {
@@ -153,7 +184,7 @@ const uploadProfileImage = async () => {
 
                     {{ isUploadingPhoto ? 'Uploading...' : 'Upload a new photo' }}
                 </label>
-                <input id="profilePhoto" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml"
+                <input id="profilePhoto" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
                     @change="handlePhotoChange" :disabled="isUploadingPhoto" class="hidden" />
             </div>
         </div>

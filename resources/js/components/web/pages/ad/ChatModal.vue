@@ -11,13 +11,19 @@ import { usePage } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 
 const { toast } = useSweetAlert();
-const MAX_MEDIA_SIZE_BYTES = 1024 * 1024; // 1 MB
-const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
 
-function isValidMediaFile(file: File): boolean {
+type MediaLimit = { max_size_mb?: number };
+const generalMediaLimits = computed<MediaLimit>(() => {
+    const mediaLimits = ((page.props as any)?.mediaLimits ?? {}) as Record<string, MediaLimit>;
+    return mediaLimits.general ?? {};
+});
+
+async function isValidMediaFile(file: File): Promise<boolean> {
+    const allowedMediaTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    const maxMediaSizeBytes = Number(generalMediaLimits.value.max_size_mb || 10) * 1024 * 1024;
     const type = (file.type || '').toLowerCase();
-    const allowed = ALLOWED_MEDIA_TYPES.includes(type) || (type === 'image/jpeg' && ALLOWED_MEDIA_TYPES.includes('image/jpg'));
-    return allowed && file.size <= MAX_MEDIA_SIZE_BYTES;
+    const allowed = allowedMediaTypes.includes(type) || (type === 'image/jpeg' && allowedMediaTypes.includes('image/jpg'));
+    return allowed && file.size <= maxMediaSizeBytes;
 }
 
 interface Props {
@@ -126,9 +132,11 @@ const uploadingMediaPreviews = ref<string[]>([]);
 
 async function sendMedia(files: File[], sneak: boolean) {
     if (!conversation.value || !files.length) return;
-    const valid = files.filter(isValidMediaFile);
+    const checked = await Promise.all(files.map(async (file) => ({ file, isValid: await isValidMediaFile(file) })));
+    const valid = checked.filter((item) => item.isValid).map((item) => item.file);
     if (valid.length < files.length) {
-        toast('Images must be webp, svg, jpg, jpeg or png and under 1 MB. Some files were skipped.', 'warning');
+        const maxSizeMb = Number(generalMediaLimits.value.max_size_mb || 10);
+        toast(`Images must be JPG, PNG, WebP, or GIF, max ${maxSizeMb}MB. Some files were skipped.`, 'warning');
     }
     if (!valid.length) return;
     const previewUrls = valid.map((f) => URL.createObjectURL(f));
@@ -164,7 +172,7 @@ async function sendMedia(files: File[], sneak: boolean) {
             const first = Object.values(data.errors).flat()[0];
             if (first) msg = first;
         }
-        if (!msg) msg = ax.response?.status === 422 ? 'Invalid image. Use jpeg, png, webp or svg under 1 MB.' : 'Failed to send image.';
+        if (!msg) msg = ax.response?.status === 422 ? 'Invalid image. Use JPG, PNG, WebP, or GIF within configured limits.' : 'Failed to send image.';
         toast(msg, 'error');
     } finally {
         uploadingMedia.value = false;

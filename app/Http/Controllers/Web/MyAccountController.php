@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Helpers\MediaSettingsHelper;
 use App\Http\Controllers\Controller;
 use App\Helpers\ProfileCompletionHelper;
 use App\Models\User;
@@ -677,18 +678,21 @@ class MyAccountController extends Controller
     {
         try {
             $validated = $request->validate([
-                'profile_image' => 'required|image|mimes:jpeg,jpg,png,webp,svg|max:10240', // 10MB max
+                'profile_image' => 'required|image|mimes:jpeg,jpg,png,webp,gif|max:' . MediaSettingsHelper::getMaxSizeKb('profiles'),
             ]);
 
-            $this->customerService->uploadProfileImage($request->file('profile_image'));
+            $result = $this->customerService->uploadProfileImage($request->file('profile_image'));
 
             $user = Auth::user()->fresh();
 
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Profile image uploaded successfully.',
+                    'message' => $result['warning'] ? 'Profile image uploaded with warning.' : 'Profile image uploaded successfully.',
                     'profile_image' => $user->profile_image_url,
+                    'warning' => $result['warning'],
+                    'final_kb' => $result['final_kb'] ?? null,
+                    'target_kb' => $result['target_kb'] ?? null,
                 ]);
             }
 
