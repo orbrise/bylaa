@@ -124,6 +124,17 @@ class CustomerService
         $targetBytes = MediaSettingsHelper::getTargetMaxBytes('profiles') ?? (500 * 1024);
         $targetWidth = MediaSettingsHelper::getMaxWidth('profiles');
         $targetHeight = MediaSettingsHelper::getMaxHeight('profiles');
+        if (config('app.debug') || filter_var(\App\Helpers\SettingsHelper::get('image_compression_debug', false), FILTER_VALIDATE_BOOLEAN)) {
+            Log::debug('Profile image upload params', [
+                'user_id' => $user->id,
+                'mime' => $mime,
+                'original_bytes' => $file->getSize(),
+                'target_bytes' => $targetBytes,
+                'target_width' => $targetWidth,
+                'target_height' => $targetHeight,
+                'filename' => $filename,
+            ]);
+        }
         $path = app(ImageUploadService::class)->upload(
             $file,
             'profiles',
@@ -141,6 +152,14 @@ class CustomerService
 
         $fullPath = Storage::disk('public')->path($path);
         $finalSizeBytes = @filesize($fullPath) ?: 0;
+        if (config('app.debug') || filter_var(\App\Helpers\SettingsHelper::get('image_compression_debug', false), FILTER_VALIDATE_BOOLEAN)) {
+            Log::debug('Profile image upload result', [
+                'user_id' => $user->id,
+                'path' => $path,
+                'final_bytes' => $finalSizeBytes,
+                'target_bytes' => $targetBytes,
+            ]);
+        }
         $warning = null;
         if ($finalSizeBytes > $targetBytes) {
             $targetKb = (int) ceil($targetBytes / 1024);

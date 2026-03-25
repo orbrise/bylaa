@@ -29,17 +29,50 @@ class ImageUploadService
         ?string $outputExtension = null
     ): string
     {
+        $debug = $this->isCompressionDebugEnabled();
+        if ($debug) {
+            Log::debug('Image upload start', [
+                'original_name' => $file->getClientOriginalName(),
+                'mime' => $file->getMimeType(),
+                'size_bytes' => $file->getSize(),
+                'disk' => $disk,
+                'path' => $path,
+                'filename' => $filename,
+                'force_compression' => $forceCompression,
+                'target_max_bytes' => $targetMaxBytes,
+                'target_width' => $targetWidth,
+                'target_height' => $targetHeight,
+                'output_extension' => $outputExtension,
+            ]);
+        }
+
         $storedPath = $filename
             ? $file->storeAs($path, $filename, $disk)
             : $file->store($path, $disk);
 
         $fullPath = Storage::disk($disk)->path($storedPath);
+        if ($debug) {
+            Log::debug('Image upload stored', [
+                'stored_path' => $storedPath,
+                'full_path' => $fullPath,
+                'exists' => file_exists($fullPath),
+                'writable' => is_writable(dirname($fullPath)),
+                'initial_bytes' => @filesize($fullPath) ?: 0,
+            ]);
+        }
 
         if ($forceCompression || $this->isCompressionEnabled()) {
             $processedPath = $this->compressImage($fullPath, $targetMaxBytes, $targetWidth, $targetHeight, $outputExtension);
             $diskRoot = rtrim(Storage::disk($disk)->path(''), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
             if (str_starts_with($processedPath, $diskRoot)) {
                 $storedPath = ltrim(substr($processedPath, strlen($diskRoot)), DIRECTORY_SEPARATOR);
+            }
+            if ($debug) {
+                Log::debug('Image upload processed', [
+                    'processed_path' => $processedPath,
+                    'stored_path_after_process' => $storedPath,
+                    'final_bytes' => @filesize($processedPath) ?: 0,
+                ]);
             }
         }
 
@@ -110,7 +143,7 @@ class ImageUploadService
                 };
 
                 $encoded = $image->encode($encoder);
-                $tmpPath = tempnam(sys_get_temp_dir(), 'img-opt-');
+                $tmpPath = tempnam(dirname($fullPath), 'img-opt-');
                 if ($tmpPath === false) {
                     return $fullPath;
                 }
@@ -121,7 +154,23 @@ class ImageUploadService
                 // Always replace on format conversion; otherwise replace only if smaller.
                 $currentSize = @filesize($fullPath) ?: 0;
                 if ($optimizedSize > 0 && ($isConverting || $currentSize === 0 || $optimizedSize <= $currentSize)) {
-                    @rename($tmpPath, $targetPath);
+                    $renamed = @rename($tmpPath, $targetPath);
+                    if (! $renamed && file_exists($tmpPath)) {
+                        $copied = @copy($tmpPath, $targetPath);
+                        if ($copied) {
+                            @unlink($tmpPath);
+                            $renamed = true;
+                        }
+                    }
+                    if ($this->isCompressionDebugEnabled()) {
+                        Log::debug('Image replace attempt', [
+                            'tmp_path' => $tmpPath,
+                            'target_path' => $targetPath,
+                            'renamed' => $renamed,
+                            'tmp_exists_after' => file_exists($tmpPath),
+                            'target_exists_after' => file_exists($targetPath),
+                        ]);
+                    }
                     if ($isConverting && $targetPath !== $fullPath && file_exists($fullPath)) {
                         @unlink($fullPath);
                     }
@@ -134,6 +183,72 @@ class ImageUploadService
 
                 if ($targetMaxBytes && $currentSize > 0 && $currentSize <= $targetMaxBytes) {
                     break;
+                }
+            }
+
+            // If still above target, progressively downscale and retry lower qualities.
+            if ($targetMaxBytes && $targetWidth && $targetHeight) {
+                $currentSize = @filesize($fullPath) ?: 0;
+                if ($currentSize > $targetMaxBytes) {
+                    $scaleSteps = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4];
+                    $retryQualities = [60, 50, 40, 30, 25, 20, 15, 10];
+                    foreach ($scaleSteps as $scale) {
+                        $scaledWidth = max(1, (int) floor($targetWidth * $scale));
+                        $scaledHeight = max(1, (int) floor($targetHeight * $scale));
+                        foreach ($retryQualities as $attemptQuality) {
+                            $image = $manager->read($fullPath);
+                            $image->cover($scaledWidth, $scaledHeight);
+                            $encoder = match ($targetExtension) {
+                                'jpg', 'jpeg' => new JpegEncoder(quality: $attemptQuality, progressive: true, strip: true),
+                                'webp' => new WebpEncoder(quality: $attemptQuality, strip: true),
+                                'png' => new PngEncoder(interlaced: false, indexed: true),
+                                'gif' => new GifEncoder(interlaced: false),
+                                default => new AutoEncoder(),
+                            };
+
+                            $encoded = $image->encode($encoder);
+                            $tmpPath = tempnam(dirname($fullPath), 'img-opt-');
+                            if ($tmpPath === false) {
+                                continue;
+                            }
+
+                            $encoded->save($tmpPath);
+                            $optimizedSize = @filesize($tmpPath) ?: 0;
+                            $currentSize = @filesize($fullPath) ?: 0;
+                            if ($optimizedSize > 0 && ($currentSize === 0 || $optimizedSize <= $currentSize)) {
+                                $renamed = @rename($tmpPath, $targetPath);
+                                if (! $renamed && file_exists($tmpPath)) {
+                                    $copied = @copy($tmpPath, $targetPath);
+                                    if ($copied) {
+                                        @unlink($tmpPath);
+                                        $renamed = true;
+                                    }
+                                }
+                                if ($this->isCompressionDebugEnabled()) {
+                                    Log::debug('Image replace attempt (downscale)', [
+                                        'tmp_path' => $tmpPath,
+                                        'target_path' => $targetPath,
+                                        'renamed' => $renamed,
+                                        'scaled_width' => $scaledWidth,
+                                        'scaled_height' => $scaledHeight,
+                                        'quality' => $attemptQuality,
+                                    ]);
+                                }
+                                if ($isConverting && $targetPath !== $fullPath && file_exists($fullPath)) {
+                                    @unlink($fullPath);
+                                }
+                                $fullPath = $targetPath;
+                                $didReplace = true;
+                                $currentSize = @filesize($fullPath) ?: 0;
+                            } else {
+                                @unlink($tmpPath);
+                            }
+
+                            if ($currentSize > 0 && $currentSize <= $targetMaxBytes) {
+                                break 2;
+                            }
+                        }
+                    }
                 }
             }
 
