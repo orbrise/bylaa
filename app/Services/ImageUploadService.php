@@ -49,6 +49,7 @@ class ImageUploadService
             : $file->store($path, $disk);
 
         $fullPath = Storage::disk($disk)->path($storedPath);
+        $this->ensureWritableUploadPermissions($fullPath);
         $this->logStep('upload_stored', [
             'stored_path' => $storedPath,
             'full_path' => $fullPath,
@@ -63,6 +64,7 @@ class ImageUploadService
             if (str_starts_with($processedPath, $diskRoot)) {
                 $storedPath = ltrim(substr($processedPath, strlen($diskRoot)), DIRECTORY_SEPARATOR);
             }
+            $this->ensureWritableUploadPermissions($processedPath);
             $this->logStep('upload_processed', [
                 'processed_path' => $processedPath,
                 'stored_path_after_process' => $storedPath,
@@ -173,12 +175,16 @@ class ImageUploadService
                             $renamed = true;
                         }
                     }
+                    if ($renamed) {
+                        $this->ensureWritableUploadPermissions($targetPath);
+                    }
                     $this->logStep('replace_attempt', [
                         'tmp_path' => $tmpPath,
                         'target_path' => $targetPath,
                         'renamed' => $renamed,
                         'tmp_exists_after' => file_exists($tmpPath),
                         'target_exists_after' => file_exists($targetPath),
+                        'target_perms' => file_exists($targetPath) ? substr(sprintf('%o', fileperms($targetPath)), -4) : null,
                     ]);
                     if ($isConverting && $targetPath !== $fullPath && file_exists($fullPath)) {
                         @unlink($fullPath);
@@ -237,6 +243,9 @@ class ImageUploadService
                                         $renamed = true;
                                     }
                                 }
+                                if ($renamed) {
+                                    $this->ensureWritableUploadPermissions($targetPath);
+                                }
                                 $this->logStep('replace_attempt_downscale', [
                                     'tmp_path' => $tmpPath,
                                     'target_path' => $targetPath,
@@ -244,6 +253,7 @@ class ImageUploadService
                                     'scaled_width' => $scaledWidth,
                                     'scaled_height' => $scaledHeight,
                                     'quality' => $attemptQuality,
+                                    'target_perms' => file_exists($targetPath) ? substr(sprintf('%o', fileperms($targetPath)), -4) : null,
                                 ]);
                                 if ($isConverting && $targetPath !== $fullPath && file_exists($fullPath)) {
                                     @unlink($fullPath);
@@ -322,5 +332,16 @@ class ImageUploadService
     private function logStep(string $step, array $context = []): void
     {
         Log::info('ImageUploadService.' . $step, $context);
+    }
+
+    private function ensureWritableUploadPermissions(string $path): void
+    {
+        $dir = dirname($path);
+        if (is_dir($dir)) {
+            @chmod($dir, 0775);
+        }
+        if (file_exists($path)) {
+            @chmod($path, 0664);
+        }
     }
 }
