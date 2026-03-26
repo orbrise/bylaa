@@ -2,6 +2,8 @@ export interface ChatUser {
     id: number;
     name: string;
     profile_image_url?: string | null;
+    /** True when last activity was within the server-defined online window (e.g. 5 minutes). */
+    is_online?: boolean;
 }
 
 export interface ChatMessageMedia {

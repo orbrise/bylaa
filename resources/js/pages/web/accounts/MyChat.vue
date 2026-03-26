@@ -39,7 +39,7 @@ const conversations = ref<Array<{
     id: number;
     ad_id: number | null;
     ad: { id: number; title: string; slug: string } | null;
-    other_user: { id: number; name: string; profile_image_url?: string | null };
+    other_user: { id: number; name: string; profile_image_url?: string | null; is_online?: boolean };
     last_message: { id: number; body: string | null; type: string; sender_id: number; created_at: string } | null;
     last_message_at: string | null;
     is_starred: boolean;
@@ -848,7 +848,15 @@ loadConversations();
                                 @touchcancel="onRowPointerUp"
                                 @keydown.enter="onRowClick(c)"
                             >
-                                <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" @error="onAvatarError" />
+                                <div class="relative shrink-0 h-12 w-12">
+                                    <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover" />
+                                    <span
+                                        v-if="c.other_user.is_online"
+                                        class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"
+                                        title="Online"
+                                        aria-label="Online"
+                                    />
+                                </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between ">
                                         <span class="text-small xxl:text-nsmall font-medium text-black-dark truncate">{{ c.other_user.name }}</span>
@@ -939,7 +947,7 @@ loadConversations();
 
             <!-- Main Content Area - Chat thread (9 columns). On mobile: hidden when no chat selected. Scroll inside, not page. -->
             <main
-                class="flex-1 md:w-8/12 flex flex-col rounded-md bg-white min-w-0 min-h-0 overflow-hidden"
+                class="flex-1 md:w-8/12 flex flex-col rounded-md bg-white min-w-0 min-h-0 md:min-h-[400px] overflow-hidden"
                 :class="{ 'hidden md:flex': !selectedId }"
             >
                 <!-- Media gallery overlay (single conversation) -->
@@ -960,8 +968,19 @@ loadConversations();
                     <div class="flex items-center justify-between gap-2 px-2 py-3  flex-shrink-0">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
 
-                            <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover shrink-0" @error="onAvatarError" />
-                            <h2 class="text-black-dark text-normal font-medium truncate">{{ selectedConversation.other_user.name }}</h2>
+                            <div class="relative shrink-0 h-10 w-10">
+                                <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover" />
+                                <span
+                                    v-if="selectedConversation.other_user.is_online"
+                                    class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                                    title="Online"
+                                    aria-label="Online"
+                                />
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="text-black-dark text-normal font-medium truncate">{{ selectedConversation.other_user.name }}</h2>
+                                <p v-if="selectedConversation.other_user.is_online" class="text-xxsmall text-emerald-600">Online</p>
+                            </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <!-- Desktop: show all 4 icons -->

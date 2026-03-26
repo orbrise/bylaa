@@ -35,6 +35,8 @@ class Order extends Model
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
         'total' => 'decimal:2',
+        'order_status' => 'integer',
+        'payment_status' => 'integer',
     ];
 
     /**

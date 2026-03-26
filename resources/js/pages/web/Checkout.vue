@@ -2,6 +2,7 @@
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, computed, watch, provide } from 'vue';
+import { useDebounceFn } from '@vueuse/core';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
 import { useSweetAlert } from '@/composables/useSweetAlert';
@@ -100,6 +101,13 @@ interface Props {
             price: number;
         }>;
     };
+    /** Session draft (contact, address, payment) restored until order completes */
+    checkoutDraft?: {
+        contact?: Record<string, unknown>;
+        address?: Record<string, unknown>;
+        paymentMethod?: string;
+        currentStep?: number;
+    } | null;
 }
 
 const props = defineProps<Props>();
@@ -112,6 +120,8 @@ const currentStep = ref(
 );
 
 const isNextLoading = ref(false);
+const draftSaveState = ref<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+const draftSaveMessage = ref('');
 
 // Sync step when landing with initialStep (e.g. redirect after payment)
 watch(
@@ -192,6 +202,58 @@ const checkoutData = ref({
     paymentMethod: '',
 });
 
+(() => {
+    const d = props.checkoutDraft;
+    if (!d) return;
+    if (d.contact && typeof d.contact === 'object') {
+        checkoutData.value.contactInfo = { ...checkoutData.value.contactInfo, ...d.contact } as typeof checkoutData.value.contactInfo;
+    }
+    if (d.address && typeof d.address === 'object') {
+        checkoutData.value.addressInfo = { ...checkoutData.value.addressInfo, ...d.address };
+    }
+    if (d.paymentMethod) {
+        checkoutData.value.paymentMethod = d.paymentMethod;
+    }
+})();
+
+const saveDraftNow = async () => {
+    if (currentStep.value >= 4) return;
+    draftSaveState.value = 'saving';
+    const payload = {
+        contact_info: checkoutData.value.contactInfo,
+        address_info: checkoutData.value.addressInfo,
+        payment_method: checkoutData.value.paymentMethod,
+        current_step: currentStep.value,
+    };
+    const csrfToken = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null)?.content;
+    console.info('[checkout] save-draft request', payload);
+    try {
+        const response = await axios.post('/checkout/save-draft', payload, {
+            withCredentials: true,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+            },
+        });
+        console.info('[checkout] save-draft success', response?.data);
+        draftSaveState.value = 'saved';
+        draftSaveMessage.value = `Saved at ${new Date().toLocaleTimeString()}`;
+    } catch (error: any) {
+        console.error('Failed to save checkout draft', error);
+        draftSaveState.value = 'failed';
+        draftSaveMessage.value = error?.response?.status
+            ? `Save failed (HTTP ${error.response.status})`
+            : 'Save failed';
+    }
+};
+
+const persistDraftToSession = useDebounceFn(() => {
+    void saveDraftNow();
+}, 450);
+
+watch(checkoutData, () => persistDraftToSession(), { deep: true });
+watch(currentStep, () => persistDraftToSession());
+
 // Dummy ad product data for verification
 const adProduct = computed(() => props.adProduct || {
     title: 'Iphone Airpod pro',
@@ -225,10 +287,12 @@ const handleContactInfoUpdate = (data: Record<string, any>) => {
     if (Object.keys(addressData).length > 0) {
         checkoutData.value.addressInfo = { ...checkoutData.value.addressInfo, ...addressData };
     }
+    void saveDraftNow();
 };
 
 const handleAddressUpdate = (data: Record<string, any>) => {
     checkoutData.value.addressInfo = data;
+    void saveDraftNow();
 };
 
 const handleSaveNewAddress = async (form: Record<string, string>) => {
@@ -257,6 +321,7 @@ const handleSaveNewAddress = async (form: Record<string, string>) => {
 
 const handlePaymentMethodUpdate = (data: Record<string, any>) => {
     checkoutData.value.paymentMethod = data.paymentMethod || '';
+    void saveDraftNow();
 };
 
 const handleDeleteAddress = (addressId: number) => {
@@ -271,7 +336,14 @@ const nextStep = () => {
             currentStep.value++;
         }
         isNextLoading.value = false;
+        persistDraftToSession.flush();
     }, 600);
+};
+
+const goToStep = (step: number) => {
+    if (step < 1 || step > totalSteps) return;
+    currentStep.value = step;
+    persistDraftToSession.flush();
 };
 
 /** When on step 3 (payment) and user clicks Pay now with wallet: place order via API, then server redirects to thanks (step 4). */
@@ -299,6 +371,7 @@ const handlePaymentStepNext = () => {
 const prevStep = () => {
     if (currentStep.value > 1) {
         currentStep.value--;
+        persistDraftToSession.flush();
     }
 };
 
@@ -330,8 +403,21 @@ provide('checkoutStepTitle', currentStepTitle);
 
             <!-- Step Indicator (hidden on Complete Order step for both mobile and desktop) -->
             <div v-if="currentStep !== 4" class=" px-4 lg:px-8 mx-auto   py-6">
+                <div
+                    class="mb-2 text-center text-xsmall"
+                    :class="draftSaveState === 'failed' ? 'text-red-600' : 'text-gray-500'"
+                >
+                    <span v-if="draftSaveState === 'saving'">Saving draft...</span>
+                    <span v-else-if="draftSaveState === 'saved'">{{ draftSaveMessage }}</span>
+                    <span v-else-if="draftSaveState === 'failed'">{{ draftSaveMessage }}</span>
+                </div>
                 <div class="flex mx-auto items-center justify-between lg:justify-evenly xl:justify-center xl:gap-10 xxl:gap-24  ">
-                    <div v-for="(title, index) in stepTitles" :key="index" class="flex items-center   ">
+                    <div
+                        v-for="(title, index) in stepTitles"
+                        :key="index"
+                        class="flex items-center cursor-pointer"
+                        @click="goToStep(index + 1)"
+                    >
                         <div class="flex items-center">
                             <div :class="[
                                 'w-7 h-7  rounded-full flex items-center justify-center text-sm ',

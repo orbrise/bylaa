@@ -94,6 +94,7 @@ class CheckoutController extends Controller
         try {
             $user = Auth::user();
             $this->checkoutService->emptyCart($user->id);
+            session()->forget('checkout_draft');
             return redirect()->route('cart')->with('success', 'Cart emptied.');
         } catch (\Throwable $e) {
             Log::warning('Empty cart failed: ' . $e->getMessage());
@@ -169,22 +170,86 @@ class CheckoutController extends Controller
     {
         try {
             $user = Auth::user();
-            $initialStep = (int) $request->query('step', 1);
-            if ($initialStep < 1 || $initialStep > 4) {
-                $initialStep = 1;
+            $completedOrder = session('completedOrder');
+            $draftRaw = session('checkout_draft');
+
+            if (! is_array($draftRaw) || (int) ($draftRaw['user_id'] ?? 0) !== (int) $user->id) {
+                $draftRaw = null;
             }
+
+            $initialStep = 1;
+            if ($request->filled('step')) {
+                $initialStep = max(1, min(4, (int) $request->query('step')));
+            } elseif ($draftRaw && isset($draftRaw['current_step'])) {
+                $initialStep = max(1, min(4, (int) $draftRaw['current_step']));
+            }
+
             $data = $this->checkoutService->getCheckoutPageData(
                 $user->id,
                 $initialStep,
-                session('completedOrder')
+                $completedOrder
             );
             $slug = current_page_slug();
             $data['pageContent'] = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+            $data['checkoutDraft'] = $draftRaw ? [
+                'contact' => $draftRaw['contact_info'] ?? null,
+                'address' => $draftRaw['address_info'] ?? null,
+                'paymentMethod' => $draftRaw['payment_method'] ?? null,
+            ] : null;
+
             return Inertia::render('web/Checkout', $data);
         } catch (\Throwable $e) {
             Log::error('Checkout page failed: ' . $e->getMessage());
             return redirect()->route('cart')->withErrors(['checkout' => 'Failed to load checkout.']);
         }
+    }
+
+    /**
+     * Save current checkout draft in session for this logged in user.
+     */
+    public function saveCheckoutDraft(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $user = Auth::user();
+        $validated = $request->validate([
+            'contact_info' => 'nullable|array',
+            'address_info' => 'nullable|array',
+            'payment_method' => 'nullable|string|max:50',
+            'current_step' => 'nullable|integer|min:1|max:4',
+        ]);
+
+        $existingDraft = $request->session()->get('checkout_draft', []);
+        if (! is_array($existingDraft) || (int) ($existingDraft['user_id'] ?? 0) !== (int) $user->id) {
+            $existingDraft = [];
+        }
+
+        $draft = [
+            'user_id' => (int) $user->id,
+            'contact_info' => $validated['contact_info'] ?? ($existingDraft['contact_info'] ?? []),
+            'address_info' => $validated['address_info'] ?? ($existingDraft['address_info'] ?? []),
+            'payment_method' => $validated['payment_method'] ?? ($existingDraft['payment_method'] ?? ''),
+            'current_step' => isset($validated['current_step'])
+                ? (int) $validated['current_step']
+                : (int) ($existingDraft['current_step'] ?? 1),
+        ];
+
+        $request->session()->put('checkout_draft', $draft);
+        $request->session()->save();
+
+        return response()->json(['success' => true, 'draft' => $draft]);
+    }
+
+    /**
+     * Debug helper to inspect current checkout draft in browser.
+     */
+    public function debugCheckoutDraft(Request $request): \Illuminate\Http\JsonResponse
+    {
+        abort_unless(config('app.debug'), 404);
+
+        return response()->json([
+            'session_id' => $request->session()->getId(),
+            'checkout_draft' => session('checkout_draft'),
+            'completed_order' => session('completedOrder'),
+        ]);
     }
 
     /**
@@ -236,6 +301,8 @@ class CheckoutController extends Controller
             Log::error('Place order failed: ' . $e->getMessage());
             return redirect()->route('checkout', ['step' => 3])->withErrors(['payment' => 'Failed to place order.']);
         }
+        $request->session()->forget('checkout_draft');
+
         return redirect()->route('checkout', ['step' => 4])->with('completedOrder', $summary);
     }
 
@@ -248,6 +315,8 @@ class CheckoutController extends Controller
         try {
             $user = Auth::user();
             $summary = $this->checkoutService->confirmOrderPaymentForUser($user->id, (int) $validated['order_id']);
+            $request->session()->forget('checkout_draft');
+
             return redirect()->route('checkout', ['step' => 4])->with('completedOrder', $summary);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return back()->withErrors(['order' => 'Order not found.']);

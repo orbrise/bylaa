@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
@@ -95,7 +95,7 @@ const formatPrice = (amount: number, curr?: string) =>
     `${curr ?? walletCurrencyDisplay.value} ${Number(amount).toFixed(2)}`;
 
 const emit = defineEmits<{
-    (e: 'update:formData', value: Record<string, any>): void;
+    (e: 'update:form-data', value: Record<string, any>): void;
     (e: 'next'): void;
     (e: 'back'): void;
     (e: 'changeAddress'): void;
@@ -136,10 +136,19 @@ const paymentMethods = ref<PaymentMethod[]>([
     },
 ]);
 
+watch(
+    () => props.formData,
+    (data) => {
+        selectedMethod.value = data?.paymentMethod || '';
+        selectedCard.value = data?.selectedCard || '';
+    },
+    { deep: true, immediate: true }
+);
+
 const selectMethod = (methodId: string) => {
     selectedMethod.value = methodId;
     selectedCard.value = ''; // Reset card selection when changing method
-    emit('update:formData', { paymentMethod: methodId, selectedCard: '' });
+    emit('update:form-data', { paymentMethod: methodId, selectedCard: '' });
 
     // Auto-expand/collapse sections on mobile when selected
     if (isMobile.value) {
@@ -162,7 +171,7 @@ const selectMethod = (methodId: string) => {
 const selectCard = (methodId: string, cardId: string) => {
     selectedMethod.value = methodId;
     selectedCard.value = cardId;
-    emit('update:formData', { paymentMethod: methodId, selectedCard: cardId });
+    emit('update:form-data', { paymentMethod: methodId, selectedCard: cardId });
 
     // Auto-expand section on mobile when card is selected and collapse others
     if (isMobile.value) {

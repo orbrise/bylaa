@@ -7,6 +7,7 @@ use App\Events\ChatMessageSent;
 use App\Events\ConversationListUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
+use App\Models\User;
 use App\Services\ChatService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -57,11 +58,7 @@ class ChatController extends Controller
                     'title' => $conversation->ad->title,
                     'slug' => $conversation->ad->slug,
                 ] : null,
-                'other_user' => [
-                    'id' => (int) $other->id,
-                    'name' => $other->name,
-                    'profile_image_url' => $other->profile_image_url ?? null,
-                ],
+                'other_user' => $this->otherUserPayload($other),
                 'is_starred' => (bool) ($pivot?->is_starred ?? false),
                 'is_archived' => (bool) ($pivot?->is_archived ?? false),
                 'messages' => $conversation->messages->map(fn ($m) => $this->formatMessage($m, $user)),
@@ -87,11 +84,7 @@ class ChatController extends Controller
                 'id' => (int) $c->id,
                 'ad_id' => $c->ad_id !== null ? (int) $c->ad_id : null,
                 'ad' => $c->ad ? ['id' => (int) $c->ad->id, 'title' => $c->ad->title, 'slug' => $c->ad->slug] : null,
-                'other_user' => [
-                    'id' => (int) $other->id,
-                    'name' => $other->name,
-                    'profile_image_url' => $other->profile_image_url ?? null,
-                ],
+                'other_user' => $this->otherUserPayload($other),
                 'last_message' => $lastMessage ? [
                     'id' => (int) $lastMessage->id,
                     'body' => $lastMessage->body,
@@ -142,11 +135,7 @@ class ChatController extends Controller
                     'title' => $conversation->ad->title,
                     'slug' => $conversation->ad->slug,
                 ] : null,
-                'other_user' => [
-                    'id' => (int) $other->id,
-                    'name' => $other->name,
-                    'profile_image_url' => $other->profile_image_url ?? null,
-                ],
+                'other_user' => $this->otherUserPayload($other),
                 'is_starred' => (bool) ($pivot?->is_starred ?? false),
                 'is_archived' => (bool) ($pivot?->is_archived ?? false),
                 'is_deleted' => (bool) ($pivot?->is_deleted ?? false),
@@ -366,6 +355,19 @@ class ChatController extends Controller
                 'total' => $paginator->total(),
             ],
         ]);
+    }
+
+    /**
+     * @return array{id: int, name: string, profile_image_url: string|null, is_online: bool}
+     */
+    private function otherUserPayload(User $other): array
+    {
+        return [
+            'id' => (int) $other->id,
+            'name' => $other->name,
+            'profile_image_url' => $other->profile_image_url ?? null,
+            'is_online' => $other->isOnline(),
+        ];
     }
 
     private function formatMessage($m, $viewer = null): array

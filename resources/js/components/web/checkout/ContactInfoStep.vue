@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/default/InputError.vue';
@@ -43,7 +43,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-    (e: 'update:formData', value: Record<string, any>): void;
+    (e: 'update:form-data', value: Record<string, any>): void;
     (e: 'next'): void;
 }>();
 
@@ -57,10 +57,40 @@ const form = ref({
     emirate: props.formData?.emirate || '',
     country: props.formData?.country || 'United Arab Emirates',
 });
+const isSyncingFromProps = ref(false);
+
+watch(
+    () => props.formData,
+    (data) => {
+        if (!data) return;
+        isSyncingFromProps.value = true;
+        form.value = {
+            companyName: data.companyName || '',
+            firstName: data.firstName || '',
+            lastName: data.lastName || '',
+            street: data.street || '',
+            postcode: data.postcode || '',
+            city: data.city || '',
+            emirate: data.emirate || '',
+            country: data.country || 'United Arab Emirates',
+        };
+        isSyncingFromProps.value = false;
+    },
+    { deep: true, immediate: true }
+);
+
+watch(
+    form,
+    (value) => {
+        if (isSyncingFromProps.value) return;
+        emit('update:form-data', { ...value });
+    },
+    { deep: true }
+);
 
 const updateField = (field: string, value: string) => {
     form.value[field as keyof typeof form.value] = value;
-    emit('update:formData', { ...form.value });
+    emit('update:form-data', { ...form.value });
 };
 
 const handleNext = () => {

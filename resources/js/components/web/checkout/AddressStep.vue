@@ -59,7 +59,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-    (e: 'update:formData', value: Record<string, any>): void;
+    (e: 'update:form-data', value: Record<string, any>): void;
     (e: 'next'): void;
     (e: 'back'): void;
     (e: 'deleteAddress', addressId: number): void;
@@ -93,6 +93,37 @@ const form = ref({
     emirate: props.formData?.emirate || '',
     country: props.formData?.country || 'United Arab Emirates',
 });
+const isSyncingFromProps = ref(false);
+
+watch(
+    () => props.formData,
+    (data) => {
+        if (!data) return;
+        isSyncingFromProps.value = true;
+        form.value = {
+            companyName: data.companyName || '',
+            firstName: data.firstName || '',
+            lastName: data.lastName || '',
+            street: data.street || '',
+            postcode: data.postcode || '',
+            city: data.city || '',
+            emirate: data.emirate || '',
+            country: data.country || 'United Arab Emirates',
+        };
+        selectedAddressId.value = data.selectedAddressId ?? selectedAddressId.value;
+        isSyncingFromProps.value = false;
+    },
+    { deep: true, immediate: true }
+);
+
+watch(
+    form,
+    (value) => {
+        if (isSyncingFromProps.value) return;
+        emit('update:form-data', { ...value, selectedAddressId: selectedAddressId.value });
+    },
+    { deep: true }
+);
 
 const defaultCountry = computed(() => {
     return props.countries.find(c => c.name === 'United Arab Emirates')?.id || '';
@@ -100,7 +131,7 @@ const defaultCountry = computed(() => {
 
 const updateField = (field: string, value: string) => {
     form.value[field as keyof typeof form.value] = value;
-    emit('update:formData', { ...form.value, selectedAddressId: selectedAddressId.value });
+    emit('update:form-data', { ...form.value, selectedAddressId: selectedAddressId.value });
 };
 
 const selectExistingAddress = (address: ExistingAddress) => {
@@ -115,7 +146,7 @@ const selectExistingAddress = (address: ExistingAddress) => {
         emirate: address.emirate || '',
         country: address.country,
     };
-    emit('update:formData', { ...form.value, selectedAddressId: address.id });
+    emit('update:form-data', { ...form.value, selectedAddressId: address.id });
 };
 
 const handleDeleteAddress = (addressId: number) => {
@@ -155,7 +186,7 @@ watch(activeTab, (newTab) => {
             country: 'United Arab Emirates',
         };
         selectedAddressId.value = null;
-        emit('update:formData', { ...form.value, selectedAddressId: null });
+        emit('update:form-data', { ...form.value, selectedAddressId: null });
     }
 });
 

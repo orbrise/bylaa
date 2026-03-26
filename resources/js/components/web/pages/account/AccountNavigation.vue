@@ -114,6 +114,10 @@ const walletCurrency = computed(() => page.props.wallet_currency ?? '');
 const messagesCount = computed(() => page.props.messages_count ?? 0);
 const followersCount = computed(() => page.props.followers_count ?? 0);
 const favoritesCount = computed(() => page.props.favorites_count ?? 0);
+const unreadNotificationCount = computed(() => {
+    const n = Number((page.props as any).unreadNotificationCount ?? 0);
+    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+});
 
 
 const formattedWalletBalance = computed(() => {
@@ -275,6 +279,11 @@ const formattedWalletBalance = computed(() => {
                     <div v-else-if="item.title === 'Favourite Ads'"
                         class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
                         {{ favoritesCount }}
+                    </div>
+                    <!-- Unread notification count -->
+                    <div v-else-if="item.title === 'Notification Centre'"
+                        class="ml-2 px-1 py-0.5 min-w-[20px] h-5 flex items-center justify-center bg-[#FFF5F5] rounded-sm border border-orange text-[10px] font-bold text-orange leading-none shrink-0">
+                        {{ unreadNotificationCount > 99 ? '99+' : unreadNotificationCount }}
                     </div>
                 </Link>
             </template>

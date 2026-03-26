@@ -171,8 +171,8 @@ interface Props {
 
 defineProps<Props>()
 
-const orderStatusLabel = (s: number | undefined) => (s === 1 ? 'Complete' : 'Pending')
-const paymentStatusLabel = (s: number | undefined) => (s === 1 ? 'Paid' : 'Pending')
+const orderStatusLabel = (s: number | string | undefined) => (Number(s) === 1 ? 'Complete' : 'Pending')
+const paymentStatusLabel = (s: number | string | undefined) => (Number(s) === 1 ? 'Paid' : 'Pending')
 const paymentMethodLabel = (m: string | null | undefined) => (m === 'wallet' ? 'Wallet' : m === 'card' ? 'Card' : (m ?? '—'))
 const itemTypeLabel = (t: string) => {
   const map: Record<string, string> = {
@@ -183,10 +183,10 @@ const itemTypeLabel = (t: string) => {
   return map[t] ?? t
 }
 
-const orderStatusClass = (s: number | undefined) =>
-  s === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
-const paymentStatusClass = (s: number | undefined) =>
-  s === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
+const orderStatusClass = (s: number | string | undefined) =>
+  Number(s) === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
+const paymentStatusClass = (s: number | string | undefined) =>
+  Number(s) === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
 
 const formatDate = (d: string | null | undefined) => {
   if (!d) return '—'

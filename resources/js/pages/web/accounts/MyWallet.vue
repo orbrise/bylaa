@@ -217,6 +217,25 @@ onMounted(() => {
 });
 
 
+const TYPE_PURCHASE = 4;
+
+/** Purchases: amount belongs in credit (legacy rows stored as debit). */
+const displayDebit = (t: WalletTransaction): number => {
+    if (Number(t.type) === TYPE_PURCHASE) {
+        return 0;
+    }
+    return Number(t.debit) || 0;
+};
+
+const displayCredit = (t: WalletTransaction): number => {
+    if (Number(t.type) === TYPE_PURCHASE) {
+        const credit = Number(t.credit) || 0;
+        const debit = Number(t.debit) || 0;
+        return credit > 0 ? credit : debit;
+    }
+    return Number(t.credit) || 0;
+};
+
 const getTypeText = (type: number): string => {
     switch (type) {
         case 0:
@@ -509,10 +528,10 @@ const formatDate = (date: string): string => {
                                             </td>
                                             <td class="px-4 py-2 text-sm">{{ formatCurrency(transaction.amount,
                                                 currency) }}</td>
-                                            <td class="px-4 py-2 text-sm text-green-600">{{ transaction.debit > 0 ?
-                                                formatCurrency(transaction.debit, currency) : '—' }}</td>
-                                            <td class="px-4 py-2 text-sm text-gray-600">{{ transaction.credit > 0 ?
-                                                formatCurrency(transaction.credit, currency) : '—' }}</td>
+                                            <td class="px-4 py-2 text-sm text-green-600">{{ displayDebit(transaction) > 0 ?
+                                                formatCurrency(displayDebit(transaction), currency) : '—' }}</td>
+                                            <td class="px-4 py-2 text-sm text-gray-600">{{ displayCredit(transaction) > 0 ?
+                                                formatCurrency(displayCredit(transaction), currency) : '—' }}</td>
                                             <td class="px-4 py-2">
                                                 <span :class="[
                                                     'px-2 py-1 text-xs font-medium rounded-full',

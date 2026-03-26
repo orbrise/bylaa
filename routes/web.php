@@ -63,6 +63,8 @@ Route::post('/contact-us', [ContactController::class, 'submit'])->name('contact.
 Route::middleware(['auth'])->group(function () {
     Route::get('/cart', [CheckoutController::class, 'cart'])->name('cart');
     Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+    Route::get('/checkout/debug-draft', [CheckoutController::class, 'debugCheckoutDraft'])->name('checkout.debug-draft');
+    Route::post('/checkout/save-draft', [CheckoutController::class, 'saveCheckoutDraft'])->name('checkout.save-draft');
     Route::post('/checkout/save-address', [CheckoutController::class, 'storeAddress'])->name('checkout.save-address');
     Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('checkout.place-order');
     Route::post('/checkout/confirm-payment', [CheckoutController::class, 'confirmOrderPayment'])->name('checkout.confirm-payment');

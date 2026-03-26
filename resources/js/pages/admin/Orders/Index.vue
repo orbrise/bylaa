@@ -205,8 +205,8 @@ const handleFilter = () => {
   }, { preserveState: true, preserveScroll: true })
 }
 
-const orderStatusLabel = (status: number) => status === 1 ? 'Complete' : 'Pending'
-const paymentStatusLabel = (status: number) => status === 1 ? 'Paid' : 'Pending'
+const orderStatusLabel = (status: number | string) => Number(status) === 1 ? 'Complete' : 'Pending'
+const paymentStatusLabel = (status: number | string) => Number(status) === 1 ? 'Paid' : 'Pending'
 const paymentMethodLabel = (method: string | null) => method === 'wallet' ? 'Wallet' : method === 'card' ? 'Card' : (method ?? '—')
 
 const orderTypeLabel = (order: OrderRow) => {
@@ -218,10 +218,10 @@ const orderTypeLabel = (order: OrderRow) => {
   return '—'
 }
 
-const orderStatusClass = (status: number) =>
-  status === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
-const paymentStatusClass = (status: number) =>
-  status === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
+const orderStatusClass = (status: number | string) =>
+  Number(status) === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400'
+const paymentStatusClass = (status: number | string) =>
+  Number(status) === 1 ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
 
 const formatDate = (d: string) => {
   if (!d) return '—'

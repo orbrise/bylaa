@@ -134,7 +134,7 @@ const handleImageError = (e: Event) => {
 </script>
 
 <template>
-    <section v-if="allAds && allAds.length > 0" class="md:hidden bg-white  pt-4 pb-8 mb-4">
+    <section class="md:hidden bg-white  pt-4 pb-8 mb-4">
         <!-- Header -->
         <div class="flex items-center justify-between px-1 mb-6">
             <div class="flex items-center gap-1">
@@ -148,19 +148,24 @@ const handleImageError = (e: Event) => {
                 </svg>
                 <h2 class="text-normal text-black-dark">{{ title }}</h2>
             </div>
-            <Link href="/ads" class="text-small  text-blue transition-colors">
-                View all
-            </Link>
         </div>
 
         <!-- Swipeable Slider Container -->
         <div
+            v-if="allAds.length > 0"
             ref="sliderRef"
-            class="relative overflow-hidden"
+            class="relative overflow-hidden pr-8"
             @touchstart="handleTouchStart"
             @touchmove="handleTouchMove"
             @touchend="handleTouchEnd"
         >
+            <Link
+                href="/ads"
+                class="absolute right-1 top-1/2 -translate-y-1/2 z-10 text-blue text-xsmall font-medium tracking-wide"
+                style="writing-mode: vertical-rl; text-orientation: mixed;"
+            >
+                View all
+            </Link>
             <!-- Slider Track -->
             <div
                 class="flex transition-transform duration-300 ease-out"
@@ -238,9 +243,14 @@ const handleImageError = (e: Event) => {
             <button
                 v-if="hasMore"
                 type="button"
-                class="w-full py-3 mt-4 rounded-lg border border-gray-normal text-small font-medium text-black-dark transition-colors"
+                class="w-full mt-4 py-2.5 rounded-md border border-gray-300 bg-white text-small text-gray-700 flex flex-col items-center justify-center gap-0.5"
                 @click="loadMore"
             >
+                <span class="inline-flex flex-col items-center justify-center leading-none text-gray-400 text-[12px]" aria-hidden="true">
+                    <span class="block h-1">•</span>
+                    <span class="block h-1">•</span>
+                    <span class="block h-1">•</span>
+                </span>
                 Load more
             </button>
 
@@ -257,6 +267,9 @@ const handleImageError = (e: Event) => {
                     :aria-label="`Go to slide ${index + 1}`"
                 />
             </div>
+        </div>
+        <div v-else class="px-1 py-5 text-center text-gray-500 text-small">
+            No recent ads available
         </div>
     </section>
 </template>

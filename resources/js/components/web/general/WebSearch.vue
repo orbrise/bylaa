@@ -23,6 +23,9 @@ interface SearchAd {
 const HEADER_SEARCH_KEY = 'headerSearchQuery';
 const HEADER_SEARCH_LOCATION_LABEL = 'headerSearchLocationLabel';
 const HEADER_SEARCH_DISTANCE = 'headerSearchDistance';
+const HEADER_SEARCH_LAT = 'headerSearchLat';
+const HEADER_SEARCH_LNG = 'headerSearchLng';
+const HEADER_SEARCH_CITY = 'headerSearchCity';
 
 const searchQuery = ref('');
 const locationLabel = ref('Location');
@@ -45,6 +48,17 @@ const mobileLocationTriggerRef = ref<HTMLButtonElement | null>(null);
 const locationPanelPosition = ref({ top: 0, left: 0, width: 0 });
 
 const googlePlaceApiKey = computed(() => (page.props as { googlePlaceApiKey?: string }).googlePlaceApiKey);
+
+function persistSelectedLocation() {
+    sessionStorage.setItem(HEADER_SEARCH_LOCATION_LABEL, locationLabel.value || 'Location');
+    sessionStorage.setItem(HEADER_SEARCH_DISTANCE, distanceText.value || '+0 km');
+    if (searchLat.value != null) sessionStorage.setItem(HEADER_SEARCH_LAT, String(searchLat.value));
+    else sessionStorage.removeItem(HEADER_SEARCH_LAT);
+    if (searchLng.value != null) sessionStorage.setItem(HEADER_SEARCH_LNG, String(searchLng.value));
+    else sessionStorage.removeItem(HEADER_SEARCH_LNG);
+    if (searchCity.value?.trim()) sessionStorage.setItem(HEADER_SEARCH_CITY, searchCity.value.trim());
+    else sessionStorage.removeItem(HEADER_SEARCH_CITY);
+}
 
 // Haversine distance in km between two points
 function haversineDistanceKm(
@@ -261,6 +275,7 @@ function setLocationFromPlace(place: google.maps.places.PlaceResult) {
     searchCity.value = getPlaceCity(place);
     locationLabel.value = place.formatted_address || place.name || 'Location set';
     distanceText.value = 'Near you';
+    persistSelectedLocation();
     isLocationPanelOpen.value = false;
     // Trigger search with new location if there's a query
     if (searchQuery.value.trim()) {
@@ -274,6 +289,7 @@ function clearLocation() {
     searchCity.value = null;
     locationLabel.value = 'Location';
     distanceText.value = '+0 km';
+    persistSelectedLocation();
     isLocationPanelOpen.value = false;
     // Trigger search with cleared location if there's a query
     if (searchQuery.value.trim()) {
@@ -282,66 +298,88 @@ function clearLocation() {
 }
 
 async function useCurrentLocation() {
-    if (!googlePlaceApiKey.value) {
-        toast('Location search is not configured', 'error');
+    if (!window.isSecureContext) {
+        toast('Location needs HTTPS or localhost', 'error');
         return;
     }
     if (!navigator.geolocation) {
         toast('Geolocation is not supported', 'error');
         return;
     }
+    try {
+        const permissionsApi = (navigator as Navigator & { permissions?: Permissions }).permissions;
+        if (permissionsApi?.query) {
+            const status = await permissionsApi.query({ name: 'geolocation' as PermissionName });
+            if (status.state === 'denied') {
+                toast('Location blocked in browser. Allow location for this site.', 'error');
+                return;
+            }
+        }
+    } catch {
+        // Ignore permission API issues and continue to geolocation call.
+    }
     isLocating.value = true;
     navigator.geolocation.getCurrentPosition(
         async (position) => {
             try {
-                await loadGoogleMapsScript(googlePlaceApiKey.value!);
-                const geocoder = new google.maps.Geocoder();
-                const result = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
-                    geocoder.geocode(
-                        {
-                            location: {
-                                lat: position.coords.latitude,
-                                lng: position.coords.longitude,
-                            },
-                        },
-                        (results: google.maps.GeocoderResult[] | null, status: google.maps.GeocoderStatus) =>
-                            status === 'OK' && results?.length ? resolve(results) : resolve(null)
-                    );
-                });
-                if (result?.[0]) {
-                    searchLat.value = position.coords.latitude;
-                    searchLng.value = position.coords.longitude;
-                    searchCity.value = getPlaceCity(result[0] as google.maps.places.PlaceResult);
-                    locationLabel.value = result[0].formatted_address || 'My location';
-                    distanceText.value = 'Near you';
-                    isLocationPanelOpen.value = false;
-                    toast('Location applied', 'success');
-                    // Trigger search with new location if there's a query
-                    if (searchQuery.value.trim()) {
-                        fetchResults();
-                    }
-                } else {
-                    searchLat.value = position.coords.latitude;
-                    searchLng.value = position.coords.longitude;
-                    searchCity.value = null;
-                    locationLabel.value = 'My location';
-                    distanceText.value = 'Near you';
-                    isLocationPanelOpen.value = false;
-                    // Trigger search with new location if there's a query
-                    if (searchQuery.value.trim()) {
-                        fetchResults();
+                // Always apply coordinates first, even when Google key/geocoder is unavailable.
+                searchLat.value = position.coords.latitude;
+                searchLng.value = position.coords.longitude;
+                searchCity.value = null;
+                locationLabel.value = 'My location';
+                distanceText.value = 'Near you';
+
+                // If Google key exists, try reverse geocoding for readable address.
+                if (googlePlaceApiKey.value) {
+                    try {
+                        await loadGoogleMapsScript(googlePlaceApiKey.value);
+                        const geocoder = new google.maps.Geocoder();
+                        const result = await new Promise<google.maps.GeocoderResult[] | null>((resolve) => {
+                            geocoder.geocode(
+                                {
+                                    location: {
+                                        lat: position.coords.latitude,
+                                        lng: position.coords.longitude,
+                                    },
+                                },
+                                (results: google.maps.GeocoderResult[] | null, status: google.maps.GeocoderStatus) =>
+                                    status === 'OK' && results?.length ? resolve(results) : resolve(null)
+                            );
+                        });
+                        if (result?.[0]) {
+                            searchCity.value = getPlaceCity(result[0] as google.maps.places.PlaceResult);
+                            locationLabel.value = result[0].formatted_address || 'My location';
+                        }
+                    } catch {
+                        // Keep fallback label; coordinates are still valid.
                     }
                 }
+
+                persistSelectedLocation();
+                isLocationPanelOpen.value = false;
+                toast('Location applied', 'success');
+                if (searchQuery.value.trim()) {
+                    fetchResults();
+                }
             } catch (e: any) {
-                toast(e?.message?.includes('invalid') ? 'Google Maps API key is invalid' : 'Failed to get location', 'error');
+                toast('Failed to get location', 'error');
             } finally {
                 isLocating.value = false;
             }
         },
-        () => {
-            toast('Could not get your location. Check permissions.', 'error');
+        (error) => {
+            if (error.code === error.PERMISSION_DENIED) {
+                toast('Permission denied. Please allow location in browser.', 'error');
+            } else if (error.code === error.TIMEOUT) {
+                toast('Location request timed out. Try again.', 'error');
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+                toast('Location unavailable. Check GPS/network and retry.', 'error');
+            } else {
+                toast('Could not get your location. Check permissions.', 'error');
+            }
             isLocating.value = false;
-        }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );
 }
 
@@ -379,13 +417,25 @@ onMounted(() => {
     const savedLocation = sessionStorage.getItem(HEADER_SEARCH_LOCATION_LABEL);
     if (savedLocation) {
         locationLabel.value = savedLocation;
-        sessionStorage.removeItem(HEADER_SEARCH_LOCATION_LABEL);
     }
     const savedDistance = sessionStorage.getItem(HEADER_SEARCH_DISTANCE);
     if (savedDistance !== null && savedDistance !== '') {
         const km = parseFloat(savedDistance);
         distanceText.value = Number.isFinite(km) ? `${km} km` : '+0 km';
-        sessionStorage.removeItem(HEADER_SEARCH_DISTANCE);
+    }
+    const savedLat = sessionStorage.getItem(HEADER_SEARCH_LAT);
+    const savedLng = sessionStorage.getItem(HEADER_SEARCH_LNG);
+    if (savedLat !== null && savedLng !== null) {
+        const lat = Number(savedLat);
+        const lng = Number(savedLng);
+        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            searchLat.value = lat;
+            searchLng.value = lng;
+        }
+    }
+    const savedCity = sessionStorage.getItem(HEADER_SEARCH_CITY);
+    if (savedCity && savedCity.trim()) {
+        searchCity.value = savedCity.trim();
     }
 
     nextTick(() => {
@@ -580,7 +630,7 @@ function updateLocationPanelPosition() {
                                 class="w-full px-3 py-2 border border-gray-200 rounded text-xsmall md:text-small xxl:text-nsmall mb-2 focus:outline-none focus:ring-1 focus:ring-blue-500" />
                             <button type="button"
                                 class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xsmall md:text-small xxl:text-nsmall text-gray-700 bg-gray-100 hover:bg-gray-200 rounded transition-colors disabled:opacity-50"
-                                :disabled="isLocating || !googlePlaceApiKey" @click="useCurrentLocation">
+                                :disabled="isLocating" @click="useCurrentLocation">
                                 <span v-if="isLocating">Getting location...</span>
                                 <span v-else>Use my location</span>
                             </button>
