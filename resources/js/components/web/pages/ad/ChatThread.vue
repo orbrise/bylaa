@@ -30,6 +30,7 @@ const props = defineProps<{
     otherUser: ChatUser;
     currentUserId: number;
     ad?: ChatAdRef | null;
+    isReadOnly?: boolean;
     uploadingMedia?: boolean;
     uploadingMediaPreviews?: string[];
 }>();
@@ -78,6 +79,7 @@ const currentUserAvatar = computed(() => {
 });
 
 const EMOJIS = ['😀', '😃', '😄', '😁', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😍', '🥰', '😘', '👍', '👋', '❤️', '🔥', '✨', '🎉'];
+const chatLocked = computed(() => props.isReadOnly === true);
 
 function scrollToBottom() {
     nextTick(() => {
@@ -120,6 +122,7 @@ function addEmoji(emoji: string) {
 }
 
 function sendText() {
+    if (chatLocked.value) return;
     const text = inputText.value.trim();
     if (!text) return;
     emit('send-text', text);
@@ -132,11 +135,13 @@ function sendText() {
 }
 
 function triggerFileInput(sneak: boolean) {
+    if (chatLocked.value) return;
     sneakMode.value = sneak;
     fileInputRef.value?.click();
 }
 
 async function onFileChange(e: Event) {
+    if (chatLocked.value) return;
     const input = e.target as HTMLInputElement;
     const files = input.files ? Array.from(input.files) : [];
     input.value = '';
@@ -291,15 +296,19 @@ function mediaUrl(m: { url: string }) {
             <div ref="messagesEndRef" />
         </div>
 
+        <div v-if="chatLocked" class="flex-shrink-0 border-t border-gray-100 px-3 py-2 text-xsmall text-gray-500">
+            This chat is in trash. Restore it to send messages.
+        </div>
+
         <!-- Emoji picker -->
-        <div v-if="showEmoji" class="flex-shrink-0 border-t border-gray-100 p-2 flex flex-wrap gap-1 max-h-24 overflow-y-auto">
+        <div v-if="!chatLocked && showEmoji" class="flex-shrink-0 border-t border-gray-100 p-2 flex flex-wrap gap-1 max-h-24 overflow-y-auto">
             <button v-for="emoji in EMOJIS" :key="emoji" type="button" class="text-lg hover:bg-gray-100 rounded p-1" @click="addEmoji(emoji)">
                 {{ emoji }}
             </button>
         </div>
 
         <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div class="flex-shrink-0  py-2 md:py-1  px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
+        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
             <!-- Mobile: dropdown button with Send one-time image + Attach image -->
             <div v-if="isMobile" ref="mobileDropdownRef" class="relative border border-gray-normal bgc-lighter-gray rounded-full transition-colors">
                 <button type="button" class="p-2 shrink-0 rounded-lg transition-colors flex items-center gap-0.5" :class="showMobileDropdown ? 'text-[#237CCA] bg-gray-50' : 'text-gray-500 '" title="More options" @click.stop="showMobileDropdown = !showMobileDropdown">

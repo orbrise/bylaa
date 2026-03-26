@@ -67,8 +67,10 @@ const contextMenuDropdownRef = ref<HTMLElement | null>(null);
 const showChatHeaderMenu = ref(false);
 const longPressTimer = ref<ReturnType<typeof setTimeout> | null>(null);
 const preventNextClick = ref(false);
+const isBelow780 = ref(false);
 let echoChannel: { listen: (e: string, cb: (d: unknown) => void) => void; stopListening: (e: string) => void } | null = null;
 let userChannel: { stopListening: (e: string) => void } | null = null;
+let viewportMediaQuery: MediaQueryList | null = null;
 
 const tabs = [
     { id: 'messages', label: 'Messages', icon: 'chat', filter: null },
@@ -242,6 +244,10 @@ function subscribeEcho(conversationId: number, retryCount = 0) {
 
 async function sendText(body: string) {
     if (!selectedConversation.value) return;
+    if (selectedConversation.value.is_deleted) {
+        toast('Restore this chat to send messages.', 'info');
+        return;
+    }
     try {
         const { data } = await axios.post<{ success: boolean; message?: ChatMessage }>(route('chat.send'), {
             conversation_id: Number(selectedConversation.value.id),
@@ -263,6 +269,10 @@ const uploadingMediaPreviews = ref<string[]>([]);
 
 async function sendMedia(files: File[], sneak: boolean) {
     if (!selectedConversation.value || !files.length) return;
+    if (selectedConversation.value.is_deleted) {
+        toast('Restore this chat to send messages.', 'info');
+        return;
+    }
     const valid = files.filter(isValidMediaFile);
     if (valid.length < files.length) {
         const maxSizeMb = Number(generalMediaLimits.value.max_size_mb || 10);
@@ -328,6 +338,10 @@ async function markSneakViewed(mediaId: number) {
 
 async function toggleStarred() {
     if (!selectedConversation.value) return;
+    if (selectedConversation.value.is_deleted) {
+        toast('Restore this chat first.', 'info');
+        return;
+    }
     try {
         const { data } = await axios.post<{ success: boolean; is_starred: boolean }>(
             route('chat.conversations.starred', { id: selectedConversation.value.id })
@@ -345,6 +359,10 @@ async function toggleStarred() {
 
 async function toggleArchived() {
     if (!selectedConversation.value) return;
+    if (selectedConversation.value.is_deleted) {
+        toast('Restore this chat first.', 'info');
+        return;
+    }
     try {
         const { data } = await axios.post<{ success: boolean; is_archived: boolean }>(
             route('chat.conversations.archived', { id: selectedConversation.value.id })
@@ -417,6 +435,10 @@ async function sendMediaFromGallery(mediaUrl: string) {
         toast('Open a conversation first (Messages tab), then select an image to send.', 'info');
         return;
     }
+    if (selectedConversation.value.is_deleted) {
+        toast('Restore this chat to send messages.', 'info');
+        return;
+    }
     const url = fullMediaUrl(mediaUrl);
     sendingMediaUrl.value = mediaUrl;
     try {
@@ -447,9 +469,18 @@ const filteredConversations = computed(() => {
 
 const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
 function avatarUrl(u: { profile_image_url?: string | null }) {
-    if (!u?.profile_image_url) return placeholderAvatar;
-    const url = u.profile_image_url;
+    const rawUrl = (u?.profile_image_url ?? '').trim();
+    if (!rawUrl || rawUrl === 'null' || rawUrl === 'undefined') return placeholderAvatar;
+    const url = rawUrl;
     return url.startsWith('http') ? url : `${typeof window !== 'undefined' ? window.location.origin : ''}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
+function onAvatarError(event: Event): void {
+    const target = event.target as HTMLImageElement | null;
+    if (!target) return;
+    if (target.src !== placeholderAvatar) {
+        target.src = placeholderAvatar;
+    }
 }
 
 function formatPreview(body: string | null): string {
@@ -526,6 +557,11 @@ function onRowClick(c: typeof conversations.value[0]) {
 async function contextMarkFavorite() {
     const c = contextMenuConversation.value;
     if (!c) return;
+    if (c.is_deleted) {
+        closeContextMenu();
+        toast('Restore this chat first.', 'info');
+        return;
+    }
     closeContextMenu();
     try {
         const { data } = await axios.post<{ success: boolean; is_starred: boolean }>(route('chat.conversations.starred', { id: c.id }));
@@ -543,6 +579,11 @@ async function contextMarkFavorite() {
 async function contextArchive() {
     const c = contextMenuConversation.value;
     if (!c) return;
+    if (c.is_deleted) {
+        closeContextMenu();
+        toast('Restore this chat first.', 'info');
+        return;
+    }
     closeContextMenu();
     try {
         const { data } = await axios.post<{ success: boolean; is_archived: boolean }>(route('chat.conversations.archived', { id: c.id }));
@@ -670,7 +711,16 @@ function onVisibilityChange() {
     }
 }
 
+function handleViewportChange(event: MediaQueryListEvent): void {
+    isBelow780.value = event.matches;
+}
+
 onMounted(() => {
+    if (typeof window !== 'undefined') {
+        viewportMediaQuery = window.matchMedia('(max-width: 779px)');
+        isBelow780.value = viewportMediaQuery.matches;
+        viewportMediaQuery.addEventListener('change', handleViewportChange);
+    }
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const conversationId = params?.get('conversation');
     const id = conversationId ? parseInt(conversationId, 10) : NaN;
@@ -684,6 +734,10 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    if (viewportMediaQuery) {
+        viewportMediaQuery.removeEventListener('change', handleViewportChange);
+        viewportMediaQuery = null;
+    }
     if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibilityChange);
         document.removeEventListener('click', handleContextMenuClickOutside);
@@ -704,12 +758,15 @@ loadConversations();
 
 <template>
     <Head title="Messages" />
-    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden bgc-main" :show-navbar="false" :show-search="false" :constrain-viewport="true">
+    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden bgc-main" :show-navbar="false" :show-search="false" :constrain-viewport="true" :box="!isBelow780">
         <div class="flex flex-col flex-1 min-h-0 overflow-hidden">
-        <div class="flex flex-col md:flex-row gap-5 overflow-hidden flex-1 min-h-0 pb-14 md:pb-4 mt-4 md:mb-4">
+        <div
+            class="flex flex-col md:flex-row gap-5 overflow-hidden flex-1 min-h-0 pb-14 md:pb-4 mt-4 md:mb-4"
+            :class="{ 'min-h-[400px]': !isBelow780 }"
+        >
             <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
             <aside
-                class="w-full px-2 md:w-4/12 shrink-0 bg-white rounded-md flex flex-col min-h-0 h-full overflow-hidden"
+                class="w-full md:w-4/12 shrink-0 bg-white rounded-md px-2 flex flex-col min-h-0 h-full overflow-hidden"
                 :class="{ 'hidden md:flex': selectedId }"
             >
                 <!-- Search and Settings -->
@@ -779,7 +836,7 @@ loadConversations();
                                 :key="c.id"
                                 role="button"
                                 tabindex="0"
-                                class="w-full flex items-center gap-3  py-3 border-b border-gray-100 hover:bg-gray-50 text-left rounded cursor-pointer"
+                                class="w-full flex items-center gap-3  py-2 px-1 border-b border-gray-100 hover:bg-gray-50 text-left rounded cursor-pointer"
                                 :class="{ 'bg-[#7B7BFF]/10  ': Number(selectedId) === Number(c.id) }"
                                 @click="onRowClick(c)"
                                 @contextmenu.prevent="openContextMenu(c)"
@@ -791,7 +848,7 @@ loadConversations();
                                 @touchcancel="onRowPointerUp"
                                 @keydown.enter="onRowClick(c)"
                             >
-                                <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" />
+                                <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover shrink-0" @error="onAvatarError" />
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between ">
                                         <span class="text-small xxl:text-nsmall font-medium text-black-dark truncate">{{ c.other_user.name }}</span>
@@ -815,20 +872,20 @@ loadConversations();
                                         class="absolute right-0 top-full mt-1 z-50 bg-white rounded-lg shadow-lg border border-gray-200 py-1 min-w-[180px]"
                                         @click.stop
                                     >
-                                        <button type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextMarkFavorite">
+                                        <button v-if="!contextMenuConversation?.is_deleted" type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextMarkFavorite">
                                             <span class="">Mark As Favorite</span>
                                             <svg class="w-5 h-5 shrink-0" text-gray-normal :class="contextMenuConversation?.is_starred ? 'text-orange' : 'text-gray-900'" :fill="contextMenuConversation?.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                                             </svg>
                                         </button>
-                                        <button type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextArchive">
+                                        <button v-if="!contextMenuConversation?.is_deleted" type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextArchive">
                                             <span class="">Archive</span>
                                             <svg class="w-5 h-5 text-gray-normal shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                                             </svg>
                                         </button>
                                         <button type="button" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-gray-900 text-small hover:bg-gray-50 transition-colors" @click="contextDelete">
-                                            <span class="">Delete</span>
+                                            <span class="">{{ contextMenuConversation?.is_deleted ? 'Restore' : 'Delete' }}</span>
                                             <svg class="w-5 h-5 text-gray-normal shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                             </svg>
@@ -903,12 +960,20 @@ loadConversations();
                     <div class="flex items-center justify-between gap-2 px-2 py-3  flex-shrink-0">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
 
-                            <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover shrink-0" />
+                            <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover shrink-0" @error="onAvatarError" />
                             <h2 class="text-black-dark text-normal font-medium truncate">{{ selectedConversation.other_user.name }}</h2>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <!-- Desktop: show all 4 icons -->
                             <div class="hidden md:flex items-center gap-1">
+                                <template v-if="selectedConversation.is_deleted">
+                                    <button type="button" class="p-2 rounded hover:bg-gray-100 text-gray-400" title="Restore" @click="toggleDeleted">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l-4-4m0 0l4-4m-4 4h11a4 4 0 014 4v1" />
+                                        </svg>
+                                    </button>
+                                </template>
+                                <template v-else>
                                 <button type="button" class="p-2 rounded hover:bg-gray-100" :class="selectedConversation.is_starred ? 'text-orange-500' : 'text-gray-400'" title="Starred" @click="toggleStarred">
                                     <svg class="w-5 h-5" :fill="selectedConversation.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -929,6 +994,7 @@ loadConversations();
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
                         </button>
+                                </template>
                     </div>
                             <!-- Mobile: 3-dots dropdown -->
                             <div class="relative md:hidden">
@@ -951,19 +1017,19 @@ loadConversations();
                                     v-if="showChatHeaderMenu"
                                     class="absolute right-0 top-full mt-1 py-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
                                 >
-                                    <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" :class="selectedConversation.is_starred ? 'text-orange-500' : ''" @click="toggleStarred(); showChatHeaderMenu = false">
+                                    <button v-if="!selectedConversation.is_deleted" type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" :class="selectedConversation.is_starred ? 'text-orange-500' : ''" @click="toggleStarred(); showChatHeaderMenu = false">
                                         <svg class="w-5 h-5 shrink-0" :fill="selectedConversation.is_starred ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                                         </svg>
                                         <span>{{ selectedConversation.is_starred ? 'Remove from favorites' : 'Mark favorite' }}</span>
                                     </button>
-                                    <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" @click="toggleArchived(); showChatHeaderMenu = false">
+                                    <button v-if="!selectedConversation.is_deleted" type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" @click="toggleArchived(); showChatHeaderMenu = false">
                                         <svg class="w-5 h-5 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                                         </svg>
                                         <span>Archive</span>
                                     </button>
-                                    <button type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" @click="loadMediaGallery(); showChatHeaderMenu = false">
+                                    <button v-if="!selectedConversation.is_deleted" type="button" class="w-full flex items-center gap-3 px-4 py-2.5 text-left text-gray-900 text-small hover:bg-gray-50" @click="loadMediaGallery(); showChatHeaderMenu = false">
                                         <svg class="w-5 h-5 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14" />
                                         </svg>
@@ -985,6 +1051,7 @@ loadConversations();
                         :other-user="selectedConversation.other_user"
                         :current-user-id="currentUserId"
                         :ad="selectedConversation.ad"
+                        :is-read-only="Boolean(selectedConversation.is_deleted)"
                         :uploading-media="uploadingMedia"
                         :uploading-media-previews="uploadingMediaPreviews"
                         class="flex-1 min-h-0"

@@ -14,8 +14,9 @@ use Illuminate\Support\Str;
 class AdsForMensClothesSeeder extends Seeder
 {
     /**
-     * Seed 10 ads in For Sale > Fashion & Beauty > Men's Clothes category,
-     * each with a package: top, premium, gallery, or spotlight (simple package with is_spotlight).
+     * Seed 50 ads in For Sale > Fashion & Beauty > Men's Clothes category:
+     * - 20 ads with packages (top, premium, gallery, spotlight)
+     * - 30 normal ads without package
      * Ads are placed under Pakistan > Punjab > Lahore city areas.
      */
     public function run(): void
@@ -107,10 +108,20 @@ class AdsForMensClothesSeeder extends Seeder
             "Winter Wool Sweater - Charcoal",
             "Sports Jacket - Dark Blue",
             "Summer Shorts - Beige",
+            "Tailored Waistcoat - Charcoal",
+            "Textured Knit Polo - Sand",
+            "Everyday Crew Tee - Black",
+            "Relaxed Fit Denim - Indigo",
+            "Plaid Flannel Overshirt - Olive",
+            "Lightweight Bomber - Navy",
+            "Classic Hoodie - Heather",
+            "Smart Casual Loafers - Brown",
+            "Biker Jacket - Black",
+            "Athletic Joggers - Slate",
         ];
 
         $created = 0;
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 20; $i++) {
             $config = $packagesConfig[$i % 4];
             $title = $titles[$i];
             $slug = Str::slug($title) . '-' . Str::random(6);
@@ -191,6 +202,6 @@ class AdsForMensClothesSeeder extends Seeder
             $created++;
         }
 
-        $this->command->info("Created {$created} ads in Men's Clothes (10 with packages + 30 normal) under Pakistan > Punjab > Lahore.");
+        $this->command->info("Created {$created} ads in Men's Clothes (20 with packages + 30 normal) under Pakistan > Punjab > Lahore.");
     }
 }

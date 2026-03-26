@@ -121,3 +121,8 @@ temp/
 public/.user.ini
 public/.htaccess
 
+# Laravel Boost (local dev tooling)
+/boost.json
+/AGENTS.md
+/.cursor/
+

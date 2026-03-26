@@ -69,7 +69,13 @@ class AdListingController extends Controller
                 }
                 // Subcategory: show ads listing (AdsList.vue)
                 // 1. Spotlight ads (simple packages with is_spotlight=true)
-                $spotlightCollection = $this->adService->loadSpotlightAdsForCategory($slug, $visitorCity);
+                $rotationContext = [
+                    'scope' => 'listing.category',
+                    'category_slug' => $slug,
+                    'location_slug' => null,
+                ];
+
+                $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($slug, $visitorCity, $rotationContext);
                 $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
                 $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
                     $img = $ad['images'][0] ?? null;
@@ -83,7 +89,7 @@ class AdListingController extends Controller
                 })->values()->toArray();
 
                 // 2. Package ads (dynamic from simple packages, sorted by sort_order)
-                $packageAdsRaw = $this->adService->loadPackageAdsForCategory($slug, $visitorCity);
+                $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($slug, $visitorCity, $rotationContext);
                 $packageAds = [
                     'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
                         return [
@@ -245,6 +251,19 @@ class AdListingController extends Controller
             $categoryCustomFields = $filterData['customFields'] ?? [];
             $carCompanies = $filterData['carCompanies'] ?? [];
         }
+
+        $this->logListingDataset(
+            context: [
+                'scope' => 'listing.index',
+                'slug' => $slug,
+                'category_slug' => $category?->slug,
+                'location_slug' => $locationSlug,
+                'query' => request()->query(),
+            ],
+            spotlightAds: $spotlightAds ?? [],
+            packageAds: $packageAds ?? ['groups' => []],
+            formattedAds: $formattedAds
+        );
 
         return Inertia::render('web/AdsList', [
             'slug' => $slug,
@@ -413,7 +432,13 @@ class AdListingController extends Controller
 
         $spotlightAds = [];
         $packageAds = ['groups' => []];
-        $spotlightCollection = $this->adService->loadSpotlightAdsForCategory($resolvedCategorySlug, $visitorCity);
+        $rotationContext = [
+            'scope' => 'listing.category_location',
+            'category_slug' => $resolvedCategorySlug,
+            'location_slug' => $locationSlug,
+        ];
+
+        $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
         $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
         $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
             $img = $ad['images'][0] ?? null;
@@ -425,7 +450,7 @@ class AdListingController extends Controller
                 'link' => route('ad.details', ['slug' => $ad['slug']]),
             ];
         })->values()->toArray();
-        $packageAdsRaw = $this->adService->loadPackageAdsForCategory($resolvedCategorySlug, $visitorCity);
+        $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
         $packageAds = [
             'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
                 return [
@@ -499,6 +524,19 @@ class AdListingController extends Controller
         $carCompanies = $filterData['carCompanies'] ?? [];
         $initialFilters = $this->getInitialFiltersForView();
 
+        $this->logListingDataset(
+            context: [
+                'scope' => 'listing.category_location',
+                'slug' => $resolvedCategorySlug,
+                'category_slug' => $resolvedCategorySlug,
+                'location_slug' => $locationSlug,
+                'query' => request()->query(),
+            ],
+            spotlightAds: $spotlightAds,
+            packageAds: $packageAds,
+            formattedAds: $formattedAds
+        );
+
         return Inertia::render('web/AdsList', [
             'slug' => $resolvedCategorySlug,
             'category' => [
@@ -527,6 +565,71 @@ class AdListingController extends Controller
             'carCompanies' => $carCompanies,
             'initialFilters' => $initialFilters,
         ]);
+    }
+
+    /**
+     * Write detailed listing payload logs for rotation verification.
+     *
+     * @param  array<string, mixed>  $context
+     * @param  array<int, array<string, mixed>>  $spotlightAds
+     * @param  array<string, mixed>  $packageAds
+     * @param  array<int, array<string, mixed>>  $formattedAds
+     */
+    private function logListingDataset(array $context, array $spotlightAds, array $packageAds, array $formattedAds): void
+    {
+        $sessionId = request()->hasSession() ? request()->session()->getId() : null;
+        $userId = request()->user()?->id;
+
+        $packageGroups = collect($packageAds['groups'] ?? [])->map(function ($group) {
+            $ads = collect($group['ads'] ?? []);
+
+            return [
+                'key' => $group['key'] ?? null,
+                'package' => $group['package'] ?? null,
+                'ad_ids' => $ads->pluck('id')->values()->all(),
+                'ads' => $ads->map(fn ($ad) => [
+                    'id' => $ad['id'] ?? null,
+                    'title' => $ad['title'] ?? null,
+                    'simple_packages' => $ad['simple_packages'] ?? [],
+                ])->values()->all(),
+            ];
+        })->values()->all();
+
+        $normalAds = collect($formattedAds)->map(fn ($ad) => [
+            'id' => $ad['id'] ?? null,
+            'title' => $ad['title'] ?? null,
+            'simple_packages' => $ad['simple_packages'] ?? [],
+        ])->values()->all();
+
+        $groupsByKey = collect($packageGroups)->keyBy('key');
+
+        $payload = [
+            'session_id' => $sessionId,
+            'user_id' => $userId,
+            'context' => $context,
+            'spot_light' => [
+                'ids' => collect($spotlightAds)->pluck('id')->values()->all(),
+                'ads' => $spotlightAds,
+            ],
+            'top_ads' => [
+                'ids' => $groupsByKey->get('top-ad')['ad_ids'] ?? [],
+                'ads' => $groupsByKey->get('top-ad')['ads'] ?? [],
+            ],
+            'gallery_ads' => [
+                'ids' => $groupsByKey->get('gallery-ad')['ad_ids'] ?? [],
+                'ads' => $groupsByKey->get('gallery-ad')['ads'] ?? [],
+            ],
+            'premium_ads' => [
+                'ids' => $groupsByKey->get('premium-ad')['ad_ids'] ?? [],
+                'ads' => $groupsByKey->get('premium-ad')['ads'] ?? [],
+            ],
+            'normal_ads' => [
+                'ids' => collect($formattedAds)->pluck('id')->values()->all(),
+                'ads' => $normalAds,
+            ],
+        ];
+
+        $this->adService->writePackagesListingLog($payload);
     }
 }
 

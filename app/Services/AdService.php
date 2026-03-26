@@ -12,11 +12,48 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AdService
 {
+    /**
+     * Write pretty JSON listing logs with daily header into a separate file.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public function writePackagesListingLog(array $payload): void
+    {
+        $logPath = storage_path('logs/pacakages_ads_isitin.log');
+        $logDir = dirname($logPath);
+        $dateHeader = '------------- ' . now()->format('d-m-Y') . '----------------------';
+
+        if (! File::exists($logDir)) {
+            File::makeDirectory($logDir, 0775, true);
+        }
+
+        $existing = File::exists($logPath) ? File::get($logPath) : '';
+
+        if (! str_contains($existing, $dateHeader)) {
+            File::append($logPath, PHP_EOL . $dateHeader . PHP_EOL);
+        }
+
+        $entry = [
+            'logged_at' => now()->toDateTimeString(),
+            ...$payload,
+        ];
+
+        File::append(
+            $logPath,
+            json_encode($entry, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL . PHP_EOL
+        );
+
+        if (File::exists($logPath)) {
+            @chmod($logPath, 0664);
+        }
+    }
+
     /**
      * Format a single ad for frontend display.
      */
@@ -615,6 +652,17 @@ class AdService
      */
     public function loadSpotlightAdsForCategory(string $categorySlug, ?string $visitorCity = null): \Illuminate\Support\Collection
     {
+        return $this->loadSpotlightAdsForCategoryWithContext($categorySlug, $visitorCity, []);
+    }
+
+    /**
+     * Load spotlight ads for a category with optional rotation context.
+     */
+    public function loadSpotlightAdsForCategoryWithContext(
+        string $categorySlug,
+        ?string $visitorCity = null,
+        array $rotationContext = []
+    ): \Illuminate\Support\Collection {
         $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
         if ($categoryIds->isEmpty()) {
             return collect([]);
@@ -637,7 +685,7 @@ class AdService
         $allAds = collect([]);
         foreach ($spotlightPackages as $package) {
             $limit = (int) $package->number_of_item_display;
-            $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity);
+            $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity, $rotationContext);
             $allAds = $allAds->merge($ads);
         }
 
@@ -651,6 +699,18 @@ class AdService
      * Only includes packages that have number_of_item_display > 0.
      */
     public function loadPackageAdsForCategory(string $categorySlug, ?string $visitorCity = null): array
+    {
+        return $this->loadPackageAdsForCategoryWithContext($categorySlug, $visitorCity, []);
+    }
+
+    /**
+     * Load package ads for a category with optional rotation context.
+     */
+    public function loadPackageAdsForCategoryWithContext(
+        string $categorySlug,
+        ?string $visitorCity = null,
+        array $rotationContext = []
+    ): array
     {
         $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
         if ($categoryIds->isEmpty()) {
@@ -673,7 +733,7 @@ class AdService
         $groups = [];
         foreach ($packages as $package) {
             $limit = (int) $package->number_of_item_display;
-            $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity);
+            $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity, $rotationContext);
             $groups[] = [
                 'key' => $package->slug,
                 'package' => ['id' => $package->id, 'title' => $package->title, 'slug' => $package->slug],
@@ -691,8 +751,48 @@ class AdService
         \Illuminate\Support\Collection $categoryIds,
         int $packageId,
         int $limit,
-        ?string $visitorCity
+        ?string $visitorCity,
+        array $rotationContext = []
     ): \Illuminate\Support\Collection {
+        if ($limit <= 0) {
+            return collect([]);
+        }
+
+        $normalizedCity = $visitorCity !== null && trim($visitorCity) !== '' ? strtolower(trim($visitorCity)) : null;
+        $candidateIdsQuery = Ad::query()
+            ->join('ad_package', 'ad_package.ad_id', '=', 'ads.id')
+            ->whereIn('ads.category_id', $categoryIds)
+            ->where('ads.status', 'active')
+            ->where('ad_package.package_id', $packageId)
+            ->where(function ($eq) {
+                $eq->whereNull('ad_package.expires_at')
+                    ->orWhere('ad_package.expires_at', '>', now());
+            });
+
+        if ($normalizedCity !== null) {
+            $candidateIdsQuery->whereRaw('LOWER(TRIM(ads.city)) = ?', [$normalizedCity]);
+        }
+
+        $candidateIds = $candidateIdsQuery
+            ->select('ads.id')
+            ->selectRaw('MIN(ad_package.id) as first_pivot_id')
+            ->groupBy('ads.id')
+            ->orderBy('first_pivot_id', 'asc')
+            ->orderBy('ads.id', 'asc')
+            ->pluck('ads.id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->toArray();
+
+        if ($candidateIds === []) {
+            return collect([]);
+        }
+
+        $sessionKey = $this->buildPackageRotationSessionKey($packageId, $rotationContext);
+        $offset = $this->getPackageRotationOffset($sessionKey, count($candidateIds));
+        $selectedIds = $this->takeCircularIds($candidateIds, $offset, $limit);
+        $this->setPackageRotationOffset($sessionKey, ($offset + $limit) % count($candidateIds));
+
         $userId = Auth::id();
         $with = [
             'images' => fn ($q) => $q->orderBy('is_primary', 'desc')->orderBy('sort_order', 'asc'),
@@ -703,20 +803,78 @@ class AdService
         if ($userId) {
             $with['wishlistedBy'] = fn ($q) => $q->where('user_id', $userId);
         }
-        $query = Ad::with($with)
-            ->whereIn('category_id', $categoryIds)
-            ->where('status', 'active')
-            ->whereHas('packages', function ($q) use ($packageId) {
-                $q->where('packages.id', $packageId)
-                    ->where(function ($eq) {
-                        $eq->whereNull('ad_package.expires_at')
-                            ->orWhere('ad_package.expires_at', '>', now());
-                    });
-            })
-            ->orderBy('created_at', 'desc')
-            ->limit($limit);
 
-        return $query->get();
+        $ads = Ad::with($with)
+            ->whereIn('id', $selectedIds)
+            ->get();
+
+        $positionById = array_flip($selectedIds);
+
+        return $ads
+            ->sortBy(fn (Ad $ad) => $positionById[$ad->id] ?? PHP_INT_MAX)
+            ->values();
+    }
+
+    /**
+     * Build a deterministic session key for rotating package ads.
+     */
+    protected function buildPackageRotationSessionKey(int $packageId, array $rotationContext = []): string
+    {
+        ksort($rotationContext);
+        $contextHash = md5(json_encode($rotationContext));
+
+        return sprintf('ad_package_rotation.%d.%s', $packageId, $contextHash);
+    }
+
+    /**
+     * Get a valid offset from session for a candidate pool size.
+     */
+    protected function getPackageRotationOffset(string $sessionKey, int $poolSize): int
+    {
+        if ($poolSize <= 0 || ! request()->hasSession()) {
+            return 0;
+        }
+
+        $offset = (int) request()->session()->get($sessionKey, 0);
+
+        return $offset % $poolSize;
+    }
+
+    /**
+     * Persist next offset to session.
+     */
+    protected function setPackageRotationOffset(string $sessionKey, int $nextOffset): void
+    {
+        if (! request()->hasSession()) {
+            return;
+        }
+
+        request()->session()->put($sessionKey, max(0, $nextOffset));
+    }
+
+    /**
+     * Take a circular window of IDs from an ordered list.
+     *
+     * @param  array<int, int>  $orderedIds
+     * @return array<int, int>
+     */
+    protected function takeCircularIds(array $orderedIds, int $offset, int $limit): array
+    {
+        $total = count($orderedIds);
+        if ($total === 0 || $limit <= 0) {
+            return [];
+        }
+
+        $start = $offset % $total;
+        $take = min($limit, $total);
+        $result = [];
+
+        for ($i = 0; $i < $take; $i++) {
+            $index = ($start + $i) % $total;
+            $result[] = $orderedIds[$index];
+        }
+
+        return $result;
     }
 
     /**
