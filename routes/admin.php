@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\AdminBlacklistController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminPackageController;
+use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
 use App\Http\Controllers\Admin\CarModelController;
@@ -269,6 +270,12 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::put('/settings/email', [AdminSettingsController::class, 'updateEmail'])->name('settings.update-email');
     Route::put('/settings/payment-methods', [AdminSettingsController::class, 'updatePaymentMethods'])->name('settings.update-payment-methods');
     Route::post('/settings/clear-cache', [AdminSettingsController::class, 'clearCache'])->name('settings.clear-cache');
+
+    // Admin profile
+    Route::get('/profile/edit', [AdminProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/edit', [AdminProfileController::class, 'update'])->name('profile.update');
+    Route::get('/account-settings', [AdminProfileController::class, 'accountSettings'])->name('account-settings');
+    Route::post('/account-settings/password', [AdminProfileController::class, 'updatePassword'])->name('account-settings.password');
 
     // Redirect Links (Settings module)
     Route::get('/settings/redirect-links', [AdminRedirectLinkController::class, 'index'])->name('settings.redirect-links.index');

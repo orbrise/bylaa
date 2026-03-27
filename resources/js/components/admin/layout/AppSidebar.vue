@@ -1,7 +1,7 @@
 <template>
   <aside
     :class="[
-      'fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-99999 border-r border-gray-200',
+      'fixed mt-16 flex flex-col lg:mt-0 top-0 px-3 left-0 bg-white text-gray-900 h-screen transition-all duration-300 ease-in-out z-99999 border-r border-gray-100 shadow-[0_4px_28px_rgba(16,24,40,0.05)]',
       {
         'lg:w-[290px]': isExpanded || isMobileOpen || isHovered,
         'lg:w-[70px]': !isExpanded && !isHovered,
@@ -15,7 +15,7 @@
   >
     <div
       :class="[
-        'pb-2 pt-4 flex shrink-0 justify-start',
+        'pb-4 pt-5 mb-1 px-1 flex shrink-0 justify-start border-b border-gray-100',
       ]"
     >
       <Link :href="route('admin.dashboard')">
@@ -45,14 +45,14 @@
       </Link>
     </div>
     <div
-      class="flex flex-col flex-1 overflow-y-auto duration-300 ease-linear no-scrollbar min-h-0"
+      class="flex flex-col flex-1 overflow-y-auto duration-300 ease-linear no-scrollbar min-h-0 pt-2"
     >
-      <nav class="mb-6">
-        <div class="flex flex-col gap-1 ">
+      <nav class="mb-5 px-1">
+        <div class="flex flex-col gap-4">
           <div v-for="(menuGroup, groupIndex) in menuGroups" :key="groupIndex">
             <h2
               :class="[
-                'mb-4 text-xs uppercase flex leading-[20px] text-gray-400',
+                'mb-2.5 px-2 text-[11px] font-semibold uppercase tracking-[0.08em] flex leading-[16px] text-gray-400',
                 !isExpanded && !isHovered
                   ? 'lg:justify-center'
                   : 'justify-start',
@@ -63,24 +63,25 @@
               </template>
               <HorizontalDots v-else />
             </h2>
-            <ul class="flex flex-col gap-3">
+            <ul class="flex flex-col gap-1.5">
               <li v-for="(item, index) in menuGroup.items" :key="item.name">
                 <button
                   v-if="item.subItems"
                   @click="toggleSubmenu(groupIndex, index)"
                   :class="[
-                    'menu-item group w-full flex items-center gap-1.5 text-black-light py-1',
+                    'menu-item group w-full flex items-center gap-2.5 text-black-light h-9 px-2.5 transition-colors duration-200',
                     {
                       'menu-item-active': isSubmenuOpen(groupIndex, index),
                       'menu-item-inactive': !isSubmenuOpen(groupIndex, index),
                     },
                     !isExpanded && !isHovered
-                      ? 'lg:justify-center'
+                      ? 'lg:justify-center lg:px-0'
                       : 'lg:justify-start',
                   ]"
                 >
                   <span
                     :class="[
+                      'flex items-center justify-center w-5 h-5 shrink-0',
                       isSubmenuOpen(groupIndex, index)
                         ? 'menu-item-icon-active'
                         : 'menu-item-icon-inactive',
@@ -90,13 +91,13 @@
                   </span>
                   <span
                     v-if="isExpanded || isHovered || isMobileOpen"
-                    class="menu-item-text"
+                    class="menu-item-text truncate font-medium"
                     >{{ item.name }}</span
                   >
                   <ChevronDownIcon
                     v-if="isExpanded || isHovered || isMobileOpen"
                     :class="[
-                      'ml-auto w-5 h-4 transition-transform duration-200',
+                      'ml-auto w-4 h-4 transition-transform duration-200',
                       {
                         'rotate-180 text-brand-500': isSubmenuOpen(
                           groupIndex,
@@ -110,19 +111,19 @@
                   v-else-if="item.route"
                   :href="route(item.route)"
                   :class="[
-                    'menu-item group flex items-center gap-1.5 text-black-light py-1  ',
+                    'menu-item group flex items-center gap-2.5 text-black-light h-9 px-2.5 transition-colors duration-200',
                     {
                       'menu-item-active': isActive(item.route),
                       'menu-item-inactive': !isActive(item.route),
                     },
                     !isExpanded && !isHovered
-                      ? 'lg:justify-center'
+                      ? 'lg:justify-center lg:px-0'
                       : 'lg:justify-start',
                   ]"
                 >
                   <span
                     :class="[
-                        '',
+                      'flex items-center justify-center w-5 h-5 shrink-0',
                       isActive(item.route)
                         ? 'menu-item-icon-active'
                         : 'menu-item-icon-inactive',
@@ -132,7 +133,7 @@
                   </span>
                   <span
                     v-if="isExpanded || isHovered || isMobileOpen"
-                    class="menu-item-text"
+                    class="menu-item-text truncate font-medium"
                     >{{ item.name }}</span
                   >
                 </Link>
@@ -148,14 +149,14 @@
                       (isExpanded || isHovered || isMobileOpen)
                     "
                   >
-                    <ul class="mt-2 space-y-1 ml-9">
+                    <ul class="mt-1.5 space-y-1 ml-5 pl-3 border-l border-gray-200/90">
                       <template v-for="subItem in item.subItems" :key="subItem.name">
                         <template v-if="subItem.subItems">
                           <li class="mt-2">
                             <button
                               type="button"
                               @click="toggleNestedSubmenu(getNestedSubmenuKey(groupIndex, index, subItem.name))"
-                              class="menu-dropdown-item w-full flex items-center gap-1.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300 cursor-pointer py-1"
+                              class="menu-dropdown-item w-full flex items-center gap-1.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-[0.08em] hover:text-gray-700 cursor-pointer py-1"
                             >
                               {{ subItem.name }}
                               <ChevronDownIcon
@@ -177,7 +178,7 @@
                               leave-from-class="opacity-100 max-h-[500px]"
                               leave-to-class="opacity-0 max-h-0 overflow-hidden"
                             >
-                              <ul v-if="isNestedSubmenuOpen(groupIndex, index, subItem)" class="ml-4 mt-1 space-y-1">
+                              <ul v-if="isNestedSubmenuOpen(groupIndex, index, subItem)" class="ml-3 mt-1 space-y-1">
                                 <li v-for="nested in subItem.subItems" :key="nested.name">
                             <Link
                               :href="getSubItemHref(nested)"
@@ -272,10 +273,13 @@
                 </transition>
               </li>
             </ul>
+            <div v-if="groupIndex < menuGroups.length - 1" class="h-px bg-gray-100 my-2 mx-2"></div>
           </div>
         </div>
       </nav>
-      <SidebarWidget v-if="isExpanded || isHovered || isMobileOpen" />
+      <div class="mt-auto pb-4">
+        <SidebarWidget v-if="isExpanded || isHovered || isMobileOpen" />
+      </div>
     </div>
   </aside>
 </template>
@@ -297,6 +301,7 @@ import {
   TableIcon,
   ListIcon,
   PlugInIcon,
+  SettingsIcon,
   LocationIcon,
   CreditCardIcon,
   BellIcon,
@@ -356,7 +361,7 @@ const menuGroups = [
         ],
       },
       {
-        icon: UserCircleIcon,
+        icon: ChatIcon,
         name: "Customers",
         subItems: [
           { name: "Customers", route: "admin.customers.index", pro: false },
@@ -381,7 +386,7 @@ const menuGroups = [
         ],
       },
       {
-        icon: TableIcon,
+        icon: BoxCubeIcon,
         name: "Ads",
         subItems: [
           { name: "Ads", route: "admin.ads.index", pro: false },
@@ -389,7 +394,7 @@ const menuGroups = [
         ],
       },
       {
-        icon: TableIcon,
+        icon: CreditCardIcon,
         name: "Orders",
         route: "admin.orders.index",
       },
@@ -399,7 +404,7 @@ const menuGroups = [
         route: "admin.pages.index",
       },
       {
-        icon: DocsIcon,
+        icon: TableIcon,
         name: "Content",
         route: "admin.content.default",
       },
@@ -409,7 +414,7 @@ const menuGroups = [
         route: "admin.notifications.index",
       },
       {
-        icon: PlugInIcon,
+        icon: SettingsIcon,
         name: "Settings",
         subItems: [
           { name: "Settings", route: "admin.settings.index", pro: false },

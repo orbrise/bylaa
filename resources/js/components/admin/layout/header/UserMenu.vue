@@ -5,11 +5,11 @@
       class="flex items-center text-gray-700 dark:text-gray-400"
       @click.prevent="toggleDropdown"
     >
-      <span class="mr-3 overflow-hidden rounded-full h-8 w-8">
-        <img src="/assets/admin/images/user/owner.jpg" alt="User" />
+      <span class="mr-3 overflow-hidden rounded-full h-8 w-8 border border-gray-200">
+        <img :src="adminImage" alt="Admin avatar" class="h-full w-full object-cover" />
       </span>
 
-      <span class="block mr-1 font-medium text-theme-sm">Musharof </span>
+      <span class="block mr-1 font-medium text-theme-sm">{{ admin?.name || 'Admin' }}</span>
 
       <ChevronDownIcon :class="{ 'rotate-180': dropdownOpen }" />
     </button>
@@ -22,22 +22,22 @@
         class="fixed flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark z-[100000]"
         :style="dropdownStyle"
       >
-      <div>
+      <div class="px-1">
         <span class="block font-medium text-black-light text-theme-sm dark:text-gray-400">
-          Musharof Chowdhury
+          {{ admin?.name || 'Admin' }}
         </span>
         <span class=" block text-theme-xs text-gray-500 dark:text-gray-400">
-          randomuser@pimjo.com
+          {{ admin?.email || 'admin@example.com' }}
         </span>
       </div>
 
       <ul class="flex flex-col gap-1 pt-4 pb-3 border-b border-gray-200 dark:border-gray-800">
-        <li v-for="item in menuItems" :key="item.href">
+        <li v-for="item in menuItems" :key="item.text">
           <Link
-            :href="item.href"
-            class="flex items-center gap-1.5  py-1  text-black-light rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+            :href="item.to"
+            class="flex items-center gap-1.5 px-2 py-1.5 text-black-light rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+            @click="closeDropdown"
           >
-            <!-- SVG icon would go here -->
             <component
               :is="item.icon"
               class="text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
@@ -47,10 +47,10 @@
         </li>
       </ul>
       <Link
-        href="/admin/logout"
+        :href="route('admin.logout')"
         method="post"
         @click="signOut"
-        class="flex items-center gap-1 px-1 py-2 mt-3  text-black-light rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+        class="flex items-center gap-1 px-2 py-2 mt-3 text-black-light rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
       >
         <LogoutIcon
           class="text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
@@ -64,14 +64,20 @@
 </template>
 
 <script setup>
-import { UserCircleIcon, ChevronDownIcon, LogoutIcon, SettingsIcon, InfoCircleIcon } from '@/icons'
-import { Link } from '@inertiajs/vue3'
+import { UserCircleIcon, ChevronDownIcon, LogoutIcon, SettingsIcon } from '@/icons'
+import { Link, usePage } from '@inertiajs/vue3'
 import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
+import { useRoute } from '@/composables/useRoute'
 
 const dropdownOpen = ref(false)
 const dropdownRef = ref(null)
 const buttonRef = ref(null)
 const dropdownElementRef = ref(null)
+const page = usePage()
+const { route } = useRoute()
+
+const admin = computed(() => page.props?.auth?.admin || null)
+const adminImage = computed(() => admin.value?.profile_image_url || '/assets/admin/images/user/owner.jpg')
 
 const dropdownStyle = computed(() => {
   if (!buttonRef.value || !dropdownOpen.value) return {}
@@ -104,9 +110,8 @@ onUnmounted(() => {
 })
 
 const menuItems = [
-  { href: '/profile', icon: UserCircleIcon, text: 'Edit profile' },
-  { href: '/chat', icon: SettingsIcon, text: 'Account settings' },
-  { href: '/profile', icon: InfoCircleIcon, text: 'Support' },
+  { to: route('admin.profile.edit'), icon: UserCircleIcon, text: 'Edit profile' },
+  { to: route('admin.account-settings'), icon: SettingsIcon, text: 'Account settings' },
 ]
 
 const toggleDropdown = async () => {

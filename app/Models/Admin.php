@@ -27,8 +27,11 @@ class Admin extends Authenticatable
         'name',
         'email',
         'password',
+        'profile_image',
         'is_active',
     ];
+
+    protected $appends = ['profile_image_url'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -52,6 +55,15 @@ class Admin extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function getProfileImageUrlAttribute(): ?string
+    {
+        if (empty($this->profile_image)) {
+            return null;
+        }
+        $version = $this->updated_at?->timestamp ?? time();
+        return asset('storage/' . $this->profile_image) . '?v=' . $version;
     }
 
     /**

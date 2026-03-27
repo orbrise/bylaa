@@ -148,24 +148,35 @@ const handleImageError = (e: Event) => {
                 </svg>
                 <h2 class="text-normal text-black-dark">{{ title }}</h2>
             </div>
+            <div class="flex items-center gap-3">
+                <Link href="/ads" class="text-blue text-xsmall font-medium tracking-wide">
+                    View all
+                </Link>
+            </div>
         </div>
 
         <!-- Swipeable Slider Container -->
         <div
             v-if="allAds.length > 0"
             ref="sliderRef"
-            class="relative overflow-hidden pr-8"
+            class="relative overflow-hidden pr-14"
             @touchstart="handleTouchStart"
             @touchmove="handleTouchMove"
             @touchend="handleTouchEnd"
         >
-            <Link
-                href="/ads"
-                class="absolute right-1 top-1/2 -translate-y-1/2 z-10 text-blue text-xsmall font-medium tracking-wide"
+            <button
+                v-if="allAds.length > ADS_PER_PAGE"
+                type="button"
+                :disabled="!hasMore"
+                class="absolute right-1 top-1/2 -translate-y-1/2 z-20 h-26 w-9 rounded-lg border text-[10px] font-medium shadow-sm transition-all duration-150"
+                :class="hasMore
+                    ? 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:scale-[0.98]'
+                    : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'"
                 style="writing-mode: vertical-rl; text-orientation: mixed;"
+                @click="loadMore"
             >
-                View all
-            </Link>
+                {{ hasMore ? 'Load more' : 'All loaded' }}
+            </button>
             <!-- Slider Track -->
             <div
                 class="flex transition-transform duration-300 ease-out"
@@ -238,21 +249,6 @@ const handleImageError = (e: Event) => {
                     </Link>
                 </div>
             </div>
-
-            <!-- Load more button -->
-            <button
-                v-if="hasMore"
-                type="button"
-                class="w-full mt-4 py-2.5 rounded-md border border-gray-300 bg-white text-small text-gray-700 flex flex-col items-center justify-center gap-0.5"
-                @click="loadMore"
-            >
-                <span class="inline-flex flex-col items-center justify-center leading-none text-gray-400 text-[12px]" aria-hidden="true">
-                    <span class="block h-1">•</span>
-                    <span class="block h-1">•</span>
-                    <span class="block h-1">•</span>
-                </span>
-                Load more
-            </button>
 
             <!-- Pagination Dots (only show if more than 1 slide) -->
             <div v-if="slidesCount > 1" class="flex justify-center gap-2 mt-4">

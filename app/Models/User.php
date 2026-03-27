@@ -60,7 +60,8 @@ class User extends Authenticatable
         if (empty($this->profile_image)) {
             return null;
         }
-        return asset('storage/' . $this->profile_image);
+        $version = $this->updated_at?->timestamp ?? time();
+        return asset('storage/' . $this->profile_image) . '?v=' . $version;
     }
 
     /**

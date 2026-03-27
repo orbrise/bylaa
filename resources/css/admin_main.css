@@ -234,11 +234,11 @@
 }
 
 @utility menu-item {
-  @apply relative flex items-center w-full rounded-lg text-theme-sm;
+  @apply relative flex items-center w-full rounded-xl text-theme-sm tracking-[0.01em] transition-all duration-200;
 }
 
 @utility menu-item-active {
-  @apply bg-brand-50 text-brand-500 py-1;
+  @apply bg-brand-100/90 text-brand-700 font-semibold shadow-[inset_3px_0_0_0_#465fff,inset_0_0_0_1px_rgba(70,95,255,0.18)] -translate-y-[0.5px];
 
   .dark & {
     @apply bg-brand-500/[0.12] text-brand-400;
@@ -246,14 +246,14 @@
 }
 
 @utility menu-item-inactive {
-  @apply text-gray-700;
+  @apply text-gray-600 font-medium;
 
   &:hover {
-    @apply bg-gray-100;
+    @apply bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_rgba(70,95,255,0.1)];
   }
 
   .group:hover & {
-    @apply text-gray-700;
+    @apply text-brand-700;
   }
 
   .dark & {
@@ -278,7 +278,7 @@
 }
 
 @utility menu-item-icon-active {
-  @apply text-brand-500;
+  @apply text-brand-700 scale-105;
 
   .dark & {
     @apply text-brand-400;
@@ -286,10 +286,10 @@
 }
 
 @utility menu-item-icon-inactive {
-  @apply text-gray-500;
+  @apply text-gray-400 transition-all duration-200;
 
   .group:hover & {
-    @apply text-gray-700;
+    @apply text-brand-600 scale-105;
   }
 
   .dark & {
@@ -330,12 +330,12 @@
 }
 
 @utility menu-dropdown-item {
-  @apply relative flex items-center gap-3 rounded-lg text-theme-sm;
+  @apply relative flex items-center gap-3 rounded-lg text-theme-sm leading-5 transition-all duration-200;
 }
 
 @utility menu-dropdown-item-active {
-  padding: 5px 10px;
-  @apply bg-brand-50 text-brand-500 py-1;
+  padding: 6px 10px;
+  @apply bg-brand-100/90 text-brand-700 font-semibold shadow-[inset_2px_0_0_0_#465fff,inset_0_0_0_1px_rgba(70,95,255,0.15)] -translate-y-[0.5px];
 
   .dark & {
     @apply bg-brand-500/[0.12] text-brand-400;
@@ -343,11 +343,11 @@
 }
 
 @utility menu-dropdown-item-inactive {
-  padding: 5px 10px;
-  @apply text-gray-600 font-normal py-1;
+  padding: 6px 10px;
+  @apply text-gray-500 font-medium py-1;
 
   &:hover {
-    @apply bg-gray-100;
+    @apply bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_rgba(70,95,255,0.1)];
   }
 
   .dark & {
@@ -360,7 +360,7 @@
 }
 
 @utility menu-dropdown-badge {
-  @apply block rounded-full px-2.5 py-0.5 text-xs font-medium uppercase text-brand-500;
+  @apply block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700;
 
   .dark & {
     @apply text-brand-400;
@@ -368,7 +368,7 @@
 }
 
 @utility menu-dropdown-badge-active {
-  @apply bg-brand-100;
+  @apply bg-brand-100 text-brand-700;
 
   .dark & {
     @apply bg-brand-500/20;
@@ -376,7 +376,7 @@
 }
 
 @utility menu-dropdown-badge-inactive {
-  @apply bg-brand-50;
+  @apply bg-brand-50/90 text-brand-600;
 
   .group:hover & {
     @apply bg-brand-100;

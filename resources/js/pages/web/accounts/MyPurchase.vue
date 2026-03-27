@@ -88,39 +88,68 @@ const getDateLabel = (date: string | null): string => {
                         </p>
                     </div>
 
-                    <div v-if="rows.length > 0" class="rounded-lg border border-gray-200 bg-white overflow-x-auto">
-                        <table class="w-full min-w-[760px]">
-                            <thead class="bg-gray-50 border-b border-gray-200">
-                                <tr class="text-left text-xs uppercase tracking-wide text-gray-500">
-                                    <th class="px-4 py-3">Type</th>
-                                    <th class="px-4 py-3">Total</th>
-                                    <th class="px-4 py-3">Order</th>
-                                    <th class="px-4 py-3">Payment</th>
-                                    <th class="px-4 py-3">Method</th>
-                                    <th class="px-4 py-3">Date</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                <tr v-for="purchase in rows" :key="purchase.id" class="text-sm text-gray-700">
-                                    <td class="px-4 py-3 font-medium text-blue-900">{{ purchase.type }}</td>
-                                    <td class="px-4 py-3 font-semibold text-black-light">
-                                        {{ formatCurrency(purchase.total, purchase.currency || defaultCurrency) }}
-                                    </td>
-                                    <td class="px-4 py-3">
+                    <div v-if="rows.length > 0" class="rounded-lg border border-gray-200 bg-white">
+                        <div class="md:hidden divide-y divide-gray-100">
+                            <div v-for="purchase in rows" :key="purchase.id" class="p-3 text-sm text-gray-700">
+                                <div class="grid grid-cols-2 gap-y-2 gap-x-3">
+                                    <span class="text-gray-500">Order</span>
+                                    <span class="justify-self-end">
                                         <span class="inline-flex px-2 py-1 rounded-md text-xs font-medium bg-green-100 text-green-700">
                                             {{ getOrderStatus(purchase.order_status) }}
                                         </span>
-                                    </td>
-                                    <td class="px-4 py-3">
+                                    </span>
+
+                                    <span class="text-gray-500">Payment</span>
+                                    <span class="justify-self-end">
                                         <span class="inline-flex px-2 py-1 rounded-md text-xs font-medium bg-green-100 text-green-700">
                                             {{ getPaymentStatus(purchase.payment_status) }}
                                         </span>
-                                    </td>
-                                    <td class="px-4 py-3">{{ getMethod(purchase.payment_method) }}</td>
-                                    <td class="px-4 py-3">{{ getDateLabel(purchase.created_at) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                    </span>
+
+                                    <span class="text-gray-500">Method</span>
+                                    <span class="justify-self-end font-medium text-black-light">{{ getMethod(purchase.payment_method) }}</span>
+
+                                    <span class="text-gray-500">Date</span>
+                                    <span class="justify-self-end whitespace-nowrap">{{ getDateLabel(purchase.created_at) }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full min-w-[760px]">
+                                <thead class="bg-gray-50 border-b border-gray-200">
+                                    <tr class="text-left text-xs uppercase tracking-wide text-gray-500">
+                                        <th class="px-4 py-3">Type</th>
+                                        <th class="px-4 py-3">Total</th>
+                                        <th class="px-4 py-3">Order</th>
+                                        <th class="px-4 py-3">Payment</th>
+                                        <th class="px-4 py-3">Method</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr v-for="purchase in rows" :key="purchase.id" class="text-sm text-gray-700">
+                                        <td class="px-4 py-3 font-medium text-blue-900">{{ purchase.type }}</td>
+                                        <td class="px-4 py-3 font-semibold text-black-light">
+                                            {{ formatCurrency(purchase.total, purchase.currency || defaultCurrency) }}
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="inline-flex px-2 py-1 rounded-md text-xs font-medium bg-green-100 text-green-700">
+                                                {{ getOrderStatus(purchase.order_status) }}
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <span class="inline-flex px-2 py-1 rounded-md text-xs font-medium bg-green-100 text-green-700">
+                                                {{ getPaymentStatus(purchase.payment_status) }}
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-3 whitespace-nowrap">{{ getMethod(purchase.payment_method) }}</td>
+                                        <td class="px-4 py-3 whitespace-nowrap">{{ getDateLabel(purchase.created_at) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
                         <div v-if="(props.purchases?.links?.length ?? 0) > 3"
                             class="px-4 py-3 border-t border-gray-200 flex items-center justify-between gap-3">
                             <p class="text-sm text-gray-500">
