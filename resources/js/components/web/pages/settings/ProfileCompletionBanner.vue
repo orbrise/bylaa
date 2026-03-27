@@ -35,7 +35,7 @@ const goToNextStep = () => {
 </script>
 
 <template>
-    <div v-if="showBanner" class=" bg-linear-to-r from-orange-50 to-orange-100  border-orange-500 rounded-sm px-4 ">
+    <div v-if="showBanner" class=" bg-linear-to-r from-orange-50 to-orange-100  border-orange-500 rounded-sm px-4 relative left-1/2 -translate-x-1/2 w-screen max-w-[100vw] shrink-0 ">
         <div class="flex justify-center items-start gap-2 ">
             <div class="flex items-center gap-2  mb-2">
                 <div class="flex items-center gap-1">
