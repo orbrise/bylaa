@@ -561,7 +561,7 @@ function updateLocationPanelPosition() {
             <Teleport to="body">
                 <Transition name="dropdown">
                     <div v-show="showResults"
-                        class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh]  overflow-y-auto"
+                        class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh]  overflow-y-auto mt-1.5 "
                         :style="{
                             top: dropdownPosition.top + 'px',
                             left: dropdownPosition.left + 'px',
@@ -601,7 +601,7 @@ function updateLocationPanelPosition() {
             <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Location -->
-            <div ref="locationTriggerRef" class="hidden md:flex md:items-center md:gap-1 relative md:w-[160px] lg:w-[220px]">
+            <div ref="locationTriggerRef" class="hidden md:flex md:items-center md:gap-1 relative md:w-[160px] lg:w-[220px] pe-0.5 ">
                 <button type="button" @click="isLocationPanelOpen = !isLocationPanelOpen"
                     class="flex items-center gap-2 px-2 text-gray-400 transition-colors min-w-0 flex-1">
                     <img :src="asset('web/images/Location.png')" alt="" class="flex-shrink-0 h-3.5 w-3">
@@ -609,9 +609,9 @@ function updateLocationPanelPosition() {
                     }}</span>
                 </button>
                 <button v-if="locationLabel !== 'Location'" type="button" aria-label="Clear location (show all areas)"
-                    class="flex-shrink-0 p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                    class="flex-shrink-0 p-1   rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
                     @click.stop="clearLocation">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-3 h-3 " fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
@@ -619,7 +619,7 @@ function updateLocationPanelPosition() {
                 <Teleport to="body">
                     <Transition name="dropdown">
                         <div v-show="isLocationPanelOpen"
-                            class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[99999] p-3 max-w-[calc(100vw-16px)] md:max-w-none"
+                            class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[99999] mt-1.5 p-3 max-w-[calc(100vw-16px)] md:max-w-none"
                             :style="{
                                 top: locationPanelPosition.top + 'px',
                                 left: locationPanelPosition.left + 'px',

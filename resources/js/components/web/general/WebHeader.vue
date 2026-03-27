@@ -170,7 +170,13 @@ const selectCountry = (country: string) => {
 <template>
     <header class="sticky top-0 z-[1000] bg-white">
         <!-- Top Header Bar -->
-        <div class="container mx-auto myboxpd py-2 md:border-b border-gray-500/20">
+        <div class="relative">
+            <!-- Full-viewport bottom border; content stays in container below (no shift) -->
+            <div
+                class="pointer-events-none absolute bottom-0 left-1/2 z-0 hidden w-screen max-w-[100vw] -translate-x-1/2 border-b border-gray-500/20 md:block"
+                aria-hidden="true"
+            ></div>
+            <div class="container relative z-10 mx-auto myboxpd py-2">
             <!-- Mobile Header (only visible on mobile screens) -->
             <div v-if="!hideMobileHeader" class="md:hidden">
                 <slot name="mobile-header">
@@ -264,6 +270,7 @@ const selectCountry = (country: string) => {
                     </div>
                 </div>
             </div>
+            </div>
         </div>
 
         <!-- Navigation Bar -->
@@ -281,7 +288,7 @@ const selectCountry = (country: string) => {
             leave-to-class="opacity-0 -translate-y-full">
             <div v-show="isSearchBarVisible"
                 :class="{ 'hidden md:block': hideSearchOnMobile }"
-                class="search-bar-container border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-1 md:py-4">
+                class="search-bar-container border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] relative left-1/2 -translate-x-1/2 w-screen max-w-[100vw] shrink-0 py-1 md:py-4">
                 <div class="container mx-auto px-4  lg:px-18">
                     <div class="overflow-hidden transition-all duration-300 ease-in-out" :class="isSearchBarVisible
                         ? 'max-h-[120px] opacity-100'

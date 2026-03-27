@@ -761,7 +761,7 @@ loadConversations();
     <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden bgc-main" :show-navbar="false" :show-search="false" :constrain-viewport="true" :box="!isBelow780">
         <div class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <div
-            class="flex flex-col md:flex-row gap-5 overflow-hidden flex-1 min-h-0 pb-14 md:pb-4 mt-4 md:mb-4"
+            class="flex flex-col md:flex-row gap-5 overflow-hidden flex-1 min-h-0 pb-14 md:pb-4 md:my-4 "
             :class="{ 'min-h-[400px]': !isBelow780 }"
         >
             <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
