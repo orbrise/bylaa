@@ -173,6 +173,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
         <div v-else class="mb-8 px-8 py-12 text-center">
             <p class="text-black-light">No subcategories available.</p>
         </div>
+
     </div>
 
 </template>

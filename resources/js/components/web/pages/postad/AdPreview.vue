@@ -191,7 +191,7 @@ const detailsList = computed(() => {
                     <img
                         :src="image.url"
                         :alt="previewData.title || 'Ad image'"
-                        class="w-full h-full  object-center bg-cover "
+                        class="w-full h-full  object-cover  "
                     />
                 </div>
 

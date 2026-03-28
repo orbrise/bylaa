@@ -106,7 +106,7 @@ const toggleAccordion = (letter: string) => {
 </script>
 
 <template>
-    <div class="rounded-lg bg-white py-4" :class="{ 'px-4': padding }">
+    <div class="rounded-lg bg-white py-4" :class="{ 'px-4': padding   } ">
         <!-- Top Locations -->
         <h2 class="mb-4  flex items-center   gap-2 text-normal xxl:text-large font-medium text-bgc-nav ">
             <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">

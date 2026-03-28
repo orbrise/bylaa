@@ -353,7 +353,7 @@ const getCountryDisplayText = computed(() => {
                     </div>
 
                 </div>
-                <div class="flex justify-center mt-10 mx-auto pb-4 md:pb-0">
+                <div class="flex justify-center mt-10 mx-auto pb-2 md:pb-0">
                     <button @click="handleNext" :disabled="!canProceed || loading"
                         class="px-8 py-3 text-white font-medium rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center flex items-center justify-center gap-2"
                         :class="[
@@ -534,7 +534,7 @@ const getCountryDisplayText = computed(() => {
                 </div>
 
                     <!-- Next Button -->
-                    <div class="mt-9 flex justify-center pb-4 md:pb-0">
+                    <div class="mt-9 flex justify-center  md:pb-0">
                         <button @click="handleNext" :disabled="!canProceed || loading"
                             class="px-10 py-2.5 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center gap-2 min-w-[200px]"
                             :class="[

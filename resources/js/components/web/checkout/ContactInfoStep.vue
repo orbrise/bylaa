@@ -326,7 +326,7 @@ const getCountryDisplayText = computed(() => {
         </div>
 
         <!-- Next Button -->
-        <div class="mt-9 flex justify-center pb-10 md:pb-0 ">
+        <div class="mt-9 flex justify-center  md:pb-0 ">
             <button @click="handleNext" :disabled="!canProceed || loading"
                 class="px-10 py-2 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center min-w-[200px] gap-2"
                 :class="[

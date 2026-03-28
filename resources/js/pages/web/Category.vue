@@ -61,9 +61,7 @@ const categoryColor = computed(() => {
     return props.category?.color || '#1ABCFE';
 });
 
-const layoutMainClass = computed(() => {
-    return props.subcategory_style === 'card' ? 'bgc-main' : 'bgc-white';
-});
+// s
 
 const isRealEstateCategory = computed(() => {
     return props.category?.slug === 'real-estate';
@@ -71,6 +69,11 @@ const isRealEstateCategory = computed(() => {
 
 const isJobsCategory = computed(() => {
     return props.category?.slug === 'jobs';
+});
+
+const hideFloatingBackButtonBg = computed(() => {
+    const slug = props.category?.slug;
+    return slug === 'real-estate' || slug === 'for-sale';
 });
 
 // Page title from database content when available
@@ -93,7 +96,7 @@ const pageTitle = computed(() =>
             <SubcategoryMobileNavbar :current-category-slug="props.category?.slug || ''" />
         </div>
 
-        <div class="container mx-auto md:py-2">
+        <div class="container mx-auto md:pt-2">
 
             <!-- Page Header -->
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
@@ -106,7 +109,7 @@ const pageTitle = computed(() =>
                     :subcategories="subcategories" :category-name="categoryName" />
 
                 <PopularLocationList v-if="isJobsCategory" />
-                <LocationsSection v-if="isRealEstateCategory" :padding="true" />
+                <LocationsSection v-if="isRealEstateCategory " class="border border-gray-lightest" :padding="true"   />
 
                 <!-- Category content (title + description from content table; default when none) -->
                  <div v-if="!isMobile">
@@ -117,12 +120,11 @@ const pageTitle = computed(() =>
                 </div>
 
             <!-- Floating Action Button -->
-            <FloatingActionButtons />
+            <FloatingActionButtons :hide-background="hideFloatingBackButtonBg" />
         </div>
 
     </WebLayout>
 </template>
-
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {

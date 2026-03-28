@@ -17,7 +17,7 @@
             </div>
             <!-- Ad Details -->
             <div class="">
-                <h3 class=" text-nlarge xxl:text-large font-medium text-black-light dark:text-white/90">{{ ad.title }}</h3>
+                <h3 class=" text-normal xxl:text-large font-medium text-black-light dark:text-white/90 line-clamp-1 ">{{ ad.title }}</h3>
                 <!-- <p v-if="ad.category" class="mb-1 text-sm text-gray-600 dark:text-gray-400">{{ ad.category.name }}</p> -->
                 <p v-if="ad.description" class="mb-1 text-small text-gray-normal dark:text-gray-400 line-clamp-2">{{
                     ad.description }}</p>

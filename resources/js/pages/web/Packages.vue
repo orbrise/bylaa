@@ -3,9 +3,9 @@
         <!-- Page Header with Gradient Background -->
         <div class="bg-linear-to-r from-[#0ACF831A] to-[#A259FF1A] py-2">
             <div class="max-w-4xl mx-auto text-center">
-                <h1 class=" text-large font-medium text-black-light ">Upgrade your ad and get up to 10x more views
+                <h1 class=" text-normal xxl:text-large font-medium text-black-light ">Upgrade your ad and get up to 10x more views
                 </h1>
-                <Link :href="route('')" class="text-small text-gray-normal transition-colors inline-block">
+                <Link :href="route('')" class="text-xsmall xxl:text-small text-gray-normal transition-colors inline-block">
                 Receive additional Premium Features <span class="bgc-green font-medium text-white px-0.5">FREE</span>
                 with our
                 special
@@ -67,7 +67,7 @@
                                 <div v-if="pkg.simple_packages && pkg.simple_packages.length > 0" class="space-y-4">
                                     <div v-for="sp in pkg.simple_packages" :key="sp.id" class="flex items-center gap-2">
                                         <!-- Icon Container -->
-                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
+                                        <div class="flex h-7 w-7 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
                                             :style="{ background: getSimplePackageIconBackground(sp) }">
 
                                             <span v-if="isValidSvgIcon(sp.icon)" v-html="processSvgIcon(sp.icon)"

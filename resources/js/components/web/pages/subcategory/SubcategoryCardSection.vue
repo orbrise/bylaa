@@ -50,9 +50,9 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
         <!-- Subcategories Grid - Card Style -->
         <div v-if="subcategories.length > 0" class="mb-8 grid grid-cols-1 gap-6 md:pt-2 sm:grid-cols-2 lg:grid-cols-3  ">
             <div v-for="(subcategory, index) in subcategories" :key="subcategory.id"
-                class="group flex flex-col overflow-hidden rounded-md bg-white s transition-all ">
+                class="group flex flex-col overflow-hidden rounded-md bg-white border border-gray-lightest transition-all ">
                 <!-- Colored Header -->
-                <div class="flex items-center justify-center gap-1 px-4 py-3 text-white" :style="{
+                <div class="flex items-center justify-center gap-1 px-4 py-3  text-white" :style="{
                     backgroundColor: getCardColor(index, subcategory),
                 }">
                     <!-- Icon -->
