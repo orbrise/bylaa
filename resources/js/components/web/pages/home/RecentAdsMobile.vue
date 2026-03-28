@@ -5,6 +5,8 @@ import { computed, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
 
+type CarouselSlot = { type: 'ad'; ad: FormattedAd } | { type: 'load-more' };
+
 interface RecentAdsMobileProps {
     ads: FormattedAd[];
     title?: string;
@@ -18,80 +20,34 @@ const props = withDefaults(defineProps<RecentAdsMobileProps>(), {
 
 const { route } = useRoute();
 
-const ADS_PER_PAGE = 6;
+const INITIAL_VISIBLE = 5;
+const LOAD_MORE_STEP = 5;
 
 // All ads
 const allAds = computed(() => props.ads || []);
 
-// How many ads to show (starts at 5, increases by 5 on Load more)
-const visibleCount = ref(ADS_PER_PAGE);
+// How many ads to show (starts small; +LOAD_MORE_STEP per tap — avoids one click revealing everything)
+const visibleCount = ref(INITIAL_VISIBLE);
 
 // Ads to display (first N ads)
 const visibleAds = computed(() => allAds.value.slice(0, visibleCount.value));
 
-// Whether there are more ads to load
+// Whether there are more ads still hidden (load-more slot only at end of row when true)
 const hasMore = computed(() => visibleCount.value < allAds.value.length);
 
+// All visible ad cards first, then load-more only if more exist to the right (no "All ads" placeholder)
+const carouselSlots = computed<CarouselSlot[]>(() => {
+    const slots: CarouselSlot[] = visibleAds.value.map((ad) => ({ type: 'ad' as const, ad }));
+    if (hasMore.value) {
+        slots.push({ type: 'load-more' });
+    }
+    return slots;
+});
+
 function loadMore() {
-    visibleCount.value = Math.min(visibleCount.value + ADS_PER_PAGE, allAds.value.length);
+    visibleCount.value = Math.min(visibleCount.value + LOAD_MORE_STEP, allAds.value.length);
 }
 
-// Slider state
-const currentIndex = ref(0);
-const touchStartX = ref(0);
-const touchEndX = ref(0);
-const isDragging = ref(false);
-const sliderRef = ref<HTMLElement | null>(null);
-
-// Calculate how many slides we can show (2 cards per slide)
-const slidesCount = computed(() => {
-    return Math.max(1, Math.ceil(visibleAds.value.length / 2));
-});
-
-// Check if we can go to next slide
-const canGoNext = computed(() => {
-    return currentIndex.value < slidesCount.value - 1;
-});
-
-// Check if we can go to previous slide
-const canGoPrev = computed(() => {
-    return currentIndex.value > 0;
-});
-
-// Handle touch start
-const handleTouchStart = (e: TouchEvent) => {
-    touchStartX.value = e.touches[0].clientX;
-    isDragging.value = true;
-};
-
-// Handle touch move
-const handleTouchMove = (e: TouchEvent) => {
-    if (!isDragging.value) return;
-    touchEndX.value = e.touches[0].clientX;
-};
-
-// Handle touch end
-const handleTouchEnd = () => {
-    if (!isDragging.value) return;
-    isDragging.value = false;
-
-    const swipeDistance = touchStartX.value - touchEndX.value;
-    const minSwipeDistance = 50; // Minimum distance for a swipe
-
-    if (Math.abs(swipeDistance) > minSwipeDistance) {
-        if (swipeDistance > 0 && canGoNext.value) {
-            // Swipe left - go to next
-            currentIndex.value++;
-        } else if (swipeDistance < 0 && canGoPrev.value) {
-            // Swipe right - go to previous
-            currentIndex.value--;
-        }
-    }
-
-    // Reset touch values
-    touchStartX.value = 0;
-    touchEndX.value = 0;
-};
 
 // Format time ago from ISO date, or show backend human string as-is (e.g. "2 days ago")
 const formatPostedDate = (ad: { postedDate?: string; created_at?: string }): string => {
@@ -155,61 +111,33 @@ const handleImageError = (e: Event) => {
             </div>
         </div>
 
-        <!-- Swipeable Slider Container -->
-        <div
-            v-if="allAds.length > 0"
-            ref="sliderRef"
-            class="relative overflow-hidden pr-14"
-            @touchstart="handleTouchStart"
-            @touchmove="handleTouchMove"
-            @touchend="handleTouchEnd"
-        >
-            <button
-                v-if="allAds.length > ADS_PER_PAGE"
-                type="button"
-                :disabled="!hasMore"
-                class="absolute right-1 top-1/2 -translate-y-1/2 z-20 h-26 w-9 rounded-lg border text-[10px] font-medium shadow-sm transition-all duration-150"
-                :class="hasMore
-                    ? 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:scale-[0.98]'
-                    : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'"
-                style="writing-mode: vertical-rl; text-orientation: mixed;"
-                @click="loadMore"
-            >
-                {{ hasMore ? 'Load more' : 'All loaded' }}
-            </button>
-            <!-- Slider Track -->
+        <!-- Horizontal scroll: all ad cards + load-more card in one row (native swipe/scroll) -->
+        <div v-if="allAds.length > 0" class="relative w-full">
             <div
-                class="flex transition-transform duration-300 ease-out"
-                :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
+                class="recent-ads-scroll overscroll-x-contain scroll-smooth px-3 pb-2 [-webkit-overflow-scrolling:touch]"
             >
-                <!-- Slide Container (each slide shows 2 cards) -->
-                <div
-                    v-for="(slide, slideIndex) in slidesCount"
-                    :key="slideIndex"
-                    class="flex gap-4 min-w-full"
-                >
+                <template v-for="slot in carouselSlots" :key="slot.type === 'ad' ? slot.ad.id : 'load-more-slot'">
                     <Link
-                        v-for="ad in visibleAds.slice(slideIndex * 2, slideIndex * 2 + 2)"
-                        :key="ad.id"
-                        :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
-                        class="flex-1 min-w-0 bg-white rounded-lg  border border-gray-normal overflow-hidden"
+                        v-if="slot.type === 'ad'"
+                        :href="route('ad.details', { slug: slot.ad.slug || String(slot.ad.id) })"
+                        class="recent-ad-col recent-ad-card box-border flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200/90 bg-white shadow-sm"
                     >
                 <!-- Image Section -->
-                <div class="relative w-full h-30 p-1.5 ">
-                    <img :src="ad.image" :alt="ad.title" class="w-full h-full rounded-lg object-cover"
+                <div class="relative w-full shrink-0 h-30 p-1.5 ">
+                    <img :src="slot.ad.image" :alt="slot.ad.title" class="w-full h-full rounded-lg object-cover"
                         @error="handleImageError" />
                 </div>
 
                 <!-- Content Section -->
-                <div class="p-2">
+                <div class="flex min-h-0 flex-1 flex-col p-2">
                     <!-- Title -->
                     <h3 class="text-small  text-black-dark mb-1  line-clamp-1 leading-tight">
-                        {{ ad.title }}
+                        {{ slot.ad.title }}
                     </h3>
 
                     <!-- Price -->
-                    <div v-if="ad.price" class="text-small font-medium text-blue mb-1.5">
-                        {{ ad.price }}
+                    <div v-if="slot.ad.price" class="text-small font-medium text-blue mb-1.5">
+                        {{ slot.ad.price }}
                     </div>
 
                     <!-- Location & Time -->
@@ -225,7 +153,7 @@ const handleImageError = (e: Event) => {
                                     fill="#737373" stroke="#737373" stroke-width="0.2" />
                             </svg>
                             <span class="text-gray-500 ml-0.5">
-                                {{ formatPostedDate(ad) }}
+                                {{ formatPostedDate(slot.ad) }}
                             </span>
                         </div>
                         <div class="flex items-center gap-1 ">
@@ -241,27 +169,24 @@ const handleImageError = (e: Event) => {
                                     stroke="#737373" stroke-width="0.6" />
                             </svg>
 
-                            <span class="truncate  ">{{ getLocationCity(ad.location) || ad.location || 'Location'
+                            <span class="truncate  ">{{ getLocationCity(slot.ad.location) || slot.ad.location || 'Location'
                             }}</span>
                         </div>
                     </div>
                 </div>
                     </Link>
-                </div>
-            </div>
-
-            <!-- Pagination Dots (only show if more than 1 slide) -->
-            <div v-if="slidesCount > 1" class="flex justify-center gap-2 mt-4">
-                <button
-                    v-for="(slide, index) in slidesCount"
-                    :key="index"
-                    @click="currentIndex = index"
-                    :class="[
-                        'h-2 rounded-full transition-all',
-                        currentIndex === index ? 'w-5 bgc-blue' : 'w-2 bg-gray-300'
-                    ]"
-                    :aria-label="`Go to slide ${index + 1}`"
-                />
+                    <div
+                        v-else
+                        dir="ltr"
+                        class="recent-ad-col load-more-ad-card recent-ad-card box-border flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border-0 bg-transparent shadow-none"
+                    >
+                        <div
+                            class="load-more-body flex min-h-0 w-full flex-1 flex-col items-stretch justify-center px-1 py-4"
+                        >
+                            <button type="button" class="load-more-trigger" @click="loadMore">Load more</button>
+                        </div>
+                    </div>
+                </template>
             </div>
         </div>
         <div v-else class="px-1 py-5 text-center text-gray-500 text-small">
@@ -271,6 +196,77 @@ const handleImageError = (e: Event) => {
 </template>
 
 <style scoped>
+/*
+ * Wider cards: 1/3 viewport made columns ~118px on small phones (broken layout).
+ * clamp(min readable width, ~44vw, max) ≈ two cards visible + third peeks when scrolling.
+ */
+.recent-ads-scroll {
+    box-sizing: border-box;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(10.75rem, 44vw, 12.75rem);
+    column-gap: 0.875rem;
+    align-items: stretch;
+    justify-items: stretch;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+}
+
+.recent-ad-col {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 15.5rem;
+}
+
+.load-more-ad-card,
+.load-more-body {
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+}
+
+.load-more-trigger {
+    box-sizing: border-box;
+    display: inline-flex !important;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.875rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+    border: 0;
+    background: transparent;
+    padding: 0.625rem 0.875rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: #237cca;
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.12s ease;
+}
+
+.load-more-trigger:hover {
+    background-color: rgba(35, 124, 202, 0.08);
+    color: #1e6bab;
+}
+
+.load-more-trigger:active {
+    transform: scale(0.98);
+}
+
 .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -287,8 +283,4 @@ const handleImageError = (e: Event) => {
     -ms-user-select: none;
 }
 
-/* Smooth transitions */
-.transition-transform {
-    will-change: transform;
-}
 </style>

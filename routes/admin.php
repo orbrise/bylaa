@@ -1,23 +1,24 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAdController;
-use App\Http\Controllers\Admin\AdminContentController;
-use App\Http\Controllers\Admin\AdminCustomFieldController;
+use App\Http\Controllers\Admin\AdminBlacklistController;
+use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminContactSubmissionController;
+use App\Http\Controllers\Admin\AdminContentController;
 use App\Http\Controllers\Admin\AdminCustomerController;
+use App\Http\Controllers\Admin\AdminCustomFieldController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminLocationController;
 use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminPackageController;
 use App\Http\Controllers\Admin\AdminPageController;
-use App\Http\Controllers\Admin\AdminContactSubmissionController;
-use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdminRedirectLinkController;
-use App\Http\Controllers\Admin\AdminBlacklistController;
+use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
-use App\Http\Controllers\Admin\AdminPackageController;
-use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
 use App\Http\Controllers\Admin\CarModelController;
@@ -47,7 +48,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     // Admin Dashboard
     Route::get('/dashboard', [AdminDashboardController::class, 'dashboard'])->name('dashboard');
-    
+
     // Users Management (Admin Users)
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [AdminUserController::class, 'index'])->name('index');
@@ -59,7 +60,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::delete('/{admin}', [AdminUserController::class, 'destroy'])->name('destroy');
         Route::get('/roles', [AdminUserController::class, 'roles'])->name('roles');
     });
-    
+
     // Orders
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [AdminOrderController::class, 'index'])->name('index');
@@ -73,7 +74,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/{customer}/edit', [AdminCustomerController::class, 'edit'])->name('edit');
         Route::post('/{customer}/subscription', [AdminCustomerController::class, 'updateSubscription'])->name('update-subscription');
     });
-    
+
     // Wallets Management
     Route::prefix('wallets')->name('wallets.')->group(function () {
         Route::get('/', [AdminWalletController::class, 'index'])->name('index');
@@ -84,19 +85,19 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::put('/{wallet}/toggle-status', [AdminWalletController::class, 'toggleStatus'])->name('toggle-status');
         Route::get('/{wallet}/transactions', [AdminWalletController::class, 'transactions'])->name('transactions');
     });
-    
+
     // Transfer Requests
     Route::prefix('transfer-requests')->name('transfer-requests.')->group(function () {
         Route::get('/', [AdminWalletController::class, 'transferRequests'])->name('index');
         Route::post('/{transferRequest}/accept', [AdminWalletController::class, 'acceptTransferRequest'])->name('accept');
         Route::post('/{transferRequest}/reject', [AdminWalletController::class, 'rejectTransferRequest'])->name('reject');
     });
-    
+
     // Wallet Transactions (All)
     Route::prefix('wallet-transactions')->name('wallet-transactions.')->group(function () {
         Route::get('/', [AdminWalletController::class, 'allTransactions'])->name('index');
     });
-    
+
     // Categories
     Route::prefix('categories')->name('categories.')->group(function () {
         Route::get('/', [AdminCategoryController::class, 'index'])->name('index');
@@ -105,12 +106,12 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/create', [AdminCategoryController::class, 'create'])->name('create');
         Route::post('/', [AdminCategoryController::class, 'store'])->name('store');
         Route::post('/bulk-update', [AdminCategoryController::class, 'bulkUpdate'])->name('bulk-update');
-        
+
         Route::match(['put', 'patch', 'post'], '/{category}', [AdminCategoryController::class, 'update'])->name('update');
         Route::delete('/{category}', [AdminCategoryController::class, 'destroy'])->name('destroy');
         Route::get('/{category}', [AdminCategoryController::class, 'show'])->name('show');
         Route::get('/{category}/edit', [AdminCategoryController::class, 'edit'])->name('edit');
-         
+
         // Subcategories
         Route::get('/{category}/subcategories/create', [AdminCategoryController::class, 'createSubcategory'])->name('subcategories.create');
         Route::post('/{category}/subcategories', [AdminCategoryController::class, 'storeSubcategory'])->name('subcategories.store');
@@ -118,7 +119,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::match(['put', 'patch', 'post'], '/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'updateSubcategory'])->name('subcategories.update');
         Route::delete('/{category}/subcategories/{subcategory}', [AdminCategoryController::class, 'destroySubcategory'])->name('subcategories.destroy');
     });
-    
+
     // Category Custom Fields
     Route::get('/categories/{category}/custom-fields', [AdminCustomFieldController::class, 'categoryCustomFields'])->name('categories.custom-fields');
     Route::get('/categories/{category}/custom-fields/create', [AdminCustomFieldController::class, 'create'])->name('categories.custom-fields.create');
@@ -127,10 +128,10 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
     Route::put('/categories/{category}/custom-fields/{customField}', [AdminCustomFieldController::class, 'update'])->name('categories.custom-fields.update');
     Route::patch('/categories/{category}/custom-fields/{customField}/highlighted', [AdminCustomFieldController::class, 'toggleHighlighted'])->name('categories.custom-fields.toggle-highlighted');
     Route::delete('/categories/{category}/custom-fields/{customField}', [AdminCustomFieldController::class, 'destroy'])->name('categories.custom-fields.destroy');
-    
+
     // Custom Fields (All)
     Route::get('/custom-fields', [AdminCustomFieldController::class, 'index'])->name('custom-fields.index');
-    
+
     // Ads
     Route::prefix('ads')->name('ads.')->group(function () {
         Route::get('/', [AdminAdController::class, 'index'])->name('index');
@@ -141,7 +142,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::put('/{ad}', [AdminAdController::class, 'update'])->name('update');
         Route::delete('/{ad}', [AdminAdController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Locations Management
     Route::prefix('locations')->name('locations.')->group(function () {
         // City Areas Manage (standalone hub - must be before routes that could match /city-areas/*)
@@ -193,7 +194,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::put('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}/toggle-popular', [AdminLocationController::class, 'toggleCityAreaPopular'])->name('city-areas.toggle-popular');
         Route::delete('/countries/{country}/states/{state}/cities/{city}/areas/{cityArea}', [AdminLocationController::class, 'destroyCityArea'])->name('city-areas.destroy');
     });
-    
+
     // Content: one page; no filters = default content, with filters = scope-specific content
     Route::get('/default-content', [AdminContentController::class, 'showDefault'])->name('content.default');
     Route::put('/default-content', [AdminContentController::class, 'updateDefault'])->name('content.default.update');
@@ -215,7 +216,19 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::put('/{page}', [AdminPageController::class, 'update'])->name('update');
         Route::delete('/{page}', [AdminPageController::class, 'destroy'])->name('destroy');
     });
-    
+
+    // Blog posts
+    Route::prefix('blogs')->name('blogs.')->group(function () {
+        Route::get('/', [AdminBlogController::class, 'index'])->name('index');
+        Route::get('/create', [AdminBlogController::class, 'create'])->name('create');
+        Route::post('/', [AdminBlogController::class, 'store'])->name('store');
+        Route::get('/{blog_post}', [AdminBlogController::class, 'show'])->name('show');
+        Route::get('/{blog_post}/edit', [AdminBlogController::class, 'edit'])->name('edit');
+        Route::put('/{blog_post}', [AdminBlogController::class, 'update'])->name('update');
+        Route::patch('/{blog_post}/publish-status', [AdminBlogController::class, 'updatePublishStatus'])->name('publish-status');
+        Route::delete('/{blog_post}', [AdminBlogController::class, 'destroy'])->name('destroy');
+    });
+
     // Subscriptions Management
     Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
         Route::get('/', [AdminSubscriptionController::class, 'index'])->name('index');
@@ -227,7 +240,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::delete('/{subscription}', [AdminSubscriptionController::class, 'destroy'])->name('destroy');
         Route::post('/{subscription}/toggle-status', [AdminSubscriptionController::class, 'toggleStatus'])->name('toggle-status');
     });
-    
+
     // Notifications Management
     Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', [AdminNotificationController::class, 'index'])->name('index');
@@ -245,7 +258,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::put('/{notification}', [AdminNotificationController::class, 'update'])->name('update');
         Route::delete('/{notification}', [AdminNotificationController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Packages Management
     Route::prefix('packages')->name('packages.')->group(function () {
         Route::get('/', [AdminPackageController::class, 'index'])->name('index');
@@ -257,7 +270,7 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::put('/{package}', [AdminPackageController::class, 'update'])->name('update');
         Route::delete('/{package}', [AdminPackageController::class, 'destroy'])->name('destroy');
     });
-    
+
     // Contact Submissions (under Settings)
     Route::prefix('contact-submissions')->name('contact-submissions.')->group(function () {
         Route::get('/', [AdminContactSubmissionController::class, 'index'])->name('index');
@@ -303,4 +316,3 @@ Route::middleware(['auth:admin', 'verified'])->prefix('admin')->name('admin.')->
         Route::get('/sample-csv', [CarModelController::class, 'downloadSample'])->name('sample-csv');
     });
 });
-

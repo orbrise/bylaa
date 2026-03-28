@@ -27,13 +27,25 @@ export const UserCircleIcon = createIcon('<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 
 export const ChatIcon = createIcon('<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="2" fill="none"/>')
 export const MailIcon = createIcon('<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2" fill="none"/><path d="M22 6l-10 7L2 6" stroke="currentColor" stroke-width="2" fill="none"/>')
 export const DocsIcon = createIcon('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2" fill="none"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" fill="none"/>')
+/** Open book — visually distinct from PageIcon / DocsIcon (single document). */
+export const BlogIcon = createIcon(
+    '<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2V3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>' +
+        '<path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7V3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+)
 export const PieChartIcon = createIcon('<path d="M21.21 15.89A10 10 0 118 2.83M22 12A10 10 0 0012 2v10z" stroke="currentColor" stroke-width="2" fill="none"/>')
 export const ChevronDownIcon = createIcon('<path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
 export const ChevronUpIcon = createIcon('<path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
 export const MinusIcon = createIcon('<path d="M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
 export const PlusIconSmall = createIcon('<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>')
 export const HorizontalDots = createIcon('<circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/>')
-export const PageIcon = createIcon('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2" fill="none"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" fill="none"/>')
+/** Browser / layout window — distinct from document-style icons (static site pages). */
+export const PageIcon = createIcon(
+    '<rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>' +
+        '<path d="M3 8h18" stroke="currentColor" stroke-width="2" fill="none"/>' +
+        '<circle cx="6" cy="6" r="1" fill="currentColor"/>' +
+        '<circle cx="9" cy="6" r="1" fill="currentColor"/>' +
+        '<circle cx="12" cy="6" r="1" fill="currentColor"/>',
+)
 export const TableIcon = createIcon('<path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" stroke="currentColor" stroke-width="2" fill="none"/>')
 export const ListIcon = createIcon('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>')
 export const GripVerticalIcon = createIcon('<path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')

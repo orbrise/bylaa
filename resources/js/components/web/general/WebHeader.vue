@@ -209,7 +209,6 @@ const selectCountry = (country: string) => {
                         <div v-if="isLoggedIn" class="relative" ref="userMenuRef">
                             <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                                 class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium  px-2 py-1">
-
                                 <span class=" text-nsmall lg:text-normal xxl:text-large hidden  text-gray-700 md:block">{{ userName }}</span>
                                 <svg class="h-4 w-4 text-gray-700 transition-transform"
                                     :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"

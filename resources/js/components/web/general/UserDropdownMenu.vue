@@ -8,7 +8,13 @@
                 <!-- Avatar -->
                 <div
                     class="w-[37px] h-[37px] rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-lg">
-                    {{ userAvatarInitial }}
+                    <img
+                        v-if="userAvatarImage"
+                        :src="userAvatarImage"
+                        :alt="userName"
+                        class="h-full w-full rounded-full object-cover"
+                    />
+                    <span v-else>{{ userAvatarInitial }}</span>
                 </div>
 
                 <!-- Name + Email -->
@@ -193,6 +199,7 @@ const props = defineProps<{
     isOpen: boolean;
     userName: string;
     userAvatarInitial: string;
+    userAvatarImage?: string;
     userEmail: string;
 }>();
 

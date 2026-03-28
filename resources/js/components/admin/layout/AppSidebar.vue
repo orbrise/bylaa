@@ -293,7 +293,7 @@ import {
   UserCircleIcon,
   ChatIcon,
   MailIcon,
-  DocsIcon,
+  BlogIcon,
   PieChartIcon,
   ChevronDownIcon,
   HorizontalDots,
@@ -402,6 +402,11 @@ const menuGroups = [
         icon: PageIcon,
         name: "Pages",
         route: "admin.pages.index",
+      },
+      {
+        icon: BlogIcon,
+        name: "Blog",
+        route: "admin.blogs.index",
       },
       {
         icon: TableIcon,

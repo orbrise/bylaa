@@ -1,0 +1,251 @@
+<template>
+  <AdminLayout>
+    <Head title="Create blog post" />
+
+    <div class="space-y-6">
+      <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+        <Link :href="route('admin.blogs.index')" class="hover:text-gray-700 dark:hover:text-gray-300">
+          Blog
+        </Link>
+        <span>/</span>
+        <span class="text-gray-700 dark:text-gray-300">Create</span>
+      </nav>
+
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Create blog post</h1>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Title, description, SEO, and optional featured image (compressed on upload).
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
+        <form @submit.prevent="submit" class="space-y-6">
+          <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Title *
+            </label>
+            <input
+              id="title"
+              v-model="form.title"
+              type="text"
+              required
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="Post title"
+            />
+            <p v-if="form.errors.title" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.title }}
+            </p>
+          </div>
+
+          <div>
+            <label for="slug" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Slug (optional — auto from title)
+            </label>
+            <input
+              id="slug"
+              v-model="form.slug"
+              type="text"
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="post-slug"
+            />
+            <p v-if="form.errors.slug" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.slug }}
+            </p>
+          </div>
+
+          <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Description
+            </label>
+            <textarea
+              id="description"
+              v-model="form.description"
+              rows="4"
+              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="Short summary shown in listings"
+            />
+            <p v-if="form.errors.description" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.description }}
+            </p>
+          </div>
+
+          <div>
+            <label for="body" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Body
+            </label>
+            <RichTextEditor v-model="form.body" placeholder="Article content..." />
+            <p v-if="form.errors.body" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.body }}
+            </p>
+          </div>
+
+          <div>
+            <label for="featured_image" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Featured image
+            </label>
+            <input
+              id="featured_image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              class="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100 dark:file:bg-brand-500/20 dark:file:text-brand-200"
+              @change="onFile"
+            />
+            <p v-if="limitsHint" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ limitsHint }}</p>
+            <p v-if="form.errors.featured_image" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.featured_image }}
+            </p>
+          </div>
+
+          <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">SEO</h3>
+            <div class="space-y-4">
+              <div>
+                <label for="meta_title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Meta title
+                </label>
+                <input
+                  id="meta_title"
+                  v-model="form.meta_title"
+                  type="text"
+                  maxlength="255"
+                  class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                  placeholder="SEO title"
+                />
+              </div>
+              <div>
+                <label for="meta_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Meta description
+                </label>
+                <textarea
+                  id="meta_description"
+                  v-model="form.meta_description"
+                  rows="3"
+                  maxlength="500"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+                  placeholder="SEO description"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-1">Visibility</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">
+              Draft posts stay hidden from the public blog. Enable when the post is ready to appear on the site.
+            </p>
+            <div
+              class="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/30"
+            >
+              <div class="min-w-0">
+                <span class="text-sm font-medium text-gray-800 dark:text-white/90">Live on site</span>
+                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  Same as published: on means visible where your blog is shown; off keeps it as a draft.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                :aria-checked="form.is_published"
+                class="relative h-6 w-11 shrink-0 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                :class="form.is_published ? 'bg-brand-500' : 'bg-gray-300 dark:bg-gray-600'"
+                @click="form.is_published = !form.is_published"
+              >
+                <span
+                  class="absolute top-0.5 left-0.5 block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200"
+                  :class="form.is_published ? 'translate-x-5' : 'translate-x-0'"
+                />
+              </button>
+            </div>
+            <div class="mt-4">
+              <label for="published_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Go-live date &amp; time <span class="font-normal text-gray-400">(optional)</span>
+              </label>
+              <input
+                id="published_at"
+                v-model="form.published_at"
+                type="datetime-local"
+                class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+              />
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                For ordering or display; turning “Live on site” off still hides the post from visitors.
+              </p>
+            </div>
+          </div>
+
+          <div v-if="Object.keys(form.errors).length > 0" class="rounded-lg bg-red-50 border border-red-200 p-4 dark:bg-red-900/20 dark:border-red-800">
+            <p class="text-sm text-red-800 dark:text-red-200 font-medium mb-2">Please fix the errors:</p>
+            <ul class="text-sm text-red-700 dark:text-red-300 list-disc list-inside">
+              <li v-for="(error, field) in form.errors" :key="field">{{ error }}</li>
+            </ul>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+            <Link
+              :href="route('admin.blogs.index')"
+              class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+            >
+              Cancel
+            </Link>
+            <button
+              type="submit"
+              :disabled="form.processing"
+              class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-700"
+            >
+              {{ form.processing ? 'Saving…' : 'Create post' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </AdminLayout>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import { useRoute } from '@/composables/useRoute'
+import RichTextEditor from '@/components/admin/RichTextEditor.vue'
+
+const { route } = useRoute()
+const page = usePage()
+
+const limitsHint = computed(() => {
+  const g = (page.props as { mediaLimits?: { general?: { max_size_mb?: number } } }).mediaLimits?.general
+  if (!g?.max_size_mb) return ''
+  return `Max ${g.max_size_mb} MB. Images are optimized after upload.`
+})
+
+const form = useForm<{
+  title: string
+  slug: string
+  description: string
+  body: string
+  meta_title: string
+  meta_description: string
+  is_published: boolean
+  published_at: string
+  featured_image: File | null
+}>({
+  title: '',
+  slug: '',
+  description: '',
+  body: '',
+  meta_title: '',
+  meta_description: '',
+  is_published: false,
+  published_at: '',
+  featured_image: null,
+})
+
+const onFile = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0] ?? null
+  form.featured_image = file
+}
+
+const submit = () => {
+  const opts = form.featured_image ? { forceFormData: true } : {}
+  form.post(route('admin.blogs.store'), opts)
+}
+</script>
