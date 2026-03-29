@@ -13,6 +13,124 @@ use Inertia\Response;
 
 class CheckoutController extends Controller
 {
+    /**
+     * @return array<string, mixed>|null  Only associative arrays (JSON objects); reject list shapes that break Vue spread merge.
+     */
+    private static function draftAssocArrayOrNull(mixed $value): ?array
+    {
+        if ($value instanceof \stdClass) {
+            $value = json_decode(json_encode($value), true);
+        }
+        if (! is_array($value) || $value === []) {
+            return null;
+        }
+        if (array_is_list($value)) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    /**
+     * Merge draft layers: if the client sends an empty value for certain keys, keep the previous session value
+     * (avoids wiping lastName/emirate when a save races before Vue flushes the form).
+     *
+     * @param  array<string, mixed>  $prev
+     * @param  array<string, mixed>  $incoming
+     * @return array<string, mixed>
+     */
+    private static function mergeDraftLayerPreservingFilled(array $prev, array $incoming, array $preserveKeysWhenIncomingEmpty): array
+    {
+        foreach ($preserveKeysWhenIncomingEmpty as $k) {
+            if (! array_key_exists($k, $incoming)) {
+                continue;
+            }
+            $iv = $incoming[$k];
+            $pv = $prev[$k] ?? null;
+            if (($iv === '' || $iv === null) && $pv !== null && (string) $pv !== '') {
+                unset($incoming[$k]);
+            }
+        }
+
+        return array_merge($prev, $incoming);
+    }
+
+    /**
+     * Keep billing fields aligned between contact and address layers so step 1 and step 2 / session reload
+     * never drop city (or other shared keys) when one payload omits them.
+     *
+     * @param  array<string, mixed>  $contact
+     * @param  array<string, mixed>  $address
+     */
+    private static function syncCheckoutDraftContactAddressLayers(array &$contact, array &$address): void
+    {
+        $keys = ['companyName', 'firstName', 'lastName', 'street', 'postcode', 'city', 'emirate', 'country'];
+        foreach ($keys as $k) {
+            $cv = $contact[$k] ?? null;
+            $av = $address[$k] ?? null;
+            $cEmpty = $cv === null || $cv === '' || (is_string($cv) && trim($cv) === '');
+            $aEmpty = $av === null || $av === '' || (is_string($av) && trim($av) === '');
+            if ($cEmpty && ! $aEmpty) {
+                $contact[$k] = $av;
+            }
+            if ($aEmpty && ! $cEmpty) {
+                $address[$k] = $cv;
+            }
+        }
+
+        $cPhone = trim((string) ($contact['phone'] ?? ''));
+        $aPhone = trim((string) ($address['phone_number'] ?? $address['phone'] ?? ''));
+        if ($cPhone === '' && $aPhone !== '') {
+            $contact['phone'] = $aPhone;
+        }
+        if ($aPhone === '' && $cPhone !== '') {
+            $address['phone_number'] = $cPhone;
+        }
+    }
+
+    /**
+     * New session checkout_draft from account profile + saved addresses + visitor geo (no merge with prior draft).
+     *
+     * @return array<string, mixed>
+     */
+    private function createSeededCheckoutDraftForUser(Request $request, int $userId, int $currentStep): array
+    {
+        $layers = $this->checkoutService->getCheckoutProfileLayersForUser($userId);
+        $defaultAddr = $layers['defaultAddress'];
+        $seed = $this->checkoutService->buildCheckoutDraftSeedFromPageData([
+            'userContactInfo' => $layers['userContactInfo'],
+            'defaultAddress' => is_array($defaultAddr) ? $defaultAddr : [],
+        ]);
+        $seedContact = &$seed['contact_info'];
+        $seedAddress = &$seed['address_info'];
+        if (! is_array($seedContact)) {
+            $seedContact = [];
+        }
+        if (! is_array($seedAddress)) {
+            $seedAddress = [];
+        }
+        $visitorGeo = $request->session()->get('visitor_geo');
+        if (is_array($visitorGeo)) {
+            $vCity = isset($visitorGeo['city']) ? trim((string) $visitorGeo['city']) : '';
+            if ($vCity !== '' && (($seedContact['city'] ?? '') === '' || $seedContact['city'] === null)) {
+                $seedContact['city'] = $vCity;
+            }
+            $vRegion = isset($visitorGeo['region']) ? trim((string) $visitorGeo['region']) : '';
+            if ($vRegion !== '' && (($seedContact['emirate'] ?? '') === '' || $seedContact['emirate'] === null)) {
+                $seedContact['emirate'] = $vRegion;
+            }
+        }
+        self::syncCheckoutDraftContactAddressLayers($seedContact, $seedAddress);
+
+        return [
+            'user_id' => $userId,
+            'contact_info' => $seed['contact_info'],
+            'address_info' => $seed['address_info'],
+            'payment_method' => '',
+            'current_step' => max(1, min(4, $currentStep)),
+        ];
+    }
+
     public function __construct(
         protected CheckoutService $checkoutService,
         protected \App\Services\ContentService $contentService
@@ -21,13 +139,26 @@ class CheckoutController extends Controller
     /**
      * Display the shopping cart page.
      */
-    public function cart(): Response|RedirectResponse
+    public function cart(Request $request): Response|RedirectResponse
     {
         try {
             $user = Auth::user();
             $data = $this->checkoutService->getCartForDisplay($user->id);
             $slug = current_page_slug();
             $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
+            $hasItems = ! empty($data['cartItems']);
+            if (! $hasItems) {
+                $request->session()->forget('checkout_draft');
+            } else {
+                $existing = $request->session()->get('checkout_draft');
+                $validDraft = is_array($existing) && (int) ($existing['user_id'] ?? 0) === (int) $user->id;
+                if (! $validDraft) {
+                    $draftRow = $this->createSeededCheckoutDraftForUser($request, (int) $user->id, 1);
+                    $request->session()->put('checkout_draft', $draftRow);
+                }
+            }
+
             return Inertia::render('web/Cart', [
                 'cartItems' => $data['cartItems'],
                 'total' => $data['total'],
@@ -191,10 +322,27 @@ class CheckoutController extends Controller
             );
             $slug = current_page_slug();
             $data['pageContent'] = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
+            // No draft yet: seed session from profile/address so data survives first navigation (e.g. Home) without waiting for JS save.
+            if ($draftRaw === null && $initialStep < 4) {
+                $draftRaw = $this->createSeededCheckoutDraftForUser($request, (int) $user->id, $initialStep);
+                $request->session()->put('checkout_draft', $draftRaw);
+                $request->session()->save();
+            }
+
+            if (is_array($draftRaw) && isset($draftRaw['contact_info'], $draftRaw['address_info'])
+                && is_array($draftRaw['contact_info']) && ! array_is_list($draftRaw['contact_info'])
+                && is_array($draftRaw['address_info']) && ! array_is_list($draftRaw['address_info'])) {
+                self::syncCheckoutDraftContactAddressLayers($draftRaw['contact_info'], $draftRaw['address_info']);
+                $request->session()->put('checkout_draft', $draftRaw);
+            }
+
             $data['checkoutDraft'] = $draftRaw ? [
-                'contact' => $draftRaw['contact_info'] ?? null,
-                'address' => $draftRaw['address_info'] ?? null,
+                'contact' => self::draftAssocArrayOrNull($draftRaw['contact_info'] ?? null),
+                'address' => self::draftAssocArrayOrNull($draftRaw['address_info'] ?? null),
                 'paymentMethod' => $draftRaw['payment_method'] ?? null,
+                /** Same as session `current_step`; `initialStep` is the source for the active step. */
+                'currentStep' => isset($draftRaw['current_step']) ? (int) $draftRaw['current_step'] : null,
             ] : null;
 
             return Inertia::render('web/Checkout', $data);
@@ -222,10 +370,35 @@ class CheckoutController extends Controller
             $existingDraft = [];
         }
 
+        $incomingContact = $validated['contact_info'] ?? [];
+        $incomingAddress = $validated['address_info'] ?? [];
+        if (! is_array($incomingContact) || array_is_list($incomingContact)) {
+            $incomingContact = [];
+        }
+        if (! is_array($incomingAddress) || array_is_list($incomingAddress)) {
+            $incomingAddress = [];
+        }
+
+        $prevContact = $existingDraft['contact_info'] ?? [];
+        if (! is_array($prevContact) || array_is_list($prevContact)) {
+            $prevContact = [];
+        }
+        $prevAddress = $existingDraft['address_info'] ?? [];
+        if (! is_array($prevAddress) || array_is_list($prevAddress)) {
+            $prevAddress = [];
+        }
+
+        $contactPreserve = ['companyName', 'firstName', 'lastName', 'email', 'phone', 'street', 'postcode', 'city', 'emirate', 'country'];
+        $addressPreserve = ['street', 'postcode', 'city', 'emirate', 'country', 'phone_number', 'selectedAddressId', 'companyName', 'firstName', 'lastName'];
+
+        $contactIn = self::mergeDraftLayerPreservingFilled($prevContact, $incomingContact, $contactPreserve);
+        $addressIn = self::mergeDraftLayerPreservingFilled($prevAddress, $incomingAddress, $addressPreserve);
+        self::syncCheckoutDraftContactAddressLayers($contactIn, $addressIn);
+
         $draft = [
             'user_id' => (int) $user->id,
-            'contact_info' => $validated['contact_info'] ?? ($existingDraft['contact_info'] ?? []),
-            'address_info' => $validated['address_info'] ?? ($existingDraft['address_info'] ?? []),
+            'contact_info' => $contactIn,
+            'address_info' => $addressIn,
             'payment_method' => $validated['payment_method'] ?? ($existingDraft['payment_method'] ?? ''),
             'current_step' => isset($validated['current_step'])
                 ? (int) $validated['current_step']

@@ -28,6 +28,68 @@ class CheckoutService
     ) {}
 
     /**
+     * Split full name into first + remaining words (same idea as CustomerService::getFirstName / getLastName).
+     *
+     * @return array{first: string, last: string}
+     */
+    private static function splitDisplayName(?string $name): array
+    {
+        $trim = trim((string) $name);
+        if ($trim === '') {
+            return ['first' => '', 'last' => ''];
+        }
+        $parts = preg_split('/\s+/u', $trim, -1, PREG_SPLIT_NO_EMPTY);
+        if ($parts === false || $parts === []) {
+            return ['first' => '', 'last' => ''];
+        }
+        $first = array_shift($parts);
+
+        return ['first' => $first, 'last' => implode(' ', $parts)];
+    }
+
+    /**
+     * Session draft seed from profile + default address so navigating away still has data before JS saves.
+     *
+     * @param  array<string, mixed>  $pageData  Must include userContactInfo, defaultAddress from getCheckoutPageData.
+     * @return array{contact_info: array<string, string>, address_info: array<string, mixed>}
+     */
+    public function buildCheckoutDraftSeedFromPageData(array $pageData): array
+    {
+        $uc = is_array($pageData['userContactInfo'] ?? null) ? $pageData['userContactInfo'] : [];
+        $da = is_array($pageData['defaultAddress'] ?? null) ? $pageData['defaultAddress'] : [];
+
+        $country = (string) ($da['country'] ?? '');
+        if ($country === '') {
+            $country = 'United Arab Emirates';
+        }
+
+        $contact = [
+            'companyName' => (string) ($uc['companyName'] ?? $da['companyName'] ?? ''),
+            'firstName' => (string) ($uc['firstName'] ?? $da['firstName'] ?? ''),
+            'lastName' => (string) ($uc['lastName'] ?? $da['lastName'] ?? ''),
+            'email' => (string) ($uc['email'] ?? ''),
+            'phone' => (string) ($uc['phone'] ?? ''),
+            'street' => (string) ($da['street'] ?? ''),
+            'postcode' => (string) ($da['postcode'] ?? ''),
+            'city' => (string) ($da['city'] ?? ''),
+            'emirate' => (string) ($da['emirate'] ?? ''),
+            'country' => $country,
+        ];
+
+        $address = [];
+        if ($da !== []) {
+            $address = array_merge($da, [
+                'selectedAddressId' => $da['id'] ?? null,
+            ]);
+        }
+
+        return [
+            'contact_info' => $contact,
+            'address_info' => $address,
+        ];
+    }
+
+    /**
      * Add ad package batch to user's cart (used after payment when persisting from order_item selection).
      */
     public function addAdPackageBatchToCart(int $userId, string $adPackageBatchId, float $price, ?string $currency = null): Cart
@@ -243,6 +305,116 @@ class CheckoutService
     }
 
     /**
+     * User profile + saved addresses for checkout (no cart query). Used to seed session draft on cart or checkout.
+     *
+     * @return array{
+     *     userContactInfo: array<string, mixed>,
+     *     defaultAddress: array<string, mixed>|null,
+     *     existingAddresses: array<int, array<string, mixed>>
+     * }
+     */
+    public function getCheckoutProfileLayersForUser(int $userId): array
+    {
+        $existingAddresses = [];
+        $userContactInfo = [];
+        $defaultAddress = null;
+        $user = User::find($userId);
+        if ($user) {
+            $nameParts = self::splitDisplayName($user->name ?? '');
+            $userContactInfo = [
+                'companyName' => $user->company_name ?? '',
+                'firstName' => $nameParts['first'],
+                'lastName' => $nameParts['last'],
+                'email' => $user->email ?? '',
+                'phone' => '',
+            ];
+            $user->loadMissing(['address.country', 'address.state']);
+            $primaryAddressId = $user->address?->id;
+
+            $addressQuery = UserAddress::query()
+                ->where('user_id', $user->id)
+                ->with(['country', 'state']);
+            if ($primaryAddressId) {
+                $addressQuery->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [$primaryAddressId]);
+            }
+            $addresses = $addressQuery
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->get();
+
+            $formatRow = function (UserAddress $addr) use ($user): array {
+                $parts = self::splitDisplayName($user->name ?? '');
+
+                return [
+                    'id' => $addr->id,
+                    'company' => $user->company_name ?? null,
+                    'firstName' => $parts['first'],
+                    'lastName' => $parts['last'],
+                    'street' => $addr->street ?? '',
+                    'postcode' => $addr->postcode ?? '',
+                    'city' => $addr->city ?? '',
+                    'emirate' => $addr->state?->name ?? '',
+                    'country' => $addr->country?->name ?? '',
+                    'phone_number' => $addr->phone_number ?? '',
+                ];
+            };
+
+            $existingAddresses = $addresses->map(fn (UserAddress $addr) => $formatRow($addr))->values()->toArray();
+
+            if ($existingAddresses !== []) {
+                $merged = [
+                    'id' => null,
+                    'companyName' => $user->company_name ?? '',
+                    'firstName' => $nameParts['first'],
+                    'lastName' => $nameParts['last'],
+                    'street' => '',
+                    'postcode' => '',
+                    'city' => '',
+                    'emirate' => '',
+                    'country' => '',
+                    'phone_number' => '',
+                ];
+                foreach ($existingAddresses as $row) {
+                    foreach (['street', 'postcode', 'city', 'emirate', 'country', 'phone_number'] as $field) {
+                        $current = $merged[$field] ?? '';
+                        $next = $row[$field] ?? '';
+                        if (($current === '' || $current === null) && $next !== '' && $next !== null) {
+                            $merged[$field] = $next;
+                        }
+                    }
+                    if (($merged['id'] ?? null) === null && ! empty($row['id'])) {
+                        $merged['id'] = $row['id'];
+                    }
+                }
+                if (($merged['country'] ?? '') === '' || $merged['country'] === null) {
+                    $merged['country'] = 'United Arab Emirates';
+                }
+
+                $userContactInfo['phone'] = $merged['phone_number'] ?? '';
+
+                $defaultAddress = [
+                    'id' => $merged['id'],
+                    'companyName' => $merged['companyName'],
+                    'firstName' => $merged['firstName'],
+                    'lastName' => $merged['lastName'],
+                    'street' => $merged['street'] ?? '',
+                    'postcode' => $merged['postcode'] ?? '',
+                    'city' => $merged['city'] ?? '',
+                    'emirate' => $merged['emirate'] ?? '',
+                    'country' => $merged['country'] ?? '',
+                    'phone_number' => $merged['phone_number'] ?? '',
+                ];
+            }
+        }
+
+        return [
+            'userContactInfo' => $userContactInfo,
+            'defaultAddress' => $defaultAddress,
+            'existingAddresses' => $existingAddresses,
+        ];
+    }
+
+    /**
      * Get full checkout page data (cart, wallet, addresses, emirates, countries, flash).
      */
     public function getCheckoutPageData(int $userId, int $initialStep = 1, ?array $completedOrder = null): array
@@ -264,50 +436,7 @@ class CheckoutService
         $walletBalance = $wallet ? (float) $wallet->balance : 0.0;
         $walletCurrency = $wallet ? ($wallet->currency ?? $currency) : $currency;
 
-        $existingAddresses = [];
-        $userContactInfo = [];
-        $defaultAddress = null;
-        if ($user) {
-            $nameParts = explode(' ', trim($user->name ?? ''), 2);
-            $userContactInfo = [
-                'companyName' => $user->company_name ?? '',
-                'firstName' => $nameParts[0] ?? '',
-                'lastName' => $nameParts[1] ?? '',
-                'email' => $user->email ?? '',
-                'phone' => '',
-            ];
-            $addresses = UserAddress::where('user_id', $user->id)->with(['country', 'state'])->get();
-            $existingAddresses = $addresses->map(function ($addr) use ($user) {
-                return [
-                    'id' => $addr->id,
-                    'company' => $user->company_name ?? null,
-                    'firstName' => (explode(' ', trim($user->name ?? ''), 2))[0] ?? '',
-                    'lastName' => (explode(' ', trim($user->name ?? ''), 2))[1] ?? '',
-                    'street' => $addr->street,
-                    'postcode' => $addr->postcode,
-                    'city' => $addr->city,
-                    'emirate' => $addr->state?->name,
-                    'country' => $addr->country?->name ?? '',
-                    'phone_number' => $addr->phone_number,
-                ];
-            })->toArray();
-            if (! empty($existingAddresses)) {
-                $first = $existingAddresses[0];
-                $userContactInfo['phone'] = $first['phone_number'] ?? '';
-                $defaultAddress = [
-                    'id' => $first['id'],
-                    'companyName' => $first['company'] ?? '',
-                    'firstName' => $first['firstName'] ?? '',
-                    'lastName' => $first['lastName'] ?? '',
-                    'street' => $first['street'] ?? '',
-                    'postcode' => $first['postcode'] ?? '',
-                    'city' => $first['city'] ?? '',
-                    'emirate' => $first['emirate'] ?? '',
-                    'country' => $first['country'] ?? '',
-                    'phone_number' => $first['phone_number'] ?? '',
-                ];
-            }
-        }
+        $profile = $this->getCheckoutProfileLayersForUser($userId);
 
         return [
             'cartItems' => $cartData['cartItems'],
@@ -318,9 +447,9 @@ class CheckoutService
             'defaultCurrency' => default_currency(),
             'emirates' => $emirates,
             'countries' => $countries,
-            'existingAddresses' => $existingAddresses,
-            'userContactInfo' => $userContactInfo,
-            'defaultAddress' => $defaultAddress,
+            'existingAddresses' => $profile['existingAddresses'],
+            'userContactInfo' => $profile['userContactInfo'],
+            'defaultAddress' => $profile['defaultAddress'],
             'completedOrder' => $completedOrder,
             'initialStep' => $initialStep,
         ];

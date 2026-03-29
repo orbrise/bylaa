@@ -187,6 +187,8 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            // Fresh on every Inertia request (avoids stale <meta csrf-token> → 419 on XHR/fetch)
+            'csrfToken' => fn () => csrf_token(),
             'ads_count' => $ads_count,
             'wallet_balance' => $wallet_balance,
             'wallet_currency' => $wallet_currency,

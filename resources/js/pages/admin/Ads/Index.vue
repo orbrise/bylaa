@@ -113,19 +113,19 @@
                 </td>
                 <td class="px-2 py-3 whitespace-nowrap">
                   <div class="relative inline-block w-11 h-6">
-                    <div 
+                    <div
                       :class="[
                         'w-11 h-6 rounded-full transition-colors',
-                        ad.user?.email_verified_at 
-                          ? 'bg-brand-500' 
+                        ad.user?.email_verified_at
+                          ? 'bg-brand-500'
                           : 'bg-gray-200 dark:bg-gray-700'
                       ]"
                     >
-                      <div 
+                      <div
                         :class="[
                           'absolute top-0.5 rounded-full h-5 w-5 bg-white transition-transform',
-                          ad.user?.email_verified_at 
-                            ? 'left-6' 
+                          ad.user?.email_verified_at
+                            ? 'left-6'
                             : 'left-0.5'
                         ]"
                       ></div>
@@ -301,15 +301,6 @@ const deleteAd = (adId: number) => {
       },
     })
   }
-}
-
-const getStatusClass = (status: string) => {
-  const classes = {
-    active: 'bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-400',
-    pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400',
-    inactive: 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400',
-  }
-  return classes[status as keyof typeof classes] || classes.pending
 }
 </script>
 

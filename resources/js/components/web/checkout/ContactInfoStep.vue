@@ -74,7 +74,9 @@ watch(
             emirate: data.emirate || '',
             country: data.country || 'United Arab Emirates',
         };
-        isSyncingFromProps.value = false;
+        void nextTick(() => {
+            isSyncingFromProps.value = false;
+        });
     },
     { deep: true, immediate: true }
 );
@@ -172,10 +174,8 @@ const getCountryDisplayText = computed(() => {
 </script>
 
 <template>
-    <div class="lg:max-w-[85%] xl:max-w-[65%] mx-auto bg-white mt-3">
-        <!-- <h2 class="text-2xl font-semibold text-gray-900 mb-6">Contact & Address Information</h2> -->
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:pb-0 ">
+    <div class="mx-auto w-full max-w-4xl py-1 lg:py-2">
+        <div class="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 md:grid-cols-2 md:pb-0">
             <!-- Left Column -->
             <div class="space-y-4">
                 <!-- Company Name -->
@@ -325,15 +325,19 @@ const getCountryDisplayText = computed(() => {
             </div>
         </div>
 
-        <!-- Next Button -->
-        <div class="mt-9 flex justify-center  md:pb-0 ">
-            <button @click="handleNext" :disabled="!canProceed || loading"
-                class="px-10 py-2 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center min-w-[200px] gap-2"
+        <div class="mt-9 flex justify-center pb-10 md:pb-0">
+            <button
+                type="button"
+                :disabled="!canProceed || loading"
+                class="flex min-w-[200px] max-w-md items-center justify-center gap-2 rounded-lg px-10 py-3 text-center text-sm font-medium shadow-sm transition-all focus:outline-none focus-visible:ring-2 md:w-auto md:min-w-[16rem]"
                 :class="[
-                    (canProceed || loading) ? ' w-full md:w-auto  bg-[#FF7262] md:bg-[#0BC47D]' : 'bg-gray-300',
-                    { 'cursor-not-allowed opacity-80': !canProceed || loading }
-                ]">
-                <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                    canProceed || loading
+                        ? 'w-full bg-[#00C896] text-white hover:bg-[#00b386] focus-visible:ring-[#00C896]/40 md:w-auto'
+                        : 'w-full cursor-not-allowed bg-gray-200 text-gray-500 focus-visible:ring-gray-300/40 md:w-auto',
+                ]"
+                @click="handleNext"
+            >
+                <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6)" />
                 <span>Next</span>
             </button>
         </div>

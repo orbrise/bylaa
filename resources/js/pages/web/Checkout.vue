@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ref, computed, watch, provide } from 'vue';
+import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue';
 import { useDebounceFn } from '@vueuse/core';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
@@ -10,9 +10,7 @@ import ContactInfoStep from '@/components/web/checkout/ContactInfoStep.vue';
 import AddressStep from '@/components/web/checkout/AddressStep.vue';
 import PaymentMethodStep from '@/components/web/checkout/PaymentMethodStep.vue';
 import CompleteOrderStep from '@/components/web/checkout/CompleteOrderStep.vue';
-import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
-const { isMobile } = useDeviceDetection();
 const { route } = useRoute();
 const page = usePage();
 const { toast } = useSweetAlert();
@@ -105,8 +103,8 @@ interface Props {
     checkoutDraft?: {
         contact?: Record<string, unknown>;
         address?: Record<string, unknown>;
-        paymentMethod?: string;
-        currentStep?: number;
+        paymentMethod?: string | null;
+        currentStep?: number | null;
     } | null;
 }
 
@@ -122,6 +120,8 @@ const currentStep = ref(
 const isNextLoading = ref(false);
 const draftSaveState = ref<'idle' | 'saving' | 'saved' | 'failed'>('idle');
 const draftSaveMessage = ref('');
+/** Ignore stale save-draft responses when a newer request was started */
+let draftSaveSeq = 0;
 
 // Sync step when landing with initialStep (e.g. redirect after payment)
 watch(
@@ -172,8 +172,16 @@ const completeOrderCurrency = computed(() => {
 const walletBalance = computed(() => props.walletBalance ?? 0);
 const walletCurrency = computed(() => props.walletCurrency ?? props.currency ?? props.defaultCurrency ?? 'AED');
 
-/** Address list: starts from props, can be appended when user saves a new address */
+/** Saved `user_addresses` rows; kept in sync with server props when Inertia reloads */
 const existingAddressesList = ref([...(props.existingAddresses || [])]);
+
+watch(
+    () => props.existingAddresses,
+    (list) => {
+        existingAddressesList.value = Array.isArray(list) ? [...list] : [];
+    },
+    { deep: true }
+);
 
 // Pre-fill from user profile and address (same data as MySettings / Contact tab)
 const checkoutData = ref({
@@ -202,22 +210,130 @@ const checkoutData = ref({
     paymentMethod: '',
 });
 
-(() => {
-    const d = props.checkoutDraft;
-    if (!d) return;
-    if (d.contact && typeof d.contact === 'object') {
-        checkoutData.value.contactInfo = { ...checkoutData.value.contactInfo, ...d.contact } as typeof checkoutData.value.contactInfo;
+/** Not a DB row — billing lines from step 1 / draft only; `place-order` sends `user_address_id: null`. */
+const CONTACT_BILLING_VIRTUAL_ID = -1;
+
+function pickBillingStr(
+    ai: Record<string, unknown>,
+    ci: Record<string, unknown>,
+    key: string
+): string {
+    const a = ai[key];
+    const c = ci[key];
+    const sa = a !== undefined && a !== null ? String(a).trim() : '';
+    const sc = c !== undefined && c !== null ? String(c).trim() : '';
+    return sa || sc;
+}
+
+/** Copy contact billing fields into `addressInfo` when address fields are empty (step 1 often only updates contact in edge cases / draft reload). */
+function syncBillingAddressFromContact() {
+    const c = checkoutData.value.contactInfo as Record<string, unknown>;
+    const a = checkoutData.value.addressInfo as Record<string, unknown>;
+    const keys = ['companyName', 'firstName', 'lastName', 'street', 'postcode', 'city', 'emirate', 'country'] as const;
+    const next = { ...a };
+    let changed = false;
+    for (const k of keys) {
+        const av = next[k];
+        const cv = c[k];
+        const aEmpty =
+            av === undefined || av === null || (typeof av === 'string' && String(av).trim() === '');
+        const cFull = cv !== undefined && cv !== null && String(cv).trim() !== '';
+        if (aEmpty && cFull) {
+            next[k] = cv;
+            changed = true;
+        }
     }
-    if (d.address && typeof d.address === 'object') {
-        checkoutData.value.addressInfo = { ...checkoutData.value.addressInfo, ...d.address };
+    if (changed) {
+        checkoutData.value.addressInfo = next;
     }
-    if (d.paymentMethod) {
-        checkoutData.value.paymentMethod = d.paymentMethod;
+}
+
+const billingAddressesForStep = computed(() => {
+    const saved = existingAddressesList.value;
+    if (saved.length > 0) {
+        return saved;
     }
-})();
+    const ci = checkoutData.value.contactInfo as Record<string, unknown>;
+    const ai = checkoutData.value.addressInfo as Record<string, unknown>;
+    const street = pickBillingStr(ai, ci, 'street');
+    const city = pickBillingStr(ai, ci, 'city');
+    if (!street || !city) {
+        return [];
+    }
+    return [
+        {
+            id: CONTACT_BILLING_VIRTUAL_ID,
+            company: pickBillingStr(ai, ci, 'companyName') || undefined,
+            firstName: pickBillingStr(ai, ci, 'firstName'),
+            lastName: pickBillingStr(ai, ci, 'lastName'),
+            street,
+            postcode: pickBillingStr(ai, ci, 'postcode'),
+            city,
+            emirate: pickBillingStr(ai, ci, 'emirate') || undefined,
+            country: pickBillingStr(ai, ci, 'country') || 'United Arab Emirates',
+        },
+    ];
+});
+
+/** Map legacy / API snake_case keys onto the camelCase shape the checkout forms expect. */
+function normalizeDraftLayer(raw: Record<string, unknown>): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...raw };
+    const pairs: [camel: string, snake: string][] = [
+        ['companyName', 'company_name'],
+        ['firstName', 'first_name'],
+        ['lastName', 'last_name'],
+    ];
+    for (const [camel, snake] of pairs) {
+        const s = out[snake];
+        const c = out[camel];
+        if ((c === undefined || c === null || c === '') && s !== undefined && s !== null && s !== '') {
+            out[camel] = s;
+        }
+        delete out[snake];
+    }
+    return out;
+}
+
+/** Merge session draft into local checkout state (runs on load and when Inertia passes updated props). */
+function applyCheckoutDraftFromProps(d: Props['checkoutDraft']) {
+    if (!d) {
+        return;
+    }
+    if (d.contact && typeof d.contact === 'object' && !Array.isArray(d.contact)) {
+        const c = normalizeDraftLayer(d.contact as Record<string, unknown>);
+        checkoutData.value.contactInfo = {
+            ...checkoutData.value.contactInfo,
+            ...c,
+        } as typeof checkoutData.value.contactInfo;
+    }
+    if (d.address && typeof d.address === 'object' && !Array.isArray(d.address)) {
+        const a = normalizeDraftLayer(d.address as Record<string, unknown>);
+        checkoutData.value.addressInfo = {
+            ...checkoutData.value.addressInfo,
+            ...a,
+        };
+    }
+    if (d.paymentMethod != null && String(d.paymentMethod).trim() !== '') {
+        checkoutData.value.paymentMethod = String(d.paymentMethod);
+    }
+    syncBillingAddressFromContact();
+}
+
+watch(
+    () => props.checkoutDraft,
+    (d) => applyCheckoutDraftFromProps(d),
+    { deep: true, immediate: true }
+);
+
+watch(currentStep, (step) => {
+    if (step === 2) {
+        syncBillingAddressFromContact();
+    }
+});
 
 const saveDraftNow = async () => {
     if (currentStep.value >= 4) return;
+    const seq = ++draftSaveSeq;
     draftSaveState.value = 'saving';
     const payload = {
         contact_info: checkoutData.value.contactInfo,
@@ -226,19 +342,20 @@ const saveDraftNow = async () => {
         current_step: currentStep.value,
     };
     const csrfToken = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null)?.content;
-    console.info('[checkout] save-draft request', payload);
     try {
-        const response = await axios.post('/checkout/save-draft', payload, {
+        await axios.post('/checkout/save-draft', payload, {
             withCredentials: true,
+            timeout: 15000,
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
                 ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
             },
         });
-        console.info('[checkout] save-draft success', response?.data);
+        if (seq !== draftSaveSeq) return;
         draftSaveState.value = 'saved';
         draftSaveMessage.value = `Saved at ${new Date().toLocaleTimeString()}`;
     } catch (error: any) {
+        if (seq !== draftSaveSeq) return;
         console.error('Failed to save checkout draft', error);
         draftSaveState.value = 'failed';
         draftSaveMessage.value = error?.response?.status
@@ -249,10 +366,28 @@ const saveDraftNow = async () => {
 
 const persistDraftToSession = useDebounceFn(() => {
     void saveDraftNow();
-}, 450);
+}, 300);
 
 watch(checkoutData, () => persistDraftToSession(), { deep: true });
 watch(currentStep, () => persistDraftToSession());
+
+function flushPersistCheckoutDraft() {
+    persistDraftToSession.flush();
+}
+
+onMounted(() => {
+    if (currentStep.value === 2) {
+        syncBillingAddressFromContact();
+    }
+    window.addEventListener('pagehide', flushPersistCheckoutDraft);
+    window.addEventListener('beforeunload', flushPersistCheckoutDraft);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('pagehide', flushPersistCheckoutDraft);
+    window.removeEventListener('beforeunload', flushPersistCheckoutDraft);
+    flushPersistCheckoutDraft();
+});
 
 // Dummy ad product data for verification
 const adProduct = computed(() => props.adProduct || {
@@ -287,12 +422,11 @@ const handleContactInfoUpdate = (data: Record<string, any>) => {
     if (Object.keys(addressData).length > 0) {
         checkoutData.value.addressInfo = { ...checkoutData.value.addressInfo, ...addressData };
     }
-    void saveDraftNow();
+    // Draft persists via debounced watch(checkoutData) — avoid overlapping saveDraftNow with Step 1 typing
 };
 
 const handleAddressUpdate = (data: Record<string, any>) => {
     checkoutData.value.addressInfo = data;
-    void saveDraftNow();
 };
 
 const handleSaveNewAddress = async (form: Record<string, string>) => {
@@ -321,7 +455,6 @@ const handleSaveNewAddress = async (form: Record<string, string>) => {
 
 const handlePaymentMethodUpdate = (data: Record<string, any>) => {
     checkoutData.value.paymentMethod = data.paymentMethod || '';
-    void saveDraftNow();
 };
 
 const handleDeleteAddress = (addressId: number) => {
@@ -357,11 +490,16 @@ const handlePaymentStepNext = () => {
         const contact = checkoutData.value.contactInfo as Record<string, unknown>;
         const email = String(props.userContactInfo?.email ?? contact?.email ?? '');
         const phone = String(props.userContactInfo?.phone ?? addr?.phone_number ?? contact?.phone ?? '');
-        const userAddressId = addr?.selectedAddressId ?? addr?.id;
+        const rawAddrId = addr?.selectedAddressId ?? addr?.id;
+        const numAddr =
+            rawAddrId !== null && rawAddrId !== undefined && rawAddrId !== ''
+                ? Number(rawAddrId)
+                : NaN;
+        const userAddressId = Number.isFinite(numAddr) && numAddr > 0 ? numAddr : null;
         router.post(route('checkout.place-order'), {
             payment_method: 'wallet',
             contact_info: { email, phone },
-            user_address_id: userAddressId != null ? Number(userAddressId) : null,
+            user_address_id: userAddressId,
         });
         return;
     }
@@ -389,86 +527,132 @@ provide('checkoutStepTitle', currentStepTitle);
 <template>
 
     <Head title="Checkout - Bylaa" />
-    <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="bg-white">
-        <div class="min-h-screen">
-            <!-- Page Header with Gradient Background -->
-            <div v-if="!isMobile" class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
-                <div class="max-w-4xl mx-auto text-center">
-                    <h1 class=" text-xlarge font-medium text-black-light ">Complete your purchase</h1>
-                    <!-- <Link :href="route('home')" class="text-nlarge text-gray-normal transition-colors inline-block">
-                        Continue Shopping
-                    </Link> -->
-                </div>
-            </div>
-
-            <!-- Step Indicator (hidden on Complete Order step for both mobile and desktop) -->
-            <div v-if="currentStep !== 4" class=" px-4 lg:px-8 mx-auto   py-6">
+    <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="!bg-[#F5F5F5]">
+        <div class="min-h-screen bg-[#F5F5F5]">
+            <!-- Steps 1–3: single white card (reference: gradient + progress + step body) -->
+            <div v-if="currentStep !== 4" class="px-4 pb-12 pt-4 md:pt-6">
                 <div
-                    class="mb-2 text-center text-xsmall"
-                    :class="draftSaveState === 'failed' ? 'text-red-600' : 'text-gray-500'"
+                    class="mx-auto max-w-4xl overflow-hidden rounded-xl border border-gray-200/90 bg-white shadow-sm"
                 >
-                    <span v-if="draftSaveState === 'saving'">Saving draft...</span>
-                    <span v-else-if="draftSaveState === 'saved'">{{ draftSaveMessage }}</span>
-                    <span v-else-if="draftSaveState === 'failed'">{{ draftSaveMessage }}</span>
-                </div>
-                <div class="flex mx-auto items-center justify-between lg:justify-evenly xl:justify-center xl:gap-10 xxl:gap-24  ">
                     <div
-                        v-for="(title, index) in stepTitles"
-                        :key="index"
-                        class="flex items-center cursor-pointer"
-                        @click="goToStep(index + 1)"
+                        class="border-b border-gray-100/80 bg-gradient-to-r from-[#E8F5F1] to-[#F3EFFF] py-3 md:py-4"
                     >
-                        <div class="flex items-center">
-                            <div :class="[
-                                'w-7 h-7  rounded-full flex items-center justify-center text-sm ',
-                                currentStep > index + 1
-                                    ? 'bgc-green text-white'
-                                    : currentStep === index + 1
-                                        ? 'bgc-green text-white '
-                                        : 'bg-gray-200 text-black-light'
-                            ]">
-                                <span v-if="currentStep > index + 1">✓</span>
-                                <span v-else>{{ index + 1 }}</span>
-                            </div>
-                            <span :class="[
-                                'ml-2 text-sm hidden md:block',
-                                currentStep >= index + 1 ? 'text-gray-900' : 'text-gray-400'
-                            ]">
-                                {{ title }}
-                            </span>
+                        <div class="px-4 text-center">
+                            <h1
+                                class="text-lg font-medium text-slate-700 md:text-xlarge"
+                            >
+                                Complete your purchase
+                            </h1>
                         </div>
-                        <div v-if="index < stepTitles.length - 1" :class="[
-                            'flex-1 h-0.5 mx-4',
-                            currentStep > index + 1 ? 'bg-green-600' : 'bg-gray-200'
-                        ]"></div>
+                    </div>
+
+                    <div class="border-b border-gray-100 px-4 py-5 lg:px-8 lg:py-6">
+                        <div
+                            v-if="draftSaveState !== 'idle'"
+                            class="mb-3 text-center text-xsmall"
+                            :class="draftSaveState === 'failed' ? 'text-red-600' : 'text-gray-500'"
+                        >
+                            <span v-if="draftSaveState === 'saving'">Saving draft...</span>
+                            <span v-else-if="draftSaveState === 'saved'">{{ draftSaveMessage }}</span>
+                            <span v-else-if="draftSaveState === 'failed'">{{ draftSaveMessage }}</span>
+                        </div>
+                        <div
+                            class="mx-auto flex max-w-4xl items-center justify-between lg:justify-evenly xl:justify-center xl:gap-10 xxl:gap-24"
+                        >
+                            <div
+                                v-for="(title, index) in stepTitles"
+                                :key="index"
+                                class="flex cursor-pointer items-center"
+                                @click="goToStep(index + 1)"
+                            >
+                                <div class="flex items-center">
+                                    <div
+                                        :class="[
+                                            'flex h-7 w-7 items-center justify-center rounded-full text-sm',
+                                            currentStep > index + 1
+                                                ? 'bgc-green text-white'
+                                                : currentStep === index + 1
+                                                  ? 'bgc-green text-white'
+                                                  : 'bg-gray-200 text-black-light',
+                                        ]"
+                                    >
+                                        <span v-if="currentStep > index + 1">✓</span>
+                                        <span v-else>{{ index + 1 }}</span>
+                                    </div>
+                                    <span
+                                        :class="[
+                                            'ml-2 hidden text-sm md:block',
+                                            currentStep >= index + 1 ? 'text-gray-900' : 'text-gray-400',
+                                        ]"
+                                    >
+                                        {{ title }}
+                                    </span>
+                                </div>
+                                <div
+                                    v-if="index < stepTitles.length - 1"
+                                    :class="[
+                                        'mx-2 h-0.5 flex-1 md:mx-4',
+                                        currentStep > index + 1 ? 'bg-green-600' : 'bg-gray-200',
+                                    ]"
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-4 py-6 lg:px-10 lg:py-8">
+                        <ContactInfoStep
+                            v-if="currentStep === 1"
+                            :form-data="checkoutData.contactInfo"
+                            :emirates="emirates || []"
+                            :countries="countries || []"
+                            :loading="isNextLoading"
+                            @update:form-data="handleContactInfoUpdate"
+                            @next="nextStep"
+                        />
+
+                        <AddressStep
+                            v-if="currentStep === 2"
+                            :form-data="checkoutData.addressInfo"
+                            :existing-addresses="billingAddressesForStep"
+                            :emirates="emirates || []"
+                            :countries="countries || []"
+                            :loading="isNextLoading"
+                            @update:form-data="handleAddressUpdate"
+                            @next="nextStep"
+                            @back="prevStep"
+                            @delete-address="handleDeleteAddress"
+                            @save-new-address="handleSaveNewAddress"
+                        />
+
+                        <PaymentMethodStep
+                            v-if="currentStep === 3"
+                            :form-data="{ paymentMethod: checkoutData.paymentMethod }"
+                            :cart-items="cartItems"
+                            :total="total"
+                            :currency="currency"
+                            :wallet-balance="walletBalance"
+                            :wallet-currency="walletCurrency"
+                            :address-info="checkoutData.addressInfo as any"
+                            :ad-product="adProduct"
+                            :errors="(page.props as any).errors || {}"
+                            :loading="isNextLoading"
+                            @update:form-data="handlePaymentMethodUpdate"
+                            @next="handlePaymentStepNext"
+                            @back="prevStep"
+                            @change-address="prevStep"
+                        />
                     </div>
                 </div>
             </div>
 
-            <!-- Main Content Area -->
-            <div class="pb-12 px-4">
-                <!-- Step 1: Contact Info -->
-                <ContactInfoStep v-if="currentStep === 1" :form-data="checkoutData.contactInfo"
-                    :emirates="emirates || []" :countries="countries || []" :loading="isNextLoading"
-                    @update:form-data="handleContactInfoUpdate" @next="nextStep" />
-
-                <!-- Step 2: Address -->
-                <AddressStep v-if="currentStep === 2" :form-data="checkoutData.addressInfo"
-                    :existing-addresses="existingAddressesList" :emirates="emirates || []" :countries="countries || []"
-                    :loading="isNextLoading" @update:form-data="handleAddressUpdate" @next="nextStep" @back="prevStep"
-                    @delete-address="handleDeleteAddress" @save-new-address="handleSaveNewAddress" />
-
-                <!-- Step 3: Payment Method (wallet: Pay now places order and redirects to thanks) -->
-                <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
-                    :cart-items="cartItems" :total="total" :currency="currency" :wallet-balance="walletBalance"
-                    :wallet-currency="walletCurrency" :address-info="checkoutData.addressInfo as any"
-                    :ad-product="adProduct" :errors="(page.props as any).errors || {}" :loading="isNextLoading"
-                    @update:form-data="handlePaymentMethodUpdate" @next="handlePaymentStepNext" @back="prevStep"
-                    @change-address="prevStep" />
-
-                <!-- Step 4: Complete Order (uses completedOrder flash when cart empty after payment) -->
-                <CompleteOrderStep v-if="currentStep === 4" :items="completeOrderItems" :total="completeOrderTotal"
-                    :currency="completeOrderCurrency" :expiry-date="'13/04/26'" />
+            <div v-else class="px-4 pb-12 pt-4">
+                <CompleteOrderStep
+                    v-if="currentStep === 4"
+                    :items="completeOrderItems"
+                    :total="completeOrderTotal"
+                    :currency="completeOrderCurrency"
+                    :expiry-date="'13/04/26'"
+                />
             </div>
         </div>
     </WebLayout>

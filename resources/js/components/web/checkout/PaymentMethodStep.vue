@@ -280,8 +280,8 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto lg:px-4 ">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10 md:pb-0 ">
+    <div class="mx-auto w-full max-w-4xl py-1 lg:px-0 lg:py-2">
+        <div class="grid grid-cols-1 gap-6 pb-10 md:pb-0 lg:grid-cols-3">
             <!-- Left Column - Payment Method & Billing Address -->
             <div class="lg:col-span-2 space-y-6">
                 <!--Mobile Billing Address-->
@@ -561,17 +561,21 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
 
                 <InputError :message="errors?.paymentMethod || errors?.payment" />
 
-                <!-- Pay Now Button (enabled only when payment method selected and valid) -->
+                <!-- Pay Now — same primary treatment as billing “Select this address” -->
                 <div class="my-12 flex justify-center">
-                    <button @click="handleNext" :disabled="!canProceed || loading"
-                        class="w-full py-2 font-medium rounded-sm transition-all shadow-sm focus:outline-none focus:ring-1 focus:ring-offset-2 flex items-center justify-center gap-2"
+                    <button
+                        type="button"
+                        :disabled="!canProceed || loading"
+                        class="flex w-full max-w-md items-center justify-center gap-2 rounded-md px-8 py-3 text-center font-medium text-white shadow-sm transition-all focus:outline-none focus:ring-1 focus:ring-offset-2 focus:ring-green-500 md:w-auto md:min-w-[16rem]"
                         :class="[
-                            (canProceed || loading)
-                                ? ' w-full  bg-[#FF7262] md:bg-[#0BC47D] text-white focus:ring-green-500 cursor-pointer'
-                                : 'bg-gray-200 text-gray-400 cursor-not-allowed focus:ring-gray-300',
-                            { 'opacity-80': loading }
-                        ]">
-                        <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
+                            canProceed || loading
+                                ? 'cursor-pointer bg-[#FF7262] md:bg-[#0BC47D]'
+                                : 'cursor-not-allowed bg-[#FF7262] opacity-45 md:bg-[#0BC47D] md:opacity-45',
+                            { 'opacity-90': loading },
+                        ]"
+                        @click="handleNext"
+                    >
+                        <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6)" />
                         <span>Pay now</span>
                     </button>
                 </div>

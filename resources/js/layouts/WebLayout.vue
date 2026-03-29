@@ -57,18 +57,24 @@ const mainElementClasses = computed(() => {
 // Force light mode for website
 let darkModeObserver: MutationObserver | null = null;
 let darkModeInterval: number | null = null;
-let removeStartListener: (() => void) | null = null;
-let removeFinishListener: (() => void) | null = null;
+let removeInertiaLoadingListeners: Array<() => void> = [];
 
 onMounted(() => {
-    // Global Loader Events
-    removeStartListener = router.on('start', () => {
-        isLoading.value = true;
-    });
-
-    removeFinishListener = router.on('finish', () => {
+    /** Hide overlay whenever a visit ends — `finish` alone misses cancel / error / invalid / exception, leaving a stuck spinner. */
+    const endLoading = () => {
         isLoading.value = false;
-    });
+    };
+
+    removeInertiaLoadingListeners = [
+        router.on('start', () => {
+            isLoading.value = true;
+        }),
+        router.on('finish', endLoading),
+        router.on('cancel', endLoading),
+        router.on('error', endLoading),
+        router.on('invalid', endLoading),
+        router.on('exception', endLoading),
+    ];
 
     // Remove dark class immediately
     const preventDarkMode = () => {
@@ -94,8 +100,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-    if (removeStartListener) removeStartListener();
-    if (removeFinishListener) removeFinishListener();
+    removeInertiaLoadingListeners.forEach((off) => off());
+    removeInertiaLoadingListeners = [];
 
     if (darkModeObserver) {
         darkModeObserver.disconnect();
@@ -148,8 +154,17 @@ const handleNavigate = (tab: string) => {
                 class="px-4 py-2  md:block hidden" />
         </div>
 
-        <div class="flex-1 flex min-h-0 overflow-hidden">
-            <main :class="[mainElementClasses, mainClasses]">
+        <div
+            class="flex-1 flex min-h-0"
+            :class="constrainViewport ? 'overflow-hidden' : 'overflow-y-auto'"
+        >
+            <main
+                :class="[
+                    mainElementClasses,
+                    mainClasses,
+                    !constrainViewport ? 'min-h-0' : '',
+                ]"
+            >
                 <slot />
             </main>
         </div>

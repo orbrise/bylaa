@@ -169,7 +169,7 @@ class User extends Authenticatable
      */
     public function address(): HasOne
     {
-        return $this->hasOne(UserAddress::class);
+        return $this->hasOne(UserAddress::class)->latestOfMany('updated_at');
     }
 
     /**

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -70,18 +70,7 @@ const activeTab = ref<'existing' | 'new'>('existing');
 const { isMobile } = useDeviceDetection(768);
 const selectedAddressId = ref<number | null>(props.formData?.selectedAddressId ?? null);
 const showNewAddressForm = ref(false);
-
-// Default-select first existing address when list has items and nothing is selected
-watch(
-    () => props.existingAddresses?.length ?? 0,
-    (len) => {
-        if (len > 0 && selectedAddressId.value == null) {
-            const first = props.existingAddresses![0];
-            selectExistingAddress(first);
-        }
-    },
-    { immediate: true }
-);
+const didInitAddressTab = ref(false);
 
 const form = ref({
     companyName: props.formData?.companyName || '',
@@ -94,6 +83,62 @@ const form = ref({
     country: props.formData?.country || 'United Arab Emirates',
 });
 const isSyncingFromProps = ref(false);
+
+function selectExistingAddress(address: ExistingAddress) {
+    selectedAddressId.value = address.id;
+    form.value = {
+        companyName: address.company || '',
+        firstName: address.firstName,
+        lastName: address.lastName,
+        street: address.street,
+        postcode: address.postcode,
+        city: address.city,
+        emirate: address.emirate || '',
+        country: address.country,
+    };
+    emit('update:form-data', { ...form.value, selectedAddressId: address.id });
+}
+
+function applyFormDataToLocalForm() {
+    const d = props.formData ?? {};
+    form.value = {
+        companyName: d.companyName || '',
+        firstName: d.firstName || '',
+        lastName: d.lastName || '',
+        street: d.street || '',
+        postcode: d.postcode || '',
+        city: d.city || '',
+        emirate: d.emirate || '',
+        country: d.country || 'United Arab Emirates',
+    };
+}
+
+// Select first row when available; open "New" when there is nothing to select (no saved + no virtual billing row)
+watch(
+    () => props.existingAddresses ?? [],
+    (list, prevList) => {
+        const len = list.length;
+        const prevLen = prevList?.length ?? 0;
+        if (!didInitAddressTab.value) {
+            didInitAddressTab.value = true;
+            if (len === 0) {
+                activeTab.value = 'new';
+                applyFormDataToLocalForm();
+                selectedAddressId.value = null;
+                void nextTick(() => {
+                    emit('update:form-data', { ...form.value, selectedAddressId: null });
+                });
+            }
+        }
+        if (len > 0 && selectedAddressId.value == null) {
+            selectExistingAddress(list[0]);
+        }
+        if (len > 0 && prevLen === 0) {
+            activeTab.value = 'existing';
+        }
+    },
+    { deep: true, immediate: true }
+);
 
 watch(
     () => props.formData,
@@ -111,7 +156,10 @@ watch(
             country: data.country || 'United Arab Emirates',
         };
         selectedAddressId.value = data.selectedAddressId ?? selectedAddressId.value;
-        isSyncingFromProps.value = false;
+        // Allow the `form` deep watcher to run while still "syncing" so we don't emit → parent loop → stuck "Saving draft..."
+        void nextTick(() => {
+            isSyncingFromProps.value = false;
+        });
     },
     { deep: true, immediate: true }
 );
@@ -134,29 +182,19 @@ const updateField = (field: string, value: string) => {
     emit('update:form-data', { ...form.value, selectedAddressId: selectedAddressId.value });
 };
 
-const selectExistingAddress = (address: ExistingAddress) => {
-    selectedAddressId.value = address.id;
-    form.value = {
-        companyName: address.company || '',
-        firstName: address.firstName,
-        lastName: address.lastName,
-        street: address.street,
-        postcode: address.postcode,
-        city: address.city,
-        emirate: address.emirate || '',
-        country: address.country,
-    };
-    emit('update:form-data', { ...form.value, selectedAddressId: address.id });
-};
-
 const handleDeleteAddress = (addressId: number) => {
     emit('deleteAddress', addressId);
 };
 
 const handleNext = () => {
-    if (activeTab.value === 'existing' && selectedAddressId.value) {
+    if (activeTab.value === 'existing' && selectedAddressId.value != null) {
         emit('next');
-    } else if (activeTab.value === 'new' && form.value.street && form.value.city) {
+    } else if (
+        activeTab.value === 'new' &&
+        form.value.street &&
+        form.value.city &&
+        form.value.postcode?.trim()
+    ) {
         emit('save-new-address', { ...form.value });
     }
 };
@@ -169,33 +207,30 @@ const handleAddNewAddress = () => {
     showNewAddressForm.value = true;
 };
 
-// Reset form visibility when switching tabs
-watch(activeTab, (newTab) => {
+watch(activeTab, (newTab, oldTab) => {
     showNewAddressForm.value = false;
 
-    // Reset form to empty state when switching to 'new' tab
     if (newTab === 'new') {
-        form.value = {
-            companyName: '',
-            firstName: '',
-            lastName: '',
-            street: '',
-            postcode: '',
-            city: '',
-            emirate: '',
-            country: 'United Arab Emirates',
-        };
+        applyFormDataToLocalForm();
         selectedAddressId.value = null;
         emit('update:form-data', { ...form.value, selectedAddressId: null });
+    } else if (newTab === 'existing' && oldTab === 'new') {
+        const list = props.existingAddresses ?? [];
+        if (list.length > 0) {
+            selectExistingAddress(list[0]);
+        }
     }
 });
 
 const canProceed = computed(() => {
     if (activeTab.value === 'existing') {
         return selectedAddressId.value !== null;
-    } else {
-        return form.value.street && form.value.city;
     }
+    return Boolean(
+        form.value.street &&
+            form.value.city &&
+            String(form.value.postcode ?? '').trim() !== ''
+    );
 });
 
 // Custom dropdown state
@@ -258,108 +293,136 @@ const getCountryDisplayText = computed(() => {
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto bg-white  py-3 lg:p-3 ">
-        <!-- Tabs -->
-        <!-- Mobile Design -->
-        <div v-if="isMobile" class="bg-gray-100 rounded-lg p-1 mb-8 flex items-center">
+    <div class="billing-address-step w-full max-w-4xl mx-auto">
+        <!-- Mobile tabs -->
+        <div v-if="isMobile" class="mb-8 flex items-center rounded-lg bg-gray-100 p-1">
             <button
-                @click="activeTab = 'existing'"
-                :class="[
-                    'flex-1 py-2 px-3 rounded-lg text-center font-medium text-normal transition-all',
+                type="button"
+                class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium transition-all"
+                :class="
                     activeTab === 'existing'
-                        ? 'bg-white text-black-dark shadow-sm'
-                        : 'bg-transparent text-gray-normal'
-                ]">
+                        ? 'bg-white text-[#FF7F66] shadow-sm'
+                        : 'bg-transparent text-gray-600'
+                "
+                @click="activeTab = 'existing'"
+            >
                 Existing address
             </button>
             <button
-                @click="activeTab = 'new'"
-                :class="[
-                    'flex-1 py-2 px-3 rounded-lg text-center font-medium text-normal transition-all',
+                type="button"
+                class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium transition-all"
+                :class="
                     activeTab === 'new'
-                        ? 'bg-white text-black-dark shadow-sm'
-                        : 'bg-transparent text-gray-normal'
-                ]">
+                        ? 'bg-white text-[#FF7F66] shadow-sm'
+                        : 'bg-transparent text-gray-600'
+                "
+                @click="activeTab = 'new'"
+            >
                 New address
             </button>
         </div>
 
-        <!-- Desktop/Tablet Design -->
-        <div v-else class="border-b border-gray-200 mb-8">
-            <div class="flex w-full">
-                <button @click="activeTab = 'existing'" :class="[
-                    'flex-1 pb-4 text-center font-medium transition-colors border-b-2 text-normal',
-                    activeTab === 'existing'
-                        ? 'border-orange text-orange'
-                        : 'border-transparent text-gray-light hover:text-gray-dark'
-                ]">
+        <!-- Desktop tabs: full-width gray baseline, salmon active segment (reference) -->
+        <div v-else class="relative mb-8 border-b border-gray-200">
+            <div class="grid grid-cols-2">
+                <button
+                    type="button"
+                    class="-mb-px pb-3 text-center text-sm font-medium transition-colors md:text-base"
+                    :class="
+                        activeTab === 'existing'
+                            ? 'border-b-[3px] border-[#FF7F66] text-[#FF7F66]'
+                            : 'border-b-[3px] border-transparent text-slate-600 hover:text-slate-800'
+                    "
+                    @click="activeTab = 'existing'"
+                >
                     Existing Address
                 </button>
-                <div class="w-px bg-gray-200 my-2"></div>
-                <button @click="activeTab = 'new'" :class="[
-                    'flex-1 pb-4 text-center font-medium transition-colors border-b-2 text-normal',
-                    activeTab === 'new'
-                        ? 'border-orange text-orange'
-                        : 'border-transparent text-gray-light hover:text-gray-dark'
-                ]">
+                <button
+                    type="button"
+                    class="-mb-px pb-3 text-center text-sm font-medium transition-colors md:text-base"
+                    :class="
+                        activeTab === 'new'
+                            ? 'border-b-[3px] border-[#FF7F66] text-[#FF7F66]'
+                            : 'border-b-[3px] border-transparent text-slate-600 hover:text-slate-800'
+                    "
+                    @click="activeTab = 'new'"
+                >
                     New Address
                 </button>
             </div>
         </div>
 
-        <div class="">
+        <div>
             <!-- Existing Address Tab -->
             <div v-if="activeTab === 'existing'">
-                <div class="max-w-xl md:max-w-md lg:max-w-lg xl:max-w-xl  pb-10 md:pb-0">
-                    <h3 class="text-nlarge font-semibold text-black-light mb-6 ">Select billing address</h3>
+                <div class="mx-auto max-w-xl pb-10 text-center md:max-w-md md:pb-0 lg:max-w-lg xl:max-w-xl">
+                    <h3 class="mb-6 text-nlarge font-semibold text-slate-700">Select billing address</h3>
 
                     <div v-if="existingAddresses.length > 0" class="space-y-4 mb-12">
-                        <div v-for="address in existingAddresses" :key="address.id"
-                            @click="selectExistingAddress(address)" :class="[
-                                'relative rounded-lg transition-all cursor-pointer bg-light-blue/20',
+                        <div
+                            v-for="address in existingAddresses"
+                            :key="address.id"
+                            class="relative cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white transition-all"
+                            :class="[
                                 selectedAddressId === address.id
-                                    ? 'ring-2 ring-blue-500 border-2 border-transparent'
-                                    : 'border-2 border-gray-200'
-                            ]">
-                            <!-- Note: bg-light-blue/20 is a guess, if not present I might need to check app.css or use a known one. Reference image background looks very light gray/blue/white.
-                              Actually reference shows bg-[#F9FBFC] or similar. Let's stick to border and standard bg for now unless specified.
-                              Wait, reference image card background is very light, almost white.
-                         -->
-                            <div class="bg-premium-column mb-3 px-2 py-3 flex justify-between items-center">
-                                <h4 class="font-semibold text-black-light text-nlarge ">
-                                    Billing address
+                                    ? 'ring-2 ring-[#FF7F66]/50 ring-offset-2 ring-offset-white'
+                                    : 'hover:border-gray-300',
+                            ]"
+                            @click="selectExistingAddress(address)"
+                        >
+                            <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-3 py-2.5">
+                                <h4 class="text-nlarge font-semibold text-gray-700">
+                                    {{ address.id < 0 ? 'Address from contact details' : 'Billing address' }}
                                 </h4>
-                                <button @click.stop="handleDeleteAddress(address.id)"
-                                    class="  bgc-orange text-white text-xsmall font-bold px-3 py-1  rounded-full hover:opacity-90 transition-opacity z-10"
-                                    aria-label="Delete address">
+                                <button
+                                    v-if="address.id > 0"
+                                    type="button"
+                                    class="z-10 rounded-full bg-[#FF7F66] px-3 py-1 text-xsmall font-bold text-white transition-opacity hover:opacity-90"
+                                    aria-label="Delete address"
+                                    @click.stop="handleDeleteAddress(address.id)"
+                                >
                                     Delete
                                 </button>
                             </div>
 
-                            <div>
-                                <div class="text-small text-black-light  pb-3 px-2">
-                                    <p v-if="address.company" class="">{{ address.company }}</p>
+                            <div class="px-3 py-3 text-left text-small text-gray-700">
+                                    <p v-if="address.company">{{ address.company }}</p>
                                     <p>{{ address.firstName }} {{ address.lastName }}</p>
                                     <p>{{ address.street }}</p>
                                     <p>{{ address.postcode }} {{ address.city }}</p>
                                     <p v-if="address.emirate">{{ address.emirate }}</p>
-                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div v-else class="text-center py-8 text-gray-light">
-                        <p>No saved addresses found.</p>
+                    <div v-else class="space-y-6 py-8 text-center">
+                        <p class="text-sm text-gray-500">
+                            No saved addresses yet. If you already entered street and city in contact details, they will
+                            appear here as &quot;Address from contact details&quot;. Otherwise add a billing address on
+                            the <span class="font-medium text-gray-700">New Address</span> tab.
+                        </p>
+                        <button
+                            type="button"
+                            class="rounded-lg border border-[#FF7F66] bg-white px-5 py-2.5 text-sm font-medium text-[#FF7F66] transition-colors hover:bg-[#FF7F66]/5"
+                            @click="activeTab = 'new'"
+                        >
+                            Go to New Address
+                        </button>
                     </div>
 
                 </div>
-                <div class="flex justify-center mt-10 mx-auto pb-2 md:pb-0">
-                    <button @click="handleNext" :disabled="!canProceed || loading"
-                        class="px-8 py-3 text-white font-medium rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2 w-64 text-center flex items-center justify-center gap-2"
+                <div class="mx-auto mt-10 flex justify-center pb-2 md:mt-12">
+                    <button
+                        type="button"
+                        :disabled="!canProceed || loading"
+                        class="flex w-full max-w-md items-center justify-center gap-2 rounded-lg px-8 py-3.5 text-center text-sm font-medium shadow-sm transition-all focus:outline-none focus-visible:ring-2 md:w-auto md:min-w-[17rem]"
                         :class="[
-                            (canProceed || loading) ? ' w-full md:w-auto bg-[#FF7262] md:bg-[#0BC47D]' : 'bg-gray-200',
-                            { 'cursor-not-allowed opacity-80': !canProceed || loading }
-                        ]">
+                            canProceed || loading
+                                ? 'bg-[#00C896] text-white hover:bg-[#00b386] focus-visible:ring-[#00C896]/40'
+                                : 'cursor-not-allowed bg-gray-200 text-gray-500 focus-visible:ring-gray-300/40',
+                        ]"
+                        @click="handleNext"
+                    >
                         <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
                         <span>Select this address</span>
                     </button>
@@ -386,52 +449,52 @@ const getCountryDisplayText = computed(() => {
 
                 <!-- Form: Show on desktop/tablet always, or on mobile after button click -->
                 <template v-if="!isMobile || showNewAddressForm">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
                     <!-- Left Column -->
-                    <div class="space-y-4">
+                    <div class="space-y-5">
                         <!-- Company Name -->
                         <div>
-                            <Label for="companyName" class="text-sm  text-black-dark mb-1 block">
+                            <Label for="companyName" class="mb-1.5 block text-sm text-gray-600">
                                 Company name
                             </Label>
                             <Input id="companyName" v-model="form.companyName"
                                 @update:model-value="updateField('companyName', $event)" type="text"
-                                class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark" placeholder="" />
+                                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30" placeholder="" />
                             <InputError :message="errors?.companyName" />
                         </div>
 
                         <!-- Last Name -->
                         <div>
-                            <Label for="lastName" class="text-sm  text-black-dark mb-1 block">
-                                Last name<span class="text-red-500 ml-1">*</span>
+                            <Label for="lastName" class="mb-1.5 block text-sm text-gray-600">
+                                Last name<span class="ml-0.5 text-red-500">*</span>
                             </Label>
                             <Input id="lastName" v-model="form.lastName"
                                 @update:model-value="updateField('lastName', $event)" type="text" required
-                                class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark" placeholder="" />
+                                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30" placeholder="" />
                             <InputError :message="errors?.lastName" />
                         </div>
 
                         <!-- Postcode -->
                         <div>
-                            <Label for="postcode" class="text-sm  text-black-dark mb-1 block">
-                                Postcode
+                            <Label for="postcode" class="mb-1.5 block text-sm text-gray-600">
+                                Postcode<span class="ml-0.5 text-red-500">*</span>
                             </Label>
                             <Input id="postcode" v-model="form.postcode"
-                                @update:model-value="updateField('postcode', $event)" type="text"
-                                class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark " placeholder="" />
+                                @update:model-value="updateField('postcode', $event)" type="text" required
+                                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30" placeholder="" />
                             <InputError :message="errors?.postcode" />
                         </div>
 
                         <!-- Emirate -->
                         <div class="relative" ref="emirateDropdownRef">
-                            <Label for="emirate" class="text-sm  text-black-dark mb-1 block">
+                            <Label for="emirate" class="mb-1.5 block text-sm text-gray-600">
                                 Emirate
                             </Label>
                             <button
                                 type="button"
                                 @click="toggleEmirateDropdown"
-                                class="w-full h-10 text-small xxl:text-normal rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1  shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-blue-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
-                                :class="{ 'ring-1 ring-blue-500/50': emirateDropdownOpen }">
+                                class="flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-left text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30"
+                                :class="{ 'ring-1 ring-[#FF7F66]/40': emirateDropdownOpen }">
                                 <span :class="{ 'text-gray-400': !form.emirate }">{{ getEmirateDisplayText }}</span>
                                 <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
                                     :class="{ 'rotate-180': emirateDropdownOpen }" fill="none" stroke="currentColor"
@@ -441,7 +504,7 @@ const getCountryDisplayText = computed(() => {
                             </button>
                             <!-- Dropdown Options -->
                             <div v-if="emirateDropdownOpen"
-                                class="absolute z-50 w-full mt-1 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto">
+                                class="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg">
                                 <button
                                     type="button"
                                     @click="selectEmirate('')"
@@ -464,50 +527,50 @@ const getCountryDisplayText = computed(() => {
                     </div>
 
                     <!-- Right Column -->
-                    <div class="space-y-4">
+                    <div class="space-y-5">
                         <!-- First Name -->
                         <div>
-                            <Label for="firstName" class="text-sm  text-black-dark mb-1 block">
-                                First name<span class="text-red-500 ml-1">*</span>
+                            <Label for="firstName" class="mb-1.5 block text-sm text-gray-600">
+                                First name<span class="ml-0.5 text-red-500">*</span>
                             </Label>
                             <Input id="firstName" v-model="form.firstName"
                                 @update:model-value="updateField('firstName', $event)" type="text" required
-                                class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark" placeholder="" />
+                                class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30" placeholder="" />
                             <InputError :message="errors?.firstName" />
                         </div>
 
                         <!-- Street, house number -->
                         <div>
-                            <Label for="street" class="text-sm text-black-dark mb-1 block">
-                                Street, house number<span class="text-red-500 ml-1">*</span>
+                            <Label for="street" class="mb-1.5 block text-sm text-gray-600">
+                                Street, house number<span class="ml-0.5 text-red-500">*</span>
                             </Label>
                             <Input id="street" v-model="form.street" @update:model-value="updateField('street', $event)"
-                                type="text" required class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark "
+                                type="text" required class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30"
                                 placeholder="" />
                             <InputError :message="errors?.street" />
                         </div>
 
                         <!-- City -->
                         <div>
-                            <Label for="city" class="text-sm text-black-dark mb-1 block">
-                                City<span class="text-red-500 ml-1">*</span>
+                            <Label for="city" class="mb-1.5 block text-sm text-gray-600">
+                                City<span class="ml-0.5 text-red-500">*</span>
                             </Label>
                             <Input id="city" v-model="form.city" @update:model-value="updateField('city', $event)"
-                                type="text" required class="w-full indent-1 text-small xxl:text-normal rounded-sm  border-gray-normal text-black-dark "
+                                type="text" required class="h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30"
                                 placeholder="" />
                             <InputError :message="errors?.city" />
                         </div>
 
                         <!-- Country -->
                         <div class="relative" ref="countryDropdownRef">
-                            <Label for="country" class="text-sm  text-black-dark mb-1 block">
+                            <Label for="country" class="mb-1.5 block text-sm text-gray-600">
                                 Country
                             </Label>
                             <button
                                 type="button"
                                 @click="toggleCountryDropdown"
-                                class="w-full h-10 text-small xxl:text-normal rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1  shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-blue-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
-                                :class="{ 'ring-1 ring-blue-500/50': countryDropdownOpen }">
+                                class="flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-left text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30"
+                                :class="{ 'ring-1 ring-[#FF7F66]/40': countryDropdownOpen }">
                                 <span>{{ getCountryDisplayText }}</span>
                                 <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
                                     :class="{ 'rotate-180': countryDropdownOpen }" fill="none" stroke="currentColor"
@@ -517,7 +580,7 @@ const getCountryDisplayText = computed(() => {
                             </button>
                             <!-- Dropdown Options -->
                             <div v-if="countryDropdownOpen"
-                                class="absolute z-50 w-full mt-1 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto">
+                                class="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg">
                                 <button
                                     v-for="country in props.countries"
                                     :key="country.id"
@@ -533,16 +596,20 @@ const getCountryDisplayText = computed(() => {
                     </div>
                 </div>
 
-                    <!-- Next Button -->
-                    <div class="mt-9 flex justify-center  md:pb-0">
-                        <button @click="handleNext" :disabled="!canProceed || loading"
-                            class="px-10 py-2.5 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center gap-2 min-w-[200px]"
+                    <div class="mt-10 flex justify-center pb-2">
+                        <button
+                            type="button"
+                            :disabled="!canProceed || loading"
+                            class="flex w-full max-w-md items-center justify-center gap-2 rounded-lg px-8 py-3.5 text-center text-sm font-medium shadow-sm transition-all focus:outline-none focus-visible:ring-2 md:w-auto md:min-w-[17rem]"
                             :class="[
-                                (canProceed || loading) ? ' w-full md:w-auto bg-[#FF7262] md:bg-[#0BC47D]' : 'bg-gray-300',
-                                { 'cursor-not-allowed opacity-80': !canProceed || loading }
-                            ]">
+                                canProceed || loading
+                                    ? 'bg-[#00C896] text-white hover:bg-[#00b386] focus-visible:ring-[#00C896]/40'
+                                    : 'cursor-not-allowed bg-gray-200 text-gray-500 focus-visible:ring-gray-300/40',
+                            ]"
+                            @click="handleNext"
+                        >
                             <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
-                            <span>Save</span>
+                            <span>Select payment method</span>
                         </button>
                     </div>
                 </template>
