@@ -167,9 +167,9 @@ const onProductImageError = (e: Event) => {
 </script>
 
 <template>
-    <div class="mx-auto max-w-4xl pb-10 pt-2 md:pb-14 md:pt-4">
+    <div class="mx-auto max-w-4xl  pt-2 md:pb-14 md:pt-4">
         <div
-            class="rounded-xl bg-white  py-4  "
+            class="rounded-xl bg-white  pt-4 pb-10 md:pb-4  "
         >
             <!-- Success -->
             <div class="mb-6 text-center md:mb-12">
@@ -204,7 +204,7 @@ const onProductImageError = (e: Event) => {
             </div>
 
             <!-- Order details -->
-            <div class="mb-2 overflow-hidden rounded-lg border border-gray-200 ">
+            <div class="mb-5 md:mb-2 overflow-hidden rounded-lg border border-gray-200 ">
                 <div
                     class="flex items-center justify-between md:border-b border-gray-100 md:bg-gray-50/90 px-2 py-2 "
                 >

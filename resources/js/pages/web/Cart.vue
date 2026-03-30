@@ -110,7 +110,7 @@ const subscriptionCartItems = computed(() =>
             </div>
 
             <!-- Main Content Area -->
-            <div class="py-6 px-4">
+            <div class="py-8 px-4">
 
                 <!-- Mobile Header -->
                 <div v-if="isMobile" class="mb-4">
@@ -202,7 +202,7 @@ const subscriptionCartItems = computed(() =>
                     </div>
 
                     <!-- Cart Footer -->
-                    <div v-if="cartItems.length > 0" class="md:px-4 pb-30 md:pt-4">
+                    <div v-if="cartItems.length > 0" class="md:px-4 md:pb-20 md:pt-4">
                         <!-- Total -->
                         <div class="flex items-start justify-between mb-5 md:px-8">
                             <span class="text-normal xxl:text-large font-medium text-black-light">Total:</span>
@@ -223,7 +223,7 @@ const subscriptionCartItems = computed(() =>
                 </div>
 
                 <!-- Go to Checkout Button -->
-                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8 pb-14 md:pb-0 text-center">
+                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8  text-center">
                     <Link :href="route('checkout')"
                         class="inline-block w-full md:w-auto px-16 py-2.5 bg-[#FF7262] md:bg-[#0BC47D]  text-white  rounded-lg md:rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
                         Go to checkout
