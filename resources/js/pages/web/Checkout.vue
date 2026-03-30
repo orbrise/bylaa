@@ -10,11 +10,12 @@ import ContactInfoStep from '@/components/web/checkout/ContactInfoStep.vue';
 import AddressStep from '@/components/web/checkout/AddressStep.vue';
 import PaymentMethodStep from '@/components/web/checkout/PaymentMethodStep.vue';
 import CompleteOrderStep from '@/components/web/checkout/CompleteOrderStep.vue';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
 const page = usePage();
 const { toast } = useSweetAlert();
-
+const { isMobile } = useDeviceDetection();
 /** Completed order summary (flash data) – used when cart is empty after payment (same shape as cart items) */
 interface CompletedOrderItem {
     id: number;

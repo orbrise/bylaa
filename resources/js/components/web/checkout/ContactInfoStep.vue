@@ -341,13 +341,15 @@ const getCountryDisplayText = computed(() => {
             </div>
         </div>
 
-        <!-- Next Button -->
-        <div class="mt-9 flex justify-center pt-0 md:pt-20 pb-4 md:pb-0 ">
-            <button @click="handleNext" :disabled="!canProceed || loading"
+        <!-- Next Button: keep pb on md+ so content clears checkout footer / safe area -->
+        <div class="mt-9 flex justify-center pb-4 md:pb-18 md:pt-14">
+            <button
+                type="button"
+                :disabled="!canProceed || loading"
                 class="px-10 py-2 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center min-w-[200px] gap-2"
                 :class="[
                     canProceed || loading
-                        ? 'w-full bg-[#00C896] text-white hover:bg-[#00b386] focus-visible:ring-[#00C896]/40 md:w-auto'
+                        ? 'w-full bg-[#FF7262] md:bg-[#0BC47D] text-white focus-visible:ring-[#FF7262]/40 md:focus-visible:ring-[#00C896]/40  md:w-auto'
                         : 'w-full cursor-not-allowed bg-gray-200 text-gray-500 focus-visible:ring-gray-300/40 md:w-auto',
                 ]"
                 @click="handleNext"

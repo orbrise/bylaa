@@ -313,7 +313,7 @@ const getCountryDisplayText = computed(() => {
                 class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium transition-all"
                 :class="
                     activeTab === 'existing'
-                        ? 'bg-white text-[#FF7F66] shadow-sm'
+                        ? 'bg-white text-[#FF7262] shadow-sm'
                         : 'bg-transparent text-gray-600'
                 "
                 @click="activeTab = 'existing'"
@@ -325,7 +325,7 @@ const getCountryDisplayText = computed(() => {
                 class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium transition-all"
                 :class="
                     activeTab === 'new'
-                        ? 'bg-white text-[#FF7F66] shadow-sm'
+                        ? 'bg-white text-[#FF7262] shadow-sm'
                         : 'bg-transparent text-gray-600'
                 "
                 @click="activeTab = 'new'"
@@ -334,12 +334,12 @@ const getCountryDisplayText = computed(() => {
             </button>
         </div>
 
-        <!-- Desktop tabs: full-width gray baseline, salmon active segment (reference) -->
-        <div v-else class="relative mb-8 border-b border-gray-200">
-            <div class="grid grid-cols-2">
+        <!-- Desktop tabs: full-width gray baseline, salmon active segment, subtle vertical separator (reference) -->
+        <div v-else class="mb-8 border-b border-gray-200">
+            <div class="flex items-end">
                 <button
                     type="button"
-                    class="-mb-px pb-3 text-center text-sm font-medium transition-colors md:text-base"
+                    class="min-w-0 flex-1 -mb-px pb-3 text-center text-sm font-medium transition-colors md:text-base"
                     :class="
                         activeTab === 'existing'
                             ? 'border-b-[3px] border-[#FF7F66] text-[#FF7F66]'
@@ -349,9 +349,15 @@ const getCountryDisplayText = computed(() => {
                 >
                     Existing Address
                 </button>
+                <div
+                    class="flex shrink-0 items-center justify-center self-stretch px-2 pb-3 md:px-2.5"
+                    aria-hidden="true"
+                >
+                    <span class="block h-4 w-px bg-gray-200 md:h-[1.375rem]" />
+                </div>
                 <button
                     type="button"
-                    class="-mb-px pb-3 text-center text-sm font-medium transition-colors md:text-base"
+                    class="min-w-0 flex-1 -mb-px pb-3 text-center text-sm font-medium transition-colors md:text-base"
                     :class="
                         activeTab === 'new'
                             ? 'border-b-[3px] border-[#FF7F66] text-[#FF7F66]'
@@ -367,7 +373,7 @@ const getCountryDisplayText = computed(() => {
         <div>
             <!-- Existing Address Tab -->
             <div v-if="activeTab === 'existing'">
-                <div class="mx-auto max-w-xl pb-10 text-center md:max-w-md md:pb-0 lg:max-w-lg xl:max-w-xl">
+                <div class=" max-w-xl pb-10  md:max-w-md md:pb-0 lg:max-w-lg xl:max-w-xl">
                     <h3 class="mb-6 text-nlarge font-semibold text-slate-700">Select billing address</h3>
 
                     <div v-if="existingAddresses.length > 0" class="space-y-4 mb-12">
@@ -419,14 +425,14 @@ const getCountryDisplayText = computed(() => {
                     </div>
 
                 </div>
-                <div class="mx-auto mt-10 flex justify-center pb-2 md:mt-12">
+                <div class="mx-auto mt-10 flex justify-center pb-4 md:mt-12">
                     <button
                         type="button"
                         :disabled="!canProceed || loading"
                         class="flex w-full max-w-md items-center justify-center gap-2 rounded-lg px-8 py-3.5 text-center text-sm font-medium shadow-sm transition-all focus:outline-none focus-visible:ring-2 md:w-auto md:min-w-[17rem]"
                         :class="[
                             canProceed || loading
-                                ? 'bg-[#00C896] text-white hover:bg-[#00b386] focus-visible:ring-[#00C896]/40'
+                                ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white focus-visible:ring-[#FF7262]/40 md:focus-visible:ring-[#00C896]/40'
                                 : 'cursor-not-allowed bg-gray-200 text-gray-500 focus-visible:ring-gray-300/40',
                         ]"
                         @click="handleNext"
@@ -606,20 +612,20 @@ const getCountryDisplayText = computed(() => {
                     </div>
                 </div>
 
-                    <div class="mt-10 flex justify-center pb-2">
+                    <div class="mt-10 flex justify-center pb-4">
                         <button
                             type="button"
                             :disabled="!canProceed || loading"
                             class="flex w-full max-w-md items-center justify-center gap-2 rounded-lg px-8 py-3.5 text-center text-sm font-medium shadow-sm transition-all focus:outline-none focus-visible:ring-2 md:w-auto md:min-w-[17rem]"
                             :class="[
                                 canProceed || loading
-                                    ? 'bg-[#00C896] text-white hover:bg-[#00b386] focus-visible:ring-[#00C896]/40'
+                                    ? 'bg-[#FF7262] md:bg-[#0BC47D] text-white  focus-visible:ring-[#FF7262]/40 md:focus-visible:ring-[#00C896]/40'
                                     : 'cursor-not-allowed bg-gray-200 text-gray-500 focus-visible:ring-gray-300/40',
                             ]"
                             @click="handleNext"
                         >
                             <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6);" />
-                            <span>Select payment method</span>
+                            <span>Save</span>
                         </button>
                     </div>
                 </template>

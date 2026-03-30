@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
+import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import { asset } from '@/lib/utils';
 
 interface AdPackageItem {
@@ -40,6 +41,7 @@ interface AdProduct {
     category?: { name: string; url: string };
 }
 
+const { isMobile } = useDeviceDetection();
 interface Props {
     /** Cart/order items: subscription + ad package (preferred over legacy adProduct/selectedPackages) */
     items?: CartItem[];
@@ -95,6 +97,18 @@ const allPackagesFromItems = computed(() => {
     const list: AdPackageItem[] = [];
     adPackageItems.value.forEach((item) => item.packages && list.push(...item.packages));
     return list.length > 0 ? list : (props.selectedPackages || []);
+});
+
+const orderSubtotal = computed(() => {
+    const items = props.items || [];
+    if (items.length > 0) {
+        return items.reduce((sum: number, item: CartItem) => sum + (item.price || 0), 0);
+    }
+    const fromPackages = allPackagesFromItems.value.reduce(
+        (sum: number, pkg: AdPackageItem) => sum + (typeof pkg.price === 'number' ? pkg.price : 0),
+        0
+    );
+    return fromPackages > 0 ? fromPackages : props.total;
 });
 
 const formatPrice = (price: number) => {
@@ -155,15 +169,16 @@ const onProductImageError = (e: Event) => {
 <template>
     <div class="mx-auto max-w-4xl pb-10 pt-2 md:pb-14 md:pt-4">
         <div
-            class="rounded-xl border border-gray-200/90 bg-white px-5 py-8 shadow-sm md:px-10 md:py-10"
+            class="rounded-xl bg-white  py-4  "
         >
             <!-- Success -->
-            <div class="mb-10 text-center md:mb-12">
+            <div class="mb-6 text-center md:mb-12">
                 <div class="mb-5 flex justify-center">
-                    <svg
+                    <img  v-if="isMobile" :src="asset('web/images/blue-check.png')" alt="check" class="h-[4.5rem] w-[4.5rem] shrink-0 md:h-16 md:w-16" />
+                    <svg v-if="!isMobile"
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
-                        class="h-[4.5rem] w-[4.5rem] shrink-0 md:h-16 md:w-16"
+                        class="h-[4.5rem] w-[4.5rem] shrink-0 md:h-16 md:w-16 "
                         aria-hidden="true"
                     >
                         <path
@@ -172,32 +187,31 @@ const onProductImageError = (e: Event) => {
                             stroke-width="1"
                         />
                     </svg>
+
+
                 </div>
-                <h2 class="text-2xl font-semibold text-[#00C896] md:text-3xl">Thank you for your purchase!</h2>
-                <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-gray-700 md:text-base">
+                <h2 class="text-xxlarge font-semibold text-[#00C896] md:text-3xl text-left md:text-center ">Thank you for your purchase!</h2>
+                <p class="mx-auto  max-w-2xl text-sm leading-relaxed text-black-light md:text-base text-left md:text-center  " >
                     <template v-if="subscriptionItems.length > 0">
                         You have successfully purchased a Bylaa Premium account. Your Premium account will remain active
                         until
                         <span class="font-medium text-gray-900">{{ expiryDate }}</span
                         >.
                     </template>
-                    <template v-else-if="adPackageItems.length > 0">
-                        You have successfully completed your purchase. Thank you for choosing Bylaa.
-                    </template>
+
                     <template v-else> Your order has been completed successfully. </template>
                 </p>
             </div>
 
             <!-- Order details -->
-            <div class="mb-6 overflow-hidden rounded-lg border border-gray-200 md:mb-8">
+            <div class="mb-2 overflow-hidden rounded-lg border border-gray-200 ">
                 <div
-                    class="flex items-center justify-between border-b border-gray-100 bg-gray-50/90 px-4 py-3 md:px-5"
+                    class="flex items-center justify-between md:border-b border-gray-100 md:bg-gray-50/90 px-2 py-2 "
                 >
-                    <h3 class="text-sm font-semibold text-gray-800 md:text-base">Order details</h3>
-                    <span class="text-sm font-bold text-light-blue md:text-base">{{ formatPrice(total) }}</span>
+                    <h3 class="text-normal xxl:text-nlarge font-semibold text-black-light">Order details</h3>
                 </div>
 
-                <div class="space-y-5 px-4 py-5 md:px-5 md:py-6">
+                <div class="space-y-5 px-2 py-2  md:py-6">
                     <!-- Subscription rows -->
                     <div v-if="subscriptionItems.length > 0" class="space-y-4">
                         <div
@@ -215,12 +229,12 @@ const onProductImageError = (e: Event) => {
                                 </svg>
                             </div>
                             <div class="min-w-0 flex-1">
-                                <p class="font-semibold text-gray-800">
+                                <p class="text-normal xxl:text-nlarge font-semibold text-black-light">
                                     {{ item.title || item.description || 'Bylaa Premium' }}
                                 </p>
                                 <p
                                     v-if="item.description && item.description !== item.title"
-                                    class="mt-1 text-sm leading-relaxed text-gray-600"
+                                    class="mt-1 text-small leading-relaxed text-black-light"
                                 >
                                     {{ item.description }}
                                 </p>
@@ -247,8 +261,8 @@ const onProductImageError = (e: Event) => {
                                 />
                             </div>
                             <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <p class="text-sm font-semibold text-gray-800 md:text-base">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                    <p class="text-normal xxl:text-nlarge font-medium text-black-light w-30 md:w-60 ">
                                         {{ item.product!.title }}
                                     </p>
                                     <span class="shrink-0 text-sm font-bold text-light-blue md:text-base">{{
@@ -259,11 +273,11 @@ const onProductImageError = (e: Event) => {
                                     <div
                                         v-for="pkg in item.packages"
                                         :key="pkg.id"
-                                        class="flex flex-wrap items-center gap-2"
+                                        class="flex w-full flex-nowrap items-center gap-2 md:flex-wrap"
                                     >
                                         <span
                                             :style="packageIconStyle(pkg)"
-                                            class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full text-white"
+                                            class="flex h-5.5 w-5.5 shrink-0 items-center justify-center overflow-hidden rounded-full text-white"
                                         >
                                             <span
                                                 v-if="isValidSvgIcon(pkg.icon)"
@@ -280,24 +294,16 @@ const onProductImageError = (e: Event) => {
                                                 packageFirstLetter(pkg.title)
                                             }}</span>
                                         </span>
-                                        <span class="text-sm text-gray-700">{{ pkg.title }}</span>
+                                        <span class="min-w-0 flex-1 text-sm text-gray-700 md:flex-none">{{
+                                            pkg.title
+                                        }}</span>
                                         <span
                                             v-if="pkg.duration"
-                                            class="rounded-full bg-[#00C896] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
+                                            class="ml-auto shrink-0 rounded-sm  bgc-green px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white md:ml-0"
                                             >{{ pkg.duration }}</span
                                         >
                                     </div>
                                 </div>
-                                <p class="mt-3 text-sm leading-relaxed text-gray-600">
-                                    Your ad will appear within
-                                    <span class="font-bold text-gray-900">60 Minutes</span>.
-                                    <template v-if="adCategoryName">
-                                        Category:
-                                        <span class="font-bold text-[#FF7F66]">{{ adCategoryName }}</span
-                                        >.
-                                    </template>
-                                    Please reload the category page to see your ad.
-                                </p>
                             </div>
                         </div>
                     </template>
@@ -345,27 +351,51 @@ const onProductImageError = (e: Event) => {
                             </div>
                         </div>
                     </template>
+
+                    <!-- Subtotal & total (dynamic; matches order summary reference) -->
+                    <div class="mt-4 space-y-3 border-t border-gray-200 pt-4">
+                        <div class="flex items-center justify-between gap-4 text-sm text-black-light md:text-base">
+                            <span>Subtotal</span>
+                            <span class="shrink-0 font-medium text-black-light tabular-nums">{{
+                                formatPrice(orderSubtotal)
+                            }}</span>
+                        </div>
+                        <div
+                            class="flex items-center justify-between gap-4 text-sm font-semibold text-black-light md:text-base"
+                        >
+                            <span>Total</span>
+                            <span class="shrink-0 font-semibold text-light-blue tabular-nums">{{
+                                formatPrice(props.total)
+                            }}</span>
+                        </div>
+                    </div>
                 </div>
 
                 <p v-if="adPackageItems.length > 0 && !isMobile"
-                    class="text-small w-xl text-black-light leading-relaxed mt-4">
+
+                    class="text-small w-2xl text-black-light leading-relaxed my-4 px-2">
                     Your ad(s) will appear within <span class="font-medium text-black-dark">60 Minutes</span>.
                     <template v-if="adCategoryName"> Category: <span class="font-medium text-black-dark">{{ adCategoryName }}</span>.</template>
                     Please reload the category page to see your ad.
                 </p>
             </div>
+            <div v-if="isMobile" class="flex items-start gap-1.5 bg-[#0ACF83]/10 px-2 py-1 rounded-md" >
+                <svg width="22" height="22" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7 10.5C7.19833 10.5 7.3647 10.4328 7.4991 10.2984C7.6335 10.164 7.70046 9.99786 7.7 9.8V7C7.7 6.80166 7.6328 6.63553 7.4984 6.5016C7.364 6.36766 7.19786 6.30047 7 6.3C6.80213 6.29953 6.636 6.36673 6.5016 6.5016C6.3672 6.63647 6.3 6.8026 6.3 7V9.8C6.3 9.99833 6.3672 10.1647 6.5016 10.2991C6.636 10.4335 6.80213 10.5005 7 10.5ZM7 4.9C7.19833 4.9 7.3647 4.8328 7.4991 4.6984C7.6335 4.564 7.70046 4.39787 7.7 4.2C7.69953 4.00213 7.63233 3.836 7.4984 3.7016C7.36446 3.5672 7.19833 3.5 7 3.5C6.80166 3.5 6.63553 3.5672 6.5016 3.7016C6.36766 3.836 6.30046 4.00213 6.3 4.2C6.29953 4.39787 6.36673 4.56423 6.5016 4.6991C6.63646 4.83397 6.8026 4.90093 7 4.9ZM7 14C6.03166 14 5.12166 13.8161 4.27 13.4484C3.41833 13.0807 2.6775 12.582 2.0475 11.9525C1.4175 11.323 0.918867 10.5821 0.551601 9.73C0.184334 8.87786 0.000467552 7.96786 8.86075e-07 7C-0.00046578 6.03213 0.183401 5.12213 0.551601 4.27C0.9198 3.41787 1.41843 2.67703 2.0475 2.0475C2.67657 1.41797 3.4174 0.919333 4.27 0.5516C5.1226 0.183867 6.0326 0 7 0C7.9674 0 8.87739 0.183867 9.72999 0.5516C10.5826 0.919333 11.3234 1.41797 11.9525 2.0475C12.5816 2.67703 13.0804 3.41787 13.4491 4.27C13.8178 5.12213 14.0014 6.03213 14 7C13.9986 7.96786 13.8147 8.87786 13.4484 9.73C13.0821 10.5821 12.5834 11.323 11.9525 11.9525C11.3216 12.582 10.5807 13.0809 9.72999 13.4491C8.87926 13.8173 7.96926 14.0009 7 14ZM7 12.6C8.56333 12.6 9.88749 12.0575 10.9725 10.9725C12.0575 9.8875 12.6 8.56333 12.6 7C12.6 5.43667 12.0575 4.1125 10.9725 3.0275C9.88749 1.9425 8.56333 1.4 7 1.4C5.43666 1.4 4.1125 1.9425 3.0275 3.0275C1.9425 4.1125 1.4 5.43667 1.4 7C1.4 8.56333 1.9425 9.8875 3.0275 10.9725C4.1125 12.0575 5.43666 12.6 7 12.6Z" fill="#17B782"/>
+</svg>
 
             <p class="text-xsmall  text-black-light leading-relaxed mt-0.5  ">
                 Your ad(s) will appear within <span class="text-xsmall font-medium text-black-dark">60 Minutes</span>.
                 <template v-if="adCategoryName"> Category: <span class="text-xsmall font-medium text-black-dark">{{ adCategoryName }}</span>.</template>
                 Please reload the category page to see your ad.
             </p>
+            </div>
         </div>
 
 
         <!-- Ad Details Card (only when we have ad product from items or legacy) -->
         <div v-if="firstAdProduct && !isMobile"
-            class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-12">
+            class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-4">
             <div class="bg-premium-column px-4 py-3 border-b border-gray-normal flex justify-between items-center">
                 <h3 class="text-normal xxl:text-nlarge font-semibold text-black-light">Ad details</h3>
                 <span v-if="firstAdProduct?.id != null" class="text-nsmall xxl:text-normal font-semibold text-black-light">(ID. {{
@@ -391,16 +421,15 @@ const onProductImageError = (e: Event) => {
                     </div>
                 </div>
             </div>
-
-            <!-- CTA -->
-            <div class="flex justify-center border-t border-gray-100 pt-8">
+        </div>
+         <!-- CTA -->
+         <div class="flex justify-center  pt-8">
                 <Link
                     :href="route('my-account.my-ads')"
-                    class="w-full max-w-md rounded-lg bg-[#00C896] px-8 py-3.5 text-center text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#00b386] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C896]/40 md:w-auto md:min-w-[14rem]"
+                    class="w-full max-w-md rounded-lg bg-[#FF7262] md:bg-[#00C896] px-8 py-3 text-center text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#00b386] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C896]/40 md:w-auto md:min-w-[14rem]"
                 >
-                    Go to My Ads
+                    Go to Home
                 </Link>
             </div>
-        </div>
     </div>
 </template>
