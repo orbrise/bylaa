@@ -527,133 +527,85 @@ provide('checkoutStepTitle', currentStepTitle);
 <template>
 
     <Head title="Checkout - Bylaa" />
-    <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="!bg-[#F5F5F5]">
-        <div class="min-h-screen bg-[#F5F5F5]">
-            <!-- Steps 1–3: single white card (reference: gradient + progress + step body) -->
-            <div v-if="currentStep !== 4" class="px-4 pb-12 pt-4 md:pt-6">
+    <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="bg-white">
+        <!-- Page Header with Gradient Background -->
+        <div v-if="!isMobile" class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
+            <div class="max-w-4xl mx-auto text-center">
+                <h1 class=" text-xlarge font-medium text-black-light ">Complete your purchase</h1>
+                <!-- <Link :href="route('home')" class="text-nlarge text-gray-normal transition-colors inline-block">
+                        Continue Shopping
+                    </Link> -->
+            </div>
+        </div>
+
+        <!-- Step Indicator (hidden on Complete Order step for both mobile and desktop) -->
+        <div v-if="currentStep !== 4" class=" px-4 lg:px-8 mx-auto   py-6">
+            <div
+                class="mb-2 text-center text-xsmall"
+                :class="draftSaveState === 'failed' ? 'text-red-600' : 'text-gray-500'"
+            >
+                <span v-if="draftSaveState === 'saving'">Saving draft...</span>
+                <span v-else-if="draftSaveState === 'saved'">{{ draftSaveMessage }}</span>
+                <span v-else-if="draftSaveState === 'failed'">{{ draftSaveMessage }}</span>
+            </div>
+            <div class="flex mx-auto items-center justify-between lg:justify-evenly xl:justify-center xl:gap-10 xxl:gap-24  ">
                 <div
-                    class="mx-auto max-w-4xl overflow-hidden rounded-xl border border-gray-200/90 bg-white shadow-sm"
+                    v-for="(title, index) in stepTitles"
+                    :key="index"
+                    class="flex items-center cursor-pointer"
+                    @click="goToStep(index + 1)"
                 >
-                    <div
-                        class="border-b border-gray-100/80 bg-gradient-to-r from-[#E8F5F1] to-[#F3EFFF] py-3 md:py-4"
-                    >
-                        <div class="px-4 text-center">
-                            <h1
-                                class="text-lg font-medium text-slate-700 md:text-xlarge"
-                            >
-                                Complete your purchase
-                            </h1>
+                    <div class="flex items-center">
+                        <div :class="[
+                            'w-7 h-7  rounded-full flex items-center justify-center text-sm ',
+                            currentStep > index + 1
+                                ? 'bgc-green text-white'
+                                : currentStep === index + 1
+                                    ? 'bgc-green text-white '
+                                    : 'bg-gray-200 text-black-light'
+                        ]">
+                            <span v-if="currentStep > index + 1">✓</span>
+                            <span v-else>{{ index + 1 }}</span>
                         </div>
+                        <span :class="[
+                            'ml-2 text-sm hidden md:block',
+                            currentStep >= index + 1 ? 'text-gray-900' : 'text-gray-400'
+                        ]">
+                            {{ title }}
+                        </span>
                     </div>
-
-                    <div class="border-b border-gray-100 px-4 py-5 lg:px-8 lg:py-6">
-                        <div
-                            v-if="draftSaveState !== 'idle'"
-                            class="mb-3 text-center text-xsmall"
-                            :class="draftSaveState === 'failed' ? 'text-red-600' : 'text-gray-500'"
-                        >
-                            <span v-if="draftSaveState === 'saving'">Saving draft...</span>
-                            <span v-else-if="draftSaveState === 'saved'">{{ draftSaveMessage }}</span>
-                            <span v-else-if="draftSaveState === 'failed'">{{ draftSaveMessage }}</span>
-                        </div>
-                        <div
-                            class="mx-auto flex max-w-4xl items-center justify-between lg:justify-evenly xl:justify-center xl:gap-10 xxl:gap-24"
-                        >
-                            <div
-                                v-for="(title, index) in stepTitles"
-                                :key="index"
-                                class="flex cursor-pointer items-center"
-                                @click="goToStep(index + 1)"
-                            >
-                                <div class="flex items-center">
-                                    <div
-                                        :class="[
-                                            'flex h-7 w-7 items-center justify-center rounded-full text-sm',
-                                            currentStep > index + 1
-                                                ? 'bgc-green text-white'
-                                                : currentStep === index + 1
-                                                  ? 'bgc-green text-white'
-                                                  : 'bg-gray-200 text-black-light',
-                                        ]"
-                                    >
-                                        <span v-if="currentStep > index + 1">✓</span>
-                                        <span v-else>{{ index + 1 }}</span>
-                                    </div>
-                                    <span
-                                        :class="[
-                                            'ml-2 hidden text-sm md:block',
-                                            currentStep >= index + 1 ? 'text-gray-900' : 'text-gray-400',
-                                        ]"
-                                    >
-                                        {{ title }}
-                                    </span>
-                                </div>
-                                <div
-                                    v-if="index < stepTitles.length - 1"
-                                    :class="[
-                                        'mx-2 h-0.5 flex-1 md:mx-4',
-                                        currentStep > index + 1 ? 'bg-green-600' : 'bg-gray-200',
-                                    ]"
-                                ></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="px-4 py-6 lg:px-10 lg:py-8">
-                        <ContactInfoStep
-                            v-if="currentStep === 1"
-                            :form-data="checkoutData.contactInfo"
-                            :emirates="emirates || []"
-                            :countries="countries || []"
-                            :loading="isNextLoading"
-                            @update:form-data="handleContactInfoUpdate"
-                            @next="nextStep"
-                        />
-
-                        <AddressStep
-                            v-if="currentStep === 2"
-                            :form-data="checkoutData.addressInfo"
-                            :existing-addresses="billingAddressesForStep"
-                            :emirates="emirates || []"
-                            :countries="countries || []"
-                            :loading="isNextLoading"
-                            @update:form-data="handleAddressUpdate"
-                            @next="nextStep"
-                            @back="prevStep"
-                            @delete-address="handleDeleteAddress"
-                            @save-new-address="handleSaveNewAddress"
-                        />
-
-                        <PaymentMethodStep
-                            v-if="currentStep === 3"
-                            :form-data="{ paymentMethod: checkoutData.paymentMethod }"
-                            :cart-items="cartItems"
-                            :total="total"
-                            :currency="currency"
-                            :wallet-balance="walletBalance"
-                            :wallet-currency="walletCurrency"
-                            :address-info="checkoutData.addressInfo as any"
-                            :ad-product="adProduct"
-                            :errors="(page.props as any).errors || {}"
-                            :loading="isNextLoading"
-                            @update:form-data="handlePaymentMethodUpdate"
-                            @next="handlePaymentStepNext"
-                            @back="prevStep"
-                            @change-address="prevStep"
-                        />
-                    </div>
+                    <div v-if="index < stepTitles.length - 1" :class="[
+                        'flex-1 h-0.5 mx-4',
+                        currentStep > index + 1 ? 'bg-green-600' : 'bg-gray-200'
+                    ]"></div>
                 </div>
             </div>
+        </div>
 
-            <div v-else class="px-4 pb-12 pt-4">
-                <CompleteOrderStep
-                    v-if="currentStep === 4"
-                    :items="completeOrderItems"
-                    :total="completeOrderTotal"
-                    :currency="completeOrderCurrency"
-                    :expiry-date="'13/04/26'"
-                />
-            </div>
+        <!-- Main Content Area -->
+        <div class="pb-12 lg:pb-24 px-4">
+            <!-- Step 1: Contact Info -->
+            <ContactInfoStep v-if="currentStep === 1" :form-data="checkoutData.contactInfo"
+                :emirates="emirates || []" :countries="countries || []" :loading="isNextLoading"
+                @update:form-data="handleContactInfoUpdate" @next="nextStep" />
+
+            <!-- Step 2: Address -->
+            <AddressStep v-if="currentStep === 2" :form-data="checkoutData.addressInfo"
+                :existing-addresses="billingAddressesForStep" :emirates="emirates || []" :countries="countries || []"
+                :loading="isNextLoading" @update:form-data="handleAddressUpdate" @next="nextStep" @back="prevStep"
+                @delete-address="handleDeleteAddress" @save-new-address="handleSaveNewAddress" />
+
+            <!-- Step 3: Payment Method (wallet: Pay now places order and redirects to thanks) -->
+            <PaymentMethodStep v-if="currentStep === 3" :form-data="{ paymentMethod: checkoutData.paymentMethod }"
+                :cart-items="cartItems" :total="total" :currency="currency" :wallet-balance="walletBalance"
+                :wallet-currency="walletCurrency" :address-info="checkoutData.addressInfo as any"
+                :ad-product="adProduct" :errors="(page.props as any).errors || {}" :loading="isNextLoading"
+                @update:form-data="handlePaymentMethodUpdate" @next="handlePaymentStepNext" @back="prevStep"
+                @change-address="prevStep" />
+
+            <!-- Step 4: Complete Order (uses completedOrder flash when cart empty after payment) -->
+            <CompleteOrderStep v-if="currentStep === 4" :items="completeOrderItems" :total="completeOrderTotal"
+                :currency="completeOrderCurrency" :expiry-date="'13/04/26'" />
         </div>
     </WebLayout>
 </template>

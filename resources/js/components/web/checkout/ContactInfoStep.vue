@@ -109,11 +109,23 @@ const countryDropdownOpen = ref(false);
 const emirateDropdownRef = ref<HTMLElement | null>(null);
 const countryDropdownRef = ref<HTMLElement | null>(null);
 
+const emirateDropdownOpenAbove = ref(false);
+
 const toggleEmirateDropdown = () => {
     emirateDropdownOpen.value = !emirateDropdownOpen.value;
     if (emirateDropdownOpen.value) {
         countryDropdownOpen.value = false;
+        void nextTick(() => updateEmirateDropdownPosition());
     }
+};
+
+const updateEmirateDropdownPosition = () => {
+    const trigger = emirateDropdownRef.value?.querySelector('button');
+    if (!trigger) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
+    const maxDropdownHeight = 200; // max-h-60
+    emirateDropdownOpenAbove.value = spaceBelow < maxDropdownHeight;
 };
 
 const countryDropdownOpenAbove = ref(false);
@@ -174,8 +186,10 @@ const getCountryDisplayText = computed(() => {
 </script>
 
 <template>
-    <div class="mx-auto w-full max-w-4xl py-1 lg:py-2">
-        <div class="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 md:grid-cols-2 md:pb-0">
+    <div class="lg:max-w-[85%] xl:max-w-[65%]    mx-auto bg-white mt-3">
+        <!-- <h2 class="text-2xl font-semibold text-gray-900 mb-6">Contact & Address Information</h2> -->
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:pb-0 ">
             <!-- Left Column -->
             <div class="space-y-4">
                 <!-- Company Name -->
@@ -212,41 +226,43 @@ const getCountryDisplayText = computed(() => {
                 </div>
 
                 <!-- Emirate -->
-                <div class="relative" ref="emirateDropdownRef">
+                <div ref="emirateDropdownRef">
                     <Label for="emirate" class="text-sm  text-black-dark mb-1 block">
                         Emirate
                     </Label>
-                    <button
-                        type="button"
-                        @click="toggleEmirateDropdown"
-                        class="w-full h-10 text-small xxl:text-normal rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1  shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
-                        :class="{ 'ring-1 ring-black-500/50': emirateDropdownOpen }">
-                        <span :class="{ 'text-gray-400': !form.emirate }">{{ getEmirateDisplayText }}</span>
-                        <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
-                            :class="{ 'rotate-180': emirateDropdownOpen }" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <!-- Dropdown Options -->
-                    <div v-if="emirateDropdownOpen"
-                        class="absolute z-50 w-full mt-1 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto">
+                    <div class="relative">
                         <button
                             type="button"
-                            @click="selectEmirate('')"
-                            class="w-full px-3 py-2 text-left text-small xxl:text-normal text-gray-400 hover:bg-gray-50 transition-colors"
-                            :class="{ 'bg-gray-50': !form.emirate }">
-                            Please select
+                            @click="toggleEmirateDropdown"
+                            class="w-full h-10 text-small xxl:text-normal rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1  shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-black-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
+                            :class="{ 'ring-1 ring-black-500/50': emirateDropdownOpen }">
+                            <span :class="{ 'text-gray-400': !form.emirate }">{{ getEmirateDisplayText }}</span>
+                            <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
+                                :class="{ 'rotate-180': emirateDropdownOpen }" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
                         </button>
-                        <button
-                            v-for="emirate in emirates"
-                            :key="emirate.id"
-                            type="button"
-                            @click="selectEmirate(emirate.name)"
-                            class="w-full px-3 py-2 text-left text-small xxl:text-normal text-black-dark hover:bg-gray-50 transition-colors"
-                            :class="{ 'bg-gray-50': form.emirate === emirate.name }">
-                            {{ emirate.name }}
-                        </button>
+                        <div v-if="emirateDropdownOpen"
+                            class="absolute left-0 right-0 z-50 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto"
+                            :class="emirateDropdownOpenAbove ? 'bottom-full mb-0.5' : 'top-full mt-1'">
+                            <button
+                                type="button"
+                                @click="selectEmirate('')"
+                                class="w-full px-3 py-2 text-left text-small xxl:text-normal text-gray-400 hover:bg-gray-50 transition-colors"
+                                :class="{ 'bg-gray-50': !form.emirate }">
+                                Please select
+                            </button>
+                            <button
+                                v-for="emirate in emirates"
+                                :key="emirate.id"
+                                type="button"
+                                @click="selectEmirate(emirate.name)"
+                                class="w-full px-3 py-2 text-left text-small xxl:text-normal text-black-dark hover:bg-gray-50 transition-colors"
+                                :class="{ 'bg-gray-50': form.emirate === emirate.name }">
+                                {{ emirate.name }}
+                            </button>
+                        </div>
                     </div>
                     <InputError :message="errors?.emirate" />
                 </div>
@@ -325,11 +341,10 @@ const getCountryDisplayText = computed(() => {
             </div>
         </div>
 
-        <div class="mt-9 flex justify-center pb-10 md:pb-0">
-            <button
-                type="button"
-                :disabled="!canProceed || loading"
-                class="flex min-w-[200px] max-w-md items-center justify-center gap-2 rounded-lg px-10 py-3 text-center text-sm font-medium shadow-sm transition-all focus:outline-none focus-visible:ring-2 md:w-auto md:min-w-[16rem]"
+        <!-- Next Button -->
+        <div class="mt-9 flex justify-center pt-0 md:pt-20 pb-4 md:pb-0 ">
+            <button @click="handleNext" :disabled="!canProceed || loading"
+                class="px-10 py-2 text-white rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2 flex items-center justify-center min-w-[200px] gap-2"
                 :class="[
                     canProceed || loading
                         ? 'w-full bg-[#00C896] text-white hover:bg-[#00b386] focus-visible:ring-[#00C896]/40 md:w-auto'

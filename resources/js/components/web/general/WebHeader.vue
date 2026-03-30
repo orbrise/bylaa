@@ -287,7 +287,7 @@ const selectCountry = (country: string) => {
             leave-to-class="opacity-0 -translate-y-full">
             <div v-show="isSearchBarVisible"
                 :class="{ 'hidden md:block': hideSearchOnMobile }"
-                class="search-bar-container border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] relative left-1/2 -translate-x-1/2 w-screen max-w-[100vw] shrink-0 py-1 md:py-4">
+                class="search-bar-container border-0 border-gray-100/30 lg:border-t xl:border-0 bg-white md:bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 shrink-0 py-1 md:py-4">
                 <div class="container mx-auto px-4  lg:px-18">
                     <div class="overflow-hidden transition-all duration-300 ease-in-out" :class="isSearchBarVisible
                         ? 'max-h-[120px] opacity-100'

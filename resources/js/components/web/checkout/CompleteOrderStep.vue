@@ -91,7 +91,6 @@ const resolvedAdPrice = computed(() => {
     return firstAdItem.value?.price ?? 0;
 });
 const adCategoryName = computed(() => firstAdProduct.value?.category?.name?.trim() || '');
-
 const allPackagesFromItems = computed(() => {
     const list: AdPackageItem[] = [];
     adPackageItems.value.forEach((item) => item.packages && list.push(...item.packages));
@@ -347,52 +346,48 @@ const onProductImageError = (e: Event) => {
                         </div>
                     </template>
                 </div>
+
+                <p v-if="adPackageItems.length > 0 && !isMobile"
+                    class="text-small w-xl text-black-light leading-relaxed mt-4">
+                    Your ad(s) will appear within <span class="font-medium text-black-dark">60 Minutes</span>.
+                    <template v-if="adCategoryName"> Category: <span class="font-medium text-black-dark">{{ adCategoryName }}</span>.</template>
+                    Please reload the category page to see your ad.
+                </p>
             </div>
 
-            <!-- Ad details -->
-            <div
-                v-if="firstAdProduct"
-                class="mb-8 overflow-hidden rounded-lg border border-gray-200"
-            >
-                <div
-                    class="flex items-center justify-between border-b border-gray-100 bg-gray-50/90 px-4 py-3 md:px-5"
-                >
-                    <h3 class="text-sm font-semibold text-gray-800 md:text-base">Ad details</h3>
-                    <span
-                        v-if="firstAdProduct?.id != null"
-                        class="text-xs font-medium text-gray-500 md:text-sm"
-                        >(ID. {{ firstAdProduct.id }})</span
-                    >
-                </div>
-                <div class="px-4 py-6 md:px-6 md:py-8">
-                    <div class="flex flex-col gap-6 md:flex-row md:items-start">
-                        <div
-                            class="aspect-square w-full max-w-[200px] shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 md:max-w-[220px]"
-                        >
-                            <img
-                                :src="getProductImageUrl(firstAdProduct)"
-                                :alt="resolvedAdTitle"
-                                class="h-full w-full object-cover"
-                                @error="onProductImageError"
-                            />
-                        </div>
-                        <div class="min-w-0 flex-1 space-y-2">
-                            <h4 class="text-base font-bold uppercase leading-snug tracking-wide text-gray-900 md:text-lg">
-                                {{ resolvedAdTitle }}
-                            </h4>
-                            <p
-                                v-if="resolvedAdPrice > 0"
-                                class="text-lg font-bold text-light-blue md:text-xl"
-                            >
-                                {{ formatPrice(resolvedAdPrice) }}
-                            </p>
-                            <p
-                                v-if="resolvedAdDescription"
-                                class="max-w-xl whitespace-pre-line text-sm leading-relaxed text-gray-600 line-clamp-6 md:line-clamp-none"
-                            >
-                                {{ resolvedAdDescription }}
-                            </p>
-                        </div>
+            <p class="text-xsmall  text-black-light leading-relaxed mt-0.5  ">
+                Your ad(s) will appear within <span class="text-xsmall font-medium text-black-dark">60 Minutes</span>.
+                <template v-if="adCategoryName"> Category: <span class="text-xsmall font-medium text-black-dark">{{ adCategoryName }}</span>.</template>
+                Please reload the category page to see your ad.
+            </p>
+        </div>
+
+
+        <!-- Ad Details Card (only when we have ad product from items or legacy) -->
+        <div v-if="firstAdProduct && !isMobile"
+            class="bg-white rounded-sm border border-gray-normal overflow-hidden mb-12">
+            <div class="bg-premium-column px-4 py-3 border-b border-gray-normal flex justify-between items-center">
+                <h3 class="text-normal xxl:text-nlarge font-semibold text-black-light">Ad details</h3>
+                <span v-if="firstAdProduct?.id != null" class="text-nsmall xxl:text-normal font-semibold text-black-light">(ID. {{
+                    firstAdProduct.id }})</span>
+            </div>
+            <div class="px-6 py-8">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- Left: image -->
+                    <div class="w-full h-40 md:w-52 md:h-48 bg-gray-50 rounded-md overflow-hidden shrink-0">
+                        <img :src="getProductImageUrl(firstAdProduct)" :alt="resolvedAdTitle"
+                            class="w-full h-full object-cover" @error="onProductImageError" />
+                    </div>
+                    <!-- Right: title, price, description -->
+                    <div class="flex flex-col justify-center gap-2 ">
+                        <h4 class="text-normal xxl:text-nlarge font-medium text-black-light  uppercase tracking-wide">{{
+                            resolvedAdTitle }}</h4>
+                        <p v-if="resolvedAdPrice > 0"
+                            class="text-nlarge xxl:text-xlarge font-semibold text-blue ">{{ formatPrice(resolvedAdPrice) }}</p>
+                        <p v-if="resolvedAdDescription"
+                            class=" w-md lg:w-lg  text-small text-black-light leading-relaxed whitespace-pre-line line-clamp-4 ">
+                            {{ resolvedAdDescription }}
+                        </p>
                     </div>
                 </div>
             </div>

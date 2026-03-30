@@ -246,11 +246,23 @@ const toggleEmirateDropdown = () => {
     }
 };
 
+const countryDropdownOpenAbove = ref(false);
+
 const toggleCountryDropdown = () => {
     countryDropdownOpen.value = !countryDropdownOpen.value;
     if (countryDropdownOpen.value) {
         emirateDropdownOpen.value = false;
+        void nextTick(() => updateCountryDropdownPosition());
     }
+};
+
+const updateCountryDropdownPosition = () => {
+    const trigger = countryDropdownRef.value?.querySelector('button');
+    if (!trigger) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
+    const maxDropdownHeight = 240; // max-h-60
+    countryDropdownOpenAbove.value = spaceBelow < maxDropdownHeight;
 };
 
 const selectEmirate = (emirateName: string) => {
@@ -365,22 +377,18 @@ const getCountryDisplayText = computed(() => {
                             class="relative cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white transition-all"
                             :class="[
                                 selectedAddressId === address.id
-                                    ? 'ring-2 ring-[#FF7F66]/50 ring-offset-2 ring-offset-white'
-                                    : 'hover:border-gray-300',
-                            ]"
-                            @click="selectExistingAddress(address)"
-                        >
-                            <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-3 py-2.5">
-                                <h4 class="text-nlarge font-semibold text-gray-700">
+                                    ? 'ring-2 ring-blue-500 border-2 border-transparent'
+                                    : 'border-2 border-gray-200'
+                            ]">
+                            <div class="bg-premium-column mb-3 px-2 py-3 flex justify-between items-center">
+                                <h4 class="font-semibold text-black-light text-nlarge ">
                                     {{ address.id < 0 ? 'Address from contact details' : 'Billing address' }}
                                 </h4>
                                 <button
                                     v-if="address.id > 0"
-                                    type="button"
-                                    class="z-10 rounded-full bg-[#FF7F66] px-3 py-1 text-xsmall font-bold text-white transition-opacity hover:opacity-90"
-                                    aria-label="Delete address"
                                     @click.stop="handleDeleteAddress(address.id)"
-                                >
+                                    class="  bgc-orange text-white text-xsmall font-bold px-3 py-1  rounded-full hover:opacity-90 transition-opacity z-10"
+                                    aria-label="Delete address">
                                     Delete
                                 </button>
                             </div>
@@ -562,34 +570,36 @@ const getCountryDisplayText = computed(() => {
                         </div>
 
                         <!-- Country -->
-                        <div class="relative" ref="countryDropdownRef">
-                            <Label for="country" class="mb-1.5 block text-sm text-gray-600">
+                        <div ref="countryDropdownRef">
+                            <Label for="country" class="text-sm  text-black-dark mb-1 block">
                                 Country
                             </Label>
-                            <button
-                                type="button"
-                                @click="toggleCountryDropdown"
-                                class="flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-left text-sm text-gray-800 outline-none transition-colors focus-visible:border-[#FF7F66] focus-visible:ring-1 focus-visible:ring-[#FF7F66]/30"
-                                :class="{ 'ring-1 ring-[#FF7F66]/40': countryDropdownOpen }">
-                                <span>{{ getCountryDisplayText }}</span>
-                                <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
-                                    :class="{ 'rotate-180': countryDropdownOpen }" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
-                            <!-- Dropdown Options -->
-                            <div v-if="countryDropdownOpen"
-                                class="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white shadow-lg">
+                            <div class="relative">
                                 <button
-                                    v-for="country in props.countries"
-                                    :key="country.id"
                                     type="button"
-                                    @click="selectCountry(country.name)"
-                                    class="w-full px-3 py-2 text-left text-small xxl:text-normal text-black-dark hover:bg-gray-50 transition-colors"
-                                    :class="{ 'bg-gray-50': form.country === country.name }">
-                                    {{ country.name }}
+                                    @click="toggleCountryDropdown"
+                                    class="w-full h-10 text-small xxl:text-normal rounded-sm text-black-dark border border-gray-normal bg-white px-2 py-1  shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-blue-500/50 focus-visible:ring-1 flex items-center justify-between text-left"
+                                    :class="{ 'ring-1 ring-blue-500/50': countryDropdownOpen }">
+                                    <span>{{ getCountryDisplayText }}</span>
+                                    <svg class="w-4 h-4 text-gray-600 shrink-0 ml-2 transition-transform"
+                                        :class="{ 'rotate-180': countryDropdownOpen }" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
                                 </button>
+                                <div v-if="countryDropdownOpen"
+                                    class="absolute left-0 right-0 z-50 bg-white border border-gray-normal rounded-sm shadow-lg max-h-60 overflow-y-auto"
+                                    :class="countryDropdownOpenAbove ? 'bottom-full mb-0.5' : 'top-full mt-1'">
+                                    <button
+                                        v-for="country in props.countries"
+                                        :key="country.id"
+                                        type="button"
+                                        @click="selectCountry(country.name)"
+                                        class="w-full px-3 py-2 text-left text-small xxl:text-normal text-black-dark hover:bg-gray-50 transition-colors"
+                                        :class="{ 'bg-gray-50': form.country === country.name }">
+                                        {{ country.name }}
+                                    </button>
+                                </div>
                             </div>
                             <InputError :message="errors?.country" />
                         </div>
