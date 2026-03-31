@@ -1,23 +1,23 @@
 <?php
 
-use App\Http\Controllers\Web\AuthController;
-use App\Http\Controllers\Web\WebController;
-use App\Http\Controllers\Web\MyAccountController;
 use App\Http\Controllers\Web\AdController;
 use App\Http\Controllers\Web\AdListingController;
+use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\BlogController;
 use App\Http\Controllers\Web\CategoryController;
-use App\Http\Controllers\Web\WishlistController;
-use App\Http\Controllers\Web\FollowController;
+use App\Http\Controllers\Web\CategorySectionController;
+use App\Http\Controllers\Web\ChatController;
 use App\Http\Controllers\Web\CheckoutController;
+use App\Http\Controllers\Web\ContactController;
+use App\Http\Controllers\Web\FollowController;
+use App\Http\Controllers\Web\LocationSectionController;
+use App\Http\Controllers\Web\MyAccountController;
 use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\PageController;
-use App\Http\Controllers\Web\ContactController;
-use App\Http\Controllers\Web\LocationSectionController;
-use App\Http\Controllers\Web\CategorySectionController;
 use App\Http\Controllers\Web\SearchAlertController;
-use App\Http\Controllers\Web\ChatController;
+use App\Http\Controllers\Web\WebController;
+use App\Http\Controllers\Web\WishlistController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [WebController::class, 'home'])->name('home');
 Route::post('/visitor-location', [WebController::class, 'storeVisitorLocation'])->name('visitor-location.store');
@@ -42,6 +42,10 @@ Route::get('/post', [WebController::class, 'postAd'])->middleware(['auth'])->nam
 Route::get('/packages', [PackageController::class, 'index'])->middleware(['auth'])->name('packages');
 Route::post('/ad/packages/store', [PackageController::class, 'store'])->middleware(['auth'])->name('packages.store');
 Route::post('/search-alerts', [SearchAlertController::class, 'store'])->middleware(['auth'])->name('search-alerts.store');
+
+// Blog routes (must stay before catch-all slug routes)
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 // Static Pages
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('page.show');
@@ -94,8 +98,6 @@ Route::prefix('/ads')->middleware(['auth'])->group(function () {
 
 Route::get('/my-profile', [WebController::class, 'myProfile'])->middleware(['auth'])->name('my-profile');
 
-
-
 // My Account routes
 Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::get('/', [MyAccountController::class, 'myAccount'])->name('my-account');
@@ -108,7 +110,7 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     Route::post('/notifications/{id}/read', [MyAccountController::class, 'markNotificationRead'])->name('my-account.notifications.read');
     Route::post('/notifications/{id}/delete', [MyAccountController::class, 'deleteNotification'])->name('my-account.notifications.delete');
     Route::get('/messages', [MyAccountController::class, 'messages'])->name('my-account.messages');
-    Route::get('/my-purchase' , [MyAccountController::class, 'myPurchase'])->name('my-account.my-purchase');
+    Route::get('/my-purchase', [MyAccountController::class, 'myPurchase'])->name('my-account.my-purchase');
     // Chat API (JSON) for messages page and chat modal
     Route::get('/chat/conversations', [ChatController::class, 'index'])->name('chat.conversations.index');
     Route::get('/chat/media', [ChatController::class, 'allMedia'])->name('chat.media');
@@ -132,7 +134,6 @@ Route::prefix('/my-account')->middleware(['auth'])->group(function () {
     })->name('my-account.wishlist');
     Route::get('/favorites', [MyAccountController::class, 'favorites'])->name('my-account.favorites');
     Route::get('/following', [MyAccountController::class, 'followPage'])->name('my-account.following');
- 
 
     // Settings update routes
     Route::post('/settings/account', [MyAccountController::class, 'updateAccount'])->name('my-account.settings.account');
@@ -159,7 +160,6 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/user/{user}/unfollow', [FollowController::class, 'unfollow'])->name('user.unfollow');
 });
 
-
 // Listing filters page (mobile full-screen) - must be before catch-all {slug}
 Route::get('/listing/filters', [AdListingController::class, 'filtersPage'])->name('listing.filters');
 
@@ -173,4 +173,4 @@ Route::get('/{categorySlug}/{locationSlug}', [AdListingController::class, 'categ
 Route::get('/{slug}', [AdListingController::class, 'index'])
     ->name('listing')
     ->where('slug', '[a-zA-Z0-9\-]+');
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

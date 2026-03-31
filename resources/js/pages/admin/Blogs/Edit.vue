@@ -60,6 +60,25 @@
               </div>
 
               <div>
+                <label for="blog_category_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Category
+                </label>
+                <select
+                  id="blog_category_id"
+                  v-model="form.blog_category_id"
+                  class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
+                >
+                  <option value="">No category</option>
+                  <option v-for="category in categories" :key="category.id" :value="category.id">
+                    {{ category.name }}
+                  </option>
+                </select>
+                <p v-if="form.errors.blog_category_id" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                  {{ form.errors.blog_category_id }}
+                </p>
+              </div>
+
+              <div>
                 <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Description
                 </label>
@@ -176,6 +195,24 @@
                     class="w-full h-10 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:border-brand-400"
                   />
                 </div>
+                <div
+                  class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white/80 p-3 dark:border-gray-600 dark:bg-gray-900/40"
+                >
+                  <span class="text-sm font-medium text-gray-800 dark:text-white/90">Featured post</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    :aria-checked="form.is_featured"
+                    class="relative h-6 w-11 shrink-0 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                    :class="form.is_featured ? 'bg-brand-500' : 'bg-gray-300 dark:bg-gray-600'"
+                    @click="form.is_featured = !form.is_featured"
+                  >
+                    <span
+                      class="absolute top-0.5 left-0.5 block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200"
+                      :class="form.is_featured ? 'translate-x-5' : 'translate-x-0'"
+                    />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -222,17 +259,26 @@ interface BlogPost {
   id: number
   title: string
   slug: string
+  blog_category_id: number | ''
+  category?: { id: number; name: string } | null
   description: string | null
   body: string | null
   meta_title: string | null
   meta_description: string | null
   is_published: boolean
+  is_featured: boolean
   published_at: string | null
   featured_image_url: string | null
 }
 
+interface CategoryOption {
+  id: number
+  name: string
+}
+
 interface Props {
   post: BlogPost
+  categories: CategoryOption[]
 }
 
 const props = defineProps<Props>()
@@ -257,21 +303,25 @@ const formatDateTimeLocal = (dateString: string | null) => {
 const form = useForm<{
   title: string
   slug: string
+  blog_category_id: number | ''
   description: string
   body: string
   meta_title: string
   meta_description: string
   is_published: boolean
+  is_featured: boolean
   published_at: string
   featured_image: File | null
 }>({
   title: props.post.title,
   slug: props.post.slug || '',
+  blog_category_id: props.post.blog_category_id ?? '',
   description: props.post.description || '',
   body: props.post.body || '',
   meta_title: props.post.meta_title || '',
   meta_description: props.post.meta_description || '',
   is_published: props.post.is_published,
+  is_featured: props.post.is_featured,
   published_at: formatDateTimeLocal(props.post.published_at),
   featured_image: null,
 })

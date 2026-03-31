@@ -2,25 +2,32 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class BlogPost extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'title',
         'slug',
+        'blog_category_id',
         'description',
         'body',
         'meta_title',
         'meta_description',
         'featured_image',
         'is_published',
+        'is_featured',
         'published_at',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
+        'is_featured' => 'boolean',
         'published_at' => 'datetime',
     ];
 
@@ -37,5 +44,10 @@ class BlogPost extends Model
         }
 
         return Storage::disk('public')->url($this->featured_image);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(BlogCategory::class, 'blog_category_id');
     }
 }

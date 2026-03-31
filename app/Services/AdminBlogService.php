@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Helpers\MediaSettingsHelper;
+use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +22,7 @@ class AdminBlogService
     public function paginateForAdmin(Request $request): LengthAwarePaginator
     {
         return BlogPost::query()
+            ->with(['category:id,name'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $term = $request->search;
                 $query->where(function ($q) use ($term) {
@@ -38,6 +41,17 @@ class AdminBlogService
             ->latest('id')
             ->paginate(max(5, min(100, $request->integer('per_page', 10))))
             ->withQueryString();
+    }
+
+    /**
+     * @return Collection<int, BlogCategory>
+     */
+    public function activeCategoriesForAdmin(): Collection
+    {
+        return BlogCategory::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
     }
 
     /**
@@ -101,11 +115,13 @@ class AdminBlogService
         return [
             'title' => $validated['title'],
             'slug' => $slug,
+            'blog_category_id' => $validated['blog_category_id'] ?? null,
             'description' => $validated['description'] ?? null,
             'body' => $validated['body'] ?? null,
             'meta_title' => $validated['meta_title'] ?? null,
             'meta_description' => $validated['meta_description'] ?? null,
             'is_published' => (bool) ($validated['is_published'] ?? false),
+            'is_featured' => (bool) ($validated['is_featured'] ?? false),
             'published_at' => $publishedAt,
         ];
     }

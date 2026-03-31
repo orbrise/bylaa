@@ -34,6 +34,12 @@
             >
               {{ post.is_published ? 'Published' : 'Draft' }}
             </span>
+            <span
+              v-if="post.is_featured"
+              class="shrink-0 inline-flex items-center rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:border-brand-700/50 dark:bg-brand-900/30 dark:text-brand-300"
+            >
+              Featured
+            </span>
           </div>
           <p class="text-xs text-gray-500 dark:text-gray-400">
             Slug: <span class="font-mono text-gray-700 dark:text-gray-300">{{ post.slug }}</span>
@@ -139,6 +145,12 @@
                 </p>
               </div>
               <div>
+                <span class="text-gray-500 dark:text-gray-400">Category</span>
+                <p class="mt-1 font-medium text-gray-800 dark:text-white/90">
+                  {{ post.category?.name || '—' }}
+                </p>
+              </div>
+              <div>
                 <span class="text-gray-500 dark:text-gray-400">Published at</span>
                 <p class="mt-1 font-medium text-gray-800 dark:text-white/90">
                   {{ post.published_at ? formatDate(post.published_at) : '—' }}
@@ -177,11 +189,14 @@ interface BlogPost {
   id: number
   title: string
   slug: string
+  blog_category_id: number | null
+  category?: { id: number; name: string } | null
   description: string | null
   body: string | null
   meta_title: string | null
   meta_description: string | null
   is_published: boolean
+  is_featured: boolean
   published_at: string | null
   featured_image_url: string | null
   created_at: string

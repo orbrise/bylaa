@@ -28,7 +28,9 @@ class AdminBlogController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('admin/Blogs/Create');
+        return Inertia::render('admin/Blogs/Create', [
+            'categories' => $this->adminBlogService->activeCategoriesForAdmin(),
+        ]);
     }
 
     public function store(StoreBlogPostRequest $request)
@@ -44,6 +46,8 @@ class AdminBlogController extends Controller
 
     public function show(BlogPost $blog_post): Response
     {
+        $blog_post->loadMissing('category:id,name');
+
         return Inertia::render('admin/Blogs/Show', [
             'post' => $blog_post,
         ]);
@@ -51,8 +55,11 @@ class AdminBlogController extends Controller
 
     public function edit(BlogPost $blog_post): Response
     {
+        $blog_post->loadMissing('category:id,name');
+
         return Inertia::render('admin/Blogs/Edit', [
             'post' => $blog_post,
+            'categories' => $this->adminBlogService->activeCategoriesForAdmin(),
         ]);
     }
 

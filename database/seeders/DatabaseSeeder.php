@@ -58,6 +58,12 @@ class DatabaseSeeder extends Seeder
             WebsitePageSeeder::class,
         ]);
 
+        // Seed blog categories and blog posts
+        $this->call([
+            BlogCategorySeeder::class,
+            BlogPostSeeder::class,
+        ]);
+
         // Default category content (meta/templates with wildcards)
         $this->call([
             ContentSeeder::class,

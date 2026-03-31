@@ -64,6 +64,9 @@
                   Title
                 </th>
                 <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Category
+                </th>
+                <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Picture
                 </th>
                 <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -96,6 +99,11 @@
                       /{{ post.slug }}
                     </div>
                   </div>
+                </td>
+                <td class="px-2 py-3 whitespace-nowrap">
+                  <span class="text-xs text-gray-600 dark:text-gray-300">
+                    {{ post.category?.name || '-' }}
+                  </span>
                 </td>
                 <td class="px-2 py-3">
                   <div v-if="post.featured_image_url" class="h-16 w-16 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
@@ -132,6 +140,12 @@
                     <span class="text-xs text-gray-500 dark:text-gray-400">
                       {{ post.is_published ? 'Live' : 'Draft' }}
                     </span>
+                    <span
+                      v-if="post.is_featured"
+                      class="inline-flex items-center rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-700 dark:border-brand-700/50 dark:bg-brand-900/30 dark:text-brand-300"
+                    >
+                      Featured
+                    </span>
                   </div>
                 </td>
                 <td class="px-2 py-3 whitespace-nowrap text-right">
@@ -165,7 +179,7 @@
                 </td>
               </tr>
               <tr v-if="posts.data.length === 0">
-                <td colspan="6" class="px-2 py-8 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="7" class="px-2 py-8 text-center text-gray-500 dark:text-gray-400">
                   No posts found
                 </td>
               </tr>
@@ -224,8 +238,10 @@ interface BlogPostRow {
   title: string
   slug: string
   is_published: boolean
+  is_featured: boolean
   created_at: string
   featured_image_url?: string | null
+  category?: { id: number; name: string } | null
 }
 
 interface Props {

@@ -20,11 +20,13 @@ class StoreBlogPostRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255'],
+            'blog_category_id' => ['nullable', 'integer', 'exists:blog_categories,id'],
             'description' => ['nullable', 'string'],
             'body' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'is_published' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],
             'featured_image' => [
                 'nullable',
