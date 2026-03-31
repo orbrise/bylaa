@@ -40,7 +40,15 @@ interface Props {
         city?: string;
         emirate?: string;
         country?: string;
-        selectedAddressId?: number;
+        selectedAddressId?: number | null;
+        /** Persisted with checkout draft so "New address" is restored instead of forcing first saved row */
+        billingAddressTab?: 'existing' | 'new';
+    };
+    /** Session contact names — shown on New address tab; billing lines stay blank. */
+    contactFormData?: {
+        companyName?: string;
+        firstName?: string;
+        lastName?: string;
     };
     existingAddresses?: ExistingAddress[];
     emirates?: Emirate[];
@@ -51,6 +59,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
     formData: () => ({}),
+    contactFormData: () => ({}),
     existingAddresses: () => [],
     emirates: () => [],
     countries: () => [],
@@ -73,16 +82,24 @@ const showNewAddressForm = ref(false);
 const didInitAddressTab = ref(false);
 
 const form = ref({
-    companyName: props.formData?.companyName || '',
-    firstName: props.formData?.firstName || '',
-    lastName: props.formData?.lastName || '',
-    street: props.formData?.street || '',
-    postcode: props.formData?.postcode || '',
-    city: props.formData?.city || '',
-    emirate: props.formData?.emirate || '',
-    country: props.formData?.country || 'United Arab Emirates',
+    companyName: '',
+    firstName: '',
+    lastName: '',
+    street: '',
+    postcode: '',
+    city: '',
+    emirate: '',
+    country: 'United Arab Emirates',
 });
 const isSyncingFromProps = ref(false);
+
+function emitAddressPayload() {
+    emit('update:form-data', {
+        ...form.value,
+        selectedAddressId: selectedAddressId.value,
+        billingAddressTab: activeTab.value,
+    });
+}
 
 function selectExistingAddress(address: ExistingAddress) {
     selectedAddressId.value = address.id;
@@ -96,7 +113,7 @@ function selectExistingAddress(address: ExistingAddress) {
         emirate: address.emirate || '',
         country: address.country,
     };
-    emit('update:form-data', { ...form.value, selectedAddressId: address.id });
+    emit('update:form-data', { ...form.value, selectedAddressId: address.id, billingAddressTab: 'existing' });
 }
 
 function applyFormDataToLocalForm() {
@@ -113,6 +130,21 @@ function applyFormDataToLocalForm() {
     };
 }
 
+/** New address: line fields stay empty; company / names come from session (contact). */
+function applyNewAddressTabIdentityFromContact() {
+    const c = props.contactFormData ?? {};
+    form.value = {
+        companyName: c.companyName || '',
+        firstName: c.firstName || '',
+        lastName: c.lastName || '',
+        street: '',
+        postcode: '',
+        city: '',
+        emirate: '',
+        country: 'United Arab Emirates',
+    };
+}
+
 // Select first row when available; open "New" when there is nothing to select (no saved + no virtual billing row)
 watch(
     () => props.existingAddresses ?? [],
@@ -123,17 +155,22 @@ watch(
             didInitAddressTab.value = true;
             if (len === 0) {
                 activeTab.value = 'new';
-                applyFormDataToLocalForm();
+                applyNewAddressTabIdentityFromContact();
                 selectedAddressId.value = null;
                 void nextTick(() => {
-                    emit('update:form-data', { ...form.value, selectedAddressId: null });
+                    emit('update:form-data', { ...form.value, selectedAddressId: null, billingAddressTab: 'new' });
                 });
             }
         }
         if (len > 0 && selectedAddressId.value == null) {
-            selectExistingAddress(list[0]);
+            if (props.formData?.billingAddressTab === 'new') {
+                activeTab.value = 'new';
+                applyFormDataToLocalForm();
+            } else {
+                selectExistingAddress(list[0]);
+            }
         }
-        if (len > 0 && prevLen === 0) {
+        if (len > 0 && prevLen === 0 && props.formData?.billingAddressTab !== 'new') {
             activeTab.value = 'existing';
         }
     },
@@ -145,17 +182,29 @@ watch(
     (data) => {
         if (!data) return;
         isSyncingFromProps.value = true;
-        form.value = {
-            companyName: data.companyName || '',
-            firstName: data.firstName || '',
-            lastName: data.lastName || '',
-            street: data.street || '',
-            postcode: data.postcode || '',
-            city: data.city || '',
-            emirate: data.emirate || '',
-            country: data.country || 'United Arab Emirates',
-        };
-        selectedAddressId.value = data.selectedAddressId ?? selectedAddressId.value;
+        if (data.selectedAddressId === null) {
+            selectedAddressId.value = null;
+        } else if (typeof data.selectedAddressId === 'number') {
+            selectedAddressId.value = data.selectedAddressId;
+        }
+        if (data.billingAddressTab === 'new' || data.billingAddressTab === 'existing') {
+            activeTab.value = data.billingAddressTab;
+        }
+        // Existing tab + session mirror, or explicit "new address" draft — only then copy parent fields into local form.
+        const useParentFields =
+            activeTab.value === 'existing' || data.billingAddressTab === 'new';
+        if (useParentFields) {
+            form.value = {
+                companyName: data.companyName || '',
+                firstName: data.firstName || '',
+                lastName: data.lastName || '',
+                street: data.street || '',
+                postcode: data.postcode || '',
+                city: data.city || '',
+                emirate: data.emirate || '',
+                country: data.country || 'United Arab Emirates',
+            };
+        }
         // Allow the `form` deep watcher to run while still "syncing" so we don't emit → parent loop → stuck "Saving draft..."
         void nextTick(() => {
             isSyncingFromProps.value = false;
@@ -166,9 +215,9 @@ watch(
 
 watch(
     form,
-    (value) => {
+    () => {
         if (isSyncingFromProps.value) return;
-        emit('update:form-data', { ...value, selectedAddressId: selectedAddressId.value });
+        emitAddressPayload();
     },
     { deep: true }
 );
@@ -179,7 +228,7 @@ const defaultCountry = computed(() => {
 
 const updateField = (field: string, value: string) => {
     form.value[field as keyof typeof form.value] = value;
-    emit('update:form-data', { ...form.value, selectedAddressId: selectedAddressId.value });
+    emitAddressPayload();
 };
 
 const handleDeleteAddress = (addressId: number) => {
@@ -211,9 +260,9 @@ watch(activeTab, (newTab, oldTab) => {
     showNewAddressForm.value = false;
 
     if (newTab === 'new') {
-        applyFormDataToLocalForm();
+        applyNewAddressTabIdentityFromContact();
         selectedAddressId.value = null;
-        emit('update:form-data', { ...form.value, selectedAddressId: null });
+        emit('update:form-data', { ...form.value, selectedAddressId: null, billingAddressTab: 'new' });
     } else if (newTab === 'existing' && oldTab === 'new') {
         const list = props.existingAddresses ?? [];
         if (list.length > 0) {

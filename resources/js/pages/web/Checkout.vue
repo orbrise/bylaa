@@ -118,6 +118,20 @@ const currentStep = ref(
         : 1
 );
 
+/** Furthest step the user may open via the stepper tabs (earned by clicking Next, or restored from draft / thanks page). */
+function computeInitialHighestStep(): number {
+    if (typeof props.initialStep === 'number' && props.initialStep >= 4) {
+        return 4;
+    }
+    const cs = props.checkoutDraft?.currentStep;
+    if (typeof cs === 'number' && cs >= 1 && cs < 4) {
+        return cs;
+    }
+    return 1;
+}
+
+const highestStepUnlocked = ref(computeInitialHighestStep());
+
 const isNextLoading = ref(false);
 const draftSaveState = ref<'idle' | 'saving' | 'saved' | 'failed'>('idle');
 const draftSaveMessage = ref('');
@@ -130,9 +144,25 @@ watch(
     (step) => {
         if (typeof step === 'number' && step >= 1 && step <= totalSteps) {
             currentStep.value = step;
+            if (step >= 4) {
+                highestStepUnlocked.value = 4;
+            }
         }
     },
     { immediate: true }
+);
+
+watch(
+    () => props.checkoutDraft?.currentStep,
+    (cs) => {
+        if (typeof cs !== 'number' || cs < 1 || cs > totalSteps) {
+            return;
+        }
+        if (cs >= 4 && !(typeof props.initialStep === 'number' && props.initialStep >= 4)) {
+            return;
+        }
+        highestStepUnlocked.value = Math.max(highestStepUnlocked.value, cs);
+    }
 );
 
 // Success toast (top-right) when order is complete after Pay now
@@ -228,8 +258,28 @@ function pickBillingStr(
 
 /** Copy contact billing fields into `addressInfo` when address fields are empty (step 1 often only updates contact in edge cases / draft reload). */
 function syncBillingAddressFromContact() {
-    const c = checkoutData.value.contactInfo as Record<string, unknown>;
     const a = checkoutData.value.addressInfo as Record<string, unknown>;
+    const c = checkoutData.value.contactInfo as Record<string, unknown>;
+    if (a.billingAddressTab === 'new') {
+        const nameKeys = ['companyName', 'firstName', 'lastName'] as const;
+        const next = { ...a };
+        let changed = false;
+        for (const k of nameKeys) {
+            const av = next[k];
+            const aEmpty =
+                av === undefined || av === null || (typeof av === 'string' && String(av).trim() === '');
+            const cv = c[k];
+            const cFull = cv !== undefined && cv !== null && String(cv).trim() !== '';
+            if (aEmpty && cFull) {
+                next[k] = cv;
+                changed = true;
+            }
+        }
+        if (changed) {
+            checkoutData.value.addressInfo = next;
+        }
+        return;
+    }
     const keys = ['companyName', 'firstName', 'lastName', 'street', 'postcode', 'city', 'emirate', 'country'] as const;
     const next = { ...a };
     let changed = false;
@@ -420,11 +470,28 @@ const handleContactInfoUpdate = (data: Record<string, any>) => {
     // Step 1 form has both contact and address fields; keep full shape for ContactInfoStep
     const { companyName, firstName, lastName, ...addressData } = data;
     checkoutData.value.contactInfo = { ...checkoutData.value.contactInfo, companyName, firstName, lastName, ...addressData };
-    if (Object.keys(addressData).length > 0) {
+    const addr = checkoutData.value.addressInfo as Record<string, unknown>;
+    if (addr.billingAddressTab === 'new') {
+        checkoutData.value.addressInfo = {
+            ...checkoutData.value.addressInfo,
+            companyName,
+            firstName,
+            lastName,
+        };
+    } else if (Object.keys(addressData).length > 0) {
         checkoutData.value.addressInfo = { ...checkoutData.value.addressInfo, ...addressData };
     }
     // Draft persists via debounced watch(checkoutData) — avoid overlapping saveDraftNow with Step 1 typing
 };
+
+const contactNamesForAddressStep = computed(() => {
+    const c = checkoutData.value.contactInfo as Record<string, unknown>;
+    return {
+        companyName: c.companyName != null ? String(c.companyName) : '',
+        firstName: c.firstName != null ? String(c.firstName) : '',
+        lastName: c.lastName != null ? String(c.lastName) : '',
+    };
+});
 
 const handleAddressUpdate = (data: Record<string, any>) => {
     checkoutData.value.addressInfo = data;
@@ -445,6 +512,7 @@ const handleSaveNewAddress = async (form: Record<string, string>) => {
             checkoutData.value.addressInfo = {
                 ...form,
                 selectedAddressId: newAddress.id,
+                billingAddressTab: 'existing',
             };
             nextStep();
         }
@@ -468,14 +536,18 @@ const nextStep = () => {
     setTimeout(() => {
         if (currentStep.value < totalSteps) {
             currentStep.value++;
+            highestStepUnlocked.value = Math.max(highestStepUnlocked.value, currentStep.value);
         }
         isNextLoading.value = false;
         persistDraftToSession.flush();
     }, 600);
 };
 
+const isStepTabDisabled = (step: number) => step > highestStepUnlocked.value;
+
 const goToStep = (step: number) => {
     if (step < 1 || step > totalSteps) return;
+    if (isStepTabDisabled(step)) return;
     currentStep.value = step;
     persistDraftToSession.flush();
 };
@@ -541,19 +613,12 @@ provide('checkoutStepTitle', currentStepTitle);
 
         <!-- Step Indicator (hidden on Complete Order step for both mobile and desktop) -->
         <div v-if="currentStep !== 4" class=" px-4 lg:px-8 mx-auto   py-6">
-            <div
-                class="mb-2 text-center text-xsmall"
-                :class="draftSaveState === 'failed' ? 'text-red-600' : 'text-gray-500'"
-            >
-                <span v-if="draftSaveState === 'saving'">Saving draft...</span>
-                <span v-else-if="draftSaveState === 'saved'">{{ draftSaveMessage }}</span>
-                <span v-else-if="draftSaveState === 'failed'">{{ draftSaveMessage }}</span>
-            </div>
             <div class="flex mx-auto items-center justify-between lg:justify-evenly xl:justify-center xl:gap-10 xxl:gap-24  ">
                 <div
                     v-for="(title, index) in stepTitles"
                     :key="index"
-                    class="flex items-center cursor-pointer"
+                    class="flex items-center"
+                    :class="isStepTabDisabled(index + 1) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'"
                     @click="goToStep(index + 1)"
                 >
                     <div class="flex items-center">
@@ -592,6 +657,7 @@ provide('checkoutStepTitle', currentStepTitle);
 
             <!-- Step 2: Address -->
             <AddressStep v-if="currentStep === 2" :form-data="checkoutData.addressInfo"
+                :contact-form-data="contactNamesForAddressStep"
                 :existing-addresses="billingAddressesForStep" :emirates="emirates || []" :countries="countries || []"
                 :loading="isNextLoading" @update:form-data="handleAddressUpdate" @next="nextStep" @back="prevStep"
                 @delete-address="handleDeleteAddress" @save-new-address="handleSaveNewAddress" />

@@ -389,7 +389,8 @@ class CheckoutController extends Controller
         }
 
         $contactPreserve = ['companyName', 'firstName', 'lastName', 'email', 'phone', 'street', 'postcode', 'city', 'emirate', 'country'];
-        $addressPreserve = ['street', 'postcode', 'city', 'emirate', 'country', 'phone_number', 'selectedAddressId', 'companyName', 'firstName', 'lastName'];
+        // Note: selectedAddressId is intentionally omitted — incoming null means "New address" tab and must overwrite a previous saved id.
+        $addressPreserve = ['street', 'postcode', 'city', 'emirate', 'country', 'phone_number', 'companyName', 'firstName', 'lastName'];
 
         $contactIn = self::mergeDraftLayerPreservingFilled($prevContact, $incomingContact, $contactPreserve);
         $addressIn = self::mergeDraftLayerPreservingFilled($prevAddress, $incomingAddress, $addressPreserve);
