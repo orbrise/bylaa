@@ -467,7 +467,8 @@ const filteredConversations = computed(() => {
     return list;
 });
 
-const placeholderAvatar = asset('web/images/no_avatar_mobile.png');
+const placeholderAvatar = asset('web/images/avatar_self.jpg');
+const backupPlaceholderAvatar = asset('web/images/avatar1.svg');
 function avatarUrl(u: { profile_image_url?: string | null }) {
     const rawUrl = (u?.profile_image_url ?? '').trim();
     if (!rawUrl || rawUrl === 'null' || rawUrl === 'undefined') return placeholderAvatar;
@@ -480,6 +481,10 @@ function onAvatarError(event: Event): void {
     if (!target) return;
     if (target.src !== placeholderAvatar) {
         target.src = placeholderAvatar;
+        return;
+    }
+    if (target.src !== backupPlaceholderAvatar) {
+        target.src = backupPlaceholderAvatar;
     }
 }
 
@@ -849,7 +854,7 @@ loadConversations();
                                 @keydown.enter="onRowClick(c)"
                             >
                                 <div class="relative shrink-0 h-12 w-12">
-                                    <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover" />
+                                    <img :src="avatarUrl(c.other_user)" :alt="c.other_user.name" class="h-12 w-12 rounded-full object-cover" @error="onAvatarError" />
                                     <span
                                         v-if="c.other_user.is_online"
                                         class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white"
@@ -969,7 +974,7 @@ loadConversations();
                         <div class="flex items-center gap-3 min-w-0 flex-1">
 
                             <div class="relative shrink-0 h-10 w-10">
-                                <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover" />
+                                <img :src="avatarUrl(selectedConversation.other_user)" :alt="selectedConversation.other_user.name" class="h-10 w-10 rounded-full object-cover" @error="onAvatarError" />
                                 <span
                                     v-if="selectedConversation.other_user.is_online"
                                     class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
