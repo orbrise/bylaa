@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Helpers\MediaSettingsHelper;
 use App\Events\ChatMessageSent;
 use App\Events\ConversationListUpdated;
+use App\Helpers\MediaSettingsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\User;
 use App\Services\ChatService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ChatController extends Controller
 {
@@ -80,6 +81,7 @@ class ChatController extends Controller
             $other = $c->otherParticipant($user);
             $lastMessage = $c->messages()->with('sender')->orderByDesc('created_at')->first();
             $pivot = $c->pivotFor($user);
+
             return [
                 'id' => (int) $c->id,
                 'ad_id' => $c->ad_id !== null ? (int) $c->ad_id : null,
@@ -117,7 +119,7 @@ class ChatController extends Controller
     public function show(int $id): JsonResponse
     {
         $conversation = $this->chatService->getConversation($id, Auth::user());
-        if (!$conversation) {
+        if (! $conversation) {
             return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
         }
 
@@ -150,7 +152,7 @@ class ChatController extends Controller
     public function messages(Request $request, int $conversationId): JsonResponse
     {
         $conversation = Conversation::find((int) $conversationId);
-        if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
+        if (! $conversation || ! $this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
 
@@ -174,7 +176,7 @@ class ChatController extends Controller
         ]);
 
         $conversation = Conversation::find((int) $request->conversation_id);
-        if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
+        if (! $conversation || ! $this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
         }
 
@@ -203,7 +205,7 @@ class ChatController extends Controller
                 'required',
                 'image',
                 'mimes:jpeg,png,jpg,gif,webp',
-                'max:' . MediaSettingsHelper::getMaxSizeKb('general'),
+                'max:'.MediaSettingsHelper::getMaxSizeKb('general'),
             ],
         ], [
             'images.*.image' => 'Each file must be an image (jpeg, png, webp, or gif).',
@@ -211,7 +213,7 @@ class ChatController extends Controller
         ]);
 
         $conversation = Conversation::find((int) $request->conversation_id);
-        if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
+        if (! $conversation || ! $this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
         }
 
@@ -224,7 +226,7 @@ class ChatController extends Controller
         try {
             $message = $this->chatService->sendMessage($conversation, Auth::user(), $type, null, $files);
         } catch (\Throwable $e) {
-            Log::error('Chat send-media failed: ' . $e->getMessage(), [
+            Log::error('Chat send-media failed: '.$e->getMessage(), [
                 'conversation_id' => $conversation->id,
                 'exception' => get_class($e),
                 'trace' => $e->getTraceAsString(),
@@ -242,7 +244,7 @@ class ChatController extends Controller
                 event(new ConversationListUpdated($conversation));
             }
         } catch (\Throwable $e) {
-            Log::warning('Chat broadcast (send-media) failed: ' . $e->getMessage(), [
+            Log::warning('Chat broadcast (send-media) failed: '.$e->getMessage(), [
                 'conversation_id' => $conversation->id,
                 'message_id' => $message->id,
             ]);
@@ -262,6 +264,7 @@ class ChatController extends Controller
         $request->validate(['media_id' => 'required|integer']);
 
         $ok = $this->chatService->markSneakViewed((int) $request->media_id, Auth::user());
+
         return response()->json(['success' => $ok]);
     }
 
@@ -271,10 +274,11 @@ class ChatController extends Controller
     public function toggleStarred(int $id): JsonResponse
     {
         $conversation = Conversation::find((int) $id);
-        if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
+        if (! $conversation || ! $this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
         $isStarred = $this->chatService->toggleStarred($conversation, Auth::user());
+
         return response()->json(['success' => true, 'is_starred' => $isStarred]);
     }
 
@@ -284,10 +288,11 @@ class ChatController extends Controller
     public function toggleArchived(int $id): JsonResponse
     {
         $conversation = Conversation::find((int) $id);
-        if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
+        if (! $conversation || ! $this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
         $isArchived = $this->chatService->toggleArchived($conversation, Auth::user());
+
         return response()->json(['success' => true, 'is_archived' => $isArchived]);
     }
 
@@ -297,10 +302,11 @@ class ChatController extends Controller
     public function toggleDeleted(int $id): JsonResponse
     {
         $conversation = Conversation::find((int) $id);
-        if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
+        if (! $conversation || ! $this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
         $isDeleted = $this->chatService->toggleDeleted($conversation, Auth::user());
+
         return response()->json(['success' => true, 'is_deleted' => $isDeleted]);
     }
 
@@ -330,7 +336,7 @@ class ChatController extends Controller
     public function media(Request $request, int $id): JsonResponse
     {
         $conversation = Conversation::find((int) $id);
-        if (!$conversation || !$this->chatService->userInConversation($conversation, Auth::user())) {
+        if (! $conversation || ! $this->chatService->userInConversation($conversation, Auth::user())) {
             return response()->json(['success' => false], 404);
         }
 
@@ -365,9 +371,19 @@ class ChatController extends Controller
         return [
             'id' => (int) $other->id,
             'name' => $other->name,
-            'profile_image_url' => $other->profile_image_url ?? null,
+            'profile_image_url' => $this->resolveProfileImageUrl($other),
             'is_online' => $other->isOnline(),
         ];
+    }
+
+    private function resolveProfileImageUrl(User $user): string
+    {
+        $fallbackUrl = asset('assets/web/images/avatar_self.jpg');
+        if ($user->profile_image && Storage::disk('public')->exists($user->profile_image)) {
+            return $user->profile_image_url ?: $fallbackUrl;
+        }
+
+        return $fallbackUrl;
     }
 
     private function formatMessage($m, $viewer = null): array
@@ -387,10 +403,11 @@ class ChatController extends Controller
             'sender' => $sender ? [
                 'id' => (int) $sender->id,
                 'name' => $sender->name,
-                'profile_image_url' => $sender->profile_image_url ?? null,
+                'profile_image_url' => $this->resolveProfileImageUrl($sender),
             ] : null,
             'media' => ($m->relationLoaded('media') ? $m->media : $m->media()->get())->map(function ($media) use ($isRecipient) {
                 $hideUrl = $isRecipient && $media->is_sneak && $media->viewed_at !== null;
+
                 return [
                     'id' => (int) $media->id,
                     'path' => $hideUrl ? null : $media->path,
