@@ -114,13 +114,13 @@ const handleImageError = (e: Event) => {
         <!-- Horizontal scroll: all ad cards + load-more card in one row (native swipe/scroll) -->
         <div v-if="allAds.length > 0" class="relative w-full">
             <div
-                class="recent-ads-scroll overscroll-x-contain scroll-smooth px-3 pb-2 [-webkit-overflow-scrolling:touch]"
+                class="recent-ads-scroll scrollbar-hide overscroll-x-contain scroll-smooth px-3 pb-2 [-webkit-overflow-scrolling:touch]"
             >
                 <template v-for="slot in carouselSlots" :key="slot.type === 'ad' ? slot.ad.id : 'load-more-slot'">
                     <Link
                         v-if="slot.type === 'ad'"
                         :href="route('ad.details', { slug: slot.ad.slug || String(slot.ad.id) })"
-                        class="recent-ad-col recent-ad-card box-border flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200/90 bg-white shadow-sm"
+                        class="recent-ad-col recent-ad-card box-border flex min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200/90 bg-white"
                     >
                 <!-- Image Section -->
                 <div class="relative w-full shrink-0 h-30 p-1.5 ">
@@ -181,7 +181,7 @@ const handleImageError = (e: Event) => {
                         class="recent-ad-col load-more-ad-card recent-ad-card box-border flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border-0 bg-transparent shadow-none"
                     >
                         <div
-                            class="load-more-body flex min-h-0 w-full flex-1 flex-col items-stretch justify-center px-1 py-4"
+                            class="load-more-body flex min-h-0 w-full flex-1 flex-col items-stretch justify-center px-1 py-4 rounded-xl border border-gray-normal   "
                         >
                             <button type="button" class="load-more-trigger" @click="loadMore">Load more</button>
                         </div>
@@ -210,7 +210,6 @@ const handleImageError = (e: Event) => {
     justify-items: stretch;
     width: 100%;
     overflow-x: auto;
-    scrollbar-gutter: stable;
 }
 
 .recent-ad-col {
@@ -243,7 +242,7 @@ const handleImageError = (e: Event) => {
     background: transparent;
     padding: 0.625rem 0.875rem;
     text-align: center;
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: 0.01em;

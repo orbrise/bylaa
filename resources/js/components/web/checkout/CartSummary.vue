@@ -162,7 +162,7 @@ const onProductImageError = (e: Event) => {
                                 />
                             </div>
                             <div class="flex-1 min-w-0">
-                                <p class="text-xsmall md:text-nsmall xxl:text-nsmall font-medium text-black-light truncate mb-1">"{{
+                                <p class="text-small md:text-nsmall xxl:text-nsmall font-medium text-black-light truncate mb-1">"{{
                                     item.product!.title }}"</p>
                                 <div class="space-y-2">
                                     <div v-for="pkg in item.packages" :key="pkg.id"

@@ -308,7 +308,7 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
+        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  -mx-2 px-1.5 flex items-center gap-2 border-t md:border-t-0 border-gray-light ">
             <!-- Mobile: dropdown button with Send one-time image + Attach image -->
             <div v-if="isMobile" ref="mobileDropdownRef" class="relative border border-gray-normal bgc-lighter-gray rounded-full transition-colors">
                 <button type="button" class="p-2 shrink-0 rounded-lg transition-colors flex items-center gap-0.5" :class="showMobileDropdown ? 'text-[#237CCA] bg-gray-50' : 'text-gray-500 '" title="More options" @click.stop="showMobileDropdown = !showMobileDropdown">
