@@ -34,12 +34,12 @@ const infoContent = {
       <!-- Content inside the box -->
       <div class="">
         <!-- Main paragraph -->
-        <p class=" lg:w-3xl text-pcity text-xsmall xxl:text-small py-1 leading-relaxed">
+        <p class=" lg:w-3xl text-pcity text-xsmall xxl:text-small pt-3 leading-relaxed">
           {{ infoContent.mainParagraph }}
         </p>
 
         <!-- Two main sections -->
-        <div class="grid md:grid-cols-2 gap-10 py-6">
+        <div class="grid md:grid-cols-2 gap-10 py-3">
           <!-- Left section -->
           <div v-for="(section, index) in infoContent.sections" :key="index">
             <h3 class="text-normal xxl:text-large font-medium text-bgc-nav mb-4">
