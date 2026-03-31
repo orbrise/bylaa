@@ -44,13 +44,13 @@ const handleGoogleLogin = () => {
 
         <!-- Google Sign-in Button -->
         <button @click="handleGoogleLogin"
-            class=" w-64 md:w-90 mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-2.5">
+            class=" w-80 md:w-90 mx-auto  border border-gray-lightest text-black-light py-2 rounded-sm  text-normal transition-colors flex items-center justify-center gap-2.5">
             <img :src="asset('assets/web/images/Google.png')" class=" h-4.5 w-4.5 " alt="Google" />
             <span class=" text-center">Continue with Google</span>
         </button>
 
         <!-- Separator -->
-        <div class="pt-5 pb-3 flex items-center px-16 md:px-12">
+        <div class="pt-5 pb-3 flex items-center w-80 md:w-90 mx-auto">
             <div class="flex-1 border-t border-gray-darkest"></div>
 
             <span class="mx-3 text-small text-black-light bg-white">

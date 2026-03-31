@@ -14,6 +14,14 @@ const form = useForm({
     remember: true,
 });
 
+withDefaults(
+    defineProps<{
+        /** When true, omits the “or” divider and Google button (e.g. full page shows Google above the form). */
+        hideGoogleLogin?: boolean;
+    }>(),
+    { hideGoogleLogin: false }
+);
+
 const emit = defineEmits<{
     close: [];
     'login-without-password': [];
@@ -192,8 +200,9 @@ const handleGoogleLogin = () => {
             </button>
         </div>
 
-        <!-- Separator -->
-        <div class="py-2 flex items-center  w-64 md:w-full mx-auto ">
+        <template v-if="!hideGoogleLogin">
+          <!-- Separator -->
+          <div class="py-2 flex items-center  w-80 md:w-full mx-auto ">
             <div class="flex-1 border-t-2 border-gray-lightest"></div>
 
             <span class="mx-3 text-small text-black-light bg-white">
@@ -203,13 +212,15 @@ const handleGoogleLogin = () => {
             <div class="flex-1 border-t-2 border-gray-lightest"></div>
         </div>
 
-
         <!-- Google Login Button -->
-        <button @click="handleGoogleLogin"
+        <button type="button" @click="handleGoogleLogin"
             class="w-64 md:w-full mx-auto border border-gray-lightest  bgc-white text-black-light py-2 rounded-sm  text-nsmall transition-colors flex items-center justify-center  gap-2">
             <img :src="asset('assets/web/images/Google.png')" class="  h-4.5 w-4.5 " alt="Google" />
             <span class="text-center">Continue with Google</span>
         </button>
+        </template>
+
+
 
         <!-- Links -->
         <div class=" pt-4  text-center">

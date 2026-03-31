@@ -5,6 +5,7 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import LoginForm from '@/components/web/general/LoginForm.vue';
 import TwoFactorChallengeModal from '@/components/web/general/TwoFactorChallengeModal.vue';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 
 const { route } = useRoute();
 const page = usePage();
@@ -49,6 +50,10 @@ const handleTwoFactorSuccess = () => {
     router.visit('/', { preserveState: false });
     setTimeout(() => window.location.reload(), 300);
 };
+
+const handleGoogleLogin = () => {
+    window.location.href = route('auth.google');
+};
 </script>
 
 <template>
@@ -60,7 +65,28 @@ const handleTwoFactorSuccess = () => {
         <div class="min-h-[60vh] flex items-center justify-center pt-6 pb-18 md:px-4">
             <div class="w-full max-w-md bg-white rounded-3xl md:p-6 ">
                 <div class="text-center mb-6">
-                    <h1 class="text-2xl font-semibold text-black-light">{{ pageTitle }}</h1>
+                    <h1 class="text-2xl font-semibold text-black-light mb-4">{{ pageTitle }}</h1>
+                    <button
+                    type="button"
+                    class=" w-80 mx-auto mb-4 flex items-center justify-center gap-2 rounded-sm border border-gray-lightest bgc-white py-2 text-nsmall text-black-light transition-colors"
+                    @click="handleGoogleLogin"
+                >
+                    <img :src="asset('assets/web/images/Google.png')" class="h-4.5 w-4.5" alt="Google" />
+                    <span class="text-center">Continue with Google</span>
+                </button>
+
+
+                 <!-- Separator -->
+          <div class="py-2 flex items-center  w-80 mx-auto ">
+            <div class="flex-1 border-t-2 border-gray-lightest"></div>
+
+            <span class="mx-3 text-small text-black-light bg-white">
+                or
+            </span>
+
+            <div class="flex-1 border-t-2 border-gray-lightest"></div>
+        </div>
+
                     <p class="text-base text-black-light mt-1">{{ pageDescription || 'Log in to your account' }}</p>
                 </div>
 
@@ -68,9 +94,14 @@ const handleTwoFactorSuccess = () => {
                     {{ flashError }}
                 </div>
 
-                <LoginForm @close="handleClose" @login-without-password="handleLoginWithoutPassword"
-                    @google-login="() => { }" @switch-to-register="handleSwitchToRegister"
-                    @two-factor-required="handleTwoFactorRequired" />
+                <LoginForm
+                    hide-google-login
+                    @close="handleClose"
+                    @login-without-password="handleLoginWithoutPassword"
+                    @google-login="() => {}"
+                    @switch-to-register="handleSwitchToRegister"
+                    @two-factor-required="handleTwoFactorRequired"
+                />
             </div>
         </div>
 
