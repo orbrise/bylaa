@@ -4,16 +4,12 @@ import { asset } from '@/lib/utils';
 </script>
 
 <template>
-    <div class="relative overflow-hidden rounded-lg bg-white p-6 ">
-        <div class="absolute -right-1 top-1">
-            <img
-                :src="asset('web/images/new_label.svg')"
-                alt="New Ribbon"
-                class="h-12 w-12 xxl:h-16 xxl:w-16 object-contain"
-            />
+    <div class="relative overflow-hidden rounded-xl bgc-lighter-gray p-6 ">
+        <div class="absolute right-3 top-4">
+           <p class=" bg-linear-to-r from-[#E82424] to-[#FF8383] px-3.5 py-0.5 rounded-full text-xxsmall xxl:text-small text-white font-medium">New</p>
         </div>
 
-        <h2 class="mb-2 text-normal xxl:text-large text-red-600">
+        <h2 class="mb-2 text-normal xxl:text-large text-orange font-semibold">
             Stay Updated With Bylaa Blog
         </h2>
 
@@ -24,7 +20,7 @@ import { asset } from '@/lib/utils';
 
         <Link
             href="/blog"
-            class="w-50 flex mx-auto justify-center rounded-md bgc-blue px-6 py-2 text-small xxl:text-normal font-medium text-white transition hover:bg-blue-800"
+            class=" flex mx-auto justify-center rounded-lg bgc-blue px-6 py-2 text-small xxl:text-normal font-medium text-white transition hover:bg-blue-800"
         >
             Visit Blog
         </Link>

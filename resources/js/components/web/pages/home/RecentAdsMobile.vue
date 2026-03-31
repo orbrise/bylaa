@@ -114,7 +114,7 @@ const handleImageError = (e: Event) => {
         <!-- Horizontal scroll: all ad cards + load-more card in one row (native swipe/scroll) -->
         <div v-if="allAds.length > 0" class="relative w-full">
             <div
-                class="recent-ads-scroll scrollbar-hide overscroll-x-contain scroll-smooth px-3 pb-2 [-webkit-overflow-scrolling:touch]"
+                class="recent-ads-scroll scrollbar-hide overscroll-x-contain scroll-smooth  pb-2 [-webkit-overflow-scrolling:touch]"
             >
                 <template v-for="slot in carouselSlots" :key="slot.type === 'ad' ? slot.ad.id : 'load-more-slot'">
                     <Link

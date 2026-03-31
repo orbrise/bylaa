@@ -74,8 +74,8 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
 </script>
 
 <template>
-  <div class="bg-white rounded-lg p-6 pb-10">
-    <h2 class="recent-heading leading-8 text-normal xxl:text-large font-medium text-bgc-nav pb-6">
+  <div class="bgc-lighter-gray rounded-xl p-6 pb-10">
+    <h2 class="recent-heading leading-8 text-normal xxl:text-xlarge font-medium text-black-dark pb-6 uppercase tracking-wider">
       What's Currently Happening <br>at Bylaa?
     </h2>
 
@@ -90,7 +90,7 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
         >
           <Link
             :href="ad.href"
-            class="flex items-start space-x-3 p-3 bg-gray-100 rounded-xl hover:bg-gray-100 transition-colors"
+            class="flex items-start space-x-3 p-3 bg-white  rounded-md  transition-colors"
           >
             <!-- icon -->
             <div
