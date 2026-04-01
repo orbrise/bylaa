@@ -24,6 +24,7 @@ class StoreBlogPostRequest extends FormRequest
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'max:50'],
             'description' => ['nullable', 'string'],
+            'author_name' => ['nullable', 'string', 'max:255'],
             'body' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],

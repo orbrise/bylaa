@@ -130,6 +130,9 @@ class AdminBlogService
             'slug' => $slug,
             'blog_category_id' => $validated['blog_category_id'] ?? null,
             'description' => $validated['description'] ?? null,
+            'author_name' => isset($validated['author_name']) && is_string($validated['author_name']) && trim($validated['author_name']) !== ''
+                ? trim($validated['author_name'])
+                : null,
             'body' => $validated['body'] ?? null,
             'meta_title' => $validated['meta_title'] ?? null,
             'meta_description' => $validated['meta_description'] ?? null,

@@ -108,6 +108,23 @@
           </div>
 
           <div>
+            <label for="author_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Author name <span class="font-normal text-gray-400">(optional)</span>
+            </label>
+            <input
+              id="author_name"
+              v-model="form.author_name"
+              type="text"
+              maxlength="255"
+              class="w-full h-11 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:border-brand-400"
+              placeholder="Shown on featured cards (defaults to Bylaa Team if empty)"
+            />
+            <p v-if="form.errors.author_name" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              {{ form.errors.author_name }}
+            </p>
+          </div>
+
+          <div>
             <label for="body" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Body
             </label>
@@ -300,6 +317,7 @@ const form = useForm<{
   slug: string
   blog_category_id: number | ''
   description: string
+  author_name: string
   body: string
   tags: string[]
   meta_title: string
@@ -313,6 +331,7 @@ const form = useForm<{
   slug: '',
   blog_category_id: '',
   description: '',
+  author_name: '',
   body: '',
   tags: [],
   meta_title: '',

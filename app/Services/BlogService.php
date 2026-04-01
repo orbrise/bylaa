@@ -21,6 +21,18 @@ class BlogService
                     $categoryQuery->where('slug', $categorySlug);
                 });
             })
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $term = trim((string) $request->string('search'));
+                if ($term === '') {
+                    return;
+                }
+                $like = '%'.addcslashes($term, '%_\\').'%';
+                $query->where(function ($q) use ($like) {
+                    $q->where('title', 'like', $like)
+                        ->orWhere('description', 'like', $like)
+                        ->orWhere('body', 'like', $like);
+                });
+            })
             ->latest('published_at')
             ->latest('id')
             ->paginate(9)

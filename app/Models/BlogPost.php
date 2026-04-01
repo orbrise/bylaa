@@ -17,6 +17,7 @@ class BlogPost extends Model
         'slug',
         'blog_category_id',
         'description',
+        'author_name',
         'body',
         'meta_title',
         'meta_description',
@@ -36,7 +37,20 @@ class BlogPost extends Model
         'featured_image',
     ];
 
-    protected $appends = ['featured_image_url'];
+    protected $appends = ['featured_image_url', 'reading_time_minutes'];
+
+    public function getReadingTimeMinutesAttribute(): int
+    {
+        $text = strip_tags((string) ($this->body ?? '')).' '.strip_tags((string) ($this->description ?? ''));
+        $text = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+        if ($text === '') {
+            return 1;
+        }
+
+        $words = str_word_count($text);
+
+        return max(1, (int) ceil($words / 200));
+    }
 
     public function getFeaturedImageUrlAttribute(): ?string
     {

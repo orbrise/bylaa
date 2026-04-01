@@ -11,6 +11,7 @@ interface BlogCategory {
 interface Props {
     categories: BlogCategory[];
     activeCategory?: string;
+    searchQuery?: string;
     tags: string[];
 }
 
@@ -19,7 +20,11 @@ defineProps<Props>();
 
 <template>
     <aside class="space-y-4">
-        <BlogSidebarCategories :categories="categories" :active-category="activeCategory" />
+        <BlogSidebarCategories
+            :categories="categories"
+            :active-category="activeCategory"
+            :search-query="searchQuery"
+        />
         <BlogSidebarTags :tags="tags" />
     </aside>
 </template>

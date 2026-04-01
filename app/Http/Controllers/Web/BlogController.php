@@ -20,7 +20,7 @@ class BlogController extends Controller
             'featuredPosts' => $this->blogService->featuredPosts(),
             'posts' => $this->blogService->listForWeb($request),
             'categories' => $this->blogService->activeCategories(),
-            'filters' => $request->only(['category']),
+            'filters' => $request->only(['category', 'search']),
         ]);
     }
 

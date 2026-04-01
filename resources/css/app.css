@@ -354,6 +354,9 @@
     .text-light-blue {
         color: #1abcfe;
     }
+    .bgc-light-blue {
+        background-color: #1abcfe;
+    }
 
     .bgc-yellow-dark {
         background-color: #FFD014;
@@ -425,6 +428,9 @@
 
     .bgc-light-purple {
         background-color: #7B7BFF;
+    }
+    .text-light-purple {
+        color: #7B7BFF;
     }
 
     .border-light-purple {
@@ -506,6 +512,9 @@
     .text-dark-green {
         color: #17B782;
     }
+    .bgc-lightest-green{
+        background-color:#9AC462;
+    }
 
     .text-light-green {
         color: #11A96F;
@@ -578,6 +587,9 @@
 
     .text-black-dark {
         color: #434343;
+    }
+    .text-black-darker{
+        color: #4E4F50;
     }
 
 

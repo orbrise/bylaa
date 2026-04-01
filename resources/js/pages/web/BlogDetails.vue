@@ -102,7 +102,7 @@ const designComments = [
                     </section>
 
                     <section v-if="relatedPosts.length > 0" class="mt-8">
-                        <h2 class="mb-4 text-2xl font-semibold text-gray-900">Related Articles</h2>
+                        <h2 class="mb-4 text-2xl font-medium text-gray-900">Related Articles</h2>
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <Link
                                 v-for="related in relatedPosts"
@@ -126,7 +126,11 @@ const designComments = [
                 <aside class="space-y-4 lg:col-span-4">
                     <BlogShareIcons :title="post.title" />
                     <BlogSidebarPopularPosts :posts="relatedPosts" />
-                    <BlogSidebarUpdates />
+                    <BlogSidebarUpdates
+                        class="mt-4"
+                        title="Get Updates"
+                        description="Subscribe to receive the latest articles"
+                    />
                 </aside>
             </div>
         </div>
