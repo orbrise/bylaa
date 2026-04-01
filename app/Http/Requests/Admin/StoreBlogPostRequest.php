@@ -21,6 +21,8 @@ class StoreBlogPostRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255'],
             'blog_category_id' => ['nullable', 'integer', 'exists:blog_categories,id'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:50'],
             'description' => ['nullable', 'string'],
             'body' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:255'],

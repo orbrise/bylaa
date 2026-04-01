@@ -26,9 +26,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('blog_posts', function (Blueprint $table) {
-            $table->dropIndex(['blog_category_id', 'is_published']);
-            $table->dropIndex(['is_featured', 'is_published']);
             $table->dropConstrainedForeignId('blog_category_id');
+            $table->dropIndex(['is_featured', 'is_published']);
             $table->dropColumn('is_featured');
         });
     }

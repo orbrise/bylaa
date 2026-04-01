@@ -54,9 +54,6 @@
           <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-800/50">
               <tr>
-                <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-12">
-                  <input type="checkbox" class="rounded border-gray-300 text-brand-500 focus:ring-brand-500" />
-                </th>
                 <th class="px-2 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Date
                 </th>
@@ -79,9 +76,6 @@
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
               <tr v-for="post in posts.data" :key="post.id" class="hover:bg-gray-50 dark:hover:bg-white/5">
-                <td class="px-2 py-3">
-                  <input type="checkbox" class="rounded border-gray-300 text-brand-500 focus:ring-brand-500" />
-                </td>
                 <td class="px-2 py-3 whitespace-nowrap">
                   <div class="text-xs text-gray-500 dark:text-gray-400">
                     {{ formatDate(post.created_at) }}
@@ -179,7 +173,7 @@
                 </td>
               </tr>
               <tr v-if="posts.data.length === 0">
-                <td colspan="7" class="px-2 py-8 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="6" class="px-2 py-8 text-center text-gray-500 dark:text-gray-400">
                   No posts found
                 </td>
               </tr>

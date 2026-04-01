@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Helpers\MediaSettingsHelper;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
+use App\Models\TagList;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class AdminBlogService
     public function paginateForAdmin(Request $request): LengthAwarePaginator
     {
         return BlogPost::query()
-            ->with(['category:id,name'])
+            ->with(['category:id,name', 'tags:id,name'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $term = $request->search;
                 $query->where(function ($q) use ($term) {
@@ -55,12 +56,23 @@ class AdminBlogService
     }
 
     /**
+     * @return Collection<int, TagList>
+     */
+    public function tagOptionsForAdmin(): Collection
+    {
+        return TagList::query()
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes  Validated scalar fields (no file keys)
      */
-    public function createBlog(array $attributes, ?UploadedFile $featuredImage): BlogPost
+    public function createBlog(array $attributes, ?UploadedFile $featuredImage, array $tagNames = []): BlogPost
     {
-        return DB::transaction(function () use ($attributes, $featuredImage) {
+        return DB::transaction(function () use ($attributes, $featuredImage, $tagNames) {
             $post = BlogPost::create($attributes);
+            $this->syncTags($post, $tagNames);
 
             if ($featuredImage) {
                 $path = $this->storeFeaturedImage($post, $featuredImage);
@@ -74,10 +86,11 @@ class AdminBlogService
     /**
      * @param  array<string, mixed>  $attributes
      */
-    public function updateBlog(BlogPost $post, array $attributes, ?UploadedFile $featuredImage): BlogPost
+    public function updateBlog(BlogPost $post, array $attributes, ?UploadedFile $featuredImage, array $tagNames = []): BlogPost
     {
-        return DB::transaction(function () use ($post, $attributes, $featuredImage) {
+        return DB::transaction(function () use ($post, $attributes, $featuredImage, $tagNames) {
             $post->update($attributes);
+            $this->syncTags($post, $tagNames);
 
             if ($featuredImage) {
                 $this->deleteStoredFeaturedImage($post);
@@ -166,5 +179,48 @@ class AdminBlogService
         if ($post->featured_image) {
             Storage::disk('public')->delete($post->featured_image);
         }
+    }
+
+    /**
+     * @param  array<int, string>  $tagNames
+     */
+    protected function syncTags(BlogPost $post, array $tagNames): void
+    {
+        $normalizedNames = $this->normalizeTagNames($tagNames);
+
+        if ($normalizedNames === []) {
+            $post->tags()->sync([]);
+
+            return;
+        }
+
+        $tagIds = collect($normalizedNames)->map(function (string $name): int {
+            $tag = TagList::query()->firstOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name]
+            );
+
+            return $tag->id;
+        })->values()->all();
+
+        $post->tags()->sync($tagIds);
+    }
+
+    /**
+     * @param  array<int, string>  $tagNames
+     * @return array<int, string>
+     */
+    public function normalizeTagNames(array $tagNames): array
+    {
+        return collect($tagNames)
+            ->filter(fn ($name) => is_string($name))
+            ->map(fn (string $name) => trim($name))
+            ->filter(fn (string $name) => $name !== '')
+            ->map(fn (string $name) => Str::of($name)->squish()->toString())
+            ->map(fn (string $name) => Str::limit($name, 50, ''))
+            ->map(fn (string $name) => Str::title(Str::lower($name)))
+            ->unique()
+            ->values()
+            ->all();
     }
 }

@@ -30,15 +30,20 @@ class AdminBlogController extends Controller
     {
         return Inertia::render('admin/Blogs/Create', [
             'categories' => $this->adminBlogService->activeCategoriesForAdmin(),
+            'tagOptions' => $this->adminBlogService->tagOptionsForAdmin(),
         ]);
     }
 
     public function store(StoreBlogPostRequest $request)
     {
         $attributes = $this->adminBlogService->attributesFromValidated(
-            Arr::except($request->validated(), ['featured_image'])
+            Arr::except($request->validated(), ['featured_image', 'tags'])
         );
-        $post = $this->adminBlogService->createBlog($attributes, $request->file('featured_image'));
+        $post = $this->adminBlogService->createBlog(
+            $attributes,
+            $request->file('featured_image'),
+            $request->validated('tags', [])
+        );
 
         return redirect()->route('admin.blogs.show', $post)
             ->with('success', 'Blog post created successfully.');
@@ -46,7 +51,7 @@ class AdminBlogController extends Controller
 
     public function show(BlogPost $blog_post): Response
     {
-        $blog_post->loadMissing('category:id,name');
+        $blog_post->loadMissing('category:id,name', 'tags:id,name');
 
         return Inertia::render('admin/Blogs/Show', [
             'post' => $blog_post,
@@ -55,21 +60,28 @@ class AdminBlogController extends Controller
 
     public function edit(BlogPost $blog_post): Response
     {
-        $blog_post->loadMissing('category:id,name');
+        $blog_post->loadMissing('category:id,name', 'tags:id,name');
 
         return Inertia::render('admin/Blogs/Edit', [
             'post' => $blog_post,
             'categories' => $this->adminBlogService->activeCategoriesForAdmin(),
+            'tagOptions' => $this->adminBlogService->tagOptionsForAdmin(),
+            'selectedTags' => $blog_post->tags->pluck('name')->values(),
         ]);
     }
 
     public function update(UpdateBlogPostRequest $request, BlogPost $blog_post)
     {
         $attributes = $this->adminBlogService->attributesFromValidated(
-            Arr::except($request->validated(), ['featured_image']),
+            Arr::except($request->validated(), ['featured_image', 'tags']),
             $blog_post->id
         );
-        $this->adminBlogService->updateBlog($blog_post, $attributes, $request->file('featured_image'));
+        $this->adminBlogService->updateBlog(
+            $blog_post,
+            $attributes,
+            $request->file('featured_image'),
+            $request->validated('tags', [])
+        );
 
         return redirect()->route('admin.blogs.show', $blog_post)
             ->with('success', 'Blog post updated successfully.');

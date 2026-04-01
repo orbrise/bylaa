@@ -108,6 +108,22 @@
                 </div>
               </dl>
             </div>
+
+            <div class="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
+              <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                Tags
+              </h3>
+              <div v-if="post.tags?.length" class="flex flex-wrap gap-2">
+                <span
+                  v-for="tag in post.tags"
+                  :key="tag.id"
+                  class="inline-flex items-center rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:border-brand-700/50 dark:bg-brand-900/30 dark:text-brand-300"
+                >
+                  {{ tag.name }}
+                </span>
+              </div>
+              <p v-else class="text-xs text-gray-400 dark:text-gray-500 italic">No tags</p>
+            </div>
           </div>
         </div>
 
@@ -191,6 +207,7 @@ interface BlogPost {
   slug: string
   blog_category_id: number | null
   category?: { id: number; name: string } | null
+  tags?: Array<{ id: number; name: string }>
   description: string | null
   body: string | null
   meta_title: string | null

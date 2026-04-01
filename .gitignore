@@ -68,6 +68,7 @@ dist-ssr/
 /coverage
 /.phpunit.cache
 /phpunit.xml.bak
+/tests
 
 # IDE & Editor
 /.fleet

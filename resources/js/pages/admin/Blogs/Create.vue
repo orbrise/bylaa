@@ -73,6 +73,25 @@
           </div>
 
           <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Tags
+            </label>
+            <div class="space-y-3">
+              <TagInput
+                v-model="form.tags"
+                :options="tagOptions.map((tag) => tag.name)"
+                placeholder="Select existing tags or type new tag"
+              />
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                Press Enter to add typed tags.
+              </p>
+              <p v-if="form.errors.tags" class="text-sm text-red-600 dark:text-red-400">
+                {{ form.errors.tags }}
+              </p>
+            </div>
+          </div>
+
+          <div>
             <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Description
             </label>
@@ -248,6 +267,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import { useRoute } from '@/composables/useRoute'
 import RichTextEditor from '@/components/admin/RichTextEditor.vue'
+import TagInput from '@/components/admin/forms/FormElements/TagInput.vue'
 
 const { route } = useRoute()
 const page = usePage()
@@ -257,8 +277,14 @@ interface CategoryOption {
   name: string
 }
 
+interface TagOption {
+  id: number
+  name: string
+}
+
 interface Props {
   categories: CategoryOption[]
+  tagOptions: TagOption[]
 }
 
 defineProps<Props>()
@@ -275,6 +301,7 @@ const form = useForm<{
   blog_category_id: number | ''
   description: string
   body: string
+  tags: string[]
   meta_title: string
   meta_description: string
   is_published: boolean
@@ -287,6 +314,7 @@ const form = useForm<{
   blog_category_id: '',
   description: '',
   body: '',
+  tags: [],
   meta_title: '',
   meta_description: '',
   is_published: false,
