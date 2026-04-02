@@ -6,8 +6,9 @@ import { useRoute } from '@/composables/useRoute';
 import BlogSidebarPopularPosts from '@/components/web/pages/blog/BlogSidebarPopularPosts.vue';
 import BlogSidebarUpdates from '@/components/web/pages/blog/BlogSidebarUpdates.vue';
 import BlogShareIcons from '@/components/web/pages/blog/BlogShareIcons.vue';
-import BlogCommentForm from '@/components/web/pages/blog/BlogCommentForm.vue';
 import BlogCommentList from '@/components/web/pages/blog/BlogCommentList.vue';
+import RelatedArticles from '@/components/web/pages/blog/RelatedArticles.vue';
+import PostAdCtaSection from '@/components/web/pages/category/PostAdCtaSection.vue';
 
 interface BlogCategory {
     id: number;
@@ -114,12 +115,24 @@ const designComments = [
     <Head :title="post.title" />
     <WebLayout mainClass="bg-white">
         <div class="mx-auto w-full max-w-8xl  py-6 ">
-            <Link :href="route('blog.index')" class="mb-4  flex items-center gap-2  text-normal font-medium text-black-darker hover:text-light-purple">
-                <svg width="17" height="11" viewBox="0 0 17 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M2.40413e-07 5.5L5.6 -2.44784e-07L6.6 1L2.9 4.8L16.1 4.8L16.1 6.3L2.9 6.3L6.6 10L5.6 11L2.40413e-07 5.5Z" fill="#4E4F50"/>
-</svg>
-
-                 Back to Blog
+            <Link
+                :href="route('blog.index')"
+                class="mb-4 flex items-center gap-2 text-normal font-medium text-black-darker transition-colors hover:text-light-purple"
+            >
+                <svg
+                    width="17"
+                    height="11"
+                    viewBox="0 0 17 11"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="shrink-0 fill-current"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M2.40413e-07 5.5L5.6 -2.44784e-07L6.6 1L2.9 4.8L16.1 4.8L16.1 6.3L2.9 6.3L6.6 10L5.6 11L2.40413e-07 5.5Z"
+                    />
+                </svg>
+                Back to Blog
             </Link>
 
             <div class="mb-4 overflow-hidden rounded-lg bg-gray-100">
@@ -225,34 +238,18 @@ const designComments = [
                     </article>
 
                     <section class="mt-8">
-                        <!-- <BlogCommentForm :total-comments="designComments.length" /> -->
                         <BlogShareIcons :title="post.title" />
+
+                        <RelatedArticles :posts="relatedPosts" />
+
                         <BlogCommentList :comments="designComments" />
+                        <PostAdCtaSection variant="blog-detail" />
+
                     </section>
 
-                    <section v-if="relatedPosts.length > 0" class="mt-8">
-                        <h2 class="mb-4 text-2xl font-medium text-gray-900">Related Articles</h2>
-                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <Link
-                                v-for="related in relatedPosts"
-                                :key="related.id"
-                                :href="route('blog.show', { slug: related.slug })"
-                                class="overflow-hidden rounded-xl border border-gray-200 bg-white"
-                            >
-                                <img
-                                    :src="related.featured_image_url || 'https://picsum.photos/seed/blog-related-' + related.id + '/700/420'"
-                                    :alt="related.title"
-                                    class="h-32 w-full object-cover"
-                                />
-                                <div class="p-3">
-                                    <h3 class="line-clamp-2 text-sm font-semibold text-gray-900">{{ related.title }}</h3>
-                                </div>
-                            </Link>
-                        </div>
-                    </section>
                 </div>
 
-                <aside class="space-y-4 lg:col-span-4">
+                <aside class="space-y-4 lg:col-span-4 mb-10 md:mb-0 ">
 
                     <BlogSidebarPopularPosts :posts="relatedPosts" />
                     <BlogSidebarUpdates

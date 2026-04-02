@@ -1,5 +1,49 @@
 <template>
-    <div class="mt-8 p-6 rounded-lg overflow-hidden bg-linear-to-r from-[#1ABCFE1A] to-[#F24E1E1A] border border-gray-200">
+    <!-- Blog article CTA: centered, pale blue panel + coral button (see design reference) -->
+    <div
+        v-if="variant === 'blog-detail'"
+        class="mt-8 rounded-xl border px-4 py-6  text-center "
+        style="background-color: #f5f7ff; border-color: #e0e7ff"
+    >
+        <h2 class="text-xxlarge font-medium text-black-darker">
+            Ready to Post Your Ad?
+        </h2>
+        <p class=" mt-2 text-nsmall leading-relaxed text-black-light">
+            Join thousands of users buying and selling on Bylaa. Create your free listing today!
+        </p>
+        <div class="mt-6 flex justify-center">
+            <Link
+                :href="route('post')"
+                class="inline-flex items-center gap-2 rounded-md bgc-orange px-5 py-2 text-normal text-white  transition-opacity hover:opacity-95"
+            >
+                <span
+                    class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white"
+                    aria-hidden="true"
+                >
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            d="M7 1V13M1 7H13"
+                            stroke="#ff705a"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </span>
+                Post Your AD Now
+            </Link>
+        </div>
+    </div>
+
+    <div
+        v-else
+        class="mt-8 p-6 rounded-lg overflow-hidden bg-linear-to-r from-[#1ABCFE1A] to-[#F24E1E1A] border border-gray-200"
+    >
         <div class="flex flex-col gap-4 w-full">
             <!-- Prompt with icon (AdCardDetails-style layout) -->
             <div class="flex gap-2 items-center justify-start w-full">
@@ -49,12 +93,15 @@ interface Category {
 }
 
 interface Props {
+    /** Default: category prompt + title input. `blog-detail`: centered Bylaa blog CTA. */
+    variant?: 'default' | 'blog-detail';
     categoryName?: string;
     category?: Category | null;
     categories?: Category[] | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+    variant: 'default',
     categoryName: '',
     category: null,
     categories: null,

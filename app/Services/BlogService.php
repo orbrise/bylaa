@@ -74,7 +74,7 @@ class BlogService
             ->firstOrFail();
     }
 
-    public function relatedPosts(BlogPost $post, int $limit = 3): Collection
+    public function relatedPosts(BlogPost $post, int $limit = 8): Collection
     {
         return BlogPost::query()
             ->with(['category:id,name,slug'])
