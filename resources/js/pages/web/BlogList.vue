@@ -385,7 +385,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                     <button
                         v-if="featuredPosts.length > 1"
                         type="button"
-                        class="absolute top-1/2 left-3 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white"
+                        class="absolute top-1/2 left-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white lg:flex"
                         aria-label="Previous featured article"
                         @click="previousFeatured"
                     >
@@ -410,7 +410,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                     <button
                         v-if="featuredPosts.length > 1"
                         type="button"
-                        class="absolute top-1/2 right-2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white"
+                        class="absolute top-1/2 right-2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white lg:flex"
                         aria-label="Next featured article"
                         @click="nextFeatured"
                     >
@@ -498,7 +498,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                     <p class="text-normal text-pcity mb-3">
                         {{ articlesFoundLabel }}
                     </p>
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 ">
                         <article
                             v-for="post in posts.data"
                             :key="post.id"

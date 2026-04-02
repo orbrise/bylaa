@@ -242,7 +242,7 @@ const designComments = [
 
                         <RelatedArticles :posts="relatedPosts" />
 
-                        <BlogCommentList :comments="designComments" />
+                        <!-- <BlogCommentList :comments="designComments" /> -->
                         <PostAdCtaSection variant="blog-detail" />
 
                     </section>

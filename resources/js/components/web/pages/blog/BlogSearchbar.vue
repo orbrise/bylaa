@@ -59,7 +59,7 @@ function submit(): void {
             name="search"
             autocomplete="off"
             placeholder="Search articles, tips, guide"
-            class="w-76 rounded-lg border border-gray-normal bg-white py-3.5 pl-9 pr-3 text-nsmall text-black-darker placeholder:text-gray-400 focus:border-[#237CCA] focus:outline-none focus:ring-1 focus:ring-[#237CCA]/25"
+            class=" w-98 md:w-[275%] lg:w-50 xl:w-81  rounded-lg border border-gray-normal bg-white py-3.5 pl-9 pr-3 text-nsmall text-black-darker placeholder:text-gray-400 focus:border-[#237CCA] focus:outline-none focus:ring-1 focus:ring-[#237CCA]/25"
             :aria-label="'Search articles, tips, guide'"
         />
     </form>

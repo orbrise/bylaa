@@ -2,7 +2,7 @@
     <!-- Blog article CTA: centered, pale blue panel + coral button (see design reference) -->
     <div
         v-if="variant === 'blog-detail'"
-        class="mt-8 rounded-xl border px-4 py-6  text-center "
+        class="md:mt-8 rounded-xl border px-4 py-6  text-center "
         style="background-color: #f5f7ff; border-color: #e0e7ff"
     >
         <h2 class="text-xxlarge font-medium text-black-darker">
