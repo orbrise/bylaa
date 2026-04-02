@@ -432,6 +432,9 @@
     .text-light-purple {
         color: #7B7BFF;
     }
+    .hover\:text-light-purple:hover {
+        color: #7B7BFF;
+    }
 
     .border-light-purple {
         border-color: #7B7BFF;
@@ -532,6 +535,9 @@
         background-color: #0bc47d;
     }
 
+    .bgc-sky-blue {
+      background-color: #BBECFF;
+    }
     .bgc-grey-light {
         background-color: #f5f8fc;
     }

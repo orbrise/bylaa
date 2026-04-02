@@ -29,7 +29,7 @@ const infoContent = {
   </div> -->
 
     <!-- Main content box with light grey background and top border -->
-    <div class="bgc-lighter-gray rounded-md px-2  ">
+    <div class="bgc-lighter-gray rounded-md px-8  ">
 
       <!-- Content inside the box -->
       <div class="">

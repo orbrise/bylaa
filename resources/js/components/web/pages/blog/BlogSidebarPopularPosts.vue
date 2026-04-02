@@ -18,9 +18,9 @@ const { route } = useRoute();
 </script>
 
 <template>
-    <div class="rounded-xl border border-gray-200 bg-white p-5">
-        <h3 class="mb-4 text-3xl font-semibold text-gray-700">Popular Posts</h3>
-        <div class="space-y-3">
+    <div class="rounded-lg border border-gray-normal bg-white p-4">
+        <h3 class="mb-4 text-xlarge font-medium text-black-darker">Popular Posts</h3>
+        <div class="space-y-4">
             <Link
                 v-for="post in posts"
                 :key="post.id"
@@ -30,13 +30,13 @@ const { route } = useRoute();
                 <img
                     :src="post.featured_image_url || 'https://picsum.photos/seed/blog-popular-' + post.id + '/220/220'"
                     :alt="post.title"
-                    class="h-20 w-20 rounded-xl object-cover"
+                    class="h-20 w-20 rounded-lg object-cover"
                 />
-                <div class="min-w-0">
-                    <h4 class="line-clamp-2 text-2xl font-medium leading-tight text-gray-700">
+                <div class="min-w-0 ">
+                    <h4 class="line-clamp-2 text-normal leading-tight text-black-darker mt-2 ">
                         {{ post.title }}
                     </h4>
-                    <p class="mt-1 text-lg text-gray-400">8 min read</p>
+                    <p class=" text-small text-gray-400">8 min read</p>
                 </div>
             </Link>
         </div>

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import WebLayout from '@/layouts/WebLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
-import { useRoute } from '@/composables/useRoute';
-import BlogSidebar from '@/components/web/pages/blog/BlogSidebar.vue';
 import BlogSearchbar from '@/components/web/pages/blog/BlogSearchbar.vue';
+import BlogSidebar from '@/components/web/pages/blog/BlogSidebar.vue';
 import BlogSidebarUpdates from '@/components/web/pages/blog/BlogSidebarUpdates.vue';
 import ContactSupport from '@/components/web/pages/blog/ContactSupport.vue';
+import { useRoute } from '@/composables/useRoute';
+import WebLayout from '@/layouts/WebLayout.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 interface BlogCategory {
     id: number;
     name: string;
@@ -107,7 +107,8 @@ const nextFeatured = (): void => {
         return;
     }
 
-    featuredIndex.value = (featuredIndex.value + 1) % props.featuredPosts.length;
+    featuredIndex.value =
+        (featuredIndex.value + 1) % props.featuredPosts.length;
 };
 
 const previousFeatured = (): void => {
@@ -115,7 +116,9 @@ const previousFeatured = (): void => {
         return;
     }
 
-    featuredIndex.value = (featuredIndex.value - 1 + props.featuredPosts.length) % props.featuredPosts.length;
+    featuredIndex.value =
+        (featuredIndex.value - 1 + props.featuredPosts.length) %
+        props.featuredPosts.length;
 };
 
 const goToFeatured = (index: number): void => {
@@ -195,90 +198,186 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
 <template>
     <Head title="Blog" />
     <WebLayout mainClass="bg-white">
-        <div class="mx-auto w-full max-w-7xl  py-6  ">
+        <div class="max-w-8xl mx-auto w-full py-6">
             <section v-if="featuredPosts.length > 0" class="mb-8">
-                <div class="flex items-center gap-2 mb-1">
-                <svg width="26" height="15" viewBox="0 0 26 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17.6152 1H24.9998V8.38462" stroke="#1ABCFE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M25 1L14.5692 11.4308C14.3967 11.5999 14.1647 11.6946 13.9231 11.6946C13.6815 11.6946 13.4495 11.5999 13.2769 11.4308L9.03077 7.18462C8.85822 7.01548 8.62623 6.92075 8.38462 6.92075C8.143 6.92075 7.91101 7.01548 7.73846 7.18462L1 13.9231" stroke="#1ABCFE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <div class="mb-1 flex items-center gap-2">
+                    <svg
+                        width="26"
+                        height="15"
+                        viewBox="0 0 26 15"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <path
+                            d="M17.6152 1H24.9998V8.38462"
+                            stroke="#1ABCFE"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="M25 1L14.5692 11.4308C14.3967 11.5999 14.1647 11.6946 13.9231 11.6946C13.6815 11.6946 13.4495 11.5999 13.2769 11.4308L9.03077 7.18462C8.85822 7.01548 8.62623 6.92075 8.38462 6.92075C8.143 6.92075 7.91101 7.01548 7.73846 7.18462L1 13.9231"
+                            stroke="#1ABCFE"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
 
-                <h2 class="  text-large  xxl:text-xlarge font-medium text-black-darker">Featured Articles</h2>
-            </div>
-            <p class="text-pcity text-nsmall mb-3">Handpicked articles to help you succeed on Bylaa</p>
+                    <h2
+                        class="text-large xxl:text-xlarge text-black-darker font-medium"
+                    >
+                        Featured Articles
+                    </h2>
+                </div>
+                <p class="text-pcity text-nsmall mb-3">
+                    Handpicked articles to help you succeed on Bylaa
+                </p>
                 <div
-                    class="relative overflow-hidden rounded-xl border border-gray-normal bg-white"
+                    class="border-gray-normal relative overflow-hidden rounded-xl border bg-white"
                     @mouseenter="stopAutoplay"
                     @mouseleave="startAutoplay"
                 >
                     <Link
                         v-if="currentFeaturedPost"
-                        :href="route('blog.show', { slug: currentFeaturedPost.slug })"
+                        :href="
+                            route('blog.show', {
+                                slug: currentFeaturedPost.slug,
+                            })
+                        "
                         class="grid grid-cols-1 md:grid-cols-12"
                     >
                         <div class="relative md:col-span-5 xl:col-span-4">
                             <img
-                                :src="currentFeaturedPost.featured_image_url || 'https://picsum.photos/seed/blog-featured-' + currentFeaturedPost.id + '/1000/600'"
+                                :src="
+                                    currentFeaturedPost.featured_image_url ||
+                                    'https://picsum.photos/seed/blog-featured-' +
+                                        currentFeaturedPost.id +
+                                        '/1000/600'
+                                "
                                 :alt="currentFeaturedPost.title"
-                                class=" h-full w-full object-cover md:h-full"
+                                class="h-full w-full object-cover md:h-full"
                             />
                             <span
-                                class="bgc-lightest-green pointer-events-none absolute left-3 top-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center rounded-full px-2.5 py-1 text-xs font-medium text-white"
+                                class="bgc-lightest-green pointer-events-none absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center rounded-full px-2.5 py-1 text-xs font-medium text-white"
                             >
-                                {{ currentFeaturedPost.category?.name || 'General' }}
+                                {{
+                                    currentFeaturedPost.category?.name ||
+                                    'General'
+                                }}
                             </span>
                         </div>
                         <div class="flex flex-col gap-2 p-5 md:col-span-7">
-                            <h3 class="line-clamp-1 text-2xlarge font-medium text-black-darker">
+                            <h3
+                                class="text-2xlarge text-black-darker line-clamp-1 font-medium"
+                            >
                                 {{ currentFeaturedPost.title }}
                             </h3>
-                            <p class="line-clamp-4 text-nsmall  text-pcity mb-1">
+                            <p class="text-nsmall text-pcity mb-1 line-clamp-4">
                                 {{ currentFeaturedPost.description || '' }}
                             </p>
-                            <div class="flex flex-wrap items-center gap-6 mt-2 mb-4">
-                                <div class="flex min-w-0 max-w-full items-center gap-3">
+                            <div
+                                class="mt-2 mb-4 flex flex-wrap items-center gap-6"
+                            >
+                                <div
+                                    class="flex max-w-full min-w-0 items-center gap-3"
+                                >
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800"
                                         aria-hidden="true"
                                     >
-                                        {{ featuredAuthorInitials(currentFeaturedPost) }}
+                                        {{
+                                            featuredAuthorInitials(
+                                                currentFeaturedPost,
+                                            )
+                                        }}
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-nsmall font-medium text-black-light">
-                                            {{ featuredAuthorDisplayName(currentFeaturedPost) }}
+                                        <p
+                                            class="text-nsmall text-black-light font-medium"
+                                        >
+                                            {{
+                                                featuredAuthorDisplayName(
+                                                    currentFeaturedPost,
+                                                )
+                                            }}
                                         </p>
-                                        <p class="text-xsmall text-pcity">Author</p>
+                                        <p class="text-xsmall text-pcity">
+                                            Author
+                                        </p>
                                     </div>
                                 </div>
 
                                 <div
                                     v-if="currentFeaturedPost.published_at"
-                                    class="flex items-start gap-1.5 text-small text-gray-dark"
+                                    class="text-small text-gray-dark flex items-start gap-1.5"
                                 >
-                                <svg width="18" height="17" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M14.7002 0.0996094C14.9535 0.0996589 15.1953 0.19608 15.373 0.365234C15.5507 0.534435 15.6504 0.762923 15.6504 1V2.09961H17.8496C18.6601 2.09961 19.4371 2.40674 20.0088 2.95117C20.5801 3.49542 20.9004 4.23259 20.9004 5V17L20.8848 17.2861C20.8157 17.9487 20.5087 18.5726 20.0088 19.0488C19.4371 19.5933 18.6601 19.9004 17.8496 19.9004H3.15039C2.33995 19.9004 1.56286 19.5933 0.991211 19.0488C0.419869 18.5046 0.0996094 17.7674 0.0996094 17V5C0.0996094 4.23259 0.419869 3.49542 0.991211 2.95117C1.56286 2.40674 2.33995 2.09961 3.15039 2.09961H5.34961V1C5.34961 0.762923 5.44929 0.534436 5.62695 0.365234C5.80471 0.19608 6.04652 0.0996585 6.2998 0.0996094C6.55329 0.0996094 6.79581 0.195875 6.97363 0.365234C7.15127 0.534432 7.25 0.762939 7.25 1V2.09961H13.75V1C13.75 0.762939 13.8487 0.534432 14.0264 0.365234C14.2042 0.195875 14.4467 0.0996094 14.7002 0.0996094ZM2 17C2 17.2934 2.1227 17.5734 2.33887 17.7793C2.55486 17.985 2.84694 18.0996 3.15039 18.0996H17.8496C18.1531 18.0996 18.4451 17.985 18.6611 17.7793C18.8773 17.5734 19 17.2934 19 17V9.90039H2V17ZM3.15039 3.90039C2.84694 3.90039 2.55486 4.01502 2.33887 4.2207C2.1227 4.42657 2 4.70664 2 5V8.09961H19V5C19 4.70664 18.8773 4.42657 18.6611 4.2207C18.4451 4.01502 18.1531 3.90039 17.8496 3.90039H15.6504V5C15.6504 5.23708 15.5507 5.46556 15.373 5.63477C15.1953 5.80392 14.9535 5.90034 14.7002 5.90039C14.4467 5.90039 14.2042 5.80412 14.0264 5.63477C13.8487 5.46557 13.75 5.23706 13.75 5V3.90039H7.25V5C7.25 5.23706 7.15127 5.46557 6.97363 5.63477C6.79581 5.80412 6.55329 5.90039 6.2998 5.90039C6.04652 5.90034 5.80471 5.80392 5.62695 5.63477C5.44929 5.46556 5.34961 5.23708 5.34961 5V3.90039H3.15039Z" fill="#999999" stroke="white" stroke-width="0.2"/>
-                                </svg>
+                                    <svg
+                                        width="18"
+                                        height="17"
+                                        viewBox="0 0 21 20"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M14.7002 0.0996094C14.9535 0.0996589 15.1953 0.19608 15.373 0.365234C15.5507 0.534435 15.6504 0.762923 15.6504 1V2.09961H17.8496C18.6601 2.09961 19.4371 2.40674 20.0088 2.95117C20.5801 3.49542 20.9004 4.23259 20.9004 5V17L20.8848 17.2861C20.8157 17.9487 20.5087 18.5726 20.0088 19.0488C19.4371 19.5933 18.6601 19.9004 17.8496 19.9004H3.15039C2.33995 19.9004 1.56286 19.5933 0.991211 19.0488C0.419869 18.5046 0.0996094 17.7674 0.0996094 17V5C0.0996094 4.23259 0.419869 3.49542 0.991211 2.95117C1.56286 2.40674 2.33995 2.09961 3.15039 2.09961H5.34961V1C5.34961 0.762923 5.44929 0.534436 5.62695 0.365234C5.80471 0.19608 6.04652 0.0996585 6.2998 0.0996094C6.55329 0.0996094 6.79581 0.195875 6.97363 0.365234C7.15127 0.534432 7.25 0.762939 7.25 1V2.09961H13.75V1C13.75 0.762939 13.8487 0.534432 14.0264 0.365234C14.2042 0.195875 14.4467 0.0996094 14.7002 0.0996094ZM2 17C2 17.2934 2.1227 17.5734 2.33887 17.7793C2.55486 17.985 2.84694 18.0996 3.15039 18.0996H17.8496C18.1531 18.0996 18.4451 17.985 18.6611 17.7793C18.8773 17.5734 19 17.2934 19 17V9.90039H2V17ZM3.15039 3.90039C2.84694 3.90039 2.55486 4.01502 2.33887 4.2207C2.1227 4.42657 2 4.70664 2 5V8.09961H19V5C19 4.70664 18.8773 4.42657 18.6611 4.2207C18.4451 4.01502 18.1531 3.90039 17.8496 3.90039H15.6504V5C15.6504 5.23708 15.5507 5.46556 15.373 5.63477C15.1953 5.80392 14.9535 5.90034 14.7002 5.90039C14.4467 5.90039 14.2042 5.80412 14.0264 5.63477C13.8487 5.46557 13.75 5.23706 13.75 5V3.90039H7.25V5C7.25 5.23706 7.15127 5.46557 6.97363 5.63477C6.79581 5.80412 6.55329 5.90039 6.2998 5.90039C6.04652 5.90034 5.80471 5.80392 5.62695 5.63477C5.44929 5.46556 5.34961 5.23708 5.34961 5V3.90039H3.15039Z"
+                                            fill="#999999"
+                                            stroke="white"
+                                            stroke-width="0.2"
+                                        />
+                                    </svg>
 
-
-                                    <span>{{ formatDate(currentFeaturedPost.published_at) }}</span>
+                                    <span>{{
+                                        formatDate(
+                                            currentFeaturedPost.published_at,
+                                        )
+                                    }}</span>
                                 </div>
 
-                                <div class="flex items-center gap-1 text-sm text-gray-dark ">
-                                    <svg width="18" height="20" viewBox="0 0 21 23" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M10.7328 21.5412L10.7217 21.5432L10.6497 21.5787L10.6295 21.5827L10.6153 21.5787L10.5434 21.5432C10.5325 21.5398 10.5244 21.5415 10.519 21.5483L10.515 21.5584L10.4978 21.9921L10.5028 22.0123L10.513 22.0255L10.6183 22.1005L10.6335 22.1045L10.6457 22.1005L10.7511 22.0255L10.7632 22.0093L10.7673 21.9921L10.75 21.5594C10.7473 21.5486 10.7416 21.5425 10.7328 21.5412ZM11.0013 21.4267L10.9882 21.4287L10.8007 21.5229L10.7906 21.5331L10.7875 21.5442L10.8058 21.9799L10.8108 21.9921L10.819 21.9992L11.0226 22.0934C11.0354 22.0968 11.0452 22.0941 11.052 22.0853L11.056 22.0711L11.0216 21.449C11.0182 21.4368 11.0115 21.4294 11.0013 21.4267ZM10.2769 21.4287C10.2724 21.426 10.2671 21.4251 10.262 21.4263C10.2569 21.4274 10.2524 21.4305 10.2495 21.4348L10.2434 21.449L10.209 22.0711C10.2097 22.0833 10.2154 22.0914 10.2262 22.0954L10.2414 22.0934L10.4451 21.9992L10.4552 21.9911L10.4593 21.9799L10.4765 21.5442L10.4734 21.5321L10.4633 21.5219L10.2769 21.4287Z" fill="#999999"/>
-                                    <path d="M10.1323 0C15.7284 0 20.2646 4.53624 20.2646 10.1323C20.2646 15.7284 15.7284 20.2646 10.1323 20.2646C4.53624 20.2646 0 15.7284 0 10.1323C0 4.53624 4.53624 0 10.1323 0ZM10.1323 2.02646C7.98252 2.02646 5.92076 2.88047 4.40062 4.40062C2.88047 5.92076 2.02646 7.98252 2.02646 10.1323C2.02646 12.2821 2.88047 14.3439 4.40062 15.864C5.92076 17.3842 7.98252 18.2382 10.1323 18.2382C12.2821 18.2382 14.3439 17.3842 15.864 15.864C17.3842 14.3439 18.2382 12.2821 18.2382 10.1323C18.2382 7.98252 17.3842 5.92076 15.864 4.40062C14.3439 2.88047 12.2821 2.02646 10.1323 2.02646ZM10.1323 4.05293C10.3805 4.05296 10.62 4.14408 10.8055 4.30899C10.9909 4.4739 11.1094 4.70114 11.1385 4.94761L11.1456 5.06616V9.71285L13.8884 12.4557C14.0701 12.638 14.1756 12.8827 14.1835 13.14C14.1913 13.3973 14.1009 13.6479 13.9307 13.841C13.7604 14.0341 13.5231 14.1552 13.2668 14.1796C13.0105 14.204 12.7546 14.1299 12.5509 13.9725L12.4557 13.8884L9.41597 10.8487C9.25849 10.6911 9.15735 10.4859 9.12821 10.2651L9.11909 10.1323V5.06616C9.11909 4.79744 9.22584 4.53972 9.41586 4.3497C9.60588 4.15968 9.8636 4.05293 10.1323 4.05293Z" fill="#999999"/>
+                                <div
+                                    class="text-gray-dark flex items-center gap-1 text-sm"
+                                >
+                                    <svg
+                                        width="18"
+                                        height="20"
+                                        viewBox="0 0 21 23"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M10.7328 21.5412L10.7217 21.5432L10.6497 21.5787L10.6295 21.5827L10.6153 21.5787L10.5434 21.5432C10.5325 21.5398 10.5244 21.5415 10.519 21.5483L10.515 21.5584L10.4978 21.9921L10.5028 22.0123L10.513 22.0255L10.6183 22.1005L10.6335 22.1045L10.6457 22.1005L10.7511 22.0255L10.7632 22.0093L10.7673 21.9921L10.75 21.5594C10.7473 21.5486 10.7416 21.5425 10.7328 21.5412ZM11.0013 21.4267L10.9882 21.4287L10.8007 21.5229L10.7906 21.5331L10.7875 21.5442L10.8058 21.9799L10.8108 21.9921L10.819 21.9992L11.0226 22.0934C11.0354 22.0968 11.0452 22.0941 11.052 22.0853L11.056 22.0711L11.0216 21.449C11.0182 21.4368 11.0115 21.4294 11.0013 21.4267ZM10.2769 21.4287C10.2724 21.426 10.2671 21.4251 10.262 21.4263C10.2569 21.4274 10.2524 21.4305 10.2495 21.4348L10.2434 21.449L10.209 22.0711C10.2097 22.0833 10.2154 22.0914 10.2262 22.0954L10.2414 22.0934L10.4451 21.9992L10.4552 21.9911L10.4593 21.9799L10.4765 21.5442L10.4734 21.5321L10.4633 21.5219L10.2769 21.4287Z"
+                                            fill="#999999"
+                                        />
+                                        <path
+                                            d="M10.1323 0C15.7284 0 20.2646 4.53624 20.2646 10.1323C20.2646 15.7284 15.7284 20.2646 10.1323 20.2646C4.53624 20.2646 0 15.7284 0 10.1323C0 4.53624 4.53624 0 10.1323 0ZM10.1323 2.02646C7.98252 2.02646 5.92076 2.88047 4.40062 4.40062C2.88047 5.92076 2.02646 7.98252 2.02646 10.1323C2.02646 12.2821 2.88047 14.3439 4.40062 15.864C5.92076 17.3842 7.98252 18.2382 10.1323 18.2382C12.2821 18.2382 14.3439 17.3842 15.864 15.864C17.3842 14.3439 18.2382 12.2821 18.2382 10.1323C18.2382 7.98252 17.3842 5.92076 15.864 4.40062C14.3439 2.88047 12.2821 2.02646 10.1323 2.02646ZM10.1323 4.05293C10.3805 4.05296 10.62 4.14408 10.8055 4.30899C10.9909 4.4739 11.1094 4.70114 11.1385 4.94761L11.1456 5.06616V9.71285L13.8884 12.4557C14.0701 12.638 14.1756 12.8827 14.1835 13.14C14.1913 13.3973 14.1009 13.6479 13.9307 13.841C13.7604 14.0341 13.5231 14.1552 13.2668 14.1796C13.0105 14.204 12.7546 14.1299 12.5509 13.9725L12.4557 13.8884L9.41597 10.8487C9.25849 10.6911 9.15735 10.4859 9.12821 10.2651L9.11909 10.1323V5.06616C9.11909 4.79744 9.22584 4.53972 9.41586 4.3497C9.60588 4.15968 9.8636 4.05293 10.1323 4.05293Z"
+                                            fill="#999999"
+                                        />
                                     </svg>
-                                    <span>{{ featuredReadTimeLabel(currentFeaturedPost) }}</span>
+                                    <span>{{
+                                        featuredReadTimeLabel(
+                                            currentFeaturedPost,
+                                        )
+                                    }}</span>
                                 </div>
                             </div>
                             <p
-                                class="flex items-start gap-2 pt-1 text-sm font-medium text-light-purple"
+                                class="text-light-purple flex items-start gap-2 pt-1 text-sm font-medium"
                             >
                                 Read Full Article
-                                <span><svg width="17" height="11" viewBox="0 0 17 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16.0996 5.5L10.4996 -2.44784e-07L9.49961 1L13.1996 4.8L-0.000391216 4.8L-0.000391282 6.3L13.1996 6.3L9.49961 10L10.4996 11L16.0996 5.5Z" fill="#7B7BFF"/>
-                            </svg>
-                            </span>
+                                <span
+                                    ><svg
+                                        width="17"
+                                        height="11"
+                                        viewBox="0 0 17 11"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M16.0996 5.5L10.4996 -2.44784e-07L9.49961 1L13.1996 4.8L-0.000391216 4.8L-0.000391282 6.3L13.1996 6.3L9.49961 10L10.4996 11L16.0996 5.5Z"
+                                            fill="#7B7BFF"
+                                        />
+                                    </svg>
+                                </span>
                             </p>
                         </div>
                     </Link>
@@ -286,12 +385,12 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                     <button
                         v-if="featuredPosts.length > 1"
                         type="button"
-                        class="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white"
+                        class="absolute top-1/2 left-3 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white"
                         aria-label="Previous featured article"
                         @click="previousFeatured"
                     >
                         <svg
-                            class="block aspect-[11/20]  w-auto shrink-0 origin-center scale-x-[-1]"
+                            class="block aspect-[11/20] w-auto shrink-0 origin-center scale-x-[-1]"
                             width="17"
                             height="17"
                             stroke-width="1.5"
@@ -311,81 +410,117 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                     <button
                         v-if="featuredPosts.length > 1"
                         type="button"
-                        class="absolute right-2 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white"
+                        class="absolute top-1/2 right-2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white"
                         aria-label="Next featured article"
                         @click="nextFeatured"
                     >
-                    <svg width="16" height="16" viewBox="0 0 11 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M10.5626 11.1109L2.11223 20L0 17.7781L7.39429 10L0 2.22187L2.11223 0L10.5626 8.88906C10.8427 9.18373 11 9.58334 11 10C11 10.4167 10.8427 10.8163 10.5626 11.1109Z" fill="#434343"/>
-                    </svg>
-
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 11 20"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                fill-rule="evenodd"
+                                clip-rule="evenodd"
+                                d="M10.5626 11.1109L2.11223 20L0 17.7781L7.39429 10L0 2.22187L2.11223 0L10.5626 8.88906C10.8427 9.18373 11 9.58334 11 10C11 10.4167 10.8427 10.8163 10.5626 11.1109Z"
+                                fill="#434343"
+                            />
+                        </svg>
                     </button>
                 </div>
 
-                <div v-if="featuredPosts.length > 1" class="mt-3 flex items-center justify-center gap-2">
+                <div
+                    v-if="featuredPosts.length > 1"
+                    class="mt-3 flex items-center justify-center gap-2"
+                >
                     <button
                         v-for="(post, index) in featuredPosts"
                         :key="post.id"
                         type="button"
                         class="h-2.5 w-2.5 rounded-full transition"
-                        :class="featuredIndex === index ? 'bgc-orange h-3.5 w-3.5' : 'bg-gray-300 hover:bg-gray-400'"
+                        :class="
+                            featuredIndex === index
+                                ? 'bgc-orange h-3.5 w-3.5'
+                                : 'bg-gray-300 hover:bg-gray-400'
+                        "
                         :aria-label="`Go to slide ${index + 1}`"
                         @click="goToFeatured(index)"
                     />
                 </div>
             </section>
 
-            <section class="mb-3 flex flex-col lg:flex-row justify-between  items-start lg:items-center  ">
-
-                <div class="flex flex-wrap items-center gap-2 mb-3 lg:mb-0">
-                <Link
-                    :href="route('blog.index', blogIndexParams())"
-                    :class="[
-                        'rounded-full px-5 py-2 text-small font-medium transition',
-                        !filters?.category ? 'bgc-light-blue text-white' : 'bgc-gray-light border border-graylightest text-black-darker ',
-                    ]"
-                >
-                    All Posts
-                </Link>
-                <Link
-                    v-for="category in categories"
-                    :key="category.id"
-                    :href="route('blog.index', blogIndexParams(category.slug))"
-                    :class="[
-                        'rounded-full px-5 py-2 text-small font-medium transition',
-                        filters?.category === category.slug ? 'bgc-light-blue text-white' : 'bgc-gray-light border border-graylightest text-black-darker ',
-                    ]"
-                >
-                    {{ category.name }}
-                </Link>
+            <section
+                class="mb-3 flex flex-col items-start justify-between lg:flex-row lg:items-center"
+            >
+                <div class="mb-3 flex flex-wrap items-center gap-2 lg:mb-0">
+                    <Link
+                        :href="route('blog.index', blogIndexParams())"
+                        :class="[
+                            'text-small rounded-full px-5 py-2 font-medium transition',
+                            !filters?.category
+                                ? 'bgc-light-blue text-white'
+                                : 'bgc-gray-light border-graylightest text-black-darker border',
+                        ]"
+                    >
+                        All Posts
+                    </Link>
+                    <Link
+                        v-for="category in categories"
+                        :key="category.id"
+                        :href="
+                            route('blog.index', blogIndexParams(category.slug))
+                        "
+                        :class="[
+                            'text-small rounded-full px-5 py-2 font-medium transition',
+                            filters?.category === category.slug
+                                ? 'bgc-light-blue text-white'
+                                : 'bgc-gray-light border-graylightest text-black-darker border',
+                        ]"
+                    >
+                        {{ category.name }}
+                    </Link>
                 </div>
                 <div>
-                <BlogSearchbar :search-query="filters?.search" :active-category="filters?.category" />
+                    <BlogSearchbar
+                        :search-query="filters?.search"
+                        :active-category="filters?.category"
+                    />
                 </div>
             </section>
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <section class="lg:col-span-9">
-                    <h2 class="mb-1 text-xxlarge font-medium text-black-darker">Latest Articles</h2>
-                    <p class="mb-3 text-normal text-pcity">
+                    <h2 class="text-xxlarge text-black-darker mb-1 font-medium">
+                        Latest Articles
+                    </h2>
+                    <p class="text-normal text-pcity mb-3">
                         {{ articlesFoundLabel }}
                     </p>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <article
                             v-for="post in posts.data"
                             :key="post.id"
-                            class="overflow-hidden rounded-md  bg-white"
+                            class="overflow-hidden rounded-md bg-white"
                         >
                             <img
-                                :src="post.featured_image_url || 'https://picsum.photos/seed/blog-' + post.id + '/700/420'"
+                                :src="
+                                    post.featured_image_url ||
+                                    'https://picsum.photos/seed/blog-' +
+                                        post.id +
+                                        '/700/420'
+                                "
                                 :alt="post.title"
-                                class="h-52 w-full object-cover rounded-md "
+                                class="h-52 w-full rounded-md object-cover"
                             />
                             <div class="space-y-2 py-3">
-                                <div class="flex flex-wrap items-center gap-x-10 gap-y-1">
+                                <div
+                                    class="flex flex-wrap items-center gap-x-10 gap-y-1"
+                                >
                                     <div
                                         v-if="post.published_at"
-                                        class="flex items-center gap-1.5 text-xsmall text-gray-dark"
+                                        class="text-xsmall text-gray-dark flex items-center gap-1.5"
                                     >
                                         <svg
                                             width="13"
@@ -402,9 +537,13 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                                 stroke-width="0.2"
                                             />
                                         </svg>
-                                        <span>{{ formatDate(post.published_at) }}</span>
+                                        <span>{{
+                                            formatDate(post.published_at)
+                                        }}</span>
                                     </div>
-                                    <div class="flex items-center gap-1 text-xsmall text-gray-dark">
+                                    <div
+                                        class="text-xsmall text-gray-dark flex items-center gap-1"
+                                    >
                                         <svg
                                             width="13"
                                             height="15"
@@ -422,98 +561,178 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                                 fill="#999999"
                                             />
                                         </svg>
-                                        <span>{{ featuredReadTimeLabel(post) }}</span>
+                                        <span>{{
+                                            featuredReadTimeLabel(post)
+                                        }}</span>
                                     </div>
                                 </div>
 
-                                <h3 class="line-clamp-2 text-normal font-medium text-black-darker">{{ post.title }}</h3>
-                                <p class="line-clamp-2 text-small text-pcity ">{{ post.description || '' }}</p>
-                                <Link :href="route('blog.show', { slug: post.slug })" class="flex items-center gap-2 text-small font-medium text-light-purple">
+                                <h3
+                                    class="text-normal text-black-darker line-clamp-2 font-medium"
+                                >
+                                    {{ post.title }}
+                                </h3>
+                                <p class="text-small text-pcity line-clamp-2">
+                                    {{ post.description || '' }}
+                                </p>
+                                <Link
+                                    :href="
+                                        route('blog.show', { slug: post.slug })
+                                    "
+                                    class="text-small text-light-purple flex items-center gap-2 font-medium"
+                                >
                                     Read Full Article
-                                    <span><svg width="17" height="11" viewBox="0 0 17 11" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16.0996 5.5L10.4996 -2.44784e-07L9.49961 1L13.1996 4.8L-0.000391216 4.8L-0.000391282 6.3L13.1996 6.3L9.49961 10L10.4996 11L16.0996 5.5Z" fill="#7B7BFF"/>
-                            </svg>
-                            </span>
+                                    <span
+                                        ><svg
+                                            width="17"
+                                            height="11"
+                                            viewBox="0 0 17 11"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                d="M16.0996 5.5L10.4996 -2.44784e-07L9.49961 1L13.1996 4.8L-0.000391216 4.8L-0.000391282 6.3L13.1996 6.3L9.49961 10L10.4996 11L16.0996 5.5Z"
+                                                fill="#7B7BFF"
+                                            />
+                                        </svg>
+                                    </span>
                                 </Link>
-
                             </div>
                         </article>
                     </div>
 
-                    <div v-if="posts.links.length > 0" class="flex justify-center py-10">
-                    <nav
-                        class="flex w-full max-w-lg items-stretch overflow-hidden rounded-md border border-gray-normal bg-white"
-                        aria-label="Pagination"
+                    <div
+                        v-if="posts.links.length > 0"
+                        class="flex justify-center py-10"
                     >
-                        <Link
-                            v-if="paginatorPrev?.url"
-                            :href="paginatorPrev.url"
-                            class="flex flex-1 items-center justify-center gap-2 border-r border-gray-200 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-light-purple transition-colors hover:bg-sky-50/60"
+                        <nav
+                            class="border-gray-normal flex w-full max-w-lg items-stretch overflow-hidden rounded-md border bg-white"
+                            aria-label="Pagination"
                         >
-                            <span><svg width="16" height="12" viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M1 7L7 1M1 7L7 13M1 7H11.5M17 7H14.5" stroke="#7B7BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-</span>
-                            PREV
-                        </Link>
-                        <span
-                            v-else
-                            class="flex flex-1 cursor-default items-center justify-center gap-2 border-r border-gray-200 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-gray-400 select-none"
-                        >
-                            <span><svg width="16" height="12" viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M1 7L7 1M1 7L7 13M1 7H11.5M17 7H14.5" stroke="#BABABA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-</span>
-                            PREV
-                        </span>
-
-                        <div
-                            class="flex flex-[1.6] flex-wrap items-center justify-center gap-x-2 md:gap-x-4 gap-y-2 border-r border-gray-200 px-2 md:px-4 py-3"
-                        >
-                            <template v-for="(link, idx) in paginatorPageLinks" :key="`p-${idx}-${link.label}-${link.url || ''}`">
-                                <Link
-                                    v-if="link.url"
-                                    :href="link.url"
-                                    class="min-w-[1.25rem] text-center text-sm font-semibold transition-colors"
-                                    :class="
-                                        link.active
-                                            ? 'text-light-purple'
-                                            : 'text-black-darker hover:text-light-purple'
-                                    "
-                                >
-                                    {{ paginationLabelText(link.label) }}
-                                </Link>
+                            <Link
+                                v-if="paginatorPrev?.url"
+                                :href="paginatorPrev.url"
+                                class="text-light-purple flex flex-1 items-center justify-center gap-2 border-r border-gray-200 px-4 py-3 text-sm font-semibold tracking-wide uppercase transition-colors hover:bg-sky-50/60"
+                            >
                                 <span
-                                    v-else
-                                    class="min-w-[1.25rem] px-0.5 text-center text-sm font-semibold text-gray-500"
-                                >
-                                    {{ paginationLabelText(link.label) }}
+                                    ><svg
+                                        width="16"
+                                        height="12"
+                                        viewBox="0 0 18 14"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M1 7L7 1M1 7L7 13M1 7H11.5M17 7H14.5"
+                                            stroke="#7B7BFF"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
                                 </span>
-                            </template>
-                        </div>
+                                PREV
+                            </Link>
+                            <span
+                                v-else
+                                class="flex flex-1 cursor-default items-center justify-center gap-2 border-r border-gray-200 px-4 py-3 text-sm font-semibold tracking-wide text-gray-400 uppercase select-none"
+                            >
+                                <span
+                                    ><svg
+                                        width="16"
+                                        height="12"
+                                        viewBox="0 0 18 14"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M1 7L7 1M1 7L7 13M1 7H11.5M17 7H14.5"
+                                            stroke="#BABABA"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                </span>
+                                PREV
+                            </span>
 
-                        <Link
-                            v-if="paginatorNext?.url"
-                            :href="paginatorNext.url"
-                            class="flex flex-1 items-center justify-center gap-2 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-light-purple transition-colors hover:bg-sky-50/60"
-                        >
-                            NEXT
-                            <span> <svg width="16" height="12" viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M17 7L11 1M17 7L11 13M17 7H6.5M1 7H3.5" stroke="#7B7BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-</span>
-                        </Link>
-                        <span
-                            v-else
-                            class="flex flex-1 cursor-default items-center gap-2 justify-center px-4 py-3 text-sm font-semibold uppercase tracking-wide text-gray-400 select-none"
-                        >
-                            NEXT
-                            <span><svg width="16" height="12" viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M17 7L11 1M17 7L11 13M17 7H6.5M1 7H3.5" stroke="#BABABA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-</span>
-                        </span>
-                    </nav>
+                            <div
+                                class="flex flex-[1.6] flex-wrap items-center justify-center gap-x-2 gap-y-2 border-r border-gray-200 px-2 py-3 md:gap-x-4 md:px-4"
+                            >
+                                <template
+                                    v-for="(link, idx) in paginatorPageLinks"
+                                    :key="`p-${idx}-${link.label}-${link.url || ''}`"
+                                >
+                                    <Link
+                                        v-if="link.url"
+                                        :href="link.url"
+                                        class="min-w-[1.25rem] text-center text-small transition-colors"
+                                        :class="
+                                            link.active
+                                                ? ' font-semibold text-light-purple'
+                                                : 'text-gray-light hover:text-light-purple'
+                                        "
+                                    >
+                                        {{ paginationLabelText(link.label) }}
+                                    </Link>
+                                    <span
+                                        v-else
+                                        class="min-w-[1.25rem] px-0.5 text-center text-sm font-semibold text-gray-500"
+                                    >
+                                        {{ paginationLabelText(link.label) }}
+                                    </span>
+                                </template>
+                            </div>
+
+                            <Link
+                                v-if="paginatorNext?.url"
+                                :href="paginatorNext.url"
+                                class="text-light-purple flex flex-1 items-center justify-center gap-2 px-4 py-3 text-sm font-semibold tracking-wide uppercase transition-colors hover:bg-sky-50/60"
+                            >
+                                NEXT
+                                <span>
+                                    <svg
+                                        width="16"
+                                        height="12"
+                                        viewBox="0 0 18 14"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M17 7L11 1M17 7L11 13M17 7H6.5M1 7H3.5"
+                                            stroke="#7B7BFF"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                </span>
+                            </Link>
+                            <span
+                                v-else
+                                class="flex flex-1 cursor-default items-center justify-center gap-2 px-4 py-3 text-sm font-semibold tracking-wide text-gray-400 uppercase select-none"
+                            >
+                                NEXT
+                                <span
+                                    ><svg
+                                        width="16"
+                                        height="12"
+                                        viewBox="0 0 18 14"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M17 7L11 1M17 7L11 13M17 7H6.5M1 7H3.5"
+                                            stroke="#BABABA"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        />
+                                    </svg>
+                                </span>
+                            </span>
+                        </nav>
                     </div>
                 </section>
 
@@ -529,7 +748,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                         title="Never Miss an Update"
                         description="Get the latest tips and guides delivered to your inbox."
                     />
-                    <ContactSupport class="mt-4 mb-10 " />
+                    <ContactSupport class="mt-4 mb-10" />
                 </div>
             </div>
         </div>

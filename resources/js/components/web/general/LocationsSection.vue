@@ -122,7 +122,7 @@ const toggleAccordion = (letter: string) => {
         <div v-if="loading" class="mb-8 text-sm text-gray-500 dark:text-gray-400">Loading locations...</div>
         <div
             v-else
-            class="  mb-8 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 md:gap-y-5 lg:gap-x-5 sm:grid-cols-3 lg:grid-cols-4  "
+            class=" px-8 mb-8 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 md:gap-y-5 lg:gap-x-5 sm:grid-cols-3 lg:grid-cols-4  "
         >
             <Link
                 v-for="location in topLocations"
@@ -139,7 +139,7 @@ const toggleAccordion = (letter: string) => {
             Popular Locations
         </h2>
         <hr class="mb-4 text-gray-200 w-full" />
-        <div class=" pb-2 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 lg:gap-x-16 lg:gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
+        <div class=" px-8  pb-2 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 lg:gap-x-16 lg:gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
             <Link
                 v-for="location in otherPopularLocations"
                 :key="location.slug || location.name"

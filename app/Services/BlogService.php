@@ -65,7 +65,10 @@ class BlogService
     public function findPublishedBySlug(string $slug): BlogPost
     {
         return BlogPost::query()
-            ->with(['category:id,name,slug'])
+            ->with([
+                'category:id,name,slug',
+                'tags:id,name,slug',
+            ])
             ->where('is_published', true)
             ->where('slug', $slug)
             ->firstOrFail();

@@ -15,9 +15,17 @@ onMounted(() => {
 const encodedUrl = computed(() => encodeURIComponent(currentUrl.value));
 const encodedTitle = computed(() => encodeURIComponent(props.title));
 
-const facebookUrl = computed(() => `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl.value}`);
-const xUrl = computed(() => `https://twitter.com/intent/tweet?url=${encodedUrl.value}&text=${encodedTitle.value}`);
-const linkedInUrl = computed(() => `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl.value}`);
+const facebookUrl = computed(
+    () => `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl.value}`,
+);
+const xUrl = computed(
+    () =>
+        `https://twitter.com/intent/tweet?url=${encodedUrl.value}&text=${encodedTitle.value}`,
+);
+const linkedInUrl = computed(
+    () =>
+        `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl.value}`,
+);
 
 const copyLink = async (): Promise<void> => {
     if (!currentUrl.value) {
@@ -29,43 +37,90 @@ const copyLink = async (): Promise<void> => {
 </script>
 
 <template>
-    <div class="rounded-xl border border-gray-200 bg-white p-5">
-        <h3 class="mb-3 text-3xl font-semibold text-gray-700">Share Article</h3>
+    <div class="bg-white py-4">
+        <h3 class="text-xxlarge text-black-darker mb-3 font-medium">
+            Share Article
+        </h3>
         <div class="flex items-center gap-3">
             <a
                 :href="facebookUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-[#1877F2] text-white"
+                class="flex h-11 w-11 items-center justify-center rounded-full bgc-blue text-white"
                 aria-label="Share on Facebook"
             >
-                <span class="text-xl font-semibold">f</span>
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M20 10C20 4.48 15.52 0 10 0C4.48 0 0 4.48 0 10C0 14.84 3.44 18.87 8 19.8V13H6V10H8V7.5C8 5.57 9.57 4 11.5 4H14V7H12C11.45 7 11 7.45 11 8V10H14V13H11V19.95C16.05 19.45 20 15.19 20 10Z"
+                        fill="white"
+                    />
+                </svg>
             </a>
             <a
                 :href="xUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-[#334155] text-white"
+                class="flex h-11 w-11 items-center justify-center rounded-full bgc-black-light text-white"
                 aria-label="Share on X"
             >
-                <span class="text-lg font-semibold">x</span>
+                <svg
+                    width="21"
+                    height="17"
+                    viewBox="0 0 21 17"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M20.92 2C20.15 2.35 19.32 2.58 18.46 2.69C19.34 2.16 20.02 1.32 20.34 0.31C19.51 0.81 18.59 1.16 17.62 1.36C16.83 0.5 15.72 0 14.46 0C12.11 0 10.19 1.92 10.19 4.29C10.19 4.63 10.23 4.96 10.3 5.27C6.74 5.09 3.57 3.38 1.46 0.79C1.09 1.42 0.88 2.16 0.88 2.94C0.88 4.43 1.63 5.75 2.79 6.5C2.08 6.5 1.42 6.3 0.84 6V6.03C0.84 8.11 2.32 9.85 4.28 10.24C3.65084 10.4129 2.99004 10.4369 2.35 10.31C2.62161 11.1625 3.15354 11.9084 3.87102 12.4429C4.5885 12.9775 5.45545 13.2737 6.35 13.29C4.83367 14.4905 2.95401 15.1394 1.02 15.13C0.68 15.13 0.34 15.11 0 15.07C1.9 16.29 4.16 17 6.58 17C14.46 17 18.79 10.46 18.79 4.79C18.79 4.6 18.79 4.42 18.78 4.23C19.62 3.63 20.34 2.87 20.92 2Z"
+                        fill="white"
+                    />
+                </svg>
             </a>
             <a
                 :href="linkedInUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-[#0A66C2] text-white"
+                class="flex h-11 w-11 items-center justify-center rounded-full bgc-light-blue text-white"
                 aria-label="Share on LinkedIn"
             >
-                <span class="text-base font-semibold">in</span>
+                <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 17 17"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M15.743 0.000118854H1.25704C1.09421 -0.00212904 0.932521 0.0275288 0.781218 0.0873988C0.629915 0.147269 0.491959 0.236178 0.375229 0.349049C0.258499 0.46192 0.165281 0.596542 0.100899 0.745227C0.0365161 0.893911 0.00223052 1.05375 0 1.2156V15.7844C0.00223052 15.9463 0.0365161 16.1061 0.100899 16.2548C0.165281 16.4035 0.258499 16.5381 0.375229 16.6509C0.491959 16.7638 0.629915 16.8527 0.781218 16.9126C0.932521 16.9725 1.09421 17.0021 1.25704 16.9999H15.743C15.9058 17.0021 16.0675 16.9725 16.2188 16.9126C16.3701 16.8527 16.508 16.7638 16.6248 16.6509C16.7415 16.5381 16.8347 16.4035 16.8991 16.2548C16.9635 16.1061 16.9978 15.9463 17 15.7844V1.2156C16.9978 1.05375 16.9635 0.893911 16.8991 0.745227C16.8347 0.596542 16.7415 0.46192 16.6248 0.349049C16.508 0.236178 16.3701 0.147269 16.2188 0.0873988C16.0675 0.0275288 15.9058 -0.00212904 15.743 0.000118854ZM5.15644 12.9462C5.15644 13.6546 4.58216 14.2289 3.87374 14.2289C3.16533 14.2289 2.59105 13.6546 2.59105 12.9462V7.86172C2.59105 7.15331 3.16533 6.57903 3.87374 6.57903C4.58216 6.57903 5.15644 7.15331 5.15644 7.86172V12.9462ZM3.87374 5.50804C3.51994 5.50804 3.18063 5.36834 2.93046 5.11967C2.68028 4.871 2.53974 4.53373 2.53974 4.18206C2.53974 3.83039 2.68028 3.49312 2.93046 3.24445C3.18063 2.99578 3.51994 2.85608 3.87374 2.85608C4.06161 2.8349 4.25186 2.8534 4.43204 2.91038C4.61221 2.96735 4.77825 3.06151 4.91927 3.18669C5.0603 3.31187 5.17314 3.46525 5.25039 3.63678C5.32765 3.80831 5.36759 3.99412 5.36759 4.18206C5.36759 4.37 5.32765 4.55581 5.25039 4.72734C5.17314 4.89887 5.0603 5.05225 4.91927 5.17743C4.77825 5.30261 4.61221 5.39677 4.43204 5.45374C4.25186 5.51072 4.06161 5.52922 3.87374 5.50804ZM14.409 12.9462C14.409 13.6546 13.8347 14.2289 13.1263 14.2289C12.4178 14.2289 11.8436 13.6546 11.8436 12.9462V10.1235C11.8436 9.09499 11.4759 8.4235 10.5438 8.4235C10.2553 8.4256 9.97441 8.51554 9.73894 8.68119C9.50348 8.84685 9.32476 9.08027 9.22686 9.34999C9.15994 9.54977 9.13095 9.76017 9.14135 9.97048V12.9377C9.14135 13.6461 8.56707 14.2204 7.85865 14.2204C7.15024 14.2204 6.57596 13.6461 6.57596 12.9377V7.85322C6.57596 7.14481 7.15024 6.57053 7.85865 6.57053H8.91257C9.03892 6.57053 9.14135 6.67295 9.14135 6.79931C9.14135 7.03315 9.50478 7.15092 9.68178 6.99811C9.81667 6.88164 9.96401 6.77901 10.1217 6.69225C10.5301 6.46758 10.9923 6.3579 11.4588 6.37503C13.169 6.37503 14.409 7.47152 14.409 9.82598V12.9462Z"
+                        fill="white"
+                    />
+                </svg>
             </a>
             <button
                 type="button"
-                class="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-gray-100 text-gray-600"
+                class="flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-linear-gradient-to-r from-[#EFF5FE] via-[#F9F5FF] to-[#F9F5FF] text-gray-600"
                 aria-label="Copy article link"
                 @click="copyLink"
             >
-                <span class="text-lg">🔗</span>
+                <svg
+                    width="20"
+                    height="10"
+                    viewBox="0 0 20 10"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M5 10C3.61667 10 2.43767 9.51233 1.463 8.537C0.488334 7.56167 0.000667349 6.38267 6.82594e-07 5C-0.000665984 3.61733 0.487001 2.43833 1.463 1.463C2.439 0.487667 3.618 0 5 0H8C8.28333 0 8.521 0.0960001 8.713 0.288C8.905 0.48 9.00067 0.717333 9 1C8.99933 1.28267 8.90333 1.52033 8.712 1.713C8.52067 1.90567 8.28333 2.00133 8 2H5C4.16667 2 3.45833 2.29167 2.875 2.875C2.29167 3.45833 2 4.16667 2 5C2 5.83333 2.29167 6.54167 2.875 7.125C3.45833 7.70833 4.16667 8 5 8H8C8.28333 8 8.521 8.096 8.713 8.288C8.905 8.48 9.00067 8.71733 9 9C8.99933 9.28267 8.90333 9.52033 8.712 9.713C8.52067 9.90567 8.28333 10.0013 8 10H5ZM7 6C6.71667 6 6.47933 5.904 6.288 5.712C6.09667 5.52 6.00067 5.28267 6 5C5.99933 4.71733 6.09533 4.48 6.288 4.288C6.48067 4.096 6.718 4 7 4H13C13.2833 4 13.521 4.096 13.713 4.288C13.905 4.48 14.0007 4.71733 14 5C13.9993 5.28267 13.9033 5.52033 13.712 5.713C13.5207 5.90567 13.2833 6.00133 13 6H7ZM12 10C11.7167 10 11.4793 9.904 11.288 9.712C11.0967 9.52 11.0007 9.28267 11 9C10.9993 8.71733 11.0953 8.48 11.288 8.288C11.4807 8.096 11.718 8 12 8H15C15.8333 8 16.5417 7.70833 17.125 7.125C17.7083 6.54167 18 5.83333 18 5C18 4.16667 17.7083 3.45833 17.125 2.875C16.5417 2.29167 15.8333 2 15 2H12C11.7167 2 11.4793 1.904 11.288 1.712C11.0967 1.52 11.0007 1.28267 11 1C10.9993 0.717333 11.0953 0.48 11.288 0.288C11.4807 0.0960001 11.718 0 12 0H15C16.3833 0 17.5627 0.487667 18.538 1.463C19.5133 2.43833 20.0007 3.61733 20 5C19.9993 6.38267 19.5117 7.562 18.537 8.538C17.5623 9.514 16.3833 10.0013 15 10H12Z"
+                        fill="#445F77"
+                    />
+                </svg>
             </button>
         </div>
     </div>
