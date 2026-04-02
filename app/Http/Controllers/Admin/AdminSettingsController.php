@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Helpers\MediaSettingsHelper;
 use App\Helpers\SettingsHelper;
+use App\Http\Controllers\Controller;
 use App\Models\Country;
-use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -23,6 +22,9 @@ class AdminSettingsController extends Controller
         try {
             $countries = Country::orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'iso_code']);
             $countryId = SettingsHelper::get('country_id');
+            $rawAdsMimes = SettingsHelper::get('image_allowed_mimes_ads');
+            $rawProfilesMimes = SettingsHelper::get('image_allowed_mimes_profiles');
+            $rawCategoriesMimes = SettingsHelper::get('image_allowed_mimes_categories');
             $settings = [
                 'country_id' => $countryId ? (string) $countryId : null,
                 'currency' => SettingsHelper::get('currency', 'PKR'),
@@ -45,16 +47,23 @@ class AdminSettingsController extends Controller
                 'image_max_width_categories' => MediaSettingsHelper::getMaxWidth('categories'),
                 'image_max_height_categories' => MediaSettingsHelper::getMaxHeight('categories'),
                 'image_target_max_kb_general' => MediaSettingsHelper::getTargetMaxKb('general'),
+                'image_allowed_mimes_general' => (string) SettingsHelper::get('image_allowed_mimes_general', 'jpeg,jpg,png,gif,webp'),
                 'image_target_max_kb_ads' => MediaSettingsHelper::getTargetMaxKb('ads'),
+                'image_allowed_mimes_ads' => $rawAdsMimes !== null && $rawAdsMimes !== '' ? (string) $rawAdsMimes : null,
+                'image_allowed_mimes_profiles' => $rawProfilesMimes !== null && $rawProfilesMimes !== '' ? (string) $rawProfilesMimes : null,
+                'image_allowed_mimes_categories' => $rawCategoriesMimes !== null && $rawCategoriesMimes !== '' ? (string) $rawCategoriesMimes : null,
                 'image_target_max_kb_profiles' => MediaSettingsHelper::getTargetMaxKb('profiles'),
                 'image_target_max_kb_categories' => MediaSettingsHelper::getTargetMaxKb('categories'),
             ];
             $emailSettings = [
+                'mail_driver' => SettingsHelper::get('mail_driver', config('mail.default', 'smtp')),
                 'smtp_host' => SettingsHelper::get('smtp_host'),
                 'smtp_port' => SettingsHelper::get('smtp_port'),
                 'smtp_username' => SettingsHelper::get('smtp_username'),
                 'smtp_password' => SettingsHelper::get('smtp_password'),
                 'smtp_encryption' => SettingsHelper::get('smtp_encryption', 'tls'),
+                'smtp_timeout' => SettingsHelper::get('smtp_timeout'),
+                'sendmail_path' => SettingsHelper::get('sendmail_path', config('mail.mailers.sendmail.path', '/usr/sbin/sendmail -bs -i')),
                 'from_email' => SettingsHelper::get('from_email'),
                 'from_name' => SettingsHelper::get('from_name'),
             ];
@@ -63,6 +72,7 @@ class AdminSettingsController extends Controller
                 $paymentMethods = [];
             }
             $currencies = config('currencies.currencies', []);
+
             return Inertia::render('admin/Settings/Index', [
                 'countries' => $countries,
                 'settings' => $settings,
@@ -71,7 +81,8 @@ class AdminSettingsController extends Controller
                 'currencies' => $currencies,
             ]);
         } catch (\Throwable $e) {
-            Log::error('Admin settings index failed: ' . $e->getMessage());
+            Log::error('Admin settings index failed: '.$e->getMessage());
+
             return redirect()->route('admin.dashboard')->withErrors(['settings' => 'Failed to load settings.']);
         }
     }
@@ -103,7 +114,11 @@ class AdminSettingsController extends Controller
             'image_max_width_categories' => ['nullable', 'integer', 'min:100', 'max:12000'],
             'image_max_height_categories' => ['nullable', 'integer', 'min:100', 'max:12000'],
             'image_target_max_kb_general' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_allowed_mimes_general' => ['nullable', 'string', 'max:200', 'regex:/^[a-zA-Z0-9,\s]+$/'],
             'image_target_max_kb_ads' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_allowed_mimes_ads' => ['nullable', 'string', 'max:200', 'regex:/^[a-zA-Z0-9,\s]+$/'],
+            'image_allowed_mimes_profiles' => ['nullable', 'string', 'max:200', 'regex:/^[a-zA-Z0-9,\s]+$/'],
+            'image_allowed_mimes_categories' => ['nullable', 'string', 'max:200', 'regex:/^[a-zA-Z0-9,\s]+$/'],
             'image_target_max_kb_profiles' => ['nullable', 'integer', 'min:1', 'max:10240'],
             'image_target_max_kb_categories' => ['nullable', 'integer', 'min:1', 'max:10240'],
         ]);
@@ -150,12 +165,34 @@ class AdminSettingsController extends Controller
             SettingsHelper::set('image_max_width_categories', (string) ($validated['image_max_width_categories'] ?? 1024));
             SettingsHelper::set('image_max_height_categories', (string) ($validated['image_max_height_categories'] ?? 900));
             SettingsHelper::set('image_target_max_kb_general', (string) ($validated['image_target_max_kb_general'] ?? 500));
+            $generalMimes = trim((string) ($validated['image_allowed_mimes_general'] ?? 'jpeg,jpg,png,gif,webp'));
+            SettingsHelper::set('image_allowed_mimes_general', $generalMimes !== '' ? $generalMimes : 'jpeg,jpg,png,gif,webp');
             SettingsHelper::set('image_target_max_kb_ads', (string) ($validated['image_target_max_kb_ads'] ?? 500));
+            $adsMimes = isset($validated['image_allowed_mimes_ads']) ? trim((string) $validated['image_allowed_mimes_ads']) : '';
+            if ($adsMimes === '') {
+                SettingsHelper::delete('image_allowed_mimes_ads');
+            } else {
+                SettingsHelper::set('image_allowed_mimes_ads', $adsMimes);
+            }
+            $profilesMimes = isset($validated['image_allowed_mimes_profiles']) ? trim((string) $validated['image_allowed_mimes_profiles']) : '';
+            if ($profilesMimes === '') {
+                SettingsHelper::delete('image_allowed_mimes_profiles');
+            } else {
+                SettingsHelper::set('image_allowed_mimes_profiles', $profilesMimes);
+            }
+            $categoriesMimes = isset($validated['image_allowed_mimes_categories']) ? trim((string) $validated['image_allowed_mimes_categories']) : '';
+            if ($categoriesMimes === '') {
+                SettingsHelper::delete('image_allowed_mimes_categories');
+            } else {
+                SettingsHelper::set('image_allowed_mimes_categories', $categoriesMimes);
+            }
             SettingsHelper::set('image_target_max_kb_profiles', (string) ($validated['image_target_max_kb_profiles'] ?? 500));
             SettingsHelper::set('image_target_max_kb_categories', (string) ($validated['image_target_max_kb_categories'] ?? 500));
+
             return redirect()->route('admin.settings.index')->with('success', 'Settings updated successfully.');
         } catch (\Throwable $e) {
-            Log::warning('Admin settings update failed: ' . $e->getMessage());
+            Log::warning('Admin settings update failed: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -166,15 +203,19 @@ class AdminSettingsController extends Controller
     public function updateEmail(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'mail_driver' => ['required', 'string', 'in:smtp,sendmail,log,array,failover'],
             'smtp_host' => ['nullable', 'string', 'max:255'],
             'smtp_port' => ['nullable', 'string', 'max:10'],
             'smtp_username' => ['nullable', 'string', 'max:255'],
             'smtp_password' => ['nullable', 'string', 'max:255'],
             'smtp_encryption' => ['nullable', 'string', 'in:tls,ssl'],
+            'smtp_timeout' => ['nullable', 'integer', 'min:1', 'max:300'],
+            'sendmail_path' => ['nullable', 'string', 'max:255'],
             'from_email' => ['nullable', 'email', 'max:255'],
             'from_name' => ['nullable', 'string', 'max:255'],
         ]);
         try {
+            SettingsHelper::set('mail_driver', $validated['mail_driver']);
             if (empty($validated['smtp_host'])) {
                 SettingsHelper::delete('smtp_host');
             } else {
@@ -200,6 +241,16 @@ class AdminSettingsController extends Controller
             } else {
                 SettingsHelper::set('smtp_encryption', $validated['smtp_encryption']);
             }
+            if (empty($validated['smtp_timeout'])) {
+                SettingsHelper::delete('smtp_timeout');
+            } else {
+                SettingsHelper::set('smtp_timeout', (string) $validated['smtp_timeout']);
+            }
+            if (empty($validated['sendmail_path'])) {
+                SettingsHelper::delete('sendmail_path');
+            } else {
+                SettingsHelper::set('sendmail_path', $validated['sendmail_path']);
+            }
             if (empty($validated['from_email'])) {
                 SettingsHelper::delete('from_email');
             } else {
@@ -210,9 +261,11 @@ class AdminSettingsController extends Controller
             } else {
                 SettingsHelper::set('from_name', $validated['from_name']);
             }
+
             return redirect()->route('admin.settings.index')->with('success', 'Email settings updated successfully.');
         } catch (\Throwable $e) {
-            Log::warning('Admin settings update email failed: ' . $e->getMessage());
+            Log::warning('Admin settings update email failed: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -233,9 +286,11 @@ class AdminSettingsController extends Controller
             } else {
                 SettingsHelper::set('payment_methods', $paymentMethods, true);
             }
+
             return redirect()->route('admin.settings.index')->with('success', 'Payment methods updated successfully.');
         } catch (\Throwable $e) {
-            Log::warning('Admin settings update payment methods failed: ' . $e->getMessage());
+            Log::warning('Admin settings update payment methods failed: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -247,9 +302,11 @@ class AdminSettingsController extends Controller
     {
         try {
             SettingsHelper::clearCache();
+
             return redirect()->route('admin.settings.index')->with('success', 'Settings cache cleared successfully.');
         } catch (\Throwable $e) {
-            Log::warning('Admin settings clear cache failed: ' . $e->getMessage());
+            Log::warning('Admin settings clear cache failed: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }

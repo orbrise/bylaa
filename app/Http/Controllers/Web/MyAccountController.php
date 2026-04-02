@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Web;
 
 use App\Helpers\MediaSettingsHelper;
-use App\Http\Controllers\Controller;
 use App\Helpers\ProfileCompletionHelper;
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\WalletTransferRequest;
 use App\Services\AccountService;
@@ -12,12 +12,12 @@ use App\Services\AdService;
 use App\Services\CustomerService;
 use App\Services\PackageService;
 use App\Services\WishlistService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,8 +56,9 @@ class MyAccountController extends Controller
                 'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading my account page: ' . $e->getMessage());
+            Log::error('Error loading my account page: '.$e->getMessage());
             $pageContent = $this->contentService->getPagesContentbySlug('my-account');
+
             return Inertia::render('web/accounts/MyAccount', [
                 'adsCount' => 0,
                 'walletBalance' => 0.0,
@@ -88,8 +89,9 @@ class MyAccountController extends Controller
                 'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading my account page: ' . $e->getMessage());
+            Log::error('Error loading my account page: '.$e->getMessage());
             $pageContent = $this->contentService->getPagesContentbySlug('my-account');
+
             return Inertia::render('web/accounts/MyPurchase', [
                 'adsCount' => 0,
                 'walletBalance' => 0.0,
@@ -141,8 +143,9 @@ class MyAccountController extends Controller
                 'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading my ads page: ' . $e->getMessage());
+            Log::error('Error loading my ads page: '.$e->getMessage());
             $pageContent = $this->contentService->getPagesContentbySlug('my-ads');
+
             return Inertia::render('web/accounts/MyAds', [
                 'ads' => [],
                 'pagination' => null,
@@ -181,7 +184,8 @@ class MyAccountController extends Controller
                 'currentSubscription' => $currentSubscription,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading upgrade account page: ' . $e->getMessage());
+            Log::error('Error loading upgrade account page: '.$e->getMessage());
+
             return Inertia::render('web/UpgradeAccount', [
                 'freeSubscription' => null,
                 'premiumSubscriptions' => [],
@@ -234,7 +238,8 @@ class MyAccountController extends Controller
                 'notificationSettings' => $notificationSettings,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading notification centre page: ' . $e->getMessage());
+            Log::error('Error loading notification centre page: '.$e->getMessage());
+
             return Inertia::render('web/accounts/MyNotificationCentre', [
                 'pageContent' => $pageContent,
                 'notificationsPaginator' => null,
@@ -257,6 +262,7 @@ class MyAccountController extends Controller
             $query->whereNull('deleted_at');
         }
         $query->update(['read_at' => now()]);
+
         return redirect()->back()->with('success', __('All notifications marked as read'));
     }
 
@@ -274,6 +280,7 @@ class MyAccountController extends Controller
             $query->whereNull('deleted_at');
         }
         $query->update(['read_at' => now()]);
+
         return redirect()->back()->with('success', __('Marked as read'));
     }
 
@@ -299,6 +306,7 @@ class MyAccountController extends Controller
         if ($updated) {
             return redirect()->back()->with('success', __('Notification removed'));
         }
+
         return redirect()->back()->with('error', __('Notification not found'));
     }
 
@@ -322,6 +330,7 @@ class MyAccountController extends Controller
         }
         $user->notification_settings = $settings;
         $user->save();
+
         return redirect()->back()->with('success', __('Notification settings saved'));
     }
 
@@ -333,7 +342,8 @@ class MyAccountController extends Controller
         try {
             return Inertia::render('web/accounts/MyChat');
         } catch (\Exception $e) {
-            Log::error('Error loading messages page: ' . $e->getMessage());
+            Log::error('Error loading messages page: '.$e->getMessage());
+
             return Inertia::render('web/accounts/MyChat');
         }
     }
@@ -393,6 +403,7 @@ class MyAccountController extends Controller
                 $whatsappNumber = preg_replace('/[^0-9]/', '', $whatsappNumber);
                 $message = urlencode("I want to top up {$validated['amount']} in my account {$user->email}");
                 $whatsappUrl = "https://wa.me/{$whatsappNumber}?text={$message}";
+
                 return response()->json([
                     'success' => true,
                     'message' => 'Topup request created. Redirecting to WhatsApp...',
@@ -400,6 +411,7 @@ class MyAccountController extends Controller
                     'redirect_url' => $whatsappUrl,
                 ]);
             }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Topup request submitted successfully. Payment method will be added later.',
@@ -408,7 +420,7 @@ class MyAccountController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to submit topup request: ' . $e->getMessage(),
+                'message' => 'Failed to submit topup request: '.$e->getMessage(),
             ], 422);
         }
     }
@@ -425,6 +437,7 @@ class MyAccountController extends Controller
         }
         $perPage = $request->query('per_page', 15);
         $transactions = $this->walletService->getTransactions($wallet->id, (int) $perPage);
+
         return response()->json(['success' => true, 'transactions' => $transactions]);
     }
 
@@ -442,6 +455,7 @@ class MyAccountController extends Controller
         $topupRequests = WalletTransferRequest::where('wallet_id', $wallet->id)
             ->orderBy('created_at', 'desc')
             ->paginate((int) $perPage);
+
         return response()->json(['success' => true, 'requests' => $topupRequests]);
     }
 
@@ -455,8 +469,10 @@ class MyAccountController extends Controller
         $formattedAds = $this->adService->formatAds($ads);
         $formattedAds = array_map(function ($ad) {
             $ad['is_wishlisted'] = true;
+
             return $ad;
         }, $formattedAds);
+
         return Inertia::render('web/accounts/MyFavoriteAds', [
             'ads' => $formattedAds,
             'pagination' => $this->adService->formatPagination($ads),
@@ -495,6 +511,7 @@ class MyAccountController extends Controller
             ]);
         $slug = current_page_slug();
         $pageContent = $slug ? $this->contentService->getPagesContentbySlug($slug) : null;
+
         return Inertia::render('web/accounts/MyFollow', [
             'following' => $following,
             'followers' => $followers,
@@ -514,7 +531,8 @@ class MyAccountController extends Controller
                 'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading my reviews page: ' . $e->getMessage());
+            Log::error('Error loading my reviews page: '.$e->getMessage());
+
             return Inertia::render('web/accounts/MyReviews', [
                 'pageContent' => $pageContent,
             ]);
@@ -593,12 +611,13 @@ class MyAccountController extends Controller
                 'googlePlaceApiKey' => config('services.google.place_api_key'),
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading settings page: ' . $e->getMessage());
+            Log::error('Error loading settings page: '.$e->getMessage());
             try {
                 $user = Auth::user();
                 $address = $this->customerService->getAddress();
                 $countries = $this->customerService->getCountries();
                 $defaultCountry = $this->customerService->getDefaultCountry();
+
                 return Inertia::render('web/accounts/MySettings', [
                     'profileCompletion' => ['percentage' => 0, 'missing' => []],
                     'user' => $user ? [
@@ -634,7 +653,8 @@ class MyAccountController extends Controller
                     'googlePlaceApiKey' => config('services.google.place_api_key'),
                 ]);
             } catch (\Throwable $fallback) {
-                Log::error('Error in settings fallback: ' . $fallback->getMessage());
+                Log::error('Error in settings fallback: '.$fallback->getMessage());
+
                 return Inertia::render('web/accounts/MySettings', [
                     'profileCompletion' => ['percentage' => 0, 'missing' => []],
                     'pageContent' => null,
@@ -660,7 +680,7 @@ class MyAccountController extends Controller
                 'form_of_address' => 'nullable|in:Mr,Mrs,Ms',
                 'first_name' => 'nullable|string|max:255',
                 'last_name' => 'nullable|string|max:255',
-                'birthday' => 'nullable|date|before_or_equal:' . now()->subYears(16)->toDateString(),
+                'birthday' => 'nullable|date|before_or_equal:'.now()->subYears(16)->toDateString(),
                 'company_name' => 'nullable|string|max:255',
             ]);
 
@@ -668,7 +688,8 @@ class MyAccountController extends Controller
 
             return back()->with('success', 'Account information updated successfully.');
         } catch (\Exception $e) {
-            Log::error('Error updating account: ' . $e->getMessage());
+            Log::error('Error updating account: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -691,7 +712,8 @@ class MyAccountController extends Controller
 
             return back()->with('success', 'Password updated successfully.');
         } catch (\Exception $e) {
-            Log::error('Error updating password: ' . $e->getMessage());
+            Log::error('Error updating password: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -713,7 +735,8 @@ class MyAccountController extends Controller
 
             return back()->with('success', 'Profile updated successfully.');
         } catch (\Exception $e) {
-            Log::error('Error updating profile: ' . $e->getMessage());
+            Log::error('Error updating profile: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -725,7 +748,7 @@ class MyAccountController extends Controller
     {
         try {
             $validated = $request->validate([
-                'profile_image' => 'required|image|mimes:jpeg,jpg,png,webp,gif|max:' . MediaSettingsHelper::getMaxSizeKb('profiles'),
+                'profile_image' => 'required|image|mimes:'.MediaSettingsHelper::getAllowedMimesRule('profiles').'|max:'.MediaSettingsHelper::getMaxSizeKb('profiles'),
             ]);
 
             $result = $this->customerService->uploadProfileImage($request->file('profile_image'));
@@ -745,7 +768,7 @@ class MyAccountController extends Controller
 
             return back()->with('success', 'Profile image uploaded successfully.');
         } catch (\Exception $e) {
-            Log::error('Error uploading profile image: ' . $e->getMessage());
+            Log::error('Error uploading profile image: '.$e->getMessage());
 
             // Return JSON error for axios requests
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -793,13 +816,14 @@ class MyAccountController extends Controller
 
             return back()->with('success', 'Address saved successfully.');
         } catch (\Exception $e) {
-            Log::error('Error saving address: ' . $e->getMessage());
+            Log::error('Error saving address: '.$e->getMessage());
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
                     'message' => $e->getMessage(),
                 ], 422);
             }
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -831,7 +855,8 @@ class MyAccountController extends Controller
 
             return redirect('/')->with('success', 'Your account has been deleted.');
         } catch (\Exception $e) {
-            Log::error('Error deleting account: ' . $e->getMessage());
+            Log::error('Error deleting account: '.$e->getMessage());
+
             return back()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -856,7 +881,8 @@ class MyAccountController extends Controller
                 'selected_categories' => $selectedCategories,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading categories: ' . $e->getMessage());
+            Log::error('Error loading categories: '.$e->getMessage());
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -879,7 +905,8 @@ class MyAccountController extends Controller
                 'message' => 'Profile categories updated successfully.',
             ]);
         } catch (\Exception $e) {
-            Log::error('Error saving categories: ' . $e->getMessage());
+            Log::error('Error saving categories: '.$e->getMessage());
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -907,9 +934,9 @@ class MyAccountController extends Controller
                 }),
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading states: ' . $e->getMessage());
+            Log::error('Error loading states: '.$e->getMessage());
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }
-

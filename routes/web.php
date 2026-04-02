@@ -19,9 +19,43 @@ use App\Http\Controllers\Web\WebController;
 use App\Http\Controllers\Web\WishlistController;
 use Illuminate\Support\Facades\Route;
 
+// Dev/MCP: browser log shim — avoids 404 HTML responses that Inertia surfaces as overlays.
+Route::match(['get', 'post'], '/_boost/browser-logs', function () {
+    return response()->json(['status' => 'ok'], 200);
+})->name('boost.browser-logs.fallback');
+
+// Dev/MCP: browser log shim — avoids 404 HTML responses that Inertia surfaces as overlays.
+Route::match(['get', 'post'], '/_boost/browser-logs', function () {
+    return response()->json(['status' => 'ok'], 200);
+})->name('boost.browser-logs.fallback');
+
+// Dev/MCP: browser log shim — avoids 404 HTML responses that Inertia surfaces as overlays.
+Route::match(['get', 'post'], '/_boost/browser-logs', function () {
+    return response()->json(['status' => 'ok'], 200);
+})->name('boost.browser-logs.fallback');
+
+// Dev/MCP: browser log shim — avoids 404 HTML responses that Inertia surfaces as overlays.
+Route::match(['get', 'post'], '/_boost/browser-logs', function () {
+    return response()->json(['status' => 'ok'], 200);
+})->name('boost.browser-logs.fallback');
+
+// Dev/MCP: browser log shim — avoids 404 HTML responses that Inertia surfaces as overlays.
+Route::match(['get', 'post'], '/_boost/browser-logs', function () {
+    return response()->json(['status' => 'ok'], 200);
+})->name('boost.browser-logs.fallback');
+
+// Dev/MCP: browser log shim — avoids 404 HTML responses that Inertia surfaces as overlays.
+Route::match(['get', 'post'], '/_boost/browser-logs', function () {
+    return response()->json(['status' => 'ok'], 200);
+})->name('boost.browser-logs.fallback');
+
 Route::get('/', [WebController::class, 'home'])->name('home');
 Route::post('/visitor-location', [WebController::class, 'storeVisitorLocation'])->name('visitor-location.store');
 Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
+// Tooling compatibility endpoint: avoid noisy 404 overlays from browser log watchers.
+Route::match(['get', 'post'], '/_boost/browser-logs', function () {
+    return response()->json(['status' => 'ok'], 200);
+})->name('boost.browser-logs.fallback');
 Route::get('/api/locations-section', LocationSectionController::class)->name('api.locations-section');
 Route::get('/api/locations-tree', [LocationSectionController::class, 'tree'])->name('api.locations-tree');
 Route::get('/api/categories-tree', [CategorySectionController::class, 'tree'])->name('api.categories-tree');

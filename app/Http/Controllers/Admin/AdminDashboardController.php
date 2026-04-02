@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Ad;
 use App\Models\Admin;
-use App\Models\Role;
+use App\Models\Order;
 use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -28,19 +31,62 @@ class AdminDashboardController extends Controller
                 'activeRoles' => Role::where('is_active', true)->count(),
                 'totalPermissions' => Permission::count(),
             ];
-            $recentAdmins = Admin::latest()
-                ->take(5)
-                ->get()
-                ->map(fn ($a) => [
-                    'id' => $a->id,
-                    'name' => $a->name,
-                    'email' => $a->email,
-                    'is_active' => $a->is_active,
-                    'created_at' => $a->created_at->toISOString(),
-                ]);
+            $recentCustomers = collect();
+            if ($admin->hasRole('Super Admin') || $admin->hasPermission('View Customers')) {
+                $recentCustomers = User::query()
+                    ->latest()
+                    ->take(5)
+                    ->get(['id', 'name', 'email', 'created_at'])
+                    ->map(fn ($u) => [
+                        'id' => $u->id,
+                        'name' => $u->name,
+                        'email' => $u->email,
+                        'created_at' => $u->created_at->toISOString(),
+                    ]);
+            }
+
+            $recentAds = collect();
+            if ($admin->hasRole('Super Admin') || $admin->hasPermission('View Ads')) {
+                $recentAds = Ad::query()
+                    ->with(['user:id,name'])
+                    ->latest()
+                    ->take(5)
+                    ->get(['id', 'user_id', 'title', 'status', 'created_at'])
+                    ->map(fn ($ad) => [
+                        'id' => $ad->id,
+                        'title' => $ad->title,
+                        'status' => $ad->status,
+                        'created_at' => $ad->created_at->toISOString(),
+                        'user_name' => $ad->user?->name,
+                    ]);
+            }
+
+            $recentOrders = collect();
+            if ($admin->hasRole('Super Admin')
+                || $admin->hasPermission('View Orders')
+                || $admin->hasPermission('View Customers')) {
+                $recentOrders = Order::query()
+                    ->with(['user:id,name,email'])
+                    ->latest()
+                    ->take(5)
+                    ->get()
+                    ->map(fn ($o) => [
+                        'id' => $o->id,
+                        'total' => (string) $o->total,
+                        'currency' => $o->currency ?: 'AED',
+                        'order_status' => (int) $o->order_status,
+                        'payment_status' => (int) $o->payment_status,
+                        'created_at' => $o->created_at->toISOString(),
+                        'user_name' => $o->user?->name,
+                        'user_email' => $o->user?->email,
+                    ]);
+            }
+
             return Inertia::render('admin/Dashboard', [
                 'stats' => $stats,
-                'recentAdmins' => $recentAdmins->toArray(),
+                'recentCustomers' => $recentCustomers->toArray(),
+                'recentAds' => $recentAds->toArray(),
+                'recentOrders' => $recentOrders->toArray(),
             ]);
         } catch (\Throwable $e) {
             Log::error('Admin dashboard failed: ' . $e->getMessage());

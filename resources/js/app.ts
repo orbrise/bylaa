@@ -22,6 +22,47 @@ configureEcho({
 // import { initializeTheme } from './composables/useAppearance';
 
 const appName = import.meta.env.VITE_APP_NAME || 'bylaa';
+const TAB_SESSION_KEY = 'bylaa:tab-auth-session';
+const REMEMBER_PREFERENCE_KEY = 'bylaa:remember-preference';
+
+const hasRememberPreference = (): boolean => localStorage.getItem(REMEMBER_PREFERENCE_KEY) === '1';
+
+const hasAuthenticatedUser = (inertiaProps: unknown): boolean => {
+    const typedProps = inertiaProps as { initialPage?: { props?: { auth?: { user?: unknown } } } };
+    return Boolean(typedProps?.initialPage?.props?.auth?.user);
+};
+
+const getLoginUrl = (): string => (window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login');
+const getLogoutUrl = (): string => (window.location.pathname.startsWith('/admin') ? '/admin/logout' : '/logout');
+
+const forceLogoutForTabSession = () => {
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        ?.getAttribute('content') ?? '';
+
+    fetch(getLogoutUrl(), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'X-CSRF-TOKEN': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
+            Accept: 'application/json',
+        },
+    }).finally(() => {
+        window.location.href = getLoginUrl();
+    });
+};
+
+const enforceTabSessionForNonRememberedUsers = (inertiaProps: unknown) => {
+    if (!hasAuthenticatedUser(inertiaProps) || hasRememberPreference()) {
+        return;
+    }
+
+    const hasTabSession = sessionStorage.getItem(TAB_SESSION_KEY) === '1';
+    if (!hasTabSession) {
+        forceLogoutForTabSession();
+    }
+};
 
 createInertiaApp({
     title: (title) => title || appName,
@@ -31,6 +72,8 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
+        enforceTabSessionForNonRememberedUsers(props);
+
         const app = createApp({ render: () => h(App, props) })
             .use(plugin)
             .mount(el);

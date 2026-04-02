@@ -1,12 +1,12 @@
 <template>
   <AdminLayout>
-    <Head :title="`${admin.name} - Admin Users`" />
+    <Head :title="`${admin.name} - Users`" />
     
     <div class="space-y-6">
       <!-- Breadcrumb -->
       <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
         <Link :href="route('admin.users.index')" class="hover:text-gray-700 dark:hover:text-gray-300">
-          Admin Users
+          Users
         </Link>
         <span>/</span>
         <span class="text-gray-700 dark:text-gray-300">{{ admin.name }}</span>
@@ -15,17 +15,17 @@
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">{{ admin.name }}</h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Admin user details
+          <h1 class="text-2xlarge font-semibold text-black-dark dark:text-white/90">{{ admin.name }}</h1>
+          <p class="mt-1 text-small text-black-light dark:text-gray-400">
+            User details
           </p>
         </div>
         <div class="flex gap-3">
           <Link
             :href="route('admin.users.edit', { admin: admin.id })"
-            class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 dark:bg-brand-600 dark:hover:bg-brand-700"
+            class="px-4 py-2 text-small font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600"
           >
-            Edit Admin
+            Edit user
           </Link>
         </div>
       </div>

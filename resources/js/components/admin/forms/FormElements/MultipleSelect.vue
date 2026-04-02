@@ -2,10 +2,16 @@
   <div class="relative" ref="multiSelectRef">
     <div
       @click="toggleDropdown"
-      class="dark:bg-dark-900 h-11 flex items-center w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
-      :class="{ 'text-gray-800 dark:text-white/90': isOpen }"
+      class="dark:bg-dark-900 flex min-h-11 cursor-pointer items-center w-full appearance-none rounded-lg border bg-transparent bg-none px-4 py-2 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
+      :class="{
+        'text-gray-800 dark:text-white/90': isOpen,
+        'border-gray-300': !isOpen,
+        'border-brand-500 ring-1 ring-brand-500/10 dark:border-brand-400': isOpen,
+      }"
     >
-      <span v-if="selectedItems.length === 0" class="text-gray-400"> Select items... </span>
+      <span v-if="selectedItems.length === 0" class="shrink-0 text-gray-400 dark:text-gray-500">
+        {{ placeholder }}
+      </span>
       <div class="flex flex-wrap items-center flex-auto gap-2">
         <div
           v-for="item in selectedItems"
@@ -64,8 +70,22 @@
     >
       <div
         v-if="isOpen"
-        class="absolute z-10 w-full mt-1 bg-white rounded-lg shadow-sm dark:bg-gray-900"
+        class="absolute z-50 mt-1 w-full rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
       >
+        <div
+          v-if="props.allowCreate"
+          class="relative flex items-center gap-2 w-full px-3 py-2 border-b border-gray-200 dark:border-gray-800"
+          @click.stop
+        >
+          <input
+            v-model="createInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Add extension..."
+            class="grow min-w-0 rounded border border-gray-300 bg-transparent px-2 py-1.5 text-sm text-gray-800 dark:border-gray-600 dark:bg-gray-900 dark:text-white/90"
+            @keydown.enter.prevent="addCustomExtension"
+          />
+        </div>
         <ul
           class="overflow-y-auto divide-y divide-gray-200 custom-scrollbar max-h-60 dark:divide-gray-800"
           role="listbox"
@@ -75,8 +95,11 @@
             v-for="item in props.options"
             :key="item.value"
             @click="toggleItem(item)"
-            class="relative flex items-center w-full px-3 py-2 border-transparent cursor-pointer first:rounded-t-lg last:rounded-b-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
-            :class="{ 'bg-gray-50 dark:bg-white/[0.03]': isSelected(item) }"
+            class="relative flex items-center w-full px-3 py-2 border-transparent cursor-pointer first:rounded-t-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
+            :class="{
+              'bg-gray-50 dark:bg-white/[0.03]': isSelected(item),
+              'last:rounded-b-lg': true,
+            }"
             role="option"
             :aria-selected="isSelected(item)"
           >
@@ -104,7 +127,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
   options: {
@@ -115,13 +138,30 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  placeholder: {
+    type: String,
+    default: 'Select items...',
+  },
+  allowCreate: {
+    type: Boolean,
+    default: false,
+  },
 })
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'created'])
 
 const isOpen = ref(false)
-const selectedItems = ref(props.modelValue)
+const selectedItems = ref([...(props.modelValue || [])])
 const multiSelectRef = ref(null)
+const createInput = ref('')
+
+watch(
+  () => props.modelValue,
+  (v) => {
+    selectedItems.value = v && v.length ? [...v] : []
+  },
+  { deep: true }
+)
 
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value
@@ -143,6 +183,26 @@ const removeItem = (item) => {
     selectedItems.value.splice(index, 1)
     emit('update:modelValue', selectedItems.value)
   }
+}
+
+const addCustomExtension = () => {
+  const raw = String(createInput.value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^\./, '')
+  if (!/^[a-z0-9]{1,20}$/.test(raw)) {
+    createInput.value = ''
+    return
+  }
+  if (selectedItems.value.some((selected) => selected.value === raw)) {
+    createInput.value = ''
+    return
+  }
+  const label = `${raw.toUpperCase()} (.${raw})`
+  selectedItems.value.push({ value: raw, label })
+  createInput.value = ''
+  emit('update:modelValue', selectedItems.value)
+  emit('created', raw)
 }
 
 const isSelected = (item) => {

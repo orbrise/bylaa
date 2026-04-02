@@ -15,10 +15,25 @@
 </template>
 
 <script setup lang="ts">
+import { watch } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import AppSidebar from '@/components/admin/layout/AppSidebar.vue'
 import AppHeader from '@/components/admin/layout/AppHeader.vue'
 import { useSidebar } from '@/composables/admin/useSidebar'
 import Backdrop from '@/components/admin/layout/Backdrop.vue'
+import { useSweetAlert } from '@/composables/useSweetAlert'
 
 const { isExpanded, isHovered } = useSidebar()
+const page = usePage()
+const { handleFlashMessages } = useSweetAlert()
+
+watch(
+    () => page.props.flash as { success?: string; error?: string; warning?: string; info?: string } | undefined,
+    (flash) => {
+        if (flash) {
+            handleFlashMessages(flash)
+        }
+    },
+    { deep: true, immediate: true },
+)
 </script>

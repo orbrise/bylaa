@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -154,6 +157,35 @@ class AdminUserController extends Controller
     }
 
     /**
+     * Full-page form: create role and assign permissions.
+     */
+    public function createRole(): Response
+    {
+        return Inertia::render('admin/Users/RoleCreate', [
+            'permissionModules' => $this->getPermissionModules(),
+        ]);
+    }
+
+    /**
+     * Full-page form: edit role and permissions.
+     */
+    public function editRole(Role $role): Response
+    {
+        $role->load(['permissions' => fn ($q) => $q->orderBy('group')->orderBy('name')]);
+
+        return Inertia::render('admin/Users/RoleEdit', [
+            'role' => [
+                'id' => $role->id,
+                'name' => $role->name,
+                'description' => $role->description,
+                'is_active' => (bool) $role->is_active,
+                'permission_ids' => $role->permissions->pluck('id')->values(),
+            ],
+            'permissionModules' => $this->getPermissionModules(),
+        ]);
+    }
+
+    /**
      * Display a listing of roles.
      */
     public function roles(Request $request): Response
@@ -167,10 +199,168 @@ class AdminUserController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $permissionModules = $this->getPermissionModules();
+
         return Inertia::render('admin/Users/Roles', [
             'roles' => $roles,
             'filters' => $request->only(['search']),
+            'permissionModules' => $permissionModules,
         ]);
+    }
+
+    /**
+     * Role detail: permissions grouped by module (RBAC).
+     */
+    public function showRole(Role $role): Response
+    {
+        $role->load(['permissions' => fn ($q) => $q->orderBy('group')->orderBy('name')]);
+        $permissionModules = $this->getPermissionModules();
+
+        return Inertia::render('admin/Users/RoleShow', [
+            'role' => [
+                'id' => $role->id,
+                'name' => $role->name,
+                'description' => $role->description,
+                'is_active' => (bool) $role->is_active,
+                'permission_ids' => $role->permissions->pluck('id')->values(),
+            ],
+            'permissionModules' => $permissionModules,
+        ]);
+    }
+
+    private function permissionModuleLabel(string $group): string
+    {
+        return match ($group) {
+            'dashboard' => 'Dashboard',
+            'users' => 'Users',
+            'ads' => 'Ads',
+            'categories' => 'Categories',
+            'custom-fields' => 'Custom fields',
+            'admin-users' => 'Admin users',
+            'roles' => 'Roles & permissions',
+            'settings' => 'Settings',
+            'customers' => 'Customers',
+            'wallets' => 'Wallets',
+            'orders' => 'Orders',
+            'pages' => 'Pages',
+            'blogs' => 'Blogs',
+            'content' => 'Content',
+            'notifications' => 'Notifications',
+            'packages' => 'Packages',
+            'subscriptions' => 'Subscriptions',
+            'locations' => 'Locations',
+            'contact-submissions' => 'Contact submissions',
+            'redirect-links' => 'Redirect links',
+            'blacklists' => 'Blacklists',
+            'car-models' => 'Car models',
+            '' => 'General',
+            default => Str::title(str_replace('-', ' ', $group)),
+        };
+    }
+
+    /**
+     * Store a newly created role.
+     */
+    public function storeRole(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:roles,name'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'is_active' => ['nullable', 'boolean'],
+            'permission_ids' => ['nullable', 'array'],
+            'permission_ids.*' => ['integer', 'exists:permissions,id'],
+        ]);
+
+        $role = \App\Models\Role::create([
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
+
+        $role->permissions()->sync($validated['permission_ids'] ?? []);
+
+        return redirect()
+            ->route('admin.users.roles.show', $role)
+            ->with('success', 'Role created successfully.');
+    }
+
+    /**
+     * Update an existing role with permissions.
+     */
+    public function updateRole(Request $request, Role $role)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:roles,name,' . $role->id],
+            'description' => ['nullable', 'string', 'max:500'],
+            'is_active' => ['nullable', 'boolean'],
+            'permission_ids' => ['nullable', 'array'],
+            'permission_ids.*' => ['integer', 'exists:permissions,id'],
+        ]);
+
+        $role->update([
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
+
+        $role->permissions()->sync($validated['permission_ids'] ?? []);
+
+        return redirect()
+            ->route('admin.users.roles.show', $role)
+            ->with('success', 'Role updated successfully.');
+    }
+
+    private function getPermissionModules()
+    {
+        $moduleOrder = [
+            'dashboard',
+            'users',
+            'customers',
+            'wallets',
+            'orders',
+            'categories',
+            'custom-fields',
+            'ads',
+            'packages',
+            'pages',
+            'blogs',
+            'content',
+            'notifications',
+            'subscriptions',
+            'admin-users',
+            'roles',
+            'locations',
+            'contact-submissions',
+            'redirect-links',
+            'blacklists',
+            'car-models',
+            'settings',
+        ];
+
+        return Permission::query()
+            ->orderBy('group')
+            ->orderBy('name')
+            ->get(['id', 'name', 'group'])
+            ->groupBy(fn ($p) => $p->group ?: '_general')
+            ->map(function ($permissions, $groupKey) {
+                $key = $groupKey === '_general' ? '' : $groupKey;
+
+                return [
+                    'key' => $key,
+                    'label' => $this->permissionModuleLabel($key),
+                    'permissions' => $permissions->map(fn ($p) => [
+                        'id' => $p->id,
+                        'name' => $p->name,
+                    ])->values(),
+                ];
+            })
+            ->values()
+            ->sortBy(function ($module) use ($moduleOrder) {
+                $idx = array_search($module['key'], $moduleOrder, true);
+
+                return $idx !== false ? $idx : 99;
+            })
+            ->values();
     }
 }
 

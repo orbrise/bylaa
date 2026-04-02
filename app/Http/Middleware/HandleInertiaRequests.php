@@ -93,6 +93,9 @@ class HandleInertiaRequests extends Middleware
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug', 'icon', 'color'])
+                ->unique(fn ($category) => mb_strtolower(trim((string) $category->name)))
+                ->values()
+                ->take(12)
                 ->toArray();
 
             $footerSettings = [
@@ -185,6 +188,16 @@ class HandleInertiaRequests extends Middleware
             $favorites_count = $accountSidebar['favorites_count'];
         }
 
+        $admin = $request->user('admin');
+
+        $adminShowAllModules = false;
+        if ($admin) {
+            $adminShowAllModules =
+                $admin->hasRole('Super Admin')
+                || $admin->hasRole('Admin')
+                || $admin->hasRole('admin');
+        }
+
         return [
             ...parent::share($request),
             // Fresh on every Inertia request (avoids stale <meta csrf-token> → 419 on XHR/fetch)
@@ -208,11 +221,19 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user ? array_merge($user->toArray(), [
                     'profile_image_url' => $user->profile_image_url,
                 ]) : null,
-                'admin' => $request->user('admin'),
+                'admin' => $admin ? array_merge(
+                    $admin->loadMissing(['roles:id,name'])->toArray(),
+                    [
+                        'permissions' => $admin->getPermissionNames(),
+                        'show_all_modules' => $adminShowAllModules,
+                    ]
+                ) : null,
                 'isPremium' => $user && $user instanceof \App\Models\User
                     && $user->activeSubscription
                     && $user->activeSubscription->isActive(),
             ],
+            'adminPermissions' => fn () => $request->user('admin')?->getPermissionNames() ?? [],
+            'adminIsSuperAdmin' => fn () => (bool) $request->user('admin')?->hasRole('Super Admin'),
             'cartCount' => $cartCount,
             'unreadNotificationCount' => $unreadNotificationCount,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

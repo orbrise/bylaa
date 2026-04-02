@@ -174,73 +174,182 @@
 
                 <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
                   <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">General Image Limits</h3>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input v-model="form.image_max_size_mb_general" type="number" min="1" max="50" placeholder="Max Size (MB)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_width_general" type="number" min="100" max="12000" placeholder="Max Width (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_height_general" type="number" min="100" max="12000" placeholder="Max Height (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                  </div>
-                  <div class="mt-3">
-                    <input v-model="form.image_target_max_kb_general" type="number" min="1" max="10240"
-                      placeholder="Target compressed max size (KB) (optional)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  <div class="mb-4 min-w-0">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">Allow file type</label>
+                    <MultipleSelect
+                      v-model="imageAllowedMimesGeneralModel"
+                      :options="generalMimeDropdownOptions"
+                      allow-create
+                      placeholder="Choose allowed file types…"
+                      class="w-full min-w-0"
+                    />
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                      If set, images will be recompressed until they are under this size (or fail).
+                      Open the list to add or remove types; type an extension in the field at the bottom and press Enter to add more. Selected types appear as tags.
                     </p>
+                    <div v-if="form.errors.image_allowed_mimes_general" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                      {{ form.errors.image_allowed_mimes_general }}
+                    </div>
                   </div>
+                  <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
+                      <input v-model="form.image_max_size_mb_general" type="number" min="1" max="50"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Width</label>
+                      <input v-model="form.image_max_width_general" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Height</label>
+                      <input v-model="form.image_max_height_general" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Target (KB)</label>
+                      <input v-model="form.image_target_max_kb_general" type="number" min="1" max="10240"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                  </div>
+                  <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                    If target (KB) is set, images will be recompressed until they are under this size (or fail).
+                  </p>
                 </div>
 
                 <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
                   <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">Ads Image Limits</h3>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input v-model="form.image_max_size_mb_ads" type="number" min="1" max="50" placeholder="Max Size (MB)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_width_ads" type="number" min="100" max="12000" placeholder="Max Width (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_height_ads" type="number" min="100" max="12000" placeholder="Max Height (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  <div class="mb-4 min-w-0">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">Allow file type</label>
+                    <MultipleSelect
+                      v-model="imageAllowedMimesAdsModel"
+                      :options="adsMimeDropdownOptions"
+                      allow-create
+                      placeholder="Inherit from General (leave empty)…"
+                      class="w-full min-w-0"
+                    />
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      Remove all tags to use the same allow list as General.
+                    </p>
+                    <div v-if="form.errors.image_allowed_mimes_ads" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                      {{ form.errors.image_allowed_mimes_ads }}
+                    </div>
                   </div>
-                  <div class="mt-3">
-                    <input v-model="form.image_target_max_kb_ads" type="number" min="1" max="10240"
-                      placeholder="Target compressed max size (KB) (optional)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
+                      <input v-model="form.image_max_size_mb_ads" type="number" min="1" max="50"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Width</label>
+                      <input v-model="form.image_max_width_ads" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Height</label>
+                      <input v-model="form.image_max_height_ads" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Target (KB)</label>
+                      <input v-model="form.image_target_max_kb_ads" type="number" min="1" max="10240"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
                   </div>
+                  <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                    If target (KB) is set, images will be recompressed until they are under this size (or fail).
+                  </p>
                 </div>
 
                 <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
                   <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">Profile Image Limits</h3>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input v-model="form.image_max_size_mb_profiles" type="number" min="1" max="50" placeholder="Max Size (MB)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_width_profiles" type="number" min="100" max="12000" placeholder="Max Width (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_height_profiles" type="number" min="100" max="12000" placeholder="Max Height (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  <div class="mb-4 min-w-0">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">Allow file type</label>
+                    <MultipleSelect
+                      v-model="imageAllowedMimesProfilesModel"
+                      :options="profilesMimeDropdownOptions"
+                      allow-create
+                      placeholder="Inherit from General (leave empty)…"
+                      class="w-full min-w-0"
+                    />
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      Remove all tags to use the same allow list as General.
+                    </p>
+                    <div v-if="form.errors.image_allowed_mimes_profiles" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                      {{ form.errors.image_allowed_mimes_profiles }}
+                    </div>
                   </div>
-                  <div class="mt-3">
-                    <input v-model="form.image_target_max_kb_profiles" type="number" min="1" max="10240"
-                      placeholder="Target compressed max size (KB) (optional)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
+                      <input v-model="form.image_max_size_mb_profiles" type="number" min="1" max="50"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Width</label>
+                      <input v-model="form.image_max_width_profiles" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Height</label>
+                      <input v-model="form.image_max_height_profiles" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Target (KB)</label>
+                      <input v-model="form.image_target_max_kb_profiles" type="number" min="1" max="10240"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
                   </div>
+                  <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                    If target (KB) is set, images will be recompressed until they are under this size (or fail).
+                  </p>
                 </div>
 
                 <div class="border border-gray-200 dark:border-gray-800 rounded-lg p-4">
                   <h3 class="text-base font-semibold text-gray-900 dark:text-white mb-3">Category Image Limits</h3>
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <input v-model="form.image_max_size_mb_categories" type="number" min="1" max="50" placeholder="Max Size (MB)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_width_categories" type="number" min="100" max="12000" placeholder="Max Width (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
-                    <input v-model="form.image_max_height_categories" type="number" min="100" max="12000" placeholder="Max Height (px)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  <div class="mb-4 min-w-0">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">Allow file type</label>
+                    <MultipleSelect
+                      v-model="imageAllowedMimesCategoriesModel"
+                      :options="categoriesMimeDropdownOptions"
+                      allow-create
+                      placeholder="Inherit from General (leave empty)…"
+                      class="w-full min-w-0"
+                    />
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      Remove all tags to use the same allow list as General.
+                    </p>
+                    <div v-if="form.errors.image_allowed_mimes_categories" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                      {{ form.errors.image_allowed_mimes_categories }}
+                    </div>
                   </div>
-                  <div class="mt-3">
-                    <input v-model="form.image_target_max_kb_categories" type="number" min="1" max="10240"
-                      placeholder="Target compressed max size (KB) (optional)"
-                      class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                  <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
+                      <input v-model="form.image_max_size_mb_categories" type="number" min="1" max="50"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Width</label>
+                      <input v-model="form.image_max_width_categories" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Height</label>
+                      <input v-model="form.image_max_height_categories" type="number" min="100" max="12000"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
+                    <div class="min-w-0">
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Target (KB)</label>
+                      <input v-model="form.image_target_max_kb_categories" type="number" min="1" max="10240"
+                        class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                    </div>
                   </div>
+                  <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                    If target (KB) is set, images will be recompressed until they are under this size (or fail).
+                  </p>
                 </div>
 
                 <div>
@@ -331,11 +440,27 @@
             </form>
           </div>
 
-          <!-- Email Tab -->
+          <!-- Mail Settings Tab -->
           <div v-show="activeTab === 'email'">
             <form @submit.prevent="submitEmail">
               <div class="space-y-4">
                 <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
+                    Mail Driver
+                  </label>
+                  <select
+                    v-model="emailForm.mail_driver"
+                    class="w-full h-9 rounded-lg border border-gray-300 bg-transparent px-4 py-1 text-sm text-gray-800 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                  >
+                    <option value="smtp">SMTP</option>
+                    <option value="sendmail">Sendmail</option>
+                  </select>
+                  <div v-if="emailForm.errors.mail_driver" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                    {{ emailForm.errors.mail_driver }}
+                  </div>
+                </div>
+
+                <div v-if="emailForm.mail_driver === 'smtp'">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
                     SMTP Host
                   </label>
@@ -350,7 +475,7 @@
                   </div>
                 </div>
 
-                <div>
+                <div v-if="emailForm.mail_driver === 'smtp'">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
                     SMTP Port
                   </label>
@@ -365,7 +490,24 @@
                   </div>
                 </div>
 
-                <div>
+                <div v-if="emailForm.mail_driver === 'smtp'">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
+                    SMTP Timeout (seconds)
+                  </label>
+                  <input
+                    v-model="emailForm.smtp_timeout"
+                    type="number"
+                    min="1"
+                    max="300"
+                    class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    placeholder="30"
+                  />
+                  <div v-if="emailForm.errors.smtp_timeout" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                    {{ emailForm.errors.smtp_timeout }}
+                  </div>
+                </div>
+
+                <div v-if="emailForm.mail_driver === 'smtp'">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
                     SMTP Username
                   </label>
@@ -380,7 +522,7 @@
                   </div>
                 </div>
 
-                <div>
+                <div v-if="emailForm.mail_driver === 'smtp'">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
                     SMTP Password
                   </label>
@@ -395,7 +537,7 @@
                   </div>
                 </div>
 
-                <div>
+                <div v-if="emailForm.mail_driver === 'smtp'">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
                     Encryption
                   </label>
@@ -409,6 +551,24 @@
                   </select>
                   <div v-if="emailForm.errors.smtp_encryption" class="mt-1 text-sm text-red-600 dark:text-red-400">
                     {{ emailForm.errors.smtp_encryption }}
+                  </div>
+                </div>
+
+                <div v-if="emailForm.mail_driver === 'sendmail'">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
+                    Sendmail System Path
+                  </label>
+                  <input
+                    v-model="emailForm.sendmail_path"
+                    type="text"
+                    class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    placeholder="/usr/sbin/sendmail -bs -i"
+                  />
+                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Used when mail driver is set to sendmail.
+                  </p>
+                  <div v-if="emailForm.errors.sendmail_path" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                    {{ emailForm.errors.sendmail_path }}
                   </div>
                 </div>
 
@@ -449,7 +609,7 @@
                     class="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span v-if="emailForm.processing">Saving...</span>
-                    <span v-else>Save Email Settings</span>
+                    <span v-else>Save Mail Settings</span>
                   </button>
                 </div>
               </div>
@@ -491,9 +651,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { Head, useForm, usePage, router } from '@inertiajs/vue3'
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import MultipleSelect from '@/components/admin/forms/FormElements/MultipleSelect.vue'
 import { useRoute } from '@/composables/useRoute'
 import { useSweetAlert } from '@/composables/useSweetAlert'
 import apiService from '@/services/api'
@@ -542,13 +703,20 @@ interface Props {
     image_target_max_kb_ads?: number | null
     image_target_max_kb_profiles?: number | null
     image_target_max_kb_categories?: number | null
+    image_allowed_mimes_general?: string
+    image_allowed_mimes_ads?: string | null
+    image_allowed_mimes_profiles?: string | null
+    image_allowed_mimes_categories?: string | null
   }
   emailSettings?: {
+    mail_driver?: string | null
     smtp_host?: string | null
     smtp_port?: string | null
     smtp_username?: string | null
     smtp_password?: string | null
     smtp_encryption?: string | null
+    smtp_timeout?: string | number | null
+    sendmail_path?: string | null
     from_email?: string | null
     from_name?: string | null
   }
@@ -557,12 +725,63 @@ interface Props {
 
 const props = defineProps<Props>()
 
+const IMAGE_MIME_OPTIONS = [
+  { value: 'jpeg', label: 'JPEG (.jpeg)' },
+  { value: 'jpg', label: 'JPG (.jpg)' },
+  { value: 'png', label: 'PNG (.png)' },
+  { value: 'gif', label: 'GIF (.gif)' },
+  { value: 'webp', label: 'WebP (.webp)' },
+] as const
+
+const mimeSelectOptions = IMAGE_MIME_OPTIONS.map((o) => ({
+  value: o.value,
+  label: o.label,
+}))
+
+/** Valid extension tokens from saved CSV (order preserved; matches admin/backend `[a-z0-9]` rule). */
+function mimesStringToSelected(value: string): string[] {
+  const tokens = String(value || '')
+    .split(/[\s,]+/)
+    .map((t) => t.trim().toLowerCase().replace(/^\./, ''))
+    .filter(Boolean)
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const t of tokens) {
+    if (!/^[a-z0-9]{1,20}$/.test(t) || seen.has(t)) {
+      continue
+    }
+    seen.add(t)
+    out.push(t)
+  }
+  return out
+}
+
+function mimeItemFromValue(value: string): MimeSelectItem {
+  const known = mimeSelectOptions.find((o) => o.value === value)
+  if (known) {
+    return { value: known.value, label: known.label }
+  }
+  return { value, label: `${value.toUpperCase()} (.${value})` }
+}
+
+function mimeDropdownOptionsFor(csv: string): MimeSelectItem[] {
+  const valueSet = new Set(mimeSelectOptions.map((o) => o.value))
+  const extra: MimeSelectItem[] = []
+  for (const t of mimesStringToSelected(csv)) {
+    if (!valueSet.has(t)) {
+      valueSet.add(t)
+      extra.push(mimeItemFromValue(t))
+    }
+  }
+  return [...mimeSelectOptions, ...extra]
+}
+
 const activeTab = ref('general')
 
 const tabs = [
   { id: 'general', name: 'General' },
   { id: 'images', name: 'Images' },
-  { id: 'email', name: 'Email' },
+  { id: 'email', name: 'Mail' },
   { id: 'payment', name: 'Payment Methods' },
   { id: 'other', name: 'Other Settings' },
 ]
@@ -589,17 +808,76 @@ const form = useForm({
   image_max_width_categories: props.settings.image_max_width_categories ?? 1024,
   image_max_height_categories: props.settings.image_max_height_categories ?? 900,
   image_target_max_kb_general: props.settings.image_target_max_kb_general ?? 500,
+  image_allowed_mimes_general: props.settings.image_allowed_mimes_general ?? 'jpeg,jpg,png,gif,webp',
   image_target_max_kb_ads: props.settings.image_target_max_kb_ads ?? 500,
+  image_allowed_mimes_ads:
+    props.settings.image_allowed_mimes_ads != null &&
+    String(props.settings.image_allowed_mimes_ads).trim() !== ''
+      ? String(props.settings.image_allowed_mimes_ads)
+      : '',
+  image_allowed_mimes_profiles:
+    props.settings.image_allowed_mimes_profiles != null &&
+    String(props.settings.image_allowed_mimes_profiles).trim() !== ''
+      ? String(props.settings.image_allowed_mimes_profiles)
+      : '',
+  image_allowed_mimes_categories:
+    props.settings.image_allowed_mimes_categories != null &&
+    String(props.settings.image_allowed_mimes_categories).trim() !== ''
+      ? String(props.settings.image_allowed_mimes_categories)
+      : '',
   image_target_max_kb_profiles: props.settings.image_target_max_kb_profiles ?? 500,
   image_target_max_kb_categories: props.settings.image_target_max_kb_categories ?? 500,
 })
 
+interface MimeSelectItem {
+  value: string
+  label: string
+}
+
+const generalMimeDropdownOptions = computed(() => mimeDropdownOptionsFor(form.image_allowed_mimes_general))
+const adsMimeDropdownOptions = computed(() => mimeDropdownOptionsFor(form.image_allowed_mimes_ads))
+const profilesMimeDropdownOptions = computed(() => mimeDropdownOptionsFor(form.image_allowed_mimes_profiles))
+const categoriesMimeDropdownOptions = computed(() => mimeDropdownOptionsFor(form.image_allowed_mimes_categories))
+
+const imageAllowedMimesGeneralModel = computed({
+  get: () => mimesStringToSelected(form.image_allowed_mimes_general).map(mimeItemFromValue),
+  set: (items: MimeSelectItem[]) => {
+    form.image_allowed_mimes_general = items.length > 0 ? items.map((i) => i.value).join(',') : ''
+  },
+})
+
+const imageAllowedMimesAdsModel = computed({
+  get: () => mimesStringToSelected(form.image_allowed_mimes_ads).map(mimeItemFromValue),
+  set: (items: MimeSelectItem[]) => {
+    form.image_allowed_mimes_ads = items.length > 0 ? items.map((i) => i.value).join(',') : ''
+  },
+})
+
+const imageAllowedMimesProfilesModel = computed({
+  get: () => mimesStringToSelected(form.image_allowed_mimes_profiles).map(mimeItemFromValue),
+  set: (items: MimeSelectItem[]) => {
+    form.image_allowed_mimes_profiles = items.length > 0 ? items.map((i) => i.value).join(',') : ''
+  },
+})
+
+const imageAllowedMimesCategoriesModel = computed({
+  get: () => mimesStringToSelected(form.image_allowed_mimes_categories).map(mimeItemFromValue),
+  set: (items: MimeSelectItem[]) => {
+    form.image_allowed_mimes_categories = items.length > 0 ? items.map((i) => i.value).join(',') : ''
+  },
+})
+
 const emailForm = useForm({
+  mail_driver: ['smtp', 'sendmail'].includes(props.emailSettings?.mail_driver || '')
+    ? (props.emailSettings?.mail_driver as 'smtp' | 'sendmail')
+    : 'smtp',
   smtp_host: props.emailSettings?.smtp_host || '',
   smtp_port: props.emailSettings?.smtp_port || '',
   smtp_username: props.emailSettings?.smtp_username || '',
   smtp_password: props.emailSettings?.smtp_password || '',
   smtp_encryption: props.emailSettings?.smtp_encryption || 'tls',
+  smtp_timeout: props.emailSettings?.smtp_timeout || '',
+  sendmail_path: props.emailSettings?.sendmail_path || '/usr/sbin/sendmail -bs -i',
   from_email: props.emailSettings?.from_email || '',
   from_name: props.emailSettings?.from_name || '',
 })
@@ -608,11 +886,13 @@ const paymentMethodsForm = useForm({
   payment_methods: props.paymentMethods || [],
 })
 
-const submit = () => {
+const submit = (silent = false) => {
   form.put(route('admin.settings.update'), {
     preserveScroll: true,
     onSuccess: () => {
-      toast('Settings updated successfully!', 'success')
+      if (!silent) {
+        toast('Settings updated successfully!', 'success')
+      }
     },
     onError: () => {
       toast('Failed to update settings. Please check the form.', 'error')

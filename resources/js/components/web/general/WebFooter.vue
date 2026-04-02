@@ -119,7 +119,7 @@ const getSocialIconBg = (iconName: string): string => {
 
 <template>
     <footer
-        class="mt-auto bg-white border-t border-gray-500/20 pt-6 relative left-1/2 -translate-x-1/2 w-screen max-w-[100vw] shrink-0"
+        class="mt-auto w-full shrink-0 border-t border-gray-500/20 bg-white pt-6"
     >
         <div class="container mx-auto myboxpd py-8 sm:py-10 lg:py-14 mb-4 ps-5 md:ps-0 lg:ps-0">
             <!-- Main Footer Content -->

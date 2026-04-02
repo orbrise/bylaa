@@ -10,12 +10,20 @@
             Manage all blog posts
           </p>
         </div>
-        <Link
-          :href="route('admin.blogs.create')"
-          class="px-2 py-2 text-xs text-white bg-brand-500 rounded-lg hover:bg-brand-600"
-        >
-          Create post
-        </Link>
+        <div class="flex items-center gap-2">
+          <Link
+            :href="route('admin.blog-menu.index')"
+            class="px-2 py-2 text-xs text-gray-700 rounded-lg border border-gray-300 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-white/5"
+          >
+            Blog menu
+          </Link>
+          <Link
+            :href="route('admin.blogs.create')"
+            class="px-2 py-2 text-xs text-white bg-brand-500 rounded-lg hover:bg-brand-600"
+          >
+            Create post
+          </Link>
+        </div>
       </div>
 
       <div class="flex items-center gap-4">

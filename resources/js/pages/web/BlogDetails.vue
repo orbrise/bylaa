@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
+import BlogMenuStrip from '@/components/web/pages/blog/BlogMenuStrip.vue';
 import BlogSidebarPopularPosts from '@/components/web/pages/blog/BlogSidebarPopularPosts.vue';
 import BlogSidebarUpdates from '@/components/web/pages/blog/BlogSidebarUpdates.vue';
 import BlogShareIcons from '@/components/web/pages/blog/BlogShareIcons.vue';
@@ -36,9 +37,16 @@ interface BlogPost {
     tags?: BlogTag[];
 }
 
+interface BlogMenuItemRow {
+    id: number;
+    title: string;
+    link: string;
+}
+
 interface Props {
     post: BlogPost;
     relatedPosts: BlogPost[];
+    blogMenuItems?: BlogMenuItemRow[];
 }
 
 const props = defineProps<Props>();

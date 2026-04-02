@@ -19,7 +19,32 @@ const props = withDefaults(defineProps<Props>(), {
     profileImage: '',
 });
 
-type MediaLimit = { max_size_mb?: number; max_width?: number; max_height?: number; target_max_kb?: number };
+type MediaLimit = {
+    max_size_mb?: number;
+    max_width?: number;
+    max_height?: number;
+    target_max_kb?: number;
+    allowed_mimes?: string[];
+};
+
+const extToMimeTypes: Record<string, string[]> = {
+    jpeg: ['image/jpeg'],
+    jpg: ['image/jpeg', 'image/jpg'],
+    png: ['image/png'],
+    gif: ['image/gif'],
+    webp: ['image/webp'],
+};
+
+function mimeTypesForExtensions(exts: string[]): string[] {
+    const out = new Set<string>();
+    for (const e of exts) {
+        const key = e.toLowerCase().replace(/^\./, '');
+        for (const m of extToMimeTypes[key] ?? []) {
+            out.add(m);
+        }
+    }
+    return [...out];
+}
 
 // Profile photo
 const profilePhoto = ref<File | null>(null);
@@ -37,14 +62,22 @@ watch(() => props.profileImage, (newImage) => {
 }, { immediate: true, deep: true });
 
 const validateImage = async (file: File): Promise<string | null> => {
-    // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-    if (!allowedTypes.includes(file.type)) {
-        return 'Invalid file type. Only JPG, PNG, WebP, and GIF are allowed.';
+    const currentLimits = profileLimits();
+    const exts = currentLimits.allowed_mimes?.length
+        ? currentLimits.allowed_mimes.map((x) => String(x).toLowerCase())
+        : ['jpeg', 'jpg', 'png', 'gif', 'webp'];
+    const allowedTypes = mimeTypesForExtensions(exts);
+    const nameExt = file.name.includes('.')
+        ? file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
+        : '';
+    const extOk = nameExt !== '' && exts.includes(nameExt);
+    const typeOk =
+        allowedTypes.length > 0 &&
+        (allowedTypes.includes(file.type) || (extOk && file.type.startsWith('image/')));
+    if (!typeOk) {
+        return 'Invalid file type. Allowed types are set in admin image settings.';
     }
 
-    // Validate file size (max 10MB)
-    const currentLimits = profileLimits();
     const maxSizeMb = Number(currentLimits.max_size_mb || 10);
     const maxSize = maxSizeMb * 1024 * 1024;
     if (file.size > maxSize) {

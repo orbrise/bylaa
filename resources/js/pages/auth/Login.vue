@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import InputError from '@/components/default/InputError.vue';
 import TextLink from '@/components/default/TextLink.vue';
@@ -21,6 +21,19 @@ defineProps<{
 }>();
 
 const flashError = computed(() => (usePage().props.flash as { error?: string })?.error);
+const remember = ref(false);
+const TAB_SESSION_KEY = 'bylaa:tab-auth-session';
+const REMEMBER_PREFERENCE_KEY = 'bylaa:remember-preference';
+
+const handleLoginSubmit = () => {
+    if (remember.value) {
+        sessionStorage.removeItem(TAB_SESSION_KEY);
+        localStorage.setItem(REMEMBER_PREFERENCE_KEY, '1');
+    } else {
+        sessionStorage.setItem(TAB_SESSION_KEY, '1');
+        localStorage.removeItem(REMEMBER_PREFERENCE_KEY);
+    }
+};
 </script>
 
 <template>
@@ -46,6 +59,7 @@ const flashError = computed(() => (usePage().props.flash as { error?: string })?
 
         <Form
             v-bind="store.form()"
+            @submit="handleLoginSubmit"
             :reset-on-success="['password']"
             v-slot="{ errors, processing }"
             class="flex flex-col gap-6"
@@ -92,7 +106,7 @@ const flashError = computed(() => (usePage().props.flash as { error?: string })?
 
                 <div class="flex items-center justify-between">
                     <Label for="remember" class="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" :tabindex="3" />
+                        <Checkbox id="remember" name="remember" v-model:checked="remember" :tabindex="3" />
                         <span>Remember me</span>
                     </Label>
                 </div>

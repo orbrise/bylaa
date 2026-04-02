@@ -138,6 +138,8 @@ import { useRoute } from '@/composables/useRoute'
 import { asset } from '@/lib/utils'
 
 const { route } = useRoute()
+const TAB_SESSION_KEY = 'bylaa:tab-auth-session'
+const REMEMBER_PREFERENCE_KEY = 'bylaa:remember-preference'
 
 const form = useForm({
     email: '',
@@ -152,6 +154,14 @@ const togglePasswordVisibility = () => {
 }
 
 const handleSubmit = () => {
+    if (form.remember) {
+        sessionStorage.removeItem(TAB_SESSION_KEY)
+        localStorage.setItem(REMEMBER_PREFERENCE_KEY, '1')
+    } else {
+        sessionStorage.setItem(TAB_SESSION_KEY, '1')
+        localStorage.removeItem(REMEMBER_PREFERENCE_KEY)
+    }
+
     form.post(route('admin.login.store'), {
         onFinish: () => {
             form.reset('password')

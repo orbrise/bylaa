@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         // Seed roles and permissions first
         $this->call([
             RolePermissionSeeder::class,
+            SpatieModulePermissionSeeder::class,
         ]);
 
         // Seed admin users

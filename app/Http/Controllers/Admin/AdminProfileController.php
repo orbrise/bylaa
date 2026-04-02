@@ -37,7 +37,7 @@ class AdminProfileController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:' . MediaSettingsHelper::getMaxSizeKb('profiles')],
+            'profile_image' => ['nullable', 'image', 'mimes:'.MediaSettingsHelper::getAllowedMimesRule('profiles'), 'max:'.MediaSettingsHelper::getMaxSizeKb('profiles')],
         ]);
 
         $admin->name = $validated['name'];
@@ -46,11 +46,11 @@ class AdminProfileController extends Controller
             // Some environments may not have the latest migration yet.
             // Skip image persistence gracefully instead of throwing SQL errors.
             if (Schema::hasColumn('admin_users', 'profile_image')) {
-                if (!empty($admin->profile_image)) {
+                if (! empty($admin->profile_image)) {
                     Storage::disk('public')->delete($admin->profile_image);
                 }
 
-                $filename = 'admin_profile_' . $admin->id . '_' . Str::uuid()->toString() . '.webp';
+                $filename = 'admin_profile_'.$admin->id.'_'.Str::uuid()->toString().'.webp';
                 $targetBytes = MediaSettingsHelper::getTargetMaxBytes('profiles') ?? (500 * 1024);
                 $targetWidth = MediaSettingsHelper::getMaxWidth('profiles');
                 $targetHeight = MediaSettingsHelper::getMaxHeight('profiles');
@@ -107,7 +107,7 @@ class AdminProfileController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        if (!Hash::check($validated['current_password'], $admin->password)) {
+        if (! Hash::check($validated['current_password'], $admin->password)) {
             return back()->withErrors([
                 'current_password' => 'The current password is incorrect.',
             ]);
@@ -119,4 +119,3 @@ class AdminProfileController extends Controller
         return back()->with('success', 'Password changed successfully.');
     }
 }
-

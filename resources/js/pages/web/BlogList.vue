@@ -32,6 +32,12 @@ interface PaginationLink {
     active: boolean;
 }
 
+interface BlogMenuItemRow {
+    id: number;
+    title: string;
+    link: string;
+}
+
 interface Props {
     featuredPosts: BlogPost[];
     posts: {
@@ -45,9 +51,12 @@ interface Props {
         category?: string;
         search?: string;
     };
+    blogMenuItems?: BlogMenuItemRow[];
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    blogMenuItems: () => [],
+});
 const { route } = useRoute();
 
 const articlesFoundLabel = computed(() => {

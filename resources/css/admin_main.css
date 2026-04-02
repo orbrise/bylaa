@@ -249,11 +249,11 @@
   @apply text-gray-600 font-medium;
 
   &:hover {
-    @apply bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_rgba(70,95,255,0.1)];
+    @apply bg-gray-100 text-gray-800;
   }
 
   .group:hover & {
-    @apply text-brand-700;
+    @apply text-gray-800;
   }
 
   .dark & {
@@ -261,7 +261,7 @@
   }
 
   .dark &:hover {
-    @apply bg-white/5 text-gray-300 px-1;
+    @apply bg-white/5 text-gray-200;
   }
 }
 
@@ -289,7 +289,7 @@
   @apply text-gray-400 transition-all duration-200;
 
   .group:hover & {
-    @apply text-brand-600 scale-105;
+    @apply text-gray-600 scale-[1.02];
   }
 
   .dark & {
@@ -347,7 +347,7 @@
   @apply text-gray-500 font-medium py-1;
 
   &:hover {
-    @apply bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_rgba(70,95,255,0.1)];
+    @apply bg-gray-100 text-gray-800;
   }
 
   .dark & {
@@ -355,7 +355,7 @@
   }
 
   .dark &:hover {
-    @apply bg-white/5;
+    @apply bg-white/5 text-gray-200;
   }
 }
 

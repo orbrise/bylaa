@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBlogPostRequest;
 use App\Http\Requests\Admin\UpdateBlogPostRequest;
+use App\Models\BlogMenuItem;
 use App\Models\BlogPost;
 use App\Services\AdminBlogService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
@@ -107,5 +109,103 @@ class AdminBlogController extends Controller
 
         return redirect()->route('admin.blogs.index')
             ->with('success', 'Blog post deleted successfully.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Blog navigation menu (horizontal links on public blog pages)
+    |--------------------------------------------------------------------------
+    */
+
+    public function blogMenuIndex(): Response
+    {
+        $items = BlogMenuItem::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (BlogMenuItem $item) => [
+                'id' => $item->id,
+                'title' => $item->title,
+                'link' => $item->link,
+                'sort_order' => $item->sort_order,
+            ]);
+
+        return Inertia::render('admin/Blogs/Menu', [
+            'items' => $items,
+        ]);
+    }
+
+    public function blogMenuStore(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'link' => ['required', 'string', 'max:2048'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        BlogMenuItem::query()->create([
+            'title' => $validated['title'],
+            'link' => $validated['link'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+        ]);
+
+        return redirect()->route('admin.blog-menu.index');
+    }
+
+    public function blogMenuUpdate(Request $request, BlogMenuItem $blog_menu_item): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'link' => ['required', 'string', 'max:2048'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $blog_menu_item->fill([
+            'title' => $validated['title'],
+            'link' => $validated['link'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+        ]);
+        $blog_menu_item->save();
+
+        return redirect()->route('admin.blog-menu.index')
+            ->with('success', 'Menu item saved.');
+    }
+
+    public function blogMenuEdit(Request $request, BlogMenuItem $blog_menu_item): Response
+    {
+        return Inertia::render('admin/Blogs/MenuEdit', [
+            'item' => [
+                'id' => $blog_menu_item->id,
+                'title' => $blog_menu_item->title,
+                'link' => $blog_menu_item->link,
+                'sort_order' => $blog_menu_item->sort_order,
+            ],
+            'filters' => [
+                'search' => $request->string('search')->toString(),
+            ],
+        ]);
+    }
+
+    public function blogMenuConfirmDelete(Request $request, BlogMenuItem $blog_menu_item): Response
+    {
+        return Inertia::render('admin/Blogs/MenuDelete', [
+            'item' => [
+                'id' => $blog_menu_item->id,
+                'title' => $blog_menu_item->title,
+                'link' => $blog_menu_item->link,
+                'sort_order' => $blog_menu_item->sort_order,
+            ],
+            'filters' => [
+                'search' => $request->string('search')->toString(),
+            ],
+        ]);
+    }
+
+    public function blogMenuDestroy(BlogMenuItem $blog_menu_item): RedirectResponse
+    {
+        $blog_menu_item->delete();
+
+        return redirect()->route('admin.blog-menu.index')
+            ->with('success', 'Menu item deleted.');
     }
 }

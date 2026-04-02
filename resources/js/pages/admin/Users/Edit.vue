@@ -1,12 +1,12 @@
 <template>
   <AdminLayout>
-    <Head :title="`Edit ${admin.name} - Admin Users`" />
+    <Head :title="`Edit ${admin.name} - Users`" />
     
     <div class="space-y-6">
       <!-- Breadcrumb -->
       <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
         <Link :href="route('admin.users.index')" class="hover:text-gray-700 dark:hover:text-gray-300">
-          Admin Users
+          Users
         </Link>
         <span>/</span>
         <Link :href="route('admin.users.show', { admin: admin.id })" class="hover:text-gray-700 dark:hover:text-gray-300">
@@ -18,14 +18,14 @@
 
       <!-- Header -->
       <div>
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-white/90">Edit Admin User</h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Update admin user information
+        <h1 class="text-2xlarge font-semibold text-black-dark dark:text-white/90">Edit user</h1>
+        <p class="mt-1 text-small text-black-light dark:text-gray-400">
+          Update user information
         </p>
       </div>
 
       <!-- Form -->
-      <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
+      <div class="rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 p-6">
         <form @submit.prevent="submit" class="space-y-6">
           <!-- Name -->
           <div>

@@ -49,7 +49,7 @@
     >
       <nav class="mb-5 px-1">
         <div class="flex flex-col gap-4">
-          <div v-for="(menuGroup, groupIndex) in menuGroups" :key="groupIndex">
+          <div v-for="(menuGroup, groupIndex) in filteredMenuGroups" :key="groupIndex">
             <h2
               :class="[
                 'mb-2.5 px-2 text-[11px] font-semibold uppercase tracking-[0.08em] flex leading-[16px] text-gray-400',
@@ -71,8 +71,8 @@
                   :class="[
                     'menu-item group w-full flex items-center gap-2.5 text-black-light h-9 px-2.5 transition-colors duration-200',
                     {
-                      'menu-item-active': isSubmenuOpen(groupIndex, index),
-                      'menu-item-inactive': !isSubmenuOpen(groupIndex, index),
+                      'menu-item-active': isParentRowActive(groupIndex, index),
+                      'menu-item-inactive': !isParentRowActive(groupIndex, index),
                     },
                     !isExpanded && !isHovered
                       ? 'lg:justify-center lg:px-0'
@@ -82,7 +82,7 @@
                   <span
                     :class="[
                       'flex items-center justify-center w-5 h-5 shrink-0',
-                      isSubmenuOpen(groupIndex, index)
+                      isParentRowActive(groupIndex, index)
                         ? 'menu-item-icon-active'
                         : 'menu-item-icon-inactive',
                     ]"
@@ -97,9 +97,9 @@
                   <ChevronDownIcon
                     v-if="isExpanded || isHovered || isMobileOpen"
                     :class="[
-                      'ml-auto w-4 h-4 transition-transform duration-200',
+                      'ml-auto w-4 h-4 transition-transform duration-200 shrink-0 text-gray-500 dark:text-gray-400',
                       {
-                        'rotate-180 text-brand-500': isSubmenuOpen(
+                        'rotate-180 text-brand-500 dark:text-brand-400': isSubmenuOpen(
                           groupIndex,
                           index
                         ),
@@ -109,7 +109,7 @@
                 </button>
                 <Link
                   v-else-if="item.route"
-                  :href="route(item.route)"
+                  :href="getItemHref(item)"
                   :class="[
                     'menu-item group flex items-center gap-2.5 text-black-light h-9 px-2.5 transition-colors duration-200',
                     {
@@ -273,7 +273,7 @@
                 </transition>
               </li>
             </ul>
-            <div v-if="groupIndex < menuGroups.length - 1" class="h-px bg-gray-100 my-2 mx-2"></div>
+            <div v-if="groupIndex < filteredMenuGroups.length - 1" class="h-px bg-gray-100 my-2 mx-2"></div>
           </div>
         </div>
       </nav>
@@ -287,6 +287,7 @@
 <script setup>
 import { ref, computed } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
+import { useAdminPermission } from "@/composables/useAdminPermission";
 import {
   GridIcon,
   CalenderIcon,
@@ -314,9 +315,13 @@ import { useRoute } from "@/composables/useRoute";
 import { asset } from "@/lib/utils";
 
 const page = usePage();
+const adminPermissions = computed(() => page.props.auth?.admin?.permissions ?? []);
+const canShowAllModules = computed(() => !!page.props.auth?.admin?.show_all_modules);
+const hasPermission = (permission) => adminPermissions.value.includes(permission);
 
 const { isExpanded, isMobileOpen, isHovered, openSubmenu } = useSidebar();
-const { route } = useRoute();
+const { route, hasRoute } = useRoute();
+const { can } = useAdminPermission();
 const openNestedSubmenu = ref(null);
 
 // Removed getAdminPath - using route() directly in template
@@ -327,7 +332,8 @@ const isActive = (routeName, fallbackPath) => {
   return routePath !== '#' && routePath && (currentPath === routePath || currentPath.startsWith(routePath + '/'));
 };
 
-const getSubItemHref = (subItem) => subItem.path || route(subItem.route);
+const getSubItemHref = (subItem) => subItem.path || (subItem.route && hasRoute(subItem.route) ? route(subItem.route) : "#");
+const getItemHref = (item) => item.path || (item.route && hasRoute(item.route) ? route(item.route) : "#");
 
 const getNestedSubmenuKey = (groupIndex, itemIndex, subItemName) =>
   `nested-${groupIndex}-${itemIndex}-${subItemName}`;
@@ -343,7 +349,7 @@ const isNestedSubmenuOpen = (groupIndex, itemIndex, subItem) => {
   return isOpen || hasActiveRoute;
 };
 
-const menuGroups = [
+const menuGroupsRaw = [
   {
     title: "",
     items: [
@@ -351,89 +357,104 @@ const menuGroups = [
         icon: GridIcon,
         name: "Dashboard",
         route: "admin.dashboard",
+        permission: "View Dashboard",
       },
       {
         icon: UserCircleIcon,
         name: "Users",
+        permissions: ["View Admin Users"],
         subItems: [
-          { name: "Users", route: "admin.users.index", pro: false },
-          { name: "Roles", route: "admin.users.roles", pro: false },
+          { name: "Users", route: "admin.users.index", pro: false, permission: "View Admin Users" },
+          { name: "Roles", route: "admin.users.roles", pro: false, permission: "View Roles" },
         ],
       },
       {
         icon: ChatIcon,
         name: "Customers",
+        permissions: ["View Customers", "View Subscriptions"],
         subItems: [
-          { name: "Customers", route: "admin.customers.index", pro: false },
-          { name: "Subscriptions", route: "admin.subscriptions.index", pro: false },
+          { name: "Customers", route: "admin.customers.index", pro: false, permission: "View Customers" },
+          { name: "Subscriptions", route: "admin.subscriptions.index", pro: false, permission: "View Subscriptions" },
         ],
       },
       {
         icon: WalletIcon,
         name: "Wallets",
+        permissions: ["View Wallets"],
         subItems: [
-          { name: "Wallet", route: "admin.wallets.index", pro: false },
-          { name: "Topup Request", route: "admin.transfer-requests.index", pro: false },
-          { name: "Wallet Transaction", route: "admin.wallet-transactions.index", pro: false },
+          { name: "Wallet", route: "admin.wallets.index", pro: false, permission: "View Wallets" },
+          { name: "Topup Request", route: "admin.transfer-requests.index", pro: false, permission: "View Transfer Requests" },
+          { name: "Wallet Transaction", route: "admin.wallet-transactions.index", pro: false, permission: "View Wallet Transactions" },
         ],
       },
       {
         icon: ListIcon,
         name: "Category",
+        permissions: ["View Categories", "View Custom Fields"],
         subItems: [
-          { name: "Categories", route: "admin.categories.index", pro: false },
-          { name: "Custom Fields", route: "admin.custom-fields.index", pro: false },
+          { name: "Categories", route: "admin.categories.index", pro: false, permission: "View Categories" },
+          { name: "Custom Fields", route: "admin.custom-fields.index", pro: false, permission: "View Custom Fields" },
         ],
       },
       {
         icon: BoxCubeIcon,
         name: "Ads",
+        permissions: ["View Ads", "View Packages"],
         subItems: [
-          { name: "Ads", route: "admin.ads.index", pro: false },
-          { name: "Packages", route: "admin.packages.index", pro: false },
+          { name: "Ads", route: "admin.ads.index", pro: false, permission: "View Ads" },
+          { name: "Packages", route: "admin.packages.index", pro: false, permission: "View Packages" },
         ],
       },
       {
         icon: CreditCardIcon,
         name: "Orders",
         route: "admin.orders.index",
+        permission: "View Orders",
       },
       {
         icon: PageIcon,
         name: "Pages",
         route: "admin.pages.index",
+        permission: "View Pages",
       },
       {
         icon: BlogIcon,
         name: "Blog",
-        route: "admin.blogs.index",
+        subItems: [
+          { name: "Posts", route: "admin.blogs.index", path: "/admin/blogs", pro: false, permission: "View Blogs" },
+          { name: "Blog menu", route: "admin.blog-menu.index", path: "/admin/blog-menu", pro: false, permission: "View Blog Menu" },
+        ],
       },
       {
         icon: TableIcon,
         name: "Content",
         route: "admin.content.default",
+        permission: "View Content",
       },
       {
         icon: BellIcon,
         name: "Notifications",
         route: "admin.notifications.index",
+        permission: "View Notifications",
       },
       {
         icon: SettingsIcon,
         name: "Settings",
+        permissions: ["View Settings"],
         subItems: [
-          { name: "Settings", route: "admin.settings.index", pro: false },
-          { name: "Redirect Links", route: "admin.settings.redirect-links.index", path: "/admin/settings/redirect-links", pro: false },
-          { name: "Blacklists", route: "admin.settings.blacklists.index", path: "/admin/settings/blacklists", pro: false },
-          { name: "Contact Submissions", route: "admin.contact-submissions.index", pro: false },
-          { name: "Car Models", route: "admin.car-models.manage", path: "/admin/car-models/manage", pro: false },
+          { name: "Settings", route: "admin.settings.index", pro: false, permission: "View Settings" },
+          { name: "Redirect Links", route: "admin.settings.redirect-links.index", path: "/admin/settings/redirect-links", pro: false, permission: "View Redirect Links" },
+          { name: "Blacklists", route: "admin.settings.blacklists.index", path: "/admin/settings/blacklists", pro: false, permission: "View Blacklists" },
+          { name: "Contact Submissions", route: "admin.contact-submissions.index", pro: false, permission: "View Contact Submissions" },
+          { name: "Car Models", route: "admin.car-models.manage", path: "/admin/car-models/manage", pro: false, permission: "View Car Models" },
           {
             name: "Locations",
+            permissions: ["View Locations"],
             subItems: [
-              { name: "Countries", route: "admin.locations.countries.index", pro: false },
-              { name: "States", route: "admin.locations.states.hub", pro: false },
-              { name: "Cities", route: "admin.locations.cities.hub", pro: false },
-              { name: "City Areas", route: "admin.locations.city-areas.manage", path: "/admin/locations/city-areas/manage", pro: false },
+              { name: "Countries", route: "admin.locations.countries.index", pro: false, permission: "View Locations" },
+              { name: "States", route: "admin.locations.states.hub", pro: false, permission: "View Locations" },
+              { name: "Cities", route: "admin.locations.cities.hub", pro: false, permission: "View Locations" },
+              { name: "City Areas", route: "admin.locations.city-areas.manage", path: "/admin/locations/city-areas/manage", pro: false, permission: "View Locations" },
             ],
           },
         ],
@@ -442,10 +463,87 @@ const menuGroups = [
   },
 ];
 
+const filterNestedSubItem = (subItem) => {
+  if (subItem.subItems) {
+    const nested = subItem.subItems.map(filterNestedSubItem).filter(Boolean);
+    if (nested.length === 0) return null;
+    return { ...subItem, subItems: nested };
+  }
+  if (subItem.permission && !can(subItem.permission)) return null;
+  return subItem;
+};
+
+const filterSubItem = (subItem) => {
+  if (subItem.subItems) {
+    return filterNestedSubItem(subItem);
+  }
+  if (subItem.permission && !can(subItem.permission)) return null;
+  return subItem;
+};
+
+const filterMenuItem = (item) => {
+  if (item.subItems) {
+    const subs = item.subItems.map(filterSubItem).filter(Boolean);
+    if (subs.length === 0) return null;
+    return { ...item, subItems: subs };
+  }
+  if (item.permission && !can(item.permission)) return null;
+  return item;
+};
+
+const menuGroups = computed(() =>
+  menuGroupsRaw
+    .map((group) => ({
+      ...group,
+      items: group.items.map(filterMenuItem).filter(Boolean),
+    }))
+    .filter((group) => group.items.length > 0),
+);
+
 const toggleSubmenu = (groupIndex, itemIndex) => {
   const key = `${groupIndex}-${itemIndex}`;
   openSubmenu.value = openSubmenu.value === key ? null : key;
 };
+
+const canShowMenuItem = (item) => {
+  if (item.route && !item.path && !hasRoute(item.route)) {
+    return false;
+  }
+
+  if (canShowAllModules.value) {
+    return !item.subItems || item.subItems.length > 0;
+  }
+
+  if (item.permissions?.length && !item.permissions.some(hasPermission)) {
+    return false;
+  }
+
+  if (!item.subItems) {
+    return true;
+  }
+
+  const visibleSubItems = item.subItems.filter((subItem) => canShowMenuItem(subItem));
+  return visibleSubItems.length > 0;
+};
+
+const filteredMenuGroups = computed(() =>
+  menuGroups.value
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .map((item) => {
+          if (!item.subItems) {
+            return item;
+          }
+          return {
+            ...item,
+            subItems: item.subItems.filter((subItem) => canShowMenuItem(subItem)),
+          };
+        })
+        .filter((item) => canShowMenuItem(item)),
+    }))
+    .filter((group) => group.items.length > 0)
+);
 
 const isSubItemRouteActive = (subItem) => {
   if (subItem.subItems) {
@@ -454,8 +552,15 @@ const isSubItemRouteActive = (subItem) => {
   return isActive(subItem.route, subItem.path);
 };
 
+/** True only when this parent row’s subtree matches the current URL (not merely expanded). */
+const isParentRowActive = (groupIndex, itemIndex) => {
+  const item = menuGroups.value[groupIndex]?.items[itemIndex];
+  if (!item?.subItems) return false;
+  return item.subItems.some((subItem) => isSubItemRouteActive(subItem));
+};
+
 const isAnySubmenuRouteActive = computed(() => {
-  return menuGroups.some((group) =>
+  return menuGroups.value.some((group) =>
     group.items.some(
       (item) =>
         item.subItems && item.subItems.some((subItem) => isSubItemRouteActive(subItem))
@@ -465,7 +570,7 @@ const isAnySubmenuRouteActive = computed(() => {
 
 const isSubmenuOpen = (groupIndex, itemIndex) => {
   const key = `${groupIndex}-${itemIndex}`;
-  const item = menuGroups[groupIndex]?.items[itemIndex];
+  const item = filteredMenuGroups.value[groupIndex]?.items[itemIndex];
   return (
     openSubmenu.value === key ||
     (isAnySubmenuRouteActive.value &&

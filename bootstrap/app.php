@@ -45,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'permission' => \App\Http\Middleware\CheckPermission::class,
+            'admin.permission' => \App\Http\Middleware\EnforceAdminRoutePermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

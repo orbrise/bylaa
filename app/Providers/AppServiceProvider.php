@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Services\GeoLocationService;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -39,5 +40,9 @@ class AppServiceProvider extends ServiceProvider
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
             ->middleware(['web', 'auth:web'])
             ->name('logout');
+
+        Gate::before(function ($user) {
+            return method_exists($user, 'hasRole') && $user->hasRole('admin') ? true : null;
+        });
     }
 }
