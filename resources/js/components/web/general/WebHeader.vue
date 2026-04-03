@@ -327,14 +327,15 @@ const selectCountry = (country: string) => {
 <style scoped>
 /* Automatically add padding-top when CategoryMobileHeader is present */
 /* CategoryMobileHeader is fixed with h-12 (48px), so we add pt-12 on mobile */
+
 :global(body[data-category-mobile-header="true"]) .search-bar-container {
-    padding-top: 3rem; /* 48px - matches CategoryMobileHeader height */
+   /* padding-top: 3rem; /* 48px - matches CategoryMobileHeader height */
 }
 
 /* On desktop, keep normal padding */
-@media (min-width: 768px) {
+@media (max-width: 768px) {
     :global(body[data-category-mobile-header="true"]) .search-bar-container {
-        padding-top: 1rem; /* Normal padding on desktop */
+        padding-top: 3rem; /* Normal padding on desktop */
     }
 }
 </style>

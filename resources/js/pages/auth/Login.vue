@@ -22,18 +22,6 @@ defineProps<{
 
 const flashError = computed(() => (usePage().props.flash as { error?: string })?.error);
 const remember = ref(false);
-const TAB_SESSION_KEY = 'bylaa:tab-auth-session';
-const REMEMBER_PREFERENCE_KEY = 'bylaa:remember-preference';
-
-const handleLoginSubmit = () => {
-    if (remember.value) {
-        sessionStorage.removeItem(TAB_SESSION_KEY);
-        localStorage.setItem(REMEMBER_PREFERENCE_KEY, '1');
-    } else {
-        sessionStorage.setItem(TAB_SESSION_KEY, '1');
-        localStorage.removeItem(REMEMBER_PREFERENCE_KEY);
-    }
-};
 </script>
 
 <template>
@@ -59,7 +47,6 @@ const handleLoginSubmit = () => {
 
         <Form
             v-bind="store.form()"
-            @submit="handleLoginSubmit"
             :reset-on-success="['password']"
             v-slot="{ errors, processing }"
             class="flex flex-col gap-6"
