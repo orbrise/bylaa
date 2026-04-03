@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Notifications\AdminResetPassword;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class Admin extends Authenticatable
+class Admin extends Authenticatable implements CanResetPasswordContract
 {
+    use CanResetPassword;
     use HasFactory, Notifiable;
 
     /**
@@ -63,7 +67,8 @@ class Admin extends Authenticatable
             return null;
         }
         $version = $this->updated_at?->timestamp ?? time();
-        return asset('storage/' . $this->profile_image) . '?v=' . $version;
+
+        return asset('storage/'.$this->profile_image).'?v='.$version;
     }
 
     /**
@@ -144,7 +149,7 @@ class Admin extends Authenticatable
             $role = Role::where('name', $role)->firstOrFail();
         }
 
-        if (!$this->hasRole($role->name)) {
+        if (! $this->hasRole($role->name)) {
             $this->roles()->attach($role->id);
         }
     }
@@ -168,5 +173,13 @@ class Admin extends Authenticatable
     {
         $roleIds = Role::whereIn('name', $roles)->pluck('id');
         $this->roles()->sync($roleIds);
+    }
+
+    /**
+     * Send the password reset notification.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new AdminResetPassword($token));
     }
 }

@@ -17,7 +17,12 @@
                                 
                             </div>
                             <div>
-             
+                                <div
+                                    v-if="status"
+                                    class="mb-4 text-center text-sm font-medium text-green-600"
+                                >
+                                    {{ status }}
+                                </div>
                                 <Form @submit="handleSubmit" class="space-y-5">
                                     <div class="space-y-5">
                                         <!-- Email -->
@@ -92,8 +97,10 @@
                                                     Keep me logged in
                                                 </label>
                                             </div>
-                                            <Link href="#"
-                                                class="text-small text-brand-500 hover:text-brand-600 dark:text-brand-400">
+                                            <Link
+                                                :href="route('admin.password.request')"
+                                                class="text-small text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                                            >
                                                 Forgot password?</Link>
                                         </div>
                                         <!-- Button -->
@@ -138,6 +145,11 @@ import { useRoute } from '@/composables/useRoute'
 import { asset } from '@/lib/utils'
 
 const { route } = useRoute()
+
+defineProps<{
+    status?: string
+}>()
+
 const TAB_SESSION_KEY = 'bylaa:tab-auth-session'
 const REMEMBER_PREFERENCE_KEY = 'bylaa:remember-preference'
 

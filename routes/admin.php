@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\Auth\AdminLoginController;
+use App\Http\Controllers\Admin\Auth\AdminPasswordResetController;
 use App\Http\Controllers\Admin\CarModelController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminLoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminLoginController::class, 'login'])->name('login.store');
     Route::post('/logout', [AdminLoginController::class, 'logout'])->name('logout');
+
+    Route::get('/forgot-password', [AdminPasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [AdminPasswordResetController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [AdminPasswordResetController::class, 'show'])->name('password.reset');
+    Route::post('/reset-password', [AdminPasswordResetController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
 });
 
 // Admin Protected Routes (RBAC via admin.permission middleware)
