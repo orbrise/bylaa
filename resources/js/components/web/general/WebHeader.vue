@@ -209,7 +209,7 @@ const selectCountry = (country: string) => {
                 </div>
                 <div v-if="props.showBlogMenu && blogMenuItems.length > 0" class="flex">
                     <BlogMenu :items="blogMenuItems" />
-                </div>  
+                </div>
                 <div class="flex gap-5">
                     <!-- Right Side Actions -->
                     <div class="flex items-center ">

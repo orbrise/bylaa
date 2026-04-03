@@ -22,14 +22,14 @@ const moreItems = computed(() => props.items.slice(PRIMARY_VISIBLE));
 <template>
     <nav
         v-if="items.length > 0"
-        class="relative flex items-center space-x-8"
+        class="relative flex items-center space-x-14"
         aria-label="Blog menu"
     >
         <a
             v-for="item in primaryItems"
             :key="item.id"
             :href="item.link"
-            class="text-[15px] font-medium text-gray-600 transition-colors hover:text-[#ff7262]"
+            class="lg:text-normal xxl:text-large text-black-darker transition-colors hover:text-orange"
         >
             {{ item.title }}
         </a>
@@ -41,7 +41,7 @@ const moreItems = computed(() => props.items.slice(PRIMARY_VISIBLE));
             @mouseleave="showMore = false"
         >
             <span
-                class="flex cursor-pointer select-none items-center text-[15px] font-medium text-gray-600 transition-colors hover:text-[#ff7262]"
+                class="flex cursor-pointer select-none items-center lg:text-normal xxl:text-large  text-black-darker transition-colors hover:text-orange"
                 role="button"
                 tabindex="0"
                 @keydown.enter.prevent="showMore = !showMore"
@@ -72,7 +72,7 @@ const moreItems = computed(() => props.items.slice(PRIMARY_VISIBLE));
                     v-for="item in moreItems"
                     :key="item.id"
                     :href="item.link"
-                    class="block px-4 py-2 text-[15px] text-gray-700 hover:text-[#ff7262]"
+                    class="block px-4 py-2 lg:text-normal xxl:text-large text-black-darker hover:text-orange"
                 >
                     {{ item.title }}
                 </a>
