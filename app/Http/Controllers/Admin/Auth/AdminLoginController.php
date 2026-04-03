@@ -13,9 +13,11 @@ class AdminLoginController extends Controller
     /**
      * Show the admin login form.
      */
-    public function showLoginForm(): Response
+    public function showLoginForm(Request $request): Response
     {
-        return Inertia::render('admin/Auth/Signin');
+        return Inertia::render('admin/Auth/Signin', [
+            'status' => $request->session()->get('status'),
+        ]);
     }
 
     /**
@@ -34,8 +36,9 @@ class AdminLoginController extends Controller
             $admin = Auth::guard('admin')->user();
 
             // Check if admin is active
-            if (!$admin->is_active) {
+            if (! $admin->is_active) {
                 Auth::guard('admin')->logout();
+
                 return back()->withErrors([
                     'email' => 'Your account has been deactivated. Please contact administrator.',
                 ])->onlyInput('email');
@@ -59,7 +62,6 @@ class AdminLoginController extends Controller
         return Inertia::render('admin/Auth/Signup');
     }
 
- 
     /**
      * Handle admin logout request.
      */
@@ -73,4 +75,3 @@ class AdminLoginController extends Controller
         return redirect()->route('admin.login');
     }
 }
-
