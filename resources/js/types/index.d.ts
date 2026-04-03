@@ -62,6 +62,13 @@ export interface WebLocations {
     locationTree?: WebLocationState[];
 }
 
+/** Blog header menu row (shared Inertia prop `blogMenuItems`). */
+export interface BlogMenuItemLink {
+    id: number;
+    title: string;
+    link: string;
+}
+
 export type AppPageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T & {
@@ -74,6 +81,8 @@ export type AppPageProps<
     visitorLocation: VisitorLocation | null;
     /** Top locations (states + cities) for sidebar, footer, and location sections. */
     webLocations: WebLocations;
+    /** Ordered blog nav links for `BlogMenu` in the web header (non-admin). */
+    blogMenuItems?: BlogMenuItemLink[];
 };
 
 export interface User {

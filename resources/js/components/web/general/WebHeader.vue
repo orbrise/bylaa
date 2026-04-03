@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { asset } from '@/lib/utils';
+import type { BlogMenuItemLink } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
@@ -12,6 +13,7 @@ import WebNavigationBar from './WebNavigationBar.vue';
 import WebSearch from './WebSearch.vue';
 import UserDropdownMenu from './UserDropdownMenu.vue';
 import MobileHeader from './MobileHeader.vue';
+import BlogMenu from './BlogMenu.vue';
 
 const { route } = useRoute();
 
@@ -20,11 +22,14 @@ const props = withDefaults(defineProps<{
     showSearch?: boolean;
     hideMobileHeader?: boolean;
     hideSearchOnMobile?: boolean;
+    /** When true, shows the center category / blog strip in the desktop header */
+    showBlogMenu?: boolean;
 }>(), {
     showNavbar: true,
     showSearch: true,
     hideMobileHeader: false,
     hideSearchOnMobile: false,
+    showBlogMenu: false,
 });
 
 const page = usePage();
@@ -72,6 +77,11 @@ const userMenuRef = ref<HTMLElement | null>(null);
 const categories = computed(() => {
     const cats = page.props.headerCategories as Array<{ id: number; name: string; slug: string }> | undefined;
     return cats ?? [];
+});
+
+const blogMenuItems = computed<BlogMenuItemLink[]>(() => {
+    const raw = page.props.blogMenuItems;
+    return Array.isArray(raw) ? raw : [];
 });
 
 const countries = [
@@ -197,7 +207,9 @@ const selectCountry = (country: string) => {
 
                     </Link>
                 </div>
-
+                <div v-if="props.showBlogMenu && blogMenuItems.length > 0" class="flex">
+                    <BlogMenu :items="blogMenuItems" />
+                </div>  
                 <div class="flex gap-5">
                     <!-- Right Side Actions -->
                     <div class="flex items-center ">

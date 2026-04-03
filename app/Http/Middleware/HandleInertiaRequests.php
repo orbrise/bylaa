@@ -2,17 +2,19 @@
 
 namespace App\Http\Middleware;
 
-use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\MediaSettingsHelper;
+use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\SettingsHelper;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\State;
+use App\Services\BlogService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -65,7 +67,7 @@ class HandleInertiaRequests extends Middleware
                 }
                 $unreadNotificationCount = (int) $query->count();
             } catch (\Throwable $e) {
-                Log::warning('Failed to get unread notification count: ' . $e->getMessage());
+                Log::warning('Failed to get unread notification count: '.$e->getMessage());
             }
         }
 
@@ -78,7 +80,7 @@ class HandleInertiaRequests extends Middleware
                 $profileCompletion = ProfileCompletionHelper::calculate($user);
             } catch (\Exception $e) {
                 // If loading fails, continue without subscription
-                Log::warning('Failed to load user subscription: ' . $e->getMessage());
+                Log::warning('Failed to load user subscription: '.$e->getMessage());
             }
         }
 
@@ -246,6 +248,17 @@ class HandleInertiaRequests extends Middleware
             'webLocations' => $webLocations,
             'googlePlaceApiKey' => $googlePlaceApiKey,
             'mediaLimits' => MediaSettingsHelper::getFrontendLimits(),
+            'blogMenuItems' => function () use ($request) {
+                if (str_starts_with($request->path(), 'admin')) {
+                    return [];
+                }
+
+                if (! Schema::hasTable('blog_menu_items')) {
+                    return [];
+                }
+
+                return app(BlogService::class)->menuItemsForWeb();
+            },
         ];
     }
 
@@ -271,8 +284,8 @@ class HandleInertiaRequests extends Middleware
                     $uri = $route->uri();
 
                     // Ensure URI starts with / if it doesn't already
-                    if (!str_starts_with($uri, '/')) {
-                        $uri = '/' . $uri;
+                    if (! str_starts_with($uri, '/')) {
+                        $uri = '/'.$uri;
                     }
 
                     // Store route name => URI mapping
@@ -287,7 +300,7 @@ class HandleInertiaRequests extends Middleware
         } catch (\Exception $e) {
             // Log error but continue with empty array
             // Routes will be empty if collection fails, which is better than crashing
-            Log::warning('Failed to get route collection in HandleInertiaRequests: ' . $e->getMessage());
+            Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
         }
 
         return $routes;

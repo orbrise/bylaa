@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\BlogCategory;
+use App\Models\BlogMenuItem;
 use App\Models\BlogPost;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -87,5 +88,24 @@ class BlogService
             ->latest('id')
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * Ordered blog header / strip menu links (from `blog_menu_items`).
+     *
+     * @return array<int, array{id: int, title: string, link: string}>
+     */
+    public function menuItemsForWeb(): array
+    {
+        return BlogMenuItem::query()
+            ->orderedForNav()
+            ->get(['id', 'title', 'link'])
+            ->map(fn (BlogMenuItem $item) => [
+                'id' => $item->id,
+                'title' => $item->title,
+                'link' => $item->link,
+            ])
+            ->values()
+            ->all();
     }
 }

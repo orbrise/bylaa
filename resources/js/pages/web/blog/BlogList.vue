@@ -32,12 +32,6 @@ interface PaginationLink {
     active: boolean;
 }
 
-interface BlogMenuItemRow {
-    id: number;
-    title: string;
-    link: string;
-}
-
 interface Props {
     featuredPosts: BlogPost[];
     posts: {
@@ -51,12 +45,9 @@ interface Props {
         category?: string;
         search?: string;
     };
-    blogMenuItems?: BlogMenuItemRow[];
 }
 
-const props = withDefaults(defineProps<Props>(), {
-    blogMenuItems: () => [],
-});
+const props = defineProps<Props>();
 const { route } = useRoute();
 
 const articlesFoundLabel = computed(() => {
@@ -206,7 +197,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
 
 <template>
     <Head title="Blog" />
-    <WebLayout mainClass="bg-white">
+    <WebLayout mainClass="bg-white" :show-blog-menu="true" :show-navbar="false" :show-search="false" >
         <div class="max-w-8xl mx-auto w-full py-6">
             <section v-if="featuredPosts.length > 0" class="mb-8">
                 <div class="mb-1 flex items-center gap-2">

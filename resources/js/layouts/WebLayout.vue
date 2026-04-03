@@ -35,6 +35,8 @@ const props = withDefaults(defineProps<{
     hideSearchOnMobile?: boolean;
     /** When true, layout is fixed to viewport height - no page scroll (e.g. chat page) */
     constrainViewport?: boolean;
+    /** When true, shows BlogMenu in the desktop web header */
+    showBlogMenu?: boolean;
 }>(), {
     mainClass: ' bgc-white',
     showNavbar: true,
@@ -43,6 +45,7 @@ const props = withDefaults(defineProps<{
     hideMobileHeader: false,
     hideSearchOnMobile: false,
     constrainViewport: false,
+    showBlogMenu: false,
 });
 
 const mainClasses = computed(() => props.mainClass);
@@ -141,6 +144,7 @@ const handleNavigate = (tab: string) => {
             :show-search="showSearch"
             :hide-mobile-header="hideMobileHeader || profilePanelOpen"
             :hide-search-on-mobile="hideSearchOnMobile || profilePanelOpen"
+            :show-blog-menu="showBlogMenu"
         >
             <template #mobile-header>
                 <slot name="mobile-header" />
