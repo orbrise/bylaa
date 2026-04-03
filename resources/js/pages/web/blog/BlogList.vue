@@ -245,9 +245,11 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 slug: currentFeaturedPost.slug,
                             })
                         "
-                        class="grid grid-cols-1 md:grid-cols-12"
+                        class="grid grid-cols-1 md:grid-cols-12 md:h-[320px] lg:h-[310px]"
                     >
-                        <div class="relative md:col-span-5 xl:col-span-4">
+                        <div
+                            class="relative min-h-[200px] overflow-hidden md:col-span-5 xl:col-span-4 md:min-h-0 md:h-full md:max-h-full"
+                        >
                             <img
                                 :src="
                                     currentFeaturedPost.featured_image_url ||
@@ -256,7 +258,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                         '/1000/600'
                                 "
                                 :alt="currentFeaturedPost.title"
-                                class="h-full w-full object-cover md:h-full"
+                                class="h-full w-full object-cover md:absolute md:inset-0 md:h-full md:w-full"
                             />
                             <span
                                 class="bgc-lightest-green pointer-events-none absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center rounded-full px-2.5 py-1 text-xs font-medium text-white"
@@ -267,17 +269,21 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 }}
                             </span>
                         </div>
-                        <div class="flex flex-col gap-2 p-5 md:col-span-7">
+                        <div
+                            class="flex   flex-col gap-2 overflow-hidden p-5 md:col-span-7"
+                        >
                             <h3
-                                class="text-2xlarge text-black-darker line-clamp-1 font-medium"
+                                class="text-2xlarge text-black-darker line-clamp-1 h-[2.3rem] shrink-0 font-medium leading-tight"
                             >
                                 {{ currentFeaturedPost.title }}
                             </h3>
-                            <p class="text-nsmall text-pcity mb-1 line-clamp-4">
+                            <p
+                                class="text-nsmall text-pcity mb-0 h-24 shrink-0 overflow-hidden leading-snug line-clamp-4"
+                            >
                                 {{ currentFeaturedPost.description || '' }}
                             </p>
                             <div
-                                class="mt-2 mb-4 flex flex-wrap items-center gap-6"
+                                class="mt-1 flex h-[4.4rem] shrink-0 flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden"
                             >
                                 <div
                                     class="flex max-w-full min-w-0 items-center gap-3"
@@ -335,7 +341,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 </div>
 
                                 <div
-                                    class="text-gray-dark flex items-center gap-1 text-sm"
+                                    class="text-gray-dark flex items-center gap-1 text-sm  mt-1 md:mt-0  ml-1 md:ml-0"
                                 >
                                     <svg
                                         width="18"
@@ -361,7 +367,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 </div>
                             </div>
                             <p
-                                class="text-light-purple flex items-start gap-2 pt-1 text-sm font-medium"
+                                class="text-light-purple  flex shrink-0 items-center gap-2 mt-4 text-sm font-medium"
                             >
                                 Read Full Article
                                 <span

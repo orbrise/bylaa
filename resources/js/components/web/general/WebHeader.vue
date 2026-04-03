@@ -206,19 +206,26 @@ const selectCountry = (country: string) => {
 
 
                     </Link>
+                    <Link
+                        v-if="props.showBlogMenu"
+                        :href="route('blog.index')"
+                        class=" lg:ml-1 truncate lg:text-normal xxl:text-xlarge font-semibold text-orange transition-colors"
+                    >
+                        Blog
+                    </Link>
                 </div>
                 <div v-if="props.showBlogMenu && blogMenuItems.length > 0" class="flex">
                     <BlogMenu :items="blogMenuItems" />
                 </div>
                 <div class="flex gap-5">
                     <!-- Right Side Actions -->
-                    <div class="flex items-center ">
+                    <div v-if="!props.showBlogMenu" class="flex items-center ">
                         <CartIconLink size="md" />
                         <NotificationBellLink size="md" />
                     </div>
                     <div class="flex items-center gap-5">
                         <!-- User Profile (when logged in) -->
-                        <div v-if="isLoggedIn" class="relative" ref="userMenuRef">
+                        <div v-if="isLoggedIn && !props.showBlogMenu " class="relative" ref="userMenuRef">
                             <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                                 class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium  px-2 py-1">
                                 <span class=" text-nsmall lg:text-normal xxl:text-large hidden  text-gray-700 md:block">{{ userName }}</span>
@@ -235,7 +242,7 @@ const selectCountry = (country: string) => {
                         </div>
 
                         <!-- Login Button (when not logged in) -->
-                        <div v-else class="flex items-center">
+                        <div v-else-if="!props.showBlogMenu" class="flex items-center">
                             <button @click="openLoginModal"
                                 class="flex items-center space-x-2 rounded-md border border-gray-light  px-2 py-1 text-nsmall lg:text-medium xxl:text-large  text-black-dark transition-colors hover:bg-gray-50">
                                 <svg width="15" height="17" viewBox="0 0 17 17" fill="none"
