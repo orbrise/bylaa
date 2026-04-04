@@ -40,7 +40,8 @@ interface PackageAd {
 
 interface PackageGroup {
     key: string;
-    package: { id: number; title: string; slug: string } | null;
+    package: { id: number; title: string; slug: string; ribbon_color?: string | null } | null;
+    ribbon_color?: string | null;
     ads: PackageAd[];
 }
 
@@ -265,8 +266,8 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
                         />
                     </div>
 
-                    <!-- Package ads (Top, Premium, Gallery) - category pages only - Desktop only -->
-                    <PackageAdsSection v-if="category && hasPackageAds && !isMobile" :package-ads="packageAds" :view-type="viewType" class="mb-6" />
+                    <!-- Package ads (Top, Premium, Gallery) - category pages only -->
+                    <PackageAdsSection v-if="category && hasPackageAds" :package-ads="packageAds" :view-type="viewType" class="mb-6" />
 
                     <!-- Post Ad CTA (between package ads and normal ads) - Desktop only -->
                     <PostAdCtaSection v-if="category && !isMobile" :category="category" :category-name="categoryName" :categories="categories" class="mb-6" />

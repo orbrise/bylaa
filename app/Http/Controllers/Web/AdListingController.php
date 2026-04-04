@@ -9,6 +9,7 @@ use App\Models\Package;
 use App\Services\AdService;
 use App\Services\ContentService;
 use App\Services\WishlistService;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -92,11 +93,14 @@ class AdListingController extends Controller
                 $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($slug, $visitorCity, $rotationContext);
                 $packageAds = [
                     'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
-                        return [
-                            'key' => $group['key'],
-                            'package' => $group['package'] ?? null,
-                            'ads' => $this->adService->formatAds($group['ads'] ?? collect([]), false, true),
-                        ];
+                        $meta = is_array($group) ? $group : [];
+
+                        return array_merge(
+                            Arr::except($meta, ['ads']),
+                            [
+                                'ads' => $this->adService->formatAds($meta['ads'] ?? collect([]), false, true),
+                            ]
+                        );
                     })->values()->toArray(),
                 ];
 
@@ -453,11 +457,14 @@ class AdListingController extends Controller
         $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
         $packageAds = [
             'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
-                return [
-                    'key' => $group['key'],
-                    'package' => $group['package'] ?? null,
-                    'ads' => $this->adService->formatAds($group['ads'] ?? collect([]), false, true),
-                ];
+                $meta = is_array($group) ? $group : [];
+
+                return array_merge(
+                    Arr::except($meta, ['ads']),
+                    [
+                        'ads' => $this->adService->formatAds($meta['ads'] ?? collect([]), false, true),
+                    ]
+                );
             })->values()->toArray(),
         ];
 

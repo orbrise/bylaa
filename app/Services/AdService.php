@@ -734,9 +734,18 @@ class AdService
         foreach ($packages as $package) {
             $limit = (int) $package->number_of_item_display;
             $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity, $rotationContext);
+            $ribbonColor = $package->ribbon_color;
             $groups[] = [
                 'key' => $package->slug,
-                'package' => ['id' => $package->id, 'title' => $package->title, 'slug' => $package->slug],
+                /** Top-level copy so Inertia/JSON clients always get color without relying on nested `package` */
+                'ribbon_color' => $ribbonColor,
+                'package' => [
+                    'id' => $package->id,
+                    'title' => $package->title,
+                    'slug' => $package->slug,
+                    'ribbon_color' => $ribbonColor,
+                    'icon' => $package->icon ?? null,
+                ],
                 'ads' => $ads,
             ];
         }
