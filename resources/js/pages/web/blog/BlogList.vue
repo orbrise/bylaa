@@ -245,7 +245,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 slug: currentFeaturedPost.slug,
                             })
                         "
-                        class="grid grid-cols-1 md:grid-cols-12 md:h-[320px] lg:h-[310px]"
+                        class="grid grid-cols-1 md:grid-cols-12 md:h-[280px] lg:h-[310px]"
                     >
                         <div
                             class="relative min-h-[200px] overflow-hidden md:col-span-5 xl:col-span-4 md:min-h-0 md:h-full md:max-h-full"
@@ -270,10 +270,10 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                             </span>
                         </div>
                         <div
-                            class="flex   flex-col gap-2 overflow-hidden p-5 md:col-span-7"
+                            class="flex   flex-col gap-2 overflow-hidden p-2 md:p-3 lg:p-5 md:col-span-7"
                         >
                             <h3
-                                class="text-2xlarge text-black-darker line-clamp-1 h-[2.3rem] shrink-0 font-medium leading-tight"
+                                class=" text-xlarge xxl:text-2xlarge text-black-darker line-clamp-1 h-[1.5rem] lg:h-[2rem] shrink-0 font-medium leading-tight"
                             >
                                 {{ currentFeaturedPost.title }}
                             </h3>
@@ -609,7 +609,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
 
                     <div
                         v-if="posts.links.length > 0"
-                        class="flex justify-center py-10"
+                        class="flex justify-center pt-4 md:py-10"
                     >
                         <nav
                             class="border-gray-normal flex w-full max-w-lg items-stretch overflow-hidden rounded-md border bg-white"

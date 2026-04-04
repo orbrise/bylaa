@@ -17,6 +17,8 @@
         background-color: white !important;
         /* 100vw includes scrollbar gutter; full-bleed header/search uses w-screen and can cause horizontal scroll */
         overflow-x: hidden;
+        /* Avoid layout jump when vertical scrollbar toggles (short vs tall pages / Inertia visits) */
+        scrollbar-gutter: stable;
     }
 
     html.dark,

@@ -63,33 +63,37 @@ const moreItems = computed(() => props.items.slice(primaryVisibleCount.value));
             @mouseenter="showMore = true"
             @mouseleave="showMore = false"
         >
-            <span
-                class="flex cursor-pointer select-none items-center lg:text-normal xxl:text-large  text-black-darker transition-colors hover:text-orange"
-                role="button"
-                tabindex="0"
+            <button
+                type="button"
+                class=" group  flex  gap-1.5  cursor-pointer select-none items-center border-0 bg-transparent p-0 lg:text-normal xxl:text-large text-black-darker transition-colors hover:text-orange"
+                :aria-expanded="showMore"
+                aria-haspopup="true"
+                @click.stop="showMore = !showMore"
                 @keydown.enter.prevent="showMore = !showMore"
                 @keydown.space.prevent="showMore = !showMore"
             >
                 More
                 <svg
-                    class="ml-1 h-6 w-6 transition-transform"
-                    :class="{ 'rotate-180': showMore }"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M7 7l3-3 3 3"
-                    />
-                </svg>
-            </span>
+                :class="{ 'rotate-180': showMore }"
+                class="transition-transform duration-200 group-hover:text-orange"
+    width="16"
+    height="16"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+>
+    <path
+        d="M5 7L10 12L15 7"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    />
+</svg>
+            </button>
             <div
                 v-if="showMore"
-                class="absolute left-0 z-50 mt-2 min-w-[180px] rounded-md border border-gray-200 bg-white py-2 shadow-lg"
+                class="absolute left-0 top-full z-50 min-w-[180px] rounded-md border border-gray-200 bg-white py-2 pt-3 shadow-lg"
             >
                 <a
                     v-for="item in moreItems"

@@ -194,30 +194,36 @@ const selectCountry = (country: string) => {
                 </slot>
             </div>
 
-            <!-- Desktop header (visible on md screens and above) -->
-            <div class="hidden md:flex h-14 items-center justify-between">
-                <!-- Logo Section -->
-                <div class="flex items-center space-x-2">
-                    <Link :href="route('home')" class="flex items-center space-x-2">
-
-                        <!-- Company Logo -->
-                        <img :src="asset('web/images/logo/logo.svg')" alt="Bylaa"
-                            class=" w-auto items-center overflow-visible object-contain" />
-
-
+            <!-- Desktop header: grid keeps logo pinned left regardless of center/right width changes -->
+            <div
+                class="hidden md:grid md:h-14 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-x-3 lg:gap-x-4"
+            >
+                <!-- Logo (column 1 — never shares justify-between slack with the right cluster) -->
+                <div class="flex shrink-0 items-center gap-2 justify-self-start">
+                    <Link :href="route('home')" class="flex shrink-0 items-center gap-2">
+                        <img
+                            :src="asset('web/images/logo/logo.svg')"
+                            alt="Bylaa"
+                            class="max-h-10 w-auto shrink-0 object-contain"
+                        />
                     </Link>
                     <Link
                         v-if="props.showBlogMenu"
                         :href="route('blog.index')"
-                        class=" lg:ml-1 truncate lg:text-normal xxl:text-xlarge font-semibold text-orange transition-colors"
+                        class="truncate font-semibold text-orange transition-colors lg:text-normal xxl:text-xlarge"
                     >
                         Blog
                     </Link>
                 </div>
-                <div v-if="props.showBlogMenu && blogMenuItems.length > 0" class="flex">
-                    <BlogMenu :items="blogMenuItems" />
+                <!-- Center: blog menu only; 1fr column absorbs width so logo/actions stay aligned -->
+                <!-- overflow-visible so BlogMenu "More" dropdown is not clipped -->
+                <div class="flex min-w-0 items-center justify-center overflow-visible px-1">
+                    <BlogMenu
+                        v-if="props.showBlogMenu && blogMenuItems.length > 0"
+                        :items="blogMenuItems"
+                    />
                 </div>
-                <div class="flex gap-5">
+                <div class="flex shrink-0 items-center justify-end gap-5 justify-self-end">
                     <!-- Right Side Actions -->
                     <div v-if="!props.showBlogMenu" class="flex items-center ">
                         <CartIconLink size="md" />
