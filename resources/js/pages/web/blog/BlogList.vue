@@ -245,10 +245,10 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 slug: currentFeaturedPost.slug,
                             })
                         "
-                        class="grid grid-cols-1 md:grid-cols-12 md:h-[280px] lg:h-[310px]"
+                        class="grid grid-cols-1 md:grid-cols-12 md:h-[280px] lg:h-[360px]"
                     >
                         <div
-                            class="relative min-h-[200px] overflow-hidden md:col-span-5 xl:col-span-4 md:min-h-0 md:h-full md:max-h-full"
+                            class="relative min-h-[200px] overflow-hidden md:col-span-5  md:min-h-0 md:h-full md:max-h-full"
                         >
                             <img
                                 :src="
@@ -270,20 +270,20 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                             </span>
                         </div>
                         <div
-                            class="flex   flex-col gap-2 overflow-hidden p-2 md:p-3 lg:p-5 md:col-span-7"
+                            class="flex   flex-col gap-4 overflow-hidden p-2 md:p-3 lg:p-5 md:col-span-7"
                         >
                             <h3
-                                class=" text-xlarge xxl:text-2xlarge text-black-darker line-clamp-1 h-[1.5rem] lg:h-[2rem] shrink-0 font-medium leading-tight"
+                                class="  text-xlarge xxl:text-2xlarge text-black-darker line-clamp-1 h-[1.5rem] lg:h-[2rem] shrink-0 font-medium leading-tight"
                             >
                                 {{ currentFeaturedPost.title }}
                             </h3>
                             <p
-                                class="text-nsmall text-pcity mb-0 h-24 shrink-0 overflow-hidden leading-snug line-clamp-4"
+                                class=" pe-2 text-nsmal text-pcity mb-0 md:h-22 lg:h-34 shrink-0 overflow-hidden leading-snug  md:line-clamp-4 line-clamp-6 "
                             >
                                 {{ currentFeaturedPost.description || '' }}
                             </p>
                             <div
-                                class="mt-1 flex h-[4.4rem] shrink-0 flex-wrap items-center gap-x-6 gap-y-2 overflow-hidden"
+                                class=" flex h-[4.4rem] shrink-0 flex-wrap items-center gap-x-5 lg:gap-x-6 gap-y-2 overflow-hidden"
                             >
                                 <div
                                     class="flex max-w-full min-w-0 items-center gap-3"
@@ -367,7 +367,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 </div>
                             </div>
                             <p
-                                class="text-light-purple  flex shrink-0 items-center gap-2 mt-4 text-sm font-medium"
+                                class="text-light-purple flex shrink-0 items-center gap-2 mt-1 text-nsmall font-medium"
                             >
                                 Read Full Article
                                 <span
@@ -388,7 +388,7 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                         </div>
                     </Link>
 
-                    <button
+                    <!-- <button
                         v-if="featuredPosts.length > 1"
                         type="button"
                         class="absolute top-1/2 left-3 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white lg:flex"
@@ -434,26 +434,30 @@ const featuredReadTimeLabel = (post: BlogPost): string => {
                                 fill="#434343"
                             />
                         </svg>
-                    </button>
-                </div>
+                    </button> -->
 
                 <div
                     v-if="featuredPosts.length > 1"
-                    class="mt-3 flex items-center justify-center gap-2"
+                    class="pointer-events-auto absolute top-1/2 right-2 z-20 flex -translate-y-1/2 flex-col items-center gap-2.5 md:right-2"
+                    role="tablist"
+                    aria-label="Featured articles"
                 >
                     <button
                         v-for="(post, index) in featuredPosts"
                         :key="post.id"
                         type="button"
-                        class="h-2.5 w-2.5 rounded-full transition"
+                        class="h-2.5 w-2.5 shrink-0 rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2"
                         :class="
                             featuredIndex === index
                                 ? 'bgc-orange h-3.5 w-3.5'
                                 : 'bg-gray-300 hover:bg-gray-400'
                         "
                         :aria-label="`Go to slide ${index + 1}`"
-                        @click="goToFeatured(index)"
+                        :aria-selected="featuredIndex === index"
+                        role="tab"
+                        @click.stop="goToFeatured(index)"
                     />
+                </div>
                 </div>
             </section>
 
