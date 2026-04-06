@@ -26,6 +26,8 @@ let removeStartListener: (() => void) | null = null;
 let removeFinishListener: (() => void) | null = null;
 
 onMounted(() => {
+    document.body.classList.add('admin-sw-fullscreen-modal')
+
     // Global Loader Events
     removeStartListener = router.on('start', () => {
         isLoading.value = true;
@@ -37,6 +39,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    document.body.classList.remove('admin-sw-fullscreen-modal')
+
     if (removeStartListener) removeStartListener();
     if (removeFinishListener) removeFinishListener();
 });
