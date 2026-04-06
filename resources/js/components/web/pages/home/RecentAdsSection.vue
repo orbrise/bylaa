@@ -138,8 +138,8 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
   display: block;
 }
 
+/* Outline-friendly: do not force fill (filled look); inherit stroke color from iconColor */
 .recent-icon-html :deep(svg *) {
-  fill: currentColor !important;
-  stroke: currentColor !important;
+  stroke: currentColor;
 }
 </style>
