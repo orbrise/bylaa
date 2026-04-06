@@ -11,8 +11,25 @@ class MediaSettingsHelper
         'categories' => ['size_mb' => 10, 'max_width' => 1024, 'max_height' => 900, 'target_kb' => 500],
     ];
 
+    /** Ad image role limits inherit from ads when their own setting is unset or zero. */
+    private const AD_IMAGE_ROLE_TYPES = ['ads_main', 'ads_thumb', 'ads_detail'];
+
+    private static function isAdImageRoleType(string $type): bool
+    {
+        return in_array($type, self::AD_IMAGE_ROLE_TYPES, true);
+    }
+
     public static function getMaxSizeMb(string $type): int
     {
+        if (self::isAdImageRoleType($type)) {
+            $value = (int) SettingsHelper::get("image_max_size_mb_{$type}", 0);
+            if ($value > 0) {
+                return max(1, $value);
+            }
+
+            return self::getMaxSizeMb('ads');
+        }
+
         $default = self::DEFAULTS[$type]['size_mb'] ?? self::DEFAULTS['general']['size_mb'];
         $value = (int) SettingsHelper::get("image_max_size_mb_{$type}", 0);
         if ($value <= 0) {
@@ -29,6 +46,15 @@ class MediaSettingsHelper
 
     public static function getMaxWidth(string $type): int
     {
+        if (self::isAdImageRoleType($type)) {
+            $value = (int) SettingsHelper::get("image_max_width_{$type}", 0);
+            if ($value > 0) {
+                return max(1, $value);
+            }
+
+            return self::getMaxWidth('ads');
+        }
+
         $default = self::DEFAULTS[$type]['max_width'] ?? self::DEFAULTS['general']['max_width'];
         $value = (int) SettingsHelper::get("image_max_width_{$type}", 0);
         if ($value <= 0) {
@@ -40,6 +66,15 @@ class MediaSettingsHelper
 
     public static function getMaxHeight(string $type): int
     {
+        if (self::isAdImageRoleType($type)) {
+            $value = (int) SettingsHelper::get("image_max_height_{$type}", 0);
+            if ($value > 0) {
+                return max(1, $value);
+            }
+
+            return self::getMaxHeight('ads');
+        }
+
         $default = self::DEFAULTS[$type]['max_height'] ?? self::DEFAULTS['general']['max_height'];
         $value = (int) SettingsHelper::get("image_max_height_{$type}", 0);
         if ($value <= 0) {
@@ -56,7 +91,7 @@ class MediaSettingsHelper
 
     public static function getFrontendLimits(): array
     {
-        $types = ['general', 'ads', 'profiles', 'categories'];
+        $types = ['general', 'ads', 'ads_main', 'ads_thumb', 'ads_detail', 'profiles', 'categories'];
         $limits = [];
         foreach ($types as $type) {
             $limits[$type] = [
@@ -73,6 +108,15 @@ class MediaSettingsHelper
 
     public static function getTargetMaxKb(string $type): ?int
     {
+        if (self::isAdImageRoleType($type)) {
+            $value = (int) SettingsHelper::get("image_target_max_kb_{$type}", 0);
+            if ($value > 0) {
+                return $value;
+            }
+
+            return self::getTargetMaxKb('ads');
+        }
+
         $default = self::DEFAULTS[$type]['target_kb'] ?? self::DEFAULTS['general']['target_kb'];
         $value = (int) SettingsHelper::get("image_target_max_kb_{$type}", 0);
         if ($value <= 0) {
@@ -96,6 +140,10 @@ class MediaSettingsHelper
      */
     public static function getAllowedMimesList(string $type): array
     {
+        if (self::isAdImageRoleType($type)) {
+            return self::getAllowedMimesList('ads');
+        }
+
         $keys = [
             'general' => 'image_allowed_mimes_general',
             'ads' => 'image_allowed_mimes_ads',

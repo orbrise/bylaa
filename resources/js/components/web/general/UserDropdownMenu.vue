@@ -1,6 +1,6 @@
 <template>
     <div v-if="isOpen"
-        class="absolute right-0 z-[1000] mt-1 max-h-[90vh] w-64 overflow-hidden overflow-y-auto rounded-lg bg-white"
+        class="absolute right-0 z-[1000000] mt-1 max-h-[90vh] w-64 overflow-hidden overflow-y-auto rounded-lg bg-white"
         style="box-shadow: 0px 2px 19.7px 0px #445F7740;">
         <!-- User Info -->
         <div class="px-3 py-3">
@@ -145,7 +145,7 @@
                     <span>Following</span>
                 </Link>
             </div>
-           
+
             <div class="text-black-light hover:text-orange">
                 <Link :href="route('my-account.notifications')" @click="closeMenu"
                     class="flex items-center space-x-3 px-4.5 py-2 text-nsmall xxl:text-nlarge transition-colors">

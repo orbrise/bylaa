@@ -196,7 +196,6 @@ Route::middleware(['auth'])->group(function () {
 
 // Listing filters page (mobile full-screen) - must be before catch-all {slug}
 Route::get('/listing/filters', [AdListingController::class, 'filtersPage'])->name('listing.filters');
-
 // Category + location: app_url/{categorySlug}/{locationSlug} (any level for each). Before single {slug}.
 Route::get('/{categorySlug}/{locationSlug}', [AdListingController::class, 'categoryWithLocation'])
     ->name('listing.category-location')

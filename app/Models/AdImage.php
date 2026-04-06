@@ -43,17 +43,12 @@ class AdImage extends Model
      */
     public function getImageUrlAttribute($value)
     {
-        $path = $this->attributes['image_path'] ?? null;
-        if ($path && $path !== 'pending' && ! str_starts_with($path, 'http')) {
-            return '/storage/'.ltrim(str_replace('\\', '/', $path), '/');
-        }
-
         if ($value) {
             return $value;
         }
 
-        if ($path) {
-            return \Illuminate\Support\Facades\Storage::url($path);
+        if ($this->image_path) {
+            return \Illuminate\Support\Facades\Storage::url($this->image_path);
         }
 
         return null;

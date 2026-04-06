@@ -14,7 +14,7 @@
         <div class="mt-6 flex justify-center">
             <Link
                 :href="route('post')"
-                class="inline-flex items-center gap-2 rounded-md bgc-orange px-5 py-2 text-normal text-white  transition-opacity hover:opacity-95"
+                class="inline-flex items-center gap-2 rounded-md bgc-blue px-5 py-2 text-normal text-white  transition-opacity hover:opacity-95"
             >
                 <span
                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white"

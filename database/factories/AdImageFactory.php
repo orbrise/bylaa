@@ -45,14 +45,10 @@ class AdImageFactory extends Factory
 
             $file = UploadedFile::fake()->image(Str::uuid().'-'.Str::random(8).'.jpg', 640, 480);
             $path = $file->store('ads/'.$image->ad_id, 'public');
-            $path = str_replace('\\', '/', $path);
-
-            // Root-relative URL so images work regardless of APP_URL / vhost (symlink public/storage required).
-            $publicUrl = '/storage/'.$path;
 
             $image->forceFill([
                 'image_path' => $path,
-                'image_url' => $publicUrl,
+                'image_url' => Storage::url($path),
                 'file_size' => (int) Storage::disk('public')->size($path),
                 'mime_type' => 'image/jpeg',
                 'alt_text' => $image->ad?->title,

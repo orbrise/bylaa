@@ -195,17 +195,11 @@ class AdService
         }
 
         return $images->map(function ($image) {
-            $path = $image->image_path;
-            if ($path && $path !== 'pending' && ! str_starts_with($path, 'http')) {
-                $imageUrl = '/storage/'.ltrim(str_replace('\\', '/', $path), '/');
-            } else {
-                $imageUrl = $image->getAttributes()['image_url'] ?? null;
-                if (! $imageUrl && $path && $path !== 'pending') {
-                    $imageUrl = Storage::url($path);
-                }
+            $imageUrl = $image->image_url;
+            if (! $imageUrl && $image->image_path) {
+                $imageUrl = Storage::url($image->image_path);
             }
-            // Ensure relative app URLs start with /
-            if ($imageUrl && ! str_starts_with($imageUrl, '/') && ! str_starts_with($imageUrl, 'http')) {
+            if ($imageUrl && ! str_starts_with($imageUrl, '/')) {
                 $imageUrl = '/'.$imageUrl;
             }
             return [
@@ -739,9 +733,18 @@ class AdService
         foreach ($packages as $package) {
             $limit = (int) $package->number_of_item_display;
             $ads = $this->loadAdsByPackageForCategory($categoryIds, $package->id, $limit, $visitorCity, $rotationContext);
+            $ribbonColor = $package->ribbon_color;
             $groups[] = [
                 'key' => $package->slug,
-                'package' => ['id' => $package->id, 'title' => $package->title, 'slug' => $package->slug],
+                /** Top-level copy so Inertia/JSON clients always get color without relying on nested `package` */
+                'ribbon_color' => $ribbonColor,
+                'package' => [
+                    'id' => $package->id,
+                    'title' => $package->title,
+                    'slug' => $package->slug,
+                    'ribbon_color' => $ribbonColor,
+                    'icon' => $package->icon ?? null,
+                ],
                 'ads' => $ads,
             ];
         }

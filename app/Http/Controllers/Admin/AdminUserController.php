@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
+use App\Models\PermissionModuleOrder;
 use App\Models\Role;
+use Database\Seeders\PermissionModuleOrderSeeder;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -312,30 +314,14 @@ class AdminUserController extends Controller
 
     private function getPermissionModules()
     {
-        $moduleOrder = [
-            'dashboard',
-            'users',
-            'customers',
-            'wallets',
-            'orders',
-            'categories',
-            'custom-fields',
-            'ads',
-            'packages',
-            'pages',
-            'blogs',
-            'content',
-            'notifications',
-            'subscriptions',
-            'admin-users',
-            'roles',
-            'locations',
-            'contact-submissions',
-            'redirect-links',
-            'blacklists',
-            'car-models',
-            'settings',
-        ];
+        $moduleOrder = PermissionModuleOrder::query()
+            ->orderBy('sort_order')
+            ->pluck('module_key')
+            ->all();
+
+        if ($moduleOrder === []) {
+            $moduleOrder = PermissionModuleOrderSeeder::orderedModuleKeys();
+        }
 
         return Permission::query()
             ->orderBy('group')
