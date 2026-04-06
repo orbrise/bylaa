@@ -81,17 +81,28 @@ const currentUserAvatar = computed(() => {
 const EMOJIS = ['😀', '😃', '😄', '😁', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😍', '🥰', '😘', '👍', '👋', '❤️', '🔥', '✨', '🎉'];
 const chatLocked = computed(() => props.isReadOnly === true);
 
+/** Scroll message list to latest; double rAF after nextTick so layout/images settle. */
 function scrollToBottom() {
     nextTick(() => {
-        const el = messagesScrollRef.value;
-        if (el) {
-            el.scrollTop = el.scrollHeight;
-        }
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                const container = messagesScrollRef.value;
+                if (!container) return;
+                const anchor = messagesEndRef.value;
+                anchor?.scrollIntoView({ block: 'end', behavior: 'auto', inline: 'nearest' });
+                container.scrollTop = container.scrollHeight;
+            });
+        });
     });
 }
 
-watch(() => props.messages.length, () => scrollToBottom(), { flush: 'post' });
-watch(() => props.conversationId, () => scrollToBottom(), { immediate: true });
+watch(() => props.messages, () => scrollToBottom(), { deep: true, flush: 'post' });
+watch(() => props.conversationId, () => scrollToBottom(), { immediate: true, flush: 'post' });
+watch(
+    () => [props.uploadingMedia, props.uploadingMediaPreviews?.length ?? 0] as const,
+    () => scrollToBottom(),
+    { flush: 'post' },
+);
 
 function formatTime(iso: string) {
     try {
@@ -192,6 +203,7 @@ function handleClickOutside(e: MouseEvent) {
 
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
+    scrollToBottom();
 });
 
 onUnmounted(() => {
@@ -308,7 +320,7 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  -mx-2 px-1.5 flex items-center gap-2 border-t md:border-t-0 border-gray-light  fixed bottom-14 left-0 right-0 bg-white ">
+        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  -mx-2 px-2 flex items-center gap-2 border-t md:border-t-0 border-gray-light  sticky bottom-0 left-0 right-0 bg-white ">
             <!-- Mobile: dropdown button with Send one-time image + Attach image -->
             <div v-if="isMobile" ref="mobileDropdownRef" class="relative border border-gray-normal bgc-lighter-gray rounded-full transition-colors">
                 <button type="button" class="p-2 shrink-0 rounded-lg transition-colors flex items-center gap-0.5" :class="showMobileDropdown ? 'text-[#237CCA] bg-gray-50' : 'text-gray-500 '" title="More options" @click.stop="showMobileDropdown = !showMobileDropdown">

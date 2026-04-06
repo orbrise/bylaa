@@ -923,7 +923,7 @@ loadConversations();
                     </template>
                 </div>
                 <!-- Bottom Navigation Tabs (all 6 - extra for later use) -->
-                <div class="border-t border-gray-100 p-2 flex items-center justify-between flex-shrink-0 overflow-x-auto fixed bottom-14 left-0 right-0 bg-white ">
+                <div class="border-t border-gray-100 p-2 flex items-center justify-between flex-shrink-0 overflow-x-auto sticky bottom-0 left-0 right-0 bg-white ">
                     <template v-for="(tab, index) in tabs" :key="tab.id">
                         <button type="button" @click="activeTab = tab.id"
                             class="p-2 rounded-lg transition-colors relative shrink-0"
