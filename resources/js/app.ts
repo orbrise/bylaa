@@ -54,10 +54,12 @@ createInertiaApp({
 
         return app;
     },
-    // progress: {
-    //     color: '#4B5563',
-    // },
-    progress: false,
+    progress: {
+        color: '#323232',
+        delay: 250,
+        includeCSS: true,
+        showSpinner: false,
+    },
 });
 
 // Force light mode for ALL pages (dark mode permanently disabled)

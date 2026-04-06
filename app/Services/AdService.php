@@ -195,13 +195,18 @@ class AdService
         }
 
         return $images->map(function ($image) {
-            $imageUrl = $image->image_url;
-            if (!$imageUrl && $image->image_path) {
-                $imageUrl = Storage::url($image->image_path);
+            $path = $image->image_path;
+            if ($path && $path !== 'pending' && ! str_starts_with($path, 'http')) {
+                $imageUrl = '/storage/'.ltrim(str_replace('\\', '/', $path), '/');
+            } else {
+                $imageUrl = $image->getAttributes()['image_url'] ?? null;
+                if (! $imageUrl && $path && $path !== 'pending') {
+                    $imageUrl = Storage::url($path);
+                }
             }
-            // Ensure URL starts with / for proper routing
-            if ($imageUrl && !str_starts_with($imageUrl, '/')) {
-                $imageUrl = '/' . $imageUrl;
+            // Ensure relative app URLs start with /
+            if ($imageUrl && ! str_starts_with($imageUrl, '/') && ! str_starts_with($imageUrl, 'http')) {
+                $imageUrl = '/'.$imageUrl;
             }
             return [
                 'id' => $image->id,

@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AdImage extends Model
 {
+    /** @use HasFactory<\Database\Factories\AdImageFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'ad_id',
         'image_path',
@@ -39,12 +43,17 @@ class AdImage extends Model
      */
     public function getImageUrlAttribute($value)
     {
+        $path = $this->attributes['image_path'] ?? null;
+        if ($path && $path !== 'pending' && ! str_starts_with($path, 'http')) {
+            return '/storage/'.ltrim(str_replace('\\', '/', $path), '/');
+        }
+
         if ($value) {
             return $value;
         }
 
-        if ($this->image_path) {
-            return \Illuminate\Support\Facades\Storage::url($this->image_path);
+        if ($path) {
+            return \Illuminate\Support\Facades\Storage::url($path);
         }
 
         return null;
