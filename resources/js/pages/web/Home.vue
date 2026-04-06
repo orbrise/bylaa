@@ -96,7 +96,9 @@ async function saveVisitorLocationAndReload(payload: {
         },
         body: JSON.stringify(payload),
     });
-    if (res.ok) router.reload();
+    if (res.ok) {
+        router.reload({ preserveScroll: true });
+    }
 }
 
 onMounted(async () => {

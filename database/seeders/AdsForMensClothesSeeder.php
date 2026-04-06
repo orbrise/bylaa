@@ -5,10 +5,11 @@ namespace Database\Seeders;
 use App\Models\Ad;
 use App\Models\Category;
 use App\Models\Country;
-use App\Models\State;
 use App\Models\Package;
+use App\Models\State;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class AdsForMensClothesSeeder extends Seeder
@@ -17,6 +18,8 @@ class AdsForMensClothesSeeder extends Seeder
      * Seed 50 ads in For Sale > Fashion & Beauty > Men's Clothes category:
      * - 20 ads with packages (top, premium, gallery, spotlight)
      * - 30 normal ads without package
+     * Each ad is created with Ad::factory()->withImages(3) (three stored placeholder images).
+     * Titles: batch tag + unique faker headline + garment hint (each ad differs). Descriptions use faker paragraphs.
      * Ads are placed under Pakistan > Punjab > Lahore city areas.
      */
     public function run(): void
@@ -26,27 +29,31 @@ class AdsForMensClothesSeeder extends Seeder
             ->whereHas('parent', fn ($q) => $q->where('name', 'Fashion & Beauty'))
             ->first();
 
-        if (!$category) {
+        if (! $category) {
             $this->command->warn("Category 'Men's Clothes' under Fashion & Beauty not found. Run CategorySeeder first.");
+
             return;
         }
 
         $user = User::first();
-        if (!$user) {
+        if (! $user) {
             $this->command->warn('No user found. Run User factory or seed users first.');
+
             return;
         }
 
         // Pakistan > Punjab > Lahore
         $country = Country::where('iso_code', 'PK')->first();
-        if (!$country) {
+        if (! $country) {
             $this->command->warn('Pakistan not found. Run CountrySeeder first.');
+
             return;
         }
 
         $state = State::where('country_id', $country->id)->where('iso_code', 'PB')->first();
-        if (!$state) {
+        if (! $state) {
             $this->command->warn('Punjab state not found. Run StateSeeder first.');
+
             return;
         }
 
@@ -69,8 +76,9 @@ class AdsForMensClothesSeeder extends Seeder
         $galleryPackage = Package::where('slug', 'gallery-ad')->where('status', 1)->first();
         $spotlightPackage = Package::where('type', 0)->where('is_spotlight', true)->where('status', 1)->orderBy('sort_order')->first();
 
-        if (!$topPackage || !$premiumPackage || !$galleryPackage || !$spotlightPackage) {
+        if (! $topPackage || ! $premiumPackage || ! $galleryPackage || ! $spotlightPackage) {
             $this->command->warn('Required packages not found. Run PackageSeeder first.');
+
             return;
         }
 
@@ -85,8 +93,9 @@ class AdsForMensClothesSeeder extends Seeder
         $galleryOption = $getOption($galleryPackage);
         $spotlightOption = $getOption($spotlightPackage);
 
-        if (!$topOption || !$premiumOption || !$galleryOption || !$spotlightOption) {
+        if (! $topOption || ! $premiumOption || ! $galleryOption || ! $spotlightOption) {
             $this->command->warn('Package options not found. Run PackageSeeder first.');
+
             return;
         }
 
@@ -97,53 +106,38 @@ class AdsForMensClothesSeeder extends Seeder
             ['package' => $spotlightPackage, 'option' => $spotlightOption, 'type' => 'simple'],
         ];
 
-        $titles = [
-            "Classic White Cotton Shirt - Size M",
-            "Slim Fit Chinos - Navy Blue",
-            "Leather Belt - Brown",
-            "Denim Jacket - Light Wash",
-            "Polo T-Shirt - Black",
-            "Formal Trousers - Grey",
-            "Casual Sneakers - White",
-            "Winter Wool Sweater - Charcoal",
-            "Sports Jacket - Dark Blue",
-            "Summer Shorts - Beige",
-            "Tailored Waistcoat - Charcoal",
-            "Textured Knit Polo - Sand",
-            "Everyday Crew Tee - Black",
-            "Relaxed Fit Denim - Indigo",
-            "Plaid Flannel Overshirt - Olive",
-            "Lightweight Bomber - Navy",
-            "Classic Hoodie - Heather",
-            "Smart Casual Loafers - Brown",
-            "Biker Jacket - Black",
-            "Athletic Joggers - Slate",
-        ];
+        $runTag = now()->format('Ymd-His').'-'.Str::lower(Str::random(4));
+
+        if (! File::exists(public_path('storage'))) {
+            $this->command->warn('Missing public/storage link — images will 404 until you run: php artisan storage:link');
+        }
 
         $created = 0;
         for ($i = 0; $i < 20; $i++) {
             $config = $packagesConfig[$i % 4];
-            $title = $titles[$i];
-            $slug = Str::slug($title) . '-' . Str::random(6);
+            $title = $this->uniqueMenswearTitle($runTag, $i + 1, true);
+            $slug = Str::slug($title).'-'.Str::random(8);
 
             $area = $lahoreAreas[$i % count($lahoreAreas)];
-            $ad = Ad::create([
-                'user_id' => $user->id,
-                'category_id' => $category->id,
-                'title' => $title,
-                'slug' => $slug,
-                'description' => "Quality men's clothing item in great condition. " . $title,
-                'price' => rand(50, 500),
-                'condition' => ['new', 'used', 'used'][$i % 3],
-                'phone_number' => '+923001234567',
-                'address' => $area . ', Lahore',
-                'city' => 'Lahore',
-                'country_id' => $country->id,
-                'state_id' => $state->id,
-                'status' => 'active',
-                'views' => rand(10, 200),
-                'featured' => false,
-            ]);
+            $ad = Ad::factory()
+                ->withImages(3)
+                ->create([
+                    'user_id' => $user->id,
+                    'category_id' => $category->id,
+                    'title' => $title,
+                    'slug' => $slug,
+                    'description' => fake()->paragraphs(rand(2, 4), true),
+                    'price' => rand(50, 500),
+                    'condition' => ['new', 'used', 'used'][$i % 3],
+                    'phone_number' => '+923001234567',
+                    'address' => $area.', Lahore',
+                    'city' => 'Lahore',
+                    'country_id' => $country->id,
+                    'state_id' => $state->id,
+                    'status' => 'active',
+                    'views' => rand(10, 200),
+                    'featured' => false,
+                ]);
 
             $opt = $config['option'];
             $startsAt = now();
@@ -164,44 +158,52 @@ class AdsForMensClothesSeeder extends Seeder
         }
 
         // Seed 30 normal ads (no package) in same category
-        $normalTitles = [
-            'Oxford Shirt - Light Blue', 'V-Neck T-Shirt - White', 'Cargo Pants - Khaki',
-            'Blazer - Navy', 'Hoodie - Grey', 'Track Pants - Black', 'Dress Shoes - Brown',
-            'Leather Wallet', 'Sunglasses - Aviator', 'Baseball Cap - Navy',
-            'Linen Shirt - Beige', 'Corduroy Jacket - Green', 'Swim Shorts - Blue',
-            'Cardigan - Charcoal', 'Joggers - Dark Grey', 'Chelsea Boots - Tan',
-            'Watch Strap - Leather', 'Scarf - Checkered', 'Belt - Black',
-            'Button-Down Shirt - Pink', 'Henley - Burgundy', 'Chinos - Olive',
-            'Windbreaker - Red', 'Sweatpants - Heather', 'Loafers - Black',
-            'Backpack - Canvas', 'Beanie - Grey', 'Gloves - Leather',
-            'Zip Hoodie - Olive', 'Flannel Shirt - Plaid',
-        ];
-
         for ($i = 0; $i < 30; $i++) {
-            $title = $normalTitles[$i % count($normalTitles)] . ' #' . ($i + 1);
-            $slug = Str::slug($title) . '-' . Str::random(6);
+            $title = $this->uniqueMenswearTitle($runTag, $i + 21, false);
+            $slug = Str::slug($title).'-'.Str::random(8);
             $area = $lahoreAreas[$i % count($lahoreAreas)];
 
-            Ad::create([
-                'user_id' => $user->id,
-                'category_id' => $category->id,
-                'title' => $title,
-                'slug' => $slug,
-                'description' => "Quality men's clothing item in great condition. " . $title,
-                'price' => rand(50, 500),
-                'condition' => ['new', 'used', 'used'][$i % 3],
-                'phone_number' => '+923001234567',
-                'address' => $area . ', Lahore',
-                'city' => 'Lahore',
-                'country_id' => $country->id,
-                'state_id' => $state->id,
-                'status' => 'active',
-                'views' => rand(10, 200),
-                'featured' => false,
-            ]);
+            Ad::factory()
+                ->withImages(3)
+                ->create([
+                    'user_id' => $user->id,
+                    'category_id' => $category->id,
+                    'title' => $title,
+                    'slug' => $slug,
+                    'description' => fake()->paragraphs(rand(2, 4), true),
+                    'price' => rand(50, 500),
+                    'condition' => ['new', 'used', 'used'][$i % 3],
+                    'phone_number' => '+923001234567',
+                    'address' => $area.', Lahore',
+                    'city' => 'Lahore',
+                    'country_id' => $country->id,
+                    'state_id' => $state->id,
+                    'status' => 'active',
+                    'views' => rand(10, 200),
+                    'featured' => false,
+                ]);
             $created++;
         }
 
-        $this->command->info("Created {$created} ads in Men's Clothes (20 with packages + 30 normal) under Pakistan > Punjab > Lahore.");
+        $this->command->info("Created {$created} ads in Men's Clothes (batch {$runTag}: 20 with packages + 30 normal) under Pakistan > Punjab > Lahore.");
+    }
+
+    /**
+     * Build a distinct title per ad (faker + batch tag + index).
+     */
+    private function uniqueMenswearTitle(string $runTag, int $index, bool $withPackageHint): string
+    {
+        $headline = Str::title(fake()->words(rand(4, 8), true));
+        $piece = fake()->randomElement([
+            'cotton shirt', 'slim chinos', 'leather belt', 'denim jacket', 'polo tee', 'formal trousers',
+            'sneakers', 'wool sweater', 'sports jacket', 'summer shorts', 'waistcoat', 'knit polo',
+            'crew neck tee', 'relaxed jeans', 'flannel overshirt', 'bomber jacket', 'hoodie', 'loafers',
+            'biker jacket', 'joggers', 'oxford shirt', 'blazer', 'cardigan', 'chelsea boots', 'henley',
+            'windbreaker', 'linen shirt', 'baseball cap', 'backpack', 'beanie', 'swim shorts',
+        ]);
+
+        $suffix = $withPackageHint ? ' · boosted' : '';
+
+        return "[{$runTag}] {$headline} — men's {$piece} · #{$index}{$suffix}";
     }
 }

@@ -196,12 +196,11 @@ class AdService
 
         return $images->map(function ($image) {
             $imageUrl = $image->image_url;
-            if (!$imageUrl && $image->image_path) {
+            if (! $imageUrl && $image->image_path) {
                 $imageUrl = Storage::url($image->image_path);
             }
-            // Ensure URL starts with / for proper routing
-            if ($imageUrl && !str_starts_with($imageUrl, '/')) {
-                $imageUrl = '/' . $imageUrl;
+            if ($imageUrl && ! str_starts_with($imageUrl, '/')) {
+                $imageUrl = '/'.$imageUrl;
             }
             return [
                 'id' => $image->id,

@@ -9,6 +9,7 @@ import PageLoader from '@/components/web/general/PageLoader.vue';
 import Profile from '@/pages/web/accounts/Profile.vue';
 import { useRoute } from '@/composables/useRoute';
 import { useNotificationBroadcast } from '@/composables/useNotificationBroadcast';
+import { useInertiaNavigationLoading } from '@/composables/useInertiaNavigationLoading';
 
 const page = usePage();
 
@@ -24,7 +25,7 @@ provide('profilePanelOpen', profilePanelOpen);
 useNotificationBroadcast();
 const { route } = useRoute();
 const showBanner = ref(true);
-const isLoading = ref(false);
+const { isLoading } = useInertiaNavigationLoading();
 
 const props = withDefaults(defineProps<{
     mainClass?: string;
@@ -60,25 +61,7 @@ const mainElementClasses = computed(() => {
 // Force light mode for website
 let darkModeObserver: MutationObserver | null = null;
 let darkModeInterval: number | null = null;
-let removeInertiaLoadingListeners: Array<() => void> = [];
-
 onMounted(() => {
-    /** Hide overlay whenever a visit ends — `finish` alone misses cancel / error / invalid / exception, leaving a stuck spinner. */
-    const endLoading = () => {
-        isLoading.value = false;
-    };
-
-    removeInertiaLoadingListeners = [
-        router.on('start', () => {
-            isLoading.value = true;
-        }),
-        router.on('finish', endLoading),
-        router.on('cancel', endLoading),
-        router.on('error', endLoading),
-        router.on('invalid', endLoading),
-        router.on('exception', endLoading),
-    ];
-
     // Remove dark class immediately
     const preventDarkMode = () => {
         if (document.documentElement.classList.contains('dark')) {
@@ -103,9 +86,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-    removeInertiaLoadingListeners.forEach((off) => off());
-    removeInertiaLoadingListeners = [];
-
     if (darkModeObserver) {
         darkModeObserver.disconnect();
         darkModeObserver = null;
@@ -134,11 +114,6 @@ const handleNavigate = (tab: string) => {
 
 <template>
     <div class="container mx-auto flex flex-col bg-white" :class="constrainViewport ? 'h-screen min-h-0 overflow-hidden' : 'min-h-screen'">
-        <!-- Global Page Loader Overlay -->
-        <div v-if="isLoading" class="fixed inset-0 z-[9999] flex items-center justify-center bg-white/80">
-            <PageLoader />
-        </div>
-
         <WebHeader
             :show-navbar="showNavbar"
             :show-search="showSearch"
@@ -159,9 +134,18 @@ const handleNavigate = (tab: string) => {
         </div>
 
         <div
-            class="flex-1 flex min-h-0"
+            class="relative flex-1 flex min-h-0"
             :class="constrainViewport ? 'overflow-hidden' : 'overflow-y-auto'"
         >
+            <!-- Inertia visit: loading only over main scroll area (header/footer stay visible) -->
+            <div
+                v-if="isLoading"
+                class="absolute inset-0 z-50 flex items-center justify-center bg-white/75 backdrop-blur-[1px]"
+                aria-busy="true"
+                aria-live="polite"
+            >
+                <PageLoader />
+            </div>
             <main
                 :class="[
                     mainElementClasses,

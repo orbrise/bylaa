@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use App\Models\CustomField;
-use App\Models\Package;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ad extends Model
 {
+    /** @use HasFactory<\Database\Factories\AdFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'user_id',
         'category_id',
@@ -121,6 +123,7 @@ class Ad extends Model
 
     /**
      * Get all custom attributes for the ad (deprecated - use customFields).
+     *
      * @deprecated Use customFields() instead
      */
     public function attributes(): HasMany
@@ -145,9 +148,8 @@ class Ad extends Model
     /**
      * Set or update a custom field value by custom field slug.
      *
-     * @param string $slug Custom field slug
-     * @param mixed $value The value to set
-     * @return AdCustomField
+     * @param  string  $slug  Custom field slug
+     * @param  mixed  $value  The value to set
      */
     public function setAttributeValue(string $slug, mixed $value): AdCustomField
     {
@@ -163,7 +165,7 @@ class Ad extends Model
             ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$this->category_id])
             ->first();
 
-        if (!$customField) {
+        if (! $customField) {
             throw new \Illuminate\Database\Eloquent\ModelNotFoundException(
                 "CustomField with slug '{$slug}' not found for category ID {$this->category_id}"
             );
@@ -191,8 +193,7 @@ class Ad extends Model
     /**
      * Set multiple attribute values at once.
      *
-     * @param array $attributes Array of [slug => value] pairs
-     * @return void
+     * @param  array  $attributes  Array of [slug => value] pairs
      */
     public function setAttributeValues(array $attributes): void
     {
@@ -203,8 +204,6 @@ class Ad extends Model
 
     /**
      * Get all custom field values as key-value pairs (slug => value).
-     *
-     * @return array
      */
     public function getAttributeValues(): array
     {
@@ -239,9 +238,10 @@ class Ad extends Model
      */
     public function isWishlistedBy(?int $userId): bool
     {
-        if (!$userId) {
+        if (! $userId) {
             return false;
         }
+
         return $this->wishlistedBy()->where('user_id', $userId)->exists();
     }
 
