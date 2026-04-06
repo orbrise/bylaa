@@ -20,7 +20,7 @@ import { asset } from '@/lib/utils';
 
         <Link
             href="/blog"
-            class=" flex mx-auto justify-center rounded-lg bgc-blue px-6 py-2 text-small xxl:text-normal font-medium text-white transition hover:bg-blue-800"
+            class=" flex mx-auto justify-center rounded-lg bgc-blue px-6 py-2 text-small xxl:text-normal font-medium text-white transition hover:opacity-90"
         >
             Visit Blog
         </Link>
