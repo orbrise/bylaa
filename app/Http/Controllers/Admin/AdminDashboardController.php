@@ -4,10 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ad;
-use App\Models\Admin;
 use App\Models\Order;
-use App\Models\Permission;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -25,17 +22,25 @@ class AdminDashboardController extends Controller
         try {
             $admin = Auth::guard('admin')->user();
             $stats = [
-                'totalAdmins' => Admin::count(),
-                'activeAdmins' => Admin::where('is_active', true)->count(),
-                'totalRoles' => Role::count(),
-                'activeRoles' => Role::where('is_active', true)->count(),
-                'totalPermissions' => Permission::count(),
+                'totalCustomers' => 0,
+                'totalAds' => 0,
+                'totalOrders' => 0,
             ];
+            if ($admin->hasRole('Super Admin') || $admin->hasPermission('View Customers')) {
+                $stats['totalCustomers'] = User::count();
+            }
+            if ($admin->hasRole('Super Admin') || $admin->hasPermission('View Ads')) {
+                $stats['totalAds'] = Ad::count();
+            }
+            if ($admin->hasRole('Super Admin') || $admin->hasPermission('View Orders')) {
+                $stats['totalOrders'] = Order::count();
+            }
+
             $recentCustomers = collect();
             if ($admin->hasRole('Super Admin') || $admin->hasPermission('View Customers')) {
                 $recentCustomers = User::query()
                     ->latest()
-                    ->take(5)
+                    ->take(50)
                     ->get(['id', 'name', 'email', 'created_at'])
                     ->map(fn ($u) => [
                         'id' => $u->id,
@@ -62,9 +67,7 @@ class AdminDashboardController extends Controller
             }
 
             $recentOrders = collect();
-            if ($admin->hasRole('Super Admin')
-                || $admin->hasPermission('View Orders')
-                || $admin->hasPermission('View Customers')) {
+            if ($admin->hasRole('Super Admin') || $admin->hasPermission('View Orders')) {
                 $recentOrders = Order::query()
                     ->with(['user:id,name,email'])
                     ->latest()

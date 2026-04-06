@@ -115,15 +115,13 @@ class RolePermissionSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
-            Permission::firstOrCreate(
+            Permission::updateOrCreate(
                 ['name' => $permission['name']],
-                $permission
+                [
+                    'group' => $permission['group'],
+                ]
             );
         }
-
-        Permission::query()
-            ->whereIn('name', ['View Custom Fields', 'Manage Custom Fields'])
-            ->update(['group' => 'custom-fields']);
 
         $superAdmin = Role::firstOrCreate(
             ['name' => 'Super Admin'],
@@ -201,5 +199,7 @@ class RolePermissionSeeder extends Seeder
             'View Users',
             'View Orders',
         ]);
+
+        $this->call(PermissionModuleOrderSeeder::class);
     }
 }

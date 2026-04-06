@@ -54,6 +54,18 @@ class AdminSettingsController extends Controller
                 'image_allowed_mimes_categories' => $rawCategoriesMimes !== null && $rawCategoriesMimes !== '' ? (string) $rawCategoriesMimes : null,
                 'image_target_max_kb_profiles' => MediaSettingsHelper::getTargetMaxKb('profiles'),
                 'image_target_max_kb_categories' => MediaSettingsHelper::getTargetMaxKb('categories'),
+                'image_max_size_mb_ads_main' => MediaSettingsHelper::getMaxSizeMb('ads_main'),
+                'image_max_width_ads_main' => MediaSettingsHelper::getMaxWidth('ads_main'),
+                'image_max_height_ads_main' => MediaSettingsHelper::getMaxHeight('ads_main'),
+                'image_target_max_kb_ads_main' => MediaSettingsHelper::getTargetMaxKb('ads_main'),
+                'image_max_size_mb_ads_thumb' => MediaSettingsHelper::getMaxSizeMb('ads_thumb'),
+                'image_max_width_ads_thumb' => MediaSettingsHelper::getMaxWidth('ads_thumb'),
+                'image_max_height_ads_thumb' => MediaSettingsHelper::getMaxHeight('ads_thumb'),
+                'image_target_max_kb_ads_thumb' => MediaSettingsHelper::getTargetMaxKb('ads_thumb'),
+                'image_max_size_mb_ads_detail' => MediaSettingsHelper::getMaxSizeMb('ads_detail'),
+                'image_max_width_ads_detail' => MediaSettingsHelper::getMaxWidth('ads_detail'),
+                'image_max_height_ads_detail' => MediaSettingsHelper::getMaxHeight('ads_detail'),
+                'image_target_max_kb_ads_detail' => MediaSettingsHelper::getTargetMaxKb('ads_detail'),
             ];
             $emailSettings = [
                 'mail_driver' => SettingsHelper::get('mail_driver', config('mail.default', 'smtp')),
@@ -121,6 +133,18 @@ class AdminSettingsController extends Controller
             'image_allowed_mimes_categories' => ['nullable', 'string', 'max:200', 'regex:/^[a-zA-Z0-9,\s]+$/'],
             'image_target_max_kb_profiles' => ['nullable', 'integer', 'min:1', 'max:10240'],
             'image_target_max_kb_categories' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_max_size_mb_ads_main' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_ads_main' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_ads_main' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_target_max_kb_ads_main' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_max_size_mb_ads_thumb' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_ads_thumb' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_ads_thumb' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_target_max_kb_ads_thumb' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_max_size_mb_ads_detail' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_ads_detail' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_ads_detail' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_target_max_kb_ads_detail' => ['nullable', 'integer', 'min:1', 'max:10240'],
         ]);
         try {
             $countryId = $validated['country_id'] ?? null;
@@ -188,6 +212,18 @@ class AdminSettingsController extends Controller
             }
             SettingsHelper::set('image_target_max_kb_profiles', (string) ($validated['image_target_max_kb_profiles'] ?? 500));
             SettingsHelper::set('image_target_max_kb_categories', (string) ($validated['image_target_max_kb_categories'] ?? 500));
+            SettingsHelper::set('image_max_size_mb_ads_main', (string) ($validated['image_max_size_mb_ads_main'] ?? 10));
+            SettingsHelper::set('image_max_width_ads_main', (string) ($validated['image_max_width_ads_main'] ?? 1024));
+            SettingsHelper::set('image_max_height_ads_main', (string) ($validated['image_max_height_ads_main'] ?? 900));
+            SettingsHelper::set('image_target_max_kb_ads_main', (string) ($validated['image_target_max_kb_ads_main'] ?? 500));
+            SettingsHelper::set('image_max_size_mb_ads_thumb', (string) ($validated['image_max_size_mb_ads_thumb'] ?? 10));
+            SettingsHelper::set('image_max_width_ads_thumb', (string) ($validated['image_max_width_ads_thumb'] ?? 1024));
+            SettingsHelper::set('image_max_height_ads_thumb', (string) ($validated['image_max_height_ads_thumb'] ?? 900));
+            SettingsHelper::set('image_target_max_kb_ads_thumb', (string) ($validated['image_target_max_kb_ads_thumb'] ?? 500));
+            SettingsHelper::set('image_max_size_mb_ads_detail', (string) ($validated['image_max_size_mb_ads_detail'] ?? 10));
+            SettingsHelper::set('image_max_width_ads_detail', (string) ($validated['image_max_width_ads_detail'] ?? 1024));
+            SettingsHelper::set('image_max_height_ads_detail', (string) ($validated['image_max_height_ads_detail'] ?? 900));
+            SettingsHelper::set('image_target_max_kb_ads_detail', (string) ($validated['image_target_max_kb_ads_detail'] ?? 500));
 
             return redirect()->route('admin.settings.index')->with('success', 'Settings updated successfully.');
         } catch (\Throwable $e) {

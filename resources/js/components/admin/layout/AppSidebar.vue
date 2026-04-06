@@ -185,13 +185,13 @@
                               :class="[
                                 'menu-dropdown-item',
                                 {
-                                  'menu-dropdown-item-active': isActive(
-                                    nested.route,
-                                    nested.path
+                                  'menu-dropdown-item-active': isActiveFlatSubItem(
+                                    nested,
+                                    subItem.subItems
                                   ),
-                                  'menu-dropdown-item-inactive': !isActive(
-                                    nested.route,
-                                    nested.path
+                                  'menu-dropdown-item-inactive': !isActiveFlatSubItem(
+                                    nested,
+                                    subItem.subItems
                                   ),
                                 },
                                 !isExpanded && !isHovered
@@ -201,8 +201,8 @@
                             >
                               {{ nested.name }}
                               <span class="flex items-center gap-1 ml-auto">
-                                <span v-if="nested.new" class="menu-dropdown-badge" :class="isActive(nested.route, nested.path) ? 'menu-dropdown-badge-active' : 'menu-dropdown-badge-inactive'">new</span>
-                                <span v-if="nested.pro" class="menu-dropdown-badge" :class="isActive(nested.route, nested.path) ? 'menu-dropdown-badge-active' : 'menu-dropdown-badge-inactive'">pro</span>
+                                <span v-if="nested.new" class="menu-dropdown-badge" :class="isActiveFlatSubItem(nested, subItem.subItems) ? 'menu-dropdown-badge-active' : 'menu-dropdown-badge-inactive'">new</span>
+                                <span v-if="nested.pro" class="menu-dropdown-badge" :class="isActiveFlatSubItem(nested, subItem.subItems) ? 'menu-dropdown-badge-active' : 'menu-dropdown-badge-inactive'">pro</span>
                               </span>
                             </Link>
                                 </li>
@@ -216,13 +216,13 @@
                             :class="[
                               'menu-dropdown-item',
                               {
-                                'menu-dropdown-item-active': isActive(
-                                  subItem.route,
-                                  subItem.path
+                                'menu-dropdown-item-active': isActiveFlatSubItem(
+                                  subItem,
+                                  item.subItems
                                 ),
-                                'menu-dropdown-item-inactive': !isActive(
-                                  subItem.route,
-                                  subItem.path
+                                'menu-dropdown-item-inactive': !isActiveFlatSubItem(
+                                  subItem,
+                                  item.subItems
                                 ),
                               },
                               !isExpanded && !isHovered
@@ -237,11 +237,13 @@
                               :class="[
                                 'menu-dropdown-badge',
                                 {
-                                  'menu-dropdown-badge-active': isActive(
-                                    subItem.route
+                                  'menu-dropdown-badge-active': isActiveFlatSubItem(
+                                    subItem,
+                                    item.subItems
                                   ),
-                                  'menu-dropdown-badge-inactive': !isActive(
-                                    subItem.route
+                                  'menu-dropdown-badge-inactive': !isActiveFlatSubItem(
+                                    subItem,
+                                    item.subItems
                                   ),
                                 },
                               ]"
@@ -253,11 +255,13 @@
                               :class="[
                                 'menu-dropdown-badge',
                                 {
-                                  'menu-dropdown-badge-active': isActive(
-                                    subItem.route
+                                  'menu-dropdown-badge-active': isActiveFlatSubItem(
+                                    subItem,
+                                    item.subItems
                                   ),
-                                  'menu-dropdown-badge-inactive': !isActive(
-                                    subItem.route
+                                  'menu-dropdown-badge-inactive': !isActiveFlatSubItem(
+                                    subItem,
+                                    item.subItems
                                   ),
                                 },
                               ]"
@@ -330,6 +334,23 @@ const isActive = (routeName, fallbackPath) => {
   const currentPath = (page.url || '').split('?')[0].split('#')[0];
   const routePath = fallbackPath || route(routeName);
   return routePath !== '#' && routePath && (currentPath === routePath || currentPath.startsWith(routePath + '/'));
+};
+
+/** Among sibling sub-links, only the longest matching path is active (avoids /admin/users matching /admin/users/roles). */
+const isActiveFlatSubItem = (subItem, siblingSubItems) => {
+  const currentPath = (page.url || '').split('?')[0].split('#')[0];
+  const flat = siblingSubItems.filter((s) => !s.subItems);
+  const candidates = flat.filter((s) => {
+    const p = s.path || (s.route && hasRoute(s.route) ? route(s.route) : null);
+    return p && p !== '#' && (currentPath === p || currentPath.startsWith(p + '/'));
+  });
+  if (candidates.length === 0) return false;
+  const best = candidates.reduce((a, b) => {
+    const pa = a.path || (a.route && hasRoute(a.route) ? route(a.route) : '');
+    const pb = b.path || (b.route && hasRoute(b.route) ? route(b.route) : '');
+    return pb.length > pa.length ? b : a;
+  });
+  return best === subItem;
 };
 
 const getSubItemHref = (subItem) => subItem.path || (subItem.route && hasRoute(subItem.route) ? route(subItem.route) : "#");
