@@ -114,4 +114,17 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Public web cache TTL (CacheService: categories + locations)
+    |--------------------------------------------------------------------------
+    |
+    | Single TTL in seconds for all public category and location cache entries
+    | (tree, header, listing sidebar, parent category page fragments, location APIs).
+    | Default: 86400 (24 hours) when PUBLIC_WEB_CACHE_TTL is not set.
+    |
+    */
+
+    'public_web_ttl_seconds' => max(1, (int) env('PUBLIC_WEB_CACHE_TTL', 86400)),
+
 ];

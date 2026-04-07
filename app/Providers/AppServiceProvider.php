@@ -3,6 +3,17 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\CityArea;
+use App\Models\Country;
+use App\Models\Setting;
+use App\Models\State;
+use App\Observers\AdObserver;
+use App\Observers\CategoryObserver;
+use App\Observers\LocationCacheInvalidationObserver;
+use App\Observers\SettingLocationCacheObserver;
 use App\Services\GeoLocationService;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(GeoLocationService::class, function () {
             $config = config('services.geolocation', []);
+
             return new GeoLocationService(
                 $config['api_url'] ?? 'http://ip-api.com/json/{ip}',
                 (int) ($config['cache_ttl_minutes'] ?? 1440)
@@ -44,5 +56,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function ($user) {
             return method_exists($user, 'hasRole') && $user->hasRole('admin') ? true : null;
         });
+
+        Category::observe(CategoryObserver::class);
+        Ad::observe(AdObserver::class);
+
+        $locationObserver = LocationCacheInvalidationObserver::class;
+        State::observe($locationObserver);
+        City::observe($locationObserver);
+        CityArea::observe($locationObserver);
+        Country::observe($locationObserver);
+        Setting::observe(SettingLocationCacheObserver::class);
     }
 }

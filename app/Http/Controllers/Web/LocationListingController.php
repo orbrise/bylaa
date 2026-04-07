@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Services\AdService;
+use App\Services\CacheService;
 use App\Services\ContentService;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -13,7 +15,8 @@ class LocationListingController extends Controller
 {
     public function __construct(
         protected AdService $adService,
-        protected ContentService $contentService
+        protected ContentService $contentService,
+        protected CacheService $cacheService,
     ) {}
 
     /**
@@ -94,5 +97,31 @@ class LocationListingController extends Controller
             'breadcrumbs' => $breadcrumbs,
             'categoryContent' => $categoryContent,
         ]);
+    }
+
+    /**
+     * Get locations section data for the default country (JSON API).
+     * Top locations = top states; Popular locations = top cities; Alphabet = all cities by letter.
+     */
+    public function locationsSection(): JsonResponse
+    {
+        $payload = $this->cacheService->getLocationsSectionPayload();
+
+        return response()
+            ->json($payload)
+            ->header('Cache-Control', 'public, max-age=300');
+    }
+
+    /**
+     * Location tree for default country: states → cities → city areas (JSON API).
+     * Used by LocationList.vue (sidebar) via fetch after page load.
+     */
+    public function locationsTree(): JsonResponse
+    {
+        $payload = $this->cacheService->getLocationsTreePayload();
+
+        return response()
+            ->json($payload)
+            ->header('Cache-Control', 'public, max-age=300');
     }
 }

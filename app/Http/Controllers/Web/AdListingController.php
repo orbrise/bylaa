@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Package;
 use App\Services\AdService;
 use App\Services\ContentService;
+use App\Services\CacheService;
 use App\Services\WishlistService;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
@@ -26,7 +27,8 @@ class AdListingController extends Controller
     public function __construct(
         protected AdService $adService,
         protected WishlistService $wishlistService,
-        protected ContentService $contentService
+        protected ContentService $contentService,
+        protected CacheService $cacheService,
     ) {}
 
     /**
@@ -149,32 +151,7 @@ class AdListingController extends Controller
 
         $paginationForFrontend = $normalAdsPaginated ? $this->adService->formatPagination($normalAdsPaginated) : null;
 
-        // Load all categories with their children for sidebar
-        $categories = Category::whereNull('parent_id')
-            ->where('is_active', true)
-            ->with(['activeChildren' => function ($query) {
-                $query->orderBy('sort_order');
-            }])
-            ->orderBy('sort_order')
-            ->get()
-            ->map(function ($category) {
-                return [
-                    'id' => $category->id,
-                    'name' => $category->name,
-                    'slug' => $category->slug,
-                    'icon' => $category->icon,
-                    'color' => $category->color,
-                    'children' => $category->activeChildren->map(function ($child) {
-                        return [
-                            'id' => $child->id,
-                            'name' => $child->name,
-                            'slug' => $child->slug,
-                            'icon' => $child->icon,
-                            'color' => $child->color,
-                        ];
-                    }),
-                ];
-            });
+        $categories = $this->cacheService->getListingSidebarCategories();
 
         // Build breadcrumb from category hierarchy
         $breadcrumbs = [
@@ -468,27 +445,7 @@ class AdListingController extends Controller
             })->values()->toArray(),
         ];
 
-        $categories = Category::whereNull('parent_id')
-            ->where('is_active', true)
-            ->with(['activeChildren' => fn ($q) => $q->orderBy('sort_order')])
-            ->orderBy('sort_order')
-            ->get()
-            ->map(function ($cat) {
-                return [
-                    'id' => $cat->id,
-                    'name' => $cat->name,
-                    'slug' => $cat->slug,
-                    'icon' => $cat->icon,
-                    'color' => $cat->color,
-                    'children' => $cat->activeChildren->map(fn ($c) => [
-                        'id' => $c->id,
-                        'name' => $c->name,
-                        'slug' => $c->slug,
-                        'icon' => $c->icon,
-                        'color' => $c->color,
-                    ]),
-                ];
-            });
+        $categories = $this->cacheService->getListingSidebarCategories();
 
         $breadcrumbs = [
             ['title' => 'Home', 'href' => route('home')],

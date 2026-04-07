@@ -2,12 +2,21 @@
 
 namespace App\Models;
 
+use App\Services\CacheService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
+    /**
+     * Clear public category tree + header caches (after create/update/delete or bulk admin changes).
+     */
+    public static function forgetPublicListCaches(): void
+    {
+        app(CacheService::class)->forgetCategoryCaches();
+    }
+
     protected $fillable = [
         'name',
         'slug',
@@ -69,6 +78,7 @@ class Category extends Model
 
     /**
      * Get all attributes defined for this category (deprecated - use customFields).
+     *
      * @deprecated Use customFields() instead
      */
     public function attributes(): HasMany
@@ -78,6 +88,7 @@ class Category extends Model
 
     /**
      * Get active attributes for this category (deprecated - use activeCustomFields).
+     *
      * @deprecated Use activeCustomFields() instead
      */
     public function activeAttributes(): HasMany
@@ -108,12 +119,12 @@ class Category extends Model
     {
         $path = [];
         $category = $this;
-        
+
         while ($category) {
             array_unshift($path, $category);
             $category = $category->parent;
         }
-        
+
         return $path;
     }
 }

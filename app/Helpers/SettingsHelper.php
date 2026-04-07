@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Models\Country;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
@@ -140,6 +141,28 @@ class SettingsHelper
     public static function getDefaultCurrency(): string
     {
         return self::get('currency', 'PKR');
+    }
+
+    /**
+     * Get default currency.
+     * Falls back to 'PKR' if not set.
+     * 
+     * @return string
+     */
+    public static function getDefaultCountry(): int
+    {
+        return self::get('country_id', '5');
+    }
+ /**
+     * Get default currency.
+     * Falls back to 'PKR' if not set.
+     * 
+     * @return string
+     */
+    public static function getDefaultCountryObject(): Country
+    {
+        $countryId = self::getDefaultCountry();
+        return Country::find($countryId);
     }
 
     /**

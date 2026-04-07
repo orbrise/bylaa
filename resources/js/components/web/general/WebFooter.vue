@@ -71,10 +71,20 @@ const props = withDefaults(defineProps<Props>(), {
     footerData: () => ({}),
 });
 
-// Top 6 cities of default country from backend (webLocations.footerTopCities)
+// Prefer footer cities for default country; fall back to global top/popular lists if empty.
 const footerLocations = computed((): FooterLink[] => {
-    const webLocations = (page.props.webLocations as { footerTopCities?: LocationItem[] } | undefined);
-    const cities = webLocations?.footerTopCities ?? [];
+    const webLocations = (page.props.webLocations as {
+        footerTopCities?: LocationItem[];
+        topCities?: LocationItem[];
+        popularCities?: LocationItem[];
+    } | undefined);
+    let cities = webLocations?.footerTopCities ?? [];
+    if (cities.length === 0) {
+        cities = (webLocations?.topCities ?? []).slice(0, 6);
+    }
+    if (cities.length === 0) {
+        cities = (webLocations?.popularCities ?? []).slice(0, 6);
+    }
     return cities.map((c) => ({ label: c.name, href: `/${c.slug}` }));
 });
 

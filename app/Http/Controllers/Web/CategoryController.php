@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\City;
 use App\Services\ContentService;
+use App\Services\CacheService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -13,24 +15,20 @@ use Inertia\Response;
 class CategoryController extends Controller
 {
     public function __construct(
-        protected ContentService $contentService
+        protected ContentService $contentService,
+        protected CacheService $cacheService,
     ) {}
+
     /**
      * Display the subcategory page for a parent category.
      */
     public function index(string $slug): Response
     {
-        $category = Category::where('slug', $slug)
+        // Light query for routing only; heavy withCount load runs on parent page cache miss only.
+        $category = Category::query()
+            ->where('slug', $slug)
             ->where('is_active', true)
-            ->with(['activeChildren' => function ($query) {
-                $query->orderBy('sort_order')
-                      ->withCount('ads')
-                      ->with(['activeChildren' => function ($subQuery) {
-                          $subQuery->orderBy('sort_order')
-                                   ->withCount('ads');
-                      }]);
-            }])
-            ->first();
+            ->first(['id', 'slug', 'parent_id']);
 
         // Build breadcrumbscontent
         $breadcrumbs = [
@@ -63,95 +61,103 @@ class CategoryController extends Controller
             return app(AdListingController::class)->index($slug);
         }
 
-        $subcategory_style= "itemslist";
+        $pageData = $this->cacheService->rememberParentCategoryPage($slug, function () use ($category) {
+            $loaded = Category::query()
+                ->whereKey($category->id)
+                ->where('is_active', true)
+                ->with(['activeChildren' => function ($query) {
+                    $query->orderBy('sort_order')
+                        ->withCount('ads')
+                        ->with(['activeChildren' => function ($subQuery) {
+                            $subQuery->orderBy('sort_order')
+                                ->withCount('ads');
+                        }]);
+                }])
+                ->first();
 
-        if($category->slug == "real-estate"){
-            $subcategory_style= "card";
-        }elseif($category->slug == "for-sale"){
-            $subcategory_style= "card";
-        }elseif($category->slug == "vehicles"){
-              $subcategory_style= "thumb";
-        }
+            if (! $loaded) {
+                throw (new ModelNotFoundException)->setModel(Category::class, [$category->id]);
+            }
 
-        // Direct slug for URL: strip parent prefix so appurl/kids-clothes not appurl/for-sale-parent-kids-clothes
-        $parentSlug = $category->slug;
-        $subcategories = $category->activeChildren->map(function ($subcategory) use ($parentSlug) {
-            $subcategoryDirectSlug = str_starts_with($subcategory->slug, $parentSlug . '-')
-                ? substr($subcategory->slug, strlen($parentSlug) + 1)
-                : $subcategory->slug;
-            // Format nested subcategories (subcategories of subcategories)
-            $nestedSubcategories = $subcategory->activeChildren->map(function ($nestedSubcategory) use ($subcategory) {
-                $nestedDirectSlug = str_starts_with($nestedSubcategory->slug, $subcategory->slug . '-')
-                    ? substr($nestedSubcategory->slug, strlen($subcategory->slug) + 1)
-                    : $nestedSubcategory->slug;
+            $subcategory_style = 'itemslist';
+
+            if ($loaded->slug == 'real-estate') {
+                $subcategory_style = 'card';
+            } elseif ($loaded->slug == 'for-sale') {
+                $subcategory_style = 'card';
+            } elseif ($loaded->slug == 'vehicles') {
+                $subcategory_style = 'thumb';
+            }
+
+            $parentSlug = $loaded->slug;
+            $subcategories = $loaded->activeChildren->map(function ($subcategory) use ($parentSlug) {
+                $subcategoryDirectSlug = str_starts_with($subcategory->slug, $parentSlug.'-')
+                    ? substr($subcategory->slug, strlen($parentSlug) + 1)
+                    : $subcategory->slug;
+                $nestedSubcategories = $subcategory->activeChildren->map(function ($nestedSubcategory) use ($subcategory) {
+                    $nestedDirectSlug = str_starts_with($nestedSubcategory->slug, $subcategory->slug.'-')
+                        ? substr($nestedSubcategory->slug, strlen($subcategory->slug) + 1)
+                        : $nestedSubcategory->slug;
+
+                    return [
+                        'id' => $nestedSubcategory->id,
+                        'name' => $nestedSubcategory->name,
+                        'slug' => $nestedSubcategory->slug,
+                        'slug_for_url' => $nestedDirectSlug,
+                        'icon' => $nestedSubcategory->icon,
+                        'color' => $nestedSubcategory->color,
+                        'description' => $nestedSubcategory->description,
+                        'thumb_image' => $this->getImageUrl($nestedSubcategory->thumb_image),
+                        'ads_count' => $nestedSubcategory->ads_count ?? 0,
+                    ];
+                })->toArray();
+
                 return [
-                    'id' => $nestedSubcategory->id,
-                    'name' => $nestedSubcategory->name,
-                    'slug' => $nestedSubcategory->slug,
-                    'slug_for_url' => $nestedDirectSlug,
-                    'icon' => $nestedSubcategory->icon,
-                    'color' => $nestedSubcategory->color,
-                    'description' => $nestedSubcategory->description,
-                    'thumb_image' => $this->getImageUrl($nestedSubcategory->thumb_image),
-                    'ads_count' => $nestedSubcategory->ads_count ?? 0,
+                    'id' => $subcategory->id,
+                    'name' => $subcategory->name,
+                    'slug' => $subcategory->slug,
+                    'slug_for_url' => $subcategoryDirectSlug,
+                    'icon' => $subcategory->icon,
+                    'color' => $subcategory->color,
+                    'description' => $subcategory->description,
+                    'thumb_image' => $this->getImageUrl($subcategory->thumb_image),
+                    'ads_count' => $subcategory->ads_count ?? 0,
+                    'children' => $nestedSubcategories,
                 ];
-            })->toArray();
+            })->values()->all();
 
             return [
-                'id' => $subcategory->id,
-                'name' => $subcategory->name,
-                'slug' => $subcategory->slug,
-                'slug_for_url' => $subcategoryDirectSlug,
-                'icon' => $subcategory->icon,
-                'color' => $subcategory->color,
-                'description' => $subcategory->description,
-                'thumb_image' => $this->getImageUrl($subcategory->thumb_image),
-                'ads_count' => $subcategory->ads_count ?? 0,
-                'children' => $nestedSubcategories,
+                'subcategory_style' => $subcategory_style,
+                'subcategories' => $subcategories,
+                'category' => [
+                    'id' => $loaded->id,
+                    'name' => $loaded->name,
+                    'slug' => $loaded->slug,
+                    'description' => $loaded->description,
+                    'color' => $loaded->color,
+                    'thumb_image' => $this->getImageUrl($loaded->thumb_image),
+                ],
             ];
         });
 
-        // Fetch popular locations (cities)
-        $popularLocations = City::orderBy('sort_order')
-            ->orderBy('name')
-            ->get()
-            ->map(function ($city) {
-                return [
-                    'id' => $city->id,
-                    'name' => $city->name,
-                    'slug' => $city->slug,
-                ];
-            });
+        $popularLocations = $this->cacheService->getCategoryPopularLocations();
 
-        // Resolve category content for this category (no subcategory selected on category page)
         $categoryContent = $this->contentService->getResolvedContent([
-            'category_id' => $category->id,
+            'category_id' => $pageData['category']['id'],
             'subcategory_id' => null,
         ]);
 
         return Inertia::render('web/Category', [
-            'category' => [
-                'id' => $category->id,
-                'name' => $category->name,
-                'slug' => $category->slug,
-                'description' => $category->description,
-                'color' => $category->color,
-                'thumb_image' => $this->getImageUrl($category->thumb_image),
-            ],
-            'subcategories' => $subcategories,
-            'subcategory_style' => $subcategory_style,
+            'category' => $pageData['category'],
+            'subcategories' => $pageData['subcategories'],
+            'subcategory_style' => $pageData['subcategory_style'],
             'popularLocations' => $popularLocations,
             'categoryContent' => $categoryContent,
         ]);
     }
 
-
-
     /**
      * Get image URL if file exists, otherwise return null.
-     *
-     * @param string|null $imagePath
-     * @return string|null
      */
     private function getImageUrl(?string $imagePath): ?string
     {
@@ -161,10 +167,21 @@ class CategoryController extends Controller
 
         // Check if file exists in storage
         if (Storage::disk('public')->exists($imagePath)) {
-            return asset('storage/' . $imagePath);
+            return asset('storage/'.$imagePath);
         }
 
         return null;
     }
-}
 
+    /**
+     * Public category tree JSON.
+     */
+    public function tree(): JsonResponse
+    {
+        $categories = $this->cacheService->getTree();
+
+        return response()
+            ->json(['categories' => $categories])
+            ->header('Cache-Control', 'public, max-age=300');
+    }
+}
