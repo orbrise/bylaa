@@ -9,6 +9,7 @@ use App\Models\CityArea;
 use App\Models\Country;
 use App\Models\State;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Central cache for public web payloads (categories + locations).
@@ -108,6 +109,14 @@ class CacheService
     {
         $v = $this->locationVersion();
 
+        if (config('app.debug')) {
+            Log::debug('CacheService: getWebLocations loading', [
+                'location_cache_version' => $v,
+                'ttl_seconds' => $this->publicWebTtlSeconds(),
+                'settings_country_id' => SettingsHelper::getDefaultCountry(),
+            ]);
+        }
+
         return Cache::remember(
             self::PREFIX_LOCATION_WEB.$v,
             now()->addSeconds($this->publicWebTtlSeconds()),
@@ -120,8 +129,11 @@ class CacheService
      */
     public function getLocationsSectionPayload(): array
     {
-        $country = $this->resolveDefaultCountry();
+        $country = SettingsHelper::getDefaultCountry();
+
         if (! $country) {
+            Log::warning('CacheService: getLocationsSectionPayload — no default country (check SettingsHelper country_id, DEFAULT_COUNTRY_ID, countries table).');
+
             return [
                 'topLocations' => [],
                 'otherPopularLocations' => [],
@@ -133,8 +145,15 @@ class CacheService
 
         $v = $this->locationVersion();
 
+        if (config('app.debug')) {
+            Log::debug('CacheService: getLocationsSectionPayload cache key', [
+                'country_id' => $country,
+                'location_cache_version' => $v,
+            ]);
+        }
+
         return Cache::remember(
-            self::PREFIX_LOCATION_SECTION.$v.'.'.$country->id,
+            self::PREFIX_LOCATION_SECTION.$v.'.'.$country,
             now()->addSeconds($this->publicWebTtlSeconds()),
             fn (): array => $this->buildLocationsSectionPayload($country),
         );
@@ -145,17 +164,28 @@ class CacheService
      */
     public function getLocationsTreePayload(): array
     {
-        $country = $this->resolveDefaultCountry();
+        $country = SettingsHelper::getDefaultCountry();
         if (! $country) {
+            Log::warning('CacheService: getLocationsTreePayload — no default country.');
+
             return ['locationTree' => []];
         }
 
         $v = $this->locationVersion();
 
+        if (config('app.debug')) {
+            Log::debug('CacheService: getLocationsTreePayload', [
+                'country_id' => $country,
+                'location_cache_version' => $v,
+            ]);
+        }
+
+        $countryId = $country;
+
         return Cache::remember(
-            self::PREFIX_LOCATION_TREE.$v.'.'.$country->id,
+            self::PREFIX_LOCATION_TREE.$v.'.'.$countryId,
             now()->addSeconds($this->publicWebTtlSeconds()),
-            fn (): array => ['locationTree' => $this->buildLocationTree($country)],
+            fn (): array => ['locationTree' => $this->buildLocationTree($countryId)],
         );
     }
 
@@ -197,16 +227,6 @@ class CacheService
     private function locationVersion(): int
     {
         return (int) Cache::get(self::KEY_LOCATION_VERSION, 1);
-    }
-
-    private function resolveDefaultCountry(): ?Country
-    {
-        $id = SettingsHelper::get('country_id') ?? config('app.default_country_id');
-        if ($id) {
-            return Country::find((int) $id);
-        }
-
-        return Country::query()->orderBy('sort_order')->orderBy('name')->first();
     }
 
     /**
@@ -330,7 +350,8 @@ class CacheService
     private function buildWebLocationsPayload(): array
     {
         $topStates = State::query()
-            ->orderByRaw('is_top DESC, sort_order ASC')
+            ->where('country_id', SettingsHelper::getDefaultCountry())
+            ->orderByRaw(' sort_order ASC')
             ->orderBy('name')
             ->limit(15)
             ->get(['id', 'name', 'slug'])
@@ -355,14 +376,11 @@ class CacheService
             ->values()
             ->all();
 
-        $defaultCountryId = SettingsHelper::get('country_id') ?? config('app.default_country_id');
-        if (! $defaultCountryId && ($first = Country::query()->orderBy('sort_order')->orderBy('name')->first())) {
-            $defaultCountryId = $first->id;
-        }
+        $defaultCountry = SettingsHelper::getDefaultCountry();
         $footerTopCities = [];
-        if ($defaultCountryId) {
+        if ($defaultCountry) {
             $footerTopCities = City::query()
-                ->where('country_id', (int) $defaultCountryId)
+                ->where('country_id', $defaultCountry)
                 ->orderByRaw('is_top DESC, sort_order ASC')
                 ->orderBy('name')
                 ->limit(6)
@@ -370,6 +388,25 @@ class CacheService
                 ->map(fn (City $c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
                 ->values()
                 ->all();
+        }
+
+        $usedTopCitiesFallback = false;
+        if ($footerTopCities === [] && $topCities !== []) {
+            $footerTopCities = array_slice($topCities, 0, 6);
+            $usedTopCitiesFallback = true;
+        }
+
+        if (config('app.debug')) {
+            Log::debug('CacheService: buildWebLocationsPayload done', [
+                'resolved_country_id' => $defaultCountry,
+                'counts' => [
+                    'top_states' => count($topStates),
+                    'top_cities' => count($topCities),
+                    'popular_cities' => count($popularCities),
+                    'footer_top_cities' => count($footerTopCities),
+                ],
+                'footer_used_top_cities_fallback' => $usedTopCitiesFallback,
+            ]);
         }
 
         return [
@@ -383,36 +420,53 @@ class CacheService
     /**
      * @return array<string, mixed>
      */
-    private function buildLocationsSectionPayload(Country $country): array
+    private function buildLocationsSectionPayload(int $countryId): array
     {
-        $topStates = State::where('country_id', $country->id)
+        $topStates = State::where('country_id', $countryId)
             ->where('is_top', true)
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
-        $topCities = City::where('country_id', $country->id)
+        if ($topStates->isEmpty()) {
+            $topStates = State::where('country_id', $countryId)
+                ->orderByRaw('is_top DESC, sort_order ASC')
+                ->orderBy('name')
+                ->limit(15)
+                ->get(['id', 'name', 'slug']);
+        }
+
+        $topCities = City::where('country_id', $countryId)
             ->where('is_top', true)
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
-        $allCities = City::where('country_id', $country->id)
+        if ($topCities->isEmpty()) {
+            $topCities = City::where('country_id', $countryId)
+                ->orderByRaw('is_top DESC, sort_order ASC')
+                ->orderBy('name')
+                ->limit(25)
+                ->get(['id', 'name', 'slug']);
+        }
+
+        $allCities = City::where('country_id', $countryId)
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
-        $cityAreasQuery = CityArea::whereHas('city', fn ($q) => $q->where('country_id', $country->id))
+        $cityAreasForCountry = fn () => CityArea::query()
+            ->whereHas('city', fn ($q) => $q->where('country_id', $countryId))
             ->orderBy('sort_order')
             ->orderBy('name');
 
-        $topCityAreas = (clone $cityAreasQuery)
+        $topCityAreas = $cityAreasForCountry()
             ->where('is_popular', true)
             ->get(['id', 'name', 'slug'])
             ->map(fn (CityArea $area) => ['name' => $area->name, 'slug' => $area->slug])
             ->values()
             ->all();
 
-        $allCityAreas = (clone $cityAreasQuery)
+        $allCityAreas = $cityAreasForCountry()
             ->get(['id', 'name', 'slug'])
             ->map(fn (CityArea $area) => ['name' => $area->name, 'slug' => $area->slug])
             ->values()
@@ -431,6 +485,17 @@ class CacheService
         }
         ksort($alphabetLocations);
 
+        if (config('app.debug')) {
+            Log::debug('CacheService: buildLocationsSectionPayload done', [
+                'country_id' => $countryId,
+                'states_in_country' => $topStates->count(),
+                'cities_in_country' => $allCities->count(),
+                'top_city_areas' => count($topCityAreas),
+                'all_city_areas' => count($allCityAreas),
+                'alphabet_letters' => count($alphabetLocations),
+            ]);
+        }
+
         return [
             'topLocations' => $topStates->map(fn (State $s) => ['name' => $s->name, 'slug' => $s->slug])->values()->all(),
             'otherPopularLocations' => $topCities->map(fn (City $c) => ['name' => $c->name, 'slug' => $c->slug])->values()->all(),
@@ -443,10 +508,10 @@ class CacheService
     /**
      * @return list<array<string, mixed>>
      */
-    private function buildLocationTree(Country $country): array
+    private function buildLocationTree(int $countryId): array
     {
-        $states = State::where('country_id', $country->id)
-            ->orderByRaw('is_top DESC, sort_order ASC')
+        $states = State::where('country_id', $countryId)
+            ->orderByRaw('sort_order ASC')
             ->orderBy('name')
             ->get(['id', 'name', 'slug']);
 
