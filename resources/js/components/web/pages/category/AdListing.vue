@@ -377,13 +377,16 @@ watch(() => props.ads, () => {
                 <Link
                     :href="pageUrl(pagination.current_page - 1)"
                     :class="[
-                        'flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-lg transition-colors',
+                        'flex items-center gap-2 px-3 py-2 text-nsmall rounded-lg transition-colors',
                         pagination.current_page <= 1
-                            ? 'text-gray-400 cursor-not-allowed pointer-events-none'
+                            ? 'text-black-light cursor-not-allowed pointer-events-none'
                             : 'text-gray-700 hover:text-gray-900'
                     ]"
                 >
-                    <span aria-hidden="true">←</span>
+                    <span><svg width="19" height="13" viewBox="0 0 19 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7.71635 11.2298C7.82405 11.3234 7.91044 11.4362 7.97035 11.5616C8.03027 11.687 8.06248 11.8224 8.06508 11.9597C8.06768 12.0969 8.0406 12.2333 7.98547 12.3606C7.93033 12.4879 7.84827 12.6035 7.74418 12.7006C7.64008 12.7977 7.51609 12.8742 7.37959 12.9256C7.24309 12.977 7.09689 13.0023 6.9497 12.9998C6.80251 12.9974 6.65736 12.9674 6.52289 12.9115C6.38842 12.8556 6.2674 12.7751 6.16704 12.6746L0.32059 7.22242C0.115305 7.03074 -2.72282e-07 6.77091 -2.84124e-07 6.5C-2.95966e-07 6.22909 0.115305 5.96926 0.32059 5.77758L6.16704 0.325371C6.2674 0.224931 6.38842 0.144373 6.52289 0.0884988C6.65735 0.032624 6.80251 0.0025813 6.9497 0.00015896C7.09689 -0.00226243 7.24309 0.0229861 7.37959 0.0744025C7.51609 0.125818 7.64008 0.202346 7.74418 0.299422C7.84827 0.396496 7.93033 0.512129 7.98547 0.639423C8.0406 0.766716 8.06768 0.903059 8.06508 1.04032C8.06248 1.17759 8.03027 1.31296 7.97035 1.43836C7.91044 1.56376 7.82405 1.67662 7.71635 1.77021L3.74076 5.47771L17.9038 5.47771C18.1945 5.47771 18.4734 5.58542 18.6789 5.77713C18.8845 5.96885 19 6.22887 19 6.5C19 6.77113 18.8845 7.03115 18.6789 7.22287C18.4734 7.41458 18.1945 7.52229 17.9038 7.52229L3.74076 7.52229L7.71635 11.2298Z" fill="#445F77"/>
+</svg>
+</span>
                     Previous
                 </Link>
                 <template v-for="(p, idx) in visiblePages" :key="idx">
@@ -391,9 +394,9 @@ watch(() => props.ads, () => {
                         v-if="typeof p === 'number'"
                         :href="pageUrl(p)"
                         :class="[
-                            'min-w-9 px-3 py-2 text-sm font-medium rounded-lg text-center transition-colors',
+                            'min-w-8  py-1 text-sm font-medium rounded-sm text-center transition-colors',
                             p === pagination.current_page
-                                ? 'text-white bg-[#FF4B4B]'
+                                ? 'text-white bgc-orange'
                                 : 'text-gray-700 hover:text-gray-900'
                         ]"
                     >
@@ -404,14 +407,19 @@ watch(() => props.ads, () => {
                 <Link
                     :href="pageUrl(pagination.current_page + 1)"
                     :class="[
-                        'flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-lg border transition-colors',
+                        'flex items-center gap-2 px-3 py-1.5 text-nsmall  rounded-sm border transition-colors',
                         pagination.current_page >= pagination.last_page
-                            ? 'text-gray-400 border-gray-200 cursor-not-allowed pointer-events-none bg-white'
+                            ? 'text-black-light border-gray-normal cursor-not-allowed pointer-events-none bg-white'
                             : 'text-gray-700 border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
                     ]"
                 >
                     Next
-                    <span aria-hidden="true">→</span>
+                    <span>
+                        <svg width="19" height="13" viewBox="0 0 19 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.2836 11.2298C11.1759 11.3234 11.0896 11.4362 11.0296 11.5616C10.9697 11.687 10.9375 11.8224 10.9349 11.9597C10.9323 12.0969 10.9594 12.2333 11.0145 12.3606C11.0697 12.4879 11.1517 12.6035 11.2558 12.7006C11.3599 12.7977 11.4839 12.8742 11.6204 12.9256C11.7569 12.977 11.9031 13.0023 12.0503 12.9998C12.1975 12.9974 12.3426 12.9674 12.4771 12.9115C12.6116 12.8556 12.7326 12.7751 12.833 12.6746L18.6794 7.22242C18.8847 7.03074 19 6.77091 19 6.5C19 6.22909 18.8847 5.96926 18.6794 5.77758L12.833 0.325371C12.7326 0.224931 12.6116 0.144373 12.4771 0.0884988C12.3426 0.032624 12.1975 0.0025813 12.0503 0.00015896C11.9031 -0.00226243 11.7569 0.0229861 11.6204 0.0744025C11.4839 0.125818 11.3599 0.202346 11.2558 0.299422C11.1517 0.396496 11.0697 0.512129 11.0145 0.639423C10.9594 0.766716 10.9323 0.903059 10.9349 1.04032C10.9375 1.17759 10.9697 1.31296 11.0296 1.43836C11.0896 1.56376 11.1759 1.67662 11.2837 1.77021L15.2592 5.47771L1.09621 5.47771C0.805476 5.47771 0.52665 5.58542 0.321072 5.77713C0.115492 5.96885 2.95975e-07 6.22887 2.84124e-07 6.5C2.72273e-07 6.77113 0.115492 7.03115 0.321072 7.22287C0.52665 7.41458 0.805475 7.52229 1.09621 7.52229L15.2592 7.52229L11.2836 11.2298Z" fill="#445F77"/>
+</svg>
+
+                                </span>
                 </Link>
             </nav>
         </div>

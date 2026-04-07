@@ -219,7 +219,7 @@ const handleImageError = (e: Event) => {
     min-width: 0;
     width: 100%;
     height: 100%;
-    min-height: 15.5rem;
+    min-height: 14rem;
 }
 
 .load-more-ad-card,

@@ -267,7 +267,7 @@ function handleImageError(e: Event) {
                 </p>
 
                 <div class="shrink-0">
-                    <div class="text-small xxl:text-normal text-black-light md:mt-2 md:mb-4">
+                    <div class="text-small xxl:text-normal font-medium text-black-light md:mt-4 md:mb-4">
                         Category {{ ad.category }}
                     </div>
                 </div>
