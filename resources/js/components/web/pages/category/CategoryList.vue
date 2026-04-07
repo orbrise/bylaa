@@ -68,7 +68,7 @@ const formattedCategories = computed(() => {
         id: 0,
         name: 'All Categories',
         slug: '',
-        slug_for_url: undefined,
+        slug_for_url: '',
         icon: null,
         color: null,
         children: [],

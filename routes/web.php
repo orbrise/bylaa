@@ -5,12 +5,11 @@ use App\Http\Controllers\Web\AdListingController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\BlogController;
 use App\Http\Controllers\Web\CategoryController;
-use App\Http\Controllers\Web\CategorySectionController;
 use App\Http\Controllers\Web\ChatController;
 use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\FollowController;
-use App\Http\Controllers\Web\LocationSectionController;
+use App\Http\Controllers\Web\LocationListingController;
 use App\Http\Controllers\Web\MyAccountController;
 use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\PageController;
@@ -56,9 +55,9 @@ Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
 Route::match(['get', 'post'], '/_boost/browser-logs', function () {
     return response()->json(['status' => 'ok'], 200);
 })->name('boost.browser-logs.fallback');
-Route::get('/api/locations-section', LocationSectionController::class)->name('api.locations-section');
-Route::get('/api/locations-tree', [LocationSectionController::class, 'tree'])->name('api.locations-tree');
-Route::get('/api/categories-tree', [CategorySectionController::class, 'tree'])->name('api.categories-tree');
+Route::get('/locations-section', [LocationListingController::class, 'locationsSection'])->name('locations.section');
+Route::get('/locations-tree', [LocationListingController::class, 'locationsTree'])->name('locations.tree');
+Route::get('/categories-tree', [CategoryController::class, 'tree'])->name('categories.tree');
 Route::get('/search/ads', [WebController::class, 'searchAds'])->name('search.ads');
 
 // Google OAuth (login / register)

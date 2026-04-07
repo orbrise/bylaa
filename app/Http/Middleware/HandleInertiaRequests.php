@@ -5,11 +5,8 @@ namespace App\Http\Middleware;
 use App\Helpers\MediaSettingsHelper;
 use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\SettingsHelper;
-use App\Models\Category;
-use App\Models\City;
-use App\Models\Country;
-use App\Models\State;
 use App\Services\BlogService;
+use App\Services\CacheService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -89,16 +86,7 @@ class HandleInertiaRequests extends Middleware
         $visitorLocation = null;
         $googlePlaceApiKey = null;
         if (! str_starts_with($request->path(), 'admin')) {
-            $headerCategories = Category::query()
-                ->whereNull('parent_id')
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(['id', 'name', 'slug', 'icon', 'color'])
-                ->unique(fn ($category) => mb_strtolower(trim((string) $category->name)))
-                ->values()
-                ->take(12)
-                ->toArray();
+            $headerCategories = app(CacheService::class)->getHeaderCategories();
 
             $footerSettings = [
                 'email' => SettingsHelper::get('email'),
@@ -111,52 +99,13 @@ class HandleInertiaRequests extends Middleware
             // Use for location-based ads and personalization
             $visitorLocation = $request->session()->get('visitor_geo');
 
-            // Top locations (states + cities) for sidebar, footer, and location sections
-            $topStates = State::query()
-                ->orderByRaw('is_top DESC, sort_order ASC')
-                ->orderBy('name')
-                ->limit(15)
-                ->get(['id', 'name', 'slug'])
-                ->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'slug' => $s->slug])
-                ->values()
-                ->toArray();
+            $webLocationsPayload = app(CacheService::class)->getWebLocations();
+            $topStates = $webLocationsPayload['topStates'];
+            $topCities = $webLocationsPayload['topCities'];
+            $popularCities = $webLocationsPayload['popularCities'];
+            $footerTopCities = $webLocationsPayload['footerTopCities'];
 
-            $topCities = City::query()
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->limit(25)
-                ->get(['id', 'name', 'slug'])
-                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
-                ->values()
-                ->toArray();
-
-            $popularCities = City::query()
-                ->orderBy('name')
-                ->limit(200)
-                ->get(['id', 'name', 'slug'])
-                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
-                ->values()
-                ->toArray();
-
-            // Top 6 cities of default country for footer LOCATION section
-            $defaultCountryId = SettingsHelper::get('country_id') ?? config('app.default_country_id');
-            if (! $defaultCountryId && ($first = Country::query()->orderBy('sort_order')->orderBy('name')->first())) {
-                $defaultCountryId = $first->id;
-            }
-            $footerTopCities = [];
-            if ($defaultCountryId) {
-                $footerTopCities = City::query()
-                    ->where('country_id', (int) $defaultCountryId)
-                    ->orderByRaw('is_top DESC, sort_order ASC')
-                    ->orderBy('name')
-                    ->limit(6)
-                    ->get(['id', 'name', 'slug'])
-                    ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
-                    ->values()
-                    ->toArray();
-            }
-
-            // locationTree is loaded client-side by LocationList.vue via GET /api/locations-tree
+            // locationTree is loaded client-side by LocationList.vue via GET /locations-tree
             $googlePlaceApiKey = config('services.google.place_api_key');
         } else {
             $topStates = [];

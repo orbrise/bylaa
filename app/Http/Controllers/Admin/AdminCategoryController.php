@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -114,9 +115,14 @@ class AdminCategoryController extends Controller
         ]);
 
         $order = $validated['order'];
-        foreach ($order as $position => $categoryId) {
-            Category::where('id', $categoryId)->whereNull('parent_id')->update(['sort_order' => (int) $position]);
-        }
+
+        DB::transaction(function () use ($order): void {
+            foreach ($order as $position => $categoryId) {
+                Category::where('id', $categoryId)->whereNull('parent_id')->update(['sort_order' => (int) $position]);
+            }
+        });
+
+        Category::forgetPublicListCaches();
 
         return redirect()->route('admin.categories.order')->with('success', 'Category order updated successfully.');
     }
@@ -612,12 +618,13 @@ class AdminCategoryController extends Controller
 
         $categories = $query->get();
 
+        $action = $validated['action'];
         $count = 0;
         $errors = [];
 
         foreach ($categories as $category) {
             try {
-                if ($request->action === 'delete') {
+                if ($action === 'delete') {
                     // Check if category has children
                     if ($category->children()->count() > 0) {
                         $errors[] = "Cannot delete '{$category->name}' - it has subcategories.";
@@ -640,9 +647,9 @@ class AdminCategoryController extends Controller
                     // Icon is stored as SVG XML code, no file to delete
 
                     $category->delete();
-                } elseif ($request->action === 'activate') {
+                } elseif ($action === 'activate') {
                     $category->update(['is_active' => true]);
-                } elseif ($request->action === 'deactivate') {
+                } elseif ($action === 'deactivate') {
                     $category->update(['is_active' => false]);
                 }
                 $count++;
@@ -651,7 +658,7 @@ class AdminCategoryController extends Controller
             }
         }
 
-        $message = ucfirst($validated['action']).'d '.$count.' categor'.($count === 1 ? 'y' : 'ies').' successfully.';
+        $message = ucfirst($action).'d '.$count.' categor'.($count === 1 ? 'y' : 'ies').' successfully.';
 
         $redirectParams = [];
         if (! empty($validated['parent_id'])) {

@@ -43,8 +43,8 @@ export interface LocationsTreeResponse {
     locationTree: LocationTreeState[];
 }
 
-const LOCATIONS_SECTION_URL = '/api/locations-section';
-const LOCATIONS_TREE_URL = '/api/locations-tree';
+const LOCATIONS_SECTION_URL = '/locations-section';
+const LOCATIONS_TREE_URL = '/locations-tree';
 
 /**
  * Fetch locations section data (top states, top cities, alphabet cities) for default country.
