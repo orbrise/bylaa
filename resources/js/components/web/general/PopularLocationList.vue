@@ -1,32 +1,26 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
-import { Link } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+import { Link, usePage } from '@inertiajs/vue3'
 import { useRoute } from '@/composables/useRoute'
-import { fetchLocationsSection } from '@/api/locationsSection'
 import type { LocationItem } from '@/api/locationsSection'
 import {useDeviceDetection} from '@/composables/useDeviceDetection'
+
+const page = usePage()
+const section = page.props.locationsSection ?? {
+    topLocations: [],
+    otherPopularLocations: [],
+    topCityAreas: [],
+    allCityAreas: [],
+    alphabetLocations: {},
+}
 
 const { route } = useRoute()
 const { isMobile } = useDeviceDetection()
 
-/* -------------------- STATE (loaded from API) -------------------- */
-const topLocations = ref<LocationItem[]>([])
-const alphabetLocations = ref<Record<string, LocationItem[]>>({})
-const loading = ref(true)
-
-/* -------------------- LOAD DATA -------------------- */
-onMounted(async () => {
-    try {
-        const data = await fetchLocationsSection()
-        topLocations.value = data.topLocations
-        alphabetLocations.value = data.alphabetLocations
-    } catch {
-        topLocations.value = []
-        alphabetLocations.value = {}
-    } finally {
-        loading.value = false
-    }
-})
+/* -------------------- STATE (from shared Inertia payload) -------------------- */
+const topLocations = ref<LocationItem[]>(section.topLocations ?? [])
+const alphabetLocations = ref<Record<string, LocationItem[]>>(section.alphabetLocations ?? {})
+const loading = ref(false)
 
 const locationHref = (item: LocationItem) =>
     route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') })

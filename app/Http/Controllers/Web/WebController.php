@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Services\AdService;
+use App\Services\CacheService;
 use App\Services\ContentService;
 use App\Services\SubscriptionLimitService;
 use App\Services\WishlistService;
@@ -21,7 +22,8 @@ class WebController extends Controller
         protected AdService $adService,
         protected ContentService $contentService,
         protected WishlistService $wishlistService,
-        protected SubscriptionLimitService $subscriptionLimitService
+        protected SubscriptionLimitService $subscriptionLimitService,
+        protected CacheService $cacheService,
     ) {}
 
     /**
@@ -90,6 +92,7 @@ class WebController extends Controller
             'packages' => $packages,
             'recentAds' => $recentAds,
             'categoryContent' => $categoryContent,
+            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
             'googlePlaceApiKey' => config('services.google.place_api_key'),
         ]);
     }
@@ -759,6 +762,8 @@ class WebController extends Controller
         return Inertia::render('web/Sitemap', [
             'categories' => $categories,
             'pages' => $pages,
+            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
+            'categoriesTree' => $this->cacheService->getTree(),
         ]);
     }
 }

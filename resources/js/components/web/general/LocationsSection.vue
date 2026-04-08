@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { computed, ref, watch, onMounted } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
-import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
+
+const page = usePage();
+const section = page.props.locationsSection ?? {
+    topLocations: [],
+    otherPopularLocations: [],
+    topCityAreas: [],
+    allCityAreas: [],
+    alphabetLocations: {},
+};
 
 const { route } = useRoute();
 
@@ -16,15 +24,18 @@ const props = withDefaults(defineProps<Props>(), {
     padding: true,
 });
 
-/* -------------------- STATE (loaded from API) -------------------- */
-const topLocations = ref<LocationItem[]>([]);
-const otherPopularLocations = ref<LocationItem[]>([]);
-const alphabetLocations = ref<Record<string, LocationItem[]>>({});
-const loading = ref(true);
+/* -------------------- STATE (from shared Inertia payload, cached server-side) -------------------- */
+const topLocations = ref<LocationItem[]>(section.topLocations ?? []);
+const otherPopularLocations = ref<LocationItem[]>(section.otherPopularLocations ?? []);
+const alphabetLocations = ref<Record<string, LocationItem[]>>(section.alphabetLocations ?? {});
+const loading = ref(false);
 
 const showAlphabetSection = ref(false);
 const selectedLetters = ref<string[]>([]);
 const openAccordions = ref<Record<string, boolean>>({});
+Object.keys(section.alphabetLocations ?? {}).forEach((letter) => {
+    openAccordions.value[letter] = true;
+});
 
 /* -------------------- DATA -------------------- */
 const alphabet = [
@@ -34,25 +45,6 @@ const alphabet = [
 
 /* -------------------- COMPUTED -------------------- */
 const allLettersWithLocations = computed(() => Object.keys(alphabetLocations.value));
-
-/* -------------------- LOAD DATA -------------------- */
-onMounted(async () => {
-    try {
-        const data = await fetchLocationsSection();
-        topLocations.value = data.topLocations;
-        otherPopularLocations.value = data.otherPopularLocations;
-        alphabetLocations.value = data.alphabetLocations;
-        Object.keys(data.alphabetLocations).forEach((letter) => {
-            openAccordions.value[letter] = true;
-        });
-    } catch {
-        topLocations.value = [];
-        otherPopularLocations.value = [];
-        alphabetLocations.value = {};
-    } finally {
-        loading.value = false;
-    }
-});
 
 const locationHref = (item: LocationItem) =>
     route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') });

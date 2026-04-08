@@ -46,7 +46,6 @@ createInertiaApp({
             if (document.documentElement.classList.contains('dark')) {
                 document.documentElement.classList.remove('dark');
                 document.documentElement.classList.add('light');
-                console.log('[app.ts] Dark mode prevented on page navigation');
             }
         };
 
@@ -141,11 +140,6 @@ observer.observe(document.documentElement, {
 // Periodic check as backup - very frequent
 setInterval(() => {
     preventDarkMode();
-    // Console log for debugging (remove in production if needed)
-    if (document.documentElement.classList.contains('dark')) {
-        console.warn('[app.ts] Dark class detected and removed');
-    }
+
 }, 50);
 
-// Console log for verification
-console.log('[app.ts] Dark mode prevention initialized - light mode enforced');

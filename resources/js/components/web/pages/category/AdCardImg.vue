@@ -9,9 +9,13 @@ import WishlistStarButton from '@/components/web/WishlistStarButton.vue';
 
 interface AdCardImgProps {
     ad: FormattedAd;
+    /** First visible listing card: eager + high fetch priority for LCP. */
+    priorityLcp?: boolean;
 }
 
-const props = defineProps<AdCardImgProps>();
+const props = withDefaults(defineProps<AdCardImgProps>(), {
+    priorityLcp: false,
+});
 const { route } = useRoute();
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
@@ -28,8 +32,16 @@ const locationCity = computed(() => {
         class="flex  bg-[#F5F8FC] rounded-lg overflow-hidden  border-gray-200">
         <!-- Image Section - Full width on mobile, 30% on larger screens -->
         <div class="w-full sm:w-3/10 shrink-0 bg-gray-200 overflow-hidden">
-            <img :src="ad.image || noImageUrl" :alt="ad.title" class="w-full h-48 sm:h-full object-cover"
-                @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = noImageUrl; }" />
+            <img
+                :src="ad.image || noImageUrl"
+                :alt="ad.title"
+                class="w-full h-48 sm:h-full object-cover"
+                :loading="priorityLcp ? 'eager' : 'lazy'"
+                :fetchpriority="priorityLcp ? 'high' : 'low'"
+                width="400"
+                height="300"
+                @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = noImageUrl; }"
+            />
         </div>
 
         <!-- Text Section - Full width on mobile, 70% on larger screens -->

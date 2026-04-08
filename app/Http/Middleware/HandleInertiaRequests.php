@@ -85,8 +85,10 @@ class HandleInertiaRequests extends Middleware
         $footerSettings = [];
         $visitorLocation = null;
         $googlePlaceApiKey = null;
+        $locationTree = [];
         if (! str_starts_with($request->path(), 'admin')) {
-            $headerCategories = app(CacheService::class)->getHeaderCategories();
+            $cache = app(CacheService::class);
+            $headerCategories = $cache->getHeaderCategories();
 
             $footerSettings = [
                 'email' => SettingsHelper::get('email'),
@@ -99,13 +101,13 @@ class HandleInertiaRequests extends Middleware
             // Use for location-based ads and personalization
             $visitorLocation = $request->session()->get('visitor_geo');
 
-            $webLocationsPayload = app(CacheService::class)->getWebLocations();
+            $webLocationsPayload = $cache->getWebLocations();
             $topStates = $webLocationsPayload['topStates'];
             $topCities = $webLocationsPayload['topCities'];
             $popularCities = $webLocationsPayload['popularCities'];
             $footerTopCities = $webLocationsPayload['footerTopCities'];
 
-            // locationTree is loaded client-side by LocationList.vue via GET /locations-tree
+            $locationTree = $cache->getLocationsTreePayload()['locationTree'];
             $googlePlaceApiKey = config('services.google.place_api_key');
         } else {
             $topStates = [];
@@ -119,6 +121,7 @@ class HandleInertiaRequests extends Middleware
             'topCities' => $topCities ?? [],
             'popularCities' => $popularCities ?? [],
             'footerTopCities' => $footerTopCities ?? [],
+            'locationTree' => $locationTree,
         ];
 
         // My Account sidebar counts (wallet, ads, messages, followers, favorites) — shared for all authenticated users
@@ -188,7 +191,7 @@ class HandleInertiaRequests extends Middleware
             'cartCount' => $cartCount,
             'unreadNotificationCount' => $unreadNotificationCount,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'routes' => $this->getRoutes(),
+            'routes' => $this->getRoutes($request),
             'defaultCurrency' => SettingsHelper::getDefaultCurrency(),
             'profileCompletion' => $profileCompletion,
             'headerCategories' => $headerCategories,
@@ -196,7 +199,7 @@ class HandleInertiaRequests extends Middleware
             'visitorLocation' => $visitorLocation,
             'webLocations' => $webLocations,
             'googlePlaceApiKey' => $googlePlaceApiKey,
-            'mediaLimits' => MediaSettingsHelper::getFrontendLimits(),
+            'mediaLimits' => fn () => MediaSettingsHelper::getFrontendLimits(),
             'blogMenuItems' => function () use ($request) {
                 if (str_starts_with($request->path(), 'admin')) {
                     return [];
@@ -212,12 +215,12 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Get all named routes for use in Vue components.
-     * Automatically collects all named routes from Laravel's route collection.
+     * Get named routes for use in Vue components (via useRoute).
+     * Public web responses omit admin-prefixed route names to shrink the Inertia payload.
      *
      * @return array<string, string>
      */
-    protected function getRoutes(): array
+    protected function getRoutes(Request $request): array
     {
         $routes = [];
 
@@ -252,6 +255,23 @@ class HandleInertiaRequests extends Middleware
             Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
         }
 
-        return $routes;
+        return $this->filterRoutesForRequest($routes, $request);
+    }
+
+    /**
+     * @param  array<string, string>  $routes
+     * @return array<string, string>
+     */
+    protected function filterRoutesForRequest(array $routes, Request $request): array
+    {
+        if (str_starts_with($request->path(), 'admin')) {
+            return $routes;
+        }
+
+        return array_filter(
+            $routes,
+            static fn (string $uri, string $name): bool => ! str_starts_with($name, 'admin.'),
+            ARRAY_FILTER_USE_BOTH
+        );
     }
 }

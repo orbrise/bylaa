@@ -40,8 +40,11 @@ interface LocationItem {
 
 const page = usePage();
 
-const locationTree = ref<LocationTreeState[]>([]);
-const loading = ref(true);
+const sharedLocationTree = page.props.webLocations.locationTree;
+const locationTree = ref<LocationTreeState[]>(
+    Array.isArray(sharedLocationTree) ? sharedLocationTree : [],
+);
+const loading = ref(locationTree.value.length === 0);
 const error = ref(false);
 
 const expandedStates = ref<Set<number>>(new Set());
@@ -92,6 +95,9 @@ const toggleCity = (cityId: number) => {
 };
 
 onMounted(async () => {
+    if (locationTree.value.length > 0) {
+        return;
+    }
     try {
         loading.value = true;
         error.value = false;
@@ -137,8 +143,6 @@ watch(
     { immediate: true }
 );
 
-const hasLocationTree = ref(false);
-// Update when locationTree changes (use a watcher or computed - ref is updated in onMounted so template will react)
 const showTree = () => locationTree.value.length > 0;
 
 const fallbackLocations = () => {

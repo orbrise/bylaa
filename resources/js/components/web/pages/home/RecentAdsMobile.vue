@@ -116,7 +116,7 @@ const handleImageError = (e: Event) => {
             <div
                 class="recent-ads-scroll scrollbar-hide overscroll-x-contain scroll-smooth  pb-2 [-webkit-overflow-scrolling:touch]"
             >
-                <template v-for="slot in carouselSlots" :key="slot.type === 'ad' ? slot.ad.id : 'load-more-slot'">
+                <template v-for="(slot, slotIdx) in carouselSlots" :key="slot.type === 'ad' ? slot.ad.id : 'load-more-slot'">
                     <Link
                         v-if="slot.type === 'ad'"
                         :href="route('ad.details', { slug: slot.ad.slug || String(slot.ad.id) })"
@@ -124,8 +124,16 @@ const handleImageError = (e: Event) => {
                     >
                 <!-- Image Section -->
                 <div class="relative w-full shrink-0 h-30 p-1.5 ">
-                    <img :src="slot.ad.image" :alt="slot.ad.title" class="w-full h-full rounded-lg object-cover"
-                        @error="handleImageError" />
+                    <img
+                        :src="slot.ad.image"
+                        :alt="slot.ad.title"
+                        class="w-full h-full rounded-lg object-cover"
+                        :loading="slotIdx === 0 ? 'eager' : 'lazy'"
+                        :fetchpriority="slotIdx === 0 ? 'high' : 'low'"
+                        width="320"
+                        height="240"
+                        @error="handleImageError"
+                    />
                 </div>
 
                 <!-- Content Section -->

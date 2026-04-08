@@ -53,6 +53,7 @@ class CategoryController extends Controller
                 'notFound' => true,
                 'slug' => $slug,
                 'categoryContent' => $categoryContent,
+                'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
             ]);
         }
 
@@ -153,6 +154,7 @@ class CategoryController extends Controller
             'subcategory_style' => $pageData['subcategory_style'],
             'popularLocations' => $popularLocations,
             'categoryContent' => $categoryContent,
+            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
         ]);
     }
 

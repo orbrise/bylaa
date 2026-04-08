@@ -44,12 +44,6 @@ const props = withDefaults(defineProps<Props>(), {
     categoryContent: null,
 });
 
-// Debug: Log props in development
-if (import.meta.env.DEV) {
-    console.log('Home.vue - Featured Ads:', props.featuredAds);
-    console.log('Home.vue - Packages:', props.packages);
-}
-
 const page = usePage();
 const googlePlaceApiKey = (page.props as { googlePlaceApiKey?: string }).googlePlaceApiKey;
 
@@ -113,7 +107,9 @@ onMounted(async () => {
                 return;
             }
         } catch (e) {
-            console.warn('Visitor location fetch failed:', e);
+            if (import.meta.env.DEV) {
+                console.warn('Visitor location fetch failed:', e);
+            }
         }
     }
 

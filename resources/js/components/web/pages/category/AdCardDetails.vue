@@ -9,9 +9,12 @@ import CategoryDescription from '../../CategoryDescription.vue';
 import LastViewedAds from '../ad/LastViewedAds.vue';
 interface AdCardDetailsProps {
     ad: FormattedAd;
+    priorityLcp?: boolean;
 }
 
-const props = defineProps<AdCardDetailsProps>();
+const props = withDefaults(defineProps<AdCardDetailsProps>(), {
+    priorityLcp: false,
+});
 const { route } = useRoute();
 
 const currentImageIndex = ref(0);
@@ -129,9 +132,16 @@ const tags = computed(() => {
         <div class="relative w-full h-80 bg-gray-200 overflow-hidden">
             <!-- Image Container -->
             <div class="relative w-full h-full">
-                <img :src="allImages[currentImageIndex]" :alt="ad.title || 'Ad Image'"
+                <img
+                    :src="allImages[currentImageIndex]"
+                    :alt="ad.title || 'Ad Image'"
                     class="w-full h-full object-cover transition-opacity duration-300"
-                    @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = 'https://via.placeholder.com/600x400?text=No+Image'; }" />
+                    :loading="priorityLcp && currentImageIndex === 0 ? 'eager' : 'lazy'"
+                    :fetchpriority="priorityLcp && currentImageIndex === 0 ? 'high' : 'low'"
+                    width="600"
+                    height="400"
+                    @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = 'https://via.placeholder.com/600x400?text=No+Image'; }"
+                />
 
                 <!-- Navigation Arrows -->
                 <button v-if="allImages.length > 1" @click="prevImage"
