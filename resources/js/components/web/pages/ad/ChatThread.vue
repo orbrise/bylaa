@@ -227,7 +227,7 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Messages: fixed height, scroll when content overflows, scrollbar hidden -->
-        <div ref="messagesScrollRef" class="messages-scroll flex-1 min-h-0 overflow-y-auto py-6 space-y-6">
+        <div ref="messagesScrollRef" class="messages-scroll flex-1 min-h-0 overflow-y-auto pt-6 pb-10 space-y-6">
             <template v-for="msg in messages" :key="msg.id">
                 <div :class="['flex gap-3', isOwn(msg) ? 'justify-end' : 'justify-start']">
                     <template v-if="!isOwn(msg)">
@@ -320,7 +320,7 @@ function mediaUrl(m: { url: string }) {
         </div>
 
         <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  -mx-2 px-2 flex items-center gap-2 border-t md:border-t-0 border-gray-light  sticky bottom-0 left-0 right-0 bg-white ">
+        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  -mx-2 px-2 flex items-center gap-2 border-t md:border-t-0 border-gray-light  fixed bottom-14 left-0 right-0 bg-white ">
             <!-- Mobile: dropdown button with Send one-time image + Attach image -->
             <div v-if="isMobile" ref="mobileDropdownRef" class="relative border border-gray-normal bgc-lighter-gray rounded-full transition-colors">
                 <button type="button" class="p-2 shrink-0 rounded-lg transition-colors flex items-center gap-0.5" :class="showMobileDropdown ? 'text-[#237CCA] bg-gray-50' : 'text-gray-500 '" title="More options" @click.stop="showMobileDropdown = !showMobileDropdown">
