@@ -50,7 +50,7 @@ const getImageUrl = (thumbImage: string | null | undefined): string => {
             <Link v-for="subcategory in subcategories" :key="subcategory.id"
                 :href="route('listing', { slug: slugForUrl(subcategory) })"
                 class="group overflow-hidden rounded-md bg-white  transition-all ">
-                <div class="relative h-50 md:h-52 lg:h-50 xl:h-64 overflow-hidden bg-cover bg-no-repeat bg-center"
+                <div class="relative h-48 md:h-52  xl:h-72 overflow-hidden bg-cover bg-no-repeat bg-center"
                     :style="{
                         backgroundImage: `url(${getImageUrl(subcategory.thumb_image)})`
                     }">
