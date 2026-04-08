@@ -341,7 +341,7 @@ const selectCountry = (country: string) => {
 /* On desktop, keep normal padding */
 @media (max-width: 768px) {
     :global(body[data-category-mobile-header="true"]) .search-bar-container {
-        padding-top: 3rem; /* Normal padding on desktop */
+        padding-top: 0rem; /* Normal padding on desktop */
     }
 }
 </style>

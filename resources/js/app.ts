@@ -11,6 +11,7 @@ if (window.location.pathname.startsWith('/admin')) {
 
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { ConfigProvider } from 'reka-ui';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import { configureEcho } from '@laravel/echo-vue';
@@ -31,7 +32,12 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => h(App, props) })
+        // scrollBody: false — html already uses scrollbar-gutter:stable in app.css; reka's
+        // default padding-right would reserve space twice and shift layout when dialogs open/close.
+        const app = createApp({
+            render: () =>
+                h(ConfigProvider, { scrollBody: false }, { default: () => h(App, props) }),
+        })
             .use(plugin)
             .mount(el);
 

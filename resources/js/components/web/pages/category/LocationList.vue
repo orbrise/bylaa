@@ -3,7 +3,7 @@ import { ref, onMounted, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { fetchLocationsTree } from '@/api/locationsSection';
-import type { LocationTreeState } from '@/api/locationsSection';
+import type { LocationTreeState, LocationTreeCity } from '@/api/locationsSection';
 
 const { route } = useRoute();
 
@@ -46,6 +46,27 @@ const error = ref(false);
 
 const expandedStates = ref<Set<number>>(new Set());
 const expandedCities = ref<Set<number>>(new Set());
+
+/** How many cities to show per expanded state (increment by paging). */
+const CITIES_PAGE_SIZE = 10;
+/** stateId → max cities to list (default: first page only). */
+const cityListLimitByState = ref<Record<number, number>>({});
+
+function cityLimit(stateId: number): number {
+    return cityListLimitByState.value[stateId] ?? CITIES_PAGE_SIZE;
+}
+
+function citiesToShow(state: LocationTreeState): LocationTreeCity[] {
+    const cities = state.cities ?? [];
+    const n = Math.min(cityLimit(state.id), cities.length);
+    return cities.slice(0, n);
+}
+
+function showMoreCities(stateId: number, totalCities: number) {
+    const cur = cityListLimitByState.value[stateId] ?? CITIES_PAGE_SIZE;
+    const next = Math.min(cur + CITIES_PAGE_SIZE, totalCities);
+    cityListLimitByState.value = { ...cityListLimitByState.value, [stateId]: next };
+}
 
 const toggleState = (stateId: number) => {
     if (expandedStates.value.has(stateId)) {
@@ -194,9 +215,12 @@ const fallbackLocations = () => {
                     </Link>
                 </div>
 
-                <!-- Cities under state -->
+                <!-- Cities under state: inner scroll, scrollbar hidden (wheel / touch still scroll). -->
                 <div v-if="state.cities && state.cities.length > 0 && expandedStates.has(state.id)" class=" border-l border-gray-200 ">
-                    <div v-for="city in state.cities" :key="city.id" class="py-0.5">
+                    <div
+                        class="max-h-50 overflow-y-auto overflow-x-hidden overscroll-y-contain  [-webkit-overflow-scrolling:touch]"
+                    >
+                    <div v-for="city in citiesToShow(state)" :key="city.id" class="py-0.5">
                         <div class="flex items-center">
                             <!-- <button
                                 v-if="city.areas && city.areas.length > 0"
@@ -242,6 +266,20 @@ const fallbackLocations = () => {
                                 {{ area.name }}
                             </Link>
                         </div>
+                    </div>
+                    </div>
+                    <div
+                        v-if="state.cities.length > CITIES_PAGE_SIZE"
+                        class="pl-16 py-1.5 border-t border-gray-50"
+                    >
+                        <button
+                            type="button"
+                            class="text-xxsmall text-gray-500 hover:text-orange underline-offset-2 hover:underline disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed disabled:hover:text-gray-500"
+                            :disabled="cityLimit(state.id) >= state.cities.length"
+                            @click="showMoreCities(state.id, state.cities.length)"
+                        >
+                            Show more
+                        </button>
                     </div>
                 </div>
             </div>
