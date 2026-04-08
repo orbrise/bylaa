@@ -15,9 +15,12 @@ const { route } = useRoute();
 
 interface Props {
     ad: FormattedAd;
+    priorityLcp?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    priorityLcp: false,
+});
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
@@ -173,6 +176,10 @@ const onImageError = (e: Event) => {
                 :src="props.ad.image || noImageUrl"
                 :alt="props.ad.title"
                 class="h-full w-full object-cover"
+                :loading="priorityLcp ? 'eager' : 'lazy'"
+                :fetchpriority="priorityLcp ? 'high' : 'low'"
+                width="800"
+                height="500"
                 @error="onImageError"
             />
 

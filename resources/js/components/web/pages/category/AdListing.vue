@@ -307,18 +307,20 @@ watch(() => props.ads, () => {
                 <!-- With Image View - Mobile: new card design with image at top -->
                 <template v-else-if="viewType === 'with-image'">
                     <AdCardMobileWithImage
-                        v-for="ad in adsToShow"
+                        v-for="(ad, idx) in adsToShow"
                         :key="ad.id"
                         :ad="ad"
+                        :priority-lcp="idx === 0"
                     />
                 </template>
 
                 <!-- Simple View (Mobile-specific with images) -->
                 <template v-else-if="viewType === 'details'">
                     <AdCardMobileSimple
-                        v-for="ad in adsToShow"
+                        v-for="(ad, idx) in adsToShow"
                         :key="ad.id"
                         :ad="ad"
+                        :priority-lcp="idx === 0"
                     />
                 </template>
 
@@ -347,18 +349,20 @@ watch(() => props.ads, () => {
                 <!-- With Image View -->
                 <template v-else-if="viewType === 'with-image'">
                     <AdCardImg
-                        v-for="ad in sortedAds"
+                        v-for="(ad, idx) in sortedAds"
                         :key="ad.id"
                         :ad="ad"
+                        :priority-lcp="idx === 0"
                     />
                 </template>
 
                 <!-- Details View -->
                 <template v-else-if="viewType === 'details'">
                     <AdCardDetails
-                        v-for="ad in sortedAds"
+                        v-for="(ad, idx) in sortedAds"
                         :key="ad.id"
                         :ad="ad"
+                        :priority-lcp="idx === 0"
                     />
                 </template>
             </template>

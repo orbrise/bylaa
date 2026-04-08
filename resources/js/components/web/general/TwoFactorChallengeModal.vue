@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import TwoFactorChallengeForm from './TwoFactorChallengeForm.vue';
-import { watch } from 'vue';
 
-const props = defineProps<{
+defineProps<{
     show: boolean;
 }>();
 
@@ -23,11 +22,6 @@ const handleSuccess = () => {
     emit('success');
     closeModal();
 };
-
-// Debug: Watch for show prop changes
-watch(() => props.show, (newValue) => {
-    console.log('TwoFactorChallengeModal show prop changed:', newValue);
-}, { immediate: true });
 </script>
 
 <template>
@@ -43,11 +37,11 @@ watch(() => props.show, (newValue) => {
             <!-- Backdrop with opacity -->
             <div
                 v-show="show"
-                class="fixed inset-0 z-[10001] bg-black/50 "
+                class="fixed inset-0 z-10001 bg-black/50 "
                 @click.self="closeModal"
             >
                 <!-- Centered Modal -->
-                <div class="fixed inset-0 z-[10002] flex items-start sm:items-center justify-center p-4 pointer-events-none">
+                <div class="fixed inset-0 z-10002 flex items-start sm:items-center justify-center p-4 pointer-events-none">
                     <Transition
                         enter-active-class="transition-all duration-200 ease-out"
                         enter-from-class="opacity-0 scale-95 translate-y-4"

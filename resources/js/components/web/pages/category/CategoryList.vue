@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { fetchCategoriesTree } from '@/api/categoriesSection';
 import type { CategoryTreeItem } from '@/api/categoriesSection';
@@ -39,8 +39,13 @@ function categoryHref(categorySlug: string, slugForUrlVal?: string): string {
     return route('listing', { slug });
 }
 
-const categories = ref<CategoryTreeItem[]>([]);
-const loading = ref(true);
+const page = usePage();
+
+const sharedTree = page.props.categoriesTree as CategoryTreeItem[] | undefined;
+const hasServerTree = Array.isArray(sharedTree);
+
+const categories = ref<CategoryTreeItem[]>(hasServerTree ? sharedTree : []);
+const loading = ref(!hasServerTree);
 const error = ref(false);
 
 const expandedCategories = ref<Set<number>>(new Set());
@@ -60,7 +65,9 @@ const loadCategories = async () => {
     }
 };
 
-loadCategories();
+if (!hasServerTree) {
+    loadCategories();
+}
 
 // Format categories with "All Categories" at top
 const formattedCategories = computed(() => {

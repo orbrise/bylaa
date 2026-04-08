@@ -11,9 +11,12 @@ const { route } = useRoute();
 
 interface Props {
     ad: FormattedAd;
+    priorityLcp?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    priorityLcp: false,
+});
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
 // Get location (city) from location string
@@ -52,9 +55,16 @@ const titleFirstThreeWords = computed(() => {
         <div class="flex flex-row">
             <!-- Image Section - Left Side (40% width) -->
             <div class="  p-2">
-                <img :src="props.ad.image || noImageUrl" :alt="props.ad.title"
-                    class="w-30 h-26 object-cover  rounded-xl "
-                    @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = noImageUrl; }" />
+                <img
+                    :src="props.ad.image || noImageUrl"
+                    :alt="props.ad.title"
+                    class="w-30 h-26 object-cover rounded-xl"
+                    :loading="priorityLcp ? 'eager' : 'lazy'"
+                    :fetchpriority="priorityLcp ? 'high' : 'low'"
+                    width="120"
+                    height="104"
+                    @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = noImageUrl; }"
+                />
             </div>
 
             <!-- Content Section - Right Side (60% width) -->

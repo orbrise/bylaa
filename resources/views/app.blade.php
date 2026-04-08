@@ -47,9 +47,6 @@
                 
                 // Also run immediately
                 forceLightMode();
-                
-                // Console log for verification
-                console.log('[app.blade.php] Dark mode prevention script loaded - matchMedia overridden');
             })();
         </script>
         
@@ -136,14 +133,7 @@
                 // Also check periodically as a backup - very frequent
                 setInterval(function() {
                     preventDarkMode();
-                    // Console log for debugging
-                    if (document.documentElement && document.documentElement.classList.contains('dark')) {
-                        console.warn('[app.blade.php] Dark class detected and removed by interval check');
-                    }
                 }, 50);
-                
-                // Console log for verification
-                console.log('[app.blade.php] Dark mode observer initialized');
             })();
         </script>
 

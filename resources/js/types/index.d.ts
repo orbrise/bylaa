@@ -1,5 +1,7 @@
 import { InertiaLinkProps } from '@inertiajs/vue3';
 import type { LucideIcon } from 'lucide-vue-next';
+import type { CategoryTreeItem } from '@/api/categoryTreeApi';
+import type { LocationsSectionData } from '@/api/locationsSection';
 
 export interface Auth {
     user: User;
@@ -58,8 +60,9 @@ export interface WebLocations {
     topStates: WebLocationItem[];
     topCities: WebLocationItem[];
     popularCities: WebLocationItem[];
+    footerTopCities: WebLocationItem[];
     /** Default country: states → cities → city areas (for LocationList sidebar). */
-    locationTree?: WebLocationState[];
+    locationTree: WebLocationState[];
 }
 
 /** Blog header menu row (shared Inertia prop `blogMenuItems`). */
@@ -81,6 +84,10 @@ export type AppPageProps<
     visitorLocation: VisitorLocation | null;
     /** Top locations (states + cities) for sidebar, footer, and location sections. */
     webLocations: WebLocations;
+    /** Full category tree (cached); provided on listing/sitemap pages. */
+    categoriesTree?: CategoryTreeItem[];
+    /** Locations homepage/section block payload (cached); provided where needed. */
+    locationsSection?: LocationsSectionData;
     /** Ordered blog nav links for `BlogMenu` in the web header (non-admin). */
     blogMenuItems?: BlogMenuItemLink[];
 };

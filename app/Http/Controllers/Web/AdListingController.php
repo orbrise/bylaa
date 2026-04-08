@@ -273,6 +273,8 @@ class AdListingController extends Controller
             'categoryCustomFields' => $categoryCustomFields,
             'carCompanies' => $carCompanies,
             'initialFilters' => $initialFilters,
+            'categoriesTree' => $this->cacheService->getTree(),
+            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
         ]);
     }
 
@@ -528,6 +530,8 @@ class AdListingController extends Controller
             'categoryCustomFields' => $categoryCustomFields,
             'carCompanies' => $carCompanies,
             'initialFilters' => $initialFilters,
+            'categoriesTree' => $this->cacheService->getTree(),
+            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
         ]);
     }
 
