@@ -312,15 +312,19 @@ function mediaUrl(m: { url: string }) {
             This chat is in trash. Restore it to send messages.
         </div>
 
-        <!-- Emoji picker -->
-        <div v-if="!chatLocked && showEmoji" class="flex-shrink-0 border-t border-gray-100 p-2 flex flex-wrap gap-1 max-h-24 overflow-y-auto">
-            <button v-for="emoji in EMOJIS" :key="emoji" type="button" class="text-lg hover:bg-gray-100 rounded p-1" @click="addEmoji(emoji)">
-                {{ emoji }}
-            </button>
-        </div>
+        <!-- Mobile: one fixed stack (emoji above input) so the composer does not paint over the emoji row. z above MyChat bottom tabs (z-60). -->
+        <div
+            v-if="!chatLocked"
+            class="flex flex-col flex-shrink-0 max-md:fixed max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:z-[80] max-md:bg-white max-md:pb-[max(0px,env(safe-area-inset-bottom))]"
+        >
+            <div v-if="showEmoji" class="flex-shrink-0 border-t border-gray-100 p-2 flex flex-wrap gap-1 max-h-[min(40vh,220px)] overflow-y-auto">
+                <button v-for="emoji in EMOJIS" :key="emoji" type="button" class="text-lg hover:bg-gray-100 rounded p-1" @click="addEmoji(emoji)">
+                    {{ emoji }}
+                </button>
+            </div>
 
-        <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
-        <div v-if="!chatLocked" class="flex-shrink-0  py-2 md:py-1  -mx-2 px-2 flex items-center gap-2 border-t md:border-t-0 border-gray-light  fixed bottom-14 left-0 right-0 bg-white ">
+            <!-- Input: single white bar like reference (clock, plus, input, emoji) + More options -->
+            <div class="flex-shrink-0 py-2 md:py-1 -mx-2 px-3 flex items-center gap-2 border-t md:border-t-0 border-gray-light bg-white">
             <!-- Mobile: dropdown button with Send one-time image + Attach image -->
             <div v-if="isMobile" ref="mobileDropdownRef" class="relative border border-gray-normal bgc-lighter-gray rounded-full transition-colors">
                 <button type="button" class="p-2 shrink-0 rounded-lg transition-colors flex items-center gap-0.5" :class="showMobileDropdown ? 'text-[#237CCA] bg-gray-50' : 'text-gray-500 '" title="More options" @click.stop="showMobileDropdown = !showMobileDropdown">
@@ -348,7 +352,7 @@ function mediaUrl(m: { url: string }) {
                     </button>
                 </div>
             </div>
-            <div class="flex items-center gap-2 border border-gray-100 w-full rounded-full  md:rounded-lg py-2 px-2.5 md:px-3 min-w-0 bg-white shadow-sm">
+            <div class="flex items-center gap-2 border border-gray-normal w-full rounded-full  md:rounded-lg py-2 px-2.5 md:px-3 min-w-0 bg-white">
                 <!-- Send once (sneak) image – blue circle with stopwatch (desktop only; on mobile shown in dropdown) -->
                 <button v-if="!isMobile" type="button" class="p-1 rounded-full shrink-0 text-[#237CCA] transition-colors hover:opacity-90" title="Send one-time image" @click="triggerFileInput(true)">
                     <svg width="30" height="30" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -379,6 +383,7 @@ function mediaUrl(m: { url: string }) {
                 </svg>
             </button>
             </div>
+        </div>
         </div>
         <input ref="fileInputRef" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif" multiple class="hidden" @change="onFileChange" />
 

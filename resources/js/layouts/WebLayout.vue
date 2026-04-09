@@ -38,6 +38,8 @@ const props = withDefaults(defineProps<{
     constrainViewport?: boolean;
     /** When true, shows BlogMenu in the desktop web header */
     showBlogMenu?: boolean;
+    /** When true, hides the fixed bottom mobile nav (e.g. full-screen chat) */
+    hideMobileNavigation?: boolean;
 }>(), {
     mainClass: ' bgc-white',
     showNavbar: true,
@@ -47,6 +49,7 @@ const props = withDefaults(defineProps<{
     hideSearchOnMobile: false,
     constrainViewport: false,
     showBlogMenu: false,
+    hideMobileNavigation: false,
 });
 
 const mainClasses = computed(() => props.mainClass);
@@ -184,7 +187,7 @@ const handleNavigate = (tab: string) => {
             </Transition>
         </Teleport>
 
-        <MobileNavigation />
+        <MobileNavigation v-if="!hideMobileNavigation" />
     </div>
 </template>
 

@@ -763,10 +763,17 @@ loadConversations();
 
 <template>
     <Head title="Messages" />
-    <WebLayout main-class="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden bgc-main" :show-navbar="false" :show-search="false" :constrain-viewport="true" :box="!isBelow780">
+    <WebLayout
+        main-class="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden bgc-main"
+        :show-navbar="false"
+        :show-search="false"
+        :constrain-viewport="true"
+        :box="!isBelow780"
+        :hide-mobile-navigation="true"
+    >
         <div class="flex flex-col flex-1 min-h-0 overflow-hidden">
         <div
-            class="flex flex-col md:flex-row gap-5 overflow-hidden flex-1 min-h-0 pb-14 md:pb-4 md:my-4 "
+            class="flex flex-col md:flex-row gap-5 overflow-hidden flex-1 min-h-0 pb-0 md:pb-4 md:my-4"
             :class="{ 'min-h-[400px]': !isBelow780 }"
         >
             <!-- Left Sidebar - Messages List (3 columns). On mobile: hidden when chat is selected -->
@@ -793,7 +800,7 @@ loadConversations();
                     </div>
                 </div>
                 <!-- Left content: Media tab = media grid; else = conversation list or empty state. Scroll when content exceeds, scrollbar hidden. -->
-                <div class="conversations-scroll flex-1 min-h-0 overflow-y-auto flex flex-col scrollbar-hide pb-14 md:pb-0 ">
+                <div class="conversations-scroll flex-1 min-h-0 overflow-y-auto flex flex-col scrollbar-hide max-md:pb-14">
                     <!-- Media tab: show media grid in left section -->
                     <template v-if="activeTab === 'media'">
                         <div class="pb-2 border-b border-gray-100 flex-shrink-0">
@@ -922,8 +929,10 @@ loadConversations();
                     </div>
                     </template>
                 </div>
-                <!-- Bottom Navigation Tabs (all 6 - extra for later use) -->
-                <div class="border-t border-gray-100 p-2 flex items-center justify-between flex-shrink-0 overflow-x-auto fixed bottom-14 left-0 right-0 bg-white ">
+                <!-- Bottom tabs: fixed full-width only on mobile; in-flow under sidebar on md+ -->
+                <div
+                    class="border-t border-gray-100 p-2 flex items-center justify-between shrink-0 overflow-x-auto bg-white max-md:fixed max-md:bottom-0 max-md:left-0 max-md:right-0 max-md:z-[60]"
+                >
                     <template v-for="(tab, index) in tabs" :key="tab.id">
                         <button type="button" @click="activeTab = tab.id"
                             class="p-2 rounded-lg transition-colors relative shrink-0"
