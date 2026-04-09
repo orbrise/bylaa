@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { fetchCategoriesTree } from '@/api/categoriesSection';
 import type { CategoryTreeItem } from '@/api/categoriesSection';
+import PageLoader from '@/components/web/general/PageLoader.vue';
 
 const { route } = useRoute();
 
@@ -206,9 +207,9 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
     <div class="bg-white border border-gray-200 rounded-[5px]">
         <nav class="divide-y divide-gray-200">
             <!-- Loading -->
-            <div v-if="loading" class="px-4 py-6 text-center text-small xxl:text-normal text-gray-500">
-                Loading categories...
-            </div>
+            <div v-if="loading" class="flex flex-1 min-h-0 w-full items-center justify-center ">
+                            <PageLoader />
+                        </div>
 
             <!-- Error -->
             <div v-else-if="error" class="px-4 py-6 text-center text-small xxl:text-normal text-red-600">

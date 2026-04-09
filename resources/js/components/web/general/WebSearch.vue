@@ -609,7 +609,7 @@ function updateLocationPanelPosition() {
             <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Location -->
-            <div ref="locationTriggerRef" class="hidden md:flex md:items-center md:gap-1 relative md:w-[160px] lg:w-[220px] pe-0.5 ">
+            <div ref="locationTriggerRef" class="hidden md:flex md:items-center md:gap-1 relative md:w-[160px] lg:w-[210px] pe-0.5 ">
                 <button type="button" @click="isLocationPanelOpen = !isLocationPanelOpen"
                     class="flex items-center gap-2 px-2 text-gray-400 transition-colors min-w-0 flex-1">
                     <img :src="asset('web/images/Location.png')" alt="" class="flex-shrink-0 h-3.5 w-3">
@@ -627,12 +627,13 @@ function updateLocationPanelPosition() {
                 <Teleport to="body">
                     <Transition name="dropdown">
                         <div v-show="isLocationPanelOpen"
-                            class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[99999] mt-1.5 p-3 max-w-[calc(100vw-16px)] md:max-w-none"
+                            class="fixed bg-white border border-gray-200 rounded-lg shadow-sm z-[1000] mt-1.5 p-3 max-w-[calc(100vw-16px)] md:max-w-none"
                             :style="{
                                 top: locationPanelPosition.top + 'px',
                                 left: locationPanelPosition.left + 'px',
                                 width: locationPanelPosition.width + 'px',
-                            }">
+                            }"
+                        >
                             <p class="text-xsmall md:text-small xxl:text-nsmall text-gray-600 mb-2">Search ads near a location</p>
                             <input ref="locationSearchInput" type="text" placeholder="Enter city or address..."
                                 class="w-full px-3 py-2 border border-gray-200 rounded text-xsmall md:text-small xxl:text-nsmall mb-2 focus:outline-none focus:ring-1 focus:ring-blue-500" />
@@ -656,7 +657,7 @@ function updateLocationPanelPosition() {
             <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Distance -->
-            <div class="hidden md:flex items-center justify-center px-4  text-small xxl:text-normal text-gray-400 min-w-[70px]">
+            <div class="hidden md:flex items-center justify-center px-4  text-xsmall xxl:text-normal text-gray-400 md:w-[90px] lg:w-[110px] ">
                 {{ distanceText }}
             </div>
 
@@ -693,5 +694,24 @@ function updateLocationPanelPosition() {
 .dropdown-leave-to {
     opacity: 0;
     transform: translateY(-4px);
+}
+</style>
+
+<!-- Google Places appends .pac-container to document.body. Replace default heavy shadow with shadow-sm–level depth. -->
+<style>
+.pac-container {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+    -webkit-box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+    -moz-box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+    background-color: #fff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 0.375rem !important;
+}
+.pac-item {
+    background-color: #fff !important;
+}
+.pac-item:hover,
+.pac-item-selected {
+    background-color: #f9fafb !important;
 }
 </style>

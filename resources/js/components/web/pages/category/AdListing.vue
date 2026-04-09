@@ -12,6 +12,7 @@ import type { Ad, Pagination, FormattedAd } from '@/types';
 import type { ViewType } from './CategoryFilters.vue';
 import { useRoute } from '@/composables/useRoute';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
+import PageLoader from '@/components/web/general/PageLoader.vue';
 import { asset } from '@/lib/utils';
 
 interface Props {
@@ -496,7 +497,9 @@ watch(
             <p class="text-sm text-gray-700">
                 <!-- {{ effectivePagination.total.toLocaleString() }} Results in {{ categoryName }} United Arab Emirates -->
             </p>
-            <p v-if="infiniteScroll && loadingMore" class="text-sm text-gray-500">Loading more…</p>
+            <div v-if="infiniteScroll && loadingMore" class="flex flex-1 min-h-0 w-full items-center justify-center ">
+                <PageLoader />
+            </div>
             <nav v-if="!infiniteScroll && effectivePagination.last_page > 1" class="flex items-center gap-2">
                 <Link
                     :href="pageUrl(effectivePagination.current_page - 1)"

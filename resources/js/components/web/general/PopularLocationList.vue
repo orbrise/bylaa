@@ -4,7 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3'
 import { useRoute } from '@/composables/useRoute'
 import type { LocationItem } from '@/api/locationsSection'
 import {useDeviceDetection} from '@/composables/useDeviceDetection'
-
+import PageLoader from '@/components/web/general/PageLoader.vue';
 const page = usePage()
 const section = page.props.locationsSection ?? {
     topLocations: [],
@@ -45,8 +45,8 @@ const groupedLocations = computed(() =>
             Popular locations
         </h2>
 
-        <div v-if="loading" class="border border-gray-normal px-4 py-8 text-sm text-gray-500">
-            Loading locations...
+        <div v-if="loading" class="flex flex-1 min-h-0 w-full items-center justify-center ">
+            <PageLoader />
         </div>
         <template v-else>
             <!-- Top locations (top states) -->

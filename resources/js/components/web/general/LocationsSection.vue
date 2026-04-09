@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import type { LocationItem } from '@/api/locationsSection';
+import PageLoader from '@/components/web/general/PageLoader.vue';
 
 const page = usePage();
 const section = page.props.locationsSection ?? {
@@ -111,7 +112,9 @@ const toggleAccordion = (letter: string) => {
         </h2>
 
         <hr class="mb-4 text-gray-200" />
-        <div v-if="loading" class="mb-8 text-sm text-gray-500 dark:text-gray-400">Loading locations...</div>
+        <div v-if="loading" class="flex flex-1 min-h-0 w-full items-center justify-center ">
+            <PageLoader />
+        </div>
         <div
             v-else
             class=" px-8 mb-8 grid grid-cols-2 gap-x-5 gap-y-5 md:gap-x-5 md:gap-y-5 lg:gap-x-5 sm:grid-cols-3 lg:grid-cols-4  "

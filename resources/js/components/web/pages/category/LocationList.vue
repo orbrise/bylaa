@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
 import { fetchLocationsTree } from '@/api/locationsSection';
 import type { LocationTreeState, LocationTreeCity } from '@/api/locationsSection';
+import PageLoader from '@/components/web/general/PageLoader.vue';
 
 const { route } = useRoute();
 
@@ -175,8 +176,8 @@ const fallbackLocations = () => {
         </div>
 
         <!-- Loading -->
-        <div v-if="loading" class="px-4 py-6 text-center text-small xxl:text-normal text-gray-500">
-            Loading locations...
+        <div v-if="loading" class="flex flex-1 min-h-0 w-full items-center justify-center ">
+            <PageLoader />
         </div>
 
         <!-- Error -->

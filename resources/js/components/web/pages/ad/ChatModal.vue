@@ -9,7 +9,7 @@ import { useLoginModal } from '@/composables/useLoginModal';
 import { useRoute } from '@/composables/useRoute';
 import { usePage } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
-
+import PageLoader from '@/components/web/general/PageLoader.vue';
 const { toast } = useSweetAlert();
 
 type MediaLimit = { max_size_mb?: number };
@@ -230,8 +230,8 @@ watch(isOpen, (v) => {
                 <h2 class="text-normal font-semibold text-gray-800">Chat with {{ sellerName }}</h2>
                 <button type="button" class="rounded p-1 hover:bg-gray-100" @click="isOpen = false">✕</button>
             </div>
-            <div v-if="loading" class="flex-1 flex items-center justify-center p-8">
-                <span class="text-xsmall text-gray-500">Loading...</span>
+            <div v-if="loading" class="flex flex-1 min-h-0 w-full items-center justify-center ">
+                <PageLoader />
             </div>
             <div v-else-if="error" class="flex-1 flex items-center justify-center p-8">
                 <p class="text-xsmall text-red-600">{{ error }}</p>

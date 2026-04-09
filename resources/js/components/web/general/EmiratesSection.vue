@@ -4,7 +4,7 @@ import { computed, ref, onMounted } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
-
+import PageLoader from '@/components/web/general/PageLoader.vue';
 const { route } = useRoute();
 
 /* -------------------- PROPS -------------------- */
@@ -55,7 +55,9 @@ const loadMore = () => {
         <h2 class="pb-2 text-normal xxl:text-large  font-medium text-bgc-nav ">Top Areas</h2>
         <hr class="mb-4 text-gray-200" />
 
-        <div v-if="loading" class="text-sm text-gray-500 dark:text-gray-400">Loading...</div>
+        <div v-if="loading" class="flex flex-1 min-h-0 w-full items-center justify-center ">
+            <PageLoader />
+        </div>
         <template v-else>
             <div class="px-8 grid grid-cols-2  gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
                 <Link

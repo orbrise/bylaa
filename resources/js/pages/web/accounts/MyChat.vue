@@ -8,6 +8,7 @@ import { useSweetAlert } from '@/composables/useSweetAlert';
 import ChatThread from '@/components/web/pages/ad/ChatThread.vue';
 import type { ChatConversation, ChatMessage } from '@/types/chat';
 import axios from 'axios';
+import PageLoader from '@/components/web/general/PageLoader.vue';
 
 const { route } = useRoute();
 const { toast, confirm: sweetConfirm } = useSweetAlert();
@@ -841,7 +842,9 @@ loadConversations();
                     </template>
                     <!-- Other tabs: conversation list or empty state -->
                     <template v-else>
-                        <div v-if="loadingList" class="p-4 text-xsmall text-gray-500">Loading...</div>
+                        <div v-if="loadingList" class="flex flex-1 min-h-0 w-full items-center justify-center py-12">
+                            <PageLoader />
+                        </div>
                         <template v-else-if="filteredConversations.length > 0">
                             <div
                                 v-for="c in filteredConversations"
