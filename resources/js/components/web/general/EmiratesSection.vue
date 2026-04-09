@@ -30,7 +30,7 @@ onMounted(async () => {
     try {
         const data = await fetchLocationsSection();
         // Prefer all city areas for the grid; fallback to top city areas, then top (state) locations
-        emirates.value = (data.allCityAreas?.length ? data.allCityAreas : data.topCityAreas?.length ? data.topCityAreas : data.topLocations) ?? [];
+        emirates.value = data.otherPopularLocations ?? [];
     } catch {
         emirates.value = [];
     } finally {

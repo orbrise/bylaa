@@ -10,6 +10,8 @@ use App\Services\AdService;
 use App\Services\ContentService;
 use App\Services\CacheService;
 use App\Services\WishlistService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -118,13 +120,13 @@ class AdListingController extends Controller
                 // 3. Normal ads (paginated 30), excluding featured ones (with optional listing filters)
                 $page = (int) request()->input('page', 1);
                 $listingFilters = $this->buildListingFiltersFromRequest();
-                $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 30, $excludeIds, $visitorCity, $listingFilters);
+                $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 10, $excludeIds, $visitorCity, $listingFilters);
                 $ads = $normalAdsPaginated->getCollection();
                 $resultsCount = $normalAdsPaginated->total();
             } else {
                 // 2) Try location (state, city, or city area) by slug
                 $page = (int) request()->input('page', 1);
-                [$locationPaginator, $locationTitleResolved] = $this->adService->loadAdsForLocation($slug, $page, 30);
+                [$locationPaginator, $locationTitleResolved] = $this->adService->loadAdsForLocation($slug, $page, 10);
                 if ($locationPaginator !== null && $locationTitleResolved !== null) {
                     $locationSlug = $slug;
                     $locationTitle = $locationTitleResolved;
@@ -142,7 +144,7 @@ class AdListingController extends Controller
                 $filters['visitor_city'] = $visitorCity;
             }
             $page = (int) request()->input('page', 1);
-            $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, 30, true, $page); // loadPackages = true
+            $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, 10, true, $page); // loadPackages = true
             $ads = $normalAdsPaginated->getCollection();
             $resultsCount = $normalAdsPaginated->total();
         }
@@ -401,7 +403,7 @@ class AdListingController extends Controller
             $resolvedCategorySlug,
             $locationSlug,
             $page,
-            30
+            10
         );
         if ($paginator === null || $locationTitle === null) {
             abort(404, 'Not found');
@@ -533,6 +535,108 @@ class AdListingController extends Controller
             'categoriesTree' => $this->cacheService->getTree(),
             'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
         ]);
+
+        
+    }
+    /**
+     * JSON chunk for infinite scroll. Query: page, filter params (same as listing),
+     * plus either category_slug_for_url + location_slug_for_url, or slug (subcategory or location), or neither (/ads).
+     */
+    public function listingPageJson(Request $request): JsonResponse
+    {
+        $page = max(1, (int) $request->input('page', 1));
+        $perPage = 10;
+        $listingFilters = $this->buildListingFiltersFromRequest();
+        $visitorCity = visitor_location('city');
+
+        $categorySlugForUrl = $request->input('category_slug_for_url');
+        $locationSlugForUrl = $request->input('location_slug_for_url');
+
+        $normalAdsPaginated = null;
+
+        if (is_string($categorySlugForUrl) && trim($categorySlugForUrl) !== ''
+            && is_string($locationSlugForUrl) && trim($locationSlugForUrl) !== '') {
+            $category = Category::where('slug', trim($categorySlugForUrl))->where('is_active', true)->first();
+            if (! $category) {
+                $category = Category::where('is_active', true)
+                    ->where('slug', 'like', '%-' . trim($categorySlugForUrl))
+                    ->first();
+            }
+            if (! $category) {
+                return response()->json(['message' => 'Not found'], 404);
+            }
+            $resolvedCategorySlug = $category->slug;
+            [$normalAdsPaginated] = $this->adService->loadAdsForCategoryAndLocation(
+                $resolvedCategorySlug,
+                trim($locationSlugForUrl),
+                $page,
+                $perPage
+            );
+        } else {
+            $slug = $request->input('slug');
+            if (is_string($slug) && trim($slug) !== '') {
+                $slug = trim($slug);
+                if (in_array(strtolower($slug), self::RESERVED_SLUGS, true)) {
+                    return response()->json(['message' => 'Not found'], 404);
+                }
+
+                $category = Category::where('slug', $slug)->where('is_active', true)->first();
+                if (! $category) {
+                    $category = Category::where('is_active', true)
+                        ->where('slug', 'like', '%-' . $slug)
+                        ->first();
+                }
+
+                if ($category) {
+                    if ($category->parent_id === null) {
+                        return response()->json(['message' => 'Not found'], 404);
+                    }
+                    $resolvedSlug = $category->slug;
+                    $rotationContext = [
+                        'scope' => 'listing.category',
+                        'category_slug' => $resolvedSlug,
+                        'location_slug' => null,
+                    ];
+                    $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($resolvedSlug, $visitorCity, $rotationContext);
+                    $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedSlug, $visitorCity, $rotationContext);
+                    $excludeIds = $spotlightCollection->pluck('id')->toArray();
+                    foreach ($packageAdsRaw['groups'] ?? [] as $group) {
+                        foreach ($group['ads'] ?? [] as $ad) {
+                            $excludeIds[] = $ad->id;
+                        }
+                    }
+                    $excludeIds = array_unique($excludeIds);
+                    $normalAdsPaginated = $this->adService->loadNormalAdsForCategory(
+                        $resolvedSlug,
+                        $page,
+                        $perPage,
+                        $excludeIds,
+                        $visitorCity,
+                        $listingFilters
+                    );
+                } else {
+                    [$locationPaginator] = $this->adService->loadAdsForLocation($slug, $page, $perPage);
+                    $normalAdsPaginated = $locationPaginator;
+                }
+            } else {
+                $filters = ['status' => 'active'];
+                if ($visitorCity !== null && trim($visitorCity) !== '') {
+                    $filters['visitor_city'] = $visitorCity;
+                }
+                $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, $perPage, true, $page);
+            }
+        }
+
+        if ($normalAdsPaginated === null) {
+            return response()->json(['message' => 'Not found'], 404);
+        }
+
+        $formattedAds = $this->adService->formatAds($normalAdsPaginated->getCollection(), false, true);
+
+        return response()->json([
+            'ads' => $formattedAds,
+            'pagination' => $this->adService->formatPagination($normalAdsPaginated),
+        ])->header('Cache-Control', 'no-store');
     }
 
     /**

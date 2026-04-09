@@ -284,6 +284,7 @@ const pageKeywords = computed(() => props.categoryContent?.keywords?.trim() || u
                         :view-type="viewType"
                         :show-post-ad-cta="!category"
                         :is-mobile="isMobile"
+                        :infinite-scroll="true"
                     />
                 </div>
             </div>

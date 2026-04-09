@@ -194,6 +194,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Listing filters page (mobile full-screen) - must be before catch-all {slug}
+// JSON endpoint for infinite scroll on listing pages
+Route::get('/listing/page', [AdListingController::class, 'listingPageJson'])->name('listing.page.json');
 Route::get('/listing/filters', [AdListingController::class, 'filtersPage'])->name('listing.filters');
 // Category + location: app_url/{categorySlug}/{locationSlug} (any level for each). Before single {slug}.
 Route::get('/{categorySlug}/{locationSlug}', [AdListingController::class, 'categoryWithLocation'])

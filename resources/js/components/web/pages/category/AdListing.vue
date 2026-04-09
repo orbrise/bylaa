@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, watchEffect, onMounted, onUnmounted, nextTick } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AdCard from './AdCard.vue';
 import AdCardImg from './AdCardImg.vue';
@@ -27,6 +27,8 @@ interface Props {
     viewType?: ViewType;
     showPostAdCta?: boolean;
     isMobile?: boolean;
+    /** When true, append pages via /listing/page JSON + intersection observer (AdsList / LocationAdsList). */
+    infiniteScroll?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -35,6 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
     viewType: 'with-image',
     showPostAdCta: true,
     isMobile: undefined,
+    infiniteScroll: false,
 });
 
 // Use parent's isMobile when provided; otherwise detect from viewport (768px breakpoint)
@@ -43,9 +46,113 @@ const isMobileView = computed(() =>
     props.isMobile !== undefined ? props.isMobile : isMobileFromDetection.value
 );
 
+const accumulatedAds = ref<Ad[]>([]);
+const localPagination = ref<Pagination | undefined>(undefined);
+const loadingMore = ref(false);
+const scrollSentinel = ref<HTMLElement | null>(null);
+let scrollObserver: IntersectionObserver | null = null;
+
+watch(
+    () => ({ ads: props.ads, pagination: props.pagination, inf: props.infiniteScroll }),
+    () => {
+        if (!props.infiniteScroll) return;
+        accumulatedAds.value = [...(props.ads ?? [])];
+        localPagination.value = props.pagination ? { ...props.pagination } : undefined;
+    },
+    { deep: true, immediate: true },
+);
+
+const rawAdsForDisplay = computed(() =>
+    props.infiniteScroll ? accumulatedAds.value : props.ads,
+);
+
+const effectivePagination = computed(() =>
+    props.infiniteScroll ? localPagination.value : props.pagination,
+);
+
+const { route } = useRoute();
+
+function buildListingPageFetchUrl(nextPage: number): string {
+    const path = route('listing.page.json');
+    const u = path.startsWith('http') ? new URL(path) : new URL(path, window.location.origin);
+    const fromLocation = new URLSearchParams(window.location.search);
+    fromLocation.forEach((value, key) => {
+        u.searchParams.set(key, value);
+    });
+    u.searchParams.set('page', String(nextPage));
+    u.searchParams.delete('slug');
+    u.searchParams.delete('category_slug_for_url');
+    u.searchParams.delete('location_slug_for_url');
+    if (props.categorySlugForUrl && props.locationSlugForUrl) {
+        u.searchParams.set('category_slug_for_url', props.categorySlugForUrl);
+        u.searchParams.set('location_slug_for_url', props.locationSlugForUrl);
+    } else if (props.categorySlug) {
+        u.searchParams.set('slug', props.categorySlug);
+    } else if (props.locationSlug) {
+        u.searchParams.set('slug', props.locationSlug);
+    }
+    return u.toString();
+}
+
+async function loadNextPage(): Promise<void> {
+    if (!props.infiniteScroll || loadingMore.value) return;
+    const p = localPagination.value;
+    if (!p || p.current_page >= p.last_page) return;
+    loadingMore.value = true;
+    try {
+        const res = await fetch(buildListingPageFetchUrl(p.current_page + 1), {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { ads?: Ad[]; pagination?: Pagination };
+        const seen = new Set(accumulatedAds.value.map((a) => a.id));
+        for (const ad of data.ads ?? []) {
+            if (!seen.has(ad.id)) {
+                seen.add(ad.id);
+                accumulatedAds.value.push(ad);
+            }
+        }
+        if (data.pagination) {
+            localPagination.value = { ...data.pagination };
+        }
+    } finally {
+        loadingMore.value = false;
+    }
+}
+
+const canLoadMore = computed(() => {
+    if (!props.infiniteScroll) return false;
+    const p = localPagination.value;
+    return !!(p && p.current_page < p.last_page);
+});
+
+watchEffect(() => {
+    if (!props.infiniteScroll) {
+        scrollObserver?.disconnect();
+        scrollObserver = null;
+        return;
+    }
+    const el = scrollSentinel.value;
+    const p = localPagination.value;
+    const hasMore = p !== undefined && p.current_page < p.last_page;
+    void nextTick(() => {
+        scrollObserver?.disconnect();
+        scrollObserver = null;
+        if (!el || !hasMore) return;
+        scrollObserver = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) void loadNextPage();
+            },
+            { root: null, rootMargin: '320px', threshold: 0 },
+        );
+        scrollObserver.observe(el);
+    });
+});
+
 // Format ads for display
 const formattedAds = computed((): FormattedAd[] => {
-    return props.ads.map((ad): FormattedAd => {
+    return rawAdsForDisplay.value.map((ad): FormattedAd => {
         // Get primary image or first image
         const primaryImage = ad.images?.find(img => img.is_primary) || ad.images?.[0];
         // Use image_url if available, otherwise generate from image_path, or use placeholder
@@ -79,10 +186,8 @@ const formattedAds = computed((): FormattedAd[] => {
     });
 });
 
-const { route } = useRoute();
-
 const visiblePages = computed(() => {
-    const p = props.pagination;
+    const p = effectivePagination.value;
     if (!p || p.last_page <= 1) return [];
     const cur = p.current_page;
     const last = p.last_page;
@@ -101,7 +206,7 @@ const visiblePages = computed(() => {
     return pages;
 });
 
-const pageUrl = (page: number): string => {
+function pageUrl(page: number): string {
     let base: string;
     if (props.categorySlugForUrl && props.locationSlugForUrl) {
         base = route('listing.category-location', {
@@ -118,7 +223,7 @@ const pageUrl = (page: number): string => {
     if (page <= 1) return base;
     const sep = base.includes('?') ? '&' : '?';
     return `${base}${sep}page=${page}`;
-};
+}
 
 const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -179,6 +284,8 @@ onMounted(() => {
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
+    scrollObserver?.disconnect();
+    scrollObserver = null;
 });
 
 // Load more - mobile only: show 5 initially, then +5 per click
@@ -230,25 +337,28 @@ const sortedAds = computed(() => {
     return sorted;
 });
 
-// For mobile: show first N ads (load more). For desktop: show all.
+// For mobile without infinite scroll: show first N ads (load more). Otherwise show full list.
 const adsToShow = computed(() => {
-    if (!isMobileView.value) return sortedAds.value;
+    if (props.infiniteScroll || !isMobileView.value) return sortedAds.value;
     return sortedAds.value.slice(0, visibleCount.value);
 });
 
-// Mobile only: whether there are more ads to load
-const hasMore = computed(() =>
-    isMobileView.value && visibleCount.value < sortedAds.value.length
-);
+const hasMore = computed(() => {
+    if (props.infiniteScroll) return false;
+    return isMobileView.value && visibleCount.value < sortedAds.value.length;
+});
 
 function loadMore() {
     visibleCount.value = Math.min(visibleCount.value + ADS_PER_PAGE, sortedAds.value.length);
 }
 
-// Reset visible count when ads change (e.g. new page, different category)
-watch(() => props.ads, () => {
-    visibleCount.value = ADS_PER_PAGE;
-}, { deep: true });
+watch(
+    () => props.ads,
+    () => {
+        if (!props.infiniteScroll) visibleCount.value = ADS_PER_PAGE;
+    },
+    { deep: true },
+);
 </script>
 
 <template>
@@ -366,23 +476,33 @@ watch(() => props.ads, () => {
                     />
                 </template>
             </template>
+
+            <div
+                v-if="infiniteScroll && canLoadMore"
+                ref="scrollSentinel"
+                class="h-3 w-full shrink-0"
+                aria-hidden="true"
+            />
         </div>
         <div v-else class="text-center py-12">
             <p class="text-gray-500 text-lg">No ads found in this category.</p>
         </div>
 
-        <!-- Pagination -->
-        <div v-if="pagination && pagination.last_page > 1" class="mt-8 flex flex-col items-center gap-4">
-            <!-- Total results -->
+        <!-- Pagination / infinite scroll footer -->
+        <div
+            v-if="effectivePagination && effectivePagination.total > 0 && (infiniteScroll || effectivePagination.last_page > 1)"
+            class="mt-8 flex flex-col items-center gap-4"
+        >
             <p class="text-sm text-gray-700">
-                {{ pagination.total.toLocaleString() }} Results in {{ categoryName }} United Arab Emirates
+                <!-- {{ effectivePagination.total.toLocaleString() }} Results in {{ categoryName }} United Arab Emirates -->
             </p>
-            <nav class="flex items-center gap-2">
+            <p v-if="infiniteScroll && loadingMore" class="text-sm text-gray-500">Loading more…</p>
+            <nav v-if="!infiniteScroll && effectivePagination.last_page > 1" class="flex items-center gap-2">
                 <Link
-                    :href="pageUrl(pagination.current_page - 1)"
+                    :href="pageUrl(effectivePagination.current_page - 1)"
                     :class="[
                         'flex items-center gap-2 px-3 py-2 text-nsmall rounded-lg transition-colors',
-                        pagination.current_page <= 1
+                        effectivePagination.current_page <= 1
                             ? 'text-black-light cursor-not-allowed pointer-events-none'
                             : 'text-gray-700 hover:text-gray-900'
                     ]"
@@ -399,7 +519,7 @@ watch(() => props.ads, () => {
                         :href="pageUrl(p)"
                         :class="[
                             'min-w-8  py-1 text-sm font-medium rounded-sm text-center transition-colors',
-                            p === pagination.current_page
+                            p === effectivePagination.current_page
                                 ? 'text-white bgc-orange'
                                 : 'text-gray-700 hover:text-gray-900'
                         ]"
@@ -409,10 +529,10 @@ watch(() => props.ads, () => {
                     <span v-else class="px-2 text-gray-500">…</span>
                 </template>
                 <Link
-                    :href="pageUrl(pagination.current_page + 1)"
+                    :href="pageUrl(effectivePagination.current_page + 1)"
                     :class="[
                         'flex items-center gap-2 px-3 py-1.5 text-nsmall  rounded-sm border transition-colors',
-                        pagination.current_page >= pagination.last_page
+                        effectivePagination.current_page >= effectivePagination.last_page
                             ? 'text-black-light border-gray-normal cursor-not-allowed pointer-events-none bg-white'
                             : 'text-gray-700 border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
                     ]"

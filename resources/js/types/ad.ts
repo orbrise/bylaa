@@ -71,6 +71,7 @@ export interface Ad {
     category?: AdCategory | null;
     images?: AdImage[];
     simple_packages?: SimplePackage[];
+    attributes?: Record<string, { value: string | number | boolean | null; type: string; label?: string }>;
     created_at: string;
     updated_at?: string;
 }

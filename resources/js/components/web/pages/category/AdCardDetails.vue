@@ -255,9 +255,9 @@ const tags = computed(() => {
             </div>
         </div>
     </Link>
-    <div class="py-4">
+    <!-- <div class="py-4">
         <PostAdBanner />
-    </div>
+    </div> -->
 
     <!-- Divider -->
     <div class="  border-t border-gray-200 "></div>

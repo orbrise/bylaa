@@ -77,6 +77,7 @@ const showNotificationModal = ref(true);
                         :pagination="pagination"
                         :view-type="viewType"
                         :show-post-ad-cta="true"
+                        :infinite-scroll="true"
                     />
                 </div>
             </div>
