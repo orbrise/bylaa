@@ -271,19 +271,19 @@ const fallbackLocations = () => {
                             </Link>
                         </div>
                     </div>
-                    </div>
                     <div
                         v-if="state.cities.length > CITIES_PAGE_SIZE"
-                        class="pl-16 py-1.5 border-t border-gray-50"
+                        class=" text-center pb-2  shrink-0"
                     >
                         <button
                             type="button"
-                            class="text-xxsmall text-gray-500 hover:text-orange underline-offset-2 hover:underline disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed disabled:hover:text-gray-500"
+                            class="text-xsmall text-black-light hover:text-orange underline-offset-2 hover:underline disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed disabled:hover:text-gray-500"
                             :disabled="cityLimit(state.id) >= state.cities.length"
                             @click="showMoreCities(state.id, state.cities.length)"
                         >
                             Show more
                         </button>
+                    </div>
                     </div>
                 </div>
             </div>
