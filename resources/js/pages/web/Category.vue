@@ -77,6 +77,9 @@ const hideFloatingBackButtonBg = computed(() => {
     return slug === 'real-estate' || slug === 'for-sale';
 });
 
+/** Offset for fixed CategoryMobileHeader on mobile */
+const layoutMainClass = 'pt-12 md:pt-0 bgc-white';
+
 // Page title from database content when available
 const pageTitle = computed(() =>
     (props.categoryContent?.title?.trim()) || `${categoryName.value} - Subcategories`
@@ -86,7 +89,11 @@ const pageTitle = computed(() =>
 <template>
 
     <Head :title="pageTitle" />
-    <WebLayout :mainClass="layoutMainClass" :hide-mobile-header="true">
+    <WebLayout
+        :mainClass="layoutMainClass"
+        :hide-mobile-header="false"
+        :hide-search-on-mobile="true"
+    >
         <!-- Mobile Category Header - Replaces default header above search bar -->
         <CategoryMobileHeader :category-name="categoryName" :back-href="route('home')" />
 

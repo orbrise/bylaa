@@ -152,7 +152,7 @@ const displayItems = computed(() =>
 </script>
 
 <template>
-    <div class="rounded-lg bg-white overflow-hidden">
+    <div class="rounded-lg bg-white overflow-hidden mt-10 md:mt-0">
         <!-- Header with gradient background -->
         <div class="bg-gradient-3 px-4 py-2">
             <div class="flex items-center justify-between">
