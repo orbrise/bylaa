@@ -1,5 +1,5 @@
 <template>
-    <div v-if="hasContent" class="bg-white rounded-lg  py-10 " :class="{ 'px-4': padding }">
+    <div v-if="hasContent" class="bg-white rounded-lg  py-10 px-4 ">
         <div class=" mx-auto">
             <!-- Category Title -->
             <h1 v-if="title" class="text-normal md:text-nlarge xxl:text-large font-medium text-black-dark mb-2  md:text-left">

@@ -93,7 +93,7 @@ const handleShare = async () => {
 </script>
 
 <template>
-    <div class="relative md:hidden rounded-lg overflow-hidden bg-white">
+    <div class="relative md:hidden rounded-lg overflow-hidden mt-12 md:mt-0 bg-white">
         <!-- Main Image with Swipe -->
         <div
             class="relative aspect-[4/3] w-full bg-gray-100 overflow-hidden"

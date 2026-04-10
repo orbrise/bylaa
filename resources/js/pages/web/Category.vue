@@ -38,6 +38,7 @@ interface Props {
         slug: string;
         description?: string | null;
         color?: string | null;
+        thumb_image?: string | null;
     };
     subcategories?: Subcategory[];
     subcategory_style?: 'thumb' | 'card' | 'itemslist';
@@ -76,6 +77,9 @@ const hideFloatingBackButtonBg = computed(() => {
     return slug === 'real-estate' || slug === 'for-sale';
 });
 
+/** Offset for fixed CategoryMobileHeader on mobile */
+const layoutMainClass = 'pt-12 md:pt-0 bgc-white';
+
 // Page title from database content when available
 const pageTitle = computed(() =>
     (props.categoryContent?.title?.trim()) || `${categoryName.value} - Subcategories`
@@ -85,7 +89,11 @@ const pageTitle = computed(() =>
 <template>
 
     <Head :title="pageTitle" />
-    <WebLayout :mainClass="layoutMainClass" :hide-mobile-header="true">
+    <WebLayout
+        :mainClass="layoutMainClass"
+        :hide-mobile-header="false"
+        :hide-search-on-mobile="true"
+    >
         <!-- Mobile Category Header - Replaces default header above search bar -->
         <CategoryMobileHeader :category-name="categoryName" :back-href="route('home')" />
 
@@ -102,7 +110,8 @@ const pageTitle = computed(() =>
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
                 <!-- Subcategories Section -->
                 <SubcategorySection v-if="subcategory_style === 'thumb'" :subcategories="subcategories"
-                    :category-name="categoryName" />
+                    :category-name="categoryName"
+                    :parent-thumb-image="props.category?.thumb_image ?? null" />
                 <SubcategoryCardSection v-else-if="subcategory_style === 'card'" :subcategories="subcategories"
                     :category-name="categoryName" />
                 <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'"
@@ -115,7 +124,7 @@ const pageTitle = computed(() =>
                  <div v-if="!isMobile">
                 <CategoryDescription class="lg:mt-6" :title="props.categoryContent?.title"
                     :description="props.categoryContent?.description" :content="props.categoryContent?.content"
-                    :padding="props.category?.slug === 'real-estate' || props.category?.slug === 'jobs' || props.category?.slug === 'for-sale'" />
+                    />
                 </div>
                 </div>
 

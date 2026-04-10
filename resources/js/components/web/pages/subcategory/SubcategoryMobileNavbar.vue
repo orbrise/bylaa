@@ -29,9 +29,13 @@ const categories = computed(() => {
 </script>
 
 <template>
-    <!-- Mobile Category Navbar - Only visible on mobile -->
-    <div class="md:hidden  bg-white">
-        <div class=" py-2">
+    <!-- Mobile Category Navbar - Only visible on mobile; z-index + top bleed cover stray WebSearch pixels under fixed header -->
+    <div class="relative z-[1001] md:hidden">
+        <div
+            class="pointer-events-none absolute -top-2 left-0 right-0 z-0 h-3 bg-white"
+            aria-hidden="true"
+        />
+        <div class="relative z-[1] bg-white py-2">
             <!-- Horizontal Scrollable Category List -->
             <div class="flex  gap-2 overflow-x-auto scrollbar-hide">
                 <Link v-for="category in categories" :key="category.id"

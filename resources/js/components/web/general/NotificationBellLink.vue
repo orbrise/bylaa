@@ -38,7 +38,7 @@ const sizeClasses = computed(() =>
         </svg>
         <span
             v-if="unreadCount > 0"
-            class="absolute right-0 -top-0.5 md:right-1 md:top-0 z-10 flex h-3.5 w-3.5 bgc-orange items-center justify-center rounded-full px-1 text-[9px] font-semibold text-white"
+            class="absolute right-0 -top-0.5 md:right-1 md:-top-0.5 z-10 flex h-3.5 w-3.5 lg:h-4 lg:w-4 bgc-orange items-center justify-center rounded-full px-1 text-[9px] xxl:text-xsmall font-semibold text-white"
         >
             {{ unreadCount > 99 ? '99+' : unreadCount }}
         </span>
