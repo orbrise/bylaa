@@ -1,5 +1,30 @@
 import Swal from 'sweetalert2'
 
+/** Matches `app.css` — raises `.swal2-container` above admin sidebar/header (`z-99999`). */
+const ADMIN_MODAL_BODY_CLASS = 'admin-sw-fullscreen-modal'
+
+/**
+ * Modal dialogs only (not toasts). Toggles body class for z-index + disables scrollbar padding
+ * to avoid layout shift alongside `scrollbar-gutter: stable` on `html`.
+ */
+function fireModal(options: Record<string, unknown>) {
+    const userDidOpen = options.didOpen as ((popup: HTMLElement) => void) | undefined
+    const userWillClose = options.willClose as ((popup: HTMLElement) => void) | undefined
+
+    return Swal.fire({
+        ...options,
+        scrollbarPadding: false,
+        didOpen: (popup) => {
+            document.body.classList.add(ADMIN_MODAL_BODY_CLASS)
+            userDidOpen?.(popup)
+        },
+        willClose: (popup) => {
+            userWillClose?.(popup)
+            document.body.classList.remove(ADMIN_MODAL_BODY_CLASS)
+        },
+    })
+}
+
 export interface SweetAlertOptions {
     title?: string
     text?: string
@@ -36,7 +61,7 @@ export function useSweetAlert() {
      * Show success alert
      */
     const success = (message: string, title: string = 'Success!', options?: Partial<SweetAlertOptions>) => {
-        return Swal.fire({
+        return fireModal({
             ...defaultOptions,
             ...options,
             title,
@@ -50,7 +75,7 @@ export function useSweetAlert() {
      * Show error alert
      */
     const error = (message: string, title: string = 'Error!', options?: Partial<SweetAlertOptions>) => {
-        return Swal.fire({
+        return fireModal({
             ...defaultOptions,
             ...options,
             title,
@@ -64,7 +89,7 @@ export function useSweetAlert() {
      * Show warning alert
      */
     const warning = (message: string, title: string = 'Warning!', options?: Partial<SweetAlertOptions>) => {
-        return Swal.fire({
+        return fireModal({
             ...defaultOptions,
             ...options,
             title,
@@ -78,7 +103,7 @@ export function useSweetAlert() {
      * Show info alert
      */
     const info = (message: string, title: string = 'Info', options?: Partial<SweetAlertOptions>) => {
-        return Swal.fire({
+        return fireModal({
             ...defaultOptions,
             ...options,
             title,
@@ -96,7 +121,7 @@ export function useSweetAlert() {
         title: string = 'Are you sure?',
         options?: Partial<SweetAlertOptions>
     ): Promise<{ isConfirmed: boolean; isDismissed: boolean }> => {
-        return Swal.fire({
+        return fireModal({
             ...defaultOptions,
             ...options,
             title,
@@ -162,7 +187,7 @@ export function useSweetAlert() {
      * Show loading alert
      */
     const loading = (message: string = 'Loading...', title?: string) => {
-        return Swal.fire({
+        return fireModal({
             title: title || 'Please wait...',
             text: message,
             allowOutsideClick: false,

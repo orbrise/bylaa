@@ -138,12 +138,14 @@ watchEffect(() => {
     const p = localPagination.value;
     const hasMore = p !== undefined && p.current_page < p.last_page;
     void nextTick(() => {
+        const el = scrollSentinel.value;
         scrollObserver?.disconnect();
         scrollObserver = null;
         if (!el || !hasMore) return;
         scrollObserver = new IntersectionObserver(
             (entries) => {
                 if (entries[0]?.isIntersecting) void loadNextPage();
+                
             },
             { root: null, rootMargin: '320px', threshold: 0 },
         );
