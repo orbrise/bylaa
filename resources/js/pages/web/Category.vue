@@ -38,6 +38,7 @@ interface Props {
         slug: string;
         description?: string | null;
         color?: string | null;
+        thumb_image?: string | null;
     };
     subcategories?: Subcategory[];
     subcategory_style?: 'thumb' | 'card' | 'itemslist';
@@ -102,7 +103,8 @@ const pageTitle = computed(() =>
             <div class="grid grid-cols-1 lg:grid-cols-1 ">
                 <!-- Subcategories Section -->
                 <SubcategorySection v-if="subcategory_style === 'thumb'" :subcategories="subcategories"
-                    :category-name="categoryName" />
+                    :category-name="categoryName"
+                    :parent-thumb-image="props.category?.thumb_image ?? null" />
                 <SubcategoryCardSection v-else-if="subcategory_style === 'card'" :subcategories="subcategories"
                     :category-name="categoryName" />
                 <SubcategoryItemsListSection v-else-if="subcategory_style === 'itemslist'"
@@ -115,7 +117,7 @@ const pageTitle = computed(() =>
                  <div v-if="!isMobile">
                 <CategoryDescription class="lg:mt-6" :title="props.categoryContent?.title"
                     :description="props.categoryContent?.description" :content="props.categoryContent?.content"
-                    :padding="props.category?.slug === 'real-estate' || props.category?.slug === 'jobs' || props.category?.slug === 'for-sale'" />
+                    />
                 </div>
                 </div>
 

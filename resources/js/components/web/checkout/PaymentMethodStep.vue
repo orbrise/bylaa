@@ -280,10 +280,10 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
 </script>
 
 <template>
-    <div class="mx-auto w-full max-w-4xl py-1 lg:px-0 lg:py-2">
-        <div class="grid grid-cols-1 gap-6 pb-10 md:pb-0 lg:grid-cols-3">
-            <!-- Left Column - Payment Method & Billing Address -->
-            <div class="lg:col-span-2 space-y-6">
+    <div class="mx-auto min-w-0 max-w-5xl py-1 lg:px-0 lg:py-2">
+        <div class="grid min-w-0 grid-cols-1 gap-6 pb-10 md:pb-0 lg:grid-cols-12">
+            <!-- Left Column - Payment Method & Billing Address (~58%) -->
+            <div class="min-w-0 space-y-6 lg:col-span-7">
                 <!--Mobile Billing Address-->
                 <div v-if="isMobile && addressInfo && (addressInfo.street || addressInfo.city || addressInfo.postcode)"
                     class="mb-6">
@@ -334,7 +334,7 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
 
                 <!-- Payment Method Selection -->
                 <div class="bg-white rounded-xl md:border border-gray-light overflow-hidden">
-                    <div class="md:bg-[#f9fbfc]  md:px-6 md:py-3 pb-3 md:border-b border-gray-normal">
+                    <div class="md:bg-[#f9fbfc]  md:px-6 md:py-3  md:border-b border-gray-normal">
                         <h2 class=" text-large md:text-normal xxl:text-nlarge font-medium text-black-light">Select payment method</h2>
                     </div>
 
@@ -589,8 +589,8 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                 </div>
             </div>
 
-            <!-- Right Column - Shopping Cart -->
-            <div class="lg:col-span-1">
+            <!-- Right Column - Shopping Cart (~42% on lg; was 1/3 in a 3-col grid) -->
+            <div class="min-w-0 lg:col-span-5">
                 <CartSummary :items="cartItems" :total="total" :currency="currency" :adProduct="adProduct" />
             </div>
         </div>

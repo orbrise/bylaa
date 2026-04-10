@@ -117,8 +117,8 @@ const onProductImageError = (e: Event) => {
 </script>
 
 <template>
-    <div class="space-y-4 lg:w-sm md:w-full w-full">
-        <div class="bg-white rounded-md md:rounded-xl border border-gray-lightest overflow-hidden">
+    <div class="w-full min-w-0 max-w-full space-y-4">
+        <div class="min-w-0 max-w-full overflow-hidden rounded-md border border-gray-lightest bg-white md:rounded-xl">
             <div class="md:bg-[#F9FAFC] p-2 md:border-b border-gray-lightest flex items-center justify-between">
                 <h3 v-if="!isMobile" class="text-normal xxl:text-nlarge font-medium text-black-light">Shopping Cart</h3>
                 <h3 v-else class="text-normal font-medium text-black-light">Order Summary</h3>
@@ -130,8 +130,8 @@ const onProductImageError = (e: Event) => {
             <div class="p-2">
                 <div class="space-y-4 mb-6">
                     <!-- Subscription items: premium icon + description + price -->
-                    <div v-for="item in subscriptionItems" :key="item.id" class="flex items-start justify-between">
-                        <div class="flex items-start space-x-2 flex-1">
+                    <div v-for="item in subscriptionItems" :key="item.id" class="flex min-w-0 items-start justify-between gap-2">
+                        <div class="flex min-w-0 flex-1 items-start space-x-2">
                             <div
                                 class="w-6 h-6 flex items-center justify-center rounded-full bg-blue text-white shrink-0 mt-0.5">
                                 <svg width="35" height="35" viewBox="0 0 35 35" fill="none"
@@ -142,9 +142,9 @@ const onProductImageError = (e: Event) => {
                                         fill="white" />
                                 </svg>
                             </div>
-                            <p class="text-xsmall xxl:text-small w-48 text-black-light pt-1">{{ item.description || item.title }}</p>
+                            <p class="min-w-0 flex-1 truncate pt-1 text-xsmall text-black-light xxl:text-small">{{ item.description || item.title }}</p>
                         </div>
-                        <span class="text-nsmall xxl:text-normal font-medium text-light-blue ml-4 pt-1">{{ formatPrice(item.price)
+                        <span class="shrink-0 pt-1 text-nsmall font-medium text-light-blue xxl:text-normal">{{ formatPrice(item.price)
                         }}</span>
                     </div>
 

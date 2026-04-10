@@ -43,7 +43,7 @@ const sizeClasses = computed(() =>
 
 
         <span v-if="cartCount > 0"
-            class="absolute right-0 -top-0.5 md:right-1 md:top-0 z-10 flex h-3.5 w-3.5 bgc-orange items-center justify-center rounded-full px-1 text-[9px] font-semibold text-white">
+            class="absolute right-0 -top-0.5 md:right-1 md:top-0 z-10 flex h-3.5 w-3.5 bgc-orange items-center justify-center rounded-full px-1 text-[9px] xxl:text-xsmall font-semibold text-white">
             {{ cartCount > 99 ? '99+' : cartCount }}
         </span>
     </Link>
