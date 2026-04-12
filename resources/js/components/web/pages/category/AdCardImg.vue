@@ -19,42 +19,61 @@ const props = withDefaults(defineProps<AdCardImgProps>(), {
 const { route } = useRoute();
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
-// Get location (city) from location string
+function onImgError(e: Event) {
+    const target = e.target as HTMLImageElement;
+    if (target) target.src = noImageUrl;
+}
+
+/** City only: backend sends `address, city` (see AdService formatAd). */
 const locationCity = computed(() => {
-    if (!props.ad.location) return '';
-    const parts = props.ad.location.split(',');
-    return parts[parts.length - 1].trim();
+    const raw = props.ad.location?.trim();
+    if (!raw) return '';
+    const parts = raw.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length === 0) return '';
+    return parts[parts.length - 1];
+});
+
+const MAX_CITY_LEN = 12;
+
+/** City label for UI: max 12 characters, then ellipsis. */
+const locationCityDisplay = computed(() => {
+    const city = locationCity.value;
+    if (!city) return '';
+    if (city.length <= MAX_CITY_LEN) return city;
+    return `${city.slice(0, MAX_CITY_LEN)}...`;
 });
 </script>
 
 <template>
     <Link :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
-        class="flex  bg-[#F5F8FC] rounded-lg overflow-hidden  border-gray-200">
-        <!-- Image Section - Full width on mobile, 30% on larger screens -->
-        <div class="w-full sm:w-3/10 shrink-0 bg-gray-200 overflow-hidden">
+        class="flex items-start bg-[#F5F8FC] rounded-lg overflow-hidden border-gray-200">
+        <!-- Image: fixed height on all breakpoints so every card thumbnail matches (object-cover fills the box) -->
+        <div
+            class="relative w-full sm:w-3/10 shrink-0 h-[17rem] bg-gray-200 overflow-hidden"
+        >
             <img
                 :src="ad.image || noImageUrl"
                 :alt="ad.title"
-                class="w-full h-48 sm:h-full object-cover"
+                class="absolute inset-0 h-full w-full object-cover"
                 :loading="priorityLcp ? 'eager' : 'lazy'"
                 :fetchpriority="priorityLcp ? 'high' : 'low'"
                 width="400"
                 height="300"
-                @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = noImageUrl; }"
+                @error="onImgError"
             />
         </div>
 
         <!-- Text Section - Full width on mobile, 70% on larger screens -->
-        <div class="w-full sm:w-7/10 py-2 px-4 sm:p-6 flex flex-col justify-around bgc-grey-light">
+        <div class="w-full sm:w-7/10 py-2 px-4 sm:p-4.5 flex flex-col justify-around bgc-grey-light">
             <!-- Title and Location -->
             <div>
-                <div class="flex gap-4 items-center mb-3  ">
-                    <h3 class="text-small md:text-normal xxl:text-xlarge  font-medium text-black-light line-clamp-1">
+                <div class="flex items-center justify-between gap-2 mb-3  ">
+                    <h3 class="text-small md:text-normal xxl:text-xlarge  font-medium text-black-light line-clamp-1  md:w-xs xl:w-lg">
                         {{ ad.title }}
                     </h3>
 
-                    <!-- Location with Pink Icon -->
-                    <div class="flex items-center gap-2">
+                    <!-- Location with Pink Icon (city only) -->
+                    <div v-if="locationCity" class="flex items-center gap-2">
                         <svg width="15" height="17" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path
                                 d="M15 14.375C15 16.25 11.6425 17.5 7.5 17.5C3.3575 17.5 0 16.25 0 14.375C0 12.5 3.3575 11.25 7.5 11.25C11.6425 11.25 15 12.5 15 14.375Z"
@@ -85,7 +104,10 @@ const locationCity = computed(() => {
                                 </linearGradient>
                             </defs>
                         </svg>
-                        <span class="text-gray-light text-xsmall md:text-small xxl:text-normal ">{{ locationCity || ad.location }}</span>
+                        <span
+                            class="text-gray-light text-xsmall md:text-xsmall xxl:text-normal"
+                            :title="locationCity.length > MAX_CITY_LEN ? locationCity : undefined"
+                        >{{ locationCityDisplay }}</span>
                     </div>
                 </div>
 
@@ -117,10 +139,10 @@ const locationCity = computed(() => {
                     {{ ad.postedDate }}
                 </span>
             </div> -->
-        </div>
-        <!-- Star Icon -->
-        <div class="flex items-end justify-end p-2" @click.stop>
+             <!-- Star Icon -->
+        <div class="flex items-end justify-end " @click.stop>
             <WishlistStarButton :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="md" />
+        </div>
         </div>
     </Link>
 </template>

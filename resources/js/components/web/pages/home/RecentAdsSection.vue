@@ -14,12 +14,13 @@ const props = withDefaults(defineProps<RecentAdsSectionProps>(), {
 
 const { route } = useRoute()
 
-const ICON_BG_CLASSES = ['bg-purple-100', 'bg-amber-100', 'bg-blue-100'] as const
-const ICON_COLOR_CLASSES = ['text-purple-600', 'text-amber-700', 'text-blue-600'] as const
+/** Fallback when category + parent have no ribbon color (WebController sends `color`). */
+const DEFAULT_RIBBON_BG = '#64748b'
 
 type CategoryParent = {
   name?: string | null
   icon?: string | null
+  color?: string | null
 }
 
 type CategoryDataWithParent = FormattedAd['categoryData'] & {
@@ -35,36 +36,65 @@ type RecentAdItem = {
   href: string
   iconHtml: string
   iconText: string
-  iconBg: string
-  iconColor: string
+  ribbonBgColor: string
 }
 
 const getCategoryData = (ad: FormattedAd): CategoryDataWithParent | null =>
   (ad.categoryData as CategoryDataWithParent | null) || null
 
-const getParentCategoryName = (categoryData: CategoryDataWithParent | null): string =>
-  (categoryData?.parent?.name || categoryData?.parent_name || '').trim()
+function trimStr(v: string | null | undefined): string {
+  return (v ?? '').trim()
+}
 
-const getParentCategoryIcon = (categoryData: CategoryDataWithParent | null): string =>
-  (categoryData?.parent?.icon || categoryData?.parent_icon || '').trim()
+/** Icon: category → parent → '' (letter fallback). */
+function resolveCategoryIconHtml(categoryData: CategoryDataWithParent | null): string {
+  if (!categoryData) return ''
+  const own = trimStr(categoryData.icon)
+  if (own) return own
+  const parentIcon = trimStr(categoryData.parent?.icon)
+  if (parentIcon) return parentIcon
+  return ''
+}
+
+/** Ribbon / category color from admin: category first, then parent (see WebController formatAdForRecent). */
+function resolveRibbonBgColor(categoryData: CategoryDataWithParent | null): string {
+  if (!categoryData) return DEFAULT_RIBBON_BG
+  const own = trimStr(categoryData.color)
+  if (own) return own
+  const parentColor = trimStr(categoryData.parent?.color)
+  if (parentColor) return parentColor
+  return DEFAULT_RIBBON_BG
+}
+
+/** Display name for the ad’s category (not parent-first). */
+function resolveCategoryDisplayName(ad: FormattedAd, categoryData: CategoryDataWithParent | null): string {
+  const fromData = categoryData?.name?.trim()
+  if (fromData) return fromData
+  const fromAd = String(ad.category ?? '').trim()
+  if (fromAd) return fromAd
+  return 'Other'
+}
+
+/** First letter of the category name, uppercase (when no SVG icon). */
+function resolveLetterIcon(ad: FormattedAd, categoryData: CategoryDataWithParent | null): string {
+  const name = resolveCategoryDisplayName(ad, categoryData)
+  const first = name.charAt(0)
+  return first ? first.toUpperCase() : '?'
+}
 
 const ads = computed(() => {
-  return props.ads.map((ad, i): RecentAdItem => {
+  return props.ads.map((ad): RecentAdItem => {
     const categoryData = getCategoryData(ad)
-    const parentName = getParentCategoryName(categoryData)
-    const categoryName = parentName || categoryData?.name?.trim() || ad.category.trim() || 'Other'
-    const iconHtml = getParentCategoryIcon(categoryData)
-    const iconText = categoryName.charAt(0).toUpperCase() || '?'
+    const iconHtml = resolveCategoryIconHtml(categoryData)
 
     return {
       id: ad.id,
-      categoryName,
+      categoryName: resolveCategoryDisplayName(ad, categoryData),
       adTitle: ad.title.trim(),
       href: route('ad.details', { slug: ad.slug || String(ad.id) }),
       iconHtml,
-      iconText,
-      iconBg: ICON_BG_CLASSES[i % ICON_BG_CLASSES.length],
-      iconColor: ICON_COLOR_CLASSES[i % ICON_COLOR_CLASSES.length],
+      iconText: resolveLetterIcon(ad, categoryData),
+      ribbonBgColor: resolveRibbonBgColor(categoryData),
     }
   })
 })
@@ -90,15 +120,15 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
         >
           <Link
             :href="ad.href"
-            class="flex items-start space-x-3 p-3 bg-white  rounded-md  transition-colors"
+            class="flex items-start space-x-2 p-3 bg-white  rounded-md  transition-colors"
           >
-            <!-- icon -->
+            <!-- icon: white on category ribbon color; SVG from category → parent → letter -->
             <div
-              class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-              :class="ad.iconBg"
+              class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-white"
+              :style="{ backgroundColor: ad.ribbonBgColor }"
             >
-              <span v-if="ad.iconHtml" class="text-xl recent-icon-html" :class="ad.iconColor" v-html="ad.iconHtml" />
-              <span v-else class="text-xl" :class="ad.iconColor">{{ ad.iconText }}</span>
+              <span v-if="ad.iconHtml" class="text-xl recent-icon-html" v-html="ad.iconHtml" />
+              <span v-else class="text-xl font-semibold leading-none">{{ ad.iconText }}</span>
             </div>
 
             <!-- text -->
@@ -131,15 +161,21 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
   will-change: transform;
 }
 
-/* Force uploaded parent SVG icon visibility */
+/* Category icons: white on ribbon background (admin may ship fill/stroke attrs) */
 .recent-icon-html :deep(svg) {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
   display: block;
+  color: white;
 }
 
-/* Outline-friendly: do not force fill (filled look); inherit stroke color from iconColor */
-.recent-icon-html :deep(svg *) {
+.recent-icon-html :deep(svg path),
+.recent-icon-html :deep(svg circle),
+.recent-icon-html :deep(svg rect),
+.recent-icon-html :deep(svg polygon),
+.recent-icon-html :deep(svg polyline),
+.recent-icon-html :deep(svg line) {
+  fill: none;
   stroke: currentColor;
 }
 </style>

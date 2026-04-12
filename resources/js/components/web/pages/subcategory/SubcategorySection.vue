@@ -145,7 +145,7 @@ watch(
                     />
 
                     <div
-                        class="absolute bottom-0 left-0 right-0 z-[2] flex items-center gap-1 bg-[#FFFFFF]/30 px-4 py-2 backdrop-blur-xs hover:text-orange"
+                        class="absolute bottom-0 left-0 right-0 z-[2] flex items-center gap-1 bg-[#FFFFFF]/30 px-4 py-2 backdrop-blur-md hover:text-orange"
                     >
                         <div class="flex h-6 w-8 shrink-0 items-center justify-center">
                             <div

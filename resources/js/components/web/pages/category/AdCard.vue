@@ -71,11 +71,23 @@ function getAttributeIconSvg(_key: string, attrData?: unknown): string {
     return DEFAULT_ATTRIBUTE_ICON_SVG;
 }
 
-// Get location (city) from location string
+/** City only: backend sends `address, city` (see AdService formatAd). */
 const locationCity = computed(() => {
-    if (!props.ad.location) return '';
-    const parts = props.ad.location.split(',');
-    return parts[parts.length - 1].trim();
+    const raw = props.ad.location?.trim();
+    if (!raw) return '';
+    const parts = raw.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length === 0) return '';
+    return parts[parts.length - 1];
+});
+
+const MAX_CITY_LEN = 12;
+
+/** City label: max 12 characters, then ellipsis. */
+const locationCityDisplay = computed(() => {
+    const city = locationCity.value;
+    if (!city) return '';
+    if (city.length <= MAX_CITY_LEN) return city;
+    return `${city.slice(0, MAX_CITY_LEN)}...`;
 });
 
 // Generate tags from category and location
@@ -93,11 +105,13 @@ const tags = computed(() => {
 
 <template>
     <Link v-if="props.ad" :href="route('ad.details', { slug: props.ad.slug || String(props.ad.id) })"
-        class="block bg-[#F5F8FC] rounded-lg p-6 transition border-gray-200">
+        class="block bg-[#F5F8FC] rounded-lg p-5 transition border-gray-200">
         <!-- Header Section -->
         <div class=" mb-0 md:mb-4">
             <!-- Image Count Badge and Title -->
+            <div class="flex items-center justify-between">
             <div class="flex items-center gap-3 ">
+
                 <!-- Image Count Badge -->
                 <div v-if="props.ad.imageCount > 0" class="relative shrink-0">
                     <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
@@ -111,15 +125,16 @@ const tags = computed(() => {
                         {{ props.ad.imageCount }}
                     </div>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-4 md:w-md lg:w-xs xl:w-xl ">
                     <!-- Title -->
-                    <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light flex-1">
+                    <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light line-clamp-1">
                         {{ props.ad.title }}
                     </h3>
                 </div>
+                </div>
 
-                <!-- Location with Pink Icon -->
-                <div class="flex items-center gap-2  ">
+                <!-- Location with Pink Icon (city only) -->
+                <div v-if="locationCity" class="flex items-center gap-2">
                     <svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M15 14.375C15 16.25 11.6425 17.5 7.5 17.5C3.3575 17.5 0 16.25 0 14.375C0 12.5 3.3575 11.25 7.5 11.25C11.6425 11.25 15 12.5 15 14.375Z"
@@ -151,7 +166,10 @@ const tags = computed(() => {
                         </defs>
                     </svg>
 
-                    <span class="text-small xxl:text-normal  text-gray-light">{{ locationCity || props.ad.location }}</span>
+                    <span
+                        class="text-small  xxl:text-normal text-gray-light"
+                        :title="locationCity.length > MAX_CITY_LEN ? locationCity : undefined"
+                    >{{ locationCityDisplay }}</span>
                 </div>
             </div>
 

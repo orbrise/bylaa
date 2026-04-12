@@ -548,7 +548,7 @@ function updateLocationPanelPosition() {
         <!-- Click-outside overlay to close location panel -->
         <div v-if="isLocationPanelOpen" class="fixed inset-0 z-[99998]" aria-hidden="true" @click="isLocationPanelOpen = false" />
         <form ref="searchFormRef" @submit.prevent="handleSearchSubmit"
-            class="relative z-[101] bg-white border  border-gray-lightest flex items-center gap-2 md:gap-0 h-12 rounded-lg  md:w-full md:max-w-5xl md:overflow-visible w-full">
+            class="relative z-[101] bg-white  flex items-center gap-2 md:gap-0 h-12 md:h-10.5  rounded-lg md:rounded-md  md:w-full md:max-w-5xl md:overflow-visible w-full">
             <!-- Mobile: Search Input with separate rounded corners -->
             <div ref="searchWrapRef" class="flex-1 md:pl-2 md:px-1 lg:px-5 relative min-w-0">
                 <input ref="searchInputRef" v-model="searchQuery" type="text" placeholder="I am looking for..."
@@ -672,13 +672,13 @@ function updateLocationPanelPosition() {
 
             <!-- Search Button -->
             <button type="submit"
-                class=" flex items-center justify-center gap-1 h-10 w-10.5 mr-1 md:mr-0 md:h-auto md:w-auto px-4 md:px-3 lg:px-5 py-3 md:py-3 lg:py-3 text-large bgc-search-btn hover:opacity-90 transition-all rounded-xl md:rounded-lg flex-shrink-0 shadow-sm md:shadow-none">
+                class=" flex items-center justify-center gap-1 h-10 w-10.5 mr-1 md:-mr-0 xl:-mr-0.5 md:h-auto md:w-auto px-4 md:px-3 lg:px-6 py-3 md:py-2 lg:py-2 text-large bgc-search-btn  transition-all rounded-xl md:rounded-md flex-shrink-0 shadow-sm md:shadow-none">
                 <svg class="h-6.5 w-6.5 text-white flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M21 21l-4.35-4.35M16 10a6 6 0 11-12 0 6 6 0 0112 0z" />
                 </svg>
-                <span class="hidden md:inline text-nsmall lg:text-nlarge xxl:text-large text-white">Search</span>
+                <span class="hidden md:inline text-nsmall lg:text-nlarge  text-white">Search</span>
             </button>
         </form>
     </div>

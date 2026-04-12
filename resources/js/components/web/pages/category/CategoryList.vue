@@ -234,9 +234,29 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                         >
                             <!-- Parent node: not clickable, expand/collapse only -->
                             <div class="flex items-center gap-3 flex-1 min-w-0">
+                                <!-- All Categories: static grid icon -->
+                                <div
+                                    v-if="category.id === 0"
+                                    class="w-7 h-7 shrink-0 rounded-full bgc-blue flex items-center justify-center text-white"
+                                >
+                                    <svg
+                                        class="h-4 w-4 shrink-0"
+                                        viewBox="0 0 10 10"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            fill-rule="evenodd"
+                                            clip-rule="evenodd"
+                                            d="M1 1H3.5V3.5H1V1ZM0 4.5V0H4.5V4.5H0ZM1 6.5H3.5V9H1V6.5ZM0 10V5.5H4.5V10H0ZM9 1H6.5V3.5H9V1ZM5.5 0V4.5H10V0H5.5ZM6.5 6.5H9V9H6.5V6.5ZM5.5 10V5.5H10V10H5.5Z"
+                                            fill="currentColor"
+                                        />
+                                    </svg>
+                                </div>
                                 <!-- Icon: HTML (SVG) or first letter -->
                                 <div
-                                    v-if="getCategoryIcon(category).type === 'html'"
+                                    v-else-if="getCategoryIcon(category).type === 'html'"
                                     class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bgc-blue overflow-hidden [&_svg]:w-4 [&_svg]:h-4"
                                     v-html="getCategoryIcon(category).content"
                                 />
@@ -360,8 +380,28 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                         class="flex items-center gap-3 px-2 py-2 transition-colors"
                         :class="{ 'bg-gray-50 border-l-2 border-orange': isCategoryActive(category.slug, category.slug_for_url) }"
                     >
+                        <!-- All Categories (id 0): static grid icon -->
                         <div
-                            v-if="getCategoryIcon(category).type === 'html'"
+                            v-if="category.id === 0"
+                            class="w-7 h-7 shrink-0 rounded-full bgc-blue flex items-center justify-center text-white"
+                        >
+                            <svg
+                                class="h-3 w-3 shrink-0"
+                                viewBox="0 0 10 10"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    clip-rule="evenodd"
+                                    d="M1 1H3.5V3.5H1V1ZM0 4.5V0H4.5V4.5H0ZM1 6.5H3.5V9H1V6.5ZM0 10V5.5H4.5V10H0ZM9 1H6.5V3.5H9V1ZM5.5 0V4.5H10V0H5.5ZM6.5 6.5H9V9H6.5V6.5ZM5.5 10V5.5H10V10H5.5Z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                        </div>
+                        <div
+                            v-else-if="getCategoryIcon(category).type === 'html'"
                             class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bg-gray-100 [&_svg]:w-4 [&_svg]:h-4"
                             v-html="getCategoryIcon(category).content"
                         />
