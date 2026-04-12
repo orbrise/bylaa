@@ -288,7 +288,7 @@
   </aside>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from "vue";
 import { Link, usePage } from "@inertiajs/vue3";
 import { useAdminPermission } from "@/composables/useAdminPermission";
@@ -610,4 +610,5 @@ const startTransition = (el) => {
 const endTransition = (el) => {
   el.style.height = "";
 };
+
 </script>
