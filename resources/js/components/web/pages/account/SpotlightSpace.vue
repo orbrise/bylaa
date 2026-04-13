@@ -154,7 +154,7 @@ const displayItems = computed(() =>
 <template>
     <div class="rounded-lg bg-white overflow-hidden mt-10 md:mt-0">
         <!-- Header with gradient background -->
-        <div class="bg-gradient-3 px-4 py-2">
+        <div class="bg-gradient-3 px-4 py-3.5">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1">
                     <!-- Spotlight Icon -->
@@ -164,7 +164,7 @@ const displayItems = computed(() =>
                     <h2 class="text-normal xxl:text-large font-medium text-white">Spotlight Space</h2>
                 </div>
                 <button @click="handleLearnMore"
-                    class="px-2 py-1.5 bg-white transition-colors rounded-sm text-orange text-xsmall xxl:text-normal ">
+                    class="px-2 py-1 bg-white transition-colors rounded-sm text-orange text-xsmall xxl:text-small ">
                     Learn more
                 </button>
             </div>

@@ -163,8 +163,8 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
 
 /* Category icons: white on ribbon background (admin may ship fill/stroke attrs) */
 .recent-icon-html :deep(svg) {
-  width: 25px;
-  height: 25px;
+  width: 20px;
+  height: 20px;
   display: block;
   color: white;
 }
