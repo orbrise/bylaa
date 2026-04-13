@@ -105,7 +105,8 @@ const tags = computed(() => {
 
 <template>
     <Link v-if="props.ad" :href="route('ad.details', { slug: props.ad.slug || String(props.ad.id) })"
-        class="block bg-[#F5F8FC] rounded-lg p-5 transition border-gray-200">
+        class="relative block bg-[#F5F8FC] rounded-lg border-gray-200 px-5 py-5 transition"
+    >
         <!-- Header Section -->
         <div class=" mb-0 md:mb-4">
             <!-- Image Count Badge and Title -->
@@ -114,20 +115,20 @@ const tags = computed(() => {
 
                 <!-- Image Count Badge -->
                 <div v-if="props.ad.imageCount > 0" class="relative shrink-0">
-                    <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
-                        <svg class="w-6 h-6 text-gray-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
+                    <div class="w-13 h-13 bg-[#E8EFF7] rounded-full flex items-center justify-center">
+                        <svg width="22" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M20 14V2C20 0.9 19.1 0 18 0H6C4.9 0 4 0.9 4 2V14C4 15.1 4.9 16 6 16H18C19.1 16 20 15.1 20 14ZM9 10L11.03 12.71L14 9L18 14H6L9 10ZM0 4V18C0 19.1 0.9 20 2 20H16V18H2V4H0Z" fill="#445F77"/>
+</svg>
+
                     </div>
                     <div
-                        class="absolute -top-2 -right-2 w-5 h-5 mx-auto bgc-blue rounded-full flex items-center justify-center text-white text-xsmall font-medium">
+                        class="absolute bottom-0 -right-1 w-5 h-5 mx-auto bgc-blue rounded-full flex items-center justify-center text-white text-xsmall font-medium">
                         {{ props.ad.imageCount }}
                     </div>
                 </div>
                 <div class="flex items-center gap-4 md:w-md lg:w-xs xl:w-xl ">
                     <!-- Title -->
-                    <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light line-clamp-1">
+                    <h3 class="text-normal md:text-large xxl:text-2xlarge font-medium text-black-light line-clamp-1 uppercase">
                         {{ props.ad.title }}
                     </h3>
                 </div>
@@ -183,14 +184,14 @@ const tags = computed(() => {
 
         <!-- Description -->
         <div class="mb-3 md:mb-4">
-            <p class=" max-w-4xl text-nsmall md:text-small lg:text-small xxl:text-large text-black-light leading-relaxed line-clamp-3">
+            <p class=" max-w-4xl text-nsmall md:text-small lg:text-small xxl:text-normal text-black-light leading-relaxed line-clamp-2">
                 {{ props.ad.description }}
             </p>
         </div>
 
         <!-- Attributes Row with Icons -->
-        <div class="  mb-4">
-            <div class="flex flex-wrap gap-x-6 gap-y-4  ">
+        <div class="  mb-3">
+            <div class="flex flex-wrap gap-x-6 gap-y-4 line-clamp-2 ">
                 <div v-for="(attrData, key) in (props.ad.attributes || { fuel: 'Petrol', year: '2022', transmission: 'Automatic', mileage: '15,000 km', color: 'Blue', type: 'Sedan' })"
                     :key="key" class="flex items-center gap-1">
                     <!-- Icon (dynamic: custom SVG, built-in type, or default) -->
@@ -215,16 +216,18 @@ const tags = computed(() => {
             </div>
         </div>
 
-        <!-- Tags at Bottom -->
-        <div v-if="tags.length > 0" class="flex flex-wrap justify-between pt-2 md:pt-4">
-            <div class="space-x-2">
-                <span v-for="(tag, index) in tags" :key="index"
-                    class=" px-1 md:px-3 lg:px-3  py-1.5  bg-white text-gray-light text-xsmall md:text-small xxl:text-normal rounded-full">
-                    {{ tag }}
-                </span>
-            </div>
-            <!-- Star Icon -->
-            <div class="flex items-center justify-end" @click.stop>
+        <!-- Tags (leave room on the right for the fixed wishlist control) -->
+        <div v-if="tags.length > 0" class="flex flex-wrap gap-2 pt-2 md:pt-4 pr-12">
+            <span v-for="(tag, index) in tags" :key="index"
+                class="px-1 md:px-3 lg:px-3 py-1.5 bg-white text-gray-light text-xsmall md:text-small xxl:text-normal rounded-full"
+            >
+                {{ tag }}
+            </span>
+        </div>
+
+        <!-- Pinned bottom-right: same spot regardless of description/attributes/tags height -->
+        <div class="pointer-events-none absolute bottom-4 right-4 z-10">
+            <div class="pointer-events-auto" @click.stop>
                 <WishlistStarButton :ad-id="props.ad.id" :is-wishlisted="props.ad.is_wishlisted || false" size="md" />
             </div>
         </div>

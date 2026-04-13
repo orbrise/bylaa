@@ -58,6 +58,13 @@ const prevImage = (e: Event) => {
         : currentImageIndex.value - 1;
 };
 
+const PLACEHOLDER_IMG = 'https://via.placeholder.com/600x400?text=No+Image';
+
+function onSliderImgError(e: Event) {
+    const target = e.target as HTMLImageElement;
+    if (target) target.src = PLACEHOLDER_IMG;
+}
+
 function formatAttributeValue(value: any, attributeType?: string): string {
     if (value === null || value === undefined || value === '') {
         return 'Not specified';
@@ -140,41 +147,66 @@ const tags = computed(() => {
 <template>
     <Link :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
         class="block bg-white rounded-lg overflow-hidden   border-gray-200">
-        <!-- Image Slider Section (Top) -->
-        <div class="relative w-full h-80 bg-gray-200 overflow-hidden">
-            <!-- Image Container -->
-            <div class="relative w-full h-full">
-                <img
-                    :src="allImages[currentImageIndex]"
-                    :alt="ad.title || 'Ad Image'"
-                    class="w-full h-full object-cover transition-opacity duration-300"
-                    :loading="priorityLcp && currentImageIndex === 0 ? 'eager' : 'lazy'"
-                    :fetchpriority="priorityLcp && currentImageIndex === 0 ? 'high' : 'low'"
-                    width="600"
-                    height="400"
-                    @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = 'https://via.placeholder.com/600x400?text=No+Image'; }"
-                />
-
-                <!-- Navigation Arrows -->
-                <button v-if="allImages.length > 1" @click="prevImage"
-                    class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 hover:bg-opacity-90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-opacity z-10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </button>
-
-                <button v-if="allImages.length > 1" @click="nextImage"
-                    class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-70 hover:bg-opacity-90 text-white w-10 h-10 rounded-full flex items-center justify-center transition-opacity z-10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                </button>
-
-                <!-- Image Counter -->
-                <div v-if="allImages.length > 1"
-                    class="absolute bottom-3 right-3 bg-black bg-opacity-80 text-white text-sm px-3 py-1.5 rounded-md font-medium">
-                    {{ currentImageIndex + 1 }}/{{ allImages.length }}
+        <!-- Image gallery: blurred fill + sharp centered image (match stacked / carousel mock) -->
+        <div
+            class="relative h-96 w-full overflow-hidden rounded-t-lg bg-neutral-950 "
+        >
+            <!-- Background: full-bleed blur (left/right strips stay equal width on every card) -->
+            <img
+                :src="allImages[currentImageIndex]"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center  blur-lg"
+                :loading="priorityLcp && currentImageIndex === 0 ? 'eager' : 'lazy'"
+                @error="onSliderImgError"
+            />
+            <!-- Foreground: exactly 80% width; 10% + 10% blur only if the sharp img fills this box (use cover, not contain — contain left empty side space inside 80% that looked like extra blur). -->
+            <div class="relative z-[1] flex h-full w-full items-center justify-center">
+                <div class="relative h-full w-4/6 min-w-0 overflow-hidden">
+                    <img
+                        :src="allImages[currentImageIndex]"
+                        :alt="ad.title || 'Ad Image'"
+                        class="h-full w-full object-cover object-center transition-opacity duration-300"
+                        :loading="priorityLcp && currentImageIndex === 0 ? 'eager' : 'lazy'"
+                        :fetchpriority="priorityLcp && currentImageIndex === 0 ? 'high' : 'low'"
+                        width="600"
+                        height="400"
+                        @error="onSliderImgError"
+                    />
                 </div>
+            </div>
+
+            <!-- Navigation -->
+            <button
+                v-if="allImages.length > 1"
+                type="button"
+                aria-label="Previous image"
+                class="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-[2px] transition-colors hover:bg-black/75"
+                @click="prevImage"
+            >
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <button
+                v-if="allImages.length > 1"
+                type="button"
+                aria-label="Next image"
+                class="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-[2px] transition-colors hover:bg-black/75"
+                @click="nextImage"
+            >
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
+
+            <!-- Counter: pill, bottom-right -->
+            <div
+                v-if="allImages.length > 1"
+                class="absolute bottom-3 right-3 z-10 rounded-full bg-black px-2.5 py-1 text-xs font-semibold tabular-nums text-white"
+            >
+                {{ currentImageIndex + 1 }}/{{ allImages.length }}
             </div>
         </div>
 
@@ -182,7 +214,7 @@ const tags = computed(() => {
         <div class=" bgc-grey-light px-6 py-4 space-y-2 ">
             <div class="flex justify-between items-center ">
                 <!-- Title -->
-                <h3 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light line-clamp-1 md:w-md lg:w-xs xl:w-xl">
+                <h3 class="text-normal md:text-large xxl:text-2xlarge uppercase font-medium text-black-light line-clamp-1 md:w-md lg:w-xs xl:w-2xl">
                     {{ ad.title }}
                 </h3>
 
@@ -234,7 +266,7 @@ const tags = computed(() => {
 
             <!-- Description -->
             <div class="mb-4">
-                <p class=" max-w-4xl text-nsmall md:text-small lg:text-nsmall xxl:text-xlarge text-black-light leading-relaxed line-clamp-4">
+                <p class=" max-w-4xl text-nsmall md:text-small lg:text-nsmall xxl:text-normal text-black-light leading-relaxed line-clamp-2">
                     {{ ad.description }}
                 </p>
             </div>

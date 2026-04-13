@@ -263,7 +263,7 @@ const setCurrentIndex = (index: number) => {
         </div>
 
         <!-- Purchases Card (Full Width) -->
-        <div class="mt-6">
+        <div class="mt-3">
             <AccountCard title="Purchases" icon="purchases" content=""
                 button-text="Go to my purchases" button-href="/my-account/my-purchase" :count="purchasesCount" />
         </div>

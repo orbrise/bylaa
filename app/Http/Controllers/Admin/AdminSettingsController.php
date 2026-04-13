@@ -32,6 +32,7 @@ class AdminSettingsController extends Controller
                 'email' => SettingsHelper::get('email'),
                 'address' => SettingsHelper::get('address'),
                 'footer_message' => SettingsHelper::get('footer_message'),
+                'footer_copyright' => SettingsHelper::get('footer_copyright'),
                 'image_compression_enabled' => filter_var(SettingsHelper::get('image_compression_enabled', false), FILTER_VALIDATE_BOOLEAN),
                 'image_compression_quality' => (int) SettingsHelper::get('image_compression_quality', 80),
                 'image_max_size_mb_general' => MediaSettingsHelper::getMaxSizeMb('general'),
@@ -111,6 +112,7 @@ class AdminSettingsController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'footer_message' => ['nullable', 'string', 'max:2000'],
+            'footer_copyright' => ['nullable', 'string', 'max:500'],
             'image_compression_enabled' => ['nullable', 'boolean'],
             'image_compression_quality' => ['nullable', 'integer', 'min:1', 'max:100'],
             'image_max_size_mb_general' => ['nullable', 'integer', 'min:1', 'max:50'],
@@ -173,6 +175,11 @@ class AdminSettingsController extends Controller
                 SettingsHelper::delete('footer_message');
             } else {
                 SettingsHelper::set('footer_message', $validated['footer_message']);
+            }
+            if (empty($validated['footer_copyright'])) {
+                SettingsHelper::delete('footer_copyright');
+            } else {
+                SettingsHelper::set('footer_copyright', $validated['footer_copyright']);
             }
             SettingsHelper::set('image_compression_enabled', ! empty($validated['image_compression_enabled']) ? 'true' : 'false');
             SettingsHelper::set('image_compression_quality', (string) ($validated['image_compression_quality'] ?? 80));

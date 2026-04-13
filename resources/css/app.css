@@ -581,6 +581,10 @@
         color: #445f77;
     }
 
+    .border-black-light {
+        border-color: #445F77;
+    }
+
     .text-gray-light {
         color: #8596a6;
     }

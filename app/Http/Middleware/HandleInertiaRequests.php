@@ -95,6 +95,7 @@ class HandleInertiaRequests extends Middleware
                 'phone' => SettingsHelper::get('phone'),
                 'address' => SettingsHelper::get('address'),
                 'footer_message' => SettingsHelper::get('footer_message'),
+                'footer_copyright' => SettingsHelper::get('footer_copyright'),
             ];
 
             // Visitor IP/location (resolved once per session via SetVisitorLocation middleware)

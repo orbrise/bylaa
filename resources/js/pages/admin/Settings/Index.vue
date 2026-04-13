@@ -139,6 +139,24 @@
                 </div>
 
                 <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
+                    Footer copyright line
+                  </label>
+                  <input
+                    v-model="form.footer_copyright"
+                    type="text"
+                    class="w-full h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    placeholder="© 2026 Bylaa. All rights reserved."
+                  />
+                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Shown below the main footer. Leave empty to use the default (© current year and site name).
+                  </p>
+                  <div v-if="form.errors.footer_copyright" class="mt-1 text-sm text-red-600 dark:text-red-400">
+                    {{ form.errors.footer_copyright }}
+                  </div>
+                </div>
+
+                <div>
                   <button
                     type="submit"
                     :disabled="form.processing"
@@ -791,6 +809,7 @@ interface Props {
     email: string | null
     address: string | null
     footer_message: string | null
+    footer_copyright: string | null
     image_compression_enabled?: boolean
     image_compression_quality?: number
     image_max_size_mb_general?: number
@@ -911,6 +930,7 @@ const form = useForm({
   email: props.settings.email || '',
   address: props.settings.address || '',
   footer_message: props.settings.footer_message || '',
+  footer_copyright: props.settings.footer_copyright || '',
   image_compression_enabled: props.settings.image_compression_enabled ?? false,
   image_compression_quality: props.settings.image_compression_quality ?? 80,
   image_max_size_mb_general: props.settings.image_max_size_mb_general ?? 10,

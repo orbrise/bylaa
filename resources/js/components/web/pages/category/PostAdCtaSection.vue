@@ -48,7 +48,7 @@
             <!-- Prompt with icon (AdCardDetails-style layout) -->
             <div class="flex gap-2 items-center justify-start w-full">
                 <div class="shrink-0 w-9 h-9 rounded-full bgc-black-light flex items-center justify-center">
-                    <div v-html="categoryIcon" class="flex items-center justify-center [&>svg]:w-6 [&>svg]:h-6 [&>svg]:fill [&>svg]:text-white"></div>
+                    <div v-html="categoryIcon" class="flex items-center justify-center [&>svg]:w-4.5 [&>svg]:h-4.5 [&>svg]:fill [&>svg]:text-white"></div>
                 </div>
                 <h2 class="text-normal md:text-large xxl:text-xlarge font-medium text-black-light">
                     Have a {{ displayItem }} to sell?

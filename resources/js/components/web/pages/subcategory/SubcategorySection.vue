@@ -126,7 +126,7 @@ watch(
                         loading="eager"
                         decoding="async"
                         fetchpriority="low"
-                        class="absolute inset-0 z-0 h-full w-full object-cover"
+                        class="absolute inset-0 z-0 h-full w-full "
                         alt=""
                         @load="onThumbImgLoad"
                     />
@@ -175,7 +175,7 @@ watch(
                         </div>
 
                         <h3
-                            class="text-nsmall flex-1 text-black-dark hover:text-orange lg:text-normal xxl:text-large"
+                            class="text-nsmall flex-1 text-black-dark hover:text-white lg:text-normal xxl:text-large"
                         >
                             {{ subcategory.name }}
                         </h3>

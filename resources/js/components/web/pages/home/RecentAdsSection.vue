@@ -110,7 +110,7 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
     </h2>
 
     <!-- viewport -->
-    <div class="relative overflow-hidden h-[180px]">
+    <div class="relative overflow-hidden h-[220px]">
       <!-- marquee -->
       <div class="marquee">
         <div
@@ -120,7 +120,7 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
         >
           <Link
             :href="ad.href"
-            class="flex items-start space-x-2 p-3 bg-white  rounded-md  transition-colors"
+            class="flex items-start space-x-2 p-2 bg-white  rounded-md  transition-colors"
           >
             <!-- icon: white on category ribbon color; SVG from category → parent → letter -->
             <div
@@ -163,8 +163,8 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
 
 /* Category icons: white on ribbon background (admin may ship fill/stroke attrs) */
 .recent-icon-html :deep(svg) {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   display: block;
   color: white;
 }

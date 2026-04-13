@@ -1,4 +1,4 @@
-<script setup lang="ts">
+        <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import type { FormattedAd } from '@/types';
 import { useRoute } from '@/composables/useRoute';
@@ -46,15 +46,16 @@ const locationCityDisplay = computed(() => {
 
 <template>
     <Link :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
-        class="flex items-start bg-[#F5F8FC] rounded-lg overflow-hidden border-gray-200">
+        class="flex flex-col items-stretch bg-[#F5F8FC] rounded-lg overflow-hidden border-gray-200 sm:flex-row"
+    >
         <!-- Image: fixed height on all breakpoints so every card thumbnail matches (object-cover fills the box) -->
         <div
-            class="relative w-full sm:w-3/10 shrink-0 h-[17rem] bg-gray-200 overflow-hidden"
+            class="relative w-full sm:w-3/10 shrink-0 h-[15rem] bg-gray-200 overflow-hidden"
         >
             <img
                 :src="ad.image || noImageUrl"
                 :alt="ad.title"
-                class="absolute inset-0 h-full w-full object-cover"
+                class="absolute inset-0 h-full w-full "
                 :loading="priorityLcp ? 'eager' : 'lazy'"
                 :fetchpriority="priorityLcp ? 'high' : 'low'"
                 width="400"
@@ -63,12 +64,14 @@ const locationCityDisplay = computed(() => {
             />
         </div>
 
-        <!-- Text Section - Full width on mobile, 70% on larger screens -->
-        <div class="w-full sm:w-7/10 py-2 px-4 sm:p-4.5 flex flex-col justify-around bgc-grey-light">
+        <!-- Text: stretches to image height on sm+ so absolute star sits at true bottom-right -->
+        <div
+            class="relative flex w-full min-w-0  flex-col bgc-grey-light px-4 py-4  sm:w-7/10   "
+        >
             <!-- Title and Location -->
             <div>
-                <div class="flex items-center justify-between gap-2 mb-3  ">
-                    <h3 class="text-small md:text-normal xxl:text-xlarge  font-medium text-black-light line-clamp-1  md:w-xs xl:w-lg">
+                <div class="flex items-center justify-between gap-2 my-4  ">
+                    <h3 class="text-small md:text-normal xxl:text-2xlarge uppercase  font-medium text-black-light line-clamp-1  md:w-xs xl:w-lg">
                         {{ ad.title }}
                     </h3>
 
@@ -122,7 +125,7 @@ const locationCityDisplay = computed(() => {
             <!-- Description -->
             <div class="mb-4">
                 <p
-                    class="text-xsmall md:text-small lg:text-nsmall xxl:text-large text-black-light leading-relaxed break-words overflow-hidden line-clamp-4">
+                    class="text-xsmall md:text-small lg:text-nsmall xxl:text-normal text-black-light leading-relaxed break-words overflow-hidden line-clamp-2">
                     {{ ad.description }}
                 </p>
             </div>
@@ -139,10 +142,12 @@ const locationCityDisplay = computed(() => {
                     {{ ad.postedDate }}
                 </span>
             </div> -->
-             <!-- Star Icon -->
-        <div class="flex items-end justify-end " @click.stop>
-            <WishlistStarButton :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="md" />
-        </div>
+
+            <div class="pointer-events-none absolute bottom-3 right-3 z-10 sm:bottom-4 sm:right-4">
+                <div class="pointer-events-auto" @click.stop>
+                    <WishlistStarButton :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="md" />
+                </div>
+            </div>
         </div>
     </Link>
 </template>

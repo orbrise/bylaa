@@ -11,6 +11,10 @@ interface LocationItem {
 
 const page = usePage();
 
+function trimStr(v: string | null | undefined): string {
+    return (v ?? '').trim();
+}
+
 interface FooterLink {
     label: string;
     href: string;
@@ -90,7 +94,15 @@ const footerLocations = computed((): FooterLink[] => {
 
 const footer = computed((): FooterData => {
     const data = props.footerData || {};
-    const settings = (page.props.footerSettings as { email?: string; phone?: string; address?: string; footer_message?: string } | undefined) || {};
+    const settings = (page.props.footerSettings as {
+        email?: string;
+        phone?: string;
+        address?: string;
+        footer_message?: string;
+        footer_copyright?: string;
+    } | undefined) || {};
+    const appName = typeof page.props.name === 'string' && page.props.name.trim() !== '' ? page.props.name : 'Bylaa';
+    const defaultCopyrightLine = `© ${new Date().getFullYear()} ${appName}. All rights reserved.`;
     return {
         aboutUs: {
             ...defaultFooterData.aboutUs,
@@ -107,7 +119,10 @@ const footer = computed((): FooterData => {
             email: settings.email || data.contact?.email || defaultFooterData.contact.email,
             socialMedia: data.contact?.socialMedia || defaultFooterData.contact.socialMedia,
         },
-        copyright: data.copyright || defaultFooterData.copyright,
+        copyright:
+            trimStr(data.copyright)
+            || trimStr(settings.footer_copyright)
+            || defaultCopyrightLine,
     };
 });
 

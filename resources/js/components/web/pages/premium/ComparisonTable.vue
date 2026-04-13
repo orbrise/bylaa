@@ -158,13 +158,13 @@ watch(
                         <span class=" text-xsmall md:text-small text-gray-light">Forever</span>
                     </div>
                     <button
-                        class="w-full  py-2 px-3 bg-white border border-gray-300 rounded-md text-black-light hover:bg-gray-50 transition-colors text-normal      ">
+                        class="w-full  py-2 px-3 bg-white border border-black-light rounded-md text-black-light hover:bg-gray-50 transition-colors text-normal      ">
                         Get Started
                     </button>
                 </div>
 
                 <!-- Premium Account Header -->
-                <div class="col-span-6 md:col-span-4 px-8 py-4 text-center bg-premium-column">
+                <div class="col-span-6 md:col-span-4 px-12 py-4 text-center bg-premium-column">
                     <h3 class="font-medium text-small md:text-normal text-black-light mb-2">Premium</h3>
                     <div class="flex items-baseline justify-center gap-1 mb-3 md:mb-6">
                         <span class=" text-normal  md:text-xlarge font-semibold text-black-dark">{{ defaultCurrency }}
@@ -173,11 +173,11 @@ watch(
                     </div>
                     <button v-if="subscriptionId != null" type="button" :disabled="addingToCart"
                         @click="addSubscriptionToCart"
-                        class="w-full py-2 px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm disabled:opacity-70">
+                        class="w-full py-2 px-2 bgc-blue text-white border border-blue  rounded-md transition-colors text-normal shadow-sm disabled:opacity-70">
                         {{ addingToCart ? 'Adding…' : 'Get Started' }}
                     </button>
                     <Link v-else :href="route('cart')"
-                        class="w-full py-2 px-3 bgc-blue text-white rounded-md hover:bg-blue-600 transition-colors text-normal shadow-sm inline-block text-center">
+                        class="w-full py-2 px-2 bgc-blue text-white border border-blue  rounded-md  transition-colors text-normal shadow-sm inline-block text-center">
                         Get Started
                     </Link>
                 </div>
