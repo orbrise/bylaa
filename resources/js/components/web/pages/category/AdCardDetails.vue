@@ -273,7 +273,7 @@ const tags = computed(() => {
 
             <!-- Attributes Row: icons from custom field (database) -->
             <div v-if="ad.attributes && Object.keys(ad.attributes).length > 0" class="mb-4">
-                <div class="flex flex-wrap gap-x-6 gap-y-4">
+                <div class="flex flex-wrap gap-x-6 gap-y-4 lg:h-16 xl:h-16 line-clamp-2 ">
                     <div v-for="(attrData, key) in ad.attributes" :key="key" class="flex items-center gap-1">
                         <div class="shrink-0 w-5 h-5 [&>svg]:w-full [&>svg]:h-full [&>svg]:text-[#445F77]" v-html="getAttributeIconSvg(key, attrData)" />
 

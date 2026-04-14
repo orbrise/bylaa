@@ -127,7 +127,7 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
               class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-white"
               :style="{ backgroundColor: ad.ribbonBgColor }"
             >
-              <span v-if="ad.iconHtml" class="text-xl recent-icon-html" v-html="ad.iconHtml" />
+              <span v-if="ad.iconHtml" class="text-xl text-white recent-icon-html" v-html="ad.iconHtml" />
               <span v-else class="text-xl font-semibold leading-none">{{ ad.iconText }}</span>
             </div>
 
@@ -175,7 +175,8 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
 .recent-icon-html :deep(svg polygon),
 .recent-icon-html :deep(svg polyline),
 .recent-icon-html :deep(svg line) {
-  fill: none;
+  fill: white;
   stroke: currentColor;
+  stroke-width: 0.5;
 }
 </style>

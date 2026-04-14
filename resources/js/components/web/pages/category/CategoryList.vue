@@ -257,7 +257,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                 <!-- Icon: HTML (SVG) or first letter -->
                                 <div
                                     v-else-if="getCategoryIcon(category).type === 'html'"
-                                    class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bgc-blue overflow-hidden [&_svg]:w-4 [&_svg]:h-4"
+                                    class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bgc-blue overflow-hidden [&_svg]:w-4 [&_svg]:h-4 "
                                     v-html="getCategoryIcon(category).content"
                                 />
                                 <div

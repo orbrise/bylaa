@@ -50,7 +50,7 @@ const locationCityDisplay = computed(() => {
     >
         <!-- Image: fixed height on all breakpoints so every card thumbnail matches (object-cover fills the box) -->
         <div
-            class="relative w-full sm:w-3/10 shrink-0 h-[15rem] bg-gray-200 overflow-hidden"
+            class="relative w-full sm:w-3/10 shrink-0 h-[17rem] bg-gray-200 overflow-hidden"
         >
             <img
                 :src="ad.image || noImageUrl"

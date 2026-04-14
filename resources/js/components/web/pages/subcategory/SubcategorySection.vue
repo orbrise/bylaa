@@ -2,12 +2,7 @@
 import { nextTick, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
-import { asset } from '@/lib/utils';
-
-/**
- * Static placeholder from public assets (not from DB). Shown until the admin thumb finishes loading.
- */
-const PLACEHOLDER_IMG = asset('assets/web/images/sample.png');
+import PageLoader from '@/components/web/general/PageLoader.vue';
 
 const thumbLoadedById = ref<Record<number, boolean>>({});
 const sectionRoot = ref<HTMLElement | null>(null);
@@ -117,7 +112,7 @@ watch(
                 class="group overflow-hidden rounded-md bg-white transition-all"
             >
                 <div class="relative h-48 overflow-hidden bg-gray-100 md:h-52 xl:h-72">
-                    <!-- Real thumb (opaque); placeholder on top until load / flush -->
+                    <!-- Real thumb (opaque); PageLoader on top until load / flush -->
                     <img
                         v-if="thumbUrl(subcategory)"
                         :key="`thumb-${subcategory.id}`"
@@ -126,23 +121,23 @@ watch(
                         loading="eager"
                         decoding="async"
                         fetchpriority="low"
-                        class="absolute inset-0 z-0 h-full w-full "
+                        class="absolute inset-0 z-0 h-full w-full object-cover "
                         alt=""
                         @load="onThumbImgLoad"
                     />
-                    <img
+                    <div
                         v-if="thumbUrl(subcategory)"
-                        :src="PLACEHOLDER_IMG"
-                        class="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover transition-opacity duration-300"
+                        class="pointer-events-none absolute inset-0 z-[1] flex h-full w-full items-center justify-center bg-gray-100 transition-opacity duration-300"
                         :class="isThumbLoaded(subcategory.id) ? 'opacity-0' : 'opacity-100'"
-                        alt=""
-                    />
-                    <img
+                    >
+                        <PageLoader />
+                    </div>
+                    <div
                         v-else
-                        :src="PLACEHOLDER_IMG"
-                        class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
-                        alt=""
-                    />
+                        class="pointer-events-none absolute inset-0 z-0 flex h-full w-full items-center justify-center bg-gray-100"
+                    >
+                        <PageLoader />
+                    </div>
 
                     <div
                         class="absolute bottom-0 left-0 right-0 z-[2] flex items-center gap-1 bg-[#FFFFFF]/30 px-4 py-2 backdrop-blur-md hover:text-orange"
@@ -204,19 +199,19 @@ watch(
                         alt=""
                         @load="onThumbImgLoad"
                     />
-                    <img
+                    <div
                         v-if="thumbUrl(subcategory)"
-                        :src="PLACEHOLDER_IMG"
-                        class="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover transition-opacity duration-300"
+                        class="pointer-events-none absolute inset-0 z-[1] flex h-full w-full items-center justify-center bg-gray-100 transition-opacity duration-300"
                         :class="isThumbLoaded(subcategory.id) ? 'opacity-0' : 'opacity-100'"
-                        alt=""
-                    />
-                    <img
+                    >
+                        <PageLoader />
+                    </div>
+                    <div
                         v-else
-                        :src="PLACEHOLDER_IMG"
-                        class="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
-                        alt=""
-                    />
+                        class="pointer-events-none absolute inset-0 z-0 flex h-full w-full items-center justify-center bg-gray-100"
+                    >
+                        <PageLoader />
+                    </div>
 
                     <div
                         class="absolute inset-0 z-[2] bg-gradient-to-t from-black/20 via-black/20 to-transparent"
@@ -285,19 +280,19 @@ watch(
                             alt=""
                             @load="onThumbImgLoad"
                         />
-                        <img
+                        <div
                             v-if="thumbUrl(subcategory)"
-                            :src="PLACEHOLDER_IMG"
-                            class="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover transition-opacity duration-300"
+                            class="pointer-events-none absolute inset-0 z-[1] flex h-full w-full items-center justify-center bg-gray-100 transition-opacity duration-300"
                             :class="isThumbLoaded(subcategory.id) ? 'opacity-0' : 'opacity-100'"
-                            alt=""
-                        />
-                        <img
+                        >
+                            <PageLoader />
+                        </div>
+                        <div
                             v-else
-                            :src="PLACEHOLDER_IMG"
-                            class="absolute inset-0 z-0 h-full w-full object-cover"
-                            alt=""
-                        />
+                            class="absolute inset-0 z-0 flex h-full w-full items-center justify-center bg-gray-100"
+                        >
+                            <PageLoader />
+                        </div>
                     </div>
 
                     <div

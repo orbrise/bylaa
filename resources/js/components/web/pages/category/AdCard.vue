@@ -105,7 +105,7 @@ const tags = computed(() => {
 
 <template>
     <Link v-if="props.ad" :href="route('ad.details', { slug: props.ad.slug || String(props.ad.id) })"
-        class="relative block bg-[#F5F8FC] rounded-lg border-gray-200 px-5 py-5 transition"
+        class="relative block bg-[#F5F8FC] rounded-lg border-gray-200 px-5 py-5 transition "
     >
         <!-- Header Section -->
         <div class=" mb-0 md:mb-4">
@@ -191,7 +191,7 @@ const tags = computed(() => {
 
         <!-- Attributes Row with Icons -->
         <div class="  mb-3">
-            <div class="flex flex-wrap gap-x-6 gap-y-4 line-clamp-2 ">
+            <div class="flex flex-wrap gap-x-6 gap-y-4 line-clamp-2 h-18 ">
                 <div v-for="(attrData, key) in (props.ad.attributes || { fuel: 'Petrol', year: '2022', transmission: 'Automatic', mileage: '15,000 km', color: 'Blue', type: 'Sedan' })"
                     :key="key" class="flex items-center gap-1">
                     <!-- Icon (dynamic: custom SVG, built-in type, or default) -->
