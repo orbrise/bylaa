@@ -333,8 +333,8 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                 </div>
 
                 <!-- Payment Method Selection -->
-                <div class="bg-white rounded-xl md:border border-gray-light overflow-hidden">
-                    <div class="md:bg-[#f9fbfc]  md:px-6 md:py-3  md:border-b border-gray-normal">
+                <div class="bg-white rounded-xl md:rounded-md md:border border-gray-normal overflow-hidden">
+                    <div class="md:bg-[#F9FBFC]  md:px-6 md:py-3  md:border-b border-gray-normal">
                         <h2 class=" text-large md:text-normal xxl:text-nlarge font-medium text-black-light">Select payment method</h2>
                     </div>
 

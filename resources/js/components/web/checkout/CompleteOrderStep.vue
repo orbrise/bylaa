@@ -204,14 +204,18 @@ const onProductImageError = (e: Event) => {
             </div>
 
             <!-- Order details -->
-            <div class="mb-5 md:mb-2 overflow-hidden rounded-lg border border-gray-200 ">
+            <div class="mb-5 md:mb-2 overflow-hidden rounded-lg border border-gray-normal ">
                 <div
-                    class="flex items-center justify-between md:border-b border-gray-100 md:bg-gray-50/90 px-2 py-2 "
+                    class="flex items-center justify-between gap-4 md:bg-[#F9FBFC] px-2 md:px-4 py-2"
                 >
-                    <h3 class="text-normal xxl:text-nlarge font-semibold text-black-light">Order details</h3>
+                    <h3 class="min-w-0 text-normal xxl:text-nlarge font-semibold text-black-light">Order details</h3>
+                    <span
+                        class="shrink-0 text-normal font-semibold tabular-nums text-light-blue  "
+                        >{{ formatPrice(props.total) }}</span
+                    >
                 </div>
-
-                <div class="space-y-5 px-2 py-2  md:py-6">
+                <!-- md:py-6 -->
+                <div class="space-y-5 px-2 md:px-4 py-2 ">
                     <!-- Subscription rows -->
                     <div v-if="subscriptionItems.length > 0" class="space-y-4">
                         <div
@@ -257,7 +261,7 @@ const onProductImageError = (e: Event) => {
                             :class="{ 'border-t border-gray-100 pt-5': subscriptionItems.length > 0 }"
                             class="flex gap-3"
                         >
-                            <div
+                            <!-- <div
                                 class="flex h-16 w-16 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-white md:h-20 md:w-20"
                             >
                                 <img
@@ -266,16 +270,16 @@ const onProductImageError = (e: Event) => {
                                     class="h-full w-full object-cover"
                                     @error="onProductImageError"
                                 />
-                            </div>
+                            </div> -->
                             <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <!-- <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                     <p class="text-normal xxl:text-nlarge font-medium text-black-light w-30 md:w-60 ">
                                         {{ item.product!.title }}
                                     </p>
                                     <span class="shrink-0 text-sm font-bold text-light-blue md:text-base">{{
                                         formatPrice(item.price)
                                     }}</span>
-                                </div>
+                                </div> -->
                                 <div class="mt-2 space-y-2">
                                     <div
                                         v-for="pkg in item.packages"
@@ -360,7 +364,7 @@ const onProductImageError = (e: Event) => {
                     </template>
 
                     <!-- Subtotal & total (dynamic; matches order summary reference) -->
-                    <div class="mt-4 space-y-3 border-t border-gray-200 pt-4">
+                    <!-- <div class="mt-4 space-y-3 border-t border-gray-200 pt-4">
                         <div class="flex items-center justify-between gap-4 text-sm text-black-light md:text-base">
                             <span>Subtotal</span>
                             <span class="shrink-0 font-medium text-black-light tabular-nums">{{
@@ -375,12 +379,12 @@ const onProductImageError = (e: Event) => {
                                 formatPrice(props.total)
                             }}</span>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
 
                 <p v-if="adPackageItems.length > 0 && !isMobile"
 
-                    class="text-small w-2xl text-black-light leading-relaxed my-4 px-2">
+                    class="text-normal w-2xl text-black-light leading-relaxed my-4 px-2 md:px-5">
                     Your ad(s) will appear within <span class="font-medium text-black-dark">60 Minutes</span>.
                     <template v-if="adCategoryName"> Category: <span class="font-medium text-black-dark">{{ adCategoryName }}</span>.</template>
                     Please reload the category page to see your ad.
@@ -408,7 +412,7 @@ const onProductImageError = (e: Event) => {
                 <span v-if="firstAdProduct?.id != null" class="text-nsmall xxl:text-normal font-semibold text-black-light">(ID. {{
                     firstAdProduct.id }})</span>
             </div>
-            <div class="px-6 py-8">
+            <div class="px-4 py-8">
                 <div class="flex flex-col md:flex-row gap-6">
                     <!-- Left: image -->
                     <div class="w-full h-40 md:w-52 md:h-48 bg-gray-50 rounded-md overflow-hidden shrink-0">

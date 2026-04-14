@@ -123,7 +123,7 @@ const subscriptionCartItems = computed(() =>
 
                     <!-- Shopping Cart Input Field -->
                     <div class="relative">
-                        <div class="bg-gray-100 rounded-lg px-2 py-2.5 flex items-center justify-between">
+                        <div class=" rounded-lg px-2 py-2.5 flex items-center justify-between">
                             <span class="text-normal text-black-dark">Shopping cart</span>
                             <button
                                 @click="emptyCart"
@@ -139,9 +139,9 @@ const subscriptionCartItems = computed(() =>
                 </div>
 
                 <!-- Shopping Cart Card -->
-                <div  class="max-w-3xl mx-auto bg-white rounded-sm  md:border border-gray-200 overflow-hidden">
+                <div  class="max-w-3xl mx-auto bg-white rounded-sm  md:border border-gray-normal overflow-hidden">
                     <!-- Cart Header -->
-                    <div v-if="!isMobile" class="flex items-center justify-between px-4 py-2.5 border-gray-200 bg-premium-column">
+                    <div v-if="!isMobile" class="flex items-center justify-between px-4 py-2.5  bg-premium-column">
                         <h2 class="text-normal xxl:text-nlarge font-medium text-black-light">Shopping cart</h2>
 
                     </div>

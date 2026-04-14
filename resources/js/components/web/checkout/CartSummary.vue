@@ -118,8 +118,8 @@ const onProductImageError = (e: Event) => {
 
 <template>
     <div class="w-full min-w-0 max-w-full space-y-4">
-        <div class="min-w-0 max-w-full overflow-hidden rounded-md border border-gray-lightest bg-white md:rounded-xl">
-            <div class="md:bg-[#F9FAFC] p-2 md:border-b border-gray-lightest flex items-center justify-between">
+        <div class="min-w-0 max-w-full overflow-hidden rounded-md border border-gray-normal bg-white ">
+            <div class="md:bg-[#F9FBFC] p-2 md:border-b border-gray-normal flex items-center justify-between">
                 <h3 v-if="!isMobile" class="text-normal xxl:text-nlarge font-medium text-black-light">Shopping Cart</h3>
                 <h3 v-else class="text-normal font-medium text-black-light">Order Summary</h3>
                 <Link v-if="!isMobile" :href="route('cart')" class="text-small xxl:text-normal text-black-light hover:text-gray-900">
