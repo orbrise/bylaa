@@ -195,22 +195,48 @@ class AdService
         }
 
         return $images->map(function ($image) {
-            $imageUrl = $image->image_url;
-            if (! $imageUrl && $image->image_path) {
-                $imageUrl = Storage::url($image->image_path);
-            }
-            if ($imageUrl && ! str_starts_with($imageUrl, '/')) {
-                $imageUrl = '/'.$imageUrl;
-            }
+            $imageUrl = $this->normalizeStorageUrl(
+                $image->image_url ?: ($image->image_path ? Storage::url($image->image_path) : null)
+            );
+            $mainImageUrl = $this->normalizeStorageUrl(
+                $image->main_image_url ?: ($image->main_image_path ? Storage::url($image->main_image_path) : $imageUrl)
+            );
+            $detailImageUrl = $this->normalizeStorageUrl(
+                $image->detail_image_url ?: ($image->detail_image_path ? Storage::url($image->detail_image_path) : $imageUrl)
+            );
+            $thumbImageUrl = $this->normalizeStorageUrl(
+                $image->thumb_image_url ?: ($image->thumb_image_path ? Storage::url($image->thumb_image_path) : $imageUrl)
+            );
+            $mobileThumbImageUrl = $this->normalizeStorageUrl(
+                $image->mobile_thumb_image_url ?: ($image->mobile_thumb_image_path ? Storage::url($image->mobile_thumb_image_path) : $thumbImageUrl)
+            );
+
             return [
                 'id' => $image->id,
                 'image_url' => $imageUrl,
                 'image_path' => $image->image_path,
+                'main_image_url' => $mainImageUrl,
+                'main_image_path' => $image->main_image_path ?: $image->image_path,
+                'detail_image_url' => $detailImageUrl,
+                'detail_image_path' => $image->detail_image_path ?: $image->image_path,
+                'thumb_image_url' => $thumbImageUrl,
+                'thumb_image_path' => $image->thumb_image_path ?: $image->image_path,
+                'mobile_thumb_image_url' => $mobileThumbImageUrl,
+                'mobile_thumb_image_path' => $image->mobile_thumb_image_path ?: ($image->thumb_image_path ?: $image->image_path),
                 'is_primary' => $image->is_primary,
             ];
         })->filter(function ($img) {
             return !empty($img['image_url']);
         })->values()->toArray();
+    }
+
+    private function normalizeStorageUrl(?string $url): ?string
+    {
+        if (!$url) {
+            return null;
+        }
+
+        return str_starts_with($url, '/') ? $url : '/'.$url;
     }
 
     /**

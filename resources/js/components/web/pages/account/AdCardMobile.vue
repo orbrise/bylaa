@@ -36,6 +36,18 @@ const activePackage = computed(() => {
     return props.ad.simple_packages && props.ad.simple_packages.length > 0 ? props.ad.simple_packages[0] : null;
 });
 
+const thumbImage = computed(() => {
+    const images = props.ad.images;
+    if (Array.isArray(images) && images.length > 0) {
+        const primary = images.find((img) => img.is_primary) || images[0];
+        if (primary?.mobile_thumb_image_url) return primary.mobile_thumb_image_url;
+        if (primary?.thumb_image_url) return primary.thumb_image_url;
+        if (primary?.image_url) return primary.image_url;
+    }
+
+    return props.ad.image || asset('assets/images/no-image-available.jpg');
+});
+
 // Check if packages are available to show
 const canShowPremiumFeatures = computed(() => {
     return props.showPackages &&
@@ -68,7 +80,7 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
             class="flex h-[125px] cursor-pointer hover:bg-gray-50 transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
             <div class="relative w-[140px] h-full flex-shrink-0 p-1.5 ">
-                <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
+                <img :src="thumbImage" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
                     @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
             </div>
             <!-- Content Section (Right - Flex Grow) -->

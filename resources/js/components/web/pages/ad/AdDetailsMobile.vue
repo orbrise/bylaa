@@ -8,6 +8,7 @@ import FloatingActionButtons from '@/components/web/pages/ad/FloatingActionButto
 import AdNavigation from '@/components/web/pages/ad/AdNavigation.vue';
 import CategoryMobileHeader from '@/components/web/general/CategoryMobileHeader.vue';
 import type { AdDetails, FormattedAd } from '@/types';
+import { computed } from 'vue';
 interface Props {
     ad?: AdDetails;
     similarAds?: FormattedAd[];
@@ -21,19 +22,34 @@ interface Props {
     siteName: string;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
 const emits = defineEmits<{
     'show-premium': [];
 }>();
+
+const mainImages = computed(() => {
+    const images = props.ad?.images || [];
+
+    return images
+        .map((img: unknown) => {
+            if (typeof img === 'string') return img;
+            if (img && typeof img === 'object') {
+                const imageObj = img as { main_image_url?: string; image_url?: string };
+                return imageObj.main_image_url || imageObj.image_url || '';
+            }
+            return '';
+        })
+        .filter((url): url is string => typeof url === 'string' && url.trim() !== '');
+});
 </script>
 
 <template>
     <div>
         <!-- Mobile Category Header -->
         <CategoryMobileHeader
-            :category-name="categoryPathTitle"
-            :back-href="categoryBackHref"
+            :category-name="props.categoryPathTitle"
+            :back-href="props.categoryBackHref"
         />
 
 
@@ -47,27 +63,27 @@ const emits = defineEmits<{
                 /> -->
 
                 <!-- Main Ad Card -->
-                <div v-if="ad" class="bg-white rounded-lg overflow-hidden">
+                <div v-if="props.ad" class="bg-white rounded-lg overflow-hidden">
                     <!-- Image Gallery - Mobile -->
                     <AdImageGalleryMobile
-                        :images="ad.images || []"
-                        :ad-id="ad.id"
-                        :is-wishlisted="ad.is_wishlisted || false"
+                        :images="mainImages"
+                        :ad-id="props.ad.id"
+                        :is-wishlisted="props.ad.is_wishlisted || false"
                     />
 
                     <!-- Details Section - Mobile -->
                     <AdInfoMobile
-                        :ad="ad"
-                        :price-insight="ad?.price_insight"
+                        :ad="props.ad"
+                        :price-insight="props.ad?.price_insight"
                         @show-premium="emits('show-premium')"
                     />
 
                     <!-- Mobile Seller Card -->
                     <div class="mt-4  pb-4">
                         <AdSellerCardMobile
-                            :seller="ad.seller"
-                            :ad-id="ad.id"
-                            :phone-number="ad.phoneNumber"
+                            :seller="props.ad.seller"
+                            :ad-id="props.ad.id"
+                            :phone-number="props.ad.phoneNumber"
                             @show-premium="emits('show-premium')"
                         />
                     </div>
@@ -75,8 +91,8 @@ const emits = defineEmits<{
 
                 <!-- Similar Ads - Mobile -->
                 <SimilarAdsMobile
-                    v-if="similarAds && similarAds.length > 0"
-                    :ads="similarAds"
+                    v-if="props.similarAds && props.similarAds.length > 0"
+                    :ads="props.similarAds"
                     title="Similar Ads"
                 />
 

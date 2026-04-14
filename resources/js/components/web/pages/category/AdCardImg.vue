@@ -19,6 +19,17 @@ const props = withDefaults(defineProps<AdCardImgProps>(), {
 const { route } = useRoute();
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
+const thumbImage = computed(() => {
+    const images = props.ad.images;
+    if (Array.isArray(images) && images.length > 0) {
+        const primary = images.find((img) => img.is_primary) || images[0];
+        if (primary?.thumb_image_url) return primary.thumb_image_url;
+        if (primary?.image_url) return primary.image_url;
+    }
+
+    return props.ad.image || noImageUrl;
+});
+
 function onImgError(e: Event) {
     const target = e.target as HTMLImageElement;
     if (target) target.src = noImageUrl;
@@ -53,7 +64,7 @@ const locationCityDisplay = computed(() => {
             class="relative w-full sm:w-3/10 shrink-0 h-[17rem] bg-gray-200 overflow-hidden"
         >
             <img
-                :src="ad.image || noImageUrl"
+                :src="thumbImage"
                 :alt="ad.title"
                 class="absolute inset-0 h-full w-full "
                 :loading="priorityLcp ? 'eager' : 'lazy'"

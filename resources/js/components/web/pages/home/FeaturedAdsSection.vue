@@ -34,7 +34,18 @@ const ADS_PER_PAGE = 5;
 const visibleCount = ref(ADS_PER_PAGE);
 
 // All featured ads (ads with packages that are not expired)
-const featuredAds = computed(() => props.ads ?? []);
+const featuredAds = computed(() => (props.ads ?? []).map((ad) => {
+    let thumbImage = ad.image;
+    if (Array.isArray(ad.images) && ad.images.length > 0) {
+        const primary = ad.images.find((img) => img.is_primary) || ad.images[0];
+        thumbImage = primary?.mobile_thumb_image_url || primary?.thumb_image_url || primary?.image_url || ad.image;
+    }
+
+    return {
+        ...ad,
+        image: thumbImage,
+    };
+}));
 
 // Ads to display (first N ads)
 const visibleAds = computed(() => featuredAds.value.slice(0, visibleCount.value));

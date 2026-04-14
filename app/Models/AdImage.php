@@ -14,6 +14,10 @@ class AdImage extends Model
     protected $fillable = [
         'ad_id',
         'image_path',
+        'main_image_path',
+        'detail_image_path',
+        'thumb_image_path',
+        'mobile_thumb_image_path',
         'image_url',
         'is_primary',
         'sort_order',
@@ -28,7 +32,13 @@ class AdImage extends Model
         'file_size' => 'integer',
     ];
 
-    protected $appends = ['image_url'];
+    protected $appends = [
+        'image_url',
+        'main_image_url',
+        'detail_image_url',
+        'thumb_image_url',
+        'mobile_thumb_image_url',
+    ];
 
     /**
      * Get the ad that owns the image.
@@ -52,5 +62,53 @@ class AdImage extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Get the main image URL, fallback to original image.
+     */
+    public function getMainImageUrlAttribute(): ?string
+    {
+        if ($this->main_image_path) {
+            return \Illuminate\Support\Facades\Storage::url($this->main_image_path);
+        }
+
+        return $this->image_url;
+    }
+
+    /**
+     * Get the detail image URL, fallback to original image.
+     */
+    public function getDetailImageUrlAttribute(): ?string
+    {
+        if ($this->detail_image_path) {
+            return \Illuminate\Support\Facades\Storage::url($this->detail_image_path);
+        }
+
+        return $this->image_url;
+    }
+
+    /**
+     * Get the thumb image URL, fallback to original image.
+     */
+    public function getThumbImageUrlAttribute(): ?string
+    {
+        if ($this->thumb_image_path) {
+            return \Illuminate\Support\Facades\Storage::url($this->thumb_image_path);
+        }
+
+        return $this->image_url;
+    }
+
+    /**
+     * Get the mobile thumb image URL, fallback to thumb and original image.
+     */
+    public function getMobileThumbImageUrlAttribute(): ?string
+    {
+        if ($this->mobile_thumb_image_path) {
+            return \Illuminate\Support\Facades\Storage::url($this->mobile_thumb_image_path);
+        }
+
+        return $this->thumb_image_url;
     }
 }

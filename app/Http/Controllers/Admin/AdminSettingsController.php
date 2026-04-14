@@ -63,6 +63,10 @@ class AdminSettingsController extends Controller
                 'image_max_width_ads_thumb' => MediaSettingsHelper::getMaxWidth('ads_thumb'),
                 'image_max_height_ads_thumb' => MediaSettingsHelper::getMaxHeight('ads_thumb'),
                 'image_target_max_kb_ads_thumb' => MediaSettingsHelper::getTargetMaxKb('ads_thumb'),
+                'image_max_size_mb_ads_mobile_thumb' => MediaSettingsHelper::getMaxSizeMb('ads_mobile_thumb'),
+                'image_max_width_ads_mobile_thumb' => MediaSettingsHelper::getMaxWidth('ads_mobile_thumb'),
+                'image_max_height_ads_mobile_thumb' => MediaSettingsHelper::getMaxHeight('ads_mobile_thumb'),
+                'image_target_max_kb_ads_mobile_thumb' => MediaSettingsHelper::getTargetMaxKb('ads_mobile_thumb'),
                 'image_max_size_mb_ads_detail' => MediaSettingsHelper::getMaxSizeMb('ads_detail'),
                 'image_max_width_ads_detail' => MediaSettingsHelper::getMaxWidth('ads_detail'),
                 'image_max_height_ads_detail' => MediaSettingsHelper::getMaxHeight('ads_detail'),
@@ -143,6 +147,10 @@ class AdminSettingsController extends Controller
             'image_max_width_ads_thumb' => ['nullable', 'integer', 'min:100', 'max:12000'],
             'image_max_height_ads_thumb' => ['nullable', 'integer', 'min:100', 'max:12000'],
             'image_target_max_kb_ads_thumb' => ['nullable', 'integer', 'min:1', 'max:10240'],
+            'image_max_size_mb_ads_mobile_thumb' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'image_max_width_ads_mobile_thumb' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_max_height_ads_mobile_thumb' => ['nullable', 'integer', 'min:100', 'max:12000'],
+            'image_target_max_kb_ads_mobile_thumb' => ['nullable', 'integer', 'min:1', 'max:10240'],
             'image_max_size_mb_ads_detail' => ['nullable', 'integer', 'min:1', 'max:50'],
             'image_max_width_ads_detail' => ['nullable', 'integer', 'min:100', 'max:12000'],
             'image_max_height_ads_detail' => ['nullable', 'integer', 'min:100', 'max:12000'],
@@ -227,6 +235,10 @@ class AdminSettingsController extends Controller
             SettingsHelper::set('image_max_width_ads_thumb', (string) ($validated['image_max_width_ads_thumb'] ?? 1024));
             SettingsHelper::set('image_max_height_ads_thumb', (string) ($validated['image_max_height_ads_thumb'] ?? 900));
             SettingsHelper::set('image_target_max_kb_ads_thumb', (string) ($validated['image_target_max_kb_ads_thumb'] ?? 500));
+            SettingsHelper::set('image_max_size_mb_ads_mobile_thumb', (string) ($validated['image_max_size_mb_ads_mobile_thumb'] ?? 10));
+            SettingsHelper::set('image_max_width_ads_mobile_thumb', (string) ($validated['image_max_width_ads_mobile_thumb'] ?? 1024));
+            SettingsHelper::set('image_max_height_ads_mobile_thumb', (string) ($validated['image_max_height_ads_mobile_thumb'] ?? 900));
+            SettingsHelper::set('image_target_max_kb_ads_mobile_thumb', (string) ($validated['image_target_max_kb_ads_mobile_thumb'] ?? 500));
             SettingsHelper::set('image_max_size_mb_ads_detail', (string) ($validated['image_max_size_mb_ads_detail'] ?? 10));
             SettingsHelper::set('image_max_width_ads_detail', (string) ($validated['image_max_width_ads_detail'] ?? 1024));
             SettingsHelper::set('image_max_height_ads_detail', (string) ($validated['image_max_height_ads_detail'] ?? 900));

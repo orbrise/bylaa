@@ -19,6 +19,18 @@ const props = withDefaults(defineProps<Props>(), {
 });
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
+const thumbImage = computed(() => {
+    const images = props.ad.images;
+    if (Array.isArray(images) && images.length > 0) {
+        const primary = images.find((img) => img.is_primary) || images[0];
+        if (primary?.mobile_thumb_image_url) return primary.mobile_thumb_image_url;
+        if (primary?.thumb_image_url) return primary.thumb_image_url;
+        if (primary?.image_url) return primary.image_url;
+    }
+
+    return props.ad.image || noImageUrl;
+});
+
 // Get location (city) from location string
 const locationCity = computed(() => {
     if (!props.ad.location) return '';
@@ -56,7 +68,7 @@ const titleFirstThreeWords = computed(() => {
             <!-- Image Section - Left Side (40% width) -->
             <div class="  p-2">
                 <img
-                    :src="props.ad.image || noImageUrl"
+                    :src="thumbImage"
                     :alt="props.ad.title"
                     class="w-30 h-26 object-cover rounded-xl"
                     :loading="priorityLcp ? 'eager' : 'lazy'"

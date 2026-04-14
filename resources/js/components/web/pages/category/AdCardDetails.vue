@@ -23,22 +23,29 @@ const currentImageIndex = ref(0);
 const allImages = computed(() => {
     const images: string[] = [];
 
-    // Add primary image if available
-    if (props.ad.image) {
-        images.push(props.ad.image);
-    }
-
-    // Add other images from images array
+    // Prefer role-specific detail variants from the full images array.
     if (props.ad.images && Array.isArray(props.ad.images)) {
-        props.ad.images.forEach((img) => {
+        const ordered = [...props.ad.images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
+        ordered.forEach((img) => {
             const imageUrl = typeof img === 'string'
                 ? img
-                : (img.image_url || (img.image_path ? `/storage/${img.image_path}` : null));
+                : (
+                    img.detail_image_url ||
+                    img.image_url ||
+                    (img.detail_image_path
+                        ? `/storage/${img.detail_image_path}`
+                        : (img.image_path ? `/storage/${img.image_path}` : null))
+                );
 
             if (imageUrl && !images.includes(imageUrl)) {
                 images.push(imageUrl);
             }
         });
+    }
+
+    // Keep backward compatibility with old payloads that only provide ad.image.
+    if (props.ad.image && !images.includes(props.ad.image)) {
+        images.push(props.ad.image);
     }
 
     return images.length > 0 ? images : ['https://via.placeholder.com/600x400?text=No+Image'];

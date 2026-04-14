@@ -87,6 +87,17 @@ const handleImageError = (e: Event) => {
         target.src = asset('assets/images/no-image-available.jpg');
     }
 };
+
+const getThumbImage = (ad: FormattedAd): string => {
+    if (Array.isArray(ad.images) && ad.images.length > 0) {
+        const primary = ad.images.find((img) => img.is_primary) || ad.images[0];
+        if (primary?.mobile_thumb_image_url) return primary.mobile_thumb_image_url;
+        if (primary?.thumb_image_url) return primary.thumb_image_url;
+        if (primary?.image_url) return primary.image_url;
+    }
+
+    return ad.image || asset('assets/images/no-image-available.jpg');
+};
 </script>
 
 <template>
@@ -125,7 +136,7 @@ const handleImageError = (e: Event) => {
                 <!-- Image Section -->
                 <div class="relative w-full shrink-0 h-30 p-1.5 ">
                     <img
-                        :src="slot.ad.image"
+                        :src="getThumbImage(slot.ad)"
                         :alt="slot.ad.title"
                         class="w-full h-full rounded-lg object-cover"
                         :loading="slotIdx === 0 ? 'eager' : 'lazy'"

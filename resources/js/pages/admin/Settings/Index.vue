@@ -294,7 +294,9 @@
 
                     <div class="space-y-6">
                       <div>
-                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Main image</h4>
+                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                          Main image ({{ form.image_max_width_ads_main }} x {{ form.image_max_height_ads_main }})
+                        </h4>
                         <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                           <div class="min-w-0">
                             <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
@@ -320,7 +322,9 @@
                       </div>
 
                       <div class="border-t border-gray-200 pt-6 dark:border-gray-800">
-                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Thumbnail image</h4>
+                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                          Thumbnail image ({{ form.image_max_width_ads_thumb }} x {{ form.image_max_height_ads_thumb }})
+                        </h4>
                         <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                           <div class="min-w-0">
                             <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
@@ -346,7 +350,37 @@
                       </div>
 
                       <div class="border-t border-gray-200 pt-6 dark:border-gray-800">
-                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Detail image</h4>
+                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                          Mobile thumbnail image ({{ form.image_max_width_ads_mobile_thumb }} x {{ form.image_max_height_ads_mobile_thumb }})
+                        </h4>
+                        <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                          <div class="min-w-0">
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
+                            <input v-model="form.image_max_size_mb_ads_mobile_thumb" type="number" min="1" max="50"
+                              class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                          </div>
+                          <div class="min-w-0">
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Width</label>
+                            <input v-model="form.image_max_width_ads_mobile_thumb" type="number" min="100" max="12000"
+                              class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                          </div>
+                          <div class="min-w-0">
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Height</label>
+                            <input v-model="form.image_max_height_ads_mobile_thumb" type="number" min="100" max="12000"
+                              class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                          </div>
+                          <div class="min-w-0">
+                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Target (KB)</label>
+                            <input v-model="form.image_target_max_kb_ads_mobile_thumb" type="number" min="1" max="10240"
+                              class="w-full min-w-0 h-11 rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white/90" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="border-t border-gray-200 pt-6 dark:border-gray-800">
+                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                          Detail image ({{ form.image_max_width_ads_detail }} x {{ form.image_max_height_ads_detail }})
+                        </h4>
                         <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                           <div class="min-w-0">
                             <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">Size (MB)</label>
@@ -840,6 +874,10 @@ interface Props {
     image_max_width_ads_thumb?: number
     image_max_height_ads_thumb?: number
     image_target_max_kb_ads_thumb?: number | null
+    image_max_size_mb_ads_mobile_thumb?: number
+    image_max_width_ads_mobile_thumb?: number
+    image_max_height_ads_mobile_thumb?: number
+    image_target_max_kb_ads_mobile_thumb?: number | null
     image_max_size_mb_ads_detail?: number
     image_max_width_ads_detail?: number
     image_max_height_ads_detail?: number
@@ -973,6 +1011,10 @@ const form = useForm({
   image_max_width_ads_thumb: props.settings.image_max_width_ads_thumb ?? 1024,
   image_max_height_ads_thumb: props.settings.image_max_height_ads_thumb ?? 900,
   image_target_max_kb_ads_thumb: props.settings.image_target_max_kb_ads_thumb ?? 500,
+  image_max_size_mb_ads_mobile_thumb: props.settings.image_max_size_mb_ads_mobile_thumb ?? 10,
+  image_max_width_ads_mobile_thumb: props.settings.image_max_width_ads_mobile_thumb ?? 1024,
+  image_max_height_ads_mobile_thumb: props.settings.image_max_height_ads_mobile_thumb ?? 900,
+  image_target_max_kb_ads_mobile_thumb: props.settings.image_target_max_kb_ads_mobile_thumb ?? 500,
   image_max_size_mb_ads_detail: props.settings.image_max_size_mb_ads_detail ?? 10,
   image_max_width_ads_detail: props.settings.image_max_width_ads_detail ?? 1024,
   image_max_height_ads_detail: props.settings.image_max_height_ads_detail ?? 900,

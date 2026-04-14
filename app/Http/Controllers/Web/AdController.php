@@ -582,10 +582,15 @@ class AdController extends Controller
 
                         if (Storage::disk('public')->exists($oldPath)) {
                             Storage::disk('public')->move($oldPath, $newPath);
+                            $variants = $this->generateAdImageVariants($newPath);
 
                             $ad->images()->create([
                                 'image_path' => $newPath,
                                 'image_url' => Storage::url($newPath),
+                                'main_image_path' => $variants['main_image_path'],
+                                'detail_image_path' => $variants['detail_image_path'],
+                                'thumb_image_path' => $variants['thumb_image_path'],
+                                'mobile_thumb_image_path' => $variants['mobile_thumb_image_path'],
                                 'is_primary' => $index === 0,
                                 'sort_order' => $index,
                                 'file_size' => $imageData['size'] ?? null,
@@ -615,6 +620,97 @@ class AdController extends Controller
                 'message' => 'Failed to create ad: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Build role-based ad image variants with fallback to original path.
+     *
+     * @return array{main_image_path: string, detail_image_path: string, thumb_image_path: string, mobile_thumb_image_path: string}
+     */
+    private function generateAdImageVariants(string $sourcePath): array
+    {
+        $variants = [
+            'main_image_path' => $sourcePath,
+            'detail_image_path' => $sourcePath,
+            'thumb_image_path' => $sourcePath,
+            'mobile_thumb_image_path' => $sourcePath,
+        ];
+
+        $disk = Storage::disk('public');
+        if (! $disk->exists($sourcePath)) {
+            return $variants;
+        }
+
+        $roles = [
+            'main' => 'ads_main',
+            'detail' => 'ads_detail',
+            'thumb' => 'ads_thumb',
+            'mobile_thumb' => 'ads_mobile_thumb',
+        ];
+
+        $sourceAbsolutePath = $disk->path($sourcePath);
+        $pathInfo = pathinfo($sourcePath);
+        $dir = $pathInfo['dirname'] ?? '';
+        $baseName = $pathInfo['filename'] ?? 'image';
+        $extension = strtolower($pathInfo['extension'] ?? 'webp');
+
+        foreach ($roles as $role => $settingsType) {
+            $targetWidth = MediaSettingsHelper::getMaxWidth($settingsType);
+            $targetHeight = MediaSettingsHelper::getMaxHeight($settingsType);
+            $targetBytes = MediaSettingsHelper::getTargetMaxBytes($settingsType);
+            $variantRelativePath = trim(
+                $dir.'/'.$baseName.'_'.$role.'_'.$targetWidth.'x'.$targetHeight.'.'.$extension,
+                '/'
+            );
+            $variantAbsolutePath = $disk->path($variantRelativePath);
+
+            try {
+                if (! @copy($sourceAbsolutePath, $variantAbsolutePath)) {
+                    throw new \RuntimeException("Failed to copy source image for {$role} variant.");
+                }
+
+                $processedAbsolutePath = $this->imageUploadService->compressImage(
+                    $variantAbsolutePath,
+                    $targetBytes,
+                    $targetWidth,
+                    $targetHeight,
+                    $extension
+                );
+
+                $resolvedRelativePath = $this->publicDiskAbsoluteToRelativePath($processedAbsolutePath);
+                if ($resolvedRelativePath !== null && $disk->exists($resolvedRelativePath)) {
+                    $variants[$role.'_image_path'] = $resolvedRelativePath;
+                    continue;
+                }
+
+                if ($disk->exists($variantRelativePath)) {
+                    $variants[$role.'_image_path'] = $variantRelativePath;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Ad image variant generation failed; using original image.', [
+                    'source_path' => $sourcePath,
+                    'role' => $role,
+                    'error' => $e->getMessage(),
+                ]);
+                $variants[$role.'_image_path'] = $sourcePath;
+            }
+        }
+
+        return $variants;
+    }
+
+    /**
+     * Convert public disk absolute path to disk-relative path.
+     */
+    private function publicDiskAbsoluteToRelativePath(string $absolutePath): ?string
+    {
+        $diskRoot = rtrim(Storage::disk('public')->path(''), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+
+        if (str_starts_with($absolutePath, $diskRoot)) {
+            return ltrim(substr($absolutePath, strlen($diskRoot)), DIRECTORY_SEPARATOR);
+        }
+
+        return null;
     }
 
     /**
