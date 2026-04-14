@@ -11,7 +11,7 @@ class RebuildPublicWebCache extends Command
 
     protected $description = 'Clear and rebuild public web caches (categories + locations)';
 
-    public function handle(): int
+    public function rebuildPublicWebCache(): void
     {
         $cacheService = app(CacheService::class);
 
@@ -27,6 +27,11 @@ class RebuildPublicWebCache extends Command
         $cacheService->getLocationsSectionPayload();
         $cacheService->getLocationsTreePayload();
         $cacheService->getCategoryPopularLocations();
+    }
+
+    public function handle(): int
+    {
+        $this->rebuildPublicWebCache();
 
         $this->info('Public web caches rebuilt successfully.');
 

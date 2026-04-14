@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\RebuildPublicWebCache;
 use App\Http\Controllers\Web\AdController;
 use App\Http\Controllers\Web\AdListingController;
 use App\Http\Controllers\Web\AuthController;
@@ -59,6 +60,11 @@ Route::get('/locations-section', [LocationListingController::class, 'locationsSe
 Route::get('/locations-tree', [LocationListingController::class, 'locationsTree'])->name('locations.tree');
 Route::get('/categories-tree', [CategoryController::class, 'tree'])->name('categories.tree');
 Route::get('/search/ads', [WebController::class, 'searchAds'])->name('search.ads');
+Route::get('/rebuild-public-cache', function (RebuildPublicWebCache $cacheCommand) {
+    $cacheCommand->rebuildPublicWebCache();
+
+    return response()->json(['message' => 'Public web caches rebuilt successfully.']);
+})->name('web.rebuild-public-cache');
 
 // Google OAuth (login / register)
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
