@@ -129,7 +129,7 @@ const processedPackages = computed(() => {
 </script>
 
 <template>
-    <div class="border border-gray-normal rounded-lg px-2 py-2 md:p-4 bg-white md:bg-[#f9fbfc] mb-6 md:mb-2 ">
+    <div class=" rounded-md px-2 py-2 md:p-4 bg-white md:bg-[#f9fbfc] mb-6 md:mb-4 ">
         <!-- Product Title -->
         <h2 class="text-normal xxl:text-nlarge text-black-light md:mb-3">"{{ product.title }}"</h2>
 
