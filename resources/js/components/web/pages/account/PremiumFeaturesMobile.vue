@@ -51,6 +51,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
     const query = new URLSearchParams();
     if (props.adId) query.set('adId', String(props.adId));
     query.set('package', pkg.slug);
+    query.set('duration', '3');
     router.visit(`${route('packages')}?${query.toString()}`);
 };
 

@@ -84,7 +84,7 @@ class AdListingController extends Controller
                 $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
                 $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
                     $img = $ad['images'][0] ?? null;
-                    $imageUrl = $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+                    $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
                     return [
                         'id' => $ad['id'],
                         'title' => $ad['title'],
@@ -427,7 +427,7 @@ class AdListingController extends Controller
         $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
         $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
             $img = $ad['images'][0] ?? null;
-            $imageUrl = $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+            $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
             return [
                 'id' => $ad['id'],
                 'title' => $ad['title'],

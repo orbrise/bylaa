@@ -21,6 +21,14 @@ export interface AdImage {
     id: number;
     image_url: string;
     image_path: string;
+    main_image_url?: string | null;
+    main_image_path?: string | null;
+    detail_image_url?: string | null;
+    detail_image_path?: string | null;
+    thumb_image_url?: string | null;
+    thumb_image_path?: string | null;
+    mobile_thumb_image_url?: string | null;
+    mobile_thumb_image_path?: string | null;
     is_primary: boolean;
 }
 
@@ -125,6 +133,14 @@ export interface FormattedAd {
         id: number;
         image_url: string;
         image_path: string;
+        main_image_url?: string | null;
+        main_image_path?: string | null;
+        detail_image_url?: string | null;
+        detail_image_path?: string | null;
+        thumb_image_url?: string | null;
+        thumb_image_path?: string | null;
+        mobile_thumb_image_url?: string | null;
+        mobile_thumb_image_path?: string | null;
         is_primary: boolean;
     }>;
     category: string;

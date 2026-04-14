@@ -164,7 +164,7 @@ class WebController extends Controller
 
         // Format images as simple array of URLs for the gallery
         $adData['images'] = array_map(function ($img) {
-            return $img['image_url'];
+            return $img['main_image_url'] ?? $img['image_url'];
         }, $adData['images']);
 
         // Add wishlist status
@@ -262,8 +262,8 @@ class WebController extends Controller
             if (!$primaryImageObj && !empty($formatted['images'])) {
                 $primaryImageObj = $formatted['images'][0];
             }
-            if ($primaryImageObj && isset($primaryImageObj['image_url'])) {
-                $primaryImage = $primaryImageObj['image_url'];
+            if ($primaryImageObj && (isset($primaryImageObj['mobile_thumb_image_url']) || isset($primaryImageObj['thumb_image_url']) || isset($primaryImageObj['image_url']))) {
+                $primaryImage = $primaryImageObj['mobile_thumb_image_url'] ?? $primaryImageObj['thumb_image_url'] ?? $primaryImageObj['image_url'];
             }
         }
 
@@ -309,8 +309,8 @@ class WebController extends Controller
                 if (!$primaryImageObj && !empty($formatted['images'])) {
                     $primaryImageObj = $formatted['images'][0];
                 }
-                if ($primaryImageObj && isset($primaryImageObj['image_url'])) {
-                    $primaryImage = $primaryImageObj['image_url'];
+                if ($primaryImageObj && (isset($primaryImageObj['mobile_thumb_image_url']) || isset($primaryImageObj['thumb_image_url']) || isset($primaryImageObj['image_url']))) {
+                    $primaryImage = $primaryImageObj['mobile_thumb_image_url'] ?? $primaryImageObj['thumb_image_url'] ?? $primaryImageObj['image_url'];
                     // Ensure URL is absolute or starts with /
                     if ($primaryImage && !str_starts_with($primaryImage, 'http') && !str_starts_with($primaryImage, '/')) {
                         $primaryImage = '/' . $primaryImage;
@@ -379,8 +379,8 @@ class WebController extends Controller
                 if (!$primaryImageObj && !empty($formatted['images'])) {
                     $primaryImageObj = $formatted['images'][0];
                 }
-                if ($primaryImageObj && isset($primaryImageObj['image_url'])) {
-                    $primaryImage = $primaryImageObj['image_url'];
+                if ($primaryImageObj && (isset($primaryImageObj['mobile_thumb_image_url']) || isset($primaryImageObj['thumb_image_url']) || isset($primaryImageObj['image_url']))) {
+                    $primaryImage = $primaryImageObj['mobile_thumb_image_url'] ?? $primaryImageObj['thumb_image_url'] ?? $primaryImageObj['image_url'];
                     // Ensure URL is absolute or starts with /
                     if ($primaryImage && !str_starts_with($primaryImage, 'http') && !str_starts_with($primaryImage, '/')) {
                         $primaryImage = '/' . $primaryImage;

@@ -12,7 +12,7 @@ class MediaSettingsHelper
     ];
 
     /** Ad image role limits inherit from ads when their own setting is unset or zero. */
-    private const AD_IMAGE_ROLE_TYPES = ['ads_main', 'ads_thumb', 'ads_detail'];
+    private const AD_IMAGE_ROLE_TYPES = ['ads_main', 'ads_thumb', 'ads_mobile_thumb', 'ads_detail'];
 
     private static function isAdImageRoleType(string $type): bool
     {
@@ -91,7 +91,7 @@ class MediaSettingsHelper
 
     public static function getFrontendLimits(): array
     {
-        $types = ['general', 'ads', 'ads_main', 'ads_thumb', 'ads_detail', 'profiles', 'categories'];
+        $types = ['general', 'ads', 'ads_main', 'ads_thumb', 'ads_mobile_thumb', 'ads_detail', 'profiles', 'categories'];
         $limits = [];
         foreach ($types as $type) {
             $limits[$type] = [

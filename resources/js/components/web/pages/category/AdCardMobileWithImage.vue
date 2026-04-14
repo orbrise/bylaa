@@ -24,6 +24,18 @@ const props = withDefaults(defineProps<Props>(), {
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 
+const thumbImage = computed(() => {
+    const images = props.ad.images;
+    if (Array.isArray(images) && images.length > 0) {
+        const primary = images.find((img) => img.is_primary) || images[0];
+        if (primary?.mobile_thumb_image_url) return primary.mobile_thumb_image_url;
+        if (primary?.thumb_image_url) return primary.thumb_image_url;
+        if (primary?.image_url) return primary.image_url;
+    }
+
+    return props.ad.image || noImageUrl;
+});
+
 // Get location (city) from location string
 const locationCity = computed(() => {
     if (!props.ad.location) return '';
@@ -173,7 +185,7 @@ const onImageError = (e: Event) => {
         <!-- Image Section with Overlays -->
         <div class="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
             <img
-                :src="props.ad.image || noImageUrl"
+                :src="thumbImage"
                 :alt="props.ad.title"
                 class="h-full w-full object-cover"
                 :loading="priorityLcp ? 'eager' : 'lazy'"

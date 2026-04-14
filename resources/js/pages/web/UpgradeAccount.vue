@@ -71,9 +71,12 @@ const durationPrices = computed(() => {
 // Selected duration (default to first available or '3')
 const selectedDuration = ref<'1' | '3' | '6'>('3');
 if (props.premiumSubscriptions.length > 0) {
-    const firstDuration = props.premiumSubscriptions[0].duration_value.toString();
-    if (['1', '3', '6'].includes(firstDuration)) {
-        selectedDuration.value = firstDuration as '1' | '3' | '6';
+    const availableDurations = props.premiumSubscriptions
+        .map(sub => sub.duration_value.toString())
+        .filter((value): value is '1' | '3' | '6' => ['1', '3', '6'].includes(value));
+
+    if (!availableDurations.includes('3') && availableDurations.length > 0) {
+        selectedDuration.value = availableDurations[0];
     }
 }
 
