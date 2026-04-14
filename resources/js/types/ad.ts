@@ -107,7 +107,12 @@ export interface AdDetails {
     status: string;
     views: number;
     featured: boolean;
-    images: string[]; // Array of image URLs for gallery
+    images: Array<string | {
+        main_image_url?: string | null;
+        mobile_thumb_image_url?: string | null;
+        thumb_image_url?: string | null;
+        image_url?: string | null;
+    }>; // Gallery images (main + thumb variants)
     attributes?: Record<string, string | number | boolean | null | { value: any; type: string; label?: string; icon?: string | null; is_highlighted?: boolean }>;
     simple_packages?: SimplePackage[];
     price_insight?: string | null;

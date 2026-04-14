@@ -162,10 +162,15 @@ class WebController extends Controller
         // Format ad data for frontend with full details (include packages for badges)
         $adData = $this->adService->formatAd($ad, true, true);
 
-        // Format images as simple array of URLs for the gallery
-        $adData['images'] = array_map(function ($img) {
-            return $img['main_image_url'] ?? $img['image_url'];
-        }, $adData['images']);
+        // Keep gallery image objects so desktop can render thumb previews and open main image.
+        $adData['images'] = array_values(array_map(function ($img) {
+            return [
+                'main_image_url' => $img['main_image_url'] ?? $img['image_url'] ?? null,
+                'mobile_thumb_image_url' => $img['mobile_thumb_image_url'] ?? $img['thumb_image_url'] ?? $img['image_url'] ?? null,
+                'thumb_image_url' => $img['thumb_image_url'] ?? $img['image_url'] ?? null,
+                'image_url' => $img['image_url'] ?? null,
+            ];
+        }, $adData['images']));
 
         // Add wishlist status
         $adData['is_wishlisted'] = Auth::check()

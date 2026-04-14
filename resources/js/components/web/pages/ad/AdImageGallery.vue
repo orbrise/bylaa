@@ -3,16 +3,45 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { asset } from '@/lib/utils';
 
 interface Props {
-    images: string[];
+    images: Array<
+        | string
+        | {
+            main_image_url?: string | null;
+            mobile_thumb_image_url?: string | null;
+            thumb_image_url?: string | null;
+            image_url?: string | null;
+        }
+    >;
 }
 
 const props = defineProps<Props>();
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
+type GalleryImage = {
+    main: string;
+    thumb: string;
+};
 /** When no images, show single no-image placeholder (like My Ads). */
-const displayImages = computed(() => {
-    const list = props.images?.length ? props.images.filter((url) => url && String(url).trim() !== '') : [];
-    return list.length ? list : [noImageUrl];
+const displayImages = computed<GalleryImage[]>(() => {
+    const list = (props.images || [])
+        .map((image) => {
+            if (typeof image === 'string') {
+                const url = image.trim();
+                if (!url) return null;
+                return { main: url, thumb: url };
+            }
+
+            if (!image || typeof image !== 'object') return null;
+
+            const main = (image.main_image_url || image.image_url || '').trim();
+            if (!main) return null;
+
+            const thumb = (image.mobile_thumb_image_url || image.thumb_image_url || main).trim();
+            return { main, thumb: thumb || main };
+        })
+        .filter((image): image is GalleryImage => !!image);
+
+    return list.length ? list : [{ main: noImageUrl, thumb: noImageUrl }];
 });
 
 const onImageError = (e: Event) => {
@@ -231,7 +260,7 @@ onUnmounted(() => {
                     @touchstart="handleTouchStart"
                 >
                     <img
-                        :src="displayImages[currentImageIndex]"
+                        :src="displayImages[currentImageIndex].main"
                         :alt="`Image ${currentImageIndex + 1}`"
                         class="w-full h-full object-cover object-center rounded-lg "
                         draggable="false"
@@ -350,7 +379,7 @@ onUnmounted(() => {
                 "
             >
                 <img
-                    :src="image"
+                    :src="image.thumb"
                     :alt="`Thumbnail ${index + 1}`"
                     class="w-full h-full object-cover"
                     @error="onImageError"
@@ -382,7 +411,7 @@ onUnmounted(() => {
                     @click.stop
                 >
                     <img
-                        :src="displayImages[currentImageIndex]"
+                        :src="displayImages[currentImageIndex].main"
                         :alt="`Image ${currentImageIndex + 1}`"
                         class="max-w-full max-h-[90vh] object-contain"
                         draggable="false"
