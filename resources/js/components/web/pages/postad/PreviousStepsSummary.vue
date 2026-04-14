@@ -68,7 +68,7 @@ const handleImageError = (event: Event) => {
                         <div v-for="(image, imgIndex) in item.images" :key="imgIndex"
                             class="relative h-16 w-16 overflow-hidden rounded-md border border-gray-200">
                             <img :src="image.url" :alt="image.name || `Image ${imgIndex + 1}`"
-                                class="h-full w-full object-cover" @error="handleImageError" />
+                                class="h-full w-full " @error="handleImageError" />
                         </div>
                     </div>
                     <!-- Show text value if no images or as fallback -->

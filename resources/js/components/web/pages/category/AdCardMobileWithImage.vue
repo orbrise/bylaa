@@ -187,7 +187,7 @@ const onImageError = (e: Event) => {
             <img
                 :src="thumbImage"
                 :alt="props.ad.title"
-                class="h-full w-full object-cover"
+                class="h-full w-full "
                 :loading="priorityLcp ? 'eager' : 'lazy'"
                 :fetchpriority="priorityLcp ? 'high' : 'low'"
                 width="800"

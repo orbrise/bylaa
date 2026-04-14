@@ -80,7 +80,7 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
             class="flex h-[125px] cursor-pointer hover:bg-gray-50 transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
             <div class="relative w-[140px] h-full flex-shrink-0 p-1.5 ">
-                <img :src="thumbImage" :alt="ad.title" class="w-full h-full object-cover rounded-xl"
+                <img :src="thumbImage" :alt="ad.title" class="w-full h-full  rounded-xl"
                     @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
             </div>
             <!-- Content Section (Right - Flex Grow) -->

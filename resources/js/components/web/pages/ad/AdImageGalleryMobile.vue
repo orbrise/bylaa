@@ -103,7 +103,7 @@ const handleShare = async () => {
             <img
                 :src="displayImages[currentImageIndex]"
                 :alt="`Image ${currentImageIndex + 1}`"
-                class="w-full h-full object-cover "
+                class="w-full h-full  "
                 draggable="false"
                 @error="onImageError"
             />

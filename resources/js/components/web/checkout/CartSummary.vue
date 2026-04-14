@@ -157,7 +157,7 @@ const onProductImageError = (e: Event) => {
                                 <img
                                     :src="getProductImageUrl(item.product)"
                                     :alt="item.product!.title"
-                                    class="max-w-full max-h-full object-contain"
+                                    class="w-full h-full"
                                     @error="onProductImageError"
                                 />
                             </div>

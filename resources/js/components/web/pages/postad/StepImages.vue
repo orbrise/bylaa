@@ -4,6 +4,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import Swal from 'sweetalert2';
 import draggable from 'vuedraggable';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
+import PageLoader from '@/components/web/general/PageLoader.vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { isMobile } = useDeviceDetection();
@@ -194,14 +195,18 @@ const imageScore = computed(() => {
         </div>
 
         <!-- Upload Area -->
-        <div class="space-y-4 md:border border-dashed border-gray-normal  p-1 md:p-2 ">
+        <div class="relative space-y-4 md:border border-dashed border-gray-normal p-1 md:p-2">
             <!-- Hidden Input -->
             <input ref="fileInput" type="file" multiple
                 accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,.jpeg,.jpg,.png,.webp,.gif" @change="handleFileChange"
                 class="hidden  "/>
 
-            <div v-if="loading" class="text-center text-sm text-gray-500">
-                Uploading images...
+            <div
+                v-if="loading"
+                class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-sm bg-white/85 backdrop-blur-[1px]"
+            >
+                <p class="text-center text-small xxl:text-nsmall text-black-light">Uploading images...</p>
+                <PageLoader />
             </div>
 
             <!-- One grid: draggable images + Add Image (same layout at upload and edit); drag to reorder anytime -->
@@ -225,7 +230,7 @@ const imageScore = computed(() => {
                             </div>
 
                             <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
-                                class="h-full w-full rounded-sm object-cover bg-gray-100 pointer-events-none"
+                                class="h-full w-full rounded-sm  bg-gray-100 pointer-events-none"
                                 @error="handleImageError($event, index)" />
 
                             <button type="button" @click.stop="handleRemove(index)"

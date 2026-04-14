@@ -70,7 +70,7 @@ const titleFirstThreeWords = computed(() => {
                 <img
                     :src="thumbImage"
                     :alt="props.ad.title"
-                    class="w-30 h-26 object-cover rounded-xl"
+                    class="w-30 h-26  rounded-xl"
                     :loading="priorityLcp ? 'eager' : 'lazy'"
                     :fetchpriority="priorityLcp ? 'high' : 'low'"
                     width="120"

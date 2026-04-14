@@ -140,7 +140,7 @@ const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
                         <img
                             :src="ad.image || noImageUrl"
                             :alt="ad.title"
-                            class="w-full h-full object-cover rounded-lg"
+                            class="w-full h-full  rounded-lg"
                             @error="(e) => { const target = e.target as HTMLImageElement; if (target) target.src = noImageUrl; }"
                         />
                     </div>

@@ -163,7 +163,7 @@ const tags = computed(() => {
                 :src="allImages[currentImageIndex]"
                 alt=""
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center  blur-lg"
+                class="pointer-events-none absolute inset-0 h-full w-full scale-110   blur-lg"
                 :loading="priorityLcp && currentImageIndex === 0 ? 'eager' : 'lazy'"
                 @error="onSliderImgError"
             />

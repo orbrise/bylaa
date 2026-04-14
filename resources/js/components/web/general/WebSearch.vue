@@ -548,7 +548,7 @@ function updateLocationPanelPosition() {
         <!-- Click-outside overlay to close location panel -->
         <div v-if="isLocationPanelOpen" class="fixed inset-0 z-[99998]" aria-hidden="true" @click="isLocationPanelOpen = false" />
         <form ref="searchFormRef" @submit.prevent="handleSearchSubmit"
-            class="relative z-[101] bg-white  flex items-center gap-2 md:gap-0 h-12 md:h-10.5  rounded-lg md:rounded-md  md:w-full md:max-w-5xl md:overflow-visible w-full">
+            class="relative z-[101] bg-white border border-[#D9D9D9] md:border-0  flex items-center gap-2 md:gap-0 h-12 md:h-10.5  rounded-lg md:rounded-md  md:w-full md:max-w-5xl md:overflow-visible w-full">
             <!-- Mobile: Search Input with separate rounded corners -->
             <div ref="searchWrapRef" class="flex-1 md:pl-2 md:px-1 lg:px-5 relative min-w-0">
                 <input ref="searchInputRef" v-model="searchQuery" type="text" placeholder="I am looking for..."

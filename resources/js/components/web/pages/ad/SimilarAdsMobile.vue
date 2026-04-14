@@ -115,7 +115,7 @@ const handleImageError = (e: Event) => {
                             <img
                                 :src="ad.image"
                                 :alt="ad.title"
-                                class="w-full h-full object-cover"
+                                class="w-full h-full "
                                 @error="handleImageError"
                             />
                         </div>

@@ -417,7 +417,7 @@ const onProductImageError = (e: Event) => {
                     <!-- Left: image -->
                     <div class="w-full h-40 md:w-52 md:h-48 bg-gray-50 rounded-md overflow-hidden shrink-0">
                         <img :src="getProductImageUrl(firstAdProduct)" :alt="resolvedAdTitle"
-                            class="w-full h-full object-cover" @error="onProductImageError" />
+                            class="w-full h-full " @error="onProductImageError" />
                     </div>
                     <!-- Right: title, price, description -->
                     <div class="flex flex-col justify-center gap-2 ">

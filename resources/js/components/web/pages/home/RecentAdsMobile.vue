@@ -138,7 +138,7 @@ const getThumbImage = (ad: FormattedAd): string => {
                     <img
                         :src="getThumbImage(slot.ad)"
                         :alt="slot.ad.title"
-                        class="w-full h-full rounded-lg object-cover"
+                        class="w-full h-full rounded-lg "
                         :loading="slotIdx === 0 ? 'eager' : 'lazy'"
                         :fetchpriority="slotIdx === 0 ? 'high' : 'low'"
                         width="320"
