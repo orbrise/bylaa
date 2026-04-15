@@ -652,6 +652,9 @@
     .text-primary-blue {
         color: #1d75de;
     }
+    .border-primary-blue {
+        border-color: #CAD9E5;
+    }
 
     .bgc-gray-light {
         background-color: #f5f8fc;

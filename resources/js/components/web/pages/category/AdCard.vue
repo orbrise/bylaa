@@ -168,7 +168,7 @@ const tags = computed(() => {
                     </svg>
 
                     <span
-                        class="text-small  xxl:text-normal text-gray-light"
+                        class="text-small  xxl:text-normal text-black-light"
                         :title="locationCity.length > MAX_CITY_LEN ? locationCity : undefined"
                     >{{ locationCityDisplay }}</span>
                 </div>
@@ -219,7 +219,7 @@ const tags = computed(() => {
         <!-- Tags (leave room on the right for the fixed wishlist control) -->
         <div v-if="tags.length > 0" class="flex flex-wrap gap-2 pt-2 md:pt-4 pr-12">
             <span v-for="(tag, index) in tags" :key="index"
-                class="px-1 md:px-3 lg:px-3 py-1.5 bg-white text-gray-light text-xsmall md:text-small xxl:text-normal rounded-full"
+                class="px-1 md:px-3 lg:px-3 py-1.5 bg-white text-black-light text-xsmall md:text-small xxl:text-normal rounded-full"
             >
                 {{ tag }}
             </span>

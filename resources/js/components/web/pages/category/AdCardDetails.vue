@@ -188,7 +188,7 @@ const tags = computed(() => {
                 v-if="allImages.length > 1"
                 type="button"
                 aria-label="Previous image"
-                class="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-[2px] transition-colors hover:bg-black/75"
+                class="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black text-white backdrop-blur-[2px] transition-colors"
                 @click="prevImage"
             >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -200,7 +200,7 @@ const tags = computed(() => {
                 v-if="allImages.length > 1"
                 type="button"
                 aria-label="Next image"
-                class="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-[2px] transition-colors hover:bg-black/75"
+                class="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black text-white backdrop-blur-[2px] transition-colors"
                 @click="nextImage"
             >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -259,7 +259,7 @@ const tags = computed(() => {
                     </svg>
 
                     <span
-                        class="text-small md:text-normal text-gray-light"
+                        class="text-small md:text-normal text-black-light"
                         :title="locationCity.length > MAX_CITY_LEN ? locationCity : undefined"
                     >{{ locationCityDisplay }}</span>
                 </div>
@@ -303,7 +303,7 @@ const tags = computed(() => {
             <!-- Tags at Bottom -->
             <div v-if="tags.length > 0" class="flex flex-wrap gap-x-4 pt-4">
                 <span v-for="(tag, index) in tags" :key="index"
-                    class="px-4 py-1.5 bg-white text-gray-light text-nsmall xxl:text-normal rounded-full">
+                    class="px-4 py-1.5 bg-white text-black-light text-nsmall xxl:text-normal rounded-full">
                     {{ tag }}
                 </span>
             </div>

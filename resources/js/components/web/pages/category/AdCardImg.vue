@@ -119,7 +119,7 @@ const locationCityDisplay = computed(() => {
                             </defs>
                         </svg>
                         <span
-                            class="text-gray-light text-xsmall md:text-xsmall xxl:text-normal"
+                            class="text-black-light text-xsmall md:text-xsmall xxl:text-normal"
                             :title="locationCity.length > MAX_CITY_LEN ? locationCity : undefined"
                         >{{ locationCityDisplay }}</span>
                     </div>
