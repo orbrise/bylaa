@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import { useRoute } from '@/composables/useRoute'
 import type { FormattedAd } from '@/types'
@@ -16,6 +16,13 @@ const { route } = useRoute()
 
 /** Fallback when category + parent have no ribbon color (WebController sends `color`). */
 const DEFAULT_RIBBON_BG = '#64748b'
+
+/** Viewport height (must match template + slide transform). */
+const SLIDE_HEIGHT_PX = 220
+/** Ads visible at once. */
+const CHUNK_SIZE = 3
+/** Pause before advancing to the next group (ms). */
+const SLIDE_INTERVAL_MS = 5000
 
 type CategoryParent = {
   name?: string | null
@@ -99,8 +106,56 @@ const ads = computed(() => {
   })
 })
 
-// duplicate for seamless loop
-const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.value, ...ads.value] : []))
+const chunks = computed(() => {
+  const list = ads.value
+  if (!list.length) return [] as RecentAdItem[][]
+  const out: RecentAdItem[][] = []
+  for (let i = 0; i < list.length; i += CHUNK_SIZE) {
+    out.push(list.slice(i, i + CHUNK_SIZE))
+  }
+  return out
+})
+
+const slideIndex = ref(0)
+
+watch(chunks, (c: RecentAdItem[][]) => {
+  if (slideIndex.value >= c.length) slideIndex.value = 0
+})
+
+let intervalId: ReturnType<typeof setInterval> | null = null
+
+function startSlider() {
+  stopSlider()
+  if (chunks.value.length <= 1) return
+  intervalId = setInterval(() => {
+    const n = chunks.value.length
+    if (n <= 1) return
+    slideIndex.value = (slideIndex.value + 1) % n
+  }, SLIDE_INTERVAL_MS)
+}
+
+function stopSlider() {
+  if (intervalId != null) {
+    clearInterval(intervalId)
+    intervalId = null
+  }
+}
+
+onMounted(() => {
+  startSlider()
+})
+
+onUnmounted(() => {
+  stopSlider()
+})
+
+watch(
+  () => chunks.value.length,
+  () => {
+    slideIndex.value = 0
+    startSlider()
+  },
+)
 </script>
 
 <template>
@@ -109,32 +164,40 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
       What's Currently Happening <br>at Bylaa?
     </h2>
 
-    <!-- viewport -->
-    <div class="relative overflow-hidden h-[220px]">
-      <!-- marquee -->
-      <div class="marquee">
+    <div
+      class="relative overflow-hidden rounded-md"
+      :style="{ height: `${SLIDE_HEIGHT_PX}px` }"
+    >
+      <div
+        class="flex flex-col transition-transform duration-700 ease-in-out will-change-transform"
+        :style="{ transform: `translateY(-${slideIndex * SLIDE_HEIGHT_PX}px)` }"
+      >
         <div
-          v-for="(ad, index) in marqueeAds"
-          :key="`${ad.id}-${index}`"
-          class="mb-3"
+          v-for="(chunk, chunkIdx) in chunks"
+          :key="chunkIdx"
+          class="flex shrink-0 flex-col gap-3"
+          :style="{ height: `${SLIDE_HEIGHT_PX}px` }"
         >
           <Link
+            v-for="ad in chunk"
+            :key="`${chunkIdx}-${ad.id}`"
             :href="ad.href"
-            class="flex items-start space-x-2 p-2 bg-white  rounded-md  transition-colors"
+            class="flex min-h-0 items-start space-x-2 rounded-md bg-white p-2 transition-colors"
+            :class="chunk.length > 1 ? 'flex-1' : ''"
           >
             <!-- icon: white on category ribbon color; SVG from category → parent → letter -->
             <div
-              class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-white"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
               :style="{ backgroundColor: ad.ribbonBgColor }"
             >
-              <span v-if="ad.iconHtml" class="text-xl text-white recent-icon-html" v-html="ad.iconHtml" />
+              <span v-if="ad.iconHtml" class="recent-icon-html text-xl text-white" v-html="ad.iconHtml" />
               <span v-else class="text-xl font-semibold leading-none">{{ ad.iconText }}</span>
             </div>
 
             <!-- text -->
-            <div class="flex-1 min-w-0">
-              <div class="text-xsmall xxl:text-small font-medium text-bgc-dark mb-1">{{ ad.categoryName }}</div>
-              <div class="text-xsmall xxl:text-small font-medium text-bgc-darkest truncate">
+            <div class="min-w-0 flex-1">
+              <div class="mb-1 text-xsmall font-medium text-bgc-dark xxl:text-small">{{ ad.categoryName }}</div>
+              <div class="truncate text-xsmall font-medium text-bgc-darkest xxl:text-small">
                 {{ ad.adTitle }}
               </div>
             </div>
@@ -146,21 +209,6 @@ const marqueeAds = computed<RecentAdItem[]>(() => (ads.value.length ? [...ads.va
 </template>
 
 <style scoped>
-@keyframes marquee-up {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-50%);
-  }
-}
-
-/* marquee container */
-.marquee {
-  animation: marquee-up 20s linear infinite;
-  will-change: transform;
-}
-
 /* Category icons: white on ribbon background (admin may ship fill/stroke attrs) */
 .recent-icon-html :deep(svg) {
   width: 18px;

@@ -154,7 +154,7 @@ const displayItems = computed(() =>
 <template>
     <div class="rounded-lg bg-white overflow-hidden mt-10 md:mt-0">
         <!-- Header with gradient background -->
-        <div class="bg-gradient-3 px-4 py-3.5">
+        <div class="bg-gradient-3 px-4 py-2.5">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1">
                     <!-- Spotlight Icon -->

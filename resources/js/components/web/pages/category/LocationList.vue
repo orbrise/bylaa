@@ -156,21 +156,17 @@ const fallbackLocations = () => {
 </script>
 
 <template>
-    <div class="bg-white border border-gray-200 rounded-[5px]">
+    <div class="bg-white border border-graylightest rounded-[5px]">
         <!-- Header -->
-        <div class="p-2 border-b border-gray-200">
+        <div class="p-2 border-b border-graylightest">
             <div class="flex items-center space-x-2">
-                <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="12.5" cy="12.5" r="12.5" fill="#237CCA" />
-                    <g transform="translate(6.15 5.25)">
-                        <path
-                            d="M6.35 8.45C7.5098 8.45 8.45 7.5098 8.45 6.35C8.45 5.1902 7.5098 4.25 6.35 4.25C5.1902 4.25 4.25 5.1902 4.25 6.35C4.25 7.5098 5.1902 8.45 6.35 8.45Z"
-                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        <path
-                            d="M6.35 0.75C4.86479 0.75 3.44041 1.34 2.3902 2.3902C1.34 3.44041 0.75 4.86479 0.75 6.35C0.75 7.6744 1.0314 8.541 1.8 9.5L6.35 14.75L10.9 9.5C11.6686 8.541 11.95 7.6744 11.95 6.35C11.95 4.86479 11.36 3.44041 10.3098 2.3902C9.25959 1.34 7.83521 0.75 6.35 0.75Z"
-                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                    </g>
-                </svg>
+                <div class="bgc-blue p-2 rounded-full">
+                    <svg width="17" height="17" viewBox="0 0 13 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.35 8.45C7.5098 8.45 8.45 7.5098 8.45 6.35C8.45 5.1902 7.5098 4.25 6.35 4.25C5.1902 4.25 4.25 5.1902 4.25 6.35C4.25 7.5098 5.1902 8.45 6.35 8.45Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.35 0.75C4.86479 0.75 3.44041 1.34 2.3902 2.3902C1.34 3.44041 0.75 4.86479 0.75 6.35C0.75 7.6744 1.0314 8.541 1.8 9.5L6.35 14.75L10.9 9.5C11.6686 8.541 11.95 7.6744 11.95 6.35C11.95 4.86479 11.36 3.44041 10.3098 2.3902C9.25959 1.34 7.83521 0.75 6.35 0.75Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+                </div>
                 <h2 class="text-normal xxl:text-large text-black-light">Choose Location</h2>
             </div>
         </div>

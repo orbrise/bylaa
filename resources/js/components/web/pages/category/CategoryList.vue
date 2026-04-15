@@ -204,7 +204,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
 </script>
 
 <template>
-    <div class="bg-white border border-gray-200 rounded-[5px]">
+    <div class="bg-white border border-graylightest rounded-[5px]">
         <nav class="divide-y divide-gray-200">
             <!-- Loading -->
             <div v-if="loading" class="flex flex-1 min-h-0 w-full items-center justify-center ">
@@ -221,7 +221,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                     <!-- Parent category with children -->
                     <div
                         v-if="category.children && category.children.length > 0"
-                        class="relative border-b border-gray-200 last:border-b-0"
+                        class="relative border-b border-graylightest last:border-b-0"
                         :class="[
                             { 'border-b-0': !expandedCategories.has(category.id) },
                             isCategoryActive(category.slug, category.slug_for_url) && 'bg-gray-50',
@@ -257,12 +257,12 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                 <!-- Icon: HTML (SVG) or first letter -->
                                 <div
                                     v-else-if="getCategoryIcon(category).type === 'html'"
-                                    class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bgc-blue overflow-hidden [&_svg]:w-4 [&_svg]:h-4 "
+                                    class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bgc-blue overflow-hidden [&_svg]:w-4 [&_svg]:h-4 "
                                     v-html="getCategoryIcon(category).content"
                                 />
                                 <div
                                     v-else
-                                    class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-semibold text-white shrink-0"
+                                    class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold text-white shrink-0"
                                     :style="{ backgroundColor: getCategoryIcon(category).color }"
                                 >
                                     {{ getCategoryIcon(category).letter }}
@@ -288,7 +288,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                         <!-- Subcategories (and grandchildren) -->
                         <div
                             v-if="expandedCategories.has(category.id)"
-                            class="bg-white border-t border-gray-100"
+                            class="bg-white border-t border-graylightest"
                         >
                             <template v-for="subcat in category.children" :key="subcat.id">
                                 <!-- Subcategory with children: 2nd level is clickable; chevron only toggles expand -->
@@ -311,7 +311,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                             class="flex items-center gap-2 flex-1 min-w-0 py-0.5 transition-colors"
                                             :class="[
                                                 isSubcategoryActive(subcat, category.slug)
-                                                    ? ' pl-12 border-t border-b border-gray-lightest text-orange'
+                                                    ? ' pl-12 border-t border-b border-graylightest text-orange'
                                                     : 'text-black-light pl-12',
                                             ]"
                                         >
@@ -337,7 +337,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                             class="flex items-center gap-2  pr-2 py-1 transition-colors"
                                             :class="[
                                                 isGrandchildActive(grandchild, subcat.slug)
-                                                    ? ' pl-12 border-t border-b border-gray-lightest  text-orange'
+                                                    ? ' pl-12 border-t border-b border-graylightest  text-orange'
                                                     : 'text-black-light pl-16',
                                             ]"
                                         >
@@ -361,7 +361,7 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                                     class="flex items-center gap-2 pl-12 pr-2 py-1.5 transition-colors"
                                     :class="[
                                         isSubcategoryActive(subcat, category.slug)
-                                            ? ' border-t border-b border-gray-lightest text-orange  '
+                                            ? ' border-t border-b border-graylightest text-orange  '
                                             : 'text-black-light',
                                     ]"
                                 >
@@ -383,10 +383,10 @@ const getDirectSlug = (childSlug: string, parentSlug: string): string => {
                         <!-- All Categories (id 0): static grid icon -->
                         <div
                             v-if="category.id === 0"
-                            class="w-7 h-7 shrink-0 rounded-full bgc-blue flex items-center justify-center text-white"
+                            class="w-8 h-8 shrink-0 rounded-full bgc-blue flex items-center justify-center text-white"
                         >
                             <svg
-                                class="h-3 w-3 shrink-0"
+                                class="h-3.5 w-3.5 shrink-0"
                                 viewBox="0 0 10 10"
                                 fill="none"
                                 xmlns="http://www.w3.org/2000/svg"

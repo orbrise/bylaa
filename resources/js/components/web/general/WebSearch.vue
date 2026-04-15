@@ -553,7 +553,7 @@ function updateLocationPanelPosition() {
             <div ref="searchWrapRef" class="flex-1 md:pl-2 md:px-1 lg:px-5 relative min-w-0">
                 <input ref="searchInputRef" v-model="searchQuery" type="text" placeholder="I am looking for..."
                     autocomplete="off"
-                    class="w-full h-12 md:h-full px-4 md:px-0 text-small md:text-medium xxl:text-normal text-gray-700 md:text-gray-400 focus:outline-none placeholder:text-gray-400 border-0  md:bg-transparent rounded-lg md:rounded-none "
+                    class="w-full h-12 md:h-full px-4 md:px-0 text-small md:text-medium xxl:text-normal text-gray-dark md:text-gray-dark focus:outline-none placeholder:text-gray-dark border-0  md:bg-transparent rounded-lg md:rounded-none "
                     @focus="onSearchFocus" />
             </div>
 
@@ -611,13 +611,13 @@ function updateLocationPanelPosition() {
             <!-- Location -->
             <div ref="locationTriggerRef" class="hidden md:flex md:items-center md:gap-1 relative md:w-[160px] lg:w-[210px] pe-0.5 ">
                 <button type="button" @click="isLocationPanelOpen = !isLocationPanelOpen"
-                    class="flex items-center gap-2 px-2 text-gray-400 transition-colors min-w-0 flex-1">
+                    class="flex items-center gap-2 px-2 text-gray-dark transition-colors min-w-0 flex-1">
                     <img :src="asset('web/images/Location.png')" alt="" class="flex-shrink-0 h-3.5 w-3">
-                    <span class="text-small xxl:text-normal text-gray-400 truncate ">{{ locationLabel
+                    <span class="text-small xxl:text-normal text-gray-dark truncate ">{{ locationLabel
                     }}</span>
                 </button>
                 <button v-if="locationLabel !== 'Location'" type="button" aria-label="Clear location (show all areas)"
-                    class="flex-shrink-0 p-1   rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                    class="flex-shrink-0 p-1   rounded hover:bg-gray-100 text-gray-dark hover:text-gray-dark transition-colors"
                     @click.stop="clearLocation">
                     <svg class="w-3 h-3 " fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -657,7 +657,7 @@ function updateLocationPanelPosition() {
             <div class="hidden md:block w-px h-8 bg-gray-300"></div>
 
             <!-- Distance -->
-            <div class="hidden md:flex items-center justify-center px-4  text-xsmall xxl:text-normal text-gray-400 md:w-[90px] lg:w-[110px] ">
+            <div class="hidden md:flex items-center justify-center px-4  text-xsmall xxl:text-normal text-gray-dark md:w-[90px] lg:w-[110px] ">
                 {{ distanceText }}
             </div>
 

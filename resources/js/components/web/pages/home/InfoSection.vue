@@ -34,7 +34,7 @@ const infoContent = {
       <!-- Content inside the box -->
       <div class="">
         <!-- Main paragraph -->
-        <p class=" lg:w-3xl text-pcity text-xsmall xxl:text-small pt-3 leading-relaxed">
+        <p class=" lg:w-3xl text-pcity text-xsmall xxl:text-nsmall pt-3 leading-relaxed">
           {{ infoContent.mainParagraph }}
         </p>
 
@@ -45,7 +45,7 @@ const infoContent = {
             <h3 class="text-normal xxl:text-large font-medium text-bgc-nav mb-4">
               {{ section.title }}
             </h3>
-            <p class=" text-pcity text-xsmall xxl:text-small leading-relaxed">
+            <p class=" text-pcity text-xsmall xxl:text-nsmall leading-relaxed">
               {{ section.content }}
             </p>
           </div>
