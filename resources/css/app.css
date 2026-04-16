@@ -655,7 +655,9 @@
     .border-primary-blue {
         border-color: #CAD9E5;
     }
-
+    .border-primary-gray {
+        border-color: #C5CBD2;
+    }
     .bgc-gray-light {
         background-color: #f5f8fc;
     }

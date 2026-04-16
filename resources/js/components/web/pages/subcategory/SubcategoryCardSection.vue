@@ -80,7 +80,7 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                     <div v-if="subcategory.children && subcategory.children.length > 0" class="space-y-4">
                         <Link v-for="child in subcategory.children.slice(0, 4)" :key="child.id"
                             :href="route('listing', { slug: child.slug_for_url ?? child.slug })"
-                            class="block  text-small text-black-light transition-colors hover:text-orange-500">
+                            class="block  text-small text-black-light transition-colors hover:text-orange">
                             {{ child.name }}
                         </Link>
                     </div>
@@ -96,7 +96,7 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                 <!-- More Button -->
                 <div class="  bg-white p-4 ">
                     <Link :href="route('listing', { slug: slugForUrl(subcategory) })"
-                        class="block w-42 mx-auto rounded-md border border-gray-darker bg-white  py-1.5 text-center text-small xxl:text-normal  text-black-light transition-colors hover:bg-gray-50 hover:text-orange-500">
+                        class="block w-42 mx-auto rounded-md border border-gray-darker bg-white  py-1.5 text-center text-small xxl:text-normal  text-black-light transition-colors  hover:text-orange">
                         More
                     </Link>
                 </div>

@@ -33,7 +33,7 @@ const goBack = () => {
             <button
                 v-if="!props.previousAd"
                 @click="goBack"
-                class="inline-flex items-center gap-1.5 text-black-light bgc-gray-lighter px-3 py-1.5 rounded-md text-xsmall hover:bg-gray-200 transition-colors">
+                class="inline-flex items-center gap-1.5 text-black-light bgc-gray-lighter px-3 py-1.5 rounded-md text-xsmall  transition-colors">
                 <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         d="M2.54513 6L7 1.33312L5.72744 -2.50354e-07L2.62268e-07 6L5.72744 12L7 10.6669L2.54513 6Z"
@@ -44,7 +44,7 @@ const goBack = () => {
             <Link
                 v-else
                 :href="route('ad.details')+ '/'  + props.previousAd.slug"
-                class="inline-flex items-center gap-1.5 text-black-light bgc-gray-lighter px-3 py-1.5 rounded-md text-xsmall hover:bg-gray-200 transition-colors">
+                class="inline-flex items-center gap-1.5 text-black-light bgc-gray-lighter px-3 py-1.5 rounded-md text-xsmall  transition-colors">
                 <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         d="M2.54513 6L7 1.33312L5.72744 -2.50354e-07L2.62268e-07 6L5.72744 12L7 10.6669L2.54513 6Z"
@@ -59,7 +59,7 @@ const goBack = () => {
             <Link
                 v-if="props.nextAd"
                 :href="route('ad.details')+ '/'  + props.nextAd.slug"
-                class="inline-flex items-center gap-1.5 text-black-light bgc-gray-lighter px-3 py-1.5 rounded-md text-xsmall xxl:text-normal hover:bg-gray-200 transition-colors">
+                class="inline-flex items-center gap-1.5 text-black-light bgc-gray-lighter px-3 py-1.5 rounded-md text-xsmall xxl:text-normal  transition-colors">
                 <span>Next ad</span>
                 <svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path

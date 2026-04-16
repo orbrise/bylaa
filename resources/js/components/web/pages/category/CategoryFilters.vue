@@ -155,7 +155,7 @@ onUnmounted(() => {
             <!-- Set Search Alert Button -->
             <button
                 @click="openAlertModal"
-                class="flex items-center gap-1 px-3 text-small text-blue bg-white border border-blue rounded-lg transition-colors relative  justify-center md:justify-start py-2">
+                class="flex items-center gap-1 px-3 text-small text-blue bg-white border border-primary-blue rounded-lg md:rounded-md transition-colors relative  justify-center md:justify-start py-2">
                 <svg width="15" height="17" viewBox="0 0 16 19" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         d="M6.22222 17.1905H9.77778C9.77778 18.1857 8.97778 19 8 19C7.02222 19 6.22222 18.1857 6.22222 17.1905ZM16 15.381V16.2857H0V15.381L1.77778 13.5714V8.14286C1.77778 5.3381 3.55556 2.89524 6.22222 2.08095V1.80952C6.22222 0.814286 7.02222 0 8 0C8.97778 0 9.77778 0.814286 9.77778 1.80952V2.08095C12.4444 2.89524 14.2222 5.3381 14.2222 8.14286V13.5714L16 15.381ZM12.4444 8.14286C12.4444 5.60952 10.4889 3.61905 8 3.61905C5.51111 3.61905 3.55556 5.60952 3.55556 8.14286V14.4762H12.4444V8.14286Z"

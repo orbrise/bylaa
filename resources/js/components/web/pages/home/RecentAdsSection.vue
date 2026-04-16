@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import { useRoute } from '@/composables/useRoute'
 import type { FormattedAd } from '@/types'
@@ -17,12 +17,19 @@ const { route } = useRoute()
 /** Fallback when category + parent have no ribbon color (WebController sends `color`). */
 const DEFAULT_RIBBON_BG = '#64748b'
 
-/** Viewport height (must match template + slide transform). */
+/** Viewport height (must match template). */
 const SLIDE_HEIGHT_PX = 220
-/** Ads visible at once. */
-const CHUNK_SIZE = 3
-/** Pause before advancing to the next group (ms). */
-const SLIDE_INTERVAL_MS = 5000
+/** gap-3 */
+const ROW_GAP_PX = 12
+/** Equal row heights inside viewport (3 rows + 2 gaps). */
+const ROW_HEIGHT_PX = (SLIDE_HEIGHT_PX - 2 * ROW_GAP_PX) / 3
+/** One step = move up by one ad row + gap. */
+const ROW_STEP_PX = ROW_HEIGHT_PX + ROW_GAP_PX
+
+/** Pause before advancing one row (ms). */
+const SLIDE_INTERVAL_MS = 4000
+/** Must match CSS transition duration on the sliding strip. */
+const SLIDE_DURATION_MS = 500
 
 type CategoryParent = {
   name?: string | null
@@ -106,32 +113,65 @@ const ads = computed(() => {
   })
 })
 
-const chunks = computed(() => {
+/** Two copies for seamless loop: after offset n steps, view matches offset 0. */
+const extendedAds = computed(() => {
   const list = ads.value
-  if (!list.length) return [] as RecentAdItem[][]
-  const out: RecentAdItem[][] = []
-  for (let i = 0; i < list.length; i += CHUNK_SIZE) {
-    out.push(list.slice(i, i + CHUNK_SIZE))
-  }
-  return out
+  if (!list.length) return [] as RecentAdItem[]
+  return [...list, ...list]
 })
 
+/** How many steps before we reset (one full cycle through ads). */
+const cycleLength = computed(() => Math.max(0, ads.value.length))
+
+/** Current translate step index: 0 .. n (n = seamless reset position). */
 const slideIndex = ref(0)
+/** Disable transition for instant jump after a full cycle. */
+const noTransition = ref(false)
 
-watch(chunks, (c: RecentAdItem[][]) => {
-  if (slideIndex.value >= c.length) slideIndex.value = 0
-})
+watch(
+  ads,
+  () => {
+    slideIndex.value = 0
+  },
+  { deep: true },
+)
 
 let intervalId: ReturnType<typeof setInterval> | null = null
+let jumpTimeoutId: ReturnType<typeof setTimeout> | null = null
+
+function clearJumpTimeout() {
+  if (jumpTimeoutId != null) {
+    clearTimeout(jumpTimeoutId)
+    jumpTimeoutId = null
+  }
+}
+
+function advanceOneRow() {
+  const n = cycleLength.value
+  if (n <= 3) return
+
+  clearJumpTimeout()
+
+  if (slideIndex.value === n - 1) {
+    slideIndex.value = n
+    jumpTimeoutId = setTimeout(() => {
+      noTransition.value = true
+      slideIndex.value = 0
+      nextTick(() => {
+        requestAnimationFrame(() => {
+          noTransition.value = false
+        })
+      })
+    }, SLIDE_DURATION_MS)
+  } else {
+    slideIndex.value += 1
+  }
+}
 
 function startSlider() {
   stopSlider()
-  if (chunks.value.length <= 1) return
-  intervalId = setInterval(() => {
-    const n = chunks.value.length
-    if (n <= 1) return
-    slideIndex.value = (slideIndex.value + 1) % n
-  }, SLIDE_INTERVAL_MS)
+  if (cycleLength.value <= 3) return
+  intervalId = setInterval(advanceOneRow, SLIDE_INTERVAL_MS)
 }
 
 function stopSlider() {
@@ -139,6 +179,7 @@ function stopSlider() {
     clearInterval(intervalId)
     intervalId = null
   }
+  clearJumpTimeout()
 }
 
 onMounted(() => {
@@ -150,7 +191,7 @@ onUnmounted(() => {
 })
 
 watch(
-  () => chunks.value.length,
+  () => cycleLength.value,
   () => {
     slideIndex.value = 0
     startSlider()
@@ -168,24 +209,25 @@ watch(
       class="relative overflow-hidden rounded-md"
       :style="{ height: `${SLIDE_HEIGHT_PX}px` }"
     >
+      <!-- One row per ad; translate by one row so top exits up, new ad enters from bottom -->
       <div
-        class="flex flex-col transition-transform duration-700 ease-in-out will-change-transform"
-        :style="{ transform: `translateY(-${slideIndex * SLIDE_HEIGHT_PX}px)` }"
+        class="flex flex-col gap-3 will-change-transform"
+        :class="noTransition ? 'duration-0' : 'duration-500 ease-in-out'"
+        :style="{
+          transform: `translateY(-${slideIndex * ROW_STEP_PX}px)`,
+          transitionProperty: noTransition ? 'none' : 'transform',
+        }"
       >
         <div
-          v-for="(chunk, chunkIdx) in chunks"
-          :key="chunkIdx"
-          class="flex shrink-0 flex-col gap-3"
-          :style="{ height: `${SLIDE_HEIGHT_PX}px` }"
+          v-for="(ad, i) in extendedAds"
+          :key="`${ad.id}-${i}`"
+          class="shrink-0"
+          :style="{ height: `${ROW_HEIGHT_PX}px` }"
         >
           <Link
-            v-for="ad in chunk"
-            :key="`${chunkIdx}-${ad.id}`"
             :href="ad.href"
-            class="flex min-h-0 items-start space-x-2 rounded-md bg-white p-2 transition-colors"
-            :class="chunk.length > 1 ? 'flex-1' : ''"
+            class="flex h-full min-h-0 items-start space-x-2 rounded-md bg-white p-2 transition-colors"
           >
-            <!-- icon: white on category ribbon color; SVG from category → parent → letter -->
             <div
               class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
               :style="{ backgroundColor: ad.ribbonBgColor }"
@@ -194,7 +236,6 @@ watch(
               <span v-else class="text-xl font-semibold leading-none">{{ ad.iconText }}</span>
             </div>
 
-            <!-- text -->
             <div class="min-w-0 flex-1">
               <div class="mb-1 text-xsmall font-medium text-bgc-dark xxl:text-small">{{ ad.categoryName }}</div>
               <div class="truncate text-xsmall font-medium text-bgc-darkest xxl:text-small">

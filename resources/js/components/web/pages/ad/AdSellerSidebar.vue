@@ -234,7 +234,7 @@ onUnmounted(() => {
 
 // Computed class for animation
 const bottomSectionClass = computed(() => {
-    const baseClasses = 'relative rounded-xl border border-gray-200 bg-white transition-all duration-[850ms] ease-out';
+    const baseClasses = 'relative rounded-xl border border-primary-gray bg-white transition-all duration-[850ms] ease-out';
     if (isSectionVisible.value) {
         return `${baseClasses} opacity-100 translate-y-0`;
     }
@@ -248,7 +248,7 @@ const bottomSectionClass = computed(() => {
 
 
         <!-- Seller Profile Card -->
-        <div class="relative  rounded-xl border border-gray-200 bg-white ">
+        <div class="relative  rounded-xl border border-primary-gray bg-white ">
             <!-- Online status: top right corner of box -->
             <div class="absolute right-3 top-3 z-10 flex items-center gap-2">
                 <span
@@ -357,7 +357,7 @@ const bottomSectionClass = computed(() => {
         </div>
 
         <!-- Safety Tips -->
-        <div class=" rounded-lg border border-gray-200 bg-white ">
+        <div class=" rounded-lg border border-primary-gray bg-white ">
             <!-- Header -->
             <div class="flex items-center gap-2 bgc-safety-btn hover:bgc-safety-btn rounded-t-lg px-5 py-3">
                 <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
