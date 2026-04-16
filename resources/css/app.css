@@ -640,6 +640,9 @@
     .text-blue {
         color: #237CCA;
     }
+    .hover\:text-blue:hover {
+        color: #237CCA;
+    }
 
     .border-blue {
         border-color: #237CCA;

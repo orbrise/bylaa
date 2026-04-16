@@ -2,8 +2,6 @@
 import InputError from '@/components/default/InputError.vue';
 import TextLink from '@/components/default/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { login } from '@/routes';
@@ -20,14 +18,15 @@ defineProps<{
         :show-search="false"
         :box="false"
         :hide-mobile-navigation="true"
-        main-class="bg-[#f8fafc] py-10 md:py-16"
+        :show-navbar="false"
+        main-class="py-10 md:py-16"
     >
         <Head title="Forgot password" />
 
         <div class="mx-auto w-full max-w-md px-4">
-            <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
-                <h1 class="text-2xl font-semibold text-gray-900">Forgot password</h1>
-                <p class="mt-2 text-sm text-gray-600">Enter your email to receive a password reset link.</p>
+            <div class="  bg-white p-6  md:px-8 md:py-10">
+                <h1 class="text-4xl font-semibold text-black-light text-center">Forgot password</h1>
+                <p class="mt-4 text-nsmall text-black-light text-center">Enter your email to receive a password reset link.</p>
 
                 <div
                     v-if="status"
@@ -36,23 +35,33 @@ defineProps<{
                     {{ status }}
                 </div>
 
-                <Form v-bind="email.form()" v-slot="{ errors, processing }" class="mt-6">
+                <Form v-bind="email.form()" v-slot="{ errors, processing }" class="mt-2">
                     <div class="grid gap-2">
-                        <Label for="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            name="email"
-                            autocomplete="off"
-                            autofocus
-                            placeholder="email@example.com"
-                        />
+                        <div class="relative">
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                autocomplete="off"
+                                autofocus
+                                placeholder=" "
+                                class="peer block w-full appearance-none bg-transparent pt-8 pb-0 pl-0 pr-0 text-left indent-2 text-black-dark leading-tight outline-none transition-colors placeholder:text-transparent rounded-none border-0 border-b border-gray-lightest shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-blue-500"
+                                :class="{ 'border-red-500 focus:border-red-500': errors.email }"
+                            />
+                            <label
+                                for="email"
+                                class="pointer-events-none absolute left-0 top-1 text-small text-grey-lighter transition-all duration-200 peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
+                                :class="{ 'text-red-500 peer-focus:text-red-500': errors.email }"
+                            >
+                                Email address
+                            </label>
+                        </div>
                         <InputError :message="errors.email" />
                     </div>
 
                     <div class="mt-6 flex items-center justify-start">
                         <Button
-                            class="w-full"
+                            class="w-full text-lg text-black-light hover:text-blue  "
                             :disabled="processing"
                             data-test="email-password-reset-link-button"
                         >
@@ -62,9 +71,18 @@ defineProps<{
                     </div>
                 </Form>
 
-                <div class="mt-6 space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink :href="login()">log in</TextLink>
+                    <div class="py-2 flex items-center  w-80 md:w-full mx-auto ">
+            <div class="flex-1 border-t-2 border-gray-lightest"></div>
+
+            <span class="mx-3 text-large text-black-light bg-white">
+                or
+            </span>
+
+            <div class="flex-1 border-t-2 border-gray-lightest"></div>
+        </div>
+        <div class="mt-2 space-x-1 text-center text-sm text-muted-foreground">
+                    <span class="text-lg text-black-light" > return to  </span>
+                    <TextLink class="text-blue hover:text-blue   hover:underline text-lg " :href="login()">log in</TextLink>
                 </div>
             </div>
         </div>
