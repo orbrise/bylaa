@@ -1062,6 +1062,13 @@ class CheckoutService
      */
     public function markOrderPaid(Order $order): void
     {
+        if (
+            $order->order_status === Order::ORDER_STATUS_COMPLETE
+            && $order->payment_status === Order::PAYMENT_STATUS_COMPLETE
+        ) {
+            return;
+        }
+
         $order->update([
             'order_status' => Order::ORDER_STATUS_COMPLETE,
             'payment_status' => Order::PAYMENT_STATUS_COMPLETE,
@@ -1071,6 +1078,7 @@ class CheckoutService
         // Reload order with items so subscription order items are present
         $order->load('orderItems');
         $this->processOrderSubscriptions($order);
+        $this->processOrderAdPackagePurchaseNotifications($order);
         $this->emptyCart($order->user_id);
     }
 
@@ -1221,6 +1229,28 @@ class CheckoutService
                 );
             }
         }
+    }
+
+    /**
+     * Send a single ad-package purchase confirmation for orders that include ad packages.
+     */
+    protected function processOrderAdPackagePurchaseNotifications(Order $order): void
+    {
+        $adPackageItemsCount = $order->orderItems()
+            ->where('type', OrderItem::TYPE_AD_PACKAGE_BATCH)
+            ->whereNotNull('ad_package_batch_id')
+            ->count();
+
+        if ($adPackageItemsCount <= 0) {
+            return;
+        }
+
+        $user = User::find((int) $order->user_id);
+        if (! $user) {
+            return;
+        }
+
+        $this->userNotificationService->sendAdPackagePurchased($user, $adPackageItemsCount);
     }
 
     /**

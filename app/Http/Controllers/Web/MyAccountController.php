@@ -11,6 +11,7 @@ use App\Services\AccountService;
 use App\Services\AdService;
 use App\Services\CustomerService;
 use App\Services\PackageService;
+use App\Services\UserNotificationService;
 use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +29,7 @@ class MyAccountController extends Controller
         protected AdService $adService,
         protected PackageService $packageService,
         protected CustomerService $customerService,
+        protected UserNotificationService $userNotificationService,
         protected \App\Services\WalletService $walletService,
         protected \App\Services\ContentService $contentService,
         protected WishlistService $wishlistService
@@ -685,6 +687,11 @@ class MyAccountController extends Controller
             ]);
 
             $user = $this->customerService->updateAccount($validated);
+            $this->userNotificationService->sendAccountChanged(
+                $user,
+                'Account information updated',
+                'Your account information was updated successfully.'
+            );
 
             return back()->with('success', 'Account information updated successfully.');
         } catch (\Exception $e) {
@@ -709,6 +716,14 @@ class MyAccountController extends Controller
                 $validated['current_password'],
                 $validated['new_password']
             );
+            $user = Auth::user();
+            if ($user instanceof User) {
+                $this->userNotificationService->sendAccountChanged(
+                    $user,
+                    'Password changed',
+                    'Your account password was changed successfully.'
+                );
+            }
 
             return back()->with('success', 'Password updated successfully.');
         } catch (\Exception $e) {
@@ -732,6 +747,14 @@ class MyAccountController extends Controller
             ]);
 
             $this->customerService->updateProfile($validated);
+            $user = Auth::user();
+            if ($user instanceof User) {
+                $this->userNotificationService->sendAccountChanged(
+                    $user,
+                    'Profile updated',
+                    'Your profile details were updated successfully.'
+                );
+            }
 
             return back()->with('success', 'Profile updated successfully.');
         } catch (\Exception $e) {
@@ -806,6 +829,14 @@ class MyAccountController extends Controller
                 'country_id' => isset($validated['country_id']) ? (int) $validated['country_id'] : null,
                 'state_id' => isset($validated['state_id']) ? (int) $validated['state_id'] : null,
             ]);
+            $user = Auth::user();
+            if ($user instanceof User) {
+                $this->userNotificationService->sendAccountChanged(
+                    $user,
+                    'Address updated',
+                    'Your account address was updated successfully.'
+                );
+            }
 
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([

@@ -46,13 +46,19 @@ class AccountUpdateNotification extends Notification implements ShouldQueue, Sho
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)
+        $name = trim((string) data_get($notifiable, 'name', ''));
+        $greeting = $name !== '' ? "Hello {$name}," : 'Hello,';
+
+        return (new MailMessage)
             ->subject($this->title)
-            ->line($this->body);
-        if ($this->link) {
-            $mail->action('View', $this->link);
-        }
-        return $mail;
+            ->markdown('emails.notifications.account-update', [
+                'title' => $this->title,
+                'body' => $this->body,
+                'greeting' => $greeting,
+                'actionText' => $this->link ? 'View' : null,
+                'actionUrl' => $this->link,
+                'appName' => config('app.name'),
+            ]);
     }
 
     public function toBroadcast(object $notifiable): \Illuminate\Notifications\Messages\BroadcastMessage

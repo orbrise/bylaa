@@ -43,13 +43,7 @@ class CreateNewUser implements CreatesNewUsers
         $walletService->createWallet($user->id);
 
         // Send account created notification
-        app(UserNotificationService::class)->sendAccountUpdate(
-            $user,
-            'account_created',
-            'Welcome to ' . config('app.name'),
-            'Your account has been created successfully. Start posting ads and exploring!',
-            url('/post-ad')
-        );
+        app(UserNotificationService::class)->sendRegistrationWelcome($user);
 
         return $user;
     }

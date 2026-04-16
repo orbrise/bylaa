@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\Log;
  */
 class UserNotificationService
 {
+    private const ROUTE_ACCOUNT_UPDATES = 'my-account.notifications';
+    private const ROUTE_MY_PURCHASE = 'my-account.my-purchase';
+    private const ROUTE_MY_ADS = 'my-account.my-ads';
+    private const ROUTE_POST_AD = 'post';
+
     /**
      * Send incoming message notification (handled by ChatMessageReceivedNotification).
      * Use ChatService which calls $recipient->notify() directly.
@@ -58,6 +63,67 @@ class UserNotificationService
         } catch (\Throwable $e) {
             Log::error('UserNotificationService::sendAccountUpdate failed: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Send registration welcome notification.
+     */
+    public function sendRegistrationWelcome(User $user): void
+    {
+        $this->sendAccountUpdate(
+            $user,
+            'account_created',
+            'Welcome to ' . config('app.name'),
+            'Your account has been created successfully. Start posting ads and exploring!',
+            route(self::ROUTE_POST_AD)
+        );
+    }
+
+    /**
+     * Send account/profile/password update notification.
+     */
+    public function sendAccountChanged(User $user, string $title, string $body): void
+    {
+        $this->sendAccountUpdate(
+            $user,
+            'account_changed',
+            $title,
+            $body,
+            route(self::ROUTE_ACCOUNT_UPDATES)
+        );
+    }
+
+    /**
+     * Send ad package purchase confirmation notification.
+     */
+    public function sendAdPackagePurchased(User $user, int $packagesCount): void
+    {
+        $title = 'Ad package purchase confirmed';
+        $body = $packagesCount === 1
+            ? 'Your ad package purchase was successful. 1 package was added to your ad.'
+            : "Your ad package purchase was successful. {$packagesCount} packages were added to your ads.";
+
+        $this->sendAccountUpdate(
+            $user,
+            'ad_package_purchased',
+            $title,
+            $body,
+            route(self::ROUTE_MY_PURCHASE)
+        );
+    }
+
+    /**
+     * Send ad activation notification.
+     */
+    public function sendAdActivated(User $user, string $adTitle): void
+    {
+        $this->sendAccountUpdate(
+            $user,
+            'ad_activated',
+            'Your ad is now active',
+            'Your ad "' . $adTitle . '" is now active and visible to buyers.',
+            route(self::ROUTE_MY_ADS)
+        );
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Services\AdminAdService;
+use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,7 +13,8 @@ use Inertia\Response;
 class AdminAdController extends Controller
 {
     public function __construct(
-        protected AdminAdService $adminAdService
+        protected AdminAdService $adminAdService,
+        protected UserNotificationService $userNotificationService
     ) {}
 
     /**
@@ -82,12 +84,18 @@ class AdminAdController extends Controller
      */
     public function update(Request $request, Ad $ad)
     {
+        $oldStatus = (string) $ad->status;
         $data = $this->adminAdService->prepareAdData($request, $ad);
         $this->adminAdService->updateAd($ad, $data);
 
         // Handle custom fields if provided
         if ($request->has('custom_fields')) {
             $this->adminAdService->syncCustomFields($ad, $request->input('custom_fields', []));
+        }
+
+        $newStatus = (string) ($data['status'] ?? $ad->status);
+        if ($oldStatus !== 'active' && $newStatus === 'active' && $ad->user) {
+            $this->userNotificationService->sendAdActivated($ad->user, (string) ($ad->title ?? 'Your ad'));
         }
 
         return redirect()->route('admin.ads.show', $ad)

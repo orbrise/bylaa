@@ -13,6 +13,7 @@ use App\Models\CustomField;
 use App\Services\AdService;
 use App\Services\ImageUploadService;
 use App\Services\SubscriptionLimitService;
+use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,8 @@ class AdController extends Controller
     public function __construct(
         protected AdService $adService,
         protected SubscriptionLimitService $subscriptionLimitService,
-        protected ImageUploadService $imageUploadService
+        protected ImageUploadService $imageUploadService,
+        protected UserNotificationService $userNotificationService
     ) {}
     /**
      * Initialize ad creation session.
@@ -603,6 +605,11 @@ class AdController extends Controller
 
             DB::commit();
 
+            if ($user instanceof \App\Models\User) {
+                $adTitle = (string) ($ad->title ?? 'Your ad');
+                $this->userNotificationService->sendAdActivated($user, $adTitle);
+            }
+
             // Clear draft session
             $request->session()->forget('ad_draft');
 
@@ -775,6 +782,10 @@ class AdController extends Controller
                 return redirect()->back()->withErrors(['message' => 'Update failed']);
             }
             return response()->json(['success' => false, 'message' => 'Update failed'], 500);
+        }
+        if ($user instanceof \App\Models\User) {
+            $adTitle = (string) ($ad->title ?? 'Your ad');
+            $this->userNotificationService->sendAdActivated($user, $adTitle);
         }
         return redirect()->back()->with('success', 'Ad activated');
     }

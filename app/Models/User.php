@@ -91,7 +91,7 @@ class User extends Authenticatable
         return [
             'messages' => ['push' => true, 'email' => true],
             'newsletter' => ['push' => true, 'email' => true],
-            'account_updates' => ['push' => true, 'email' => false],
+            'account_updates' => ['push' => true, 'email' => true],
             'user_reviews' => ['push' => false, 'email' => true],
         ];
     }
