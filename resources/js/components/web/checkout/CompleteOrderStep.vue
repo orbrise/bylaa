@@ -437,7 +437,7 @@ const onProductImageError = (e: Event) => {
          <div class="flex justify-center  pt-8">
                 <Link
                     :href="route('my-account.my-ads')"
-                    class="w-full max-w-md rounded-lg bg-[#FF7262] md:bg-[#00C896] px-8 py-3 text-center text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#00b386] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C896]/40 md:w-auto md:min-w-[14rem]"
+                    class="w-64  rounded-lg md:rounded-md bg-[#FF7262] md:bg-[#00C896]  py-2 text-center text-large font-medium text-white  transition-colors hover:bg-[#00b386] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C896]/40 "
                 >
                     Go to Home
                 </Link>

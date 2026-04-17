@@ -381,8 +381,11 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                                     </div>
 
                                 </div>
-                                <div v-if="!isMobile || !walletCollapsed"
-                                    class="flex items-center gap-6 mb-3 transition-all duration-300">
+                                <div
+                                    v-if="!isMobile || !walletCollapsed"
+                                    class="flex items-center gap-6 transition-all duration-300"
+                                    :class="walletBalanceDisplay <= 0 ? 'mb-0' : 'mb-3'"
+                                >
                                     <div class="cursor-pointer" @click="selectMethod('wallet')">
                                         <div
                                             class="relative bg-blue-100/80 p-2 rounded-lg flex items-center justify-center my-2 w-16 h-16">
@@ -397,9 +400,7 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                                         </div>
                                     </div>
                                     <div class="flex flex-col items-center gap-1 flex-1">
-                                        <p v-if="walletInsufficient" class="text-xsmall text-orange mb-2 w-56 ">
-                                            Your wallet balance is less than the order total. Top up to pay with wallet.
-                                        </p>
+
                                         <button @click="showUploadModal = true"
                                             class="mb-1 bgc-green text-white rounded-xl px-2 transition-colors ">
                                             <svg class="h-5 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -410,6 +411,9 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                                         <span class="text-[10px] xxl:text-small text-green font-medium">Upload Money</span>
                                     </div>
                                 </div>
+                                <p v-if="walletInsufficient" class="text-xsmall text-orange mb-2  ">
+                                            Your wallet balance is less than the order total. Top up to pay with wallet.
+                                        </p>
                             </div>
 
                             <div v-if="!isMobile" class="border-b border-gray-normal"></div>
