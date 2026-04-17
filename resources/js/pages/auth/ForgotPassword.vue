@@ -60,14 +60,14 @@ defineProps<{
                     </div>
 
                     <div class="mt-6 flex items-center justify-start">
-                        <Button
-                            class="w-full text-lg text-black-light hover:text-blue  "
+                        <button
+                            class="w-full text-medium  py-2 bgc-blue text-white rounded-sm font-medium transition-colors  disabled:opacity-50 disabled:cursor-not-allowed  "
                             :disabled="processing"
                             data-test="email-password-reset-link-button"
                         >
                             <Spinner v-if="processing" />
                             Email password reset link
-                        </Button>
+                        </button>
                     </div>
                 </Form>
 
