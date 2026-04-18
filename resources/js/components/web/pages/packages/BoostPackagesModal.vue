@@ -2,9 +2,9 @@
     <Teleport to="body">
         <div v-if="open" class="hidden md:flex fixed inset-0 z-[9999] items-center justify-center bg-black/50 p-4"
             @click.self="$emit('close')">
-            <div class="relative w-full max-w-sm rounded-3xl bg-white">
+            <div class="relative w-full max-w-md rounded-3xl bg-white">
                 <!-- Modal Header -->
-                <div class="rounded-t-3xl bg-linear-to-r from-[#FF7262] to-[#FFA662] px-6 py-3">
+                <div class="rounded-t-2xl bg-linear-to-r from-[#FF7262] to-[#FFA662] px-6 py-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <svg width="17" height="17" viewBox="0 0 24 18" fill="none"
@@ -57,7 +57,7 @@
                     </div>
 
                     <!-- Upgrade Message -->
-                    <p class="mb-4 text-xsmall text-center text-black-dark dark:text-gray-300">
+                    <p class="my-4 text-xsmall text-center text-black-dark dark:text-gray-300">
                         Upgrade your {{ selectedPackageTitle }} now and get an extra boost
                     </p>
 

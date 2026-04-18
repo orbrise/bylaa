@@ -48,7 +48,7 @@ const handleSubmit = () => {
             <span>{{ loading ? 'Next...' : 'Next' }}</span>
         </button>
         <button v-else @click="handleSubmit" :disabled="!isValid || loading" :class="[
-            ' w-50 rounded-sm px-8 py-2 text-large font-bold text-white transition-colors flex items-center justify-center gap-2',
+            ' w-50 rounded-sm px-8 py-2 text-large  text-white transition-colors flex items-center justify-center gap-2',
             isValid
                 ? 'bgc-lavender hover:bgc-lavender'
                 : 'cursor-not-allowed bg-gray-400',

@@ -202,7 +202,7 @@ const subscriptionCartItems = computed(() =>
                     </div>
 
                     <!-- Cart Footer -->
-                    <div v-if="cartItems.length > 0" class="md:px-4 md:pb-20 md:pt-4">
+                    <div v-if="cartItems.length > 0" class="md:p-4 ">
                         <!-- Total -->
                         <div class="flex items-start justify-between mb-5 md:px-8">
                             <span class="text-normal xxl:text-large font-medium text-black-light">Total:</span>
@@ -213,7 +213,7 @@ const subscriptionCartItems = computed(() =>
                         </div>
 
                         <!-- Empty Cart Button -->
-                        <div class="flex items-center justify-center md:justify-end  md:pb-0 ">
+                        <div class="flex items-center justify-center md:justify-end  px-4 ">
                             <button @click="emptyCart"
                                 class=" w-full md:w-auto px-2 py-2.5 md:py-1.5 border border-[#DBE6F0] md:border-[#1ABCFE] text-small xxl:text-nsmall text-gray-600 md:text-[#1ABCFE] font-medium  rounded-lg md:rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart

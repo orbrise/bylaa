@@ -178,7 +178,7 @@ const imageScore = computed(() => {
         <!-- Header -->
         <div class=" md:flex items-center justify-between">
             <div class="flex items-center gap-1">
-                <div class="rounded-full bg-blue-100 ">
+                <div class="rounded-full ">
                     <svg v-if="!isMobile" width="30" height="33" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="0.570312" width="35" height="35" rx="17.5" transform="rotate(0.934762 0.570312 0)"
                             fill="#237CCA" />
@@ -222,7 +222,7 @@ const imageScore = computed(() => {
                     ghost-class="opacity-50"
                 >
                     <template #item="{ element: image, index }">
-                        <div class="relative aspect-square bg-gray-100 md:p-2 rounded-sm group cursor-move select-none"
+                        <div class="relative aspect-square bg-gray-100  rounded-sm group cursor-move select-none"
                             title="Drag to reorder">
                             <!-- Main Image Badge -->
                             <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
@@ -256,7 +256,7 @@ const imageScore = computed(() => {
                     </svg>
 
                     <div class="absolute -bottom-4 -right-4 md:-bottom-1 md:-right-1 rounded-full md:bg-green-500 text-white p-0.5">
-                        <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="#B2C0CE"  viewBox="0 0 24 24">
+                        <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="white"  viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
                                 d="M12 4v16m8-8H4" />
                         </svg>
@@ -278,7 +278,7 @@ const imageScore = computed(() => {
                         </svg>
 
                         <div class="absolute -bottom-4 -right-4 md:-bottom-1 md:-right-1 rounded-full  md:bg-green-500 text-white p-0.5">
-                            <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="#B2C0CE"  viewBox="0 0 24 24">
+                            <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="white"  viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
                                     d="M12 4v16m8-8H4" />
                             </svg>
