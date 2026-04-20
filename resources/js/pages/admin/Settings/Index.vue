@@ -906,6 +906,9 @@ const IMAGE_MIME_OPTIONS = [
   { value: 'png', label: 'PNG (.png)' },
   { value: 'gif', label: 'GIF (.gif)' },
   { value: 'webp', label: 'WebP (.webp)' },
+  { value: 'svg', label: 'SVG (.svg)' },
+  { value: 'heic', label: 'HEIC (.heic)' },
+  { value: 'heif', label: 'HEIF (.heif)' },
 ] as const
 
 const mimeSelectOptions = IMAGE_MIME_OPTIONS.map((o) => ({
@@ -984,7 +987,7 @@ const form = useForm({
   image_max_width_categories: props.settings.image_max_width_categories ?? 1024,
   image_max_height_categories: props.settings.image_max_height_categories ?? 900,
   image_target_max_kb_general: props.settings.image_target_max_kb_general ?? 500,
-  image_allowed_mimes_general: props.settings.image_allowed_mimes_general ?? 'jpeg,jpg,png,gif,webp',
+  image_allowed_mimes_general: props.settings.image_allowed_mimes_general ?? 'jpeg,jpg,png,gif,webp,svg,heic,heif',
   image_target_max_kb_ads: props.settings.image_target_max_kb_ads ?? 500,
   image_allowed_mimes_ads:
     props.settings.image_allowed_mimes_ads != null &&

@@ -771,7 +771,9 @@ class MyAccountController extends Controller
     {
         try {
             $validated = $request->validate([
-                'profile_image' => 'required|image|mimes:'.MediaSettingsHelper::getAllowedMimesRule('profiles').'|max:'.MediaSettingsHelper::getMaxSizeKb('profiles'),
+                // Keep this as generic file validation; CustomerService enforces extension + MIME rules
+                // so HEIC/HEIF uploads work when enabled in admin image settings.
+                'profile_image' => 'required|file|max:'.MediaSettingsHelper::getMaxSizeKb('profiles'),
             ]);
 
             $result = $this->customerService->uploadProfileImage($request->file('profile_image'));

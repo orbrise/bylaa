@@ -48,7 +48,7 @@ class AdminSettingsController extends Controller
                 'image_max_width_categories' => MediaSettingsHelper::getMaxWidth('categories'),
                 'image_max_height_categories' => MediaSettingsHelper::getMaxHeight('categories'),
                 'image_target_max_kb_general' => MediaSettingsHelper::getTargetMaxKb('general'),
-                'image_allowed_mimes_general' => (string) SettingsHelper::get('image_allowed_mimes_general', 'jpeg,jpg,png,gif,webp'),
+                'image_allowed_mimes_general' => (string) SettingsHelper::get('image_allowed_mimes_general', 'jpeg,jpg,png,gif,webp,svg,heic,heif'),
                 'image_target_max_kb_ads' => MediaSettingsHelper::getTargetMaxKb('ads'),
                 'image_allowed_mimes_ads' => $rawAdsMimes !== null && $rawAdsMimes !== '' ? (string) $rawAdsMimes : null,
                 'image_allowed_mimes_profiles' => $rawProfilesMimes !== null && $rawProfilesMimes !== '' ? (string) $rawProfilesMimes : null,
@@ -204,8 +204,8 @@ class AdminSettingsController extends Controller
             SettingsHelper::set('image_max_width_categories', (string) ($validated['image_max_width_categories'] ?? 1024));
             SettingsHelper::set('image_max_height_categories', (string) ($validated['image_max_height_categories'] ?? 900));
             SettingsHelper::set('image_target_max_kb_general', (string) ($validated['image_target_max_kb_general'] ?? 500));
-            $generalMimes = trim((string) ($validated['image_allowed_mimes_general'] ?? 'jpeg,jpg,png,gif,webp'));
-            SettingsHelper::set('image_allowed_mimes_general', $generalMimes !== '' ? $generalMimes : 'jpeg,jpg,png,gif,webp');
+            $generalMimes = trim((string) ($validated['image_allowed_mimes_general'] ?? 'jpeg,jpg,png,gif,webp,svg,heic,heif'));
+            SettingsHelper::set('image_allowed_mimes_general', $generalMimes !== '' ? $generalMimes : 'jpeg,jpg,png,gif,webp,svg,heic,heif');
             SettingsHelper::set('image_target_max_kb_ads', (string) ($validated['image_target_max_kb_ads'] ?? 500));
             $adsMimes = isset($validated['image_allowed_mimes_ads']) ? trim((string) $validated['image_allowed_mimes_ads']) : '';
             if ($adsMimes === '') {

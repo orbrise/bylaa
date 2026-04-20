@@ -109,14 +109,6 @@ class CacheService
     {
         $v = $this->locationVersion();
 
-        if (config('app.debug')) {
-            Log::debug('CacheService: getWebLocations loading', [
-                'location_cache_version' => $v,
-                'ttl_seconds' => $this->publicWebTtlSeconds(),
-                'settings_country_id' => SettingsHelper::getDefaultCountry(),
-            ]);
-        }
-
         return Cache::remember(
             self::PREFIX_LOCATION_WEB.$v,
             now()->addSeconds($this->publicWebTtlSeconds()),
@@ -172,13 +164,6 @@ class CacheService
         }
 
         $v = $this->locationVersion();
-
-        if (config('app.debug')) {
-            Log::debug('CacheService: getLocationsTreePayload', [
-                'country_id' => $country,
-                'location_cache_version' => $v,
-            ]);
-        }
 
         $countryId = $country;
 
