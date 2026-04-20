@@ -332,6 +332,9 @@
     .text-pcity {
         color: #737373;
     }
+    .text-icity {
+        color: #89A1B6;
+    }
 
     .text-footer-links {
         color: #32495d;
@@ -479,7 +482,7 @@
     }
 
     .border-gray-darker {
-        border-color: #dbe6f0;
+        border-color: #DBE6F0;
     }
 
     .border-gray-darkest {
@@ -668,6 +671,7 @@
     .bg-light-blue {
         background-color: #f0f7ff;
     }
+
 
     /* 40px */
     .text-huge {

@@ -108,7 +108,7 @@ const handleImageError = (e: Event) => {
                         v-for="ad in visibleAds.slice(slideIndex * 2, slideIndex * 2 + 2)"
                         :key="ad.id"
                         :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
-                        class="flex-1  bg-white rounded-lg border border-gray-normal overflow-hidden "
+                        class="flex-1  bg-white rounded-lg border border-gray-darker overflow-hidden "
                     >
                         <!-- Image -->
                         <div class="relative w-full h-30 aspect-[4/3] bg-gray-100 shrink-0">

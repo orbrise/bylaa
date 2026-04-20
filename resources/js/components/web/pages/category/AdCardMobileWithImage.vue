@@ -180,7 +180,7 @@ const onImageError = (e: Event) => {
         :href="
             route('ad.details', { slug: props.ad.slug || String(props.ad.id) })
         "
-        class="border-gray-normal mb-4 block overflow-hidden rounded-xl border bg-white md:hidden"
+        class="border-gray-darker mb-4 block overflow-hidden rounded-xl border bg-white md:hidden"
     >
         <!-- Image Section with Overlays -->
         <div class="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
@@ -260,7 +260,7 @@ const onImageError = (e: Event) => {
                     class="text-large text-blue font-medium"
                     >{{ props.ad.price }}</span
                 >
-                <span class="text-small text-light-green font-medium"
+                <span class="text-small text-green font-medium"
                     >Best Price</span
                 >
             </div>
@@ -343,10 +343,10 @@ const onImageError = (e: Event) => {
                         </div>
                         <!-- Label + Value -->
                         <div class="flex min-w-0 flex-col">
-                            <span class="text-xxsmall text-pcity">{{
+                            <span class="text-xxsmall text-icity">{{
                                 attr.label
                             }}</span>
-                            <span class="text-xsmall text-black-light">
+                            <span class="text-xsmall text-pcity">
                                 {{
                                     formatAttributeValue(attr.value, attr.type)
                                 }}
@@ -457,7 +457,7 @@ const onImageError = (e: Event) => {
         <div class="flex justify-between items-center space-x-3 px-3 pb-4">
             <button
                 @click.stop
-                class="border-gray-normal text-pcity text-small flex flex-1 items-center justify-center gap-1.5 rounded-md border bg-white px-3 py-2.5 font-medium transition-colors hover:bg-gray-50"
+                class="border-gray-darker text-pcity text-small flex flex-1 items-center justify-center gap-1.5 rounded-md border bg-white px-3 py-2.5 font-medium transition-colors hover:bg-gray-50"
             >
                 <svg
                     width="16"
@@ -477,7 +477,7 @@ const onImageError = (e: Event) => {
             </button>
             <button
                 @click.stop="goToDetails"
-                class="border-gray-normal text-pcity text-small flex flex-1 items-center justify-center gap-1.5 rounded-md border bg-white px-3 py-2.5 font-medium transition-colors hover:bg-gray-50"
+                class="border-gray-darker text-pcity text-small flex flex-1 items-center justify-center gap-1.5 rounded-md border bg-white px-3 py-2.5 font-medium transition-colors hover:bg-gray-50"
             >
                 <svg
                     width="16"

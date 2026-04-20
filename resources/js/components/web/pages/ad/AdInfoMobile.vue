@@ -327,7 +327,7 @@ function onWhatsAppClick() {
             </span>
         </div>
 
-        <div class="border-gray-lightest my-3 border"></div>
+        <div class="my-3 border border-graylightest"></div>
 
         <!-- Description -->
         <div class="mb-4">
@@ -346,7 +346,7 @@ function onWhatsAppClick() {
         </p>
 
         <!-- Contact Number -->
-        <div class="border-gray-normal mb-5 rounded-xl border p-4">
+        <div class="border-gray-darker mb-5 rounded-xl border p-4">
             <div class="flex items-center justify-between gap-3">
                 <div class="">
                     <p class="text-small text-pcity">Contact Number</p>
@@ -509,7 +509,7 @@ function onWhatsAppClick() {
                         </svg>
                     </div>
                     <div class="flex min-w-0 flex-col items-start text-left">
-                        <p class="text-xsmall mb-0.5 text-gray-400">
+                        <p class="text-xsmall mb-0.5 text-icity">
                             {{ getAttributeLabel(key, attrData) }}
                         </p>
                         <p class="text-xsmall text-pcity font-medium">
@@ -531,13 +531,13 @@ function onWhatsAppClick() {
                 More Details
             </h3>
             <div
-                class="border-gray-normal grid grid-cols-2 overflow-hidden rounded-xl border"
+                class="border-gray-darker grid grid-cols-2 overflow-hidden rounded-xl border"
             >
                 <div
                     v-for="(attrData, key, index) in moreDetailsAttributes"
                     :key="key"
                     :class="[
-                        'border-gray-normal flex items-center justify-between border-b px-4 py-3',
+                        'flex items-center justify-between border-b border-graylightest px-4 py-3',
                         index % 2 === 1 ? '' : '',
                     ]"
                 >

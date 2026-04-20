@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Link, useForm, router } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { asset } from '@/lib/utils';
 import axios from 'axios';
 import { useRoute } from '@/composables/useRoute';
@@ -28,6 +29,10 @@ const emit = defineEmits<{
     'google-login': [];
     'switch-to-register': [];
     'two-factor-required': [];
+    /** Fired before navigating to forgot-password so the login modal can close (standalone login page ignores this). */
+    'forgot-password': [];
+    /** Fired before full-page Google redirect so the auth modal can close. */
+    'oauth-redirect': [];
 }>();
 
 const handleLogin = async () => {
@@ -127,6 +132,7 @@ const handleLoginWithoutPassword = () => {
 };
 
 const handleGoogleLogin = () => {
+    emit('oauth-redirect');
     window.location.href = route('auth.google');
 };
 </script>
@@ -188,9 +194,9 @@ const handleGoogleLogin = () => {
         <div class=" flex flex-col gap-2 py-1 ">
             <!-- Login Button -->
             <button @click="handleLogin" :disabled="form.processing"
-                class="w-64 md:w-full mx-auto flex justify-center bgc-blue text-white py-2 rounded-sm font-medium text-nsmall hover:bgc-blue transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed">
-                <span v-if="form.processing">Logging in...</span>
-                <span v-else>Log in</span>
+                class="w-64 md:w-full mx-auto flex items-center justify-center gap-2 bgc-blue text-white py-2 rounded-sm font-medium text-normal hover:bgc-blue transition-colors mb-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                <ButtonLoader v-if="form.processing" class="shrink-0" />
+                <span>{{ form.processing ? 'Logging in...' : 'Log in' }}</span>
             </button>
 
             <!-- Login Without Password Button -->
@@ -224,7 +230,11 @@ const handleGoogleLogin = () => {
 
         <!-- Links -->
         <div class=" pt-4  text-center">
-            <Link href="/forgot-password" class="block text-nsmall font-medium text-blue  ">
+            <Link
+                href="/forgot-password"
+                class="block text-nsmall font-medium text-blue  "
+                @click="emit('forgot-password')"
+            >
                 Can't access your account?
             </Link>
             <div class=" pt-2 text-small text-gray-normal">

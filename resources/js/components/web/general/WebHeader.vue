@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { asset } from '@/lib/utils';
 import type { BlogMenuItemLink } from '@/types';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, usePage, router } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { useLoginModal } from '@/composables/useLoginModal';
@@ -157,16 +157,36 @@ const handleScroll = () => {
 };
 
 
+let removeAuthModalOnNavigate: (() => void) | undefined;
+
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
     if (props.showNavbar || props.showSearch) {
         window.addEventListener('scroll', handleScroll, { passive: true });
     }
+
+    removeAuthModalOnNavigate = router.on('start', (event: CustomEvent<{ visit: {
+        prefetch?: boolean;
+        method?: string;
+        url: URL;
+    } }>) => {
+        const visit = event.detail.visit;
+        if (visit.prefetch) return;
+        const method = (visit.method ?? 'get').toLowerCase();
+        if (method !== 'get') return;
+
+        const path = visit.url?.pathname ?? '';
+        if (path === '/login' || path === '/register') {
+            closeLoginModal();
+            isRegisterModalOpen.value = false;
+        }
+    });
 });
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
     window.removeEventListener('scroll', handleScroll);
+    removeAuthModalOnNavigate?.();
 });
 
 const selectCountry = (country: string) => {

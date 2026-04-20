@@ -1,10 +1,10 @@
 <template>
     <div v-if="isOpen"
-        class="absolute right-0 z-[1000000] mt-1 max-h-[90vh] w-64 overflow-hidden overflow-y-auto rounded-lg bg-white"
+        class="absolute right-0 z-[1000000] mt-1 max-h-[90vh] w-72 overflow-hidden overflow-y-auto rounded-lg bg-white"
         style="box-shadow: 0px 2px 19.7px 0px #445F7740;">
         <!-- User Info -->
-        <div class="px-3 py-3">
-            <div class="flex items-center space-x-3">
+        <div class="px-2 py-3">
+            <div class="flex items-center gap-1.5">
                 <!-- Avatar -->
                 <div
                     class="w-[37px] h-[37px] rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-lg">

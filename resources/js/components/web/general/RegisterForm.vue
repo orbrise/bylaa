@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 
@@ -19,6 +20,8 @@ const emit = defineEmits<{
     close: [];
     'google-login': [];
     'switch-to-login': [];
+    /** Fired before full-page Google redirect so the auth modal can close. */
+    'oauth-redirect': [];
 }>();
 
 const handleRegister = () => {
@@ -35,6 +38,7 @@ const handleRegister = () => {
 };
 
 const handleGoogleLogin = () => {
+    emit('oauth-redirect');
     window.location.href = route('auth.google');
 };
 </script>
@@ -147,9 +151,9 @@ const handleGoogleLogin = () => {
 
         <!-- Register Button -->
         <button @click="handleRegister" :disabled="form.processing"
-            class=" w-64 md:w-90 mx-auto  flex items-center justify-center  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
-            <span v-if="form.processing">Registering...</span>
-            <span v-else>Register now</span>
+            class="w-64 md:w-90 mx-auto flex items-center justify-center gap-2 text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
+            <ButtonLoader v-if="form.processing" class="shrink-0" />
+            <span>{{ form.processing ? 'Registering...' : 'Register now' }}</span>
         </button>
 
         <!-- Login Link -->

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import InputError from '@/components/default/InputError.vue';
 import TextLink from '@/components/default/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
@@ -61,12 +60,13 @@ defineProps<{
 
                     <div class="mt-6 flex items-center justify-start">
                         <button
-                            class="w-full text-medium  py-2 bgc-blue text-white rounded-sm font-medium transition-colors  disabled:opacity-50 disabled:cursor-not-allowed  "
+                            type="submit"
+                            class="flex w-full items-center justify-center gap-2 text-medium py-2 bgc-blue text-white rounded-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             :disabled="processing"
                             data-test="email-password-reset-link-button"
                         >
-                            <Spinner v-if="processing" />
-                            Email password reset link
+                            <ButtonLoader v-if="processing" class="shrink-0" />
+                            <span>Email password reset link</span>
                         </button>
                     </div>
                 </Form>
@@ -81,7 +81,7 @@ defineProps<{
             <div class="flex-1 border-t-2 border-gray-lightest"></div>
         </div>
         <div class="mt-2 space-x-1 text-center text-sm text-muted-foreground">
-                    <span class="text-lg text-black-light" > return to  </span>
+                    <span class="text-lg text-black-light" > Return to  </span>
                     <TextLink class="text-blue hover:text-blue   hover:underline text-lg " :href="login()">log in</TextLink>
                 </div>
             </div>

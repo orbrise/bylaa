@@ -191,7 +191,7 @@ onMounted(() => {
 
 <template>
 
-    <div v-if="isMobile" class=" mb-4 border border-gray-lightest"> </div>
+    <div v-if="isMobile" class=" mb-4 border border-graylightest"> </div>
     <!-- Mobile Only Component - Hidden on md and above -->
     <div class="flex flex-col md:hidden gap-2   ">
         <!-- Top Row: Three Action Buttons -->
@@ -199,7 +199,7 @@ onMounted(() => {
             <!-- Set Search Alert Button - Left Side -->
             <button
                 @click="openAlertModal"
-                class="flex items-center gap-1 px-2 text-xsmall text-pcity bg-white border border-gray-normal rounded-sm hover:bg-gray-50 transition-colors relative justify-center py-2">
+                class="flex items-center gap-1 px-2 text-xsmall text-pcity bg-white border border-gray-darker rounded-sm hover:bg-gray-50 transition-colors relative justify-center py-2">
                 <svg width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M4.53746 10.95C4.63498 11.1173 4.77525 11.2561 4.94415 11.3526C5.11306 11.4492 5.30466 11.5 5.4997 11.5C5.69473 11.5 5.88633 11.4492 6.05524 11.3526C6.22415 11.2561 6.36441 11.1173 6.46194 10.95M0.645153 7.82933C0.572576 7.90808 0.52468 8.00602 0.507292 8.11122C0.489903 8.21642 0.503772 8.32436 0.54721 8.4219C0.590648 8.51945 0.661784 8.60239 0.751964 8.66065C0.842143 8.7189 0.94748 8.74996 1.05516 8.75004H9.94423C10.0519 8.75007 10.1573 8.71914 10.2475 8.66099C10.3377 8.60285 10.409 8.52 10.4525 8.42252C10.4961 8.32504 10.5101 8.21713 10.4928 8.11192C10.4756 8.0067 10.4278 7.90872 10.3554 7.82988C9.61645 7.07583 8.8331 6.27448 8.8331 3.80001C8.8331 2.9248 8.4819 2.08542 7.85677 1.46655C7.23163 0.847679 6.38377 0.5 5.4997 0.5C4.61562 0.5 3.76776 0.847679 3.14263 1.46655C2.51749 2.08542 2.1663 2.9248 2.1663 3.80001C2.1663 6.27448 1.38239 7.07583 0.645153 7.82933Z" stroke="#737373" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -212,7 +212,7 @@ onMounted(() => {
             <div class="flex items-center gap-2">
                 <!-- Filters Button -->
                 <button @click="openFilters"
-                    class="flex items-center gap-2 px-2 text-xsmall text-pcity bg-white border border-gray-normal rounded-sm hover:bg-gray-50 transition-colors justify-center py-2">
+                    class="flex items-center gap-2 px-2 text-xsmall text-pcity bg-white border border-gray-darker rounded-sm hover:bg-gray-50 transition-colors justify-center py-2">
                     <svg width="13" height="13" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                             d="M19.25 9.537H6.895M2.534 9.537H0.75M2.534 9.537C2.534 8.95883 2.76368 8.40434 3.17251 7.99551C3.58134 7.58668 4.13583 7.357 4.714 7.357C5.29217 7.357 5.84666 7.58668 6.25549 7.99551C6.66432 8.40434 6.894 8.95883 6.894 9.537C6.894 10.1152 6.66432 10.6697 6.25549 11.0785C5.84666 11.4873 5.29217 11.717 4.714 11.717C4.13583 11.717 3.58134 11.4873 3.17251 11.0785C2.76368 10.6697 2.534 10.1152 2.534 9.537ZM19.25 16.144H13.502M13.502 16.144C13.502 16.7223 13.2718 17.2774 12.8628 17.6863C12.4539 18.0953 11.8993 18.325 11.321 18.325C10.7428 18.325 10.1883 18.0943 9.77951 17.6855C9.37068 17.2767 9.141 16.7222 9.141 16.144M13.502 16.144C13.502 15.5657 13.2718 15.0116 12.8628 14.6027C12.4539 14.1937 11.8993 13.964 11.321 13.964C10.7428 13.964 10.1883 14.1937 9.77951 14.6025C9.37068 15.0113 9.141 15.5658 9.141 16.144M9.141 16.144H0.75M19.25 2.93H16.145M11.784 2.93H0.75M11.784 2.93C11.784 2.35183 12.0137 1.79734 12.4225 1.38851C12.8313 0.979678 13.3858 0.75 13.964 0.75C14.2503 0.75 14.5338 0.806387 14.7983 0.915943C15.0627 1.0255 15.3031 1.18608 15.5055 1.38851C15.7079 1.59094 15.8685 1.83126 15.9781 2.09575C16.0876 2.36024 16.144 2.64372 16.144 2.93C16.144 3.21628 16.0876 3.49976 15.9781 3.76425C15.8685 4.02874 15.7079 4.26906 15.5055 4.47149C15.3031 4.67392 15.0627 4.8345 14.7983 4.94406C14.5338 5.05361 14.2503 5.11 13.964 5.11C13.3858 5.11 12.8313 4.88032 12.4225 4.47149C12.0137 4.06266 11.784 3.50817 11.784 2.93Z"
@@ -248,7 +248,7 @@ onMounted(() => {
                     class="flex items-center gap-2 px-4 py-1 text-xsmall rounded-full transition-colors"
                     :class="viewType === option.value
                         ? 'bgc-light-purple text-white'
-                        : 'border border-gray-normal text-pcity bg-white'">
+                        : 'border border-gray-darker text-pcity bg-white'">
                     <!-- Image Icon -->
                     <svg v-if="option.icon === 'image'" width="16" height="16" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor">
@@ -306,7 +306,7 @@ onMounted(() => {
     </div>
 
     <!-- Separator -->
-    <div v-if="isMobile" class=" my-3 border border-gray-lightest"> </div>
+    <div v-if="isMobile" class=" my-3 border border-graylightest"> </div>
 
     <!-- Search Filters Modal (tablet/desktop only; mobile navigates to full page) -->
     <SearchFilters

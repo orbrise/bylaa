@@ -167,7 +167,9 @@ const handleTwoFactorSuccess = () => {
                                     </button>
                                 </div>
 
-                                <LoginForm @close="handleClose" @login-without-password="handleLoginWithoutPassword"
+                                <LoginForm @close="handleClose" @forgot-password="handleClose"
+                                    @oauth-redirect="handleClose"
+                                    @login-without-password="handleLoginWithoutPassword"
                                     @google-login="handleGoogleLogin" @switch-to-register="switchToRegister"
                                     @two-factor-required="handleTwoFactorRequired" />
                             </div>

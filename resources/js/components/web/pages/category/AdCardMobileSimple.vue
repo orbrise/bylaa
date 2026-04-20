@@ -62,7 +62,7 @@ const titleFirstThreeWords = computed(() => {
 
 <template>
     <Link v-if="props.ad" :href="route('ad.details', { slug: props.ad.slug || String(props.ad.id) })"
-        class="md:hidden bg-white  rounded-lg border border-gray-200 overflow-hidden mb-4 block">
+        class="md:hidden bg-white  rounded-lg border border-gray-darker overflow-hidden mb-4 block">
         <!-- Card Content -->
         <div class="flex flex-row">
             <!-- Image Section - Left Side (40% width) -->
@@ -87,7 +87,7 @@ const titleFirstThreeWords = computed(() => {
                 </div>
 
                 <!-- Title - Top -->
-                <h3 class="text-small font-medium text-black-dark mb-1 line-clamp-1">
+                <h3 class="text-nsmall font-medium text-black-dark mb-1 line-clamp-1">
                     {{ titleFirstThreeWords }}
                 </h3>
 
@@ -167,7 +167,7 @@ const titleFirstThreeWords = computed(() => {
         <div class="flex items-center gap-3 mt-auto px-2 py-3 ">
             <!-- Share Button -->
             <button @click.stop
-                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-normal rounded-md  transition-colors">
+                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-darker rounded-md  transition-colors">
                 <svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         d="M3.84122 7.55799L8.3532 10.1631M8.3532 10.1631C8.4664 9.96395 8.61787 9.78921 8.79888 9.64888C8.9799 9.50855 9.18688 9.40541 9.40792 9.3454C9.62895 9.28539 9.85968 9.26969 10.0868 9.29921C10.3139 9.32874 10.533 9.40289 10.7313 9.51741C10.9297 9.63193 11.1034 9.78456 11.2425 9.9665C11.3817 10.1484 11.4834 10.3561 11.542 10.5775C11.6005 10.799 11.6147 11.0298 11.5837 11.2567C11.5526 11.4836 11.477 11.7022 11.3612 11.8998C11.1292 12.2954 10.7502 12.5832 10.3069 12.7005C9.86348 12.8177 9.39174 12.7548 8.99458 12.5255C8.59741 12.2962 8.30707 11.9191 8.18691 11.4765C8.06675 11.0339 8.12653 10.5617 8.3532 10.1631ZM3.84122 5.82012L8.3532 3.21505M3.84122 5.82012C3.95525 6.01767 4.02926 6.23516 4.05902 6.46131C4.08877 6.68745 4.0737 6.91725 4.01464 7.13757C3.95559 7.35789 3.85373 7.56442 3.71486 7.74537C3.57599 7.92632 3.40284 8.07815 3.20529 8.19218C2.80633 8.42248 2.33222 8.48487 1.88727 8.36561C1.44231 8.24635 1.06296 7.95521 0.832653 7.55625C0.602351 7.15729 0.539967 6.68319 0.659227 6.23823C0.778486 5.79327 1.06962 5.41392 1.46858 5.18362C1.86754 4.95331 2.34165 4.89093 2.7866 5.01019C3.23156 5.12945 3.61092 5.42116 3.84122 5.82012ZM8.3532 3.21505C8.23736 3.01746 8.16176 2.79892 8.13073 2.57199C8.0997 2.34506 8.11387 2.11424 8.17241 1.89281C8.23095 1.67138 8.33271 1.46372 8.47184 1.28178C8.61096 1.09984 8.7847 0.947214 8.98305 0.832693C9.18141 0.718171 9.40045 0.644015 9.62758 0.614493C9.8547 0.584972 10.0854 0.600668 10.3065 0.660677C10.5275 0.720687 10.7345 0.823826 10.9155 0.964155C11.0965 1.10448 11.248 1.27923 11.3612 1.47834C11.5879 1.87702 11.6476 2.34917 11.5275 2.79175C11.4073 3.23434 11.117 3.61144 10.7198 3.84075C10.3226 4.07005 9.8509 4.13296 9.40752 4.01574C8.96415 3.89852 8.58514 3.61069 8.3532 3.21505ZM3.84122 7.55741C3.72718 7.75496 3.57536 7.92811 3.39441 8.06698C3.21345 8.20585 3.00692 8.30771 2.7866 8.36676C2.56628 8.42582 2.33649 8.44089 2.11034 8.41114C1.8842 8.38138 1.66612 8.30737 1.46858 8.19334C1.27103 8.0793 1.09788 7.92748 0.959015 7.74653C0.820146 7.56557 0.718278 7.35904 0.659226 7.13872C0.600175 6.9184 0.585097 6.68861 0.614854 6.46246C0.644611 6.23632 0.718619 6.01824 0.832653 5.8207C1.06296 5.42174 1.44231 5.13061 1.88727 5.01135C2.33222 4.89209 2.80633 4.95447 3.20529 5.18477C3.60425 5.41508 3.89539 5.79443 4.01464 6.23939C4.1339 6.68434 4.07152 7.15845 3.84122 7.55741Z"
@@ -180,7 +180,7 @@ const titleFirstThreeWords = computed(() => {
 
             <!-- View Details Button -->
             <button @click.stop
-                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-normal rounded-md  transition-colors">
+                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-darker rounded-md  transition-colors">
                 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M0.750183 5.41667C3.55018 -0.805555 11.9502 -0.805555 14.7502 5.41667" stroke="#737373"
                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
