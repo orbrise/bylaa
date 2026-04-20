@@ -59,7 +59,7 @@ watch(() => props.profileImageUrl, () => {
         <!-- Upgrade to Premium Link or Premium Account (mobile only) -->
         <template v-if="isMobile">
             <!-- Premium Account: SVG + text in blue, expires date below -->
-            <div v-if="isPremium" class="mb-2 flex flex-col items-center gap-1">
+            <div v-if="isPremium" class="mb-1 flex flex-col items-center gap-1">
                 <div class="flex items-center justify-center gap-1.5">
                     <svg width="15" height="20" viewBox="0 0 19 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path

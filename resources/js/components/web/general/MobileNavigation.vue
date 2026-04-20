@@ -84,8 +84,8 @@ const isActive = (match: string) => {
 </script>
 
 <template>
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-lightest px-2 pt-1">
-        <div class="flex items-center justify-around max-w-lg mx-auto h-14">
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-lightest pt-1">
+        <div class="flex h-14 w-full items-center justify-around ">
 
             <template v-for="item in navItems" :key="item.name">
             <!-- My Bylaa: redirect to login if guest, else open slide-in panel -->
@@ -93,7 +93,7 @@ const isActive = (match: string) => {
                 v-if="item.icon === 'profile'"
                 type="button"
                 @click="handleProfileClick"
-                class="flex flex-col items-center justify-center flex-1 h-full group w-full">
+                class="group flex h-full shrink-0 flex-col items-center justify-center">
                 <div>
                     <div class="h-9 w-9 flex items-center justify-center rounded-xl transition" :class="(isActive(item.match) || profilePanelOpen?.value)
                         ? 'bg-[#f0f7ff] text-blue'
@@ -114,9 +114,9 @@ const isActive = (match: string) => {
                 <span class="text-[10px] font-medium text-gray-400 mb-1">{{ item.name }}</span>
             </button>
             <Link v-else :href="item.link"
-                class="flex flex-col items-center justify-center flex-1 h-full group">
+                class="group flex h-full shrink-0 flex-col items-center justify-center">
                 <!-- Special Post Ad -->
-                <div v-if="item.special" class=" my-1.5">
+                <div v-if="item.special" class="  my-1.5">
                     <div class="h-6.5 w-6.5  bgc-header-btn rounded-full flex items-center justify-center shadow-lg">
                         <svg width="18" height="18" viewBox="0 0 24 24">
                             <path d="M12 5V19M5 12H19" stroke="white" stroke-width="2.5" stroke-linecap="round" />

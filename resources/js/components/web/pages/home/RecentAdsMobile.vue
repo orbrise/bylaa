@@ -88,7 +88,7 @@ const handleImageError = (e: Event) => {
     }
 };
 
-const getThumbImage = (ad: FormattedAd): string => {
+const getMobileThumbImage = (ad: FormattedAd): string => {
     if (Array.isArray(ad.images) && ad.images.length > 0) {
         const primary = ad.images.find((img) => img.is_primary) || ad.images[0];
         if (primary?.mobile_thumb_image_url) return primary.mobile_thumb_image_url;
@@ -136,7 +136,7 @@ const getThumbImage = (ad: FormattedAd): string => {
                 <!-- Image Section -->
                 <div class="relative w-full shrink-0 h-30 p-1.5 ">
                     <img
-                        :src="getThumbImage(slot.ad)"
+                        :src="getMobileThumbImage(slot.ad)"
                         :alt="slot.ad.title"
                         class="w-full h-full rounded-lg "
                         :loading="slotIdx === 0 ? 'eager' : 'lazy'"

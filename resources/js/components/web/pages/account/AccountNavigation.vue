@@ -134,7 +134,7 @@ const formattedWalletBalance = computed(() => {
 
 <template>
     <div class="bg-white rounded-lg  md:border border-graylightest overflow-hidden">
-        <nav class="pt-1 md:pt-2 h-[446px]">
+        <nav class="md:pt-2 h-[446px]">
             <template v-for="item in menuItems" :key="item.href">
                 <Link
                     :href="item.href"
