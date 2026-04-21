@@ -250,7 +250,7 @@ const selectCountry = (country: string) => {
                 </div>
                 <div class="flex shrink-0 items-center justify-end gap-5 justify-self-end">
                     <!-- Right Side Actions -->
-                    <div v-if="!props.showBlogMenu" class="flex items-center ">
+                    <div v-if="!props.showBlogMenu" class="flex items-center gap-1 ">
                         <CartIconLink size="md" />
                         <NotificationBellLink size="md" />
                     </div>
@@ -301,7 +301,7 @@ const selectCountry = (country: string) => {
                         </div>
 
                         <Link :href="route('post')"
-                            class="group text-small     bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-2 py-1.5 text-white transition-colors rounded-sm ">
+                            class="group text-small     bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-3.5 py-1.5 text-white transition-colors rounded-sm ">
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
                                 <defs>
                                     <mask id="plus-mask-header">

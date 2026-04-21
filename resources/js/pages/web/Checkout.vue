@@ -600,7 +600,7 @@ provide('checkoutStepTitle', currentStepTitle);
 <template>
 
     <Head title="Checkout - Bylaa" />
-    <WebLayout :show-navbar="false" :show-search="false" :box="false" main-class="bg-white">
+    <WebLayout :show-navbar="false" :show-search="false" :box="false" full-width main-class="bg-white">
         <!-- Page Header with Gradient Background -->
         <div v-if="!isMobile" class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
             <div class="max-w-4xl mx-auto text-center">

@@ -280,15 +280,15 @@ const onProductImageError = (e: Event) => {
                                         formatPrice(item.price)
                                     }}</span>
                                 </div> -->
-                                <div class="mt-2 space-y-2">
+                                <div class="mt-2 space-y-4">
                                     <div
                                         v-for="pkg in item.packages"
                                         :key="pkg.id"
-                                        class="flex w-full flex-nowrap items-center gap-2 md:flex-wrap"
+                                        class="flex w-full flex-nowrap items-center gap-4 md:flex-wrap"
                                     >
                                         <span
                                             :style="packageIconStyle(pkg)"
-                                            class="flex h-5.5 w-5.5 shrink-0 items-center justify-center overflow-hidden rounded-full text-white"
+                                            class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-white"
                                         >
                                             <span
                                                 v-if="isValidSvgIcon(pkg.icon)"
@@ -301,16 +301,16 @@ const onProductImageError = (e: Event) => {
                                                 :alt="pkg.title"
                                                 class="h-full w-full object-contain"
                                             />
-                                            <span v-else class="text-[9px] font-bold leading-none">{{
+                                            <span v-else class="text-[10px] font-bold leading-none">{{
                                                 packageFirstLetter(pkg.title)
                                             }}</span>
                                         </span>
-                                        <span class="min-w-0 flex-1 text-sm text-gray-700 md:flex-none">{{
+                                        <span class="min-w-26 flex-1 text-nsmall xxl:text-nlarge text-black-light md:flex-none">{{
                                             pkg.title
                                         }}</span>
                                         <span
                                             v-if="pkg.duration"
-                                            class="ml-auto shrink-0 rounded-sm  bgc-green px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white md:ml-0"
+                                            class="ml-auto shrink-0 rounded-full  bgc-green px-2.5 py-0.5 text-xxsmall font-semibold uppercase tracking-wide text-white md:ml-0"
                                             >{{ pkg.duration }}</span
                                         >
                                     </div>

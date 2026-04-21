@@ -32,7 +32,12 @@ interface CartItem {
     icon?: string;
     ad_package_batch_id?: string;
     ad_id?: number;
-    product?: { title: string; image: string };
+    product?: {
+        title: string;
+        image: string;
+        description?: string | null;
+        locationCity?: string | null;
+    };
     packages?: AdPackageItem[];
 }
 
@@ -85,6 +90,8 @@ const adPackageCartItems = computed(() =>
                 image: item.product!.image && String(item.product!.image).trim() !== ''
                     ? item.product!.image
                     : noImageUrl,
+                description: item.product!.description ?? null,
+                locationCity: item.product!.locationCity ?? null,
             },
         }))
 );
@@ -98,11 +105,20 @@ const subscriptionCartItems = computed(() =>
 <template>
 
     <Head title="Shopping Cart - Bylaa" />
-    <WebLayout :show-navbar="false" :show-search="false" main-class="bg-white" :box="false">
-        <!-- Page Header with Gradient Background -->
-            <div v-if="!isMobile" class="bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4">
-                <div class="max-w-4xl mx-auto text-center">
-                    <h1 class=" text-xlarge font-medium text-black-light ">Complete your purchase</h1>
+    <WebLayout
+        :show-navbar="false"
+        :show-search="false"
+        main-class="bg-white"
+        :box="false"
+        full-width
+    >
+        <!-- Full-bleed gradient: requires fullWidth shell on WebLayout (avoids w-screen horizontal overflow) -->
+            <div
+                v-if="!isMobile"
+                class="w-full bg-gradient-to-r from-[#0ACF831A] to-[#A259FF1A] py-4"
+            >
+                <div class="container mx-auto px-4 text-center lg:px-18">
+                    <h1 class="text-xlarge font-medium text-black-light">Complete your purchase</h1>
                     <Link :href="route('home')" class="text-normal text-gray-normal transition-colors inline-block">
                         Continue Shopping
                     </Link>
@@ -123,7 +139,7 @@ const subscriptionCartItems = computed(() =>
 
                     <!-- Shopping Cart Input Field -->
                     <div class="relative">
-                        <div class=" rounded-lg px-2 py-2.5 flex items-center justify-between">
+                        <div class="bgc-lighter-gray rounded-lg px-2 py-2.5 flex items-center justify-between">
                             <span class="text-normal text-black-dark">Shopping cart</span>
                             <button
                                 @click="emptyCart"
@@ -213,7 +229,7 @@ const subscriptionCartItems = computed(() =>
                         </div>
 
                         <!-- Empty Cart Button -->
-                        <div class="flex items-center justify-center md:justify-end  px-4 ">
+                        <div class="flex items-center justify-center md:justify-end  px-8 ">
                             <button @click="emptyCart"
                                 class=" w-full md:w-auto px-2 py-2.5 md:py-1.5 border border-[#DBE6F0] md:border-[#1ABCFE] text-small xxl:text-nsmall text-gray-600 md:text-[#1ABCFE] font-medium  rounded-lg md:rounded-sm  transition-all focus:outline-none focus:ring-1 focus:ring-blue-500 focus:ring-offset-2">
                                 Empty shopping cart

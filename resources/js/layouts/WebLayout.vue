@@ -40,6 +40,8 @@ const props = withDefaults(defineProps<{
     showBlogMenu?: boolean;
     /** When true, hides the fixed bottom mobile nav (e.g. full-screen chat) */
     hideMobileNavigation?: boolean;
+    /** When true, layout shell is full viewport width (header/footer still use inner containers). Use for full-bleed bands without w-screen overflow. */
+    fullWidth?: boolean;
 }>(), {
     mainClass: ' bgc-white',
     showNavbar: true,
@@ -50,6 +52,14 @@ const props = withDefaults(defineProps<{
     constrainViewport: false,
     showBlogMenu: false,
     hideMobileNavigation: false,
+    fullWidth: false,
+});
+
+const shellClass = computed(() => {
+    const base = props.fullWidth
+        ? 'w-full min-w-0 max-w-full overflow-x-hidden'
+        : 'container mx-auto';
+    return base;
 });
 
 const mainClasses = computed(() => props.mainClass);
@@ -116,7 +126,7 @@ const handleNavigate = (tab: string) => {
 
 
 <template>
-    <div class="container mx-auto flex flex-col bg-white" :class="constrainViewport ? 'h-screen min-h-0 overflow-hidden' : 'min-h-screen'">
+    <div class="flex flex-col bg-white" :class="[shellClass, constrainViewport ? 'h-screen min-h-0 overflow-hidden' : 'min-h-screen']">
         <WebHeader
             :show-navbar="showNavbar"
             :show-search="showSearch"

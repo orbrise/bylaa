@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
+
+const { route } = useRoute();
 
 interface SpotlightUnlockedData {
     icon: string;
@@ -10,7 +14,6 @@ interface SpotlightUnlockedData {
     description2: string;
     laptopImage: string;
     buttonText: string;
-    buttonLink?: string;
 }
 
 interface Props {
@@ -18,7 +21,7 @@ interface Props {
     data?: SpotlightUnlockedData;
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
     modelValue: false,
     data: () => ({
         icon: 'assets/web/images/Spot-green.png',
@@ -28,7 +31,6 @@ const props = withDefaults(defineProps<Props>(), {
         description2: 'Put your ad in the highest position possible for up to 24 hours',
         laptopImage: 'assets/web/images/Laptop-img.png',
         buttonText: 'Get Spotlight »',
-        buttonLink: '#'
     })
 });
 
@@ -36,18 +38,13 @@ const emit = defineEmits(['update:modelValue', 'getSpotlight']);
 
 const handleGetSpotlight = () => {
     emit('getSpotlight');
-    if (props.data?.buttonLink) {
-        window.location.href = props.data.buttonLink;
-    }
-};
-
-const handleClose = () => {
     emit('update:modelValue', false);
+    router.visit(route('my-account.my-ads'));
 };
 </script>
 
 <template>
-    <Dialog :open="modelValue" @update:open="(val: boolean) => emit('update:modelValue', val)">
+    <Dialog :open="modelValue" @update:open="(val) => emit('update:modelValue', val)">
         <DialogContent class="w-full max-w-sm md:max-w-md lg:w-3xl border-none bg-white rounded-2xl overflow-visible">
             <div class="flex flex-col lg:flex-row justify-center gap-6 ">
                 <!-- Left Side - Laptop Image -->

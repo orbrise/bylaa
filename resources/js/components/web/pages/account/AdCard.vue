@@ -162,6 +162,16 @@ function handleImageError(e: Event) {
         target.src = asset('assets/images/no-image-available.jpg');
     }
 }
+const getThumbImage = (ad: FormattedAd): string => {
+    if (Array.isArray(ad.images) && ad.images.length > 0) {
+        const primary = ad.images.find((img) => img.is_primary) || ad.images[0];
+        if (primary?.mobile_thumb_image_url) return primary.mobile_thumb_image_url;
+        if (primary?.thumb_image_url) return primary.thumb_image_url;
+        if (primary?.image_url) return primary.image_url;
+    }
+
+    return ad.image || asset('assets/images/no-image-available.jpg');
+};
 </script>
 
 <template>
@@ -201,7 +211,7 @@ function handleImageError(e: Event) {
             <!-- Image Section -->
             <div class="relative  h-30 w-32  md:h-44 md:w-48  lg:h-44  lg:w-40 xl:w-56 xl:h-52   ">
                 <div class="w-full h-full  rounded-xl  md:rounded-sm bg-gray-100 overflow-hidden">
-                    <img :src="ad.image || asset('assets/images/no-image-available.jpg')" :alt="ad.title"
+                    <img :src="getThumbImage(ad)" :alt="ad.title"
                         class="w-full h-full " @error="handleImageError" />
                 </div>
             </div>
