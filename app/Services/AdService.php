@@ -236,7 +236,13 @@ class AdService
             return null;
         }
 
-        return str_starts_with($url, '/') ? $url : '/'.$url;
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
+        $path = str_starts_with($url, '/') ? $url : '/'.$url;
+
+        return url($path);
     }
 
     /**
@@ -1172,10 +1178,11 @@ class AdService
             $firstImage = $ad->images->first();
             $imageUrl = null;
             if ($firstImage) {
-                $imageUrl = $firstImage->image_url ?? ($firstImage->image_path ? Storage::url($firstImage->image_path) : null);
-                if ($imageUrl && ! str_starts_with($imageUrl, '/')) {
-                    $imageUrl = '/' . $imageUrl;
-                }
+                $imageUrl = $firstImage->mobile_thumb_image_url
+                    ?? $firstImage->thumb_image_url
+                    ?? $firstImage->image_url
+                    ?? ($firstImage->image_path ? Storage::url($firstImage->image_path) : null);
+                $imageUrl = $this->normalizeStorageUrl($imageUrl);
             }
             $item = [
                 'id' => $ad->id,
