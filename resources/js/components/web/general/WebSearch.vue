@@ -42,6 +42,7 @@ const isLoading = ref(false);
 const searchInputRef = ref<HTMLInputElement | null>(null);
 const searchWrapRef = ref<HTMLDivElement | null>(null);
 const searchFormRef = ref<HTMLFormElement | null>(null);
+const resultsDropdownRef = ref<HTMLElement | null>(null);
 const dropdownPosition = ref({ top: 0, left: 0, width: 0 });
 const locationTriggerRef = ref<HTMLDivElement | null>(null);
 const mobileLocationTriggerRef = ref<HTMLButtonElement | null>(null);
@@ -443,6 +444,7 @@ onMounted(() => {
     });
     window.addEventListener('scroll', onScrollOrResize, true);
     window.addEventListener('resize', onScrollOrResize);
+    document.addEventListener('mousedown', handleDocumentMousedown);
 });
 
 watch(isLocationPanelOpen, (open) => {
@@ -461,10 +463,20 @@ onUnmounted(() => {
     autocompleteInstance = null;
     window.removeEventListener('scroll', onScrollOrResize, true);
     window.removeEventListener('resize', onScrollOrResize);
+    document.removeEventListener('mousedown', handleDocumentMousedown);
 });
 
 function closeResults() {
     showResults.value = false;
+}
+
+function handleDocumentMousedown(e: MouseEvent) {
+    if (!showResults.value) return;
+    const target = e.target as Node;
+    if (searchFormRef.value?.contains(target)) return;
+    if (resultsDropdownRef.value?.contains(target)) return;
+    if (target instanceof Element && target.closest('.pac-container')) return;
+    closeResults();
 }
 
 function onSearchFocus() {
@@ -547,8 +559,6 @@ const getMobileThumbImage = (ad: SearchAd): string => {
 
 <template>
     <div class=" w-full   flex justify-center relative">
-        <!-- Click-outside overlay to close results (behind form) -->
-        <div v-if="showResults" class="fixed inset-0 z-[100]" aria-hidden="true" @click="closeResults" />
         <!-- Click-outside overlay to close location panel -->
         <div v-if="isLocationPanelOpen" class="fixed inset-0 z-[99998]" aria-hidden="true" @click="isLocationPanelOpen = false" />
         <form ref="searchFormRef" @submit.prevent="handleSearchSubmit"
@@ -564,7 +574,9 @@ const getMobileThumbImage = (ad: SearchAd): string => {
             <!-- Results dropdown: teleport to body so it is not clipped by header overflow -->
             <Teleport to="body">
                 <Transition name="dropdown">
-                    <div v-show="showResults"
+                    <div
+                        ref="resultsDropdownRef"
+                        v-show="showResults"
                         class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh]  overflow-y-auto mt-1.5 "
                         :style="{
                             top: dropdownPosition.top + 'px',

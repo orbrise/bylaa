@@ -84,7 +84,7 @@ const saveCategories = async () => {
 
         <div v-else class="space-y-3 mb-3">
             <div v-for="category in props.categories" :key="category.id"
-                class="flex items-center justify-between py-4 px-2 bg-gray-50 rounded-md">
+                class="flex items-center justify-between py-4 px-2 bgc-lighter-gray rounded-md">
                 <span class="text-small text-gray-normal">{{ category.name }}</span>
                 <label class="relative inline-flex cursor-pointer items-center">
                     <input :checked="selectedCategories.includes(category.id)" @change="toggleCategory(category.id)"

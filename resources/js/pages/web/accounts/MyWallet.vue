@@ -306,7 +306,7 @@ const formatDate = (date: string): string => {
                 <div class="container  mx-auto  py-4">
                     <!-- Page Header -->
                     <div
-                        class="mb-6 flex gap-2 md:gap-0 bg-slate-50 py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
+                        class="mb-6 flex gap-2 md:gap-0 bgc-lighter-gray py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
                         <div v-if="!isMobile" class="bgc-blue p-1.5 rounded-full shrink-0">
                             <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -345,13 +345,13 @@ const formatDate = (date: string): string => {
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-5 border-b border-gray-200 overflow-x-auto">
+                    <div class="mb-5 border-b border-graylightest overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
                                 'pb-2  text-nsmall xxl:text-normal transition-colors border-b-2 outline-none',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
-                                    : 'border-transparent text-black-light hover:text-gray-600 ',
+                                    : 'border-transparent text-black-light ',
                             ]">
                                 {{ tab.label }}
                             </button>

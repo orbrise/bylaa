@@ -322,7 +322,7 @@ function onSettingChange() {
                 <div class="container mt-4  pb-16 md:pb-0 rounded-[5px] mx-auto  ">
                     <!-- Page Header -->
 
-                    <div class="mb-3 md:mb-5 flex bg-slate-50 p-2 gap-1 rounded-md items-center ">
+                    <div class="mb-3 md:mb-5 flex bgc-lighter-gray p-2 gap-1 rounded-md items-center ">
 
                         <div v-if="!isMobile" class=" p-1 rounded-full">
                             <!-- Bell Icon -->
@@ -351,7 +351,7 @@ function onSettingChange() {
                         <div>
                             <h1 class="text-nlarge xxl:text-large text-black-light">Notification Centre</h1>
 
-                            <p class=" text-xsmall md:text-small xxl:text-nsmall text-gray-lighter">
+                            <p class=" text-xsmall md:text-small xxl:text-nsmall text-gray-normal">
                                 Manage which emails and push notifications you receive.
                             </p>
                         </div>
@@ -380,7 +380,7 @@ function onSettingChange() {
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-5 border-b border-gray-200 overflow-x-auto scrollbar-hide">
+                    <div class="mb-5 border-b border-graylightest overflow-x-auto scrollbar-hide">
                         <nav class="flex gap-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
                                 'pt-4 pb-2  text-normal transition-colors border-b-2',

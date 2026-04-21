@@ -261,11 +261,11 @@ const uploadProfileImage = async () => {
                     </div>
                 </div>
             </div>
-            <h3 v-if="isMobile" class=" mt-2 text-normal  text-black-light ">Your profile photo</h3>
+            <h3 v-if="isMobile" class=" mt-2 text-normal  text-pcity ">Your profile photo</h3>
 
             <div class=" w-full md:w-auto pt-5 md:pt-0 lg:pt-0">
                 <label for="profilePhoto"
-                    class="inline-flex items-center justify-center gap-2  w-full md:w-auto  px-4 py-2  border border-gray-normal  rounded-lg md:rounded-md  text-small text-black-light bg-white hover:bg-gray-50 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="inline-flex items-center justify-center gap-2  w-full md:w-auto  px-4 py-2  border border-gray-darker  rounded-lg md:rounded-md  text-small text-pcity bg-white hover:bg-gray-50 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg width="20" height="18" viewBox="0 0 20 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path fill-rule="evenodd" clip-rule="evenodd"
                             d="M5 18C3.67392 18 2.40215 17.4732 1.46447 16.5355C0.526784 15.5979 0 14.3261 0 13V10C0 9.73478 0.105357 9.48043 0.292893 9.29289C0.48043 9.10536 0.734784 9 1 9C1.26522 9 1.51957 9.10536 1.70711 9.29289C1.89464 9.48043 2 9.73478 2 10V13C2 13.7956 2.31607 14.5587 2.87868 15.1213C3.44129 15.6839 4.20435 16 5 16H15C15.7956 16 16.5587 15.6839 17.1213 15.1213C17.6839 14.5587 18 13.7956 18 13V10C18 9.73478 18.1054 9.48043 18.2929 9.29289C18.4804 9.10536 18.7348 9 19 9C19.2652 9 19.5196 9.10536 19.7071 9.29289C19.8946 9.48043 20 9.73478 20 10V13C20 14.3261 19.4732 15.5979 18.5355 16.5355C17.5979 17.4732 16.3261 18 15 18H5Z"

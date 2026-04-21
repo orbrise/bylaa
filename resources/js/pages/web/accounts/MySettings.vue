@@ -64,7 +64,7 @@ const tabs = [
 
                     <!-- Page Header -->
                     <div
-                        class=" mb-3 flex flex-row gap-2 md:gap-0 bg-slate-50 py-2  px-2 md:px-4  rounded-md  items-center   space-y-4 md:space-y-0 md:space-x-2">
+                        class=" mb-3 flex flex-row gap-2 md:gap-0 bgc-lighter-gray py-2  px-2 md:px-4  rounded-md  items-center   space-y-4 md:space-y-0 md:space-x-2">
                         <div v-if="!isMobile" class="bgc-blue p-2 rounded-full shrink-0">
                             <svg width="17" height="17" viewBox="0 0 17 17" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -96,7 +96,7 @@ const tabs = [
                     @navigate="(tab) => { activeTab = tab; window.scrollTo({ top: 0, behavior: 'smooth' }); }" />
 
                     <!-- Tabs -->
-                    <div class="mb-4 border-b border-gray-200">
+                    <div class="mb-4 border-b border-graylightest">
                         <nav class="flex gap-8">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
                                 'pt-4 pb-2  text-small xxl:text-normal font-medium transition-colors border-b-2',

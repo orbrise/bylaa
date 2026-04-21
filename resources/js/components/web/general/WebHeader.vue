@@ -36,6 +36,11 @@ const page = usePage();
 const isLoggedIn = computed(() => !!page.props.auth?.user);
 const user = computed(() => page.props.auth?.user);
 const userName = computed(() => user.value?.name || '');
+const userNameHeaderDisplay = computed(() => {
+    const name = userName.value;
+    if (name.length <= 10) return name;
+    return `${name.slice(0, 10)}…`;
+});
 const userAvatarInitial = computed(() => {
     const name = userName.value;
     return name ? name.charAt(0).toUpperCase() : '';
@@ -254,7 +259,10 @@ const selectCountry = (country: string) => {
                         <div v-if="isLoggedIn && !props.showBlogMenu " class="relative" ref="userMenuRef">
                             <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                                 class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium  px-2 py-1.5">
-                                <span class=" text-small  hidden  text-black-dark md:block">{{ userName }}</span>
+                                <span
+                                    class="text-small hidden text-black-dark md:block"
+                                    :title="userName"
+                                >{{ userNameHeaderDisplay }}</span>
                                 <svg class="h-3.5 w-3.5 text-gray-700 transition-transform"
                                     :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">

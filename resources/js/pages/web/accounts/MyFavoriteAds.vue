@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container rounded-[5px] mx-auto  py-4">
                     <!-- Header Banner -->
-                    <div class="mb-2 md:mb-5 flex gap-2  bg-slate-50 p-2 rounded-md items-center ">
+                    <div class="mb-2 md:mb-5 flex gap-2  bgc-lighter-gray p-2 rounded-md items-center ">
                         <div v-if="!isMobile" class=" bgc-blue p-1.5 rounded-full ">
                             <!-- Bell Icon -->
                             <svg width="17" height="17" viewBox="0 0 19 18" fill="none"
@@ -59,7 +59,7 @@ const props = withDefaults(defineProps<Props>(), {
 
                         <div>
                             <h1 class="text-nlarge xxl:text-xlarge  text-black-light">Favourite Ads</h1>
-                            <p class="text-small xxl:text-nsmall text-gray-lighter">
+                            <p class="text-small xxl:text-nsmall text-gray-normal">
                                 Favourite Ads lets you save interesting ads so that you can access them again later.
                             </p>
                         </div>
@@ -67,7 +67,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 
                     <!-- Navigation Tabs -->
-                    <div class="border-b border-gray-200 overflow-x-auto mb-4">
+                    <div class="border-b border-graylightest overflow-x-auto mb-4">
                         <nav class="flex min-w-max">
                             <button
                                 class="  pt-4 pb-2  text-small xxl:text-normal border-b-2 transition-colors border-orange text-orange"

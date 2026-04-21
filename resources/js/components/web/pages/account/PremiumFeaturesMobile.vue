@@ -151,7 +151,7 @@ const getIconColor = (pkg: SimplePackage, index: number, fallbackColors: string[
             </div>
 
             <!-- Subtitle -->
-            <p class="mb-3 text-xsmall text-gray-500">
+            <p class="mb-3 text-xsmall text-pcity">
                 Add a Premium Feature to stand out in the search results!
             </p>
 
