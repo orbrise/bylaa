@@ -239,7 +239,7 @@ const subscriptionCartItems = computed(() =>
                 </div>
 
                 <!-- Go to Checkout Button -->
-                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8  text-center">
+                <div v-if="cartItems.length > 0" class="max-w-3xl mx-auto mt-8 mb-8 md:mb-0 text-center">
                     <Link :href="route('checkout')"
                         class="inline-block w-full md:w-auto px-16 py-2.5 bg-[#FF7262] md:bg-[#0BC47D]  text-white  rounded-lg md:rounded-md transition-all focus:outline-none focus:ring-1 focus:ring-green-500 focus:ring-offset-2">
                         Go to checkout

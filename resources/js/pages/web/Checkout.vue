@@ -422,8 +422,9 @@ const persistDraftToSession = useDebounceFn(() => {
 watch(checkoutData, () => persistDraftToSession(), { deep: true });
 watch(currentStep, () => persistDraftToSession());
 
+/** Immediate persist (useDebounceFn in VueUse 12 has no .flush — call save directly). */
 function flushPersistCheckoutDraft() {
-    persistDraftToSession.flush();
+    void saveDraftNow();
 }
 
 onMounted(() => {
@@ -539,7 +540,7 @@ const nextStep = () => {
             highestStepUnlocked.value = Math.max(highestStepUnlocked.value, currentStep.value);
         }
         isNextLoading.value = false;
-        persistDraftToSession.flush();
+        flushPersistCheckoutDraft();
     }, 600);
 };
 
@@ -549,7 +550,7 @@ const goToStep = (step: number) => {
     if (step < 1 || step > totalSteps) return;
     if (isStepTabDisabled(step)) return;
     currentStep.value = step;
-    persistDraftToSession.flush();
+    flushPersistCheckoutDraft();
 };
 
 /** When on step 3 (payment) and user clicks Pay now with wallet: place order via API, then server redirects to thanks (step 4). */
@@ -582,7 +583,7 @@ const handlePaymentStepNext = () => {
 const prevStep = () => {
     if (currentStep.value > 1) {
         currentStep.value--;
-        persistDraftToSession.flush();
+        flushPersistCheckoutDraft();
     }
 };
 

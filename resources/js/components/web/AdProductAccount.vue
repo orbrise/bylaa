@@ -147,7 +147,7 @@ const processedPackages = computed(() => {
                 <img
                     :src="productImageUrl"
                     :alt="product.title"
-                    class="h-full w-full rounded-lg md:rounded-sm object-cover"
+                    class="h-full w-full rounded-lg md:rounded-sm "
                     @error="onProductImageError"
                 />
 

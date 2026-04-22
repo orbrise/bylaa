@@ -85,7 +85,7 @@ const isActive = (match: string) => {
 
 <template>
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-gray-lightest pt-1">
-        <div class="flex h-14 w-full items-center justify-around ">
+        <div class="flex h-14 w-full items-center justify-between px-4 ">
 
             <template v-for="item in navItems" :key="item.name">
             <!-- My Bylaa: redirect to login if guest, else open slide-in panel -->
@@ -111,12 +111,12 @@ const isActive = (match: string) => {
                         </svg>
                     </div>
                 </div>
-                <span class="text-[10px] font-medium text-gray-400 mb-1">{{ item.name }}</span>
+                <span class="text-[10px] font-medium text-gray-400 mb-1  ">{{ item.name }}</span>
             </button>
             <Link v-else :href="item.link"
                 class="group flex h-full shrink-0 flex-col items-center justify-center">
                 <!-- Special Post Ad -->
-                <div v-if="item.special" class="  my-1.5">
+                <div v-if="item.special" class="  mb-1.5 ml-2.5 ">
                     <div class="h-6.5 w-6.5  bgc-header-btn rounded-full flex items-center justify-center shadow-lg">
                         <svg width="18" height="18" viewBox="0 0 24 24">
                             <path d="M12 5V19M5 12H19" stroke="white" stroke-width="2.5" stroke-linecap="round" />
@@ -181,7 +181,7 @@ const isActive = (match: string) => {
                 </div>
 
                 <span class="text-[10px]  font-medium" :class="item.special
-                    ? 'text-orange'
+                    ? 'text-orange ml-2.5'
                     : 'text-gray-400 mb-1 '">
                     {{ item.name }}
                 </span>

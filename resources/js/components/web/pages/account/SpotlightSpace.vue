@@ -180,7 +180,7 @@ const displayItems = computed(() =>
                             class="flex flex-col items-center cursor-pointer group">
                             <!-- Circular Image Container -->
                             <div
-                                class="w-30 h-30 rounded-full overflow-hidden p-1 border-2 border-[#E98ECB] mb-2  transition-colors">
+                                class=" w-22 h-22 md:w-30 md:h-30 rounded-full overflow-hidden p-1 border-2 border-[#E98ECB] mb-2  transition-colors">
                                 <img :src="item.image" :alt="item.title"
                                     class="w-full h-full rounded-full object-cover group-hover:scale-110 transition-transform duration-200" />
                             </div>
@@ -195,7 +195,7 @@ const displayItems = computed(() =>
                         <div @click="handleSpotlightClick" class="flex flex-col items-center cursor-pointer group">
 
                             <!-- OUTER CIRCLE (border only) -->
-                            <div class="w-30 h-30 rounded-full border-2 border-[#E98ECB] p-1 mb-2
+                            <div class="w-22 h-22 md:w-30 md:h-30 rounded-full border-2 border-[#E98ECB] p-1 mb-2
                             group-hover:border-[#FF6B9D] transition-colors">
 
                                 <!-- INNER CIRCLE (gradient) -->

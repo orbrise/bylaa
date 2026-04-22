@@ -171,13 +171,13 @@ const onProductImageError = (e: Event) => {
                                     <img
                                         :src="getProductImageUrl(item.product)"
                                         :alt="item.product!.title"
-                                        class="h-full w-full object-cover rounded-xl "
+                                        class="h-full w-full  rounded-xl "
                                         @error="onProductImageError"
                                     />
                                 </div>
                                 <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-1 ">
                                     <p
-                                        class="text-xsmall xxl:text-small font-medium uppercase leading-snug text-black-light  line-clamp-1"
+                                        class="text-small font-medium uppercase leading-snug text-black-light  line-clamp-1"
                                     >{{ item.product!.title }}</p>
                                     <p
                                         v-if="item.product!.description && String(item.product!.description).trim() !== ''"

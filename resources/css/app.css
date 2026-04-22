@@ -386,6 +386,9 @@
     .border-grey-lightest {
         border-color: #DBE6F0;
     }
+    .bgc-gray-lightest {
+        background-color: #DBE6F0;
+    }
 
     .bgc-grey-lightest {
         background-color: #E9ECF1;
@@ -417,6 +420,9 @@
 
     .border-gray-normal {
         border-color: #D9D9D9;
+    }
+    .bgc-gray-normal {
+        background-color: #D9D9D9;
     }
 
     .bgc-lightest-green {

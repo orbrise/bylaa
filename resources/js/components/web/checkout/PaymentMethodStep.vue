@@ -279,9 +279,9 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
 };
 </script>
 
-<template>
+<template><!-- Show images if available -->
     <div class="mx-auto min-w-0 max-w-5xl py-1 lg:px-0 lg:py-2">
-        <div class="grid min-w-0 grid-cols-1 gap-6 pb-10 md:pb-0 lg:grid-cols-12">
+        <div class="grid min-w-0 grid-cols-1 gap-6 pb-6 md:pb-0 lg:grid-cols-12">
             <!-- Left Column - Payment Method & Billing Address (~58%) -->
             <div class="min-w-0 space-y-6 lg:col-span-7">
                 <!--Mobile Billing Address-->

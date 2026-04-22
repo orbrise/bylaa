@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
 
@@ -36,10 +38,18 @@ withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits(['update:modelValue', 'getSpotlight']);
 
+const navigating = ref(false);
+
 const handleGetSpotlight = () => {
+    if (navigating.value) return;
+    navigating.value = true;
     emit('getSpotlight');
     emit('update:modelValue', false);
-    router.visit(route('my-account.my-ads'));
+    router.visit(route('my-account.my-ads'), {
+        onFinish: () => {
+            navigating.value = false;
+        },
+    });
 };
 </script>
 
@@ -79,9 +89,14 @@ const handleGetSpotlight = () => {
                     </p>
 
                     <!-- Get Spotlight Button -->
-                    <button @click="handleGetSpotlight"
-                        class="w-56 lg:w-64 mx-auto lg:ml-12 text-nsmall py-1.5 bgc-light-purple text-white rounded-sm hover:opacity-90 transition-all mt-auto">
-                        {{ data.buttonText }}
+                    <button
+                        type="button"
+                        :disabled="navigating"
+                        class="w-56 lg:w-64 mx-auto lg:ml-12 flex items-center justify-center gap-2 text-nsmall py-1.5 bgc-light-purple text-white rounded-sm hover:opacity-90 transition-all mt-auto disabled:cursor-not-allowed disabled:opacity-80"
+                        @click="handleGetSpotlight"
+                    >
+                        <ButtonLoader v-if="navigating" class="shrink-0" style="transform: scale(0.65)" />
+                        <span>{{ data.buttonText }}</span>
                     </button>
                 </div>
             </div>
