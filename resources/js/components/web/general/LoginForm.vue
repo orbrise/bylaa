@@ -143,7 +143,7 @@ const handleGoogleLogin = () => {
             <!-- Email/Username Field -->
             <div class="relative">
                 <input id="email" v-model="form.email" type="text"
-                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer placeholder-red-500 appearance-none"
+                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer placeholder-red-500 appearance-none"
                     :class="{ 'border-red-500 focus:border-red-500': form.errors.email }" placeholder=" " />
                 <label for="email"
                     class="absolute left-0 top-1 text-small text-grey-lighter  transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
@@ -158,7 +158,7 @@ const handleGoogleLogin = () => {
             <!-- Password Field -->
             <div class="relative">
                 <input id="password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
-                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-gray-100 placeholder-slate-300 appearance-none"
+                    class="block w-full text-left pl-0 pr-12 pt-8 pb-0 text-black-dark leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-gray-100 placeholder-slate-300 appearance-none"
                     :class="{ 'border-red-500 focus:border-red-500': form.errors.password }" placeholder="" />
                 <label for="password"
                     class="absolute left-0 top-1 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"

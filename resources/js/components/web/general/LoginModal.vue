@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import LoginForm from './LoginForm.vue';
+import LoginWithoutPassword from './LoginWithoutPassword.vue';
 import TwoFactorChallengeModal from './TwoFactorChallengeModal.vue';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 
 const props = defineProps<{
@@ -15,6 +16,16 @@ const emit = defineEmits<{
 
 const activeTab = ref<'login' | 'register'>('login');
 const showTwoFactorModal = ref(false);
+const showPasswordless = ref(false);
+
+watch(
+    () => props.show,
+    (open) => {
+        if (!open) {
+            showPasswordless.value = false;
+        }
+    },
+);
 
 // Listen for custom event to show 2FA modal (from TwoFactorChallenge page)
 const handleShowTwoFactorModal = (event: CustomEvent) => {
@@ -35,6 +46,7 @@ onUnmounted(() => {
 });
 
 const closeModal = () => {
+    showPasswordless.value = false;
     emit('close');
 };
 
@@ -43,8 +55,16 @@ const handleClose = () => {
 };
 
 const handleLoginWithoutPassword = () => {
-    // TODO: Implement passwordless login
-    console.log('Login without password');
+    showPasswordless.value = true;
+};
+
+const handlePasswordlessBack = () => {
+    showPasswordless.value = false;
+};
+
+const handlePasswordlessSwitchToRegister = () => {
+    showPasswordless.value = false;
+    switchToRegister();
 };
 
 const handleGoogleLogin = () => {
@@ -131,47 +151,54 @@ const handleTwoFactorSuccess = () => {
 
                             <!-- Modal Content -->
                             <div class="py-6 max-h-[calc(100vh-60px)] overflow-y-auto scrollbar-hide">
-                                <!-- Header -->
-                                <div class=" text-center mb-6  ">
-                                    <h2 class="text-xxlarge font-medium text-black-light">
-                                        Welcome back!
-                                    </h2>
-                                    <p class=" text-xxlarge font-medium  text-black-light">
-                                        Log in to your account
-                                    </p>
-                                </div>
+                                <template v-if="!showPasswordless">
+                                    <!-- Header -->
+                                    <div class=" text-center mb-6  ">
+                                        <h2 class="text-xxlarge font-medium text-black-light">
+                                            Welcome back!
+                                        </h2>
+                                        <p class=" text-xxlarge font-medium  text-black-light">
+                                            Log in to your account
+                                        </p>
+                                    </div>
 
-                                <!-- Tabs -->
-                                <div class="flex  items-center">
-                                    <button @click="activeTab = 'login'"
-                                        class="flex-1 pb-3 text-normal   transition-colors relative text-center" :class="activeTab === 'login'
-                                            ? 'text-blue'
-                                            : 'text-black-light'
-                                            ">
-                                        Login
-                                        <span v-if="activeTab === 'login'"
-                                            class="absolute bottom-0 left-0 w-24 mx-auto right-0 h-1 bgc-dark"></span>
-                                    </button>
+                                    <!-- Tabs -->
+                                    <div class="flex  items-center">
+                                        <button @click="activeTab = 'login'"
+                                            class="flex-1 pb-3 text-normal   transition-colors relative text-center" :class="activeTab === 'login'
+                                                ? 'text-blue'
+                                                : 'text-black-light'
+                                                ">
+                                            Login
+                                            <span v-if="activeTab === 'login'"
+                                                class="absolute bottom-0 left-0 w-24 mx-auto right-0 h-1 bgc-dark"></span>
+                                        </button>
 
-                                    <!-- Vertical divider -->
-                                    <div class="w-[2px] h-7 bgc-grey-lighter  mb-3"></div>
+                                        <!-- Vertical divider -->
+                                        <div class="w-[2px] h-7 bgc-grey-lighter  mb-3"></div>
 
-                                    <button @click="switchToRegister"
-                                        class="flex-1 pb-3 text-normal  transition-colors relative text-center" :class="activeTab === 'register'
-                                            ? 'text-teal-600'
-                                            : 'text-black-light'
-                                            ">
-                                        Register
-                                        <span v-if="activeTab === 'register'"
-                                            class="absolute bottom-0 left-0 w-24 mx-auto right-0 h-1 bgc-dark"></span>
-                                    </button>
-                                </div>
+                                        <button @click="switchToRegister"
+                                            class="flex-1 pb-3 text-normal  transition-colors relative text-center" :class="activeTab === 'register'
+                                                ? 'text-teal-600'
+                                                : 'text-black-light'
+                                                ">
+                                            Register
+                                            <span v-if="activeTab === 'register'"
+                                                class="absolute bottom-0 left-0 w-24 mx-auto right-0 h-1 bgc-dark"></span>
+                                        </button>
+                                    </div>
 
-                                <LoginForm @close="handleClose" @forgot-password="handleClose"
-                                    @oauth-redirect="handleClose"
-                                    @login-without-password="handleLoginWithoutPassword"
-                                    @google-login="handleGoogleLogin" @switch-to-register="switchToRegister"
-                                    @two-factor-required="handleTwoFactorRequired" />
+                                    <LoginForm @close="handleClose" @forgot-password="handleClose"
+                                        @oauth-redirect="handleClose"
+                                        @login-without-password="handleLoginWithoutPassword"
+                                        @google-login="handleGoogleLogin" @switch-to-register="switchToRegister"
+                                        @two-factor-required="handleTwoFactorRequired" />
+                                </template>
+                                <LoginWithoutPassword
+                                    v-else
+                                    @back="handlePasswordlessBack"
+                                    @switch-to-register="handlePasswordlessSwitchToRegister"
+                                />
                             </div>
                         </div>
                     </Transition>

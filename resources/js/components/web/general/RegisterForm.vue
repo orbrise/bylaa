@@ -67,7 +67,7 @@ const handleGoogleLogin = () => {
         <!-- Name Input Field -->
         <div class="mb-2 relative w-80 md:w-90 mx-auto">
             <input id="register-name" v-model="form.name" type="text"
-                class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.name }" placeholder=" " />
             <label for="register-name"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
@@ -82,7 +82,7 @@ const handleGoogleLogin = () => {
         <!-- Email Input Field -->
         <div class="pt-3 pb-3 relative w-80 md:w-90 mx-auto">
             <input id="register-email" v-model="form.email" type="email"
-                class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }" placeholder=" " />
             <label for="register-email"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm"
@@ -97,7 +97,7 @@ const handleGoogleLogin = () => {
         <!-- Password Input Field -->
         <div class="pb-3 relative w-80 md:w-90 mx-auto">
             <input id="register-password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
-                class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }" placeholder=" " />
             <label for="register-password"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm"
@@ -126,7 +126,7 @@ const handleGoogleLogin = () => {
         <div class="mb-6 relative w-80 md:w-90 mx-auto">
             <input id="register-password-confirmation" v-model="form.password_confirmation"
                 :type="showPasswordConfirmation ? 'text' : 'password'"
-                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 placeholder=" " />
             <label for="register-password-confirmation"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm ">
