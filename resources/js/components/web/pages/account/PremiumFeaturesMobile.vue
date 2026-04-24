@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
-import {
-    isValidSvgIcon,
-} from '@/utils/packageUtils';
+import { isValidSvgIcon, preparePackageSvgIcon } from '@/utils/packageUtils';
 
 const { route } = useRoute();
 
@@ -78,52 +76,6 @@ const getLightBackgroundColor = (pkg: SimplePackage, index: number, fallbackColo
     return fallbackColors[index % fallbackColors.length];
 };
 
-// Process SVG icon with custom color (for mobile, we want colored icons)
-const processSvgIconWithColor = (icon: string | undefined | null, color: string): string => {
-    if (!icon || !isValidSvgIcon(icon)) {
-        return '';
-    }
-    let processedIcon = icon
-        .replace(/fill="[^"]*"/gi, `fill="${color}"`)
-        .replace(/fill='[^']*'/gi, `fill='${color}'`)
-        .replace(/fill:\s*[^;]*/gi, `fill: ${color}`);
-
-    if (!processedIcon.includes('fill=') && !processedIcon.includes('fill:')) {
-        processedIcon = processedIcon.replace(/<path/gi, `<path fill="${color}"`)
-        processedIcon = processedIcon.replace(/<circle/gi, `<circle fill="${color}"`)
-        processedIcon = processedIcon.replace(/<rect/gi, `<rect fill="${color}"`)
-        processedIcon = processedIcon.replace(/<polygon/gi, `<polygon fill="${color}"`)
-    }
-
-    processedIcon = processedIcon.replace(/stroke="[^"]*"/gi, `stroke="${color}"`)
-        .replace(/stroke='[^']*'/gi, `stroke='${color}'`)
-        .replace(/stroke:\s*[^;]*/gi, `stroke: ${color}`);
-
-    if (!processedIcon.includes('width=') && !processedIcon.includes('width:')) {
-        processedIcon = processedIcon.replace(/<svg/gi, '<svg width="100%" height="100%"')
-    }
-
-    if (!processedIcon.includes('style=')) {
-        processedIcon = processedIcon.replace(/<svg/gi, '<svg style="display: block; width: 100%; height: 100%;"')
-    } else {
-        processedIcon = processedIcon.replace(/style="([^"]*)"/gi, (match, styles) => {
-            if (!styles.includes('display')) {
-                return `style="${styles}; display: block; width: 100%; height: 100%;"`
-            }
-            if (!styles.includes('width')) {
-                return `style="${styles}; width: 100%; height: 100%;"`
-            }
-            return match
-        })
-    }
-
-    return processedIcon;
-};
-
-// Get icon color from package
-const getIconColor = (pkg: SimplePackage, index: number, fallbackColors: string[] = ['#FF7262', '#22829F', '#7B7BFF', '#4ADE80']): string => {
-    return pkg.ribbon_color || fallbackColors[index % fallbackColors.length];
-};
 </script>
 
 <template>
@@ -158,18 +110,19 @@ const getIconColor = (pkg: SimplePackage, index: number, fallbackColors: string[
             <!-- Feature Buttons Grid (2x2) -->
             <div class="grid grid-cols-2 gap-3">
                 <button v-for="(pkg, index) in packages" :key="pkg.id" type="button"
-                    class="group flex  items-center gap-2 rounded-lg py-1 px-1  transition-all hover:opacity-90 cursor-pointer"
+                    class="group flex  items-center gap-1 rounded-lg py-1 px-1  transition-all hover:opacity-90 cursor-pointer"
                     :style="{ backgroundColor: getLightBackgroundColor(pkg, index) }" @click="handlePackageClick(pkg)">
-                    <!-- Icon from package data or fallback SVG -->
-                    <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                        class="h-7 w-7 rounded-md flex items-center p-1 justify-center [&>svg]:w-5 [&>svg]:h-5 pointer-events-none"
-                        :style="{ backgroundColor: getIconColor(pkg, index) }"
-                        v-html="processSvgIconWithColor(pkg.icon, '#ffffff')">
-                    </div>
-                    <div v-else
-                        class="h-7 w-7 rounded-full flex items-center justify-center pointer-events-none"
-                        :style="{ backgroundColor: getIconColor(pkg, index) }">
-                        <svg class="h-6 w-6" fill="#ffffff" stroke="#ffffff" viewBox="0 0 24 24">
+                    <!-- Admin SVG as stored, or sparkles fallback (no extra icon chip color) -->
+                    <div
+                        v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                        class="pointer-events-none flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md p-1 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+                        v-html="preparePackageSvgIcon(pkg.icon)"
+                    />
+                    <div
+                        v-else
+                        class="pointer-events-none flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-black-light"
+                    >
+                        <svg class="h-6 w-6" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                         </svg>

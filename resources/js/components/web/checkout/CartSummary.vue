@@ -69,21 +69,15 @@ const isValidSvgIcon = (icon: string | undefined | null): boolean => {
     const t = icon.trim();
     return t.includes('<svg') || t.includes('<SVG');
 };
-const processSvgIcon = (icon: string | undefined | null): string => {
+
+/** Admin package SVG: render as stored; only add dimensions when missing so it scales in the chip. */
+const preparePackageSvgIcon = (icon: string | undefined | null): string => {
     if (!icon || !isValidSvgIcon(icon)) return '';
-    let out = icon
-        .replace(/fill="[^"]*"/gi, 'fill="white"')
-        .replace(/fill='[^']*'/gi, "fill='white'")
-        .replace(/fill:\s*[^;]*/gi, 'fill: white');
-    if (!out.includes('fill=') && !out.includes('fill:')) {
-        out = out.replace(/<path/gi, '<path fill="white"').replace(/<circle/gi, '<circle fill="white"')
-            .replace(/<rect/gi, '<rect fill="white"').replace(/<polygon/gi, '<polygon fill="white"');
+    let s = icon.trim();
+    if (!s.includes('width=') && !s.includes('width:')) {
+        s = s.replace(/<svg/gi, '<svg width="100%" height="100%"');
     }
-    out = out.replace(/stroke="[^"]*"/gi, 'stroke="white"').replace(/stroke:\s*[^;]*/gi, 'stroke: white');
-    if (!out.includes('width=') && !out.includes('width:')) {
-        out = out.replace(/<svg/gi, '<svg width="100%" height="100%"');
-    }
-    return out;
+    return s;
 };
 const packageIconUrl = (icon: string | null | undefined): string => {
     if (!icon || typeof icon !== 'string') return '';
@@ -93,22 +87,6 @@ const packageIconUrl = (icon: string | null | undefined): string => {
     return asset(t);
 };
 const packageFirstLetter = (title: string) => (title ? title.charAt(0).toUpperCase() : '');
-/** Always return a background so the icon circle is visible */
-const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
-    const c = pkg.ribbon_color;
-    if (c && typeof c === 'string' && c.trim() !== '') {
-        const bg = c.startsWith('#') ? c : `#${c}`;
-        return { backgroundColor: bg };
-    }
-    const fallback: Record<string, string> = {
-        top: '#FF9933',
-        pole: '#00C97C',
-        gallery: '#00B8D4',
-    };
-    // Use gray fallback instead of blue to match AdProductAccount.vue and Packages.vue
-    return { backgroundColor: fallback[pkg.type as keyof typeof fallback] || '#9ca3af' };
-};
-const packageIconClass = () => '';
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 const getProductImageUrl = (
@@ -230,14 +208,15 @@ const onProductImageError = (e: Event) => {
                                     <div v-for="pkg in item.packages" :key="pkg.id"
                                         class="text-small xxl:text-nsmall text-gray-normal flex items-center justify-between gap-1.5">
                                         <div class="flex items-center gap-2.5 truncate">
-                                            <span :style="packageIconStyle(pkg)"
-                                                :class="[pkg.type === 'pole' ? 'w-5 h-5' : 'w-5 h-5', 'min-w-4 p-1 rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden shadow-xs']">
-                                                <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                            <span
+                                                :class="[pkg.type === 'pole' ? 'w-8 h-6' : 'w-8 h-8', 'min-w-4 p-1 rounded-full flex items-center justify-center text-black-light shrink-0 overflow-hidden ']"
+                                            >
+                                                <span v-if="isValidSvgIcon(pkg.icon)" v-html="preparePackageSvgIcon(pkg.icon)"
                                                     class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
                                                 <img v-else-if="packageIconUrl(pkg.icon)"
                                                     :src="packageIconUrl(pkg.icon)" :alt="pkg.title"
                                                     class="w-full h-full object-contain" />
-                                                <span v-else class="font-semibold text-[9px] leading-none">
+                                                <span v-else class="font-semibold text-small leading-none">
                                                     {{ packageFirstLetter(pkg.title) }}
                                                 </span>
                                             </span>

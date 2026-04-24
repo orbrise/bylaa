@@ -44,49 +44,20 @@ const subtotal = computed(() => {
     return props.packages.reduce((sum: number, pkg: AdPackage) => sum + pkg.price, 0);
 });
 
-const getIconClass = (type: string) => {
-    switch (type) {
-        case 'top': return 'bg-[#FF9933]'; // Orange
-        case 'pole': return 'bg-[#00C97C]'; // Green
-        case 'gallery': return 'bg-[#00B8D4]'; // Teal/Cyan
-        default: return 'bg-gray-400';
-    }
-};
-
-/** Background for package icon: ribbon_color if set, else type-based fallback (always visible) */
-const getPackageIconStyle = (pkg: AdPackage): Record<string, string> => {
-    const c = pkg.ribbon_color;
-    if (c && typeof c === 'string' && c.trim() !== '') {
-        const bg = c.startsWith('#') ? c : `#${c}`;
-        return { backgroundColor: bg };
-    }
-    const fallback: Record<string, string> = {
-        top: '#FF9933',
-        pole: '#00C97C',
-        gallery: '#00B8D4',
-    };
-    return { backgroundColor: fallback[pkg.type] || '#9ca3af' };
-};
 const isValidSvgIcon = (icon: string | undefined | null): boolean => {
     if (!icon || typeof icon !== 'string') return false;
     const t = icon.trim();
     return t.includes('<svg') || t.includes('<SVG');
 };
-const processSvgIcon = (icon: string | undefined | null): string => {
+
+/** Admin package SVG: render as stored; only add dimensions when missing so it scales in the chip. */
+const preparePackageSvgIcon = (icon: string | undefined | null): string => {
     if (!icon || !isValidSvgIcon(icon)) return '';
-    let out = icon
-        .replace(/fill="[^"]*"/gi, 'fill="white"')
-        .replace(/fill='[^']*'/gi, "fill='white'")
-        .replace(/fill:\s*[^;]*/gi, 'fill: white');
-    if (!out.includes('fill=') && !out.includes('fill:')) {
-        out = out.replace(/<path/gi, '<path fill="white"').replace(/<circle/gi, '<circle fill="white"')
-            .replace(/<rect/gi, '<rect fill="white"').replace(/<polygon/gi, '<polygon fill="white"');
+    let s = icon.trim();
+    if (!s.includes('width=') && !s.includes('width:')) {
+        s = s.replace(/<svg/gi, '<svg width="100%" height="100%"');
     }
-    out = out.replace(/stroke="[^"]*"/gi, 'stroke="white"').replace(/stroke:\s*[^;]*/gi, 'stroke: white');
-    if (!out.includes('width=') && !out.includes('width:')) {
-        out = out.replace(/<svg/gi, '<svg width="100%" height="100%"');
-    }
-    return out;
+    return s;
 };
 const packageIconUrl = (icon: string | null | undefined): string => {
     if (!icon || typeof icon !== 'string') return '';
@@ -221,15 +192,16 @@ const processedPackages = computed(() => {
                     <template v-if="item.isGroup">
                         <div v-for="pkg in item.items" :key="pkg.id"
                             :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4 ', 'flex items-start justify-between ']">
-                            <div class="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 mb-6 md:mb-4">
-                                <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
-                                <div :style="getPackageIconStyle(pkg)"
-                                    :class="[pkg.type === 'pole' ? 'w-5 h-5' : 'w-5 h-5', 'rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden']">
-                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                            <div class="grid grid-cols-[auto_1fr] items-center gap-x-4.5 gap-y-1 mb-4">
+                                <!-- Package icon: admin SVG (v-html), image URL, or first letter — no extra chip background -->
+                                <div
+                                    :class="[pkg.type === 'pole' ? 'w-full h-full' : 'w-full h-full', 'rounded-full flex items-center justify-center text-black-light shrink-0 overflow-hidden']"
+                                >
+                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="preparePackageSvgIcon(pkg.icon)"
                                         class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)"
                                         :alt="pkg.title" class="w-full h-full object-contain" />
-                                    <span v-else class="font-semibold leading-none text-small">
+                                    <span v-else class="font-semibold leading-none text-nsmall ml-2 ">
                                         {{ firstLetter(pkg.title) }}
                                     </span>
                                 </div>
@@ -260,11 +232,12 @@ const processedPackages = computed(() => {
                     <template v-else>
                         <div class="flex items-start justify-between pb-2 ">
                             <div class="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
-                                <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
-                                <div :style="getPackageIconStyle(item.pkg)"
-                                    class="w-6 h-6 rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
-                                    <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="processSvgIcon(item.pkg.icon)"
-                                        class="flex items-center justify-center w-full h-full [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:block [&>svg]:m-auto" />
+                                <!-- Package icon: admin SVG (v-html), image URL, or first letter — no extra chip background -->
+                                <div
+                                    class="w-7 h-7 rounded-full flex items-center justify-center text-black-light  shrink-0 overflow-hidden"
+                                >
+                                    <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="preparePackageSvgIcon(item.pkg.icon)"
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(item.pkg.icon)" :src="packageIconUrl(item.pkg.icon)"
                                         :alt="item.pkg.title" class="w-full h-full object-contain" />
                                     <span v-else class="font-semibold text-[10px] leading-none">
@@ -305,10 +278,11 @@ const processedPackages = computed(() => {
                         <div v-for="pkg in item.items" :key="pkg.id"
                             :class="[pkg.type === 'pole' ? 'py-0.5  ' : ' md:pb-4 ', 'flex items-center justify-between gap-3 ']">
                             <div class="flex min-w-0  items-center gap-2">
-                                <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
-                                <div :style="getPackageIconStyle(pkg)"
-                                    :class="[pkg.type === 'pole' ? 'w-5 h-5' : 'w-5 h-5', 'rounded-full flex items-center justify-center text-white shrink-0 overflow-hidden']">
-                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
+                                <!-- Package icon: admin SVG (v-html), image URL, or first letter — no extra chip background -->
+                                <div
+                                    :class="[pkg.type === 'pole' ? 'w-6 h-6' : 'w-6 h-6', 'rounded-full flex items-center justify-center text-black-light shrink-0 overflow-hidden']"
+                                >
+                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="preparePackageSvgIcon(pkg.icon)"
                                         class="flex items-center justify-center w-full h-full [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(pkg.icon)" :src="packageIconUrl(pkg.icon)"
                                         :alt="pkg.title" class="w-full h-full object-contain" />
@@ -318,7 +292,7 @@ const processedPackages = computed(() => {
                                 </div>
 
                                 <div class="flex min-w-0  items-center gap-3 overflow-hidden">
-                                    <span class="min-w-27  truncate text-small xxl:text-normal text-black-dark">{{ pkg.title }}</span>
+                                    <span class="min-w-26  truncate text-small xxl:text-normal text-black-dark">{{ pkg.title }}</span>
                                     <span v-if="pkg.duration"
                                         class="shrink-0 whitespace-nowrap px-2 py-0.5  rounded-full bgc-green text-white text-xxsmall font-medium  uppercase">
                                         {{ pkg.duration }}
@@ -344,11 +318,12 @@ const processedPackages = computed(() => {
                     <template v-else>
                         <div class="flex items-center justify-between gap-3 pb-2">
                             <div class="flex min-w-0 flex-1 items-center gap-2">
-                                <!-- Package icon: SVG (v-html), image URL, or first letter; background from ribbon_color or type -->
-                                <div :style="getPackageIconStyle(item.pkg)"
-                                    class="w-6 h-6 rounded-full flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden">
-                                    <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="processSvgIcon(item.pkg.icon)"
-                                        class="flex items-center justify-center w-full h-full [&>svg]:w-3.5 [&>svg]:h-3.5 [&>svg]:block [&>svg]:m-auto" />
+                                <!-- Package icon: admin SVG (v-html), image URL, or first letter — no extra chip background -->
+                                <div
+                                    class=" rounded-full flex items-center justify-center text-black-light  shrink-0 overflow-hidden"
+                                >
+                                    <span v-if="isValidSvgIcon(item.pkg.icon)" v-html="preparePackageSvgIcon(item.pkg.icon)"
+                                        class="flex items-center justify-center w-full h-full [&>svg]:w-6 [&>svg]:h-6 [&>svg]:block [&>svg]:m-auto" />
                                     <img v-else-if="packageIconUrl(item.pkg.icon)" :src="packageIconUrl(item.pkg.icon)"
                                         :alt="item.pkg.title" class="w-full h-full object-contain" />
                                     <span v-else class="font-semibold text-[10px] leading-none">

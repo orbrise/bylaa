@@ -4,9 +4,8 @@ import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 import {
     isValidSvgIcon,
-    processSvgIcon,
+    preparePackageSvgIcon,
     getPackageButtonStyle,
-    getPackageIconStyle,
 } from '@/utils/packageUtils';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
@@ -64,13 +63,13 @@ const handlePackageClick = (pkg: SimplePackage) => {
         style="background: linear-gradient(135deg, #12596F 0%, #228FB0 100%);">
         <!-- Floating Icons (Top Right) -->
         <div v-if="!isMobile" class="absolute top-3 right-3  flex items-center gap-2">
-            <div v-for="(pkg, index) in packages.slice(0, 5)" :key="`floating-${pkg.id}`"
-                class="w-6 h-6 rounded-full flex items-center justify-center shadow-xs"
-                :style="getPackageIconStyle(pkg, index)">
+            <div v-for="pkg in packages.slice(0, 5)" :key="`floating-${pkg.id}`"
+                class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full text-white shadow-xs"
+            >
                 <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                    class="w-3.5 h-3.5 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
-                    v-html="processSvgIcon(pkg.icon)"></div>
-                <svg v-else class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                    class="flex h-full w-full items-center justify-center [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+                    v-html="preparePackageSvgIcon(pkg.icon)"></div>
+                <svg v-else class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                 </svg>
@@ -99,14 +98,13 @@ const handlePackageClick = (pkg: SimplePackage) => {
             <!-- Feature Buttons -->
             <div class="flex flex-wrap gap-3">
                 <button v-for="(pkg, index) in packages" :key="pkg.id"
-                    class="group flex items-center gap-2 rounded-sm border bg-white w-40 py-1.5 justify-center transition-all hover:bg-gray-50"
+                    class="group flex items-center gap-1 rounded-sm border bg-white w-40 py-1 justify-center transition-all hover:bg-gray-50"
                     :style="getPackageButtonStyle(pkg, index)" @click="handlePackageClick(pkg)">
-                    <!-- Icon from package data or fallback SVG -->
+                    <!-- Icon: admin SVG as stored, or fallback sparkles (no extra chip background) -->
                     <div v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                        class="h-6 w-6  p-1 rounded-full flex items-center justify-center [&>svg]:w-2 [&>svg]:h-2 [&>svg]:fill-currentColor [&>svg]:stroke-currentColor"
-                        :style="getPackageIconStyle(pkg, index)" v-html="processSvgIcon(pkg.icon)"></div>
-                    <div v-else class="h-5 w-5 rounded-full flex items-center justify-center"
-                        :style="getPackageIconStyle(pkg, index)">
+                        class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full p-1 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+                        v-html="preparePackageSvgIcon(pkg.icon)"></div>
+                    <div v-else class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-black-light">
                         <svg class="h-5 w-5" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />

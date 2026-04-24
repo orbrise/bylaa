@@ -120,24 +120,14 @@ const isValidSvgIcon = (icon: string | undefined | null): boolean => {
     const t = icon.trim();
     return t.includes('<svg') || t.includes('<SVG');
 };
-const processSvgIcon = (icon: string | undefined | null): string => {
+/** Admin package SVG: render as stored; only add dimensions when missing so it scales in the chip. */
+const preparePackageSvgIcon = (icon: string | undefined | null): string => {
     if (!icon || !isValidSvgIcon(icon)) return '';
-    let out = icon
-        .replace(/fill="[^"]*"/gi, 'fill="white"')
-        .replace(/fill='[^']*'/gi, "fill='white'")
-        .replace(/fill:\s*[^;]*/gi, 'fill: white');
-    if (!out.includes('fill=') && !out.includes('fill:')) {
-        out = out
-            .replace(/<path/gi, '<path fill="white"')
-            .replace(/<circle/gi, '<circle fill="white"')
-            .replace(/<rect/gi, '<rect fill="white"')
-            .replace(/<polygon/gi, '<polygon fill="white"');
+    let s = icon.trim();
+    if (!s.includes('width=') && !s.includes('width:')) {
+        s = s.replace(/<svg/gi, '<svg width="100%" height="100%"');
     }
-    out = out.replace(/stroke="[^"]*"/gi, 'stroke="white"').replace(/stroke:\s*[^;]*/gi, 'stroke: white');
-    if (!out.includes('width=') && !out.includes('width:')) {
-        out = out.replace(/<svg/gi, '<svg width="100%" height="100%"');
-    }
-    return out;
+    return s;
 };
 const packageIconUrl = (icon: string | null | undefined): string => {
     if (!icon || typeof icon !== 'string') return '';
@@ -147,13 +137,6 @@ const packageIconUrl = (icon: string | null | undefined): string => {
     return asset(t);
 };
 const packageFirstLetter = (title: string) => (title ? title.charAt(0).toUpperCase() : '');
-const packageIconStyle = (pkg: AdPackageItem): Record<string, string> => {
-    const c = pkg.ribbon_color;
-    if (c && typeof c === 'string' && c.trim() !== '') {
-        return { backgroundColor: c.startsWith('#') ? c : `#${c}` };
-    }
-    return { backgroundColor: '#237CCA' };
-};
 
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 const getProductImageUrl = (product: { title: string; image: string } | undefined) => {
@@ -287,13 +270,12 @@ const onProductImageError = (e: Event) => {
                                         class="flex w-full flex-nowrap items-center gap-4 md:flex-wrap"
                                     >
                                         <span
-                                            :style="packageIconStyle(pkg)"
-                                            class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-white"
+                                            class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-black-light"
                                         >
                                             <span
                                                 v-if="isValidSvgIcon(pkg.icon)"
-                                                v-html="processSvgIcon(pkg.icon)"
-                                                class="flex h-full w-full items-center justify-center [&>svg]:m-auto [&>svg]:block [&>svg]:h-3.5 [&>svg]:w-3.5"
+                                                v-html="preparePackageSvgIcon(pkg.icon)"
+                                                class="flex h-full w-full items-center justify-center [&>svg]:m-auto [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                                             />
                                             <img
                                                 v-else-if="packageIconUrl(pkg.icon)"
@@ -301,7 +283,7 @@ const onProductImageError = (e: Event) => {
                                                 :alt="pkg.title"
                                                 class="h-full w-full object-contain"
                                             />
-                                            <span v-else class="text-[10px] font-bold leading-none">{{
+                                            <span v-else class="text-small font-bold leading-none">{{
                                                 packageFirstLetter(pkg.title)
                                             }}</span>
                                         </span>
@@ -329,13 +311,12 @@ const onProductImageError = (e: Event) => {
                             >
                                 <div class="flex items-center gap-2">
                                     <span
-                                        :style="packageIconStyle(pkg)"
-                                        class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-white"
+                                        class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-black-light"
                                     >
                                         <span
                                             v-if="isValidSvgIcon(pkg.icon)"
-                                            v-html="processSvgIcon(pkg.icon)"
-                                            class="flex h-full w-full items-center justify-center [&>svg]:m-auto [&>svg]:block [&>svg]:h-4 [&>svg]:w-4"
+                                            v-html="preparePackageSvgIcon(pkg.icon)"
+                                            class="flex h-full w-full items-center justify-center [&>svg]:m-auto [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                                         />
                                         <img
                                             v-else-if="packageIconUrl(pkg.icon)"
@@ -439,7 +420,7 @@ const onProductImageError = (e: Event) => {
                     :href="route('my-account.my-ads')"
                     class="w-64  rounded-lg md:rounded-md bg-[#FF7262] md:bg-[#00C896]  py-2 text-center text-large font-medium text-white  transition-colors hover:bg-[#00b386] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C896]/40 "
                 >
-                    Go to Home
+                    Go to My Ads
                 </Link>
             </div>
     </div>
