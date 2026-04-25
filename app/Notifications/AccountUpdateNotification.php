@@ -51,7 +51,7 @@ class AccountUpdateNotification extends Notification implements ShouldQueue, Sho
 
         return (new MailMessage)
             ->subject($this->title)
-            ->markdown('emails.notifications.account-update', [
+            ->markdown($this->templateForSubtype(), [
                 'title' => $this->title,
                 'body' => $this->body,
                 'greeting' => $greeting,
@@ -59,6 +59,19 @@ class AccountUpdateNotification extends Notification implements ShouldQueue, Sho
                 'actionUrl' => $this->link,
                 'appName' => config('app.name'),
             ]);
+    }
+
+    private function templateForSubtype(): string
+    {
+        return match ($this->subtype) {
+            'account_created' => 'emails.notifications.account-created',
+            'account_changed' => 'emails.notifications.account-changed',
+            'ad_package_purchased' => 'emails.notifications.ad-package-purchased',
+            'ad_activated' => 'emails.notifications.ad-activated',
+            'subscription_created' => 'emails.notifications.subscription-created',
+            'subscription_near_expire' => 'emails.notifications.subscription-near-expire',
+            default => 'emails.notifications.account-update',
+        };
     }
 
     public function toBroadcast(object $notifiable): \Illuminate\Notifications\Messages\BroadcastMessage

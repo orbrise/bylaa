@@ -127,3 +127,5 @@ public/.htaccess
 /AGENTS.md
 /.cursor/
 
+/.zip
+*.zip
