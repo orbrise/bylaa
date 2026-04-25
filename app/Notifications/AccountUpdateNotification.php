@@ -8,7 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AccountUpdateNotification extends Notification implements ShouldQueue, ShouldBroadcast
+class AccountUpdateNotification extends Notification implements ShouldBroadcast, ShouldQueue
 {
     use Queueable;
 
@@ -30,6 +30,7 @@ class AccountUpdateNotification extends Notification implements ShouldQueue, Sho
                 $channels[] = 'broadcast';
             }
         }
+
         return $channels;
     }
 
@@ -48,6 +49,12 @@ class AccountUpdateNotification extends Notification implements ShouldQueue, Sho
     {
         $name = trim((string) data_get($notifiable, 'name', ''));
         $greeting = $name !== '' ? "Hello {$name}," : 'Hello,';
+
+        if ($this->subtype === 'ad_package_purchased') {
+            return (new MailMessage)
+                ->subject($this->title)
+                ->view('emails.notifications.ad-package-purchased');
+        }
 
         return (new MailMessage)
             ->subject($this->title)
@@ -83,5 +90,4 @@ class AccountUpdateNotification extends Notification implements ShouldQueue, Sho
             'created_at' => now()->toIso8601String(),
         ]);
     }
-
 }

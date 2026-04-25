@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Web;
 
 use Illuminate\Http\Request;
-use Illuminate\Mail\Markdown;
 use Illuminate\Http\Response;
+use Illuminate\Mail\Markdown;
+use Illuminate\Support\Facades\View;
 
 class EmailTemplatePreviewController
 {
@@ -49,6 +50,13 @@ class EmailTemplatePreviewController
             'actionUrl' => (string) $request->query('action_url', url('/')),
             'appName' => (string) $request->query('app_name', (string) config('app.name')),
         ];
+
+        if ($selectedTemplate === 'ad-package-purchased') {
+            $html = View::make('emails.notifications.ad-package-purchased', $data)->render();
+
+            return response($html, 200)
+                ->header('Content-Type', 'text/html; charset=UTF-8');
+        }
 
         return response($markdown->render($view, $data)->toHtml(), 200)
             ->header('Content-Type', 'text/html; charset=UTF-8');
