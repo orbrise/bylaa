@@ -169,7 +169,7 @@ const toggleTipsList = () => {
                     <div class="relative">
                         <h3 class="text-medium text-large  font-medium text-black-dark">Ad visibility score</h3>
                         <span
-                            class="absolute -right-1 -top-4 rounded-full bgc-dark-red px-1.5 py-0.5 text-[10px] font-bold text-white uppercase italic">New</span>
+                            class="absolute -right-1 -top-4 rounded-full bgc-dark-red px-2 py-0.5 text-[10px] font-bold text-white">New</span>
                     </div>
                 </div>
 
@@ -299,7 +299,7 @@ const toggleTipsList = () => {
                                     d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                             </svg>
                         </div>
-                        <p class="text-[13px] xxl:text-small text-gray-500 leading-tight">{{ tip.text }}</p>
+                        <p class="text-[13px] xxl:text-small text-gray-normal leading-tight">{{ tip.text }}</p>
                     </li>
                     </ul>
                 </Transition>
@@ -319,17 +319,25 @@ const toggleTipsList = () => {
 
                         <!-- Good Example -->
                         <div class="relative w-full">
-                            <div class="flex gap-2">
+                            <div class="flex justify-center gap-4">
 
                                 <!-- Bad Image (Interactive) -->
-                                <div class="relative w-auto h-auto rounded-sm bg-gray-100 overflow-hidden cursor-pointer"
-                                    :class="{ 'opacity-50': isBadImageCrossed }" @click="toggleBadImage">
-                                    <img :src="currentImage" alt="Bad Example" class="w-full object-cover">
-
-                                    <!-- Cross Button -->
-                                    <button class="absolute top-0 right-0 hover:scale-110 transition-transform">
-                                        <svg width="24" height="24" viewBox="0 0 35 35" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
+                                <div
+                                    class="relative w-64 cursor-pointer rounded-sm bg-gray-100"
+                                    :class="{ 'opacity-50': isBadImageCrossed }"
+                                    @click="toggleBadImage"
+                                >
+                                    <div class="overflow-hidden rounded-sm">
+                                        <img :src="currentImage" alt="Bad Example" class="w-full object-cover" />
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="absolute -top-2.5 -right-2.5 z-10 flex shrink-0 hover:scale-110 transition-transform focus:outline-none"
+                                        aria-label="Mark as bad example"
+                                        @click.stop="toggleBadImage"
+                                    >
+                                        <svg width="26" height="26" viewBox="0 0 35 35" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg" class="block">
                                             <circle cx="17.5" cy="17.5" r="17.5" fill="#FF7262" />
                                             <path
                                                 d="M25 11.8536L23.1464 10L17.5 15.6464L11.8536 10L10 11.8536L15.6464 17.5L10 23.1464L11.8536 25L17.5 19.3536L23.1464 25L25 23.1464L19.3536 17.5L25 11.8536Z"
@@ -339,15 +347,23 @@ const toggleTipsList = () => {
                                 </div>
 
                                 <!-- Good Image (Interactive) -->
-                                <div class="relative w-auto h-auto rounded-sm bg-gray-100 overflow-hidden cursor-pointer transition-all duration-300"
-                                    :class="{ 'ring-4 ring-green-500': isGoodImageTicked }" @click="toggleGoodImage">
-                                    <img :src="currentImage" alt="Good Example" class="w-full object-cover">
-
-                                    <!-- Tick Button -->
-                                    <button class="absolute top-0 right-0 hover:scale-110 transition-transform">
-                                        <svg width="24" height="24" viewBox="0 0 35 35" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <circle cx="17.5" cy="17.5" r="17.5" fill="#22C55E" />
+                                <div
+                                    class="relative w-64 cursor-pointer rounded-sm bg-gray-100 transition-all duration-300"
+                                    :class="{ 'ring-4 ring-green-500': isGoodImageTicked }"
+                                    @click="toggleGoodImage"
+                                >
+                                    <div class="overflow-hidden rounded-sm">
+                                        <img :src="currentImage" alt="Good Example" class="w-full object-cover" />
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="absolute -top-2.5 -right-2.5 z-10 flex shrink-0 hover:scale-110 transition-transform focus:outline-none"
+                                        aria-label="Mark as good example"
+                                        @click.stop="toggleGoodImage"
+                                    >
+                                        <svg width="26" height="26" viewBox="0 0 35 35" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg" class="block">
+                                            <circle cx="16.5" cy="17.5" r="17.5" fill="#22C55E" />
                                             <path d="M10 17.5L15 22.5L25 12.5" stroke="white" stroke-width="4"
                                                 stroke-linecap="round" stroke-linejoin="round" />
                                         </svg>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import Swal from 'sweetalert2';
+import heic2any from 'heic2any';
 
 const { route } = useRoute();
 const { toast } = useSweetAlert();
@@ -27,24 +28,23 @@ type MediaLimit = {
     allowed_mimes?: string[];
 };
 
-const extToMimeTypes: Record<string, string[]> = {
-    jpeg: ['image/jpeg'],
-    jpg: ['image/jpeg', 'image/jpg'],
-    png: ['image/png'],
-    gif: ['image/gif'],
-    webp: ['image/webp'],
-};
-
-function mimeTypesForExtensions(exts: string[]): string[] {
-    const out = new Set<string>();
-    for (const e of exts) {
-        const key = e.toLowerCase().replace(/^\./, '');
-        for (const m of extToMimeTypes[key] ?? []) {
-            out.add(m);
-        }
-    }
-    return [...out];
+function uploadExtensions(): string[] {
+    const currentLimits = profileLimits();
+    return (currentLimits.allowed_mimes ?? [])
+        .map((x) => String(x).toLowerCase().replace(/^\./, ''))
+        .filter(Boolean);
 }
+
+const profileInputAccept = computed(() => {
+    const exts = uploadExtensions();
+    const accepts = new Set<string>();
+
+    for (const ext of exts) {
+        accepts.add(`.${ext}`);
+    }
+
+    return [...accepts].join(',');
+});
 
 // Profile photo
 const profilePhoto = ref<File | null>(null);
@@ -62,23 +62,29 @@ watch(() => props.profileImage, (newImage) => {
 }, { immediate: true, deep: true });
 
 const validateImage = async (file: File): Promise<string | null> => {
-    const currentLimits = profileLimits();
-    const exts = currentLimits.allowed_mimes?.length
-        ? currentLimits.allowed_mimes.map((x) => String(x).toLowerCase())
-        : ['jpeg', 'jpg', 'png', 'gif', 'webp'];
-    const allowedTypes = mimeTypesForExtensions(exts);
+    const exts = uploadExtensions();
+    if (exts.length === 0) {
+        return 'Allowed file types are not configured in admin image settings.';
+    }
     const nameExt = file.name.includes('.')
         ? file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
         : '';
     const extOk = nameExt !== '' && exts.includes(nameExt);
-    const typeOk =
-        allowedTypes.length > 0 &&
-        (allowedTypes.includes(file.type) || (extOk && file.type.startsWith('image/')));
-    if (!typeOk) {
+    if (!extOk) {
         return 'Invalid file type. Allowed types are set in admin image settings.';
     }
 
-    const maxSizeMb = Number(currentLimits.max_size_mb || 10);
+    const currentLimits = profileLimits();
+    const sizeError = validateImageSize(file, currentLimits);
+    if (sizeError) {
+        return sizeError;
+    }
+
+    return null;
+};
+
+const validateImageSize = (file: File, limits: MediaLimit): string | null => {
+    const maxSizeMb = Number(limits.max_size_mb || 10);
     const maxSize = maxSizeMb * 1024 * 1024;
     if (file.size > maxSize) {
         return `File size exceeds maximum allowed size of ${maxSizeMb}MB.`;
@@ -87,16 +93,54 @@ const validateImage = async (file: File): Promise<string | null> => {
     return null;
 };
 
+const getFileExtension = (filename: string): string => {
+    if (!filename.includes('.')) {
+        return '';
+    }
+
+    return filename.slice(filename.lastIndexOf('.') + 1).toLowerCase();
+};
+
+const shouldConvertHeic = (file: File): boolean => {
+    const extension = getFileExtension(file.name);
+    return extension === 'heic' || extension === 'heif';
+};
+
+const maybeConvertHeicToJpeg = async (file: File): Promise<File> => {
+    if (!shouldConvertHeic(file)) {
+        return file;
+    }
+
+    try {
+        const converted = await heic2any({
+            blob: file,
+            toType: 'image/jpeg',
+            quality: 0.9,
+        });
+        const convertedBlob = Array.isArray(converted) ? converted[0] : converted;
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        const safeBaseName = baseName.trim() !== '' ? baseName : `profile-${Date.now()}`;
+
+        return new File([convertedBlob], `${safeBaseName}.jpg`, {
+            type: 'image/jpeg',
+            lastModified: Date.now(),
+        });
+    } catch (error) {
+        console.error('HEIC conversion failed', error);
+        throw new Error('Could not process iPhone image. Please try another HEIC file or export as JPG.');
+    }
+};
+
 const handlePhotoChange = async (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (!target.files || !target.files[0]) {
         return;
     }
 
-    const file = target.files[0];
+    const selectedFile = target.files[0];
 
     // Validate file type and size (max 10MB)
-    const validationError = await validateImage(file);
+    const validationError = await validateImage(selectedFile);
     if (validationError) {
         toast(validationError, 'error');
         target.value = ''; // Reset input
@@ -106,7 +150,7 @@ const handlePhotoChange = async (event: Event) => {
     // Ask confirmation if file is likely to exceed the target compressed size.
     const currentLimits = profileLimits();
     const targetKb = Number(currentLimits.target_max_kb || 0);
-    if (targetKb > 0 && file.size > targetKb * 1024) {
+    if (targetKb > 0 && selectedFile.size > targetKb * 1024) {
         const result = await Swal.fire({
             title: 'Large image',
             text: `This image is larger than the target (${targetKb}KB). We will try to compress it, but it may not reach the target. Continue?`,
@@ -121,13 +165,29 @@ const handlePhotoChange = async (event: Event) => {
         }
     }
 
+    let uploadFile: File;
+    try {
+        uploadFile = await maybeConvertHeicToJpeg(selectedFile);
+    } catch (error: any) {
+        toast(error?.message || 'Could not process iPhone image.', 'error');
+        target.value = '';
+        return;
+    }
+
+    const convertedSizeError = validateImageSize(uploadFile, currentLimits);
+    if (convertedSizeError) {
+        toast(convertedSizeError, 'error');
+        target.value = '';
+        return;
+    }
+
     // Set file and preview
-    profilePhoto.value = file;
+    profilePhoto.value = uploadFile;
     const reader = new FileReader();
     reader.onload = (e) => {
         profilePhotoPreview.value = e.target?.result as string;
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(uploadFile);
 
     // Auto-upload the image
     uploadProfileImage();
@@ -201,11 +261,11 @@ const uploadProfileImage = async () => {
                     </div>
                 </div>
             </div>
-            <h3 v-if="isMobile" class=" mt-2 text-normal  text-black-light ">Your profile photo</h3>
+            <h3 v-if="isMobile" class=" mt-2 text-normal  text-pcity ">Your profile photo</h3>
 
             <div class=" w-full md:w-auto pt-5 md:pt-0 lg:pt-0">
                 <label for="profilePhoto"
-                    class="inline-flex items-center justify-center gap-2  w-full md:w-auto  px-4 py-2  border border-gray-normal  rounded-lg md:rounded-md  text-small text-black-light bg-white hover:bg-gray-50 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="inline-flex items-center justify-center gap-2  w-full md:w-auto  px-4 py-2  border border-gray-darker  rounded-lg md:rounded-md  text-small text-pcity bg-white hover:bg-gray-50 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg width="20" height="18" viewBox="0 0 20 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path fill-rule="evenodd" clip-rule="evenodd"
                             d="M5 18C3.67392 18 2.40215 17.4732 1.46447 16.5355C0.526784 15.5979 0 14.3261 0 13V10C0 9.73478 0.105357 9.48043 0.292893 9.29289C0.48043 9.10536 0.734784 9 1 9C1.26522 9 1.51957 9.10536 1.70711 9.29289C1.89464 9.48043 2 9.73478 2 10V13C2 13.7956 2.31607 14.5587 2.87868 15.1213C3.44129 15.6839 4.20435 16 5 16H15C15.7956 16 16.5587 15.6839 17.1213 15.1213C17.6839 14.5587 18 13.7956 18 13V10C18 9.73478 18.1054 9.48043 18.2929 9.29289C18.4804 9.10536 18.7348 9 19 9C19.2652 9 19.5196 9.10536 19.7071 9.29289C19.8946 9.48043 20 9.73478 20 10V13C20 14.3261 19.4732 15.5979 18.5355 16.5355C17.5979 17.4732 16.3261 18 15 18H5Z"
@@ -217,7 +277,7 @@ const uploadProfileImage = async () => {
 
                     {{ isUploadingPhoto ? 'Uploading...' : 'Upload a new photo' }}
                 </label>
-                <input id="profilePhoto" type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
+                <input id="profilePhoto" type="file" :accept="profileInputAccept"
                     @change="handlePhotoChange" :disabled="isUploadingPhoto" class="hidden" />
             </div>
         </div>

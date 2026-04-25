@@ -48,6 +48,32 @@ class CheckoutService
     }
 
     /**
+     * City label for cart/checkout product blocks. Matches listing cards (AdService `location`):
+     * use `ad.city` when set; otherwise use the last comma-separated segment of `address, city`.
+     */
+    private function resolveAdLocationCity(?Ad $ad): ?string
+    {
+        if (! $ad) {
+            return null;
+        }
+        $direct = $ad->city !== null && $ad->city !== '' ? trim((string) $ad->city) : null;
+        if ($direct !== null && $direct !== '') {
+            return $direct;
+        }
+        $loc = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
+        $loc = trim($loc, " \t\n\r\0\x0B,");
+        if ($loc === '') {
+            return null;
+        }
+        $parts = array_values(array_filter(array_map('trim', explode(',', $loc)), fn ($p) => $p !== ''));
+        if ($parts === []) {
+            return null;
+        }
+
+        return $parts[count($parts) - 1];
+    }
+
+    /**
      * Session draft seed from profile + default address so navigating away still has data before JS saves.
      *
      * @param  array<string, mixed>  $pageData  Must include userContactInfo, defaultAddress from getCheckoutPageData.
@@ -626,6 +652,7 @@ class CheckoutService
             'title' => $ad ? $ad->title : 'Ad packages',
             'image' => $productImage,
             'description' => $ad?->description,
+            'locationCity' => $this->resolveAdLocationCity($ad),
             'price' => $ad?->price !== null ? (float) $ad->price : null,
         ];
         $typeMap = [0 => 'gallery', 1 => 'pole', 2 => 'top'];
@@ -746,7 +773,7 @@ class CheckoutService
     {
         $rows = DB::table('ad_package')->where('batch_id', $batchId)->get();
         if ($rows->isEmpty()) {
-            return ['product' => ['title' => 'Ad packages', 'image' => null], 'packages' => []];
+            return ['product' => ['title' => 'Ad packages', 'image' => null, 'description' => null, 'locationCity' => null], 'packages' => []];
         }
         $adId = $rows->first()->ad_id;
         $ad = Ad::with(['images' => fn ($q) => $q->orderBy('is_primary', 'desc')->orderBy('sort_order')])->find($adId);
@@ -763,6 +790,7 @@ class CheckoutService
             'title' => $ad ? $ad->title : 'Ad packages',
             'image' => $productImage,
             'description' => $ad?->description,
+            'locationCity' => $this->resolveAdLocationCity($ad),
             'price' => $ad?->price !== null ? (float) $ad->price : null,
         ];
 

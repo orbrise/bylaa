@@ -55,7 +55,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 // Admin Protected Routes (RBAC via admin.permission middleware)
-Route::middleware(['auth:admin', 'verified', 'admin.permission'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:admin', 'admin.permission'])->prefix('admin')->name('admin.')->group(function () {
     // Admin Dashboard
     Route::get('/dashboard', [AdminDashboardController::class, 'dashboard'])
         ->middleware('permission:View Dashboard')

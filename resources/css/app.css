@@ -332,6 +332,9 @@
     .text-pcity {
         color: #737373;
     }
+    .text-icity {
+        color: #89A1B6;
+    }
 
     .text-footer-links {
         color: #32495d;
@@ -383,6 +386,9 @@
     .border-grey-lightest {
         border-color: #DBE6F0;
     }
+    .bgc-gray-lightest {
+        background-color: #DBE6F0;
+    }
 
     .bgc-grey-lightest {
         background-color: #E9ECF1;
@@ -414,6 +420,9 @@
 
     .border-gray-normal {
         border-color: #D9D9D9;
+    }
+    .bgc-gray-normal {
+        background-color: #D9D9D9;
     }
 
     .bgc-lightest-green {
@@ -479,7 +488,7 @@
     }
 
     .border-gray-darker {
-        border-color: #dbe6f0;
+        border-color: #DBE6F0;
     }
 
     .border-gray-darkest {
@@ -668,6 +677,7 @@
     .bg-light-blue {
         background-color: #f0f7ff;
     }
+
 
     /* 40px */
     .text-huge {

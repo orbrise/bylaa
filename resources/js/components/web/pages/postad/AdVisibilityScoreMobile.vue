@@ -141,7 +141,7 @@ const toggleProTip = () => {
         <!-- Progress Bar Row -->
         <div class=" flex items-center gap-3 ps-6 pe-3">
             <!-- Progress Bar -->
-            <div class="flex-1 h-1 overflow-hidden bg-gray-200">
+            <div class="flex-1 h-1 overflow-hidden bgc-gray-normal">
                 <div
                     class="h-full transition-all duration-300 ease-out"
                     :style="{
@@ -166,9 +166,9 @@ const toggleProTip = () => {
                 @click="toggleProTip"
                 class="flex w-full  items-center px-6 gap-1 text-left transition-colors hover:text-green-600"
             >
-                <span class="text-small   text-green">Pro tip</span>
+                <span class="text-small   text-dark-green">Pro tip</span>
                 <svg
-                    class="h-4 w-4 text-green transition-transform"
+                    class="h-4 w-4 text-dark-green transition-transform"
                     :class="{ 'rotate-180': isProTipOpen }"
                     fill="none"
                     stroke="currentColor"
@@ -188,7 +188,7 @@ const toggleProTip = () => {
                 leave-to-class="opacity-0 max-h-0"
             >
                 <div v-if="isProTipOpen" class="mt-1 px-5 overflow-hidden">
-                    <p class="text-xsmall leading-relaxed text-black-light">
+                    <p class="text-xsmall leading-relaxed text-gray-normal">
                         Add more details, clear images, and a descriptive title to improve your ad's visibility and reach more potential buyers.
                     </p>
                 </div>

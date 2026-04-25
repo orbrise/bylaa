@@ -129,7 +129,7 @@ const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
             <div
                 v-for="ad in visibleAds"
                 :key="ad.id"
-                class="bg-white rounded-lg overflow-hidden border border-gray-normal"
+                class="bg-white rounded-lg overflow-hidden border border-gray-darker"
             >
                 <Link
                     :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
@@ -179,7 +179,7 @@ const handleWishlistChange = (adId: number, isWishlisted: boolean) => {
             <button
                 v-if="hasMore"
                 type="button"
-                class="w-full py-3 mt-4 rounded-lg border border-gray-normal text-small font-medium text-black-dark transition-colors"
+                class="w-full py-3 mt-4 rounded-lg border border-gray-darker text-small font-medium text-black-dark transition-colors"
                 @click="loadMore"
             >
                 Load more

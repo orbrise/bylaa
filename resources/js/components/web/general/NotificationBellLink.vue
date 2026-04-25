@@ -32,15 +32,20 @@ const sizeClasses = computed(() =>
         :class="sizeClasses"
         :aria-label="unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'"
     >
-        <svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
         <span
             v-if="unreadCount > 0"
-            class="absolute right-0 -top-0.5 md:right-1 md:-top-0.5 z-10 flex h-3.5 w-3.5 lg:h-4 lg:w-4 bgc-orange items-center justify-center rounded-full px-1 text-[9px] xxl:text-xsmall font-semibold text-white"
+            class="absolute right-0 -top-1 z-10 flex bgc-orange items-center justify-center text-[9px] xxl:text-xsmall font-semibold text-white"
+            :class="
+                unreadCount > 9
+                    ? 'md:-right-1 md:-top-1.5 h-4 min-w-4 px-1 md:px-1.5 rounded-full lg:h-5 lg:min-w-5'
+                    : 'md:right-0.5 md:-top-1.5 h-4 w-4 rounded-full lg:h-5 lg:w-5'
+            "
         >
-            {{ unreadCount > 99 ? '99+' : unreadCount }}
+            {{ unreadCount > 9 ? '9+' : unreadCount }}
         </span>
     </Link>
 </template>

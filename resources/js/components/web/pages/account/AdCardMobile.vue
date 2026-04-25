@@ -75,9 +75,9 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
 
 <template>
     <!-- Mobile Ad Card - Horizontal Layout -->
-    <div class="bg-white rounded-xl border border-gray-normal mb-4 overflow-hidden">
+    <div class="bg-white rounded-xl border border-gray-darker mb-4 overflow-hidden">
         <Link :href="`/ad/${ad.slug || ad.id}`"
-            class="flex h-[125px] cursor-pointer hover:bg-gray-50 transition-colors">
+            class="flex h-[125px] cursor-pointer  transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
             <div class="relative w-[140px] h-full flex-shrink-0 p-1.5 ">
                 <img :src="thumbImage" :alt="ad.title" class="w-full h-full  rounded-xl"
@@ -100,7 +100,7 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
 
                 <div class="pr-16 min-w-0"> <!-- Padding right to avoid overlap with badge -->
                     <!-- Title -->
-                    <div class="text-normal font-medium text-black-light leading-tight mb-1 line-clamp-1 min-w-0">
+                    <div class="text-normal text-black-dark leading-tight mb-1 line-clamp-1 min-w-0">
                         {{ titleFirstThreeWords }}
                     </div>
 

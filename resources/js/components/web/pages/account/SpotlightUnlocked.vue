@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
+import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
+
+const { route } = useRoute();
 
 interface SpotlightUnlockedData {
     icon: string;
@@ -10,7 +16,6 @@ interface SpotlightUnlockedData {
     description2: string;
     laptopImage: string;
     buttonText: string;
-    buttonLink?: string;
 }
 
 interface Props {
@@ -18,7 +23,7 @@ interface Props {
     data?: SpotlightUnlockedData;
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
     modelValue: false,
     data: () => ({
         icon: 'assets/web/images/Spot-green.png',
@@ -28,26 +33,28 @@ const props = withDefaults(defineProps<Props>(), {
         description2: 'Put your ad in the highest position possible for up to 24 hours',
         laptopImage: 'assets/web/images/Laptop-img.png',
         buttonText: 'Get Spotlight »',
-        buttonLink: '#'
     })
 });
 
 const emit = defineEmits(['update:modelValue', 'getSpotlight']);
 
-const handleGetSpotlight = () => {
-    emit('getSpotlight');
-    if (props.data?.buttonLink) {
-        window.location.href = props.data.buttonLink;
-    }
-};
+const navigating = ref(false);
 
-const handleClose = () => {
+const handleGetSpotlight = () => {
+    if (navigating.value) return;
+    navigating.value = true;
+    emit('getSpotlight');
     emit('update:modelValue', false);
+    router.visit(route('my-account.my-ads'), {
+        onFinish: () => {
+            navigating.value = false;
+        },
+    });
 };
 </script>
 
 <template>
-    <Dialog :open="modelValue" @update:open="(val: boolean) => emit('update:modelValue', val)">
+    <Dialog :open="modelValue" @update:open="(val) => emit('update:modelValue', val)">
         <DialogContent class="w-full max-w-sm md:max-w-md lg:w-3xl border-none bg-white rounded-2xl overflow-visible">
             <div class="flex flex-col lg:flex-row justify-center gap-6 ">
                 <!-- Left Side - Laptop Image -->
@@ -82,9 +89,14 @@ const handleClose = () => {
                     </p>
 
                     <!-- Get Spotlight Button -->
-                    <button @click="handleGetSpotlight"
-                        class="w-56 lg:w-64 mx-auto lg:ml-12 text-nsmall py-1.5 bgc-light-purple text-white rounded-sm hover:opacity-90 transition-all mt-auto">
-                        {{ data.buttonText }}
+                    <button
+                        type="button"
+                        :disabled="navigating"
+                        class="w-56 lg:w-64 mx-auto lg:ml-12 flex items-center justify-center gap-2 text-nsmall py-1.5 bgc-light-purple text-white rounded-sm hover:opacity-90 transition-all mt-auto disabled:cursor-not-allowed disabled:opacity-80"
+                        @click="handleGetSpotlight"
+                    >
+                        <ButtonLoader v-if="navigating" class="shrink-0" style="transform: scale(0.65)" />
+                        <span>{{ data.buttonText }}</span>
                     </button>
                 </div>
             </div>

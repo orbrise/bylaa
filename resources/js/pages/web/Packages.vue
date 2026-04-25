@@ -67,11 +67,9 @@
                                 <div v-if="pkg.simple_packages && pkg.simple_packages.length > 0" class="space-y-4">
                                     <div v-for="sp in pkg.simple_packages" :key="sp.id" class="flex items-center gap-2">
                                         <!-- Icon Container -->
-                                        <div class="flex h-7 w-7 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
-                                            :style="{ background: getSimplePackageIconBackground(sp) }">
-
-                                            <span v-if="isValidSvgIcon(sp.icon)" v-html="processSvgIcon(sp.icon)"
-                                                class="flex items-center justify-center w-4 h-4 [&>svg]:w-4 [&>svg]:h-4 [&>svg]:block [&>svg]:m-auto"></span>
+                                        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full overflow-hidden">
+                                            <span v-if="isValidSvgIcon(sp.icon)" v-html="preparePackageSvgIcon(sp.icon)"
+                                                class="flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto"></span>
                                             <span v-else
                                                 class="text-small xxl:text-nsmall font-semibold flex items-center justify-center">{{
                                                     sp.title.charAt(0).toUpperCase() }}</span>
@@ -130,15 +128,14 @@
                         :style="!isMobile ? { background: getSimplePackageGradient(pkg) } : {}">
                         <div class="h-full rounded-[7px] bg-white dark:bg-white/3">
                             <!-- Mobile: Collapsed Header (Icon, Title, Arrow) -->
-                            <button
+                            <button v-if="isMobile"
                                 @click="toggleCard(pkg.id)"
-                                class="md:hidden w-full flex items-center justify-between px-3 py-2"
+                                class="w-full flex items-center justify-between px-3 py-2"
                             >
                                 <div class="flex items-center gap-2 flex-1">
-                                <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
-                                    :style="{ background: getSimplePackageIconBackground(pkg) }">
-                                        <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                            class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
+                                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full overflow-hidden">
+                                        <span v-if="isValidSvgIcon(pkg.icon)" v-html="preparePackageSvgIcon(pkg.icon)"
+                                            class="flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto"></span>
                                         <span v-else class="text-sm font-semibold flex items-center justify-center">{{
                                             pkg.title.charAt(0).toUpperCase() }}</span>
                                     </div>
@@ -158,12 +155,11 @@
                             </button>
 
                             <!-- Desktop: Always visible header -->
-                            <div class="hidden md:block px-4 pt-4 pb-0">
+                            <div v-if="!isMobile" class=" px-4 pt-4 pb-0">
                                 <div class="mb-3 flex items-center gap-2">
-                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center text-white rounded-full overflow-hidden"
-                                        :style="{ background: getSimplePackageIconBackground(pkg) }">
-                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="processSvgIcon(pkg.icon)"
-                                        class="flex items-center justify-center w-5 h-5 [&>svg]:w-5 [&>svg]:h-5 [&>svg]:block [&>svg]:m-auto"></span>
+                                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full overflow-hidden">
+                                    <span v-if="isValidSvgIcon(pkg.icon)" v-html="preparePackageSvgIcon(pkg.icon)"
+                                        class="flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:block [&>svg]:m-auto"></span>
                                     <span v-else class="text-sm font-semibold flex items-center justify-center">{{
                                         pkg.title.charAt(0).toUpperCase() }}</span>
                                 </div>
@@ -184,7 +180,7 @@
                             >
                                 <div
                                     v-show="expandedCards[pkg.id] || !isMobile"
-                                    class="px-4 pb-6 overflow-hidden"
+                                    class="px-3 md:px-4 pb-6 overflow-hidden"
                                 >
                             <!-- Description -->
                             <p v-if="pkg.short_description" class="mb-3 text-small text-gray-normal dark:text-gray-400">
@@ -866,51 +862,19 @@ const isValidSvgIcon = (icon: string | undefined | null): boolean => {
     return trimmedIcon.includes('<svg') || trimmedIcon.includes('<SVG')
 }
 
-// Process SVG icon to ensure it displays in white and has proper dimensions
-const processSvgIcon = (icon: string | undefined | null): string => {
+/**
+ * Admin package SVG: render markup as stored (fills, strokes, embedded backgrounds).
+ * Only ensure the SVG scales inside the chip when width/height is missing.
+ */
+const preparePackageSvgIcon = (icon: string | undefined | null): string => {
     if (!icon || !isValidSvgIcon(icon)) {
         return ''
     }
-    // Replace fill attributes with white
-    let processedIcon = icon
-        .replace(/fill="[^"]*"/gi, 'fill="white"')
-        .replace(/fill='[^']*'/gi, "fill='white'")
-        .replace(/fill:\s*[^;]*/gi, 'fill: white')
-
-    // If no fill attribute exists, add it to path and other elements
-    if (!processedIcon.includes('fill=') && !processedIcon.includes('fill:')) {
-        processedIcon = processedIcon.replace(/<path/gi, '<path fill="white"')
-        processedIcon = processedIcon.replace(/<circle/gi, '<circle fill="white"')
-        processedIcon = processedIcon.replace(/<rect/gi, '<rect fill="white"')
-        processedIcon = processedIcon.replace(/<polygon/gi, '<polygon fill="white"')
+    let s = icon.trim()
+    if (!s.includes('width=') && !s.includes('width:')) {
+        s = s.replace(/<svg/gi, '<svg width="100%" height="100%"')
     }
-
-    // Ensure stroke is white if it exists
-    processedIcon = processedIcon.replace(/stroke="[^"]*"/gi, 'stroke="white"')
-        .replace(/stroke='[^']*'/gi, "stroke='white'")
-        .replace(/stroke:\s*[^;]*/gi, 'stroke: white')
-
-    // Ensure SVG has width and height for proper display
-    if (!processedIcon.includes('width=') && !processedIcon.includes('width:')) {
-        processedIcon = processedIcon.replace(/<svg/gi, '<svg width="100%" height="100%"')
-    }
-
-    // Ensure SVG has display block style
-    if (!processedIcon.includes('style=')) {
-        processedIcon = processedIcon.replace(/<svg/gi, '<svg style="display: block; width: 100%; height: 100%;"')
-    } else {
-        processedIcon = processedIcon.replace(/style="([^"]*)"/gi, (match, styles) => {
-            if (!styles.includes('display')) {
-                return `style="${styles}; display: block; width: 100%; height: 100%;"`
-            }
-            if (!styles.includes('width')) {
-                return `style="${styles}; width: 100%; height: 100%;"`
-            }
-            return match
-        })
-    }
-
-    return processedIcon
+    return s
 }
 
 const getPackageButtonStyle = (pkg: Package) => {
@@ -937,20 +901,6 @@ const getSimplePackageGradient = (pkg: Package) => {
         }
     }
     return '#e5e7eb';
-}
-
-// Generate gradient background for icon
-const getSimplePackageIconBackground = (pkg: Package | SimplePackage) => {
-    const ribbonColor = pkg?.ribbon_color;
-    if (ribbonColor && typeof ribbonColor === 'string' && ribbonColor.trim() !== '') {
-        try {
-            const darkenedColor = darkenColor(ribbonColor);
-            return `linear-gradient(135deg, ${ribbonColor} 100%, ${darkenedColor} 1%)`;
-        } catch (e) {
-            console.warn('Error processing ribbon_color for icon background:', e, pkg);
-        }
-    }
-    return '#9ca3af';
 }
 
 const formatPackageTitle = (title: string) => {

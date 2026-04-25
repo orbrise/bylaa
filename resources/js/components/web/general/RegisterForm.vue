@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { asset } from '@/lib/utils';
 import { useRoute } from '@/composables/useRoute';
 
@@ -19,6 +20,8 @@ const emit = defineEmits<{
     close: [];
     'google-login': [];
     'switch-to-login': [];
+    /** Fired before full-page Google redirect so the auth modal can close. */
+    'oauth-redirect': [];
 }>();
 
 const handleRegister = () => {
@@ -35,6 +38,7 @@ const handleRegister = () => {
 };
 
 const handleGoogleLogin = () => {
+    emit('oauth-redirect');
     window.location.href = route('auth.google');
 };
 </script>
@@ -63,7 +67,7 @@ const handleGoogleLogin = () => {
         <!-- Name Input Field -->
         <div class="mb-2 relative w-80 md:w-90 mx-auto">
             <input id="register-name" v-model="form.name" type="text"
-                class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-8  leading-tight border-b-2  border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.name }" placeholder=" " />
             <label for="register-name"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm"
@@ -78,7 +82,7 @@ const handleGoogleLogin = () => {
         <!-- Email Input Field -->
         <div class="pt-3 pb-3 relative w-80 md:w-90 mx-auto">
             <input id="register-email" v-model="form.email" type="email"
-                class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-0 pt-5 pb-0 leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.email }" placeholder=" " />
             <label for="register-email"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm"
@@ -93,7 +97,7 @@ const handleGoogleLogin = () => {
         <!-- Password Input Field -->
         <div class="pb-3 relative w-80 md:w-90 mx-auto">
             <input id="register-password" v-model="form.password" :type="showPassword ? 'text' : 'password'"
-                class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left  pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 :class="{ 'border-red-500 focus:border-red-500': form.errors.password }" placeholder=" " />
             <label for="register-password"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm"
@@ -122,7 +126,7 @@ const handleGoogleLogin = () => {
         <div class="mb-6 relative w-80 md:w-90 mx-auto">
             <input id="register-password-confirmation" v-model="form.password_confirmation"
                 :type="showPasswordConfirmation ? 'text' : 'password'"
-                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1.5 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
+                class="block w-full text-left pl-0 pr-12 pt-8 pb-0 leading-tight border-b-2 border-gray-lightest indent-1 focus:border-blue-500 outline-none transition-colors bg-transparent peer text-black-light appearance-none"
                 placeholder=" " />
             <label for="register-password-confirmation"
                 class="absolute left-0 top-0 text-small text-grey-lighter transition-all duration-200 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-base  peer-focus:top-2 peer-focus:text-sm ">
@@ -147,9 +151,9 @@ const handleGoogleLogin = () => {
 
         <!-- Register Button -->
         <button @click="handleRegister" :disabled="form.processing"
-            class=" w-64 md:w-90 mx-auto  flex items-center justify-center  text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
-            <span v-if="form.processing">Registering...</span>
-            <span v-else>Register now</span>
+            class="w-64 md:w-90 mx-auto flex items-center justify-center gap-2 text-normal bgc-aed-btn text-white py-2 rounded-sm font-medium hover:bgc-aed-btn transition-colors mb-6 disabled:opacity-50 disabled:cursor-not-allowed">
+            <ButtonLoader v-if="form.processing" class="shrink-0" />
+            <span>{{ form.processing ? 'Registering...' : 'Register now' }}</span>
         </button>
 
         <!-- Login Link -->

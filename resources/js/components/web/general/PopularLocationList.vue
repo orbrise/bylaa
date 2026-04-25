@@ -65,7 +65,7 @@ const groupedLocations = computed(() =>
             </div>
 
             <!-- Alphabet Groups (all cities) -->
-            <div class=" border border-gray-normal px-2 pt-8 pb-8 space-y-7     ">
+            <div class=" border border-gray-normal px-2 pt-8 pb-8 space-y-7  mb-4 md:mb-0    ">
                 <div v-for="group in groupedLocations" :key="group.letter" class="">
                     <!-- Row 1: Locations -->
                     <div class="flex flex-wrap gap-3">

@@ -150,7 +150,7 @@ class MediaSettingsHelper
             'profiles' => 'image_allowed_mimes_profiles',
             'categories' => 'image_allowed_mimes_categories',
         ];
-        $fallback = 'jpeg,jpg,png,gif,webp';
+        $fallback = 'jpeg,jpg,png,gif,webp,svg,heic,heif';
         $key = $keys[$type] ?? $keys['general'];
         $raw = SettingsHelper::get($key);
         if ($type !== 'general' && ($raw === null || trim((string) $raw) === '')) {

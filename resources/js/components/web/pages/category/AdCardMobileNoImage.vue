@@ -130,7 +130,7 @@ const isVerified = computed(() => {
 
 <template>
     <Link v-if="props.ad" :href="route('ad.details', { slug: props.ad.slug || String(props.ad.id) })"
-        class="md:hidden bg-white rounded-xl px-2 pt-3 border border-gray-normal overflow-hidden mb-4 block">
+        class="md:hidden bg-white rounded-xl px-2 pt-3 border border-gray-darker overflow-hidden mb-4 block">
 
         <!-- Main Section: Category Icon + All Content -->
         <div class="flex items-start gap-3 ">
@@ -251,8 +251,8 @@ const isVerified = computed(() => {
                     <div class="shrink-0 w-[19px] h-[19px] [&>svg]:w-full [&>svg]:h-full [&>svg]:text-[#445F77]" v-html="getAttributeIconSvg(attr.key, attr.attrData)" />
                     <!-- Label + Value from DB -->
                     <div class="flex flex-col min-w-0">
-                        <span class="text-xxsmall text-pcity">{{ attr.label }}</span>
-                        <span class="text-xsmall text-black-light">
+                        <span class="text-xxsmall text-icity">{{ attr.label }}</span>
+                        <span class="text-xsmall text-pcity">
                             {{ formatAttributeValue(attr.value, attr.type) }}
                         </span>
                     </div>
@@ -335,7 +335,7 @@ const isVerified = computed(() => {
             <!-- Share Button -->
             <button
                 @click.stop
-                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-normal rounded-md transition-colors"
+                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-darker rounded-md transition-colors"
             >
                 <svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -348,7 +348,7 @@ const isVerified = computed(() => {
             <!-- View Details Button -->
             <button
                 @click.stop
-                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-normal rounded-md transition-colors"
+                class="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 border border-gray-darker rounded-md transition-colors"
             >
                 <svg width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M0.750183 5.41667C3.55018 -0.805555 11.9502 -0.805555 14.7502 5.41667" stroke="#737373"

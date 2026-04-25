@@ -42,6 +42,7 @@ const isLoading = ref(false);
 const searchInputRef = ref<HTMLInputElement | null>(null);
 const searchWrapRef = ref<HTMLDivElement | null>(null);
 const searchFormRef = ref<HTMLFormElement | null>(null);
+const resultsDropdownRef = ref<HTMLElement | null>(null);
 const dropdownPosition = ref({ top: 0, left: 0, width: 0 });
 const locationTriggerRef = ref<HTMLDivElement | null>(null);
 const mobileLocationTriggerRef = ref<HTMLButtonElement | null>(null);
@@ -443,6 +444,7 @@ onMounted(() => {
     });
     window.addEventListener('scroll', onScrollOrResize, true);
     window.addEventListener('resize', onScrollOrResize);
+    document.addEventListener('mousedown', handleDocumentMousedown);
 });
 
 watch(isLocationPanelOpen, (open) => {
@@ -461,10 +463,20 @@ onUnmounted(() => {
     autocompleteInstance = null;
     window.removeEventListener('scroll', onScrollOrResize, true);
     window.removeEventListener('resize', onScrollOrResize);
+    document.removeEventListener('mousedown', handleDocumentMousedown);
 });
 
 function closeResults() {
     showResults.value = false;
+}
+
+function handleDocumentMousedown(e: MouseEvent) {
+    if (!showResults.value) return;
+    const target = e.target as Node;
+    if (searchFormRef.value?.contains(target)) return;
+    if (resultsDropdownRef.value?.contains(target)) return;
+    if (target instanceof Element && target.closest('.pac-container')) return;
+    closeResults();
 }
 
 function onSearchFocus() {
@@ -538,13 +550,15 @@ function updateLocationPanelPosition() {
         }
     });
 }
+const getMobileThumbImage = (ad: SearchAd): string => {
+    if (ad.image_url) return ad.image_url;
+    return asset('assets/images/no-image-available.jpg');
+};
 
 </script>
 
 <template>
     <div class=" w-full   flex justify-center relative">
-        <!-- Click-outside overlay to close results (behind form) -->
-        <div v-if="showResults" class="fixed inset-0 z-[100]" aria-hidden="true" @click="closeResults" />
         <!-- Click-outside overlay to close location panel -->
         <div v-if="isLocationPanelOpen" class="fixed inset-0 z-[99998]" aria-hidden="true" @click="isLocationPanelOpen = false" />
         <form ref="searchFormRef" @submit.prevent="handleSearchSubmit"
@@ -560,7 +574,9 @@ function updateLocationPanelPosition() {
             <!-- Results dropdown: teleport to body so it is not clipped by header overflow -->
             <Teleport to="body">
                 <Transition name="dropdown">
-                    <div v-show="showResults"
+                    <div
+                        ref="resultsDropdownRef"
+                        v-show="showResults"
                         class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh]  overflow-y-auto mt-1.5 "
                         :style="{
                             top: dropdownPosition.top + 'px',
@@ -573,14 +589,12 @@ function updateLocationPanelPosition() {
                                 class="w-full flex items-center gap-3 p-3 text-left hover:bg-gray-50 border-b border-gray-100 last:border-0 transition-colors"
                                 @click="onResultClick(ad)">
                                 <img
-                                    v-if="ad.image_url"
-                                    :src="ad.image_url"
+                                    v-if="getMobileThumbImage(ad)"
+                                    :src="getMobileThumbImage(ad)"
                                     :alt="ad.title"
-                                    class="w-12 h-12 object-cover rounded flex-shrink-0"
+                                    class="h-14 w-16  rounded flex-shrink-0"
                                     loading="lazy"
                                     fetchpriority="low"
-                                    width="48"
-                                    height="48"
                                 />
                                 <div v-else
                                     class="w-12 h-12 rounded bg-gray-200 flex items-center justify-center flex-shrink-0 text-gray-400 text-xsmall">

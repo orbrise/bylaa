@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import Swal from 'sweetalert2';
 import draggable from 'vuedraggable';
+import heic2any from 'heic2any';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
 import PageLoader from '@/components/web/general/PageLoader.vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
@@ -49,8 +50,21 @@ const emit = defineEmits<{
 const fileInput = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);
 const adLimits = computed(() => {
-    const mediaLimits = ((page.props as any)?.mediaLimits ?? {}) as Record<string, { max_size_mb?: number; max_width?: number; max_height?: number }>;
+    const mediaLimits = ((page.props as any)?.mediaLimits ?? {}) as Record<string, { max_size_mb?: number; max_width?: number; max_height?: number; allowed_mimes?: string[] }>;
     return mediaLimits.ads ?? mediaLimits.general ?? {};
+});
+const adAllowedExtensions = computed(() => {
+    return (adLimits.value.allowed_mimes ?? [])
+        .map((x) => String(x).toLowerCase().replace(/^\./, ''))
+        .filter(Boolean);
+});
+const adInputAccept = computed(() => {
+    const accepts = new Set<string>();
+    for (const ext of adAllowedExtensions.value) {
+        accepts.add(`.${ext}`);
+    }
+
+    return [...accepts].join(',');
 });
 
 // Watch for changes from parent
@@ -63,6 +77,39 @@ const internalImages = computed({
 
 const triggerUpload = () => {
     fileInput.value?.click();
+};
+
+const getFileExtension = (filename: string): string => {
+    if (!filename.includes('.')) {
+        return '';
+    }
+
+    return filename.slice(filename.lastIndexOf('.') + 1).toLowerCase();
+};
+
+const shouldConvertHeic = (file: File): boolean => {
+    const extension = getFileExtension(file.name);
+    return extension === 'heic' || extension === 'heif';
+};
+
+const maybeConvertHeicToJpeg = async (file: File): Promise<File> => {
+    if (!shouldConvertHeic(file)) {
+        return file;
+    }
+
+    const converted = await heic2any({
+        blob: file,
+        toType: 'image/jpeg',
+        quality: 0.9,
+    });
+    const convertedBlob = Array.isArray(converted) ? converted[0] : converted;
+    const baseName = file.name.replace(/\.[^/.]+$/, '');
+    const safeBaseName = baseName.trim() !== '' ? baseName : `image-${Date.now()}`;
+
+    return new File([convertedBlob], `${safeBaseName}.jpg`, {
+        type: 'image/jpeg',
+        lastModified: Date.now(),
+    });
 };
 
 const handleFileChange = async (event: Event) => {
@@ -97,37 +144,58 @@ const handleFileChange = async (event: Event) => {
         return;
     }
 
-    const allowedExtensions = ['.jpeg', '.jpg', '.png', '.webp', '.gif'];
-    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    const allowedExtensions = adAllowedExtensions.value;
+    if (allowedExtensions.length === 0) {
+        target.value = '';
+        Swal.fire({
+            title: 'Upload settings missing',
+            text: 'Allowed file types are not configured in admin image settings.',
+            icon: 'warning',
+        });
+        return;
+    }
     const maxFileSizeMb = Number(adLimits.value.max_size_mb || 10);
     const maxFileSize = maxFileSizeMb * 1024 * 1024;
 
     const validFiles: File[] = [];
     const fileChecks = await Promise.all(files.map(async (file) => {
-        const fileName = file.name.toLowerCase();
-        const fileExtension = fileName.substring(fileName.lastIndexOf('.'));
-        const isValidExtension = allowedExtensions.includes(fileExtension);
-        const isValidMimeType = allowedMimeTypes.includes(file.type);
-        const isValidSize = file.size <= maxFileSize;
-        const isValid = (isValidExtension || isValidMimeType) && isValidSize;
-        if (isValid) {
-            validFiles.push(file);
+        let fileToValidate = file;
+        let conversionError: string | null = null;
+        if (shouldConvertHeic(file)) {
+            try {
+                fileToValidate = await maybeConvertHeicToJpeg(file);
+            } catch (error) {
+                console.error('HEIC conversion failed', error);
+                conversionError = 'could not process iPhone image';
+            }
         }
-        return { file, isValidExtension, isValidMimeType, isValidSize };
+
+        const fileName = fileToValidate.name.toLowerCase();
+        const fileExtension = fileName.includes('.') ? fileName.substring(fileName.lastIndexOf('.') + 1) : '';
+        const isValidExtension = fileExtension !== '' && allowedExtensions.includes(fileExtension);
+        const isValidSize = fileToValidate.size <= maxFileSize;
+        const isValid = !conversionError && isValidExtension && isValidSize;
+        if (isValid) {
+            validFiles.push(fileToValidate);
+        }
+        return { file, isValidExtension, isValidSize, conversionError };
     }));
 
     if (validFiles.length < files.length) {
         const reasons: string[] = [];
-        fileChecks.forEach(({ file, isValidExtension, isValidMimeType, isValidSize }) => {
-            if (!isValidExtension && !isValidMimeType) {
+        fileChecks.forEach(({ file, isValidExtension, isValidSize, conversionError }) => {
+            if (conversionError) {
+                reasons.push(`${file.name} (${conversionError})`);
+            } else if (!isValidExtension) {
                 reasons.push(`${file.name} (invalid format)`);
             } else if (!isValidSize) {
                 reasons.push(`${file.name} (file too large, max ${maxFileSizeMb}MB)`);
             }
         });
+        const allowedListText = allowedExtensions.map((ext) => ext.toUpperCase()).join(', ');
         Swal.fire({
             title: 'Some files removed',
-            text: `${reasons.join('\n')}\n\nOnly JPEG, JPG, PNG, WebP, and GIF images up to ${maxFileSizeMb}MB are allowed.`,
+            text: `${reasons.join('\n')}\n\nAllowed formats: ${allowedListText}. Max size: ${maxFileSizeMb}MB.`,
             icon: 'warning',
         });
     }
@@ -142,6 +210,14 @@ const handleFileChange = async (event: Event) => {
 
 const handleRemove = (index: number) => {
     emit('remove', index);
+};
+
+const getImageSrc = (image: UploadedImage): string => {
+    if (image.path) {
+        return `/storage/${String(image.path).replace(/^\/+/, '')}`;
+    }
+
+    return image.url || '';
 };
 
 const handleImageError = (event: Event, index: number) => {
@@ -178,7 +254,7 @@ const imageScore = computed(() => {
         <!-- Header -->
         <div class=" md:flex items-center justify-between">
             <div class="flex items-center gap-1">
-                <div class="rounded-full bg-blue-100 ">
+                <div class="rounded-full ">
                     <svg v-if="!isMobile" width="30" height="33" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="0.570312" width="35" height="35" rx="17.5" transform="rotate(0.934762 0.570312 0)"
                             fill="#237CCA" />
@@ -198,7 +274,7 @@ const imageScore = computed(() => {
         <div class="relative space-y-4 md:border border-dashed border-gray-normal p-1 md:p-2">
             <!-- Hidden Input -->
             <input ref="fileInput" type="file" multiple
-                accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,.jpeg,.jpg,.png,.webp,.gif" @change="handleFileChange"
+                :accept="adInputAccept" @change="handleFileChange"
                 class="hidden  "/>
 
             <div
@@ -222,14 +298,14 @@ const imageScore = computed(() => {
                     ghost-class="opacity-50"
                 >
                     <template #item="{ element: image, index }">
-                        <div class="relative aspect-square bg-gray-100 md:p-2 rounded-sm group cursor-move select-none"
+                        <div class="relative aspect-square bg-gray-100  rounded-sm group cursor-move select-none"
                             title="Drag to reorder">
                             <!-- Main Image Badge -->
                             <div v-if="index === 0" class="absolute left-2 top-2 bg-blue-500 text-white text-xs px-2 py-1 rounded z-10">
                                 Main Image
                             </div>
 
-                            <img :src="image.url" :alt="image.name || `Image ${index + 1}`"
+                            <img :src="getImageSrc(image)" :alt="image.name || `Image ${index + 1}`"
                                 class="h-full w-full rounded-sm  bg-gray-100 pointer-events-none"
                                 @error="handleImageError($event, index)" />
 
@@ -256,7 +332,7 @@ const imageScore = computed(() => {
                     </svg>
 
                     <div class="absolute -bottom-4 -right-4 md:-bottom-1 md:-right-1 rounded-full md:bg-green-500 text-white p-0.5">
-                        <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="#B2C0CE"  viewBox="0 0 24 24">
+                        <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="white"  viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
                                 d="M12 4v16m8-8H4" />
                         </svg>
@@ -278,7 +354,7 @@ const imageScore = computed(() => {
                         </svg>
 
                         <div class="absolute -bottom-4 -right-4 md:-bottom-1 md:-right-1 rounded-full  md:bg-green-500 text-white p-0.5">
-                            <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="#B2C0CE"  viewBox="0 0 24 24">
+                            <svg class="h-6 w-6  md:h-3 md:w-3" fill="none" stroke="white"  viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
                                     d="M12 4v16m8-8H4" />
                             </svg>

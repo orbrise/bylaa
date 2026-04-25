@@ -315,8 +315,8 @@ class AdController extends Controller
     {
         $request->validate([
             'images.*' => [
-                'image',
-                'mimes:jpeg,png,jpg,gif,webp',
+                'file',
+                'mimes:'.MediaSettingsHelper::getAllowedMimesRule('ads'),
                 'max:' . MediaSettingsHelper::getMaxSizeKb('ads'),
             ],
         ]);

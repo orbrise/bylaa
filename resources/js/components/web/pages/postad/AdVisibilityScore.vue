@@ -41,8 +41,9 @@ const scoreLevel = computed(() => {
 
 <template>
     <div v-if="!isMobile" class="mt-5 flex justify-center   ">
-        <div class="w-full max-w-md rounded-sm bg-white p-6"
-            style="box-shadow: 0 0px 1px 2.5px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.04);">
+        <div
+            class="w-full max-w-md rounded-md bg-white p-6 shadow-[0_0_8.7px_rgba(68,95,119,0.3)]"
+        >
             <div class="flex flex-col items-center">
                 <!-- Gauge Title -->
                 <div class="relative mb-4 flex items-center gap-1">
@@ -52,7 +53,7 @@ const scoreLevel = computed(() => {
                     <h3 class="text-large  font-medium    text-black-dark">Ad visibility score</h3>
                     <div class="absolute -right-1 -top-4">
                         <span
-                            class="rounded-full bgc-dark-red px-2 py-0.5 text-[8px] uppercase font-black text-white">New</span>
+                            class="rounded-full bgc-dark-red px-2 py-0.5 text-[10px] text-white">New</span>
                     </div>
                 </div>
 

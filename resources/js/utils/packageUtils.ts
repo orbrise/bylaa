@@ -27,6 +27,20 @@ export function isValidSvgIcon(icon: string | undefined | null): boolean {
 }
 
 /**
+ * Admin package SVG: render markup as stored; only ensure scaling when width/height is missing.
+ */
+export function preparePackageSvgIcon(icon: string | undefined | null): string {
+    if (!icon || !isValidSvgIcon(icon)) {
+        return ''
+    }
+    let s = icon.trim()
+    if (!s.includes('width=') && !s.includes('width:')) {
+        s = s.replace(/<svg/gi, '<svg width="100%" height="100%"')
+    }
+    return s
+}
+
+/**
  * Process SVG icon with a custom color (for outlined badges).
  */
 export function processSvgIconWithColor(icon: string | undefined | null, color: string): string {

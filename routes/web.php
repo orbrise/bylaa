@@ -17,6 +17,7 @@ use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\SearchAlertController;
 use App\Http\Controllers\Web\WebController;
 use App\Http\Controllers\Web\WishlistController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Dev/MCP: browser log shim — avoids 404 HTML responses that Inertia surfaces as overlays.
@@ -69,6 +70,17 @@ Route::get('/rebuild-public-cache', function (RebuildPublicWebCache $cacheComman
 // Google OAuth (login / register)
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+
+/** Request a passwordless login link (email implementation TODO). */
+Route::post('/auth/magic-link', function (Request $request) {
+    $request->validate([
+        'email' => ['required', 'string', 'max:255'],
+    ]);
+
+    return response()->json([
+        'message' => 'If an account exists for this email, we will send a login link shortly.',
+    ]);
+})->name('auth.magic-link');
 
 Route::get('/category/{slug}', [CategoryController::class, 'index'])->name('category');
 Route::get('/ads', fn () => app(AdListingController::class)->index(null))->name('categoryListing');

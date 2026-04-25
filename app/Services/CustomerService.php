@@ -106,11 +106,12 @@ class CustomerService
         $oldProfileImage = $user->profile_image;
         $originalBytes = (int) ($file->getSize() ?: 0);
         
-        // Validate file type (include image/jpg - some browsers send this)
-        $allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-        $mime = $file->getMimeType();
-        if (!in_array($mime, $allowedMimes)) {
-            throw new \Exception('Invalid file type. Only JPG, PNG, WebP, and GIF are allowed.');
+        // Validate against admin-configured extensions with MIME fallback support (HEIC/HEIF included).
+        $allowedExtensions = MediaSettingsHelper::getAllowedMimesList('profiles');
+        $mime = strtolower((string) $file->getMimeType());
+        $originalExtension = strtolower((string) $file->getClientOriginalExtension());
+        if (! $this->isAllowedImageUpload($mime, $originalExtension, $allowedExtensions)) {
+            throw new \Exception('Invalid file type. Allowed types are set in admin image settings.');
         }
         
         $maxSizeMb = MediaSettingsHelper::getMaxSizeMb('profiles');
@@ -118,8 +119,9 @@ class CustomerService
             throw new \Exception("File size exceeds maximum allowed size of {$maxSizeMb}MB.");
         }
 
-        // Force profile images to WebP for stronger compression.
-        $ext = 'webp';
+        // Store with source extension first, then try to convert to WebP during processing.
+        // This avoids broken files when WebP conversion is unavailable for HEIC/HEIF.
+        $ext = $originalExtension !== '' ? $originalExtension : 'jpg';
         $filename = 'profile_' . $user->id . '_' . Str::uuid()->toString() . '.' . $ext;
         
         $targetBytes = MediaSettingsHelper::getTargetMaxBytes('profiles') ?? (500 * 1024);
@@ -192,6 +194,41 @@ class CustomerService
             'final_kb' => (int) ceil($finalSizeBytes / 1024),
             'target_kb' => (int) ceil($targetBytes / 1024),
         ];
+    }
+
+    /**
+     * @param  list<string>  $allowedExtensions
+     */
+    private function isAllowedImageUpload(string $mime, string $extension, array $allowedExtensions): bool
+    {
+        if ($extension !== '' && in_array($extension, $allowedExtensions, true)) {
+            return true;
+        }
+
+        foreach ($allowedExtensions as $allowedExtension) {
+            if (in_array($mime, $this->mimeTypesForExtension($allowedExtension), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function mimeTypesForExtension(string $extension): array
+    {
+        return match (strtolower($extension)) {
+            'jpeg', 'jpg' => ['image/jpeg', 'image/jpg', 'image/pjpeg'],
+            'png' => ['image/png', 'image/x-png'],
+            'gif' => ['image/gif'],
+            'webp' => ['image/webp'],
+            'svg' => ['image/svg+xml'],
+            'heic' => ['image/heic', 'image/heic-sequence'],
+            'heif' => ['image/heif', 'image/heif-sequence'],
+            default => [],
+        };
     }
     
     /**

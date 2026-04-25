@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { asset } from '@/lib/utils';
 import type { BlogMenuItemLink } from '@/types';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, usePage, router } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { useLoginModal } from '@/composables/useLoginModal';
@@ -36,6 +36,11 @@ const page = usePage();
 const isLoggedIn = computed(() => !!page.props.auth?.user);
 const user = computed(() => page.props.auth?.user);
 const userName = computed(() => user.value?.name || '');
+const userNameHeaderDisplay = computed(() => {
+    const name = userName.value;
+    if (name.length <= 10) return name;
+    return `${name.slice(0, 10)}…`;
+});
 const userAvatarInitial = computed(() => {
     const name = userName.value;
     return name ? name.charAt(0).toUpperCase() : '';
@@ -157,16 +162,36 @@ const handleScroll = () => {
 };
 
 
+let removeAuthModalOnNavigate: (() => void) | undefined;
+
 onMounted(() => {
     document.addEventListener('click', handleClickOutside);
     if (props.showNavbar || props.showSearch) {
         window.addEventListener('scroll', handleScroll, { passive: true });
     }
+
+    removeAuthModalOnNavigate = router.on('start', (event: CustomEvent<{ visit: {
+        prefetch?: boolean;
+        method?: string;
+        url: URL;
+    } }>) => {
+        const visit = event.detail.visit;
+        if (visit.prefetch) return;
+        const method = (visit.method ?? 'get').toLowerCase();
+        if (method !== 'get') return;
+
+        const path = visit.url?.pathname ?? '';
+        if (path === '/login' || path === '/register') {
+            closeLoginModal();
+            isRegisterModalOpen.value = false;
+        }
+    });
 });
 
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
     window.removeEventListener('scroll', handleScroll);
+    removeAuthModalOnNavigate?.();
 });
 
 const selectCountry = (country: string) => {
@@ -225,7 +250,7 @@ const selectCountry = (country: string) => {
                 </div>
                 <div class="flex shrink-0 items-center justify-end gap-5 justify-self-end">
                     <!-- Right Side Actions -->
-                    <div v-if="!props.showBlogMenu" class="flex items-center ">
+                    <div v-if="!props.showBlogMenu" class="flex items-center gap-1 ">
                         <CartIconLink size="md" />
                         <NotificationBellLink size="md" />
                     </div>
@@ -234,7 +259,10 @@ const selectCountry = (country: string) => {
                         <div v-if="isLoggedIn && !props.showBlogMenu " class="relative" ref="userMenuRef">
                             <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
                                 class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium  px-2 py-1.5">
-                                <span class=" text-small  hidden  text-black-dark md:block">{{ userName }}</span>
+                                <span
+                                    class="text-small hidden text-black-dark md:block"
+                                    :title="userName"
+                                >{{ userNameHeaderDisplay }}</span>
                                 <svg class="h-3.5 w-3.5 text-gray-700 transition-transform"
                                     :class="{ 'rotate-180': isUserMenuOpen }" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
@@ -273,7 +301,7 @@ const selectCountry = (country: string) => {
                         </div>
 
                         <Link :href="route('post')"
-                            class="group text-small     bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-2 py-1.5 text-white transition-colors rounded-sm ">
+                            class="group text-small     bgc-header-btn hover:bgc-header-btn  flex items-center space-x-2 px-3.5 py-1.5 text-white transition-colors rounded-sm ">
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none">
                                 <defs>
                                     <mask id="plus-mask-header">

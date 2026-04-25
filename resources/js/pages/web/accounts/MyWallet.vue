@@ -306,7 +306,7 @@ const formatDate = (date: string): string => {
                 <div class="container  mx-auto  py-4">
                     <!-- Page Header -->
                     <div
-                        class="mb-6 flex gap-2 md:gap-0 bg-slate-50 py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
+                        class="mb-6 flex gap-2 md:gap-0 bgc-lighter-gray py-2 px-2 rounded-md items-center md:items-center space-y-4 md:space-y-0 md:space-x-2">
                         <div v-if="!isMobile" class="bgc-blue p-1.5 rounded-full shrink-0">
                             <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -345,13 +345,13 @@ const formatDate = (date: string): string => {
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-5 border-b border-gray-200 overflow-x-auto">
+                    <div class="mb-5 border-b border-graylightest overflow-x-auto">
                         <nav class="flex space-x-8 min-w-max">
                             <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id" :class="[
                                 'pb-2  text-nsmall xxl:text-normal transition-colors border-b-2 outline-none',
                                 activeTab === tab.id
                                     ? 'border-orange text-orange'
-                                    : 'border-transparent text-black-light hover:text-gray-600 ',
+                                    : 'border-transparent text-black-light ',
                             ]">
                                 {{ tab.label }}
                             </button>
@@ -412,8 +412,8 @@ const formatDate = (date: string): string => {
                                 <!-- Upgrade your ads -->
                                 <div class=" rounded-md px-6 py-8 bgc-gray-light">
                                     <div class="flex items-center space-x-2 mb-8">
-                                        <div class="bgc-blue p-1.5 rounded-full flex-shrink-0">
-                                            <svg width="17" height="17" viewBox="0 0 17 17" fill="none"
+                                        <div class="bgc-blue p-2 rounded-full flex-shrink-0">
+                                            <svg width="15" height="15" viewBox="0 0 17 17" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path
                                                     d="M8.48625 5.0931C7.55276 5.0931 6.75364 5.42557 6.08888 6.0905C5.42413 6.75544 5.09175 7.55477 5.09175 8.48851C5.09175 9.12514 5.25101 9.71227 5.56952 10.2499C5.88804 10.7875 6.32989 11.2048 6.89507 11.5019C7.12137 11.6151 7.28063 11.7812 7.37285 12.0002C7.46507 12.2192 7.46139 12.4422 7.36182 12.6691C7.26281 12.8672 7.1143 13.0157 6.91629 13.1147C6.71828 13.2138 6.52027 13.2138 6.32225 13.1147C5.4312 12.6903 4.72062 12.0608 4.19051 11.226C3.6604 10.3913 3.39506 9.47883 3.3945 8.48851C3.3945 7.07375 3.88953 5.87122 4.87959 4.88089C5.86965 3.89057 7.07187 3.3954 8.48625 3.3954C9.49045 3.3954 10.4135 3.66081 11.2553 4.19162C12.0971 4.72244 12.7229 5.44736 13.1325 6.36638C13.2173 6.56444 13.2139 6.76251 13.1223 6.96057C13.0306 7.15864 12.8855 7.30011 12.6869 7.385C12.4606 7.48403 12.2343 7.48403 12.008 7.385C11.7817 7.28597 11.612 7.12327 11.4989 6.89691C11.2018 6.33101 10.7846 5.88904 10.2471 5.57101C9.70968 5.25297 9.12271 5.09367 8.48625 5.0931ZM8.48625 1.6977C6.59098 1.6977 4.98567 2.35556 3.6703 3.67128C2.35493 4.987 1.69725 6.59274 1.69725 8.48851C1.69725 10.2711 2.28421 11.799 3.45815 13.0723C4.63208 14.3456 6.10302 15.0671 7.87099 15.2369C8.11144 15.2652 8.31991 15.3713 8.49643 15.5552C8.67294 15.7391 8.75441 15.9513 8.74083 16.1918C8.72725 16.4323 8.63871 16.6304 8.47521 16.786C8.31171 16.9416 8.1103 17.0124 7.87099 16.9982C6.76778 16.9275 5.73868 16.6516 4.7837 16.1706C3.82871 15.6896 2.99423 15.0634 2.28025 14.2921C1.56628 13.5208 1.0076 12.6366 0.604222 11.6394C0.200842 10.6423 -0.000564561 9.59201 1.18855e-06 8.48851C1.18855e-06 7.31426 0.222907 6.21076 0.668717 5.17799C1.11453 4.14522 1.71903 3.24685 2.48223 2.48289C3.24542 1.71892 4.14355 1.11426 5.17661 0.668894C6.20967 0.223531 7.31288 0.0005659 8.48625 0C10.7068 0 12.6411 0.756892 14.2891 2.27068C15.9372 3.78446 16.8387 5.65193 16.9937 7.87309C17.022 8.09945 16.955 8.29412 16.7926 8.4571C16.6302 8.62008 16.4285 8.70836 16.1875 8.72194C15.9465 8.73552 15.731 8.65771 15.5409 8.48851C15.3508 8.3193 15.241 8.11416 15.2116 7.87309C14.9994 6.17539 14.2606 4.72187 12.995 3.51254C11.7294 2.30321 10.2265 1.69827 8.48625 1.6977ZM14.8934 16.5526L12.0929 13.7726L11.4564 15.7037C11.3857 15.9018 11.2513 15.9974 11.0533 15.9906C10.8553 15.9839 10.721 15.8811 10.6502 15.6825L8.71962 9.25247C8.66304 9.09685 8.6984 8.95537 8.82569 8.82805C8.95299 8.70072 9.09443 8.66535 9.25001 8.72194L15.6783 10.6531C15.8764 10.7238 15.979 10.8582 15.9864 11.0563C15.9937 11.2543 15.8981 11.3887 15.6996 11.4595L13.7689 12.0961L16.5694 14.8973C16.8098 15.1378 16.9301 15.4137 16.9301 15.725C16.9301 16.0362 16.8098 16.3121 16.5694 16.5526C16.3289 16.7931 16.0498 16.9133 15.7318 16.9133C15.4138 16.9133 15.1344 16.7931 14.8934 16.5526Z"
@@ -422,7 +422,7 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-nlarge xxl:text-large font-medium text-gray-light ">Upgrade your ads</h3>
+                                            <h3 class="text-normal xxl:text-nlarge font-medium text-black-light ">Upgrade your ads</h3>
                                             <p class="text-small xxl:text-nsmall text-gray-light">Get up to 10x more views</p>
                                         </div>
                                     </div>
@@ -437,8 +437,8 @@ const formatDate = (date: string): string => {
                                 <!-- Upgrade your account -->
                                 <div class=" rounded-md px-6 py-8 bgc-gray-light">
                                     <div class="flex items-center space-x-2 mb-8">
-                                        <div class="bgc-blue p-1.5 rounded-full flex-shrink-0">
-                                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
+                                        <div class="bgc-blue p-2 rounded-full flex-shrink-0">
+                                            <svg width="15" height="15" viewBox="0 0 18 18" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path
                                                     d="M1 15C1 13.9391 1.42143 12.9217 2.17157 12.1716C2.92172 11.4214 3.93913 11 5 11H13C14.0609 11 15.0783 11.4214 15.8284 12.1716C16.5786 12.9217 17 13.9391 17 15C17 15.5304 16.7893 16.0391 16.4142 16.4142C16.0391 16.7893 15.5304 17 15 17H3C2.46957 17 1.96086 16.7893 1.58579 16.4142C1.21071 16.0391 1 15.5304 1 15Z"
@@ -450,7 +450,7 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-nlarge xxl:text-large font-medium text-gray-light ">Upgrade your account
+                                            <h3 class="text-normal xxl:text-nlarge font-medium text-black-light ">Upgrade your account
                                             </h3>
                                             <p class="text-small xxl:text-nsmall text-gray-light">Discover your account's full potential
                                             </p>
@@ -468,7 +468,7 @@ const formatDate = (date: string): string => {
                                 <div class=" rounded-md px-6 py-8 bgc-gray-light md:col-span-2">
                                     <div class="flex items-center space-x-2 mb-8">
                                         <div class="bgc-blue p-2 rounded-full flex-shrink-0">
-                                            <svg width="17" height="16" viewBox="0 0 17 16" fill="none"
+                                            <svg width="15" height="15" viewBox="0 0 17 16" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path
                                                     d="M1 4.23077H16M6.35714 4.23077V15M6.35714 9.61538H16M2.07143 1H14.9286C14.9286 1 16 1 16 2.07692V13.9231C16 13.9231 16 15 14.9286 15H2.07143C2.07143 15 1 15 1 13.9231V2.07692C1 2.07692 1 1 2.07143 1Z"
@@ -478,7 +478,7 @@ const formatDate = (date: string): string => {
 
                                         </div>
                                         <div class="flex-1">
-                                            <h3 class="text-nlarge xxl:text-large font-medium text-gray-light ">Create a home page
+                                            <h3 class="text-normal xxl:text-nlarge font-medium text-black-light ">Create a home page
                                             </h3>
                                             <p class="text-small xxl:text-nsmall text-gray-light">Boost your business growth</p>
                                         </div>
@@ -585,10 +585,11 @@ const formatDate = (date: string): string => {
 
     <!-- Wallet Modal -->
     <Dialog v-if="!isMobile" v-model:open="showWalletModal">
-        <DialogContent class="w-sm p-0 overflow-hidden bg-white rounded-3xl border-none shadow-2xl">
-            <!-- Custom Close Button -->
-            <button @click="showWalletModal = false"
-                class="absolute top-1 right-2 z-50 p-1 bg-white rounded-full  hover:bg-gray-50 transition-colors group">
+        <DialogContent :show-close-button="false"
+            class="w-md p-0 overflow-hidden bg-white rounded-2xl border-none shadow-xl">
+            <!-- Custom Close Button (default DialogClose removed — its focus ring looked like a black border on Tab) -->
+            <button type="button" @click="showWalletModal = false"
+                class="absolute top-2 right-3 z-50 rounded-full border-0 bg-white p-1 outline-none ring-0 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-0 group">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="12" cy="12" r="11" fill="#FF7D6B" />
                     <path d="M15 9L9 15M9 9L15 15" stroke="white" stroke-width="2" stroke-linecap="round"
@@ -653,10 +654,11 @@ const formatDate = (date: string): string => {
 
     <!-- Upload Money Modal -->
     <Dialog v-model:open="showUploadModal">
-        <DialogContent class="w-sm p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
+        <DialogContent :show-close-button="false"
+            class="w-sm p-0 overflow-hidden bg-white rounded-2xl border-none shadow-2xl">
             <!-- Custom Close Button -->
-            <button @click="closeUploadModal"
-                class="absolute top-2 right-2 z-50 p-1.5 bg-white rounded-full transition-colors">
+            <button type="button" @click="closeUploadModal"
+                class="absolute top-2 right-2 z-50 rounded-full border-0 bg-white p-1.5 outline-none ring-0 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-0">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="12" cy="12" r="11" fill="#FF7D6B" />
                     <path d="M15 9L9 15M9 9L15 15" stroke="white" stroke-width="2" stroke-linecap="round"

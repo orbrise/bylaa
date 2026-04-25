@@ -221,7 +221,7 @@ const onCallClick = () => {
     </h3>
 
     <div
-        class="border-gray-normal rounded-xl border bg-gradient-to-br from-[#EFF9FF] to-[#FFFFFF] p-4"
+        class="border-gray-darker rounded-xl border bg-gradient-to-br from-[#EFF9FF] to-[#FFFFFF] p-4"
     >
         <div class="flex items-center gap-3">
             <!-- Avatar -->
@@ -273,7 +273,7 @@ const onCallClick = () => {
                     Verified Dealer
                 </p>
                 <div
-                    class="text-xsmall mt-1.5 flex items-center gap-4 text-gray-500"
+                    class="text-xsmall mt-1.5 flex items-center gap-4 text-icity"
                 >
                     <span class="flex items-center gap-1">
                         <svg
@@ -287,7 +287,7 @@ const onCallClick = () => {
                         </svg>
                         {{ reviewsDisplay }}
                     </span>
-                    <span class="flex items-center gap-1">
+                    <span class="flex items-center gap-1 text-icity">
                         <svg
                             width="9"
                             height="12"

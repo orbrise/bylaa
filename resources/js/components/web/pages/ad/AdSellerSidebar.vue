@@ -258,7 +258,13 @@ const bottomSectionClass = computed(() => {
                 </span>
             </div>
             <!-- Top gradient -->
-            <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200 rounded-t-xl "></div>
+            <div class="h-24">
+                <img
+                            :src="asset('web/images/profileimage.png')"
+                            alt="Seller Image"
+                            class="w-full h-full object-cover rounded-t-xl"
+                        />
+            </div>
 
             <div class="-mt-12 px-5 pb-6 text-center">
                 <!-- Avatar with online status on the right side of box -->
@@ -410,7 +416,13 @@ const bottomSectionClass = computed(() => {
                 </span>
             </div>
             <!-- Top gradient -->
-            <div class="h-25 bg-linear-to-br from-gray-100 via-gray-50 to-gray-200 rounded-t-xl "></div>
+            <div class="h-24">
+                <img
+                            :src="asset('web/images/profileimage.png')"
+                            alt="Seller Image"
+                            class="w-full h-full object-cover rounded-t-xl"
+                        />
+            </div>
 
             <div class="-mt-12 px-6 pb-3 text-center">
                 <!-- Avatar -->

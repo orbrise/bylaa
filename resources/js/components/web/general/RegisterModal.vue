@@ -99,8 +99,8 @@ const switchToLogin = () => {
                                 </div>
 
                                 <!-- Register Form -->
-                                <RegisterForm @close="handleClose" @google-login="handleGoogleLogin"
-                                    @switch-to-login="switchToLogin" />
+                                <RegisterForm @close="handleClose" @oauth-redirect="handleClose"
+                                    @google-login="handleGoogleLogin" @switch-to-login="switchToLogin" />
                             </div>
                         </div>
                     </Transition>

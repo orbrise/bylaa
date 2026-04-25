@@ -98,32 +98,32 @@ const saveProfileDetails = async () => {
                 <h3 class="text-normal font-medium text-black-light">About</h3>
             </div>
             <div class="flex  md:flex-row lg:flex-row items-center justify-between my-3">
-                <p class="  text-xsmall md:text-small text-black-light">Tell us something about yourself</p>
+                <p class="  text-xsmall md:text-small text-pcity">Tell us something about yourself</p>
                 <span v-if="!isMobile" class="text-xsmall ps-20 mt-2  lg:ps-0 lg:mt-0 text-gray-light">
                     Characters: {{ charCount }}/{{ maxChars }}
                 </span>
             </div>
             <textarea v-model="aboutText" :maxlength="maxChars" rows="3"
-                class="w-full px-2 py-1.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent resize-none"></textarea>
+                class="w-full px-2 py-1.5 border border-graylightest text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent resize-none"></textarea>
             <p class=" text-xxsmall md:text-xsmall text-gray-lighter mt-2">
                 This info is shown on your public profile "About Omerkhalid"
             </p>
         </div>
 
         <!-- Imprint Section -->
-        <div class=" md:border border-gray-normal rounded-md md:px-4 pt-2 md:py-2">
+        <div class=" md:border border-graylightest rounded-md md:px-4 pt-2 md:py-2">
             <h3 class="text-normal font-medium text-black-light mb-3">Imprint</h3>
             <div class="space-y-4">
                 <div class="mb-3">
                     <textarea id="imprintName" v-model="imprintName" type="text" rows="3"
-                        class="w-full px-2 py-1.5 border border-gray-normal text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
+                        class="w-full px-2 py-1.5 border border-graylightest text-small text-black-light rounded-md focus:outline-none focus:ring-1 focus:ring-orange focus:border-transparent" />
                 </div>
                 <p class=" text-xxsmall md:text-xsmall text-gray-lighter">
                     Your imprint information is publicly visible on your profile page<br> What should I take note of
                     as
                     a commercial advertiser?More info
                 </p>
-                <div class="flex justify-between items-center gap-3 border border-gray-normal md:border-none md:bg-gray-50 py-4 px-2 rounded-md">
+                <div class="flex justify-between items-center gap-3 border border-graylightest md:border-none md:bg-gray-50 py-4 px-2 rounded-md">
                     <label for="displayDispute" class=" text-xsmall md:text-small text-gray-normal w-md">
                         Display link to European Online Dispute Resolution platform (ODR) in imprint
                     </label>
@@ -143,7 +143,7 @@ const saveProfileDetails = async () => {
         <!-- Favourites Section -->
         <div class="md:border border-gray-normal rounded-md md:px-4 py-2">
             <h3 class="text-normal font-medium text-black-light mb-3 md:mt-2">Favourites</h3>
-            <div class="flex items-center justify-between py-4 border border-gray-normal md:border-none md:bg-gray-50 px-2 rounded-md">
+            <div class="flex items-center justify-between py-4 border border-graylightest md:border-none md:bg-gray-50 px-2 rounded-md">
                 <p class=" text-xsmall md:text-small text-gray-normal">My favourites ads are visible to other Bylaa users</p>
                 <label class="relative inline-flex cursor-pointer items-center">
                     <input v-model="showFavourites" type="checkbox" class="peer sr-only" />
@@ -160,7 +160,7 @@ const saveProfileDetails = async () => {
         <!-- Single Save Button -->
         <div class="pt-4">
             <button type="button" @click="saveProfileDetails" :disabled="isSaving"
-                class="px-6 py-2 text-gray-normal text-small rounded-lg border border-gray-normal font-medium hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                class="px-6 py-2 text-gray-normal text-small rounded-lg border border-graylightest font-medium hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
                 {{ isSaving ? 'Saving...' : 'Save Changes' }}
             </button>
         </div>

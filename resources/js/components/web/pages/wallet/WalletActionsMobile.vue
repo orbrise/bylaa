@@ -20,7 +20,7 @@ const props = defineProps<Props>();
 <template>
     <div class="space-y-4 pb-14">
         <!-- Upgrade your ads -->
-        <div class="bg-white border border-gray-normal rounded-lg p-2 flex items-center gap-2 ">
+        <div class="bg-white border border-gray-darker rounded-lg p-2 flex items-center gap-2 ">
             <!-- Icon -->
             <div class="bg-[#75C8FF] p-1.5 rounded-lg shrink-0">
                 <svg width="17" height="17" viewBox="0 0 17 17" fill="none"
@@ -34,7 +34,7 @@ const props = defineProps<Props>();
             <!-- Title and Description -->
             <div class="flex-1 min-w-0">
                 <h3 class="text-small font-medium text-black-light ">{{ walletActions[0].title }}</h3>
-                <p class="text-xsmall text-gray-normal">{{ walletActions[0].description }}</p>
+                <p class="text-xsmall text-bgc-lighter">{{ walletActions[0].description }}</p>
             </div>
 
             <!-- Button -->
@@ -45,7 +45,7 @@ const props = defineProps<Props>();
         </div>
 
         <!-- Upgrade your account -->
-        <div class="bg-white border border-gray-normal rounded-lg p-2 flex items-center gap-2 ">
+        <div class="bg-white border border-gray-darker rounded-lg p-2 flex items-center gap-2 ">
             <!-- Icon -->
             <div class="bg-[#75C8FF] p-1.5 rounded-lg shrink-0">
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
@@ -62,7 +62,7 @@ const props = defineProps<Props>();
             <!-- Title and Description -->
             <div class="flex-1 min-w-0">
                 <h3 class="text-small font-medium text-black-light ">{{ walletActions[1].title }}</h3>
-                <p class="text-xsmall text-gray-normal">{{ walletActions[1].description }}</p>
+                <p class="text-xsmall text-bgc-lighter">{{ walletActions[1].description }}</p>
             </div>
 
             <!-- Button -->
@@ -73,7 +73,7 @@ const props = defineProps<Props>();
         </div>
 
         <!-- Create a home page -->
-        <div class="bg-white border border-gray-normal rounded-lg p-2 flex items-center gap-2 ">
+        <div class="bg-white border border-gray-darker rounded-lg p-2 flex items-center gap-2 ">
             <!-- Icon -->
             <div class="bg-[#75C8FF] p-2 rounded-lg shrink-0">
                 <svg width="17" height="16" viewBox="0 0 17 16" fill="none"
@@ -88,7 +88,7 @@ const props = defineProps<Props>();
             <!-- Title and Description -->
             <div class="flex-1 min-w-0">
                 <h3 class="text-small font-medium text-black-light ">{{ walletActions[2].title }}</h3>
-                <p class="text-xsmall text-gray-normal">{{ walletActions[2].description }}</p>
+                <p class="text-xsmall text-bgc-lighter">{{ walletActions[2].description }}</p>
             </div>
 
             <!-- Button -->

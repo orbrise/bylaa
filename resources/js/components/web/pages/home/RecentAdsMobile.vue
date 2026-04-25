@@ -88,7 +88,7 @@ const handleImageError = (e: Event) => {
     }
 };
 
-const getThumbImage = (ad: FormattedAd): string => {
+const getMobileThumbImage = (ad: FormattedAd): string => {
     if (Array.isArray(ad.images) && ad.images.length > 0) {
         const primary = ad.images.find((img) => img.is_primary) || ad.images[0];
         if (primary?.mobile_thumb_image_url) return primary.mobile_thumb_image_url;
@@ -136,7 +136,7 @@ const getThumbImage = (ad: FormattedAd): string => {
                 <!-- Image Section -->
                 <div class="relative w-full shrink-0 h-30 p-1.5 ">
                     <img
-                        :src="getThumbImage(slot.ad)"
+                        :src="getMobileThumbImage(slot.ad)"
                         :alt="slot.ad.title"
                         class="w-full h-full rounded-lg "
                         :loading="slotIdx === 0 ? 'eager' : 'lazy'"
@@ -160,7 +160,7 @@ const getThumbImage = (ad: FormattedAd): string => {
                     </div>
 
                     <!-- Location & Time -->
-                    <div class=" text-xsmall text-gray-500">
+                    <div class=" text-xsmall text-pcity">
                         <div class="flex items-center min-w-0 mb-1">
                             <svg width="9.5" height="9.5" viewBox="0 0 8 8" fill="none"
                                 xmlns="http://www.w3.org/2000/svg">
@@ -171,7 +171,7 @@ const getThumbImage = (ad: FormattedAd): string => {
                                     d="M1.29956 0.100403V1.02325C1.59587 0.755984 1.93495 0.539542 2.30347 0.383606C2.74521 0.196748 3.22031 0.100471 3.69995 0.100403C4.41196 0.100403 5.10793 0.311275 5.69995 0.706848C6.29191 1.10239 6.75364 1.66434 7.02612 2.32208C7.29857 2.97982 7.37004 3.70391 7.2312 4.40216C7.09229 5.10049 6.74932 5.74244 6.24585 6.24591C5.74238 6.74938 5.10043 7.09236 4.4021 7.23126C3.70385 7.3701 2.97976 7.29863 2.32202 7.02618C1.66428 6.7537 1.10233 6.29197 0.706787 5.70001C0.311214 5.108 0.100342 4.41202 0.100342 3.70001V3.6004H0.800537L0.799561 3.70001C0.798031 4.37765 1.03433 5.03457 1.46655 5.55646C1.89892 6.07837 2.50056 6.43283 3.16675 6.55743C3.83296 6.68203 4.52223 6.56947 5.11401 6.23907C5.70564 5.9087 6.1625 5.38119 6.40601 4.74884C6.64952 4.11633 6.66445 3.41813 6.44702 2.77618C6.22959 2.13435 5.79421 1.58851 5.21655 1.23419C4.63879 0.879858 3.95469 0.739507 3.28394 0.836731C2.69044 0.92276 2.14071 1.19091 1.70776 1.6004H2.79956V2.29962H0.600342V0.100403H1.29956Z"
                                     fill="#737373" stroke="#737373" stroke-width="0.2" />
                             </svg>
-                            <span class="text-gray-500 ml-0.5">
+                            <span class="text-pcity ml-0.5">
                                 {{ formatPostedDate(slot.ad) }}
                             </span>
                         </div>
@@ -188,7 +188,7 @@ const getThumbImage = (ad: FormattedAd): string => {
                                     stroke="#737373" stroke-width="0.6" />
                             </svg>
 
-                            <span class="truncate  ">{{ getLocationCity(slot.ad.location) || slot.ad.location || 'Location'
+                            <span class="truncate text-pcity ">{{ getLocationCity(slot.ad.location) || slot.ad.location || 'Location'
                             }}</span>
                         </div>
                     </div>
@@ -233,6 +233,7 @@ const getThumbImage = (ad: FormattedAd): string => {
 
 .recent-ad-col {
     box-sizing: border-box;
+    border: 1px solid #DBE6F0;
     display: flex;
     flex-direction: column;
     min-width: 0;

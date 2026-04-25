@@ -327,7 +327,7 @@ const walletActions = [
 
         <!-- Header Section -->
         <div
-            class="mb-2 flex gap-2 md:gap-0 bg-slate-50 py-4 px-2 items-center rounded-md  space-y-4 md:space-y-0 md:space-x-3">
+            class="mb-2 flex gap-2 md:gap-0 bgc-lighter-gray py-4 px-2 items-center rounded-md  space-y-4 md:space-y-0 md:space-x-3">
             <div v-if="!isMobile" class="bgc-blue p-1.5 rounded-full shrink-0">
                 <svg width="17" height="17" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -358,12 +358,12 @@ const walletActions = [
         </div>
 
         <!-- Navigation Tabs -->
-        <div class="border-b border-gray-200 overflow-x-auto">
+        <div class="border-b border-graylightest overflow-x-auto">
             <nav class="flex gap-5 min-w-max">
                 <button v-for="tab in tabs" :key="tab.id" @click="activeTab = tab.id"
                     class=" py-3   text-small xxl:text-normal border-b-2 transition-colors" :class="activeTab === tab.id
                         ? 'border-orange text-orange'
-                        : 'border-transparent text-gray-light'
+                        : 'border-transparent text-black-light'
                         ">
                     {{ tab.label }}
                 </button>

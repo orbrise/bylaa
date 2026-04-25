@@ -279,9 +279,9 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
 };
 </script>
 
-<template>
+<template><!-- Show images if available -->
     <div class="mx-auto min-w-0 max-w-5xl py-1 lg:px-0 lg:py-2">
-        <div class="grid min-w-0 grid-cols-1 gap-6 pb-10 md:pb-0 lg:grid-cols-12">
+        <div class="grid min-w-0 grid-cols-1 gap-6 pb-6 md:pb-0 lg:grid-cols-12">
             <!-- Left Column - Payment Method & Billing Address (~58%) -->
             <div class="min-w-0 space-y-6 lg:col-span-7">
                 <!--Mobile Billing Address-->
@@ -341,8 +341,8 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                     <div class="md:p-6">
                         <div class=" space-y-4 md:space-y-2">
                             <!-- My Wallet -->
-                            <div class="group rounded-lg border border-gray-normal md:border-none  px-3 transition-all"
-                                :class="selectedMethod === 'wallet' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
+                            <div class="group rounded-lg border border-gray-normal md:border-none  px-4  transition-all"
+                                :class="selectedMethod === 'wallet' ? 'border-blue bg-blue-50/40 ring-2 ring-blue-500  ' : 'border-transparent'">
                                 <div @click="isMobile ? toggleWalletCollapse() : selectMethod('wallet')"
                                     class="flex items-center justify-between md:mb-4 py-2.5 cursor-pointer">
                                     <div class="flex items-center justify-between w-full">
@@ -350,7 +350,7 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                                             <!-- Icon with green dot indicator -->
                                             <div class="relative">
                                                 <!-- Green dot indicator -->
-                                                <div v-if="selectedMethod === 'wallet'"
+                                                <div v-if="isMobile && selectedMethod === 'wallet'"
                                                     class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
                                                 </div>
                                                 <svg width="18" height="16" viewBox="0 0 18 16" fill="none"
@@ -419,15 +419,15 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                             <div v-if="!isMobile" class="border-b border-gray-normal"></div>
 
                             <!-- Credit Card -->
-                            <div class="group rounded-lg border border-gray-normal md:border-none px-3 py-2.5 md:py-0 transition-all"
-                                :class="selectedMethod === 'credit_card' ? 'border-blue  bg-blue-50/40 ring-1 ring-blue-500   ' : 'border-transparent'">
+                            <div class="group rounded-lg border border-gray-normal md:border-none px-4 py-2.5 md:py-0.5  transition-all"
+                                :class="selectedMethod === 'credit_card' ? 'border-blue  bg-blue-50/40 ring-2 ring-blue-500   ' : 'border-transparent'">
                                 <div @click="isMobile ? toggleCreditCardCollapse() : selectMethod('credit_card')"
                                     class="cursor-pointer flex items-center justify-between md:pt-2">
                                     <div class="flex items-center gap-2">
                                         <!-- Icon with green dot indicator -->
                                         <div class="relative">
                                             <!-- Green dot indicator -->
-                                            <div v-if="selectedMethod === 'credit_card'"
+                                            <div v-if="isMobile && selectedMethod === 'credit_card'"
                                                 class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
                                             </div>
                                             <svg width="19" height="15" viewBox="0 0 19 15" fill="none"
@@ -460,7 +460,7 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                                         <div @click.stop="selectCard('credit_card', 'mastercard')"
                                             class="cursor-pointer flex flex-col items-center space-y-2">
                                             <div
-                                                :class="['w-16 h-16 flex items-center justify-center rounded-xl transition-all', selectedCard === 'mastercard' ? 'bg-orange-50 border-2 border-orange-200' : 'bg-gray-100 border border-gray-100']">
+                                                :class="['w-16 h-16 flex items-center  justify-center rounded-xl transition-all', selectedCard === 'mastercard' ? 'bg-orange-50 border-2 border-orange-200' : 'bg-gray-100 border border-gray-100']">
                                                 <!-- Mastercard SVG -->
                                                 <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none"
                                                     xmlns="http://www.w3.org/2000/svg">
@@ -489,15 +489,15 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                             <div v-if="!isMobile" class="border-b border-gray-normal"></div>
 
                             <!-- Debit Card -->
-                            <div class="group rounded-lg border border-gray-normal md:border-none px-3 py-2.5 mb-1 md:py-0 transition-all"
-                                :class="selectedMethod === 'debit_card' ? 'border-blue bg-blue-50/40 ring-1 ring-blue-500' : 'border-transparent'">
+                            <div class="group rounded-lg border border-gray-normal md:border-none px-4 py-2.5 mb-1 md:py-0.5 transition-all"
+                                :class="selectedMethod === 'debit_card' ? 'border-blue bg-blue-50/40 ring-2 ring-blue-500' : 'border-transparent'">
                                 <div @click="isMobile ? toggleDebitCardCollapse() : selectMethod('debit_card')"
                                     class="cursor-pointer flex items-center justify-between md:pt-2">
                                     <div class="flex items-center gap-2">
                                         <!-- Icon with green dot indicator -->
                                         <div class="relative">
                                             <!-- Green dot indicator -->
-                                            <div v-if="selectedMethod === 'debit_card'"
+                                            <div v-if="isMobile && selectedMethod === 'debit_card'"
                                                 class="absolute -left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 bg-green-500 rounded-full z-10">
                                             </div>
                                             <svg width="19" height="15" viewBox="0 0 19 15" fill="none"

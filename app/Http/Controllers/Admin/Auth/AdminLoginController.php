@@ -46,7 +46,14 @@ class AdminLoginController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->intended(route('admin.dashboard'));
+            $intended = $request->session()->pull('url.intended');
+            $intendedPath = is_string($intended) ? parse_url($intended, PHP_URL_PATH) : null;
+
+            if (is_string($intended) && is_string($intendedPath) && str_starts_with($intendedPath, '/admin')) {
+                return redirect()->to($intended);
+            }
+
+            return redirect()->route('admin.dashboard');
         }
 
         return back()->withErrors([

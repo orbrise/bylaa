@@ -35,7 +35,7 @@ const tabs = [
                 <div class="container mx-auto rounded-[5px] py-5">
                     <!-- Page Header -->
                     <div
-                        class="mb-3 flex items-center gap-2 rounded-md bg-slate-50 p-2 md:mb-5"
+                        class="mb-3 flex items-center gap-2 rounded-md bgc-lighter-gray p-2 md:mb-5"
                     >
                         <div v-if="!isMobile" class=" bgc-blue rounded-full p-2">
                             <!-- Bell Icon -->
@@ -65,7 +65,7 @@ const tabs = [
                             </h1>
 
                             <p
-                                class="text-xsmall md:text-small xxl:text-nsmall text-gray-lighter"
+                                class="text-xsmall md:text-small xxl:text-nsmall text-gray-normal"
                             >
                             View feedback about you and your ads and share
                             your thoughts on how others are doing by
@@ -75,7 +75,7 @@ const tabs = [
                     </div>
 
                     <!-- Tabs -->
-                    <div class="mb-6 border-b border-gray-200">
+                    <div class="mb-6 border-b border-graylightest">
                         <nav class="flex space-x-7">
                             <button
                                 v-for="tab in tabs"

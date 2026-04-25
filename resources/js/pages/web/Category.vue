@@ -118,7 +118,8 @@ const pageTitle = computed(() =>
                     :subcategories="subcategories" :category-name="categoryName" />
 
                 <PopularLocationList v-if="isJobsCategory" />
-                <LocationsSection v-if="isRealEstateCategory " class="border border-gray-lightest" :padding="true"   />
+
+                <LocationsSection v-if="isRealEstateCategory " class=" mb-4 md:mb-0 border border-gray-lightest" :padding="true"   />
 
                 <!-- Category content (title + description from content table; default when none) -->
                  <div v-if="!isMobile">
