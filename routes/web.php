@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\ChatController;
 use App\Http\Controllers\Web\CheckoutController;
 use App\Http\Controllers\Web\ContactController;
+use App\Http\Controllers\Web\EmailTemplatePreviewController;
 use App\Http\Controllers\Web\FollowController;
 use App\Http\Controllers\Web\LocationListingController;
 use App\Http\Controllers\Web\MyAccountController;
@@ -53,6 +54,14 @@ Route::match(['get', 'post'], '/_boost/browser-logs', function () {
 Route::get('/', [WebController::class, 'home'])->name('home');
 Route::post('/visitor-location', [WebController::class, 'storeVisitorLocation'])->name('visitor-location.store');
 Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
+Route::get('/dev/email-preview', EmailTemplatePreviewController::class)
+    ->withoutMiddleware([
+        \App\Http\Middleware\HandleInertiaRequests::class,
+        \App\Http\Middleware\SetVisitorLocation::class,
+        \App\Http\Middleware\UpdateUserLastActivity::class,
+        \App\Http\Middleware\HandleAppearance::class,
+    ])
+    ->name('dev.email-preview');
 // Tooling compatibility endpoint: avoid noisy 404 overlays from browser log watchers.
 Route::match(['get', 'post'], '/_boost/browser-logs', function () {
     return response()->json(['status' => 'ok'], 200);
