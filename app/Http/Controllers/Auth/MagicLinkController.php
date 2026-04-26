@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class MagicLinkController extends Controller
 {
@@ -22,12 +23,16 @@ class MagicLinkController extends Controller
         $identifier = (string) $request->validated()['email'];
         $user = User::firstByEmailOrUsername($identifier);
 
-        if ($user) {
-            $this->createTokenAndSendEmail($user);
+        if (! $user) {
+            throw ValidationException::withMessages([
+                'email' => [__('The email or username you entered is not recognized.')],
+            ]);
         }
 
+        $this->createTokenAndSendEmail($user);
+
         return response()->json([
-            'message' => 'If an account exists for this email, we will send a login link shortly.',
+            'message' => __('We sent a login link to your email. Please check your inbox.'),
         ]);
     }
 

@@ -41,7 +41,7 @@ const sendMagicLink = async () => {
         successMessage.value =
             typeof data?.message === 'string'
                 ? data.message
-                : 'If an account exists for this email, we will send a login link shortly.';
+                : 'We sent a login link to your email. Please check your inbox.';
     } catch (e: unknown) {
         const err = e as { response?: { status?: number; data?: { errors?: { email?: string[] } } } };
         const status = err.response?.status;
