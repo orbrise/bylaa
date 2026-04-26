@@ -1,0 +1,102 @@
+{{-- Password reset request — inline styles + tables. Pass greeting, resetUrl (or actionUrl) from notifiable / preview. --}}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Reset your password</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#EEF0F6; font-family:'Inter', Helvetica, Arial, sans-serif;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0; padding:0; width:100%; background-color:#EEF0F6; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+        <tr>
+            <td align="center" style="padding:32px 12px; margin:0; vertical-align:top;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:10px; border:1px solid #E5E7EB; overflow:hidden;">
+
+                    {{-- Brand header --}}
+                    <tr>
+                        <td align="center" style="padding:40px 32px 20px 32px; margin:0; vertical-align:top;">
+                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="120" height="40" alt="bylaa" style="display:block; border:0; outline:none; text-decoration:none; width:140px; max-width:100%; height:auto; margin:0 auto; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; color:#1F2937;" />
+                        </td>
+                    </tr>
+
+                    {{-- Heading + sub --}}
+                    <tr>
+                        <td align="center" style="padding:8px 32px 4px 32px; margin:0; vertical-align:top;">
+                            <h1 style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:25px; font-weight:600; line-height:1.3; text-align:center; color:#3F3F3F;">Reset Your Password</h1>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:0 32px 40px 32px; margin:0; vertical-align:top;">
+                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6D6D6D;">We received a request to reset your bylaa account password.</p>
+                        </td>
+                    </tr>
+
+                    {{-- Salutation + copy --}}
+                    <tr>
+                        <td style="padding:0 32px 40px 32px; margin:0; vertical-align:top;">
+                            <p style="margin:auto; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; width:87%; font-size:16px; font-weight:500; line-height:1.6; text-align:left; color:#6D6D6D;">Hello <strong style="color:#383838; font-weight:600; font-size:16px;">[User Name]</strong>, <br>
+                                We received a request to reset the password for your bylaa account associated with this email address. If you made this request, click the button below to create a new password:</p>
+                        </td>
+
+                    </tr>
+
+                    {{-- CTA --}}
+                    <tr>
+                        <td align="center" style="padding:0 32px 15px 32px; margin:0; vertical-align:top;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; margin:0 auto;">
+                                <tr>
+                                    <td align="center" style="border-radius:8px; background-color:#7B7BFF; mso-padding-alt:0;">
+                                        <a href="{{ $resetUrl ?? $actionUrl ?? '#' }}" target="_blank" rel="noopener noreferrer" style="display:inline-block; width:290px; padding:12px 40px; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:17px; font-weight:600; line-height:1.25; text-align:center; text-decoration:none; color:#FFFFFF; border-radius:5px; letter-spacing:0.02em;">Reset Password</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {{-- Expiration --}}
+                    <tr>
+                        <td align="center" style="padding:0 32px 24px 32px; margin:0; vertical-align:top;">
+                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">This reset link expires in 60 minutes.</p>
+                        </td>
+                    </tr>
+
+                    {{-- Security box --}}
+                    <tr>
+                        <td style="padding:0 32px 15px 32px; margin:0; vertical-align:top;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:90%; margin:0 auto; border-collapse:collapse; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; mso-table-lspace:0; mso-table-rspace:0;">
+                                <tr>
+                                    <td align="center" style="padding:18px 20px; margin:0; vertical-align:top;">
+                                        <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:12px; font-weight:500; line-height:1.6; text-align:center; color:#8596A6;">If you did not request a password reset, you can safely ignore this email. Your password will remain unchanged and your account stays secure.</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {{-- Support --}}
+                    <tr>
+                        <td align="center" style="padding:0 32px 16px 32px; margin:0; vertical-align:top;">
+                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif;  font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="mailto:Support@bylaa.com" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Helvetica, Arial, sans-serif;">Contact Support</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:0 32px 50px 32px; margin:0; vertical-align:top;">
+                            <p style="margin:0 0 12px 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; line-height:1.6; color:#8596A6; text-align:center;">
+                                <a href="#" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Facebook</a>
+                                <a href="#" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Instagram</a>
+                                <a href="#" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Twitter</a>
+                            </p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#8596A6; text-align:center;">&copy; BYLAA 2026. All Rights Reserved.</p>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

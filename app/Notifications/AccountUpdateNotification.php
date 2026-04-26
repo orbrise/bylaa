@@ -56,6 +56,22 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
                 ->view('emails.notifications.ad-package-purchased');
         }
 
+        if ($this->subtype === 'ad_activated') {
+            return (new MailMessage)
+                ->subject($this->title)
+                ->view('emails.notifications.ad-activated');
+        }
+
+        if ($this->subtype === 'account_reset_password') {
+            return (new MailMessage)
+                ->subject($this->title)
+                ->view('emails.notifications.account-reset-password', [
+                    'greeting' => $greeting,
+                    'resetUrl' => $this->link,
+                    'appName' => config('app.name'),
+                ]);
+        }
+
         return (new MailMessage)
             ->subject($this->title)
             ->markdown($this->templateForSubtype(), [
@@ -73,6 +89,7 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
         return match ($this->subtype) {
             'account_created' => 'emails.notifications.account-created',
             'account_changed' => 'emails.notifications.account-changed',
+            'account_reset_password' => 'emails.notifications.account-reset-password',
             'ad_package_purchased' => 'emails.notifications.ad-package-purchased',
             'ad_activated' => 'emails.notifications.ad-activated',
             'subscription_created' => 'emails.notifications.subscription-created',
