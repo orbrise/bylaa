@@ -44,8 +44,14 @@ const sendMagicLink = async () => {
                 : 'If an account exists for this email, we will send a login link shortly.';
     } catch (e: unknown) {
         const err = e as { response?: { status?: number; data?: { errors?: { email?: string[] } } } };
-        if (err.response?.status === 422 && err.response.data?.errors?.email?.[0]) {
+        const status = err.response?.status;
+        if (status === 422 && err.response?.data?.errors?.email?.[0]) {
             emailError.value = err.response.data.errors.email[0];
+        } else if (status === 419) {
+            emailError.value = 'Your session has expired. Refresh the page and try again.';
+        } else if (status && status >= 500) {
+            emailError.value =
+                'The server could not complete the request. If the problem continues, check that the database in .env exists and MySQL is running.';
         } else {
             emailError.value = 'Something went wrong. Please try again.';
         }

@@ -3,21 +3,22 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable, SoftDeletes, HasRoles;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -62,7 +63,38 @@ class User extends Authenticatable
             return null;
         }
         $version = $this->updated_at?->timestamp ?? time();
-        return asset('storage/' . $this->profile_image) . '?v=' . $version;
+
+        return asset('storage/'.$this->profile_image).'?v='.$version;
+    }
+
+    /**
+     * Find a user by email (with common case variants) or username.
+     */
+    public static function firstByEmailOrUsername(string $value): ?self
+    {
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $lower = Str::lower($trimmed);
+
+        return static::query()
+            ->where(function (Builder $q) use ($trimmed, $lower): void {
+                $q->where('email', $trimmed)
+                    ->orWhere('email', $lower)
+                    ->orWhere('username', $trimmed)
+                    ->orWhere('username', $lower);
+            })
+            ->first();
+    }
+
+    /**
+     * @return HasMany<MagicLinkToken, $this>
+     */
+    public function magicLinkTokens(): HasMany
+    {
+        return $this->hasMany(MagicLinkToken::class);
     }
 
     /**
@@ -112,6 +144,7 @@ class User extends Authenticatable
                 'email' => $saved[$category]['email'] ?? $channels['email'],
             ];
         }
+
         return $merged;
     }
 
@@ -121,7 +154,7 @@ class User extends Authenticatable
      */
     public function receivesBroadcastNotificationsOn(object $notification): string
     {
-        return 'App.Models.User.' . $this->getKey();
+        return 'App.Models.User.'.$this->getKey();
     }
 
     /**
@@ -130,6 +163,7 @@ class User extends Authenticatable
     public function wantsNotification(string $category, string $channel): bool
     {
         $settings = $this->getNotificationSettings();
+
         return (bool) ($settings[$category][$channel] ?? true);
     }
 
@@ -243,6 +277,7 @@ class User extends Authenticatable
         if ($userId === null) {
             return false;
         }
+
         return $this->followers()->wherePivot('follower_id', $userId)->exists();
     }
 
@@ -254,6 +289,7 @@ class User extends Authenticatable
         if ($this->last_activity_at === null) {
             return false;
         }
+
         return $this->last_activity_at->gte(now()->subMinutes($withinMinutes));
     }
 
