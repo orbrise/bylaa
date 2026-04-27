@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Magic link (passwordless sign-in)
+    |--------------------------------------------------------------------------
+    |
+    | How long the emailed one-time link remains valid, in minutes.
+    |
+    */
+
+    'magic_link' => [
+        'expires' => (int) env('MAGIC_LINK_EXPIRES_MINUTES', 1),
+    ],
+
 ];

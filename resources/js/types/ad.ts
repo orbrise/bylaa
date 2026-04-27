@@ -79,6 +79,16 @@ export interface Ad {
     category?: AdCategory | null;
     images?: AdImage[];
     simple_packages?: SimplePackage[];
+    /** All active type-0 package ids (includes bundle/promo child rows); used to hide “Get more views” when complete */
+    purchased_simple_package_ids?: number[];
+    purchased_packages?: Array<{
+        id: number;
+        title: string;
+        icon?: string | null;
+        ribbon_color?: string | null;
+        type: number;
+        expires_at: string | null;
+    }>;
     attributes?: Record<string, { value: string | number | boolean | null; type: string; label?: string }>;
     created_at: string;
     updated_at?: string;
@@ -158,6 +168,15 @@ export interface FormattedAd {
     messages?: number;
     favorites?: number;
     simple_packages?: SimplePackage[];
+    /** All active type-0 package ids (includes bundle/promo child rows) */
+    purchased_simple_package_ids?: number[];
+    /** Active packages (simple/promo/boost) with title and expiry for My Ads details */
+    purchased_packages?: Array<{
+        id: number;
+        title: string;
+        type: number;
+        expires_at: string | null;
+    }>;
     attributes?: Record<string, { value: string | number | boolean | null; type: string; label?: string }>;
 }
 

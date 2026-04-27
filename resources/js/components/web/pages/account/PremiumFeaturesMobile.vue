@@ -28,7 +28,6 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const handlePackageClick = (pkg: SimplePackage) => {
-    console.log('Package clicked:', pkg, 'adId:', props.adId);
     // Spotlight simple package: add ad + spotlight package to cart and go to cart page
     if (pkg.is_spotlight && props.adId && pkg.default_option_id) {
         router.post(route('cart.add-ad-packages'), {
@@ -49,7 +48,6 @@ const handlePackageClick = (pkg: SimplePackage) => {
     const query = new URLSearchParams();
     if (props.adId) query.set('adId', String(props.adId));
     query.set('package', pkg.slug);
-    query.set('duration', '3');
     router.visit(`${route('packages')}?${query.toString()}`);
 };
 

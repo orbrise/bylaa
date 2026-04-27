@@ -4,7 +4,6 @@ import { useMobileSearch } from '@/composables/useMobileSearch';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import Swal from 'sweetalert2';
 import AdCard from './AdCard.vue';
-import PremiumFeatures from './PremiumFeatures.vue';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
 import type { Ad, Pagination, FormattedAd } from '@/types';
@@ -79,12 +78,14 @@ interface Props {
     ads?: Ad[];
     pagination?: Pagination;
     simplePackages?: SimplePackage[];
+    prerequisiteNonSpotlightPackageIds?: number[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     ads: () => [],
     pagination: undefined,
     simplePackages: () => [],
+    prerequisiteNonSpotlightPackageIds: () => [],
 });
 
 const activeTab = ref('all');
@@ -188,6 +189,8 @@ const formattedAds = computed((): FormattedAd[] => {
             price: ad.price != null ? String(ad.price) : null,
             postedDate: ad.created_at || '', // Include created_at as postedDate
             simple_packages: ad.simple_packages || [], // Include simple packages
+            purchased_simple_package_ids: ad.purchased_simple_package_ids || [],
+            purchased_packages: ad.purchased_packages || [],
         };
     });
 });
@@ -427,8 +430,15 @@ const walletActions = [
 
         <!-- Ad Listing -->
         <div v-if="filteredAds.length > 0" class="space-y-4">
-            <AdCard v-for="ad in adsToShow" :key="ad.id" :ad="ad" :show-packages="true" :packages="availablePackages"
-                :show-actions="true" />
+            <AdCard
+                v-for="ad in adsToShow"
+                :key="ad.id"
+                :ad="ad"
+                :show-packages="true"
+                :packages="availablePackages"
+                :prerequisite-non-spotlight-package-ids="prerequisiteNonSpotlightPackageIds"
+                :show-actions="true"
+            />
             <!-- Load more button - mobile only -->
             <button
                 v-if="hasMore"

@@ -2,21 +2,20 @@
 
 namespace App\Services;
 
+use App\Models\Ad;
 use App\Models\Cart;
+use App\Models\Country;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPayment;
-use App\Models\Ad;
 use App\Models\Package;
+use App\Models\State;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserAddress;
 use App\Models\UserSubscription;
-use App\Models\State;
-use App\Models\Country;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
-use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -60,7 +59,7 @@ class CheckoutService
         if ($direct !== null && $direct !== '') {
             return $direct;
         }
-        $loc = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
+        $loc = trim(($ad->address ?? '').', '.($ad->city ?? ''));
         $loc = trim($loc, " \t\n\r\0\x0B,");
         if ($loc === '') {
             return null;
@@ -121,6 +120,7 @@ class CheckoutService
     public function addAdPackageBatchToCart(int $userId, string $adPackageBatchId, float $price, ?string $currency = null): Cart
     {
         $currency = $currency ?? default_currency();
+
         return Cart::create([
             'user_id' => $userId,
             'ad_package_batch_id' => $adPackageBatchId,
@@ -150,6 +150,7 @@ class CheckoutService
         usort($simple, fn ($a, $b) => $a['package_id'] <=> $b['package_id'] ?: $a['option_id'] <=> $b['option_id']);
         sort($promo);
         sort($boost);
+
         return json_encode(['simple_packages' => $simple, 'promotion_packages' => $promo, 'boost_packages' => $boost]);
     }
 
@@ -157,7 +158,8 @@ class CheckoutService
      * Add ad package selection to cart (pending; not saved to ad_package until after payment).
      * Does not add if the cart already has the same ad_id with the same package selection.
      *
-     * @param array $selection ['simple_packages' => [['package_id'=>x,'option_id'=>y]], 'promotion_packages' => [id], 'boost_packages' => [id]]
+     * @param  array  $selection  ['simple_packages' => [['package_id'=>x,'option_id'=>y]], 'promotion_packages' => [id], 'boost_packages' => [id]]
+     *
      * @throws \InvalidArgumentException if same ad with same packages is already in cart
      */
     public function addAdPackageSelectionToCart(int $userId, int $adId, array $selection, float $price, ?string $currency = null): Cart
@@ -175,6 +177,7 @@ class CheckoutService
         }
 
         $currency = $currency ?? default_currency();
+
         return Cart::create([
             'user_id' => $userId,
             'ad_id' => $adId,
@@ -206,6 +209,7 @@ class CheckoutService
         }
 
         $currency = $currency ?? default_currency();
+
         return Cart::create([
             'user_id' => $userId,
             'ad_package_batch_id' => null,
@@ -234,7 +238,7 @@ class CheckoutService
             if ($cart->ad_id && $cart->selection) {
                 $display = $this->getAdPackageSelectionDisplay($cart->ad_id, $cart->selection);
                 $detail = $this->getAdPackageSelectionDetail($cart->ad_id, $cart->selection);
-                $key = $cart->ad_id . ':' . $this->normalizeSelectionForComparison($cart->selection ?? []);
+                $key = $cart->ad_id.':'.$this->normalizeSelectionForComparison($cart->selection ?? []);
                 if (! isset($selectionFirstIdByKey[$key])) {
                     $selectionFirstIdByKey[$key] = $cart->id;
                 }
@@ -308,7 +312,7 @@ class CheckoutService
         $selectionEmitted = [];
         foreach ($carts as $cart) {
             if ($cart->ad_id && $cart->selection) {
-                $key = $cart->ad_id . ':' . $this->normalizeSelectionForComparison($cart->selection ?? []);
+                $key = $cart->ad_id.':'.$this->normalizeSelectionForComparison($cart->selection ?? []);
                 if (empty($selectionEmitted[$key]) && isset($mergedSelection[$key])) {
                     $selectionEmitted[$key] = true;
                     $items[] = $mergedSelection[$key];
@@ -548,6 +552,10 @@ class CheckoutService
                 if (! $option || (int) $option->package_id !== (int) ($sp['package_id'] ?? 0)) {
                     throw new \InvalidArgumentException('Invalid package option selected.');
                 }
+                $linePackage = Package::query()->whereKey($sp['package_id'] ?? 0)->first();
+                if ($linePackage && (int) $linePackage->type === 0 && $linePackage->is_spotlight) {
+                    $this->assertAdHasAllNonSpotlightPrerequisites($ad);
+                }
                 $totalPrice += (float) $option->price;
                 $currency = $option->currency ?? $currency;
             }
@@ -582,6 +590,7 @@ class CheckoutService
             'promotion_packages' => $validated['promotion_packages'] ?? [],
             'boost_packages' => $validated['boost_packages'] ?? [],
         ];
+
         return ['selection' => $selection, 'totalPrice' => $totalPrice, 'currency' => $currency];
     }
 
@@ -598,7 +607,7 @@ class CheckoutService
             $pkg = Package::find($sp['package_id'] ?? null);
             if ($pkg) {
                 $packageTitles[] = $pkg->title;
-                if (!$firstIcon) {
+                if (! $firstIcon) {
                     $firstIcon = $pkg->icon;
                 }
             }
@@ -608,7 +617,7 @@ class CheckoutService
             $pkg = Package::find($id);
             if ($pkg) {
                 $packageTitles[] = $pkg->title;
-                if (!$firstIcon) {
+                if (! $firstIcon) {
                     $firstIcon = $pkg->icon;
                 }
             }
@@ -619,12 +628,13 @@ class CheckoutService
             $pkg = Package::find($packageId);
             if ($pkg) {
                 $packageTitles[] = $pkg->title;
-                if (!$firstIcon) {
+                if (! $firstIcon) {
                     $firstIcon = $pkg->icon;
                 }
             }
         }
         $description = implode(', ', array_unique($packageTitles)) ?: 'Package selection for your ad';
+
         return [
             'title' => $ad ? "Packages for: {$ad->title}" : 'Ad packages',
             'description' => $description,
@@ -644,7 +654,7 @@ class CheckoutService
             $img = $ad->images->first();
             $productImage = $img->image_url ?? ($img->image_path ? \Illuminate\Support\Facades\Storage::url($img->image_path) : null);
         }
-        if (!$productImage && $ad) {
+        if (! $productImage && $ad) {
             $productImage = 'https://via.placeholder.com/300x200?text=No+Image';
         }
         $product = [
@@ -662,15 +672,15 @@ class CheckoutService
         foreach ($simplePackages as $sp) {
             $packageId = $sp['package_id'] ?? null;
             $optionId = $sp['option_id'] ?? null;
-            if (!$packageId || !$optionId) {
+            if (! $packageId || ! $optionId) {
                 continue;
             }
             $pkg = Package::find($packageId);
             $option = \App\Models\PackageOption::find($optionId);
-            if (!$pkg || !$option || $option->package_id != $pkg->id) {
+            if (! $pkg || ! $option || $option->package_id != $pkg->id) {
                 continue;
             }
-            $duration = $option->duration_value . ' ' . \Illuminate\Support\Str::plural($option->duration_type ?? 'days', (int) $option->duration_value);
+            $duration = $option->duration_value.' '.\Illuminate\Support\Str::plural($option->duration_type ?? 'days', (int) $option->duration_value);
             $packages[] = [
                 'id' => $pkg->id,
                 'type' => $typeMap[$pkg->type] ?? 'gallery',
@@ -686,7 +696,7 @@ class CheckoutService
         $promotionPackages = $selection['promotion_packages'] ?? [];
         foreach ($promotionPackages as $packageId) {
             $pkg = Package::with(['simplePackages' => fn ($q) => $q->withPivot('package_option_id')])->find($packageId);
-            if (!$pkg || $pkg->type != 1) {
+            if (! $pkg || $pkg->type != 1) {
                 continue;
             }
             $packages[] = [
@@ -700,14 +710,14 @@ class CheckoutService
             ];
             foreach ($pkg->simplePackages as $sp) {
                 $optionId = $sp->pivot->package_option_id ?? null;
-                if (!$optionId) {
+                if (! $optionId) {
                     continue;
                 }
                 $option = \App\Models\PackageOption::find($optionId);
-                if (!$option || $option->package_id != $sp->id) {
+                if (! $option || $option->package_id != $sp->id) {
                     continue;
                 }
-                $duration = $option->duration_value . ' ' . \Illuminate\Support\Str::plural($option->duration_type ?? 'days', (int) $option->duration_value);
+                $duration = $option->duration_value.' '.\Illuminate\Support\Str::plural($option->duration_type ?? 'days', (int) $option->duration_value);
                 $packages[] = [
                     'id' => $sp->id,
                     'type' => 'gallery',
@@ -725,7 +735,7 @@ class CheckoutService
         foreach ($boostPackages as $item) {
             $packageId = is_array($item) ? ($item['package_id'] ?? null) : $item;
             $pkg = Package::find($packageId);
-            if (!$pkg || $pkg->type != 2) {
+            if (! $pkg || $pkg->type != 2) {
                 continue;
             }
             $packages[] = [
@@ -757,6 +767,7 @@ class CheckoutService
         $packages = \App\Models\Package::whereIn('id', $packageIds)->get(['id', 'title', 'icon']);
         $packageTitles = $packages->pluck('title')->implode(', ');
         $firstIcon = $packages->first()?->icon;
+
         return [
             'title' => $ad ? "Packages for: {$ad->title}" : 'Ad packages',
             'description' => $packageTitles ?: 'Package selection for your ad',
@@ -782,7 +793,7 @@ class CheckoutService
             $img = $ad->images->first();
             $productImage = $img->image_url ?? ($img->image_path ? \Illuminate\Support\Facades\Storage::url($img->image_path) : null);
         }
-        if (!$productImage && $ad) {
+        if (! $productImage && $ad) {
             $productImage = 'https://via.placeholder.com/300x200?text=No+Image';
         }
         $product = [
@@ -799,12 +810,12 @@ class CheckoutService
         $packages = [];
         foreach ($rows as $row) {
             $pkg = $packagesModels->firstWhere('id', $row->package_id);
-            if (!$pkg) {
+            if (! $pkg) {
                 continue;
             }
             $duration = null;
-            if (!empty($row->duration_value) && !empty($row->duration_type)) {
-                $duration = $row->duration_value . ' ' . \Illuminate\Support\Str::plural($row->duration_type, $row->duration_value);
+            if (! empty($row->duration_value) && ! empty($row->duration_type)) {
+                $duration = $row->duration_value.' '.\Illuminate\Support\Str::plural($row->duration_type, $row->duration_value);
             }
             $typeMap = [0 => 'gallery', 1 => 'pole', 2 => 'top'];
             $packages[] = [
@@ -817,6 +828,7 @@ class CheckoutService
                 'ribbon_color' => $pkg->ribbon_color,
             ];
         }
+
         return ['product' => $product, 'packages' => $packages];
     }
 
@@ -826,9 +838,10 @@ class CheckoutService
     protected function getSubscriptionDisplay(int $subscriptionId): array
     {
         $sub = Subscription::find($subscriptionId);
-        if (!$sub) {
+        if (! $sub) {
             return ['title' => 'Account upgrade', 'description' => 'Subscription'];
         }
+
         return [
             'title' => $sub->title,
             'description' => $sub->description ?? $sub->getFormattedDurationAttribute(),
@@ -865,19 +878,20 @@ class CheckoutService
                 $currency = $pkg->currency ?? $currency;
             }
         }
+
         return ['total' => $total, 'currency' => $currency];
     }
 
     /**
      * Remove a single package from an ad-package cart item (ad_id + selection). Updates selection and price; deletes cart if empty.
      *
-     * @param int $packageId Package id to remove (for simple: use package_id; for promotion/boost: use package id; for promotion gallery child use promotion package id via frontend remove_package_id)
-     * @param int|null $optionId If set, remove from simple_packages; otherwise remove from promotion_packages and boost_packages
+     * @param  int  $packageId  Package id to remove (for simple: use package_id; for promotion/boost: use package id; for promotion gallery child use promotion package id via frontend remove_package_id)
+     * @param  int|null  $optionId  If set, remove from simple_packages; otherwise remove from promotion_packages and boost_packages
      */
     public function removePackageFromCart(int $userId, int $cartId, int $packageId, ?int $optionId = null): bool
     {
         $cart = Cart::where('user_id', $userId)->where('id', $cartId)->first();
-        if (!$cart || !$cart->ad_id || !$cart->selection) {
+        if (! $cart || ! $cart->ad_id || ! $cart->selection) {
             return false;
         }
         $selection = $cart->selection;
@@ -892,6 +906,7 @@ class CheckoutService
             $boost = $selection['boost_packages'] ?? [];
             $selection['boost_packages'] = array_values(array_filter($boost, function ($item) use ($packageId) {
                 $id = is_array($item) ? ($item['package_id'] ?? null) : $item;
+
                 return (int) $id !== $packageId;
             }));
         }
@@ -903,6 +918,7 @@ class CheckoutService
         $cart->price = $computed['total'];
         $cart->currency = $computed['currency'];
         $cart->save();
+
         return true;
     }
 
@@ -925,8 +941,10 @@ class CheckoutService
                 ->get()
                 ->filter(fn ($c) => $this->normalizeSelectionForComparison($c->selection ?? []) === $key);
             $ids = $toDelete->pluck('id')->toArray();
+
             return Cart::whereIn('id', $ids)->delete() > 0;
         }
+
         return $cart->delete();
     }
 
@@ -950,7 +968,7 @@ class CheckoutService
         float $subtotal,
         float $discount,
         float $total,
-        string $currency = null
+        ?string $currency = null
     ): Order {
         $currency = $currency ?? default_currency();
         $cartItems = Cart::where('user_id', $userId)->get();
@@ -1031,7 +1049,8 @@ class CheckoutService
      * Place order with wallet: create order from cart, check balance, deduct, persist ad_packages/subscriptions, empty cart.
      * Returns order summary for flash so thanks page can show last purchase.
      *
-     * @param array $contactInfo e.g. ['email' => ..., 'phone' => ...]
+     * @param  array  $contactInfo  e.g. ['email' => ..., 'phone' => ...]
+     *
      * @throws \InvalidArgumentException if cart empty or wallet insufficient
      */
     public function placeOrderWithWallet(int $userId, array $contactInfo, ?int $userAddressId): array
@@ -1180,6 +1199,7 @@ class CheckoutService
     {
         $order = Order::where('id', $orderId)->where('user_id', $userId)->firstOrFail();
         $this->markOrderPaid($order);
+
         return $this->getOrderSummaryForDisplay($order->fresh());
     }
 
@@ -1195,7 +1215,7 @@ class CheckoutService
             ->get();
         foreach ($items as $item) {
             $ad = Ad::find($item->ad_id);
-            if (!$ad || !is_array($item->selection)) {
+            if (! $ad || ! is_array($item->selection)) {
                 continue;
             }
             $request = new Request([
@@ -1252,7 +1272,7 @@ class CheckoutService
                     $user,
                     'subscription_created',
                     'Subscription activated',
-                    'Your ' . ($sub->title ?? 'Premium') . ' subscription has been activated successfully.',
+                    'Your '.($sub->title ?? 'Premium').' subscription has been activated successfully.',
                     url('/my-account')
                 );
             }
@@ -1286,10 +1306,11 @@ class CheckoutService
      */
     protected function computeSubscriptionEndDate(\DateTimeInterface $start, ?int $value, ?string $type): ?\Carbon\Carbon
     {
-        if ($value === null || $value <= 0 || !$type) {
+        if ($value === null || $value <= 0 || ! $type) {
             return null;
         }
         $carbon = \Carbon\Carbon::instance($start instanceof \Carbon\Carbon ? $start : \Carbon\Carbon::parse($start));
+
         return match (strtolower((string) $type)) {
             'day', 'days' => $carbon->copy()->addDays($value),
             'week', 'weeks' => $carbon->copy()->addWeeks($value),
@@ -1297,5 +1318,38 @@ class CheckoutService
             'year', 'years' => $carbon->copy()->addYears($value),
             default => $carbon->copy()->addMonths($value),
         };
+    }
+
+    /**
+     * Spotlight may only be purchased if the ad already has every other active non-Spotlight simple package.
+     *
+     * @throws \InvalidArgumentException
+     */
+    protected function assertAdHasAllNonSpotlightPrerequisites(Ad $ad): void
+    {
+        foreach ($this->packageService->getPrerequisiteNonSpotlightSimplePackageIds() as $packageId) {
+            if (! $this->adHasActiveSimplePackageOnAd($ad, (int) $packageId)) {
+                throw new \InvalidArgumentException(
+                    'Add all other simple ad packages to this ad (and wait until they are active) before purchasing Spotlight.'
+                );
+            }
+        }
+    }
+
+    protected function adHasActiveSimplePackageOnAd(Ad $ad, int $packageId): bool
+    {
+        return $ad->packages()
+            ->where('packages.id', $packageId)
+            ->where('packages.type', 0)
+            ->where(function ($q) {
+                $q->whereNull('ad_package.expires_at')
+                    ->orWhere('ad_package.expires_at', '>', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('ad_package.starts_at')
+                    ->orWhere('ad_package.starts_at', '<=', now());
+            })
+            ->whereNull('ad_package.parent_package_id')
+            ->exists();
     }
 }

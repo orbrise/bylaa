@@ -9,6 +9,7 @@ use App\Models\CityArea;
 use App\Models\State;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ class AdService
     {
         $logPath = storage_path('logs/pacakages_ads_isitin.log');
         $logDir = dirname($logPath);
-        $dateHeader = '------------- ' . now()->format('d-m-Y') . '----------------------';
+        $dateHeader = '------------- '.now()->format('d-m-Y').'----------------------';
 
         if (! File::exists($logDir)) {
             File::makeDirectory($logDir, 0775, true);
@@ -36,7 +37,7 @@ class AdService
         $existing = File::exists($logPath) ? File::get($logPath) : '';
 
         if (! str_contains($existing, $dateHeader)) {
-            File::append($logPath, PHP_EOL . $dateHeader . PHP_EOL);
+            File::append($logPath, PHP_EOL.$dateHeader.PHP_EOL);
         }
 
         $entry = [
@@ -46,7 +47,7 @@ class AdService
 
         File::append(
             $logPath,
-            json_encode($entry, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL . PHP_EOL
+            json_encode($entry, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL.PHP_EOL
         );
 
         if (File::exists($logPath)) {
@@ -63,16 +64,53 @@ class AdService
         // Include both even if ad has boost packages (type 2)
         // Only load if $loadPackages is true
         $simplePackages = [];
+        $purchasedSimplePackageIds = [];
+        $purchasedPackagesList = [];
         if ($loadPackages && $ad->relationLoaded('packages')) {
-            $simplePackages = $ad->packages->filter(function ($package) {
+            $packagesInPurchaseOrder = $ad->packages
+                ->sortByDesc(function ($package) {
+                    $created = $package->pivot->created_at ?? null;
+                    if ($created instanceof \DateTimeInterface) {
+                        return $created->getTimestamp();
+                    }
+                    if (is_string($created) && $created !== '') {
+                        $ts = strtotime($created);
+
+                        return is_numeric($ts) ? (int) $ts : 0;
+                    }
+
+                    return 0;
+                })
+                ->values();
+
+            // All non-expired simple (type 0) package ids, including from promotion bundles (pivot has parent),
+            // so My Ads can hide "Get more views" when the ad truly has every product.
+            $purchasedSimplePackageIds = $packagesInPurchaseOrder
+                ->filter(function ($package) {
+                    if (! $this->isAdPackagePivotNotExpired($package->pivot)) {
+                        return false;
+                    }
+
+                    return (int) $package->type === 0;
+                })
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+
+            $simplePackages = $packagesInPurchaseOrder->filter(function ($package) {
+                if (! $this->isAdPackagePivotNotExpired($package->pivot)) {
+                    return false;
+                }
+
                 // Include simple packages (type 0) where parent_package_id is null
                 // OR promotion packages (type 1)
-                return (
+                return
                     ($package->type === 0 && $package->pivot->parent_package_id === null) ||
-                    ($package->type === 1)
-                );
+                    ($package->type === 1);
             })->map(function ($package) {
-                return [
+                $row = [
                     'id' => $package->id,
                     'title' => $package->title,
                     'slug' => $package->slug,
@@ -80,7 +118,43 @@ class AdService
                     'ribbon_color' => $package->ribbon_color,
                     'type' => $package->type, // Include type for frontend reference
                 ];
-            })->values()->toArray();
+                if ($package->type === 0) {
+                    $row['is_spotlight'] = (bool) ($package->is_spotlight ?? false);
+                }
+
+                return $row;
+            })->unique('id')
+                ->values()
+                ->all();
+
+            $purchasedPackagesList = $packagesInPurchaseOrder
+                ->filter(function ($package) {
+                    if (! $this->isAdPackagePivotNotExpired($package->pivot)) {
+                        return false;
+                    }
+
+                    return in_array((int) $package->type, [0, 1, 2], true);
+                })
+                ->map(function ($package) {
+                    $expires = $package->pivot->expires_at ?? null;
+                    $expiresIso = null;
+                    if ($expires !== null) {
+                        $expiresIso = $expires instanceof \DateTimeInterface
+                            ? $expires->format('c')
+                            : \Illuminate\Support\Carbon::parse($expires)->toIso8601String();
+                    }
+
+                    return [
+                        'id' => $package->id,
+                        'title' => (string) ($package->title ?? 'Package'),
+                        'icon' => $package->icon,
+                        'ribbon_color' => $package->ribbon_color,
+                        'type' => (int) $package->type,
+                        'expires_at' => $expiresIso,
+                    ];
+                })
+                ->values()
+                ->all();
         }
 
         // Check if ad is wishlisted by current user
@@ -100,7 +174,7 @@ class AdService
             'slug' => $ad->slug,
             'title' => $ad->title,
             'description' => $ad->description,
-            'price' => $ad->price ? default_currency() . ' ' . number_format((float) $ad->price, 0) : null,
+            'price' => $ad->price ? default_currency().' '.number_format((float) $ad->price, 0) : null,
             'city' => $ad->city,
             'address' => $ad->address,
             'status' => $ad->status,
@@ -116,6 +190,8 @@ class AdService
             'images' => $this->formatImages($ad->images),
             'attributes' => $this->formatAttributes($ad),
             'simple_packages' => $simplePackages,
+            'purchased_simple_package_ids' => $purchasedSimplePackageIds,
+            'purchased_packages' => $purchasedPackagesList,
             'is_wishlisted' => $isWishlisted,
             'created_at' => $ad->created_at->toISOString(),
             'updated_at' => $ad->updated_at->toISOString(),
@@ -123,17 +199,17 @@ class AdService
 
         if ($includeDetails) {
             // Override price with formatted version for details view (already formatted above with default currency)
-            $formatted['price'] = $ad->price ? default_currency() . ' ' . number_format((float) $ad->price, 0) : null;
+            $formatted['price'] = $ad->price ? default_currency().' '.number_format((float) $ad->price, 0) : null;
 
             $formatted = array_merge($formatted, [
-                'location' => trim(($ad->address ?? '') . ', ' . ($ad->city ?? '')),
+                'location' => trim(($ad->address ?? '').', '.($ad->city ?? '')),
                 'latitude' => $ad->latitude !== null ? (float) $ad->latitude : null,
                 'longitude' => $ad->longitude !== null ? (float) $ad->longitude : null,
                 'category' => $ad->category ? $ad->category->name : null,
                 'categoryPath' => $this->getCategoryPath($ad->category),
                 'condition' => ucfirst($ad->condition ?? ''),
                 'adId' => (string) $ad->id,
-                'shipping' => $ad->shipping_cost ? '₹' . number_format((float) $ad->shipping_cost, 0) : null,
+                'shipping' => $ad->shipping_cost ? '₹'.number_format((float) $ad->shipping_cost, 0) : null,
                 'canShip' => $ad->can_ship,
                 'postedAt' => $ad->created_at->diffForHumans(),
                 'phoneNumber' => $ad->phone_number,
@@ -153,7 +229,7 @@ class AdService
                     'profile_image' => $ad->user->profile_image,
                     'profile_image_url' => $ad->user->profile_image_url,
                     'isOnline' => $ad->user->isOnline(),
-                    'phone' => $ad->phone_number ? substr($ad->phone_number, 0, 4) . '***' : null,
+                    'phone' => $ad->phone_number ? substr($ad->phone_number, 0, 4).'***' : null,
                     'phoneFull' => $ad->phone_number, // Full phone number for display
                 ] : null,
             ]);
@@ -190,7 +266,7 @@ class AdService
      */
     public function formatImages($images): array
     {
-        if (!$images || $images->isEmpty()) {
+        if (! $images || $images->isEmpty()) {
             return [];
         }
 
@@ -226,13 +302,13 @@ class AdService
                 'is_primary' => $image->is_primary,
             ];
         })->filter(function ($img) {
-            return !empty($img['image_url']);
+            return ! empty($img['image_url']);
         })->values()->toArray();
     }
 
     private function normalizeStorageUrl(?string $url): ?string
     {
-        if (!$url) {
+        if (! $url) {
             return null;
         }
 
@@ -262,11 +338,13 @@ class AdService
                 ];
             }
         }
+
         return $customFields;
     }
 
     /**
      * Format ad attributes for frontend (deprecated - use formatCustomFields).
+     *
      * @deprecated Use formatCustomFields() instead
      */
     public function formatAttributes(Ad $ad): array
@@ -279,7 +357,7 @@ class AdService
      */
     public function getCategoryPath(?Category $category): string
     {
-        if (!$category) {
+        if (! $category) {
             return '';
         }
 
@@ -313,7 +391,7 @@ class AdService
         // Only load packages if $loadPackages is true
         if ($loadPackages) {
             $withRelations['packages'] = function ($query) {
-                $query->select('packages.id', 'packages.type', 'packages.title', 'packages.icon', 'packages.ribbon_color', 'packages.slug')
+                $query->select('packages.id', 'packages.type', 'packages.title', 'packages.icon', 'packages.ribbon_color', 'packages.slug', 'packages.is_spotlight')
                     ->withPivot('package_option_id', 'parent_package_id', 'duration_value', 'duration_type', 'price', 'currency', 'boost_options', 'items_in_list', 'starts_at', 'expires_at');
             };
         }
@@ -359,7 +437,7 @@ class AdService
         // Boost city-scoped: ad_package.boost_options contains 'city' (or legacy boost_scope='city'). Only show to visitors in that ad's city.
         // Skip when: loading user's own ads (My Ads), or when skip_city_boost_filter for featured ads (show all ads with packages).
         $isOwnAds = isset($filters['user_id']);
-        $skipCityBoost = !empty($filters['skip_city_boost_filter']);
+        $skipCityBoost = ! empty($filters['skip_city_boost_filter']);
         if (! $isOwnAds && ! $skipCityBoost) {
             $visitorCity = isset($filters['visitor_city']) ? trim((string) $filters['visitor_city']) : null;
             $visitorCityNorm = $visitorCity !== '' ? strtolower($visitorCity) : null;
@@ -386,7 +464,7 @@ class AdService
             }
         }
 
-        if (!empty($filters['exclude_ad_ids'] ?? [])) {
+        if (! empty($filters['exclude_ad_ids'] ?? [])) {
             $query->whereNotIn('id', $filters['exclude_ad_ids']);
         }
 
@@ -397,12 +475,12 @@ class AdService
             $query->where('price', '<=', (float) $filters['price_max']);
         }
 
-        if (!empty($filters['with_picture'])) {
+        if (! empty($filters['with_picture'])) {
             $query->whereHas('images');
         }
 
         // Only ads that have purchased packages (simple, promotion, or boost) – for featured ads
-        if (!empty($filters['has_packages'])) {
+        if (! empty($filters['has_packages'])) {
             $query->whereHas('packages', function ($pq) {
                 $pq->where(function ($q) {
                     $q->whereNull('ad_package.expires_at')
@@ -410,7 +488,7 @@ class AdService
                 });
             });
             // Order by most recently packaged when requested (for featured ads)
-            if (!empty($filters['order_by_latest_package'])) {
+            if (! empty($filters['order_by_latest_package'])) {
                 $query->orderByDesc(
                     DB::raw('(SELECT MAX(ad_package.created_at) FROM ad_package WHERE ad_package.ad_id = ads.id)')
                 );
@@ -466,7 +544,7 @@ class AdService
         }
 
         // Attribute filters (custom field slug => value), e.g. ['make' => 'Toyota', 'model' => 'Corolla']
-        if (!empty($attributes) && is_array($attributes)) {
+        if (! empty($attributes) && is_array($attributes)) {
             foreach ($attributes as $slug => $value) {
                 if ($value === null || $value === '' || $value === 'all') {
                     continue;
@@ -486,8 +564,11 @@ class AdService
             }
         }
 
-        // Default ordering (skip if order_by_latest_package already set)
-        if (empty($filters['has_packages']) || empty($filters['order_by_latest_package'])) {
+        // My Ads: show last created ad first.
+        if (isset($filters['user_id'])) {
+            $query->orderBy('id', 'desc');
+        } elseif (empty($filters['has_packages']) || empty($filters['order_by_latest_package'])) {
+            // Default ordering (skip if order_by_latest_package already set)
             $query->orderBy('created_at', 'desc');
         }
 
@@ -551,6 +632,7 @@ class AdService
         if ($state) {
             $filters['state_id'] = $state->id;
             $paginator = $this->loadAdsWithRelations($filters, $perPage, true, $page); // loadPackages = true
+
             return [$paginator, $state->name];
         }
 
@@ -559,6 +641,7 @@ class AdService
             $filters['state_id'] = $city->state_id;
             $filters['city_name'] = $city->name;
             $paginator = $this->loadAdsWithRelations($filters, $perPage, true, $page); // loadPackages = true
+
             return [$paginator, $city->name];
         }
 
@@ -567,6 +650,7 @@ class AdService
             $filters['state_id'] = $area->city->state_id;
             $filters['city_name'] = $area->city->name;
             $paginator = $this->loadAdsWithRelations($filters, $perPage, true, $page); // loadPackages = true
+
             return [$paginator, $area->name];
         }
 
@@ -643,6 +727,7 @@ class AdService
         }
 
         $paginator = $this->loadAdsWithRelations($filters, $perPage, false, $page);
+
         return [$paginator, $locationData['title']];
     }
 
@@ -657,7 +742,7 @@ class AdService
             ->where('is_active', true)
             ->first();
 
-        if (!$category) {
+        if (! $category) {
             return new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage);
         }
 
@@ -741,8 +826,7 @@ class AdService
         string $categorySlug,
         ?string $visitorCity = null,
         array $rotationContext = []
-    ): array
-    {
+    ): array {
         $categoryIds = $this->getCategoryIdsForSlug($categorySlug);
         if ($categoryIds->isEmpty()) {
             return ['groups' => []];
@@ -923,9 +1007,10 @@ class AdService
     protected function getCategoryIdsForSlug(string $categorySlug): \Illuminate\Support\Collection
     {
         $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
-        if (!$category) {
+        if (! $category) {
             return collect([]);
         }
+
         return Category::where('id', $category->id)
             ->orWhere('parent_id', $category->id)
             ->pluck('id');
@@ -963,10 +1048,10 @@ class AdService
         if (isset($listingFilters['price_max'])) {
             $filters['price_max'] = $listingFilters['price_max'];
         }
-        if (!empty($listingFilters['with_picture'])) {
+        if (! empty($listingFilters['with_picture'])) {
             $filters['with_picture'] = true;
         }
-        if (!empty($listingFilters['attributes']) && is_array($listingFilters['attributes'])) {
+        if (! empty($listingFilters['attributes']) && is_array($listingFilters['attributes'])) {
             $filters['attributes'] = $listingFilters['attributes'];
         }
 
@@ -983,7 +1068,7 @@ class AdService
         $counter = 1;
 
         while (Ad::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter;
+            $slug = $originalSlug.'-'.$counter;
             $counter++;
         }
 
@@ -995,7 +1080,7 @@ class AdService
      */
     public function mapCondition(?string $condition): ?string
     {
-        if (!$condition || trim($condition) === '') {
+        if (! $condition || trim($condition) === '') {
             return null;
         }
 
@@ -1025,7 +1110,7 @@ class AdService
      */
     public function getPreviousAd(Ad $currentAd): ?array
     {
-        if (!$currentAd->category_id) {
+        if (! $currentAd->category_id) {
             return null;
         }
 
@@ -1038,9 +1123,9 @@ class AdService
             ->first();
 
         // If not found in same category, try parent category
-        if (!$previousAd) {
+        if (! $previousAd) {
             // Load category with parent if not already loaded
-            if (!$currentAd->relationLoaded('category')) {
+            if (! $currentAd->relationLoaded('category')) {
                 $currentAd->load('category');
             }
 
@@ -1065,7 +1150,7 @@ class AdService
      */
     public function getNextAd(Ad $currentAd): ?array
     {
-        if (!$currentAd->category_id) {
+        if (! $currentAd->category_id) {
             return null;
         }
 
@@ -1078,9 +1163,9 @@ class AdService
             ->first();
 
         // If not found in same category, try parent category
-        if (!$nextAd) {
+        if (! $nextAd) {
             // Load category with parent if not already loaded
-            if (!$currentAd->relationLoaded('category')) {
+            if (! $currentAd->relationLoaded('category')) {
                 $currentAd->load('category');
             }
 
@@ -1114,7 +1199,7 @@ class AdService
         $query = Ad::query()
             ->where('status', 'active')
             ->where(function ($builder) use ($term) {
-                $like = '%' . $term . '%';
+                $like = '%'.$term.'%';
                 $builder->where('title', 'like', $like)
                     ->orWhere('description', 'like', $like);
             })
@@ -1149,7 +1234,7 @@ class AdService
 
         if ($city !== null && $city !== '') {
             $query->where(function ($builder) use ($city) {
-                $cityLike = '%' . $city . '%';
+                $cityLike = '%'.$city.'%';
                 $builder->where('city', 'like', $cityLike)
                     ->orWhere('address', 'like', $cityLike);
             });
@@ -1195,8 +1280,35 @@ class AdService
             if (isset($ad->distance_km)) {
                 $item['distance_km'] = round((float) $ad->distance_km, 1);
             }
+
             return $item;
         })->toArray();
     }
-}
 
+    /**
+     * @param  \Illuminate\Database\Eloquent\Relations\Pivot|object  $pivot
+     */
+    private function isAdPackagePivotNotExpired(object $pivot): bool
+    {
+        $startsAt = $pivot->starts_at ?? null;
+        if ($startsAt !== null) {
+            if ($startsAt instanceof \DateTimeInterface) {
+                if ($startsAt > now()) {
+                    return false;
+                }
+            } elseif (Carbon::parse((string) $startsAt)->isFuture()) {
+                return false;
+            }
+        }
+
+        $expires = $pivot->expires_at ?? null;
+        if ($expires === null) {
+            return true;
+        }
+        if ($expires instanceof \DateTimeInterface) {
+            return $expires > now();
+        }
+
+        return Carbon::parse((string) $expires)->isFuture();
+    }
+}

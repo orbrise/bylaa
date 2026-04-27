@@ -142,6 +142,7 @@ class MyAccountController extends Controller
                 'ads' => $this->adService->formatAds($ads, false, true), // loadPackages = true
                 'pagination' => $this->adService->formatPagination($ads),
                 'simplePackages' => $this->packageService->getSimplePackagesForBanner()->toArray(),
+                'prerequisiteNonSpotlightPackageIds' => $this->packageService->getPrerequisiteNonSpotlightSimplePackageIds(),
                 'pageContent' => $pageContent,
             ]);
         } catch (\Exception $e) {
@@ -152,6 +153,7 @@ class MyAccountController extends Controller
                 'ads' => [],
                 'pagination' => null,
                 'simplePackages' => [],
+                'prerequisiteNonSpotlightPackageIds' => [],
                 'pageContent' => $pageContent,
             ]);
         }

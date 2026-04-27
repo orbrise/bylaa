@@ -25,6 +25,8 @@ interface Props {
     ads?: Ad[];
     pagination?: Pagination;
     simplePackages?: SimplePackage[];
+    /** DB ids of all active non-Spotlight simple packages; used to gate Spotlight on the My Ads banner */
+    prerequisiteNonSpotlightPackageIds?: number[];
     pageContent?: PageContent | null;
 }
 
@@ -32,6 +34,7 @@ const props = withDefaults(defineProps<Props>(), {
     ads: () => [],
     pagination: undefined,
     simplePackages: () => [],
+    prerequisiteNonSpotlightPackageIds: () => [],
     pageContent: null,
 });
 
@@ -55,7 +58,12 @@ const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undef
             <!-- Main Content - Right Side -->
             <div class="flex-1 min-w-0 bg-white">
                 <div class="container mx-auto  py-4">
-                    <MyAdsContent :ads="ads" :pagination="pagination" :simple-packages="simplePackages" />
+                    <MyAdsContent
+                        :ads="ads"
+                        :pagination="pagination"
+                        :simple-packages="simplePackages"
+                        :prerequisite-non-spotlight-package-ids="prerequisiteNonSpotlightPackageIds"
+                    />
                 </div>
             </div>
 

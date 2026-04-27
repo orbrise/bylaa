@@ -7,7 +7,7 @@ import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import PremiumFeaturesMobile from './PremiumFeaturesMobile.vue';
 import WishlistStarButton from '@/components/web/WishlistStarButton.vue';
-import { isValidSvgIcon, processSvgIcon, darkenColor, hexToRgba } from '@/utils/packageUtils';
+import { isValidSvgIcon, processSvgIcon, preparePackageSvgIcon, hexToRgba } from '@/utils/packageUtils';
 import { asset } from '@/lib/utils';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
@@ -17,14 +17,29 @@ interface SimplePackage {
     icon?: string;
     slug: string;
     ribbon_color?: string;
+    type?: number;
+    is_spotlight?: boolean;
+}
+
+interface PurchasedPackageRow {
+    id: number;
+    title: string;
+    icon?: string | null;
+    ribbon_color?: string | null;
+    type: number;
+    expires_at: string | null;
 }
 
 interface Props {
     ad: FormattedAd & {
         simple_packages?: SimplePackage[];
+        purchased_simple_package_ids?: number[];
+        purchased_packages?: PurchasedPackageRow[];
     };
     showPackages?: boolean;
     packages?: SimplePackage[];
+    /** From server: all active non-Spotlight simple package ids; used to gate Spotlight */
+    prerequisiteNonSpotlightPackageIds?: number[];
     /** When true (e.g. on My Ads page), show status badge and Deactivate/Activate actions */
     showActions?: boolean;
 }
@@ -32,6 +47,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     showPackages: true,
     packages: () => [],
+    prerequisiteNonSpotlightPackageIds: () => [],
     showActions: false,
 });
 
@@ -39,10 +55,110 @@ const { route: getRoute } = useRoute();
 const { toast } = useSweetAlert();
 const showDetails = ref(false);
 const showMenu = ref(false);
+const showPackagesModal = ref(false);
 const actionLoading = ref<'deactivate' | 'activate' | null>(null);
 const { isMobile } = useDeviceDetection(768);
 const canDeactivate = computed(() => props.showActions && props.ad.status === 'Active');
 const canActivate = computed(() => props.showActions && props.ad.status !== 'Active');
+
+const purchasedPackageLines = computed((): PurchasedPackageRow[] => {
+    const list = props.ad.purchased_packages;
+    if (Array.isArray(list) && list.length > 0) {
+        return list;
+    }
+
+    // Fallback for cards where backend payload has simple_packages but no purchased_packages.
+    const simple = props.ad.simple_packages;
+    if (!Array.isArray(simple) || simple.length === 0) {
+        return [];
+    }
+
+    return simple.map((pkg) => ({
+        id: pkg.id,
+        title: pkg.title,
+        icon: pkg.icon ?? null,
+        ribbon_color: pkg.ribbon_color ?? null,
+        type: typeof pkg.type === 'number' ? pkg.type : 0,
+        expires_at: null,
+    }));
+});
+
+/**
+ * Renders after the title: "31 Dec 2023 (12 days remaining)" or no-expiry / expired text.
+ */
+function formatPurchasedPackageExpiryText(pkg: PurchasedPackageRow): string {
+    if (pkg.expires_at === null || pkg.expires_at === '') {
+        return 'No end date';
+    }
+    const end = new Date(pkg.expires_at);
+    if (Number.isNaN(end.getTime())) {
+        return '—';
+    }
+    const dateStr = end.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    });
+    const endDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayDiff = Math.round((endDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (dayDiff < 0) {
+        return `${dateStr} (expired)`;
+    }
+    if (dayDiff === 0) {
+        return `${dateStr} (ends today)`;
+    }
+    return `${dateStr} (${dayDiff} day${dayDiff === 1 ? '' : 's'} remaining)`;
+}
+
+function formatRemainingTime(pkg: PurchasedPackageRow): string {
+    if (!pkg.expires_at) {
+        return 'No expiry';
+    }
+    const end = new Date(pkg.expires_at);
+    if (Number.isNaN(end.getTime())) {
+        return 'Unknown';
+    }
+    const ms = end.getTime() - Date.now();
+    if (ms <= 0) {
+        return 'Expired';
+    }
+    const totalHours = Math.floor(ms / (1000 * 60 * 60));
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+    if (days > 0) {
+        return `${days}d ${hours}h left`;
+    }
+
+    return `${hours}h left`;
+}
+
+function openPackagesModal(): void {
+    showMenu.value = false;
+    showPackagesModal.value = true;
+}
+
+function packageRowStyle(pkg: PurchasedPackageRow): Record<string, string> {
+    const color = pkg.ribbon_color;
+    if (!color) {
+        return { backgroundColor: '#ffffff' };
+    }
+    return {
+        borderColor: color,
+        backgroundColor: '#ffffff',
+    };
+}
+
+function packageBadgeStyle(pkg: PurchasedPackageRow): Record<string, string> {
+    const color = pkg.ribbon_color;
+    if (!color) {
+        return {};
+    }
+    return {
+        backgroundColor: color,
+    };
+}
 
 function deactivateAd() {
     if (!canDeactivate.value) return;
@@ -76,19 +192,47 @@ const activePackage = computed(() => {
     return props.ad.simple_packages && props.ad.simple_packages.length > 0 ? props.ad.simple_packages[0] : null;
 });
 
-// Check if ad has any packages
-const hasPackages = computed(() => {
-    return !!(props.ad.simple_packages && Array.isArray(props.ad.simple_packages) && props.ad.simple_packages.length > 0);
+/**
+ * Type-0 simple package ids on the ad. Prefer `purchased_simple_package_ids` (includes simple rows from
+ * promotion bundles); fallback to `simple_packages` for older payloads.
+ */
+const activeType0PackageIds = computed(() => {
+    const direct = props.ad.purchased_simple_package_ids;
+    if (Array.isArray(direct) && direct.length > 0) {
+        return new Set(direct);
+    }
+    const list = props.ad.simple_packages;
+    if (!list || !Array.isArray(list)) {
+        return new Set<number>();
+    }
+    return new Set(
+        list
+            .filter((p) => p.type === 0)
+            .map((p) => p.id),
+    );
 });
 
-// Check if packages are available to show
-const canShowPremiumFeatures = computed(() => {
-    return props.showPackages &&
-        props.packages &&
-        Array.isArray(props.packages) &&
-        props.packages.length > 0 &&
-        !hasPackages.value &&
-        !showDetails.value;
+const packagesToOffer = computed((): SimplePackage[] => {
+    if (!props.showPackages || !props.packages?.length) {
+        return [];
+    }
+    const active = activeType0PackageIds.value;
+    const simplePackages = (props.packages ?? []).filter((pkg) => !pkg.is_spotlight);
+    const spotlightPackage = (props.packages ?? []).find((pkg) => pkg.is_spotlight);
+    const hasSpotlightActive = spotlightPackage ? active.has(spotlightPackage.id) : false;
+    if (hasSpotlightActive) {
+        return [];
+    }
+    const hasAllSimpleActive = simplePackages.length > 0 && simplePackages.every((pkg) => active.has(pkg.id));
+    if (hasAllSimpleActive) {
+        return spotlightPackage ? [spotlightPackage] : [];
+    }
+
+    return simplePackages.filter((pkg) => !active.has(pkg.id));
+});
+
+const showGetMoreViewsSection = computed((): boolean => {
+    return props.showPackages && packagesToOffer.value.length > 0;
 });
 
 const cardStyle = computed(() => {
@@ -140,7 +284,7 @@ function formatDate(dateString?: string): string {
             const years = Math.floor(diffDays / 365);
             return `${years} year${years > 1 ? 's' : ''} ago`;
         }
-    } catch (error) {
+    } catch {
         return dateString;
     }
 }
@@ -247,6 +391,13 @@ const getThumbImage = (ad: FormattedAd): string => {
                         </button>
                         <div v-if="showMenu"
                             class="absolute right-0  top-full mt-1 py-1 w-40 bg-white border border-gray-200 rounded shadow-lg z-50">
+                            <button
+                                type="button"
+                                @click="openPackagesModal"
+                                class="w-full text-left px-3 py-2 text-small text-gray-700 hover:bg-gray-100"
+                            >
+                                Packages
+                            </button>
                             <button v-if="canDeactivate" type="button" @click="deactivateAd"
                                 :disabled="actionLoading !== null"
                                 class="w-full text-left px-3 py-2 text-small text-gray-700 hover:bg-gray-100 disabled:opacity-50">
@@ -265,6 +416,15 @@ const getThumbImage = (ad: FormattedAd): string => {
                     </div>
                     <WishlistStarButton v-else :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="md"
                         class="shrink-0 ml-2" />
+                </div>
+                <div v-if="showActions" class="md:hidden mt-1">
+                    <button
+                        type="button"
+                        class="inline-flex items-center rounded-full bg-[#eef6ff] px-2.5 py-1 text-xsmall font-medium text-[#237CCA]"
+                        @click="showPackagesModal = true"
+                    >
+                        Packages
+                    </button>
                 </div>
 
                 <div v-if="!isMobile && ad.description" class="ad-card-description-wrapper">
@@ -405,7 +565,11 @@ const getThumbImage = (ad: FormattedAd): string => {
 
         <!-- Detailed Stats Row (appears below with smooth transition) -->
         <Transition name="slide-down">
-            <div v-if="showDetails" class="flex items-center justify-start space-x-3 mt-3">
+            <div
+                v-if="showDetails"
+                class="mt-3 w-full space-y-2"
+            >
+                <div class="flex flex-wrap items-center justify-start gap-2 sm:gap-3">
                 <!-- Views -->
                 <div class="flex items-center space-x-1 bg-[#F5F8FC] px-3 py-1 rounded-full shadow-xs">
                     <svg width="8" height="8" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -433,20 +597,118 @@ const getThumbImage = (ad: FormattedAd): string => {
                     </svg>
                     <span class="text-xsmall xxl:text-small font-medium text-[#445F77]">{{ ad.favorites }} Favorites</span>
                 </div>
+                </div>
+                <div
+                    v-if="purchasedPackageLines.length > 0"
+                    class="w-full border-t border-gray-200 pt-3"
+                >
+                    <p class="text-xsmall font-semibold text-[#314a5c] mb-2">Packages</p>
+                    <div class="space-y-2">
+                        <div
+                            v-for="(pkg, index) in purchasedPackageLines"
+                            :key="`purchased-pkg-details-${ad.id}-${pkg.id}-${index}`"
+                            class="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2.5"
+                            :style="packageRowStyle(pkg)"
+                        >
+                            <div class="flex items-center gap-3 min-w-0 pr-2">
+                                <span
+                                    v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                                    v-html="preparePackageSvgIcon(pkg.icon)"
+                                    class="package-modal-icon shrink-0 flex h-10 w-10 items-center justify-center bg-transparent [&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-10"
+                                />
+                                <span
+                                    v-else
+                                    class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-small font-semibold text-[#5a7286]"
+                                >
+                                    {{ pkg.title.charAt(0).toUpperCase() }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-small font-semibold text-[#314a5c]">{{ pkg.title }}</p>
+                                    <p class="text-xsmall text-[#5a7286]">{{ formatPurchasedPackageExpiryText(pkg) }}</p>
+                                </div>
+                            </div>
+                            <span
+                                class="shrink-0 rounded-full bg-[#17B782] px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                                :style="packageBadgeStyle(pkg)"
+                            >
+                                {{ formatRemainingTime(pkg) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </Transition>
 
-        <template v-if="packages && packages.length > 0 && !hasPackages">
+        <template v-if="showGetMoreViewsSection">
         <div v-if="isMobile" class="border-t border-gray-normal mt-6"></div>
-        <!-- Premium Features Section -->
+        <!-- Premium Features Section (hidden when the ad has every listed package, including Spotlight) -->
          <!-- Mobile Premium Features Banner - Show after every ad -->
         <div class="pt-5 md:pt-0">
-        <PremiumFeaturesMobile v-if="isMobile" :packages="packages" :ad-id="ad.id" />
+        <PremiumFeaturesMobile v-if="isMobile" :packages="packagesToOffer" :ad-id="ad.id" />
         </div>
 
         <!-- Desktop/Tablet Premium Features Banner -->
-        <PremiumFeatures v-if="!isMobile" :packages="packages" :ad-id="ad.id" />
+        <PremiumFeatures v-if="!isMobile" :packages="packagesToOffer" :ad-id="ad.id" />
         </template>
+    </div>
+
+    <div
+        v-if="showPackagesModal"
+        class="fixed inset-0 z-[120] flex items-center justify-center p-4"
+    >
+        <div class="absolute inset-0 bg-black/40" @click="showPackagesModal = false" />
+        <div class="relative w-full max-w-md rounded-xl bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+                <h3 class="text-small font-semibold text-[#314a5c]">Active Packages</h3>
+                <button
+                    type="button"
+                    class="text-gray-500 hover:text-gray-700"
+                    @click="showPackagesModal = false"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="max-h-[60vh] overflow-y-auto px-4 py-3">
+                <div v-if="purchasedPackageLines.length === 0" class="text-small text-gray-500">
+                    No active packages on this ad.
+                </div>
+                <div v-else class="space-y-2">
+                    <div
+                        v-for="(pkg, index) in purchasedPackageLines"
+                        :key="`active-pkg-modal-${ad.id}-${pkg.id}-${index}`"
+                        class="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2"
+                        :style="packageRowStyle(pkg)"
+                    >
+                        <div class="flex items-center gap-3 min-w-0">
+                            <!-- Admin SVGs include their own circle/gradient; do not add a second background. -->
+                            <span
+                                v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                                v-html="preparePackageSvgIcon(pkg.icon)"
+                                class="package-modal-icon shrink-0 flex h-10 w-10 items-center justify-center bg-transparent [&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-10"
+                            />
+                            <span
+                                v-else
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-small font-semibold text-[#5a7286]"
+                            >
+                                {{ pkg.title.charAt(0).toUpperCase() }}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-small font-semibold text-[#314a5c]">{{ pkg.title }}</p>
+                                <p class="text-xsmall text-[#5a7286]">{{ formatPurchasedPackageExpiryText(pkg) }}</p>
+                            </div>
+                        </div>
+                        <span
+                            class="shrink-0 rounded-full bg-[#17B782] px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                            :style="packageBadgeStyle(pkg)"
+                        >
+                            {{ formatRemainingTime(pkg) }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
 
@@ -475,14 +737,14 @@ const getThumbImage = (ad: FormattedAd): string => {
 .slide-down-enter-to {
     opacity: 1;
     transform: translateY(0);
-    max-height: 60px;
+    max-height: 800px;
     margin-top: 0.75rem;
 }
 
 .slide-down-leave-from {
     opacity: 1;
     transform: translateY(0);
-    max-height: 60px;
+    max-height: 800px;
     margin-top: 0.75rem;
 }
 

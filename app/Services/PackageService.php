@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Ad;
 use App\Models\Package;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Str;
@@ -35,7 +34,7 @@ class PackageService
                         }
                     }
                 }
-                
+
                 $pkgCurrency = $package->currency ?? $currency;
                 $pkgPrice = $package->price ?? $totalPrice;
                 $priceInDefault = null;
@@ -72,7 +71,7 @@ class PackageService
                         if ($sp->pivot->package_option_id) {
                             $selectedOption = \App\Models\PackageOption::find($sp->pivot->package_option_id);
                         }
-                        
+
                         return [
                             'id' => $sp->id,
                             'slug' => $sp->slug,
@@ -174,7 +173,7 @@ class PackageService
     {
         $promotionPackages = $this->getPromotionPackages();
         $simplePackages = $this->getSimplePackages();
-        
+
         return $promotionPackages->merge($simplePackages);
     }
 
@@ -192,6 +191,7 @@ class PackageService
             ->get()
             ->map(function ($package) {
                 $firstOption = $package->options->first();
+
                 return [
                     'id' => $package->id,
                     'title' => $package->title,
@@ -202,6 +202,28 @@ class PackageService
                     'default_option_id' => $firstOption ? $firstOption->id : null,
                 ];
             });
+    }
+
+    /**
+     * Active simple packages that are not Spotlight; the ad must have an active row for each before
+     * purchasing a Spotlight simple package.
+     *
+     * @return list<int>
+     */
+    public function getPrerequisiteNonSpotlightSimplePackageIds(): array
+    {
+        return Package::query()
+            ->simple()
+            ->active()
+            ->where(function ($q) {
+                $q->whereNull('is_spotlight')
+                    ->orWhere('is_spotlight', false);
+            })
+            ->orderBy('sort_order')
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
     }
 
     /**
@@ -220,27 +242,27 @@ class PackageService
         $boostPackages = $request->input('boost_packages') ?? $request->get('boost_packages') ?? ($request->has('boost_packages') ? $request->boost_packages : null);
 
         // Handle simple packages (type 0) - need option_id
-        if (!empty($simplePackages) && is_array($simplePackages)) {
+        if (! empty($simplePackages) && is_array($simplePackages)) {
             foreach ($simplePackages as $simplePackage) {
                 $package = Package::find($simplePackage['package_id']);
-                
-                if (!$package) {
+
+                if (! $package) {
                     continue;
                 }
-                
+
                 if ($package->type == 0) {
                     $option = \App\Models\PackageOption::find($simplePackage['option_id']);
-                    
-                    if (!$option) {
+
+                    if (! $option) {
                         continue;
                     }
-                    
+
                     if ($option->package_id == $package->id) {
                         $startsAt = now();
-                        $expiresAt = $option->duration_in_days 
-                            ? now()->addDays($option->duration_in_days) 
+                        $expiresAt = $option->duration_in_days
+                            ? now()->addDays($option->duration_in_days)
                             : null;
-                        
+
                         $syncData[$package->id] = [
                             'batch_id' => $batchId,
                             'package_option_id' => $option->id,
@@ -258,7 +280,7 @@ class PackageService
         }
 
         // Handle promotion packages (type 1) - no option_id needed
-        if (!empty($promotionPackages) && is_array($promotionPackages)) {
+        if (! empty($promotionPackages) && is_array($promotionPackages)) {
             foreach ($promotionPackages as $packageId) {
                 $package = Package::find($packageId);
                 if ($package && $package->type == 1) {
@@ -266,9 +288,9 @@ class PackageService
                     $package->load(['simplePackages' => function ($query) {
                         $query->withPivot('package_option_id');
                     }]);
-                    
+
                     $startsAt = now();
-                    
+
                     // Save the promotion package itself - only price and currency
                     $syncData[$package->id] = [
                         'batch_id' => $batchId,
@@ -281,17 +303,17 @@ class PackageService
                         'starts_at' => $startsAt,
                         'expires_at' => null,
                     ];
-                    
+
                     // Also save all included simple packages with their selected options
                     // Set parent_package_id to the promotion package ID
                     foreach ($package->simplePackages as $sp) {
                         if ($sp->pivot->package_option_id) {
                             $option = \App\Models\PackageOption::find($sp->pivot->package_option_id);
                             if ($option && $option->package_id == $sp->id) {
-                                $simplePackageExpiresAt = $option->duration_in_days 
-                                    ? now()->addDays($option->duration_in_days) 
+                                $simplePackageExpiresAt = $option->duration_in_days
+                                    ? now()->addDays($option->duration_in_days)
                                     : null;
-                                
+
                                 $syncData[$sp->id] = [
                                     'batch_id' => $batchId,
                                     'package_option_id' => $option->id,
@@ -311,12 +333,12 @@ class PackageService
         }
 
         // Handle boost packages (type 2) - snapshot package.boost_options and items_in_list at purchase (no user choice)
-        if (!empty($boostPackages) && is_array($boostPackages)) {
+        if (! empty($boostPackages) && is_array($boostPackages)) {
             foreach ($boostPackages as $item) {
                 $packageId = is_array($item) ? ($item['package_id'] ?? $item) : $item;
                 $package = Package::find($packageId);
                 if ($package && $package->type == 2) {
-                    $boostOpts = is_array($package->boost_options) && !empty($package->boost_options)
+                    $boostOpts = is_array($package->boost_options) && ! empty($package->boost_options)
                         ? $package->boost_options
                         : ['nationwide'];
                     $startsAt = now();
@@ -339,10 +361,12 @@ class PackageService
             }
         }
 
-        // Sync all packages to the ad
-        $ad->packages()->sync($syncData);
+        // Add new pivot rows for this purchase. Do not use sync(): replacing the whole set
+        // would detach every previously purchased package (simple, Spotlight, boost, promos) from the ad.
+        foreach ($syncData as $packageId => $pivot) {
+            $ad->packages()->attach((int) $packageId, $pivot);
+        }
 
         return $batchId;
     }
 }
-
