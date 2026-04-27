@@ -7,6 +7,8 @@ import type { FormattedAd } from '@/types';
 import PremiumFeatures from './PremiumFeatures.vue';
 import PremiumFeaturesMobile from './PremiumFeaturesMobile.vue';
 import WishlistStarButton from '@/components/web/WishlistStarButton.vue';
+import Dialog from '@/components/ui/dialog/Dialog.vue';
+import DialogContent from '@/components/ui/dialog/DialogContent.vue';
 import { isValidSvgIcon, processSvgIcon, preparePackageSvgIcon, hexToRgba } from '@/utils/packageUtils';
 import { asset } from '@/lib/utils';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
@@ -652,64 +654,72 @@ const getThumbImage = (ad: FormattedAd): string => {
         </template>
     </div>
 
-    <div
-        v-if="showPackagesModal"
-        class="fixed inset-0 z-[120] flex items-center justify-center p-4"
-    >
-        <div class="absolute inset-0 bg-black/40" @click="showPackagesModal = false" />
-        <div class="relative w-full max-w-md rounded-xl bg-white shadow-xl">
-            <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-                <h3 class="text-small font-semibold text-[#314a5c]">Active Packages</h3>
-                <button
-                    type="button"
-                    class="text-gray-500 hover:text-gray-700"
-                    @click="showPackagesModal = false"
-                >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <div class="max-h-[60vh] overflow-y-auto px-4 py-3">
-                <div v-if="purchasedPackageLines.length === 0" class="text-small text-gray-500">
-                    No active packages on this ad.
-                </div>
-                <div v-else class="space-y-2">
-                    <div
-                        v-for="(pkg, index) in purchasedPackageLines"
-                        :key="`active-pkg-modal-${ad.id}-${pkg.id}-${index}`"
-                        class="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2"
-                        :style="packageRowStyle(pkg)"
+    <!-- Same Dialog + portal stack as MyWallet (overlay z-[9999], content z-[10000]) so the modal covers the full viewport above header and nav. -->
+    <Dialog v-model:open="showPackagesModal">
+        <DialogContent
+            :show-close-button="false"
+            class="w-full max-w-md gap-0 border-0 bg-white p-0 shadow-xl sm:max-w-md md:max-w-md lg:max-w-md xl:max-w-md"
+        >
+            <div class="overflow-hidden rounded-2xl">
+                <div class="flex min-w-0 items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
+                    <h3
+                        id="ad-active-packages-title"
+                        class="min-w-0 flex-1 truncate text-small font-semibold text-[#314a5c]"
+                        :title="ad.title"
                     >
-                        <div class="flex items-center gap-3 min-w-0">
-                            <!-- Admin SVGs include their own circle/gradient; do not add a second background. -->
-                            <span
-                                v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
-                                v-html="preparePackageSvgIcon(pkg.icon)"
-                                class="package-modal-icon shrink-0 flex h-10 w-10 items-center justify-center bg-transparent [&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-10"
-                            />
-                            <span
-                                v-else
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-small font-semibold text-[#5a7286]"
-                            >
-                                {{ pkg.title.charAt(0).toUpperCase() }}
-                            </span>
-                            <div class="min-w-0">
-                                <p class="truncate text-small font-semibold text-[#314a5c]">{{ pkg.title }}</p>
-                                <p class="text-xsmall text-[#5a7286]">{{ formatPurchasedPackageExpiryText(pkg) }}</p>
-                            </div>
-                        </div>
-                        <span
-                            class="shrink-0 rounded-full bg-[#17B782] px-2.5 py-0.5 text-[11px] font-semibold text-white"
-                            :style="packageBadgeStyle(pkg)"
+                        {{ ad.title }}
+                    </h3>
+                    <button
+                        type="button"
+                        class="shrink-0 text-gray-500 hover:text-gray-700"
+                        @click="showPackagesModal = false"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="max-h-[60vh] overflow-y-auto px-4 py-3">
+                    <div v-if="purchasedPackageLines.length === 0" class="text-small text-gray-500">
+                        No active packages on this ad.
+                    </div>
+                    <div v-else class="space-y-2">
+                        <div
+                            v-for="(pkg, index) in purchasedPackageLines"
+                            :key="`active-pkg-modal-${ad.id}-${pkg.id}-${index}`"
+                            class="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2"
+                            :style="packageRowStyle(pkg)"
                         >
-                            {{ formatRemainingTime(pkg) }}
-                        </span>
+                            <div class="flex items-center gap-3 min-w-0">
+                                <!-- Admin SVGs include their own circle/gradient; do not add a second background. -->
+                                <span
+                                    v-if="pkg.icon && isValidSvgIcon(pkg.icon)"
+                                    v-html="preparePackageSvgIcon(pkg.icon)"
+                                    class="package-modal-icon shrink-0 flex h-10 w-10 items-center justify-center bg-transparent [&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:max-h-10"
+                                />
+                                <span
+                                    v-else
+                                    class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-small font-semibold text-[#5a7286]"
+                                >
+                                    {{ pkg.title.charAt(0).toUpperCase() }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-small font-semibold text-[#314a5c]">{{ pkg.title }}</p>
+                                    <p class="text-xsmall text-[#5a7286]">{{ formatPurchasedPackageExpiryText(pkg) }}</p>
+                                </div>
+                            </div>
+                            <span
+                                class="shrink-0 rounded-full bg-[#17B782] px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                                :style="packageBadgeStyle(pkg)"
+                            >
+                                {{ formatRemainingTime(pkg) }}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </DialogContent>
+    </Dialog>
 
 
 
