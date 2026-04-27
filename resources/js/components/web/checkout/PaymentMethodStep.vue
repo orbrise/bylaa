@@ -580,7 +580,8 @@ const handleUploadMoneySubmit = async (data: { amount: string; slipImage: File |
                         @click="handleNext"
                     >
                         <ButtonLoader v-if="loading" color="#fff" style="transform: scale(0.6)" />
-                        <span>Pay now</span>
+                        <span v-if="loading" >Paying...</span>
+                        <span v-else>Pay now</span>
                     </button>
                 </div>
 

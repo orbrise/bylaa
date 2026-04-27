@@ -72,9 +72,40 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
                 ]);
         }
 
+        if ($this->subtype === 'subscription_created') {
+            return (new MailMessage)
+                ->subject($this->title)
+                ->view('emails.notifications.subscription-created', [
+                    'userName' => $name,
+                    'actionUrl' => $this->link,
+                ]);
+        }
+
+        if ($this->subtype === 'account_created') {
+            return (new MailMessage)
+                ->subject($this->title)
+                ->view('emails.notifications.account-created', [
+                    'postAdUrl' => $this->link,
+                    'listingsUrl' => route('categoryListing'),
+                ]);
+        }
+
+        $markdownTemplate = $this->templateForSubtype();
+        if ($markdownTemplate === 'emails.notifications.account-update') {
+            return (new MailMessage)
+                ->subject($this->title)
+                ->view('emails.notifications.account-update', [
+                    'greeting' => $greeting,
+                    'listingsUrl' => route('categoryListing'),
+                    'postAdUrl' => route('post'),
+                    'actionUrl' => $this->link,
+                    'body' => $this->body,
+                ]);
+        }
+
         return (new MailMessage)
             ->subject($this->title)
-            ->markdown($this->templateForSubtype(), [
+            ->markdown($markdownTemplate, [
                 'title' => $this->title,
                 'body' => $this->body,
                 'greeting' => $greeting,

@@ -16,6 +16,7 @@ class MagicLoginLinkMail extends Mailable
 
     public function __construct(
         public string $actionUrl,
+        public ?string $userName = null,
     ) {
         $this->expiresInMinutes = (int) config('app.magic_link.expires', 1);
     }
@@ -30,7 +31,7 @@ class MagicLoginLinkMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.magic-login',
+            html: 'emails.magic-login',
         );
     }
 

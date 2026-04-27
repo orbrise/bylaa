@@ -555,6 +555,9 @@ const goToStep = (step: number) => {
 
 /** When on step 3 (payment) and user clicks Pay now with wallet: place order via API, then server redirects to thanks (step 4). */
 const handlePaymentStepNext = () => {
+    if (isNextLoading.value) {
+        return;
+    }
     if (currentStep.value !== 3) {
         nextStep();
         return;
@@ -570,11 +573,20 @@ const handlePaymentStepNext = () => {
                 ? Number(rawAddrId)
                 : NaN;
         const userAddressId = Number.isFinite(numAddr) && numAddr > 0 ? numAddr : null;
-        router.post(route('checkout.place-order'), {
-            payment_method: 'wallet',
-            contact_info: { email, phone },
-            user_address_id: userAddressId,
-        });
+        isNextLoading.value = true;
+        router.post(
+            route('checkout.place-order'),
+            {
+                payment_method: 'wallet',
+                contact_info: { email, phone },
+                user_address_id: userAddressId,
+            },
+            {
+                onFinish: () => {
+                    isNextLoading.value = false;
+                },
+            }
+        );
         return;
     }
     nextStep();

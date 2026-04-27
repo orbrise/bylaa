@@ -13,8 +13,8 @@ class EmailTemplatePreviewController
      * Render a browser preview for notification email templates.
      *
      * Query params:
-     * - template: account-update|account-created|account-changed|account-reset-password|ad-package-purchased|ad-activated|subscription-created|subscription-near-expire
-     * - title, body, greeting, action_text, action_url, app_name
+     * - template: account-update|account-created|...|magic-login|...
+     * - title, body, greeting, action_text, action_url, app_name, reset_url, expires_minutes (for magic-login)
      */
     public function __invoke(Request $request, Markdown $markdown): Response
     {
@@ -30,6 +30,7 @@ class EmailTemplatePreviewController
             'account-created' => 'emails.notifications.account-created',
             'account-changed' => 'emails.notifications.account-changed',
             'account-reset-password' => 'emails.notifications.account-reset-password',
+            'magic-login' => 'emails.magic-login',
             'ad-package-purchased' => 'emails.notifications.ad-package-purchased',
             'ad-activated' => 'emails.notifications.ad-activated',
             'subscription-created' => 'emails.notifications.subscription-created',
@@ -43,20 +44,43 @@ class EmailTemplatePreviewController
             return response('Unknown email template.', 404);
         }
 
+        $defaultBody = $selectedTemplate === 'account-update' ? '' : 'Preview email content goes here.';
+
         $data = [
             'title' => (string) $request->query('title', 'Preview title'),
-            'body' => (string) $request->query('body', 'Preview email content goes here.'),
+            'body' => (string) $request->query('body', $defaultBody),
             'greeting' => (string) $request->query('greeting', 'Hello Jane,'),
             'actionText' => (string) $request->query('action_text', 'View'),
             'actionUrl' => (string) $request->query('action_url', url('/')),
             'resetUrl' => (string) $request->query('reset_url', $request->query('action_url', url('/'))),
             'appName' => (string) $request->query('app_name', (string) config('app.name')),
+            'expiresInMinutes' => (int) $request->query('expires_minutes', (int) config('app.magic_link.expires', 15) ?: 15),
+            'userName' => (string) $request->query('user_name', 'Jane'),
+            'activatedOn' => (string) $request->query('activated_on', 'Jan 15, 2026'),
+            'validUntilDate' => (string) $request->query('valid_until', 'Feb 15, 2027'),
+            'amountPaid' => (string) $request->query('amount_paid', 'PKR 2,999.00'),
+            'paymentMethod' => (string) $request->query('payment_method', 'Visa •••• 4242'),
+            'transactionId' => (string) $request->query('transaction_id', 'ID-99283'),
+            'postAdUrl' => (string) $request->query('post_ad_url', $request->query('action_url', url('/post'))),
+            'exploreBenefitsUrl' => (string) $request->query('explore_benefits_url', $request->query('action_url', url('/my-account'))),
+            'listingsUrl' => (string) $request->query('listings_url', url('/ads')),
+            'supportEmail' => (string) $request->query('support_email', 'support@bylaa.com'),
+            'unsubscribeUrl' => (string) $request->query('unsubscribe_url', url('/my-account/notifications')),
+            'listing1Url' => (string) $request->query('listing1_url', url('/ads')),
+            'listing2Url' => (string) $request->query('listing2_url', url('/ads')),
+            'listing3Url' => (string) $request->query('listing3_url', url('/ads')),
+            'tip1Url' => (string) $request->query('tip1_url', url('/anti-scam')),
+            'tip2Url' => (string) $request->query('tip2_url', url('/ads')),
         ];
 
         $htmlOnlyTemplates = [
+            'account-update' => 'emails.notifications.account-update',
             'ad-package-purchased' => 'emails.notifications.ad-package-purchased',
             'ad-activated' => 'emails.notifications.ad-activated',
             'account-reset-password' => 'emails.notifications.account-reset-password',
+            'magic-login' => 'emails.magic-login',
+            'subscription-created' => 'emails.notifications.subscription-created',
+            'account-created' => 'emails.notifications.account-created',
         ];
 
         if (isset($htmlOnlyTemplates[$selectedTemplate])) {

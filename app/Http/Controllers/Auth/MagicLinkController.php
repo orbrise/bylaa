@@ -86,6 +86,7 @@ class MagicLinkController extends Controller
         $actionUrl = route('auth.magic-link.show', ['token' => $plainToken], true);
         Mail::to($user->email)->send(new MagicLoginLinkMail(
             $actionUrl,
+            $user->name,
         ));
     }
 
