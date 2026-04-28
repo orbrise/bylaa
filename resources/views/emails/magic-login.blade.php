@@ -1,11 +1,23 @@
-{{-- Magic link login — two-card HTML email; inline styles. --}}
+{{-- Magic link login — two-card HTML email; inline styles. Data from MagicLoginLinkMail / preview. --}}
+@php
+    $salutationName = isset($userName) && $userName !== null && trim((string) $userName) !== '' ? trim((string) $userName) : 'there';
+    $appName = $appName ?? config('app.name');
+    $brandDisplay = strtolower(explode(' ', trim((string) $appName))[0] ?: 'bylaa');
+    $brandShortUpper = strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
+    $supportAddr = $supportEmail ?? env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com');
+    $supportMailto = 'mailto:'.$supportAddr;
+    $fbUrl = $socialFacebookUrl ?? (env('SOCIAL_FACEBOOK_URL') ?: '#');
+    $igUrl = $socialInstagramUrl ?? (env('SOCIAL_INSTAGRAM_URL') ?: '#');
+    $twUrl = $socialTwitterUrl ?? (env('SOCIAL_TWITTER_URL') ?: '#');
+    $copyrightYear = (int) date('Y');
+@endphp
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <title>Your sign-in link</title>
+    <title>Your sign-in link — {{ $appName }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -19,7 +31,7 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:12px; border:1px solid #E2E8F0; overflow:hidden;">
                     <tr>
                         <td align="center" style="padding:36px 32px 8px 32px; margin:0; vertical-align:top;">
-                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="200" height="48" alt="bylaa" style="display:block; border:0; outline:none; text-decoration:none; width:145px; height:40px; margin:0 auto; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
+                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="200" height="48" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:145px; height:40px; margin:0 auto; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
                             <p style="margin:10px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; font-weight:500; letter-spacing:0.12em; line-height:1.5; color:#9CA3AF; text-align:center; text-transform:uppercase;">FAST &bull; SECURE &bull; PASSWORDLESS LOGIN</p>
                         </td>
                     </tr>
@@ -35,21 +47,19 @@
                     </tr>
                     <tr>
                         <td align="center" style="padding:0 32px 20px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; width:80%; font-size:17px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Click the secure button below to instantly sign in to your Bylaa account.</p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; width:80%; font-size:17px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Click the secure button below to instantly sign in to your {{ ucfirst($brandDisplay) }} account.</p>
                         </td>
                     </tr>
                     <tr>
                         <td style="padding:0 32px 10px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; font-weight:500; line-height:1.6; text-align:left; color:#6E7D8A;">Hello <span>[John Smith]</span>, <br>
-                                We received a request to sign in to your Bylaa account using a magic link. This secure link lets you log in instantly without needing your password.</p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; font-weight:500; line-height:1.6; text-align:left; color:#6E7D8A;">Hello <strong style="color:#383838; font-weight:600; font-size:16px;">{{ $salutationName }}</strong>, <br>
+                                We received a request to sign in to your {{ ucfirst($brandDisplay) }} account using a magic link. This secure link lets you log in instantly without needing your password.</p>
                         </td>
-
-                        <tr>
-                            <td>
-                                <p style="margin:0 32px; padding:0; border: 1px solid #E7E7E7;"></p>
-                            </td>
-                        </tr>
-
+                    </tr>
+                    <tr>
+                        <td style="padding:0 32px 10px 32px; margin:0; vertical-align:top;">
+                            <p style="margin:0; padding:0; height:1px; line-height:1px; border-top:1px solid #E7E7E7; font-size:0;">&nbsp;</p>
+                        </td>
                     </tr>
                     <tr>
                         <td align="center" style="padding:32px 32px 24px 32px; margin:0; vertical-align:top;">
@@ -155,13 +165,13 @@
                     <tr>
                         <td align="center" style="padding:24px 32px 28px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
-                            <a href="mailto:Support@bylaa.com" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Arial, sans-serif;">Support@bylaa.com</a>
+                            <a href="{{ $supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Arial, sans-serif;">{{ $supportAddr }}</a>
                             <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
-                                <a href="#" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Facebook</a>
-                                <a href="#" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Instagram</a>
-                                <a href="#" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Twitter</a>
+                                <a href="{{ $fbUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Facebook</a>
+                                <a href="{{ $igUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Instagram</a>
+                                <a href="{{ $twUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Twitter</a>
                             </p>
-                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.4; color:#8596A6; text-align:center;">&copy; BYLAA 2026. All Rights Reserved.</p>
+                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.4; color:#8596A6; text-align:center;">&copy; {{ $brandShortUpper }} {{ $copyrightYear }}. All Rights Reserved.</p>
                         </td>
                     </tr>
                 </table>

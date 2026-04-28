@@ -71,7 +71,16 @@ class EmailTemplatePreviewController
             'listing3Url' => (string) $request->query('listing3_url', url('/ads')),
             'tip1Url' => (string) $request->query('tip1_url', url('/anti-scam')),
             'tip2Url' => (string) $request->query('tip2_url', url('/ads')),
+            'planName' => (string) $request->query('plan_name', 'PRO MEMBER'),
+            'planStatusLabel' => (string) $request->query('plan_status', 'Active'),
         ];
+
+        if ($selectedTemplate === 'account-reset-password') {
+            $data['expiresInMinutes'] = (int) $request->query(
+                'expires_minutes',
+                (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60)
+            );
+        }
 
         $htmlOnlyTemplates = [
             'account-update' => 'emails.notifications.account-update',

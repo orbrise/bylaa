@@ -16,8 +16,11 @@ use Illuminate\Support\Facades\Log;
 class UserNotificationService
 {
     private const ROUTE_ACCOUNT_UPDATES = 'my-account.notifications';
+
     private const ROUTE_MY_PURCHASE = 'my-account.my-purchase';
+
     private const ROUTE_MY_ADS = 'my-account.my-ads';
+
     private const ROUTE_POST_AD = 'post';
 
     /**
@@ -41,7 +44,7 @@ class UserNotificationService
         try {
             $user->notify(new NewsletterNotification($title, $body, $link));
         } catch (\Throwable $e) {
-            Log::error('UserNotificationService::sendNewsletter failed: ' . $e->getMessage());
+            Log::error('UserNotificationService::sendNewsletter failed: '.$e->getMessage());
         }
     }
 
@@ -50,18 +53,21 @@ class UserNotificationService
      * Subtypes: subscription_created, subscription_near_expire, account_created
      * Push and email are checked separately in the notification – may send both, one, or neither.
      * Always stored in database.
+     *
+     * @param  array<string, mixed>|null  $mailContext  Optional view data for HTML-only mail templates (e.g. subscription_created).
      */
     public function sendAccountUpdate(
         User $user,
         string $subtype,
         string $title,
         string $body,
-        ?string $link = null
+        ?string $link = null,
+        ?array $mailContext = null
     ): void {
         try {
-            $user->notify(new AccountUpdateNotification($subtype, $title, $body, $link));
+            $user->notify(new AccountUpdateNotification($subtype, $title, $body, $link, $mailContext));
         } catch (\Throwable $e) {
-            Log::error('UserNotificationService::sendAccountUpdate failed: ' . $e->getMessage());
+            Log::error('UserNotificationService::sendAccountUpdate failed: '.$e->getMessage());
         }
     }
 
@@ -73,7 +79,7 @@ class UserNotificationService
         $this->sendAccountUpdate(
             $user,
             'account_created',
-            'Welcome to ' . config('app.name'),
+            'Welcome to '.config('app.name'),
             'Your account has been created successfully. Start posting ads and exploring!',
             route(self::ROUTE_POST_AD)
         );
@@ -121,7 +127,7 @@ class UserNotificationService
             $user,
             'ad_activated',
             'Your ad is now active',
-            'Your ad "' . $adTitle . '" is now active and visible to buyers.',
+            'Your ad "'.$adTitle.'" is now active and visible to buyers.',
             route(self::ROUTE_MY_ADS)
         );
     }
@@ -138,7 +144,7 @@ class UserNotificationService
         try {
             $user->notify(new UserReviewNotification($reviewerName, $adTitle, $link));
         } catch (\Throwable $e) {
-            Log::error('UserNotificationService::sendUserReview failed: ' . $e->getMessage());
+            Log::error('UserNotificationService::sendUserReview failed: '.$e->getMessage());
         }
     }
 }

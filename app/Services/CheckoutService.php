@@ -1245,6 +1245,7 @@ class CheckoutService
 
         $userId = (int) $order->user_id;
         $user = User::find($userId);
+        $order->loadMissing(['orderPayments']);
         foreach ($items as $item) {
             $subscriptionId = $item->subscription_id ? (int) $item->subscription_id : null;
             if (! $subscriptionId) {
@@ -1268,12 +1269,47 @@ class CheckoutService
                 'end_date' => $endDate,
             ]);
             if ($user) {
+                $currency = $item->currency ?? $order->currency ?? default_currency();
+                $priceAmount = (float) ($item->price ?? 0);
+                $amountPaidFormatted = trim((string) $currency).' '.number_format($priceAmount, 2);
+                $paymentLabel = match ((string) $order->payment_method) {
+                    Order::PAYMENT_METHOD_WALLET => 'Wallet',
+                    Order::PAYMENT_METHOD_CARD => 'Card',
+                    default => ucfirst((string) $order->payment_method),
+                };
+                $completedPayment = $order->orderPayments
+                    ->where('status', OrderPayment::STATUS_COMPLETED)
+                    ->sortByDesc('id')
+                    ->first();
+                $reference = $completedPayment ? trim((string) ($completedPayment->reference ?? '')) : '';
+                $transactionId = $reference !== '' ? $reference : 'ORDER-'.$order->id;
+                $tz = (string) config('app.timezone', 'UTC');
+                $activatedOnFormatted = \Carbon\Carbon::parse($startDate)->timezone($tz)->format('M j, Y');
+                $validUntilFormatted = $endDate !== null
+                    ? \Carbon\Carbon::parse($endDate)->timezone($tz)->format('M j, Y')
+                    : '—';
+                $planTitle = trim((string) ($sub->title ?? $item->title ?? '')) !== ''
+                    ? trim((string) ($sub->title ?? $item->title))
+                    : 'Premium';
+
                 $this->userNotificationService->sendAccountUpdate(
                     $user,
                     'subscription_created',
                     'Subscription activated',
-                    'Your '.($sub->title ?? 'Premium').' subscription has been activated successfully.',
-                    url('/my-account')
+                    'Your '.$planTitle.' subscription has been activated successfully.',
+                    url('/my-account'),
+                    [
+                        'appName' => config('app.name'),
+                        'activatedOn' => $activatedOnFormatted,
+                        'validUntilDate' => $validUntilFormatted,
+                        'planName' => $planTitle,
+                        'planStatusLabel' => 'Active',
+                        'amountPaid' => $amountPaidFormatted,
+                        'paymentMethod' => $paymentLabel,
+                        'transactionId' => (string) $transactionId,
+                        'postAdUrl' => route('post'),
+                        'exploreBenefitsUrl' => url('/my-account'),
+                    ]
                 );
             }
         }

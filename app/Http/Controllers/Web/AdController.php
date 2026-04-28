@@ -417,12 +417,12 @@ class AdController extends Controller
             }
             unset($images[$index]);
             $images = array_values($images); // Re-index array
-            
+
             // Reassign sort_order to maintain order
             foreach ($images as $i => $image) {
                 $images[$i]['sort_order'] = $i;
             }
-            
+
             $draft['data']['images'] = $images;
         }
 
@@ -500,7 +500,7 @@ class AdController extends Controller
         // Map condition before validation
         $conditionInput = $request->input('condition', $data['condition'] ?? null);
         $mappedCondition = $this->adService->mapCondition($conditionInput);
-        
+
         // Replace condition in request data for validation
         $requestData = $request->all();
         $requestData['condition'] = $mappedCondition;
@@ -558,7 +558,7 @@ class AdController extends Controller
             if (!empty($customFields)) {
                 // Load category relationship to access parent category
                 $ad->load('category');
-                
+
                 foreach ($customFields as $slug => $value) {
                     if ($value !== null && $value !== '') {
                         try {

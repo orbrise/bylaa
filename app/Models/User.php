@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\UserResetPassword;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -311,5 +312,13 @@ class User extends Authenticatable
         return $this->belongsToMany(Conversation::class, 'conversation_user')
             ->withPivot(['is_starred', 'is_archived', 'last_read_at'])
             ->withTimestamps();
+    }
+
+    /**
+     * Send the password reset notification using the branded HTML template.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new UserResetPassword($token));
     }
 }

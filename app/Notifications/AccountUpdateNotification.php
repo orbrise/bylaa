@@ -16,7 +16,13 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
         public string $subtype,
         public string $title,
         public string $body,
-        public ?string $link = null
+        public ?string $link = null,
+        /**
+         * Extra variables for HTML mail views (e.g. subscription_created billing/plan rows).
+         *
+         * @var array<string, mixed>|null
+         */
+        public ?array $mailContext = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -63,30 +69,64 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
         }
 
         if ($this->subtype === 'account_reset_password') {
+            $broker = config('auth.defaults.passwords');
+
             return (new MailMessage)
                 ->subject($this->title)
                 ->view('emails.notifications.account-reset-password', [
                     'greeting' => $greeting,
+                    'userName' => $name !== '' ? $name : null,
                     'resetUrl' => $this->link,
                     'appName' => config('app.name'),
+                    'expiresInMinutes' => (int) config('auth.passwords.'.$broker.'.expire', 60),
+                    'supportEmail' => env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com'),
+                    'socialFacebookUrl' => env('SOCIAL_FACEBOOK_URL') ?: '#',
+                    'socialInstagramUrl' => env('SOCIAL_INSTAGRAM_URL') ?: '#',
+                    'socialTwitterUrl' => env('SOCIAL_TWITTER_URL') ?: '#',
                 ]);
         }
 
         if ($this->subtype === 'subscription_created') {
+            $ctx = $this->mailContext ?? [];
+
             return (new MailMessage)
                 ->subject($this->title)
                 ->view('emails.notifications.subscription-created', [
-                    'userName' => $name,
+                    'userName' => $name !== '' ? $name : null,
                     'actionUrl' => $this->link,
+                    'appName' => $ctx['appName'] ?? config('app.name'),
+                    'activatedOn' => $ctx['activatedOn'] ?? null,
+                    'validUntilDate' => $ctx['validUntilDate'] ?? null,
+                    'expiresOn' => $ctx['expiresOn'] ?? null,
+                    'planName' => $ctx['planName'] ?? null,
+                    'planStatusLabel' => $ctx['planStatusLabel'] ?? null,
+                    'amountPaid' => $ctx['amountPaid'] ?? null,
+                    'paymentMethod' => $ctx['paymentMethod'] ?? null,
+                    'transactionId' => $ctx['transactionId'] ?? null,
+                    'postAdUrl' => $ctx['postAdUrl'] ?? null,
+                    'exploreBenefitsUrl' => $ctx['exploreBenefitsUrl'] ?? null,
+                    'supportEmail' => env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com'),
+                    'socialFacebookUrl' => env('SOCIAL_FACEBOOK_URL') ?: '#',
+                    'socialInstagramUrl' => env('SOCIAL_INSTAGRAM_URL') ?: '#',
+                    'socialTwitterUrl' => env('SOCIAL_TWITTER_URL') ?: '#',
                 ]);
         }
 
         if ($this->subtype === 'account_created') {
+            $brandWord = strtoupper(explode(' ', trim((string) config('app.name')))[0] ?: 'BYLAA');
+
             return (new MailMessage)
                 ->subject($this->title)
                 ->view('emails.notifications.account-created', [
-                    'postAdUrl' => $this->link,
+                    'userName' => $name !== '' ? $name : null,
+                    'appName' => config('app.name'),
+                    'welcomeBrandUpper' => $brandWord,
+                    'postAdUrl' => $this->link ?: route('post'),
                     'listingsUrl' => route('categoryListing'),
+                    'supportEmail' => env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com'),
+                    'socialFacebookUrl' => env('SOCIAL_FACEBOOK_URL') ?: '#',
+                    'socialInstagramUrl' => env('SOCIAL_INSTAGRAM_URL') ?: '#',
+                    'socialTwitterUrl' => env('SOCIAL_TWITTER_URL') ?: '#',
                 ]);
         }
 

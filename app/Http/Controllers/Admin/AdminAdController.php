@@ -95,7 +95,9 @@ class AdminAdController extends Controller
 
         $newStatus = (string) ($data['status'] ?? $ad->status);
         if ($oldStatus !== 'active' && $newStatus === 'active' && $ad->user) {
-            $this->userNotificationService->sendAdActivated($ad->user, (string) ($ad->title ?? 'Your ad'));
+            $ad->refresh();
+            $ad->load(['category', 'state', 'country', 'images']);
+            $this->userNotificationService->sendAdActivated($ad->user, (string) ($ad->title ?? 'Your ad'), $ad);
         }
 
         return redirect()->route('admin.ads.show', $ad)
@@ -113,4 +115,3 @@ class AdminAdController extends Controller
             ->with('success', 'Ad deleted successfully.');
     }
 }
-

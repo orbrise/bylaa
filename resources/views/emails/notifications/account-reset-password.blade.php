@@ -1,11 +1,25 @@
-{{-- Password reset request — inline styles + tables. Pass greeting, resetUrl (or actionUrl) from notifiable / preview. --}}
+{{-- Password reset — inline styles + tables. Data from UserResetPassword / AccountUpdateNotification / preview. --}}
+@php
+    $broker = config('auth.defaults.passwords');
+    $expireMins = isset($expiresInMinutes) ? (int) $expiresInMinutes : (int) config('auth.passwords.'.$broker.'.expire', 60);
+    $salutationName = isset($userName) && $userName !== null && trim((string) $userName) !== '' ? trim((string) $userName) : 'there';
+    $appName = $appName ?? config('app.name');
+    $brandDisplay = strtolower(explode(' ', trim((string) $appName))[0] ?: 'bylaa');
+    $supportAddr = $supportEmail ?? 'support@bylaa.com';
+    $supportMailto = 'mailto:'.$supportAddr;
+    $fbUrl = $socialFacebookUrl ?? '#';
+    $igUrl = $socialInstagramUrl ?? '#';
+    $twUrl = $socialTwitterUrl ?? '#';
+    $copyrightYear = (int) date('Y');
+    $brandShortUpper = strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
+@endphp
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <title>Reset your password</title>
+    <title>Reset your password — {{ $appName }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -31,15 +45,15 @@
                     </tr>
                     <tr>
                         <td align="center" style="padding:0 32px 40px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6D6D6D;">We received a request to reset your bylaa account password.</p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6D6D6D;">We received a request to reset your {{ $brandDisplay }} account password.</p>
                         </td>
                     </tr>
 
                     {{-- Salutation + copy --}}
                     <tr>
                         <td style="padding:0 32px 40px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:auto; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; width:87%; font-size:16px; font-weight:500; line-height:1.6; text-align:left; color:#6D6D6D;">Hello <strong style="color:#383838; font-weight:600; font-size:16px;">[User Name]</strong>, <br>
-                                We received a request to reset the password for your bylaa account associated with this email address. If you made this request, click the button below to create a new password:</p>
+                            <p style="margin:auto; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; width:87%; font-size:16px; font-weight:500; line-height:1.6; text-align:left; color:#6D6D6D;">Hello <strong style="color:#383838; font-weight:600; font-size:16px;">{{ $salutationName }}</strong>, <br>
+                                We received a request to reset the password for your {{ $brandDisplay }} account associated with this email address. If you made this request, click the button below to create a new password:</p>
                         </td>
 
                     </tr>
@@ -60,7 +74,7 @@
                     {{-- Expiration --}}
                     <tr>
                         <td align="center" style="padding:0 32px 24px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">This reset link expires in 60 minutes.</p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">This reset link expires in {{ $expireMins }} {{ $expireMins === 1 ? 'minute' : 'minutes' }}.</p>
                         </td>
                     </tr>
 
@@ -80,17 +94,17 @@
                     {{-- Support --}}
                     <tr>
                         <td align="center" style="padding:0 32px 16px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif;  font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="mailto:Support@bylaa.com" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Helvetica, Arial, sans-serif;">Contact Support</a></p>
+                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif;  font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Helvetica, Arial, sans-serif;">Contact Support</a></p>
                         </td>
                     </tr>
                     <tr>
                         <td align="center" style="padding:0 32px 50px 32px; margin:0; vertical-align:top;">
                             <p style="margin:0 0 12px 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; line-height:1.6; color:#8596A6; text-align:center;">
-                                <a href="#" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Facebook</a>
-                                <a href="#" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Instagram</a>
-                                <a href="#" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Twitter</a>
+                                <a href="{{ $fbUrl }}" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Facebook</a>
+                                <a href="{{ $igUrl }}" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Instagram</a>
+                                <a href="{{ $twUrl }}" style="color:#8596A6; text-decoration:none; margin:0 8px; font-family:'Inter', Helvetica, Arial, sans-serif;">Twitter</a>
                             </p>
-                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#8596A6; text-align:center;">&copy; BYLAA 2026. All Rights Reserved.</p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.4; color:#8596A6; text-align:center;">&copy; {{ $brandShortUpper }} {{ $copyrightYear }}. All Rights Reserved.</p>
                         </td>
                     </tr>
 

@@ -1,6 +1,17 @@
 @php
-    $postUrl = $postAdUrl ?? $actionUrl ?? '#';
-    $exploreUrl = $listingsUrl ?? $exploreListingsUrl ?? url('/ads');
+    $postUrl = $postAdUrl ?? $actionUrl ?? route('post');
+    $exploreUrl = $listingsUrl ?? $exploreListingsUrl ?? route('categoryListing');
+    $appName = $appName ?? config('app.name');
+    $brandShortUpper = $welcomeBrandUpper ?? strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
+    $supportAddr = $supportEmail ?? 'support@bylaa.com';
+    $supportMailto = 'mailto:'.$supportAddr;
+    $fbUrl = $socialFacebookUrl ?? '#';
+    $igUrl = $socialInstagramUrl ?? '#';
+    $twUrl = $socialTwitterUrl ?? '#';
+    $copyrightYear = (int) date('Y');
+    $firstName = isset($userName) && $userName !== null && trim((string) $userName) !== ''
+        ? explode(' ', trim((string) $userName))[0]
+        : null;
 @endphp
 {{-- Welcome / account created — three cards, inline CSS only. --}}
 <!DOCTYPE html>
@@ -9,7 +20,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <title>Welcome to Bylaa</title>
+    <title>Welcome to {{ $appName }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -34,12 +45,12 @@
                     </tr>
                     <tr>
                         <td align="center" style="padding:0 32px 8px 32px; margin:0; vertical-align:top;">
-                            <h1 style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:25px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.02em;">WELCOME TO <span style="color:#0BC47D;">BYLAA!</span></h1>
+                            <h1 style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:25px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.02em;">WELCOME TO <span style="color:#0BC47D;">{{ $brandShortUpper }}!</span></h1>
                         </td>
                     </tr>
                     <tr>
                         <td align="center" style="padding:0 32px 8px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:18px; font-weight:600; line-height:1.4; text-align:center; color:#3F3F3F;">Your account has been created successfully.</p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:18px; font-weight:600; line-height:1.4; text-align:center; color:#3F3F3F;">@if($firstName)Hi {{ $firstName }}, your account has been created successfully.@else Your account has been created successfully.@endif</p>
                         </td>
                     </tr>
                     <tr>
@@ -143,14 +154,14 @@
                     </tr>
                     <tr>
                         <td align="center" style="padding:10px 32px 40px 32px; margin:0; vertical-align:top; ">
-                            <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
-                            <a href="mailto:Support@bylaa.com" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Arial, sans-serif;">Support@bylaa.com</a>
+                            <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help?
+                            <a href="{{ $supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Arial, sans-serif;">{{ $supportAddr }}</a> </p>
                             <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
-                                <a href="#" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Facebook</a>
-                                <a href="#" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Instagram</a>
-                                <a href="#" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Twitter</a>
+                                <a href="{{ $fbUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Facebook</a>
+                                <a href="{{ $igUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Instagram</a>
+                                <a href="{{ $twUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Twitter</a>
                             </p>
-                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.4; color:#8596A6; text-align:center;">&copy; BYLAA 2026. All Rights Reserved.</p>
+                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.4; color:#8596A6; text-align:center;">&copy; {{ $brandShortUpper }} {{ $copyrightYear }}. All Rights Reserved.</p>
                         </td>
                     </tr>
                 </table>

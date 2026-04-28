@@ -14,11 +14,23 @@ class MagicLoginLinkMail extends Mailable
 
     public int $expiresInMinutes;
 
+    public string $supportEmail;
+
+    public string $socialFacebookUrl;
+
+    public string $socialInstagramUrl;
+
+    public string $socialTwitterUrl;
+
     public function __construct(
         public string $actionUrl,
         public ?string $userName = null,
     ) {
         $this->expiresInMinutes = (int) config('app.magic_link.expires', 1);
+        $this->supportEmail = env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com');
+        $this->socialFacebookUrl = env('SOCIAL_FACEBOOK_URL') ?: '#';
+        $this->socialInstagramUrl = env('SOCIAL_INSTAGRAM_URL') ?: '#';
+        $this->socialTwitterUrl = env('SOCIAL_TWITTER_URL') ?: '#';
     }
 
     public function envelope(): Envelope
