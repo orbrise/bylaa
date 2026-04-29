@@ -4,6 +4,9 @@
     $brandShortUpper = strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
     $supportAddr = $supportEmail ?? env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com');
     $supportMailto = 'mailto:'.$supportAddr;
+    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
+    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
+    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
     $fbUrl = $socialFacebookUrl ?? (env('SOCIAL_FACEBOOK_URL') ?: '#');
     $igUrl = $socialInstagramUrl ?? (env('SOCIAL_INSTAGRAM_URL') ?: '#');
     $twUrl = $socialTwitterUrl ?? (env('SOCIAL_TWITTER_URL') ?: '#');
@@ -33,6 +36,67 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        @media only screen and (min-width: 768px) {
+            .subscription-created-btn-primary,
+            .subscription-created-btn-secondary {
+                font-size: 18px !important;
+                line-height: 1.2 !important;
+            }
+        }
+
+        /* Benefit grid: 2×2 from 768px up; stack one card per row on narrow screens. */
+        @media only screen and (max-width: 767px) {
+            td.subscription-benefits-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.subscription-benefit-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            table.subscription-benefits-grid tr:last-child td.subscription-benefit-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.subscription-benefit-card {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            td.subscription-created-contact-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.subscription-created-contact-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.subscription-created-contact-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.subscription-created-contact-grid td.subscription-created-contact-col table {
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+    </style>
 </head>
 <body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#F8FAFC; font-family:'Inter', Arial, sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0; padding:0; width:100%; background-color:#F8FAFC; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
@@ -63,7 +127,7 @@
                     </tr>
 
                     <tr>
-                        <td style="padding:0 32px 24px 32px; margin:0; vertical-align:top;">
+                        <td style="padding:0 20px 24px 20px; margin:0; vertical-align:top;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="padding:20px 20px 10px 20px; margin:0; vertical-align:top;">
@@ -102,15 +166,15 @@
 
                     <tr>
                         <td align="center" style="padding:30px 32px 40px 32px; margin:0; vertical-align:top;">
-                            <h2 style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:24px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.04em;">YOU NOW GET ACCESS TO:</h2>
+                            <h2 style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:23px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.04em;">YOU NOW GET ACCESS TO:</h2>
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding:0 24px 8px 24px; margin:0; vertical-align:top;">
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                        <td class="subscription-benefits-outer" style="padding:0 24px 8px 24px; margin:0; vertical-align:top;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="subscription-benefits-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
-                                    <td width="48%" style="width:48%; padding:0 6px 12px 0; vertical-align:top;">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                    <td class="subscription-benefit-col" width="48%" style="width:48%; padding:0 6px 12px 0; vertical-align:top;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="subscription-benefit-card" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                             <tr>
                                                 <td style="padding:14px; margin:0; font-family:'Inter', Arial, sans-serif; text-align:left;">
                                                     <img src="{{ asset('assets/web/images/CHART.png') }}" width="200" height="48" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:25px; height:25px; margin:0 0 10px 0; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
@@ -120,8 +184,8 @@
                                             </tr>
                                         </table>
                                     </td>
-                                    <td width="48%" style="width:48%; padding:0 0 12px 6px; vertical-align:top;">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                    <td class="subscription-benefit-col" width="48%" style="width:48%; padding:0 0 12px 6px; vertical-align:top;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="subscription-benefit-card" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                             <tr>
                                                 <td style="padding:14px; margin:0; font-family:'Inter', Arial, sans-serif; text-align:left;">
                                                    <img src="{{ asset('assets/web/images/badgee.png') }}" width="200" height="48" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:25px; height:25px; margin:0 0 10px 0; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
@@ -133,8 +197,8 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td width="48%" style="width:48%; padding:0 6px 0 0; vertical-align:top;">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                    <td class="subscription-benefit-col" width="48%" style="width:48%; padding:0 6px 0 0; vertical-align:top;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="subscription-benefit-card" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                             <tr>
                                                 <td style="padding:14px; margin:0; font-family:'Inter', Arial, sans-serif; text-align:left;">
                                                     <img src="{{ asset('assets/web/images/BOLT.png') }}" width="200" height="48" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:25px; height:25px; margin:0 0 10px 0; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
@@ -144,8 +208,8 @@
                                             </tr>
                                         </table>
                                     </td>
-                                    <td width="48%" style="width:48%; padding:0 0 0 6px; vertical-align:top;">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                    <td class="subscription-benefit-col" width="48%" style="width:48%; padding:0 0 0 6px; vertical-align:top;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="subscription-benefit-card" style="width:100%; background-color:#EFF5FE; background-image:linear-gradient(180deg, #EFF5FE 0%, #F9F5FF 50%, #F0F5FE 100%); background-repeat:no-repeat; border-radius:8px; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                             <tr>
                                                 <td style="padding:14px; margin:0; font-family:'Inter', Arial, sans-serif; text-align:left;">
                                                     <img src="{{ asset('assets/web/images/paint.png') }}" width="200" height="48" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:25px; height:25px; margin:0 0 10px 0; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
@@ -178,10 +242,10 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="width:48%; padding:0 6px 0 0; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ $postUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:17px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">POST NEW AD</a>
+                                        <a href="{{ $postUrl }}" target="_blank" rel="noopener noreferrer" class="subscription-created-btn-primary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">POST NEW AD</a>
                                     </td>
                                     <td style="width:48%; padding:0 0 0 6px; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ $benefitsButtonUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:17px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">EXPLORE MY BENEFITS</a>
+                                        <a href="{{ $benefitsButtonUrl }}" target="_blank" rel="noopener noreferrer" class="subscription-created-btn-secondary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">EXPLORE MY BENEFITS</a>
                                     </td>
                                 </tr>
                             </table>
@@ -207,6 +271,54 @@
                             </table>
                         </td>
                     </tr>
+
+                    {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
+                    <tr>
+                        <td class="subscription-created-contact-outer" style="padding:8px 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="subscription-created-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                <tr>
+                                    <td class="subscription-created-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/mail.png') }}" width="24" height="18" alt="" style="display:block; border:0; outline:none; width:19px; height:14px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportMailto }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="subscription-created-contact-col" width="34%" align="center" valign="middle" style="width:34%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/call.png') }}" width="20" height="20" alt="" style="display:block; border:0; outline:none; width:20px; height:20px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportPhoneTelHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportPhoneDisplay }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="subscription-created-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/whatsapp.png') }}" width="24" height="24" alt="" style="display:block; border:0; outline:none; width:24px; height:24px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">WhatsApp Support</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {{-- Footer --}}
                     <tr>
                         <td align="center" style="padding:24px 32px 28px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>

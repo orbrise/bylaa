@@ -1,4 +1,11 @@
 {{-- Ad package purchase success — HTML email (inline styles only; image URLs are placeholders) --}}
+@php
+    $supportAddr = $supportEmail ?? 'support@bylaa.com';
+    $supportHref = 'mailto:'.$supportAddr;
+    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
+    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
+    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
+@endphp
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -9,6 +16,42 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        @media only screen and (min-width: 768px) {
+            .package-purchased-btn-primary,
+            .package-purchased-btn-secondary {
+                font-size: 18px !important;
+                line-height: 1.2 !important;
+            }
+        }
+
+        /* Contact strip: 3-across from 768px; stack email / phone / WhatsApp on narrow screens. */
+        @media only screen and (max-width: 767px) {
+            td.ad-package-purchased-contact-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.ad-package-purchased-contact-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.ad-package-purchased-contact-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.ad-package-purchased-contact-grid td.ad-package-purchased-contact-col table {
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+    </style>
 </head>
 <body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#F3F4F6; font-family:'Inter', Arial, Helvetica, sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0; padding:0; width:100%; background-color:#F3F4F6; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
@@ -187,10 +230,56 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="width:50%; padding:0 6px 0 0; vertical-align:top; text-align:center;" align="center" width="30%">
-                                        <a href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">VIEW MY AD</a>
+                                        <a href="#" target="_blank" rel="noopener noreferrer" class="package-purchased-btn-primary" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">VIEW MY AD</a>
                                     </td>
                                     <td style="width:50%; padding:0 0 0 6px; vertical-align:top; text-align:center;" align="center" width="70%">
-                                        <a href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">POST ANOTHER AD</a>
+                                        <a href="#" target="_blank" rel="noopener noreferrer" class="package-purchased-btn-secondary" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">POST ANOTHER AD</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
+                    <tr>
+                        <td class="ad-package-purchased-contact-outer" style="padding:0 32px 10px 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="ad-package-purchased-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                <tr>
+                                    <td class="ad-package-purchased-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/mail.png') }}" width="24" height="18" alt="" style="display:block; border:0; outline:none; width:19px; height:14px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="ad-package-purchased-contact-col" width="34%" align="center" valign="middle" style="width:34%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/call.png') }}" width="20" height="20" alt="" style="display:block; border:0; outline:none; width:20px; height:20px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportPhoneTelHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportPhoneDisplay }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="ad-package-purchased-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/whatsapp.png') }}" width="24" height="24" alt="" style="display:block; border:0; outline:none; width:24px; height:24px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">WhatsApp Support</a>
+                                                </td>
+                                            </tr>
+                                        </table>
                                     </td>
                                 </tr>
                             </table>
@@ -201,7 +290,7 @@
                     <tr>
                         <td align="center" style="padding:0 32px 40px 32px; margin:0; vertical-align:top;">
                             <p style="margin:20px 0 2px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-weight:500; font-size:14px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
-                            <a href="mailto:Support@bylaa.com" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; color:#FF7262; font-weight:500; text-decoration:none;">Support@bylaa.com</a>
+                            <a href="{{ $supportHref }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; color:#FF7262; font-weight:500; text-decoration:none;">{{ $supportAddr }}</a>
                             <p style="margin:16px 0 16px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-weight:500; font-size:15px; line-height:1.6; color:#8596A6; text-align:center;">
                                 <a href="#" style="font-family:'Inter', Arial, Helvetica, sans-serif; color:#9CA3AF; text-decoration:none; margin:0 6px;">Facebook</a>
                                 <a href="#" style="font-family:'Inter', Arial, Helvetica, sans-serif; color:#9CA3AF; text-decoration:none; margin:0 6px;">Instagram</a>

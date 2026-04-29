@@ -12,6 +12,9 @@
     $twUrl = $socialTwitterUrl ?? '#';
     $copyrightYear = (int) date('Y');
     $brandShortUpper = strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
+    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
+    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
+    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
 @endphp
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -22,7 +25,35 @@
     <title>Reset your password — {{ $appName }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        /* Contact strip: 3-across from 768px; stack one row each on narrow screens. */
+        @media only screen and (max-width: 767px) {
+            td.account-reset-contact-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.account-reset-contact-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.account-reset-contact-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.account-reset-contact-grid td.account-reset-contact-col table {
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+    </style>
 </head>
 <body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#EEF0F6; font-family:'Inter', Helvetica, Arial, sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0; padding:0; width:100%; background-color:#EEF0F6; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
@@ -91,10 +122,56 @@
                         </td>
                     </tr>
 
+                    {{-- Contact row (email / phone / WhatsApp) — responsive stack on small screens --}}
+                    <tr>
+                        <td class="account-reset-contact-outer" style="padding:4px 24px 8px 24px; margin:0; vertical-align:top;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="account-reset-contact-grid" style="width:90%; margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                <tr>
+                                    <td class="account-reset-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 0 8px 6px; vertical-align:middle;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 4px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/mail.png') }}" width="28" height="28" alt="" style="display:block; border:0; outline:none; width:19px; height:14px;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportMailto }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="account-reset-contact-col" width="34%" align="center" valign="middle" style="width:30%; padding:8px 0; vertical-align:middle;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/call.png') }}" width="28" height="28" alt="" style="display:block; border:0; outline:none; width:20px; height:20px;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportPhoneTelHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportPhoneDisplay }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="account-reset-contact-col" width="33%" align="center" valign="middle" style="width:30%; padding:8px 0; vertical-align:middle;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/whatsapp.png') }}" width="28" height="28" alt="" style="display:block; border:0; outline:none; width:23px; height:23px;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">WhatsApp Support</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
                     {{-- Support --}}
                     <tr>
                         <td align="center" style="padding:0 32px 16px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:20px 0 0 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif;  font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Helvetica, Arial, sans-serif;">Contact Support</a></p>
+                            <p style="margin:12px 0 0 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif;  font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Helvetica, Arial, sans-serif;">Contact Support</a></p>
                         </td>
                     </tr>
                     <tr>

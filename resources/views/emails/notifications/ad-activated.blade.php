@@ -1,4 +1,11 @@
 {{-- Ad active — HTML email: tables + inline styles only. Images are placeholders. --}}
+@php
+    $supportAddr = $supportEmail ?? 'support@bylaa.com';
+    $supportHref = 'mailto:'.$supportAddr;
+    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
+    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
+    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
+@endphp
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -9,6 +16,34 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        /* Contact strip: 3-across from 768px; stack email / phone / WhatsApp on narrow screens. */
+        @media only screen and (max-width: 767px) {
+            td.ad-activated-contact-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.ad-activated-contact-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.ad-activated-contact-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.ad-activated-contact-grid td.ad-activated-contact-col table {
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+    </style>
 </head>
 <body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#F3F4F6; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0; padding:0; width:100%; background-color:#F3F4F6; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
@@ -38,7 +73,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" style="padding:0 32px 24px 32px; margin:0; vertical-align:top;">
+                        <td align="center" style="padding:0 30px 24px 30px; margin:0; vertical-align:top;">
                             <p style="margin:0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; width:80%; font-size:15px; font-weight:400; line-height:1.5; text-align:center; color:#6E7D8A;">Your listing has been approved and is now visible to thousands of buyers on Bylaa.</p>
                         </td>
                     </tr>
@@ -189,11 +224,56 @@
                             </table>
                         </td>
                     </tr>
+                    {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
+                    <tr>
+                        <td class="ad-activated-contact-outer" style="padding:15px 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="ad-activated-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+                                <tr>
+                                    <td class="ad-activated-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/mail.png') }}" width="24" height="18" alt="" style="display:block; border:0; outline:none; width:19px; height:14px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="ad-activated-contact-col" width="34%" align="center" valign="middle" style="width:34%; padding:8px 6px; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/call.png') }}" width="20" height="20" alt="" style="display:block; border:0; outline:none; width:20px; height:20px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportPhoneTelHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportPhoneDisplay }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="ad-activated-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/whatsapp.png') }}" width="24" height="24" alt="" style="display:block; border:0; outline:none; width:24px; height:24px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">WhatsApp Support</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
 
                     {{-- Footer --}}
                     <tr>
                         <td align="center" style="padding:25px 32px 60px 32px; margin:0; vertical-align:top; ">
-                            <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="mailto:Support@bylaa.com" style="color:#FF7262; font-size:15px font-weight:500; text-decoration:none; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Support@bylaa.com</a></p>
+                            <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportHref }}" style="color:#FF7262; font-size:15px; font-weight:500; text-decoration:none; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">{{ $supportAddr }}</a></p>
                             <p style="margin:0 0 16px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
                                 <a href="#" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Facebook</a>
                                 <a href="#" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Instagram</a>

@@ -6,6 +6,9 @@
     $brandShortUpper = strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
     $supportAddr = $supportEmail ?? env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com');
     $supportMailto = 'mailto:'.$supportAddr;
+    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
+    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
+    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
     $fbUrl = $socialFacebookUrl ?? (env('SOCIAL_FACEBOOK_URL') ?: '#');
     $igUrl = $socialInstagramUrl ?? (env('SOCIAL_INSTAGRAM_URL') ?: '#');
     $twUrl = $socialTwitterUrl ?? (env('SOCIAL_TWITTER_URL') ?: '#');
@@ -21,6 +24,34 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        /* Contact strip: 3-across from 768px; stack email / phone / WhatsApp on narrow screens. */
+        @media only screen and (max-width: 767px) {
+            td.magic-login-contact-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.magic-login-contact-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.magic-login-contact-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.magic-login-contact-grid td.magic-login-contact-col table {
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+    </style>
 </head>
 <body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#F8FAFC; font-family:'Inter', Arial, sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0; padding:0; width:100%; background-color:#F8FAFC; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
@@ -76,7 +107,7 @@
                         <td style="padding:10px 32px 25px 32px; margin:0; vertical-align:top;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse;  border:1px solid #FFBB5D; border-radius:8px; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
-                                    <td style="padding:12px 16px; margin:0; vertical-align:top; font-family:'Inter', Arial, sans-serif; font-size:15px; font-weight:500; line-height:1.5; text-align:center; color:#FF7262;">⏰ This magic link will expire in {{ $expiresInMinutes }} {{ (int) $expiresInMinutes === 1 ? 'minute' : 'minutes' }} for your security.</td>
+                                    <td style="padding:12px 10px; margin:0; vertical-align:top; font-family:'Inter', Arial, sans-serif; font-size:15px; font-weight:500; line-height:1.5; text-align:center; color:#FF7262;">⏰ This magic link will expire in {{ $expiresInMinutes }} {{ (int) $expiresInMinutes === 1 ? 'minute' : 'minutes' }} for your security.</td>
                                 </tr>
                             </table>
                         </td>
@@ -162,6 +193,54 @@
                             </table>
                         </td>
                     </tr>
+
+                    {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
+                    <tr>
+                        <td class="magic-login-contact-outer" style="padding:32px 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="magic-login-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                <tr>
+                                    <td class="magic-login-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/mail.png') }}" width="24" height="18" alt="" style="display:block; border:0; outline:none; width:19px; height:14px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportMailto }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="magic-login-contact-col" width="34%" align="center" valign="middle" style="width:34%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/call.png') }}" width="20" height="20" alt="" style="display:block; border:0; outline:none; width:20px; height:20px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportPhoneTelHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportPhoneDisplay }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="magic-login-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/whatsapp.png') }}" width="24" height="24" alt="" style="display:block; border:0; outline:none; width:24px; height:24px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">WhatsApp Support</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {{-- Footer --}}
                     <tr>
                         <td align="center" style="padding:24px 32px 28px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>

@@ -5,6 +5,9 @@
     $brandShortUpper = $welcomeBrandUpper ?? strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
     $supportAddr = $supportEmail ?? 'support@bylaa.com';
     $supportMailto = 'mailto:'.$supportAddr;
+    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
+    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
+    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
     $fbUrl = $socialFacebookUrl ?? '#';
     $igUrl = $socialInstagramUrl ?? '#';
     $twUrl = $socialTwitterUrl ?? '#';
@@ -24,6 +27,84 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style type="text/css">
+        /* Larger button label on wider viewports (requires class + viewport meta). */
+        @media only screen and (min-width: 768px) {
+            .account-created-btn-primary,
+            .account-created-btn-secondary {
+                font-size: 18px !important;
+                line-height: 1.2 !important;
+            }
+        }
+
+        /*
+            Three feature cards: on narrow screens stack full-width so each reads as a real card
+            (33% columns look like thin strips on phones). Tablet/desktop unchanged.
+        */
+        @media only screen and (max-width: 767px) {
+            td.account-created-features-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.account-created-feature-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.account-created-feature-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.account-created-feature-card {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            td.account-created-contact-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            td.account-created-contact-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 14px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.account-created-contact-col:last-child {
+                padding-bottom: 0 !important;
+            }
+
+            table.account-created-contact-grid td.account-created-contact-col table {
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+
+        @media only screen and (min-width: 768px) {
+            .getting-started-btn{
+                font-size: 23px !important;
+                line-height: 1.3 !important;
+            }
+        }
+        @media only screen and (min-width: 768px) {
+            .points-text{
+                font-size: 18px !important;
+                line-height: 1.4 !important;
+            }
+        }
+    </style>
 </head>
 <body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#F8FAFC; font-family:'Inter', Arial, Helvetica, sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0; padding:0; width:100%; background-color:#F8FAFC; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
@@ -44,17 +125,17 @@
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" style="padding:0 32px 8px 32px; margin:0; vertical-align:top;">
+                        <td align="center" style="padding:0; margin:0; vertical-align:top;">
                             <h1 style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:25px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.02em;">WELCOME TO <span style="color:#0BC47D;">{{ $brandShortUpper }}!</span></h1>
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" style="padding:0 32px 8px 32px; margin:0; vertical-align:top;">
+                        <td align="center" style="padding:8px 0; margin:0; vertical-align:top;">
                             <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:18px; font-weight:600; line-height:1.4; text-align:center; color:#3F3F3F;">@if($firstName)Hi {{ $firstName }}, your account has been created successfully.@else Your account has been created successfully.@endif</p>
                         </td>
                     </tr>
                     <tr>
-                        <td align="center" style="padding:0 32px 24px 32px; margin:0; vertical-align:top;">
+                        <td align="center" style="padding:4px 0 20px 0; margin:0; vertical-align:top;">
                             <p style="margin:0; padding:0; width:80%; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; font-weight:500; line-height:1.55; text-align:center; color:#6E7D8A;">Start posting ads, explore listings, and connect with buyers and sellers instantly.</p>
                         </td>
                     </tr>
@@ -63,10 +144,10 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="width:48%; padding:0 6px 0 0; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ $postUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">START POSTING</a>
+                                        <a href="{{ $postUrl }}" target="_blank" rel="noopener noreferrer" class="account-created-btn-primary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">START POSTING</a>
                                     </td>
                                     <td style="width:48%; padding:0 0 0 6px; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ $exploreUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.03em; text-transform:uppercase;">EXPLORE NEW LISTINGS</a>
+                                        <a href="{{ $exploreUrl }}" target="_blank" rel="noopener noreferrer" class="account-created-btn-secondary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">EXPLORE NEW LISTINGS</a>
                                     </td>
                                 </tr>
                             </table>
@@ -83,36 +164,36 @@
                 {{-- CARD 2: three separate white feature cards (row on #F8FAFC) --}}
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                     <tr>
-                        <td style="padding:0 4px; margin:0; vertical-align:top;">
+                        <td class="account-created-features-outer" style="padding:0 4px; margin:0; vertical-align:top;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
-                                    <td width="30%" style="width:30%; padding:0 8px; vertical-align:top;" valign="top">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:18px;">
+                                    <td class="account-created-feature-col" width="33%" style="width:33%; padding:0 8px; vertical-align:top;" valign="top">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="account-created-feature-card" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:18px;">
                                             <tr>
-                                                <td align="center" style="padding:26px 14px 28px 14px; margin:0; vertical-align:top; text-align:center;">
-                                                    <img src="{{ asset('assets/web/images/post-ad-image.png') }}" width="72" height="72" alt="Post ads" style="display:block; border:0; width:52px; height:52px;  margin:0 auto 16px auto; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:9px; color:#64748B;" />
+                                                <td align="center" style="padding:20px 14px 20px 14px; margin:0; vertical-align:top; text-align:center;">
+                                                    <img src="{{ asset('assets/web/images/post-ad-image.png') }}" width="72" height="72" alt="Post ads" style="display:block; border:0; width:42px; height:42px;  margin:0 auto 16px auto; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:9px; color:#64748B;" />
                                                     <p style="margin:0 0 8px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:600; line-height:1.3; color:#3F3F3F; text-align:center; text-transform:uppercase; letter-spacing:0.02em;">POST ADS FREE</p>
                                                     <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:13px; font-weight:500; line-height:1.5; color:#6E7D8A; text-align:center;">Sell products quickly.</p>
                                                 </td>
                                             </tr>
                                         </table>
                                     </td>
-                                    <td width="30%" style="width:30%; padding:0 12px; vertical-align:top;" valign="top">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:18px;">
+                                    <td class="account-created-feature-col" width="33%" style="width:33%; padding:0 12px; vertical-align:top;" valign="top">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="account-created-feature-card" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:18px;">
                                             <tr>
                                                 <td align="center" style="padding:26px 14px 28px 14px; margin:0; vertical-align:top; text-align:center;">
-                                                    <img src="{{ asset('assets/web/images/search-image.png') }}" width="52" height="52" alt="Explore" style="display:block; border:0; width:65px; height:65px;  margin:0 auto 16px auto; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:9px; color:#64748B;" />
+                                                    <img src="{{ asset('assets/web/images/search-image.png') }}" width="52" height="52" alt="Explore" style="display:block; border:0; width:55px; height:55px;  margin:0 auto 16px auto; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:9px; color:#64748B;" />
                                                     <p style="margin:0 0 8px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:600; line-height:1.3; color:#3F3F3F; text-align:center; text-transform:uppercase; letter-spacing:0.02em;">EXPLORE LISTINGS</p>
                                                     <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:13px; font-weight:500; line-height:1.5; color:#6E7D8A; text-align:center;">Discover great deals.</p>
                                                 </td>
                                             </tr>
                                         </table>
                                     </td>
-                                    <td width="30%" style="width:30%; padding:0 8px; vertical-align:top;" valign="top">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF;  border-radius:18px;">
+                                    <td class="account-created-feature-col" width="33%" style="width:33%; padding:0 8px; vertical-align:top;" valign="top">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="account-created-feature-card" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF;  border-radius:18px;">
                                             <tr>
-                                                <td align="center" style="padding:26px 14px 28px 14px; margin:0; vertical-align:top; text-align:center;">
-                                                    <img src="{{ asset('assets/web/images/message-image.png') }}" width="72" height="72" alt="Connect" style="display:block; border:0; width:52px; height:52px; margin:0 auto 16px auto; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:9px; color:#64748B;" />
+                                                <td align="center" style="padding:20px 14px 20px 14px; margin:0; vertical-align:top; text-align:center;">
+                                                    <img src="{{ asset('assets/web/images/message-image.png') }}" width="72" height="72" alt="Connect" style="display:block; border:0; width:42px; height:42px; margin:0 auto 16px auto; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:9px; color:#64748B;" />
                                                     <p style="margin:0 0 8px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:600; line-height:1.3; color:#3F3F3F; text-align:center; text-transform:uppercase; letter-spacing:0.02em;">CONNECT EASILY</p>
                                                     <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:13px; font-weight:500; line-height:1.5; color:#6E7D8A; text-align:center;">Chat with buyers.</p>
                                                 </td>
@@ -135,23 +216,71 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:12px; ">
                     <tr>
                         <td style="padding:45px 32px 18px 32px; margin:0; vertical-align:top;">
-                            <h2 style="margin:0 0 16px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:23px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.04em;">GETTING STARTED IS EASY</h2>
+                            <h2 class="getting-started-btn" style="margin:0 0 16px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-weight:700; font-size:18px; line-height:1.2; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.04em;">GETTING STARTED IS EASY</h2>
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;  border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
-                                    <td style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;   font-size:18px; font-weight:500; line-height:1.65; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Complete your profile to build trust</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;   font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Complete your profile to build trust</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:18px; font-weight:500; line-height:1.65; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Add your first listing with clear photos</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Add your first listing with clear photos</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:18px; font-weight:500; line-height:1.65; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Save favorites to keep track of deals</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Save favorites to keep track of deals</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:18px; font-weight:500; line-height:1.65; color:#6E7D8A; text-align:center; "><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Get instant responses from our community</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center; "><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Get instant responses from our community</td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
+
+                    {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
+                    <tr>
+                        <td class="account-created-contact-outer" style="padding:8px 32px 20px 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="account-created-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                <tr>
+                                    <td class="account-created-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/mail.png') }}" width="24" height="18" alt="" style="display:block; border:0; outline:none; width:19px; height:14px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportMailto }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="account-created-contact-col" width="34%" align="center" valign="middle" style="width:34%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/call.png') }}" width="20" height="20" alt="" style="display:block; border:0; outline:none; width:20px; height:20px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $supportPhoneTelHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportPhoneDisplay }}</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td class="account-created-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                            <tr>
+                                                <td valign="middle" style="padding:0 5px 0 0; vertical-align:middle;">
+                                                    <img src="{{ asset('assets/web/images/whatsapp.png') }}" width="24" height="24" alt="" style="display:block; border:0; outline:none; width:24px; height:24px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:8px; color:#4E4F50;" />
+                                                </td>
+                                                <td valign="middle" style="vertical-align:middle;">
+                                                    <a href="{{ $whatsappHref }}" target="_blank" rel="noopener noreferrer" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">WhatsApp Support</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    {{-- Footer: need help, social, copyright --}}
                     <tr>
                         <td align="center" style="padding:10px 32px 40px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help?
