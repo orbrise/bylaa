@@ -38,12 +38,67 @@ class SendTestEmails extends Command
         $service->sendRegistrationWelcome($user);
         $this->line('- Sent registration welcome email');
 
-        $service->sendAccountChanged(
-            $user,
-            'Account test update',
-            'This is a test email for account update notification.'
-        );
-        $this->line('- Sent account update email');
+        $accountUpdateTests = [
+            [
+                'subtype' => 'account_changed',
+                'title' => 'Account test update',
+                'body' => 'This is a test email for account update notification.',
+                'link' => route('my-account.notifications'),
+            ],
+            [
+                'subtype' => 'account_reset_password',
+                'title' => 'Reset your password',
+                'body' => 'This is a test email for account reset password notification.',
+                'link' => route('password.request'),
+            ],
+            [
+                'subtype' => 'subscription_created',
+                'title' => 'Subscription activated',
+                'body' => 'Your test subscription has been activated successfully.',
+                'link' => url('/my-account'),
+                'context' => [
+                    'activatedOn' => now()->format('M j, Y'),
+                    'validUntilDate' => now()->addMonth()->format('M j, Y'),
+                    'planName' => 'PRO MEMBER',
+                    'planStatusLabel' => 'Active',
+                    'amountPaid' => 'AED 99.00',
+                    'paymentMethod' => 'Card',
+                    'transactionId' => 'TEST-TXN-001',
+                    'postAdUrl' => route('post'),
+                    'exploreBenefitsUrl' => url('/my-account'),
+                ],
+            ],
+            [
+                'subtype' => 'subscription_near_expire',
+                'title' => 'Subscription expiring soon',
+                'body' => 'Your subscription will expire soon. Renew now to keep premium benefits.',
+                'link' => url('/my-account'),
+            ],
+            [
+                'subtype' => 'ad_package_purchased',
+                'title' => 'Ad package purchase confirmed',
+                'body' => 'Your ad package purchase test notification.',
+                'link' => route('my-account.my-purchase'),
+            ],
+            [
+                'subtype' => 'ad_activated',
+                'title' => 'Your ad is now active',
+                'body' => 'Your test ad is now active and visible.',
+                'link' => route('my-account.my-ads'),
+            ],
+        ];
+
+        foreach ($accountUpdateTests as $test) {
+            $service->sendAccountUpdate(
+                $user,
+                $test['subtype'],
+                $test['title'],
+                $test['body'],
+                $test['link'] ?? null,
+                $test['context'] ?? null
+            );
+            $this->line("- Sent account update subtype email: {$test['subtype']}");
+        }
 
         $service->sendAdPackagePurchased($user, 2);
         $this->line('- Sent ad package purchase email');
@@ -59,13 +114,13 @@ class SendTestEmails extends Command
         );
         $this->line('- Sent newsletter email');
 
-        $service->sendUserReview(
-            $user,
-            'Test Reviewer',
-            'Test Ad Title',
-            route('my-account.my-ads')
-        );
-        $this->line('- Sent user review email');
+        // $service->sendUserReview(
+        //     $user,
+        //     'Test Reviewer',
+        //     'Test Ad Title',
+        //     route('my-account.my-ads')
+        // );
+        // $this->line('- Sent user review email');
 
         $status = Password::broker()->sendResetLink(['email' => $user->email]);
         if ($status === Password::RESET_LINK_SENT) {

@@ -21,19 +21,28 @@ class UserResetPassword extends ResetPasswordNotification
         $broker = config('auth.defaults.passwords');
         $expire = (int) config('auth.passwords.'.$broker.'.expire', 60);
         $name = trim((string) ($notifiable->name ?? ''));
+        $appName = (string) config('app.name');
+        $brandWord = explode(' ', trim($appName))[0] ?: 'bylaa';
+        $supportAddr = (string) config('mail.support_email', 'support@bylaa.com');
 
         return (new MailMessage)
             ->subject(Lang::get('Reset Password Notification'))
             ->view('emails.notifications.account-reset-password', [
-                'greeting' => $name !== '' ? "Hello {$name}," : 'Hello,',
-                'userName' => $name !== '' ? $name : null,
+                'appName' => $appName,
+                'brandDisplay' => strtolower($brandWord),
+                'brandShortUpper' => strtoupper($brandWord),
+                'salutationName' => $name !== '' ? $name : 'there',
                 'resetUrl' => $this->resetUrl($notifiable),
-                'appName' => config('app.name'),
                 'expiresInMinutes' => $expire,
-                'supportEmail' => env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com'),
-                'socialFacebookUrl' => env('SOCIAL_FACEBOOK_URL') ?: '#',
-                'socialInstagramUrl' => env('SOCIAL_INSTAGRAM_URL') ?: '#',
-                'socialTwitterUrl' => env('SOCIAL_TWITTER_URL') ?: '#',
+                'supportAddr' => $supportAddr,
+                'supportMailto' => 'mailto:'.$supportAddr,
+                'supportPhoneDisplay' => config('app.support_phone', '+971 50 000 0000'),
+                'supportPhoneTelHref' => config('app.support_phone_tel', 'tel:+971500000000'),
+                'whatsappHref' => config('app.whatsapp_support_url', 'https://wa.me/971500000000'),
+                'fbUrl' => config('app.social_facebook_url', '#'),
+                'igUrl' => config('app.social_instagram_url', '#'),
+                'twUrl' => config('app.social_twitter_url', '#'),
+                'copyrightYear' => (int) date('Y'),
             ]);
     }
 }

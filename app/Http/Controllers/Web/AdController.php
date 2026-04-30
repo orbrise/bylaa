@@ -607,7 +607,7 @@ class AdController extends Controller
 
             if ($user instanceof \App\Models\User) {
                 $adTitle = (string) ($ad->title ?? 'Your ad');
-                $this->userNotificationService->sendAdActivated($user, $adTitle);
+                $this->userNotificationService->sendAdActivated($user, $adTitle, $ad);
             }
 
             // Clear draft session
@@ -754,13 +754,26 @@ class AdController extends Controller
      */
     public function activate(Request $request, Ad $ad)
     {
+        Log::info('AdController@activate start', [
+            'ad_id' => $ad->id,
+            'ad_status' => $ad->status,
+            'ad_user_id' => $ad->user_id,
+            'auth_user_id' => Auth::id(),
+        ]);
+
         if ((int) $ad->user_id !== (int) Auth::id()) {
+            Log::warning('AdController@activate unauthorized', [
+                'ad_id' => $ad->id,
+                'ad_user_id' => $ad->user_id,
+                'auth_user_id' => Auth::id(),
+            ]);
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Unauthorized']);
             }
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
         if ($ad->status === 'active') {
+            Log::info('AdController@activate skipped, already active', ['ad_id' => $ad->id]);
             return redirect()->back()->with('success', 'Ad is already active');
         }
         $user = Auth::user();
@@ -768,6 +781,11 @@ class AdController extends Controller
             $limits = $this->subscriptionLimitService->getAdLimits($user);
             $maxPosts = $limits['posts_per_account'] ?? 1;
             $message = "Your plan allows up to {$maxPosts} active ad(s). Deactivate an ad first or upgrade for more.";
+            Log::warning('AdController@activate blocked by plan limit', [
+                'ad_id' => $ad->id,
+                'user_id' => $user?->id,
+                'max_posts' => $maxPosts,
+            ]);
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => $message]);
             }
@@ -777,6 +795,12 @@ class AdController extends Controller
             ->where('id', $ad->id)
             ->where('user_id', Auth::id())
             ->update(['status' => 'active', 'updated_at' => now()]);
+
+        Log::info('AdController@activate DB update result', [
+            'ad_id' => $ad->id,
+            'updated_rows' => $updated,
+        ]);
+
         if ($updated === 0) {
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Update failed']);
@@ -785,7 +809,17 @@ class AdController extends Controller
         }
         if ($user instanceof \App\Models\User) {
             $adTitle = (string) ($ad->title ?? 'Your ad');
-            $this->userNotificationService->sendAdActivated($user, $adTitle);
+            Log::info('AdController@activate sending ad_activated notification', [
+                'ad_id' => $ad->id,
+                'user_id' => $user->id,
+                'account_updates_email_enabled' => $user->wantsNotification('account_updates', 'email'),
+                'account_updates_push_enabled' => $user->wantsNotification('account_updates', 'push'),
+            ]);
+            $this->userNotificationService->sendAdActivated($user, $adTitle, $ad);
+            Log::info('AdController@activate sendAdActivated dispatched', [
+                'ad_id' => $ad->id,
+                'user_id' => $user->id,
+            ]);
         }
         return redirect()->back()->with('success', 'Ad activated');
     }

@@ -652,14 +652,19 @@ class CheckoutService
         $productImage = null;
         if ($ad && $ad->relationLoaded('images') && $ad->images->isNotEmpty()) {
             $img = $ad->images->first();
-            $productImage = $img->image_url ?? ($img->image_path ? \Illuminate\Support\Facades\Storage::url($img->image_path) : null);
+            $productImage = $img->thumb_image_url
+                ?? $img->mobile_thumb_image_url
+                ?? $img->detail_image_url
+                ?? $img->image_url
+                ?? ($img->image_path ? \Illuminate\Support\Facades\Storage::url($img->image_path) : null);
         }
         if (! $productImage && $ad) {
-            $productImage = 'https://via.placeholder.com/300x200?text=No+Image';
+            $productImage = url('/assets/images/no-image-available.jpg');
         }
         $product = [
             'id' => $ad?->id,
             'title' => $ad ? $ad->title : 'Ad packages',
+            'slug' => $ad?->slug,
             'image' => $productImage,
             'description' => $ad?->description,
             'locationCity' => $this->resolveAdLocationCity($ad),
@@ -1320,10 +1325,11 @@ class CheckoutService
      */
     protected function processOrderAdPackagePurchaseNotifications(Order $order): void
     {
-        $adPackageItemsCount = $order->orderItems()
+        $adPackageItems = $order->orderItems()
             ->where('type', OrderItem::TYPE_AD_PACKAGE_BATCH)
             ->whereNotNull('ad_package_batch_id')
-            ->count();
+            ->get();
+        $adPackageItemsCount = $adPackageItems->count();
 
         if ($adPackageItemsCount <= 0) {
             return;
@@ -1334,7 +1340,101 @@ class CheckoutService
             return;
         }
 
-        $this->userNotificationService->sendAdPackagePurchased($user, $adPackageItemsCount);
+        $mailContext = [];
+
+        $batchIds = $adPackageItems
+            ->pluck('ad_package_batch_id')
+            ->filter(fn ($id) => is_string($id) && trim($id) !== '')
+            ->unique()
+            ->values();
+
+        if ($batchIds->isNotEmpty()) {
+            $details = [];
+            foreach ($batchIds as $batchId) {
+                $details[] = $this->getAdPackageBatchDetail((string) $batchId);
+            }
+
+            $firstDetail = $details[0] ?? ['product' => [], 'packages' => []];
+            $product = $firstDetail['product'] ?? [];
+            $adSlug = trim((string) ($product['slug'] ?? ''));
+            $viewAdUrl = $adSlug !== '' ? route('ad.details', ['slug' => $adSlug]) : route('my-account.my-ads');
+
+            $allPackages = [];
+            foreach ($details as $detail) {
+                foreach (($detail['packages'] ?? []) as $pkg) {
+                    $key = ($pkg['id'] ?? 'x').'|'.($pkg['duration'] ?? '');
+                    $allPackages[$key] = $pkg;
+                }
+            }
+            $packages = array_values($allPackages);
+
+            $amountTotal = collect($adPackageItems)->sum(fn (OrderItem $item) => (float) ($item->price ?? 0));
+            $currency = (string) (($adPackageItems->first()?->currency) ?: $order->currency ?: default_currency());
+            $amountTotalFormatted = trim($currency).' '.number_format($amountTotal, 2);
+
+            $packageSummary = $packages[0] ?? [];
+            $duration = trim((string) ($packageSummary['duration'] ?? ''));
+
+            $packageItems = [];
+            foreach ($packages as $pkg) {
+                $lineTitle = trim((string) ($pkg['title'] ?? ''));
+                if ($lineTitle === '') {
+                    $lineTitle = match ((string) ($pkg['type'] ?? '')) {
+                        'top' => 'Top Ad',
+                        'pole' => 'Pole Position',
+                        'gallery' => 'Gallery Ad',
+                        default => 'Package',
+                    };
+                }
+                $lineDuration = trim((string) ($pkg['duration'] ?? ''));
+                $lineLabel = $lineTitle !== ''
+                    ? ($lineDuration !== '' ? "{$lineDuration} {$lineTitle}" : $lineTitle)
+                    : '';
+                if ($lineLabel === '') {
+                    continue;
+                }
+                $iconRaw = trim((string) ($pkg['icon'] ?? ''));
+
+                $packageItems[] = [
+                    'title' => $lineLabel,
+                    'icon_svg' => (str_contains($iconRaw, '<svg') || str_contains($iconRaw, '<SVG')) ? $iconRaw : null,
+                    'icon_url' => $iconRaw !== '' && ! str_contains($iconRaw, '<svg') && ! str_contains($iconRaw, '<SVG')
+                        ? $this->toAbsoluteUrl($iconRaw)
+                        : null,
+                ];
+            }
+
+            $mailContext = [
+                'customerName' => trim((string) ($user->name ?? '')),
+                'adTitleDisplay' => trim((string) ($product['title'] ?? 'Your ad')),
+                'adDescriptionDisplay' => trim((string) ($product['description'] ?? '')),
+                'adReferenceDisplay' => 'BYL-'.($product['id'] ?? 'NA'),
+                'adImageUrl' => $this->toAbsoluteUrl((string) ($product['image'] ?? '')),
+                'packageNameDisplay' => trim((string) ($packageSummary['title'] ?? 'PRO PACKAGE')),
+                'packageStatusDisplay' => 'Active',
+                'packageItems' => $packageItems,
+                'packageDurationDisplay' => $duration !== '' ? $duration : '—',
+                'packageTotalPaidDisplay' => $amountTotalFormatted,
+                'viewAdUrl' => $viewAdUrl,
+                'postAnotherAdUrl' => route('post'),
+            ];
+        }
+
+        $this->userNotificationService->sendAdPackagePurchased($user, $adPackageItemsCount, $mailContext);
+    }
+
+    private function toAbsoluteUrl(string $value): ?string
+    {
+        $url = trim($value);
+        if ($url === '') {
+            return null;
+        }
+
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
+        return url('/'.ltrim($url, '/'));
     }
 
     /**

@@ -75,6 +75,38 @@ class EmailTemplatePreviewController
             'planStatusLabel' => (string) $request->query('plan_status', 'Active'),
         ];
 
+        $brandWord = trim(explode(' ', trim((string) $data['appName']))[0] ?? '');
+        $brandWord = $brandWord !== '' ? $brandWord : 'bylaa';
+
+        $data['brandDisplay'] = (string) $request->query('brand_display', strtolower($brandWord));
+        $data['brandShortUpper'] = (string) $request->query('brand_short_upper', strtoupper($brandWord));
+        $data['firstName'] = (string) $request->query('first_name', trim(explode(' ', trim((string) $data['userName']))[0] ?? ''));
+        $data['supportAddr'] = (string) $request->query('support_addr', (string) $data['supportEmail']);
+        $data['supportMailto'] = (string) $request->query('support_mailto', 'mailto:'.$data['supportAddr']);
+        $data['supportHref'] = (string) $request->query('support_href', 'mailto:'.$data['supportAddr']);
+        $data['supportPhoneDisplay'] = (string) $request->query('support_phone_display', '+971 50 000 0000');
+        $data['supportPhoneTelHref'] = (string) $request->query('support_phone_tel_href', 'tel:+971500000000');
+        $data['whatsappHref'] = (string) $request->query('whatsapp_href', 'https://wa.me/971500000000');
+        $data['fbUrl'] = (string) $request->query('fb_url', '#');
+        $data['igUrl'] = (string) $request->query('ig_url', '#');
+        $data['twUrl'] = (string) $request->query('tw_url', '#');
+        $data['facebookUrl'] = (string) $request->query('facebook_url', (string) $data['fbUrl']);
+        $data['instagramUrl'] = (string) $request->query('instagram_url', (string) $data['igUrl']);
+        $data['twitterUrl'] = (string) $request->query('twitter_url', (string) $data['twUrl']);
+        $data['copyrightYear'] = (int) $request->query('copyright_year', (int) date('Y'));
+        $data['postUrl'] = (string) $request->query('post_url', (string) $data['postAdUrl']);
+        $data['exploreUrl'] = (string) $request->query('explore_url', (string) $data['listingsUrl']);
+        $data['name'] = (string) $request->query('name', (string) $data['userName']);
+        $data['activated'] = (string) $request->query('activated', (string) $data['activatedOn']);
+        $data['validUntil'] = (string) $request->query('valid_until_display', (string) $data['validUntilDate']);
+        $data['amount'] = (string) $request->query('amount', (string) $data['amountPaid']);
+        $data['payMethod'] = (string) $request->query('pay_method', (string) $data['paymentMethod']);
+        $data['txId'] = (string) $request->query('tx_id', (string) $data['transactionId']);
+        $data['planNameDisplay'] = (string) $request->query('plan_name_display', (string) $data['planName']);
+        $data['planStatusDisplay'] = (string) $request->query('plan_status_display', (string) $data['planStatusLabel']);
+        $data['benefitsButtonUrl'] = (string) $request->query('benefits_button_url', (string) $data['exploreBenefitsUrl']);
+        $data['salutationName'] = (string) $request->query('salutation_name', ((string) $data['userName']) !== '' ? (string) $data['userName'] : 'there');
+
         if ($selectedTemplate === 'account-reset-password') {
             $data['expiresInMinutes'] = (int) $request->query(
                 'expires_minutes',

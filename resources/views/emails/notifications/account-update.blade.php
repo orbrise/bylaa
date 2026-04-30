@@ -1,21 +1,3 @@
-@php
-    $exploreUrl = $listingsUrl ?? $actionUrl ?? route('categoryListing');
-    $postAdUrl = $postAdUrl ?? route('post');
-    $listing1Url = $listing1Url ?? $exploreUrl;
-    $listing2Url = $listing2Url ?? $exploreUrl;
-    $listing3Url = $listing3Url ?? $exploreUrl;
-    $tip1Url = $tip1Url ?? url('/anti-scam');
-    $tip2Url = $tip2Url ?? $exploreUrl;
-    $unsubscribeUrl = $unsubscribeUrl ?? url('/my-account/notifications');
-    $supportEmail = $supportEmail ?? 'support@bylaa.com';
-    $supportHref = 'mailto:' . $supportEmail;
-    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
-    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
-    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
-    $facebookUrl = $facebookUrl ?? url('/');
-    $instagramUrl = $instagramUrl ?? url('/');
-    $twitterUrl = $twitterUrl ?? url('/');
-@endphp
 {{-- Marketplace update — 600px table, inline CSS only. --}}
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">

@@ -55,92 +55,83 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
     {
         $name = trim((string) data_get($notifiable, 'name', ''));
         $greeting = $name !== '' ? "Hello {$name}," : 'Hello,';
+        $ctx = $this->mailContext ?? [];
 
         if ($this->subtype === 'ad_package_purchased') {
+            $viewData = $this->buildCommonEmailViewData($ctx);
+
             return (new MailMessage)
                 ->subject($this->title)
-                ->view('emails.notifications.ad-package-purchased');
+                ->view('emails.notifications.ad-package-purchased', $viewData);
         }
 
         if ($this->subtype === 'ad_activated') {
+            $viewData = $this->buildCommonEmailViewData($ctx);
+
             return (new MailMessage)
                 ->subject($this->title)
-                ->view('emails.notifications.ad-activated');
+                ->view('emails.notifications.ad-activated', $viewData);
         }
 
         if ($this->subtype === 'account_reset_password') {
             $broker = config('auth.defaults.passwords');
+            $expireMinutes = (int) config('auth.passwords.'.$broker.'.expire', 60);
+            $viewData = $this->buildCommonEmailViewData($ctx, [
+                'appName' => config('app.name'),
+                'expiresInMinutes' => $ctx['expiresInMinutes'] ?? $expireMinutes,
+                'salutationName' => $name !== '' ? $name : 'there',
+                'resetUrl' => $this->link,
+                'brandDisplay' => strtolower($this->firstBrandWord((string) config('app.name'))),
+            ]);
 
             return (new MailMessage)
                 ->subject($this->title)
-                ->view('emails.notifications.account-reset-password', [
-                    'greeting' => $greeting,
-                    'userName' => $name !== '' ? $name : null,
-                    'resetUrl' => $this->link,
-                    'appName' => config('app.name'),
-                    'expiresInMinutes' => (int) config('auth.passwords.'.$broker.'.expire', 60),
-                    'supportEmail' => env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com'),
-                    'socialFacebookUrl' => env('SOCIAL_FACEBOOK_URL') ?: '#',
-                    'socialInstagramUrl' => env('SOCIAL_INSTAGRAM_URL') ?: '#',
-                    'socialTwitterUrl' => env('SOCIAL_TWITTER_URL') ?: '#',
-                ]);
+                ->view('emails.notifications.account-reset-password', $viewData);
         }
 
         if ($this->subtype === 'subscription_created') {
-            $ctx = $this->mailContext ?? [];
-
             return (new MailMessage)
                 ->subject($this->title)
-                ->view('emails.notifications.subscription-created', [
-                    'userName' => $name !== '' ? $name : null,
-                    'actionUrl' => $this->link,
-                    'appName' => $ctx['appName'] ?? config('app.name'),
-                    'activatedOn' => $ctx['activatedOn'] ?? null,
-                    'validUntilDate' => $ctx['validUntilDate'] ?? null,
-                    'expiresOn' => $ctx['expiresOn'] ?? null,
-                    'planName' => $ctx['planName'] ?? null,
-                    'planStatusLabel' => $ctx['planStatusLabel'] ?? null,
-                    'amountPaid' => $ctx['amountPaid'] ?? null,
-                    'paymentMethod' => $ctx['paymentMethod'] ?? null,
-                    'transactionId' => $ctx['transactionId'] ?? null,
-                    'postAdUrl' => $ctx['postAdUrl'] ?? null,
-                    'exploreBenefitsUrl' => $ctx['exploreBenefitsUrl'] ?? null,
-                    'supportEmail' => env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com'),
-                    'socialFacebookUrl' => env('SOCIAL_FACEBOOK_URL') ?: '#',
-                    'socialInstagramUrl' => env('SOCIAL_INSTAGRAM_URL') ?: '#',
-                    'socialTwitterUrl' => env('SOCIAL_TWITTER_URL') ?: '#',
-                ]);
+                ->view('emails.notifications.subscription-created', $ctx);
         }
 
         if ($this->subtype === 'account_created') {
-            $brandWord = strtoupper(explode(' ', trim((string) config('app.name')))[0] ?: 'BYLAA');
+            $appName = (string) config('app.name');
+            $brandWord = strtoupper($this->firstBrandWord($appName));
+            $firstName = $name !== '' ? explode(' ', $name)[0] : null;
+            $viewData = $this->buildCommonEmailViewData($ctx, [
+                'appName' => $appName,
+                'brandShortUpper' => $brandWord,
+                'firstName' => $firstName,
+                'postUrl' => $this->link ?: route('post'),
+                'exploreUrl' => route('categoryListing'),
+            ]);
 
             return (new MailMessage)
                 ->subject($this->title)
-                ->view('emails.notifications.account-created', [
-                    'userName' => $name !== '' ? $name : null,
-                    'appName' => config('app.name'),
-                    'welcomeBrandUpper' => $brandWord,
-                    'postAdUrl' => $this->link ?: route('post'),
-                    'listingsUrl' => route('categoryListing'),
-                    'supportEmail' => env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com'),
-                    'socialFacebookUrl' => env('SOCIAL_FACEBOOK_URL') ?: '#',
-                    'socialInstagramUrl' => env('SOCIAL_INSTAGRAM_URL') ?: '#',
-                    'socialTwitterUrl' => env('SOCIAL_TWITTER_URL') ?: '#',
-                ]);
+                ->view('emails.notifications.account-created', $viewData);
         }
 
         $markdownTemplate = $this->templateForSubtype();
         if ($markdownTemplate === 'emails.notifications.account-update') {
+            $viewData = $this->buildCommonEmailViewData($ctx, [
+                'body' => $this->body,
+                'exploreUrl' => $this->link ?: route('categoryListing'),
+                'postAdUrl' => route('post'),
+                'listing1Url' => $this->link ?: route('categoryListing'),
+                'listing2Url' => $this->link ?: route('categoryListing'),
+                'listing3Url' => $this->link ?: route('categoryListing'),
+                'tip1Url' => url('/anti-scam'),
+                'tip2Url' => $this->link ?: route('categoryListing'),
+                'unsubscribeUrl' => url('/my-account/notifications'),
+                'facebookUrl' => config('app.social_facebook_url', '#'),
+                'instagramUrl' => config('app.social_instagram_url', '#'),
+                'twitterUrl' => config('app.social_twitter_url', '#'),
+            ]);
+
             return (new MailMessage)
                 ->subject($this->title)
-                ->view('emails.notifications.account-update', [
-                    'greeting' => $greeting,
-                    'listingsUrl' => route('categoryListing'),
-                    'postAdUrl' => route('post'),
-                    'actionUrl' => $this->link,
-                    'body' => $this->body,
-                ]);
+                ->view('emails.notifications.account-update', $viewData);
         }
 
         return (new MailMessage)
@@ -153,6 +144,46 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
                 'actionUrl' => $this->link,
                 'appName' => config('app.name'),
             ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $ctx
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function buildCommonEmailViewData(array $ctx, array $overrides = []): array
+    {
+        $appName = trim((string) ($ctx['appName'] ?? config('app.name')));
+        $brandWord = $this->firstBrandWord($appName);
+        $supportAddr = trim((string) ($ctx['supportAddr'] ?? $ctx['supportEmail'] ?? config('mail.support_email', 'support@bylaa.com')));
+
+        return array_merge([
+            'appName' => $appName,
+            'brandDisplay' => strtolower($brandWord),
+            'brandShortUpper' => strtoupper($brandWord),
+            'supportEmail' => $supportAddr,
+            'supportAddr' => $supportAddr,
+            'supportHref' => 'mailto:'.$supportAddr,
+            'supportMailto' => 'mailto:'.$supportAddr,
+            'supportPhoneDisplay' => $ctx['supportPhoneDisplay'] ?? $ctx['supportPhone'] ?? config('app.support_phone', '+971 50 000 0000'),
+            'supportPhoneTelHref' => $ctx['supportPhoneTelHref'] ?? $ctx['supportPhoneTel'] ?? config('app.support_phone_tel', 'tel:+971500000000'),
+            'whatsappHref' => $ctx['whatsappHref'] ?? $ctx['whatsappSupportUrl'] ?? config('app.whatsapp_support_url', 'https://wa.me/971500000000'),
+            'fbUrl' => $ctx['fbUrl'] ?? $ctx['socialFacebookUrl'] ?? config('app.social_facebook_url', '#'),
+            'igUrl' => $ctx['igUrl'] ?? $ctx['socialInstagramUrl'] ?? config('app.social_instagram_url', '#'),
+            'twUrl' => $ctx['twUrl'] ?? $ctx['socialTwitterUrl'] ?? config('app.social_twitter_url', '#'),
+            'facebookUrl' => $ctx['facebookUrl'] ?? $ctx['fbUrl'] ?? $ctx['socialFacebookUrl'] ?? config('app.social_facebook_url', '#'),
+            'instagramUrl' => $ctx['instagramUrl'] ?? $ctx['igUrl'] ?? $ctx['socialInstagramUrl'] ?? config('app.social_instagram_url', '#'),
+            'twitterUrl' => $ctx['twitterUrl'] ?? $ctx['twUrl'] ?? $ctx['socialTwitterUrl'] ?? config('app.social_twitter_url', '#'),
+            'copyrightYear' => (int) date('Y'),
+        ], $ctx, $overrides);
+    }
+
+    private function firstBrandWord(string $appName): string
+    {
+        $first = explode(' ', $appName)[0] ?? '';
+        $first = trim($first);
+
+        return $first !== '' ? $first : 'bylaa';
     }
 
     private function templateForSubtype(): string

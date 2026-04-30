@@ -1,11 +1,4 @@
 {{-- Ad active — HTML email: tables + inline styles only. Images are placeholders. --}}
-@php
-    $supportAddr = $supportEmail ?? 'support@bylaa.com';
-    $supportHref = 'mailto:'.$supportAddr;
-    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
-    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
-    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
-@endphp
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -92,13 +85,13 @@
                                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                             <tr>
                                                 <td style="width:120px; max-width:120px; padding:0 16px 0 0; vertical-align:top;" width="120">
-                                                    <img src="https://placehold.co/120x90/E5E7EB/6B7280?text=Audi+A5"  alt="Listing" style="display:block; border:0; outline:none; text-decoration:none; width:120px; height:90px; border-radius:8px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; color:#666666;" />
+                                                    <img src="{{ @$adImageUrl ?: 'https://placehold.co/120x90/E5E7EB/6B7280?text=Listing' }}"  alt="Listing" style="display:block; border:0; outline:none; text-decoration:none; width:120px; height:90px; border-radius:8px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; color:#666666;" />
                                                 </td>
                                                 <td style="padding:0; margin:0; vertical-align:middle;">
                                                     <p style="margin:0 0 0 0; padding:0; line-height:1.35;">
-                                                        <span style="font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:500; color:#4E4F50; vertical-align:middle;">Brand New Audi A5</span><span style="display:inline-block; margin-left:20px; padding:4px 8px; font-size:15px; background-color:#D1FAE5; color:#11A96F; border:1px solid #0BC47D; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; font-weight:600; line-height:1.2; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em; vertical-align:middle; white-space:nowrap;">LIVE NOW</span>
+                                                        <span style="font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:500; color:#4E4F50; vertical-align:middle;">{{ @$adTitleDisplay }}</span><span style="display:inline-block; margin-left:20px; padding:4px 8px; font-size:15px; background-color:#D1FAE5; color:#11A96F; border:1px solid #0BC47D; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; font-weight:600; line-height:1.2; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em; vertical-align:middle; white-space:nowrap;">LIVE NOW</span>
                                                     </p>
-                                                    <p style="margin:3px 0 5px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; color:#FF7262;">PKR 1249.00</p>
+                                                    <p style="margin:3px 0 5px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; color:#FF7262;">{{ @$adPriceDisplay }}</p>
                                                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                                         <tr>
                                                             <td style="width:30%; padding:0 8px 0 0; vertical-align:top;">
@@ -107,7 +100,7 @@
                                                                         <td style="width:20px; padding:0 6px 0 0; vertical-align:middle;">
                                                                             <img src="https://placehold.co/16x16/FFFFFF/9CA3AF?text=car" width="16" height="16" alt="" style="display:block; border:0; width:16px; height:16px;" />
                                                                         </td>
-                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; color:#6E7D8A; line-height:1.4;">Category: Cars</td>
+                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; color:#6E7D8A; line-height:1.4;">Category: {{ @$adCategoryDisplay }}</td>
                                                                     </tr>
                                                                 </table>
                                                             </td>
@@ -117,7 +110,7 @@
                                                                         <td style="width:20px; padding:0 6px 0 0; vertical-align:middle;">
                                                                             <img src="https://placehold.co/16x16/FFFFFF/FF6B6B?text=pin" width="16" height="16" alt="" style="display:block; border:0; width:16px; height:16px;" />
                                                                         </td>
-                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; color:#666666; line-height:1.4;">Location: Islamabad</td>
+                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; color:#666666; line-height:1.4;">Location: {{ @$adLocationDisplay }}</td>
                                                                     </tr>
                                                                 </table>
                                                             </td>
@@ -130,7 +123,7 @@
                                 </tr>
                                 <tr>
                                     <td style="padding:10px 0; margin:0; border-top:1px solid #E7E7E7; vertical-align:top;">
-                                        <p style="margin:0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight:500; font-size:14px; line-height:1.5; color:#6E7D8A; text-align:left;">Posted Date: Today &bull; Ref: #BYL-A52024</p>
+                                        <p style="margin:0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight:500; font-size:14px; line-height:1.5; color:#6E7D8A; text-align:left;">Posted Date: {{ @$adPostedDateDisplay }} &bull; Ref: #{{ @$adReferenceDisplay }}</p>
                                     </td>
                                 </tr>
                             </table>
@@ -157,10 +150,10 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="width:50%; padding:0 6px 0 0; vertical-align:top; text-align:center;" align="center" width="50%">
-                                        <a href="#" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">VIEW MY AD</a>
+                                        <a href="{{ @$viewAdUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">VIEW MY AD</a>
                                     </td>
                                     <td style="width:50%; padding:0 0 0 6px; vertical-align:top; text-align:center;" align="center" width="50%">
-                                        <a href="#" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">BOOST MY AD</a>
+                                        <a href="{{ @$boostAdUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">BOOST MY AD</a>
                                     </td>
                                 </tr>
                             </table>
@@ -192,7 +185,7 @@
                                             </span>
                                         </p>
                                         <div align="center" style="text-align:center;">
-                                            <a href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block; min-width:240px; padding:14px 24px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#19222D; border-radius:5px; letter-spacing:0.05em; text-transform:uppercase;">EXPLORE PACKAGES</a>
+                                            <a href="{{ @$explorePackagesUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-block; min-width:240px; padding:14px 24px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#19222D; border-radius:5px; letter-spacing:0.05em; text-transform:uppercase;">EXPLORE PACKAGES</a>
                                         </div>
                                     </td>
                                 </tr>
@@ -236,7 +229,7 @@
                                                     <img src="{{ asset('assets/web/images/mail.png') }}" width="24" height="18" alt="" style="display:block; border:0; outline:none; width:19px; height:14px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#4E4F50;" />
                                                 </td>
                                                 <td valign="middle" style="vertical-align:middle;">
-                                                    <a href="{{ $supportHref }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr }}</a>
+                                                    <a href="{{ $supportMailto ?? ('mailto:'.($supportAddr ?? 'support@bylaa.com')) }}" style="font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; font-weight:400; line-height:1.4; color:#4E4F50; text-decoration:none;">{{ $supportAddr ?? 'support@bylaa.com' }}</a>
                                                 </td>
                                             </tr>
                                         </table>
@@ -273,11 +266,11 @@
                     {{-- Footer --}}
                     <tr>
                         <td align="center" style="padding:25px 32px 60px 32px; margin:0; vertical-align:top; ">
-                            <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportHref }}" style="color:#FF7262; font-size:15px; font-weight:500; text-decoration:none; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">{{ $supportAddr }}</a></p>
+                            <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportMailto ?? ('mailto:'.($supportAddr ?? 'support@bylaa.com')) }}" style="color:#FF7262; font-size:15px; font-weight:500; text-decoration:none; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">{{ $supportAddr ?? 'support@bylaa.com' }}</a></p>
                             <p style="margin:0 0 16px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
-                                <a href="#" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Facebook</a>
-                                <a href="#" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Instagram</a>
-                                <a href="#" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Twitter</a>
+                                <a href="{{ @$fbUrl }}" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Facebook</a>
+                                <a href="{{ @$igUrl }}" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Instagram</a>
+                                <a href="{{ @$twUrl }}" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Twitter</a>
                             </p>
                             <p style="margin:0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:1.4; color:#8596A6; text-align:center;">&copy; BYLAA 2026. All Rights Reserved.</p>
                         </td>

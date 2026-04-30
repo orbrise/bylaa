@@ -137,13 +137,6 @@ class CacheService
 
         $v = $this->locationVersion();
 
-        if (config('app.debug')) {
-            Log::debug('CacheService: getLocationsSectionPayload cache key', [
-                'country_id' => $country,
-                'location_cache_version' => $v,
-            ]);
-        }
-
         return Cache::remember(
             self::PREFIX_LOCATION_SECTION.$v.'.'.$country,
             now()->addSeconds($this->publicWebTtlSeconds()),
@@ -379,19 +372,6 @@ class CacheService
         if ($footerTopCities === [] && $topCities !== []) {
             $footerTopCities = array_slice($topCities, 0, 6);
             $usedTopCitiesFallback = true;
-        }
-
-        if (config('app.debug')) {
-            Log::debug('CacheService: buildWebLocationsPayload done', [
-                'resolved_country_id' => $defaultCountry,
-                'counts' => [
-                    'top_states' => count($topStates),
-                    'top_cities' => count($topCities),
-                    'popular_cities' => count($popularCities),
-                    'footer_top_cities' => count($footerTopCities),
-                ],
-                'footer_used_top_cities_fallback' => $usedTopCitiesFallback,
-            ]);
         }
 
         return [

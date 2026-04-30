@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\Ad;
 use App\Models\User;
 use App\Notifications\AccountUpdateNotification;
 use App\Notifications\NewsletterNotification;
 use App\Notifications\UserReviewNotification;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Central service for sending user notifications via Email and Push (app).
@@ -30,8 +32,12 @@ class UserNotificationService
      */
     public function sendIncomingMessage(User $user, array $payload): void
     {
-        // ChatMessageReceivedNotification is triggered from ChatService.
-        // No-op here; kept for API consistency.
+        try {
+            // ChatMessageReceivedNotification is triggered from ChatService.
+            // No-op here; kept for API consistency.
+        } catch (\Throwable $e) {
+            Log::error('UserNotificationService::sendIncomingMessage failed: '.$e->getMessage());
+        }
     }
 
     /**
@@ -65,6 +71,10 @@ class UserNotificationService
         ?array $mailContext = null
     ): void {
         try {
+            $mailContext = $this->withDefaultMailContext($mailContext);
+            if ($subtype === 'subscription_created') {
+                $mailContext = $this->normalizeSubscriptionCreatedContext($user, $mailContext, $link);
+            }
             $user->notify(new AccountUpdateNotification($subtype, $title, $body, $link, $mailContext));
         } catch (\Throwable $e) {
             Log::error('UserNotificationService::sendAccountUpdate failed: '.$e->getMessage());
@@ -72,17 +82,90 @@ class UserNotificationService
     }
 
     /**
+     * @param  array<string, mixed>|null  $mailContext
+     * @return array<string, mixed>
+     */
+    private function withDefaultMailContext(?array $mailContext): array
+    {
+        return array_merge([
+            'supportEmail' => config('mail.support_email', 'support@bylaa.com'),
+            'supportPhone' => config('app.support_phone', '+971 50 000 0000'),
+            'supportPhoneTel' => config('app.support_phone_tel', 'tel:+971500000000'),
+            'whatsappSupportUrl' => config('app.whatsapp_support_url', 'https://wa.me/971500000000'),
+            'socialFacebookUrl' => config('app.social_facebook_url', '#'),
+            'socialInstagramUrl' => config('app.social_instagram_url', '#'),
+            'socialTwitterUrl' => config('app.social_twitter_url', '#'),
+        ], $mailContext ?? []);
+    }
+
+    /**
+     * @param  array<string, mixed>  $mailContext
+     * @return array<string, mixed>
+     */
+    private function normalizeSubscriptionCreatedContext(User $user, array $mailContext, ?string $link): array
+    {
+        $appName = trim((string) ($mailContext['appName'] ?? config('app.name')));
+        $brandWord = $this->firstBrandWord($appName);
+        $supportEmail = trim((string) ($mailContext['supportEmail'] ?? 'support@bylaa.com'));
+        $name = trim((string) ($mailContext['userName'] ?? $user->name ?? ''));
+        $activated = trim((string) ($mailContext['activatedOn'] ?? ''));
+        $validUntil = trim((string) ($mailContext['validUntilDate'] ?? ($mailContext['expiresOn'] ?? '')));
+        $amount = trim((string) ($mailContext['amountPaid'] ?? ''));
+        $paymentMethod = trim((string) ($mailContext['paymentMethod'] ?? ''));
+        $transactionId = trim((string) ($mailContext['transactionId'] ?? ''));
+        $planName = trim((string) ($mailContext['planName'] ?? ''));
+        $planStatus = trim((string) ($mailContext['planStatusLabel'] ?? ''));
+
+        return array_merge($mailContext, [
+            'appName' => $appName,
+            'brandDisplay' => strtolower($brandWord),
+            'brandShortUpper' => strtoupper($brandWord),
+            'supportAddr' => $supportEmail,
+            'supportMailto' => 'mailto:'.$supportEmail,
+            'supportPhoneDisplay' => $mailContext['supportPhone'] ?? '+971 50 000 0000',
+            'supportPhoneTelHref' => $mailContext['supportPhoneTel'] ?? 'tel:+971500000000',
+            'whatsappHref' => $mailContext['whatsappSupportUrl'] ?? 'https://wa.me/971500000000',
+            'fbUrl' => $mailContext['socialFacebookUrl'] ?? '#',
+            'igUrl' => $mailContext['socialInstagramUrl'] ?? '#',
+            'twUrl' => $mailContext['socialTwitterUrl'] ?? '#',
+            'copyrightYear' => (int) date('Y'),
+            'name' => $name !== '' ? $name : 'Member',
+            'activated' => $activated !== '' ? $activated : '—',
+            'validUntil' => $validUntil !== '' ? $validUntil : '—',
+            'amount' => $amount !== '' ? $amount : '—',
+            'payMethod' => $paymentMethod !== '' ? $paymentMethod : '—',
+            'txId' => $transactionId !== '' ? $transactionId : '—',
+            'planNameDisplay' => $planName !== '' ? $planName : 'PRO MEMBER',
+            'planStatusDisplay' => $planStatus !== '' ? $planStatus : 'Active',
+            'postUrl' => $mailContext['postAdUrl'] ?? route(self::ROUTE_POST_AD),
+            'benefitsButtonUrl' => $mailContext['exploreBenefitsUrl'] ?? ($mailContext['benefitsUrl'] ?? ($link ?? url('/my-account'))),
+        ]);
+    }
+
+    private function firstBrandWord(string $appName): string
+    {
+        $first = explode(' ', $appName)[0] ?? '';
+        $first = trim($first);
+
+        return $first !== '' ? $first : 'bylaa';
+    }
+
+    /**
      * Send registration welcome notification.
      */
     public function sendRegistrationWelcome(User $user): void
     {
-        $this->sendAccountUpdate(
-            $user,
-            'account_created',
-            'Welcome to '.config('app.name'),
-            'Your account has been created successfully. Start posting ads and exploring!',
-            route(self::ROUTE_POST_AD)
-        );
+        try {
+            $this->sendAccountUpdate(
+                $user,
+                'account_created',
+                'Welcome to '.config('app.name'),
+                'Your account has been created successfully. Start posting ads and exploring!',
+                route(self::ROUTE_POST_AD)
+            );
+        } catch (\Throwable $e) {
+            Log::error('UserNotificationService::sendRegistrationWelcome failed: '.$e->getMessage());
+        }
     }
 
     /**
@@ -90,46 +173,85 @@ class UserNotificationService
      */
     public function sendAccountChanged(User $user, string $title, string $body): void
     {
-        $this->sendAccountUpdate(
-            $user,
-            'account_changed',
-            $title,
-            $body,
-            route(self::ROUTE_ACCOUNT_UPDATES)
-        );
+        try {
+            $this->sendAccountUpdate(
+                $user,
+                'account_changed',
+                $title,
+                $body,
+                route(self::ROUTE_ACCOUNT_UPDATES)
+            );
+        } catch (\Throwable $e) {
+            Log::error('UserNotificationService::sendAccountChanged failed: '.$e->getMessage());
+        }
     }
 
     /**
      * Send ad package purchase confirmation notification.
      */
-    public function sendAdPackagePurchased(User $user, int $packagesCount): void
+    public function sendAdPackagePurchased(User $user, int $packagesCount, ?array $mailContext = null): void
     {
-        $title = 'Ad package purchase confirmed';
-        $body = $packagesCount === 1
-            ? 'Your ad package purchase was successful. 1 package was added to your ad.'
-            : "Your ad package purchase was successful. {$packagesCount} packages were added to your ads.";
+        try {
+            $title = 'Ad package purchase confirmed';
+            $body = $packagesCount === 1
+                ? 'Your ad package purchase was successful. 1 package was added to your ad.'
+                : "Your ad package purchase was successful. {$packagesCount} packages were added to your ads.";
 
-        $this->sendAccountUpdate(
-            $user,
-            'ad_package_purchased',
-            $title,
-            $body,
-            route(self::ROUTE_MY_PURCHASE)
-        );
+            $this->sendAccountUpdate(
+                $user,
+                'ad_package_purchased',
+                $title,
+                $body,
+                route(self::ROUTE_MY_PURCHASE),
+                $mailContext
+            );
+        } catch (\Throwable $e) {
+            Log::error('UserNotificationService::sendAdPackagePurchased failed: '.$e->getMessage());
+        }
     }
 
     /**
      * Send ad activation notification.
      */
-    public function sendAdActivated(User $user, string $adTitle): void
+    public function sendAdActivated(User $user, string $adTitle, ?Ad $ad = null): void
     {
-        $this->sendAccountUpdate(
-            $user,
-            'ad_activated',
-            'Your ad is now active',
-            'Your ad "'.$adTitle.'" is now active and visible to buyers.',
-            route(self::ROUTE_MY_ADS)
-        );
+        try {
+            $adRecord = $ad?->loadMissing(['category', 'state', 'country', 'images']);
+            $adSlug = trim((string) ($adRecord?->slug ?? ''));
+            $adUrl = $adSlug !== '' ? route('ad.details', ['slug' => $adSlug]) : route(self::ROUTE_MY_ADS);
+            $adPrice = $adRecord?->price !== null ? number_format((float) $adRecord->price, 2) : null;
+            $adCategory = trim((string) ($adRecord?->category?->name ?? ''));
+            $adLocation = trim((string) ($adRecord?->state?->name ?? $adRecord?->country?->name ?? $adRecord?->city ?? ''));
+            $adImageUrl = $adRecord?->images->first()?->thumb_image_url
+                ?? $adRecord?->images->first()?->mobile_thumb_image_url
+                ?? $adRecord?->images->first()?->detail_image_url
+                ?? $adRecord?->images->first()?->image_url
+                ?? null;
+            $adImageUrl = $this->toAbsoluteUrl($adImageUrl);
+            $adCreatedAt = $adRecord?->created_at;
+
+            $this->sendAccountUpdate(
+                $user,
+                'ad_activated',
+                'Your ad is now active',
+                'Your ad "'.$adTitle.'" is now active and visible to buyers.',
+                $adUrl,
+                [
+                    'adTitleDisplay' => $adTitle !== '' ? $adTitle : 'Your ad',
+                    'adPriceDisplay' => $adPrice !== null ? 'PKR '.$adPrice : '—',
+                    'adCategoryDisplay' => $adCategory !== '' ? $adCategory : 'General',
+                    'adLocationDisplay' => $adLocation !== '' ? $adLocation : 'PAK',
+                    'adPostedDateDisplay' => $adCreatedAt ? $adCreatedAt->format('M j, Y') : now()->format('M j, Y'),
+                    'adReferenceDisplay' => $adRecord?->id ? 'BYL-'.$adRecord->id : 'BYL-NA',
+                    'adImageUrl' => $adImageUrl,
+                    'viewAdUrl' => $adUrl,
+                    'boostAdUrl' => route(self::ROUTE_MY_ADS),
+                    'explorePackagesUrl' => route(self::ROUTE_MY_PURCHASE),
+                ]
+            );
+        } catch (\Throwable $e) {
+            Log::error('UserNotificationService::sendAdActivated failed: '.$e->getMessage());
+        }
     }
 
     /**
@@ -146,5 +268,19 @@ class UserNotificationService
         } catch (\Throwable $e) {
             Log::error('UserNotificationService::sendUserReview failed: '.$e->getMessage());
         }
+    }
+
+    private function toAbsoluteUrl(?string $value): ?string
+    {
+        $url = trim((string) $value);
+        if ($url === '') {
+            return null;
+        }
+
+        if (Str::startsWith($url, ['http://', 'https://'])) {
+            return $url;
+        }
+
+        return url('/'.ltrim($url, '/'));
     }
 }

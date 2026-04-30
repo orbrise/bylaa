@@ -1,21 +1,4 @@
 {{-- Password reset — inline styles + tables. Data from UserResetPassword / AccountUpdateNotification / preview. --}}
-@php
-    $broker = config('auth.defaults.passwords');
-    $expireMins = isset($expiresInMinutes) ? (int) $expiresInMinutes : (int) config('auth.passwords.'.$broker.'.expire', 60);
-    $salutationName = isset($userName) && $userName !== null && trim((string) $userName) !== '' ? trim((string) $userName) : 'there';
-    $appName = $appName ?? config('app.name');
-    $brandDisplay = strtolower(explode(' ', trim((string) $appName))[0] ?: 'bylaa');
-    $supportAddr = $supportEmail ?? 'support@bylaa.com';
-    $supportMailto = 'mailto:'.$supportAddr;
-    $fbUrl = $socialFacebookUrl ?? '#';
-    $igUrl = $socialInstagramUrl ?? '#';
-    $twUrl = $socialTwitterUrl ?? '#';
-    $copyrightYear = (int) date('Y');
-    $brandShortUpper = strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
-    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
-    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
-    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
-@endphp
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -105,7 +88,7 @@
                     {{-- Expiration --}}
                     <tr>
                         <td align="center" style="padding:0 32px 24px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">This reset link expires in {{ $expireMins }} {{ $expireMins === 1 ? 'minute' : 'minutes' }}.</p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">This reset link expires in {{ $expiresInMinutes }} {{ $expiresInMinutes === 1 ? 'minute' : 'minutes' }}.</p>
                         </td>
                     </tr>
 
