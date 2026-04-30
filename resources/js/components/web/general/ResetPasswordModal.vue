@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import InputError from '@/components/default/InputError.vue';
 import TextLink from '@/components/default/TextLink.vue';
-import { Spinner } from '@/components/ui/spinner';
+import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
 import { login } from '@/routes';
 import { update } from '@/routes/password';
 import { Form } from '@inertiajs/vue3';
@@ -111,7 +111,7 @@ const closeModal = () => {
                                                 v-model="inputEmail"
                                                 readonly
                                                 placeholder=" "
-                                                class="block w-full appearance-none border-b-2 border-gray-lightest bg-transparent pb-0 pl-0 pr-0 pt-5 text-left indent-1.5 leading-tight text-black-light outline-none transition-colors peer placeholder:text-transparent focus:border-blue-500"
+                                                class="block w-full appearance-none border-b-2 border-gray-lightest bg-transparent pb-0 pl-0 pr-0 pt-5 text-left indent-1 leading-tight text-black-light outline-none transition-colors peer placeholder:text-transparent focus:border-blue-500"
                                                 :class="{ 'border-red-500 focus:border-red-500': errors.email }"
                                             />
                                             <label
@@ -134,7 +134,7 @@ const closeModal = () => {
                                                 autocomplete="new-password"
                                                 autofocus
                                                 placeholder=" "
-                                                class="block w-full appearance-none border-b-2 border-gray-lightest bg-transparent pb-0 pt-8 text-left indent-1.5 leading-tight text-black-light outline-none transition-colors peer placeholder:text-transparent focus:border-blue-500"
+                                                class="block w-full appearance-none border-b-2 border-gray-lightest bg-transparent pb-0 pt-8 text-left indent-1 leading-tight text-black-light outline-none transition-colors peer placeholder:text-transparent focus:border-blue-500"
                                                 :class="{ 'border-red-500 focus:border-red-500': errors.password }"
                                             />
                                             <label
@@ -196,7 +196,7 @@ const closeModal = () => {
                                                 :type="showPasswordConfirmation ? 'text' : 'password'"
                                                 autocomplete="new-password"
                                                 placeholder=" "
-                                                class="block w-full appearance-none border-b-2 border-gray-lightest bg-transparent pb-0 pl-0 pr-12 pt-8 text-left indent-1.5 leading-tight text-black-light outline-none transition-colors peer placeholder:text-transparent focus:border-blue-500"
+                                                class="block w-full appearance-none border-b-2 border-gray-lightest bg-transparent pb-0 pl-0 pr-12 pt-8 text-left indent-1 leading-tight text-black-light outline-none transition-colors peer placeholder:text-transparent focus:border-blue-500"
                                                 :class="{
                                                     'border-red-500 focus:border-red-500': errors.password_confirmation,
                                                 }"
@@ -255,12 +255,12 @@ const closeModal = () => {
 
                                         <button
                                             type="submit"
-                                            class="mt-2 w-full bgc-blue text-white py-2 rounded-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                            class="mt-2 flex w-full items-center justify-center gap-2 bgc-blue py-2 text-white rounded-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                             :disabled="processing"
                                             data-test="reset-password-button"
                                         >
-                                            <Spinner v-if="processing" />
-                                            Reset password
+                                            <ButtonLoader v-if="processing" class="shrink-0" />
+                                            <span>Reset password</span>
                                         </button>
 
                                         <div class="flex items-center w-80 md:w-full mx-auto">
