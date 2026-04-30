@@ -215,10 +215,10 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="width:48%; padding:0 6px 0 0; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ @$postUrl }}" target="_blank" rel="noopener noreferrer" class="subscription-created-btn-primary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">POST NEW AD</a>
+                                        <a href="{{ @$postUrl }}" target="_blank" rel="noopener noreferrer" class="subscription-created-btn-primary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:11px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box;  text-transform:uppercase;">POST NEW AD</a>
                                     </td>
                                     <td style="width:48%; padding:0 0 0 6px; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ @$benefitsButtonUrl }}" target="_blank" rel="noopener noreferrer" class="subscription-created-btn-secondary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">EXPLORE MY BENEFITS</a>
+                                        <a href="{{ @$benefitsButtonUrl }}" target="_blank" rel="noopener noreferrer" class="subscription-created-btn-secondary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, sans-serif; font-size:11px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box;  text-transform:uppercase;">EXPLORE MY BENEFITS</a>
                                     </td>
                                 </tr>
                             </table>
@@ -244,10 +244,15 @@
                             </table>
                         </td>
                     </tr>
+                    <tr>
+                        <td style="padding:0 32px 10px 32px; margin:0; vertical-align:top; text-align:center;">
+                            <p style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
+                        </td>
+                    </tr>
 
                     {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
                     <tr>
-                        <td class="subscription-created-contact-outer" style="padding:8px 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                        <td class="subscription-created-contact-outer" style="padding:0 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="subscription-created-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', Arial, Helvetica, sans-serif;">
                                 <tr>
                                     <td class="subscription-created-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
@@ -293,9 +298,7 @@
 
                     {{-- Footer --}}
                     <tr>
-                        <td align="center" style="padding:24px 32px 28px 32px; margin:0; vertical-align:top; ">
-                            <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
-                            <a href="{{ @$supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Arial, sans-serif;">{{ @$supportAddr }}</a>
+                        <td align="center" style="padding:0 32px 28px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
                                 <a href="{{ @$fbUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Facebook</a>
                                 <a href="{{ @$igUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Instagram</a>

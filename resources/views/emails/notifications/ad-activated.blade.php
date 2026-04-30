@@ -107,8 +107,8 @@
                                                             <td style="width:50%; padding:0; vertical-align:top;">
                                                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                                                     <tr>
-                                                                        <td style="width:20px; padding:0 6px 0 0; vertical-align:middle;">
-                                                                            <img src="https://placehold.co/16x16/FFFFFF/FF6B6B?text=pin" width="16" height="16" alt="" style="display:block; border:0; width:16px; height:16px;" />
+                                                                        <td style="width:20px; padding:0 0 0 0; vertical-align:middle;">
+                                                                            <img src="{{ asset('assets/web/images/locationn.png') }}" width="16" height="16" alt="" style="display:block; border:0; width:18px; height:18px;" />
                                                                         </td>
                                                                         <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; color:#666666; line-height:1.4;">Location: {{ @$adLocationDisplay }}</td>
                                                                     </tr>
@@ -150,10 +150,10 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="width:50%; padding:0 6px 0 0; vertical-align:top; text-align:center;" align="center" width="50%">
-                                        <a href="{{ @$viewAdUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">VIEW MY AD</a>
+                                        <a href="{{ @$viewAdUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; text-transform:uppercase;">VIEW MY AD</a>
                                     </td>
                                     <td style="width:50%; padding:0 0 0 6px; vertical-align:top; text-align:center;" align="center" width="50%">
-                                        <a href="{{ @$boostAdUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">BOOST MY AD</a>
+                                        <a href="{{ @$boostAdUrl }}" target="_blank" rel="noopener noreferrer" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 12px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; text-transform:uppercase;">BOOST MY AD</a>
                                     </td>
                                 </tr>
                             </table>
@@ -170,17 +170,17 @@
                                         <p style="margin:0 0 14px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Upgrade your ad to reach up to 10x more potential buyers:</p>
                                         <p style="margin:0 0 20px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:1.6; text-align:center; color:#6E7D8A;">
                                             <span style="white-space:nowrap;">
-                                                <span style="display:inline-block; width:10px; height:10px; background-color:#FB923C; border-radius:50%; vertical-align:middle; margin:0 4px 0 0;">&nbsp;</span>
+                                                <img src="{{ asset('assets/web/images/topadd.png') }}" width="28" height="28" alt="" style="display:inline-block; border:0; outline:none; vertical-align:middle; margin:0; width:23px; height:23px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#6E7D8A;" />
                                                 Top Ad
                                             </span>
                                             <span style="color:#6E7D8A; margin:0 6px;">&bull;</span>
                                             <span style="white-space:nowrap;">
-                                                <span style="display:inline-block; width:10px; height:10px; background-color:#2DD4BF; border-radius:50%; vertical-align:middle; margin:0 4px 0 0;">&nbsp;</span>
+                                                <img src="{{ asset('assets/web/images/galleryadd.png') }}" width="28" height="28" alt="" style="display:inline-block; border:0; outline:none; vertical-align:middle; margin:0; width:23px; height:23px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#6E7D8A;" />
                                                 Gallery Ad
                                             </span>
                                             <span style="color:#6E7D8A; margin:0 6px;">&bull;</span>
                                             <span style="white-space:nowrap;">
-                                                <span style="display:inline-block; width:10px; height:10px; background-color:#A78BFA; border-radius:50%; vertical-align:middle; margin:0 4px 0 0;">&nbsp;</span>
+                                                <img src="{{ asset('assets/web/images/premiumadd.png') }}" width="28" height="28" alt="" style="display:inline-block; border:0; outline:none; vertical-align:middle; margin:0; width:23px; height:23px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#6E7D8A;" />
                                                 Premium Ad
                                             </span>
                                         </p>
@@ -219,7 +219,7 @@
                     </tr>
                     {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
                     <tr>
-                        <td class="ad-activated-contact-outer" style="padding:15px 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+                        <td class="ad-activated-contact-outer" style="padding:20px 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="ad-activated-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
                                 <tr>
                                     <td class="ad-activated-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
@@ -265,7 +265,7 @@
 
                     {{-- Footer --}}
                     <tr>
-                        <td align="center" style="padding:25px 32px 60px 32px; margin:0; vertical-align:top; ">
+                        <td align="center" style="padding:0 32px 60px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportMailto ?? ('mailto:'.($supportAddr ?? 'support@bylaa.com')) }}" style="color:#FF7262; font-size:15px; font-weight:500; text-decoration:none; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">{{ $supportAddr ?? 'support@bylaa.com' }}</a></p>
                             <p style="margin:0 0 16px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
                                 <a href="{{ @$fbUrl }}" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Facebook</a>

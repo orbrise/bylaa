@@ -13,8 +13,9 @@
         @media only screen and (min-width: 768px) {
             .package-purchased-btn-primary,
             .package-purchased-btn-secondary {
-                font-size: 18px !important;
+                font-size: 17px !important;
                 line-height: 1.2 !important;
+                font-weight: 500 !important;
             }
         }
 
@@ -103,8 +104,8 @@
                                         <img src="{{ $adImageUrl ?? 'https://placehold.co/120x90/E5E7EB/6B7280?text=Ad+image' }}" width="120" height="100" alt="Ad thumbnail" style="display:block; border:0; outline:none; text-decoration:none; width:120px; height:90px; max-width:100%; border-radius:12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; color:#6B7280;" />
                                     </td>
                                     <td style="padding:16px 16px 16px 0; margin:0; vertical-align:middle;">
-                                        <p style="margin:0 0 2px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; font-weight:600; line-height:1.3; color:#4E4F50;">{{ $adTitleDisplay ?? 'Your ad' }}</p>
-                                        <p style="margin:0 0 4px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:500; line-height:1.45; color:#6E7D8A;">{{ $adDescriptionDisplay ?? 'Your selected ad package is now active.' }}</p>
+                                        <p style="margin:0 0 2px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; font-weight:600; max-width: 150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3; color:#4E4F50;">{{ $adTitleDisplay ?? 'Your ad title is very long and it will be truncated if it is too long' }}</p>
+                                        <p style="margin:0 0 4px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:500; max-width: 200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.45; color:#6E7D8A;">{{ $adDescriptionDisplay ?? 'Your selected ad package is now active.' }}</p>
                                         <p style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:400; line-height:1.3; color:#6E7D8A;">Ref: #{{ $adReferenceDisplay ?? 'BYL-NA' }}</p>
                                     </td>
                                 </tr>
@@ -212,23 +213,28 @@
 
                     {{-- CTA buttons --}}
                     <tr>
-                        <td style="padding:0 32px 32px 32px; margin:0; vertical-align:top;">
+                        <td style="padding:0 32px 20px 32px; margin:0; vertical-align:top;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
                                     <td style="width:50%; padding:0 6px 0 0; vertical-align:top; text-align:center;" align="center" width="30%">
-                                        <a href="{{ $viewAdUrl ?? '#' }}" target="_blank" rel="noopener noreferrer" class="package-purchased-btn-primary" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">VIEW MY AD</a>
+                                        <a href="{{ $viewAdUrl ?? '#' }}" target="_blank" rel="noopener noreferrer" class="package-purchased-btn-primary" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; text-transform:uppercase;">VIEW MY AD</a>
                                     </td>
                                     <td style="width:50%; padding:0 0 0 6px; vertical-align:top; text-align:center;" align="center" width="70%">
-                                        <a href="{{ $postAnotherAdUrl ?? '#' }}" target="_blank" rel="noopener noreferrer" class="package-purchased-btn-secondary" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">POST ANOTHER AD</a>
+                                        <a href="{{ $postAnotherAdUrl ?? '#' }}" target="_blank" rel="noopener noreferrer" class="package-purchased-btn-secondary" style="display:inline-block; width:100%; padding:14px 12px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; text-transform:uppercase;">POST ANOTHER AD</a>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
+                    <tr>
+                        <td style="padding:0 32px 16px 32px; margin:0; vertical-align:top;">
+                            <p style="margin:20px 0 2px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-weight:500; font-size:14px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
+                        </td>
+                    </tr>
 
                     {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
                     <tr>
-                        <td class="ad-package-purchased-contact-outer" style="padding:0 32px 10px 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                        <td class="ad-package-purchased-contact-outer" style="padding:0 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="ad-package-purchased-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', Arial, Helvetica, sans-serif;">
                                 <tr>
                                     <td class="ad-package-purchased-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
@@ -275,8 +281,6 @@
                     {{-- Footer: support, social, copyright --}}
                     <tr>
                         <td align="center" style="padding:0 32px 40px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:20px 0 2px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-weight:500; font-size:14px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
-                            <a href="{{ $supportHref ?? ('mailto:'.($supportAddr ?? 'support@bylaa.com')) }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; color:#FF7262; font-weight:500; text-decoration:none;">{{ $supportAddr ?? 'support@bylaa.com' }}</a>
                             <p style="margin:16px 0 16px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-weight:500; font-size:15px; line-height:1.6; color:#8596A6; text-align:center;">
                                 <a href="{{ $fbUrl ?? '#' }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; color:#9CA3AF; text-decoration:none; margin:0 6px;">Facebook</a>
                                 <a href="{{ $igUrl ?? '#' }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; color:#9CA3AF; text-decoration:none; margin:0 6px;">Instagram</a>

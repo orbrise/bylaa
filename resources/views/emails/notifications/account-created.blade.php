@@ -72,6 +72,46 @@
                 margin-left: auto !important;
                 margin-right: auto !important;
             }
+
+            /* Primary CTAs: stack one button per row; Explore first, Start posting second (DOM is reversed visually). */
+            td.account-created-cta-outer {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            table.account-created-cta-grid tr {
+                display: flex !important;
+                flex-direction: column-reverse !important;
+                width: 100% !important;
+            }
+
+            td.account-created-cta-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 12px !important;
+                box-sizing: border-box !important;
+            }
+
+            td.account-created-cta-col:first-child {
+                padding-bottom: 0 !important;
+            }
+
+            td.account-created-cta-col a.account-created-btn-primary,
+            td.account-created-cta-col a.account-created-btn-secondary {
+                max-width: 100% !important;
+            }
+
+            p.account-created-intro-copy {
+                width: 90% !important;
+                max-width: 90% !important;
+            }
+
+            table.account-created-points-table {
+                margin: 0 !important;
+            }
         }
 
         @media only screen and (min-width: 768px) {
@@ -84,6 +124,10 @@
             .points-text{
                 font-size: 18px !important;
                 line-height: 1.4 !important;
+            }
+
+            table.account-created-points-table {
+                margin: 0 0 0 80px !important;
             }
         }
     </style>
@@ -118,18 +162,18 @@
                     </tr>
                     <tr>
                         <td align="center" style="padding:4px 0 20px 0; margin:0; vertical-align:top;">
-                            <p style="margin:0; padding:0; width:80%; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; font-weight:500; line-height:1.55; text-align:center; color:#6E7D8A;">Start posting ads, explore listings, and connect with buyers and sellers instantly.</p>
+                            <p class="account-created-intro-copy" style="margin:0; padding:0; width:70%; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; font-weight:500; line-height:1.55; text-align:center; color:#6E7D8A;">Start posting ads, explore listings, and connect with buyers and sellers instantly.</p>
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding:15px 32px 45px 32px; margin:0; vertical-align:top;">
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                        <td class="account-created-cta-outer" style="padding:15px 32px 45px 32px; margin:0; vertical-align:top;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="account-created-cta-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
-                                    <td style="width:48%; padding:0 6px 0 0; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ $postUrl }}" target="_blank" rel="noopener noreferrer" class="account-created-btn-primary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">START POSTING</a>
+                                    <td class="account-created-cta-col" style="width:48%; padding:0 6px 0 0; vertical-align:top; text-align:center;" width="48%" align="center">
+                                        <a href="{{ $postUrl }}" target="_blank" rel="noopener noreferrer" class="account-created-btn-primary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#7B7BFF; border-radius:5px; box-sizing:border-box;  text-transform:uppercase;">START POSTING</a>
                                     </td>
-                                    <td style="width:48%; padding:0 0 0 6px; vertical-align:top; text-align:center;" width="48%" align="center">
-                                        <a href="{{ $exploreUrl }}" target="_blank" rel="noopener noreferrer" class="account-created-btn-secondary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:11px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box; letter-spacing:0.04em; text-transform:uppercase;">EXPLORE NEW LISTINGS</a>
+                                    <td class="account-created-cta-col" style="width:48%; padding:0 0 0 6px; vertical-align:top; text-align:center;" width="48%" align="center">
+                                        <a href="{{ $exploreUrl }}" target="_blank" rel="noopener noreferrer" class="account-created-btn-secondary" style="display:block; width:100%; max-width:260px; margin:0 auto; padding:14px 10px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:500; line-height:1.2; text-align:center; text-decoration:none; color:#445F77; background-color:#F4F5FF; border-radius:5px; box-sizing:border-box;  text-transform:uppercase;">EXPLORE NEW LISTINGS</a>
                                     </td>
                                 </tr>
                             </table>
@@ -199,18 +243,18 @@
                     <tr>
                         <td style="padding:45px 32px 18px 32px; margin:0; vertical-align:top;">
                             <h2 class="getting-started-btn" style="margin:0 0 16px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-weight:700; font-size:18px; line-height:1.2; text-align:center; color:#3F3F3F; text-transform:uppercase; letter-spacing:0.04em;">GETTING STARTED IS EASY</h2>
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;  border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="account-created-points-table" style="width:100%; margin:0; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                 <tr>
-                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;   font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Complete your profile to build trust</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;   font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:left;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Complete your profile to build trust</td>
                                 </tr>
                                 <tr>
-                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Add your first listing with clear photos</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:left;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Add your first listing with clear photos</td>
                                 </tr>
                                 <tr>
-                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Save favorites to keep track of deals</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:left;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Save favorites to keep track of deals</td>
                                 </tr>
                                 <tr>
-                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:center; "><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Get instant responses from our community</td>
+                                    <td class="points-text" style="padding:8px 0; font-family:'Inter', Arial, Helvetica, sans-serif;  font-size:15px; font-weight:500; line-height:1.3; color:#6E7D8A; text-align:left;"><span style="color:#4B5563; font-size:20px; font-weight:700;">✓</span> Get instant responses from our community</td>
                                 </tr>
                             </table>
                         </td>

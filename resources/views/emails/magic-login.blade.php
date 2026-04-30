@@ -193,10 +193,15 @@
                             </table>
                         </td>
                     </tr>
+                    <tr>
+                        <td style="padding:30px 32px 10px 32px; margin:0; vertical-align:top; text-align:center;">
+                            <p style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
+                        </td>
+                    </tr>
 
                     {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
                     <tr>
-                        <td class="magic-login-contact-outer" style="padding:32px 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
+                        <td class="magic-login-contact-outer" style="padding:0 32px 0 32px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="magic-login-contact-grid" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; font-family:'Inter', Arial, Helvetica, sans-serif;">
                                 <tr>
                                     <td class="magic-login-contact-col" width="33%" align="center" valign="middle" style="width:33%; padding:8px 6px; vertical-align:middle; font-family:'Inter', Arial, Helvetica, sans-serif;">
@@ -242,9 +247,7 @@
 
                     {{-- Footer --}}
                     <tr>
-                        <td align="center" style="padding:24px 32px 28px 32px; margin:0; vertical-align:top; ">
-                            <p style="margin:10px 0 4px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
-                            <a href="{{ $supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Arial, sans-serif;">{{ $supportAddr }}</a>
+                        <td align="center" style="padding:0 32px 28px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
                                 <a href="{{ $fbUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Facebook</a>
                                 <a href="{{ $igUrl }}" style="color:#8596A6; text-decoration:none;font-size:15px;  margin:0 8px; font-family:'Inter', Arial, sans-serif;">Instagram</a>

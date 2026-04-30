@@ -170,7 +170,7 @@ const subscriptionCartItems = computed(() =>
                     </div>
 
                     <!-- Subscription (upgrade) items → card design with premium icon -->
-                    <div v-if="subscriptionCartItems.length > 0" class="px-8 pt-4"
+                    <div v-if="subscriptionCartItems.length > 0" class="md:px-8 pt-4"
                         :class="{ 'mt-4': adPackageCartItems.length > 0 }">
                         <div v-for="item in subscriptionCartItems" :key="item.id"
                             class="bg-premium-column p-2 mb-6 last:mb-0">
@@ -194,7 +194,7 @@ const subscriptionCartItems = computed(() =>
                                     <button @click="removeItem(item.id)"
                                         class="w-6 h-6 flex items-center justify-center rounded-full bgc-gray-dark transition-colors focus:outline-none focus:ring-1 focus:ring-gray-300 focus:ring-offset-2"
                                         aria-label="Remove item">
-                                        <svg class="w-5 h-5 text-white" fill="none" stroke="white" viewBox="0 0 24 24">
+                                        <svg class="w-5 h-5 text-black-light" fill="none" stroke="white" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                                 d="M6 18L18 6M6 6l12 12" />
                                         </svg>
@@ -220,7 +220,7 @@ const subscriptionCartItems = computed(() =>
                     <!-- Cart Footer -->
                     <div v-if="cartItems.length > 0" class="md:p-4 ">
                         <!-- Total -->
-                        <div class="flex items-start justify-between mb-5 md:px-8">
+                        <div class="flex items-start justify-between mt-2 md:mt-0 mb-5 md:px-8">
                             <span class="text-normal xxl:text-large font-medium text-black-light">Total:</span>
                             <div class="text-right">
                                 <span class="text-normal xxl:text-large font-medium text-blue">{{ formatPrice(total) }}</span>
