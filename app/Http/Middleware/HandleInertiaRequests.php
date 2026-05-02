@@ -108,7 +108,8 @@ class HandleInertiaRequests extends Middleware
             $popularCities = $webLocationsPayload['popularCities'];
             $footerTopCities = $webLocationsPayload['footerTopCities'];
 
-            $locationTree = $cache->getLocationsTreePayload()['locationTree'];
+            // Omit full tree from initial HTML; LocationList.vue loads via /locations-tree when empty.
+            $locationTree = [];
             $googlePlaceApiKey = config('services.google.place_api_key');
         } else {
             $topStates = [];
@@ -271,7 +272,19 @@ class HandleInertiaRequests extends Middleware
 
         return array_filter(
             $routes,
-            static fn (string $uri, string $name): bool => ! str_starts_with($name, 'admin.'),
+            static function (string $uri, string $name): bool {
+                if (str_starts_with($name, 'admin.')) {
+                    return false;
+                }
+                $prefixes = ['api.', 'sanctum.', 'livewire.', 'ignition.', 'pulse.', 'horizon.', 'cashier.', 'telescope.'];
+                foreach ($prefixes as $prefix) {
+                    if (str_starts_with($name, $prefix)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            },
             ARRAY_FILTER_USE_BOTH
         );
     }

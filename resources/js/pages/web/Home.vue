@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { defineAsyncComponent, onMounted } from 'vue';
 import { fetchVisitorLocation } from '@/composables/useVisitorLocation';
-import BlogSection from '@/components/web/pages/home/BlogSection.vue';
 import EmiratesSection from '@/components/web/general/EmiratesSection.vue';
-import InfoSection from '@/components/web/pages/home/InfoSection.vue';
 import LocationsSection from '@/components/web/general/LocationsSection.vue';
 import RecentAdsSection from '@/components/web/pages/home/RecentAdsSection.vue';
 import MobileCategory from '@/components/web/general/MobileCategory.vue';
@@ -13,6 +11,9 @@ import RecentAdsMobile from '@/components/web/pages/home/RecentAdsMobile.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import type { FormattedAd, VisitorLocation } from '@/types';
+
+const BlogSection = defineAsyncComponent(() => import('@/components/web/pages/home/BlogSection.vue'));
+const InfoSection = defineAsyncComponent(() => import('@/components/web/pages/home/InfoSection.vue'));
 
 interface SimplePackage {
     id: number;
@@ -91,29 +92,41 @@ async function saveVisitorLocationAndReload(payload: {
         body: JSON.stringify(payload),
     });
     if (res.ok) {
-        router.reload({ preserveScroll: true });
+        // Refresh shared visitorLocation + home props in one round-trip (partial merge).
+        router.reload({
+            only: ['featuredAds', 'packages', 'recentAds', 'categoryContent', 'googlePlaceApiKey'],
+            preserveScroll: true,
+        });
     }
 }
 
-onMounted(async () => {
-    const location = page.props.visitorLocation as VisitorLocation | null;
+onMounted(() => {
+    void (async () => {
+        const location = page.props.visitorLocation as VisitorLocation | null;
 
-    // Need to resolve: no session data, or server saw localhost, or missing country
-    if (!location || isLocalIp(location.ip) || !location.country) {
-        try {
-            const payload = await fetchVisitorLocation(googlePlaceApiKey);
-            if (payload) {
-                await saveVisitorLocationAndReload(payload);
-                return;
-            }
-        } catch (e) {
-            if (import.meta.env.DEV) {
-                console.warn('Visitor location fetch failed:', e);
+        // Need to resolve: no session data, or server saw localhost, or missing country
+        if (!location || isLocalIp(location.ip) || !location.country) {
+            try {
+                const payload = await fetchVisitorLocation(googlePlaceApiKey);
+                if (payload) {
+                    try {
+                        await saveVisitorLocationAndReload(payload);
+                    } catch (e) {
+                        if (import.meta.env.DEV) {
+                            console.warn('Visitor location save failed:', e);
+                        }
+                    }
+                    return;
+                }
+            } catch (e) {
+                if (import.meta.env.DEV) {
+                    console.warn('Visitor location fetch failed:', e);
+                }
             }
         }
-    }
 
-    logVisitorLocation(location);
+        logVisitorLocation(location);
+    })();
 });
 </script>
 

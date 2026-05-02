@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Services\ContentService;
 use App\Services\CacheService;
+use App\Services\ContentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
@@ -53,7 +53,6 @@ class CategoryController extends Controller
                 'notFound' => true,
                 'slug' => $slug,
                 'categoryContent' => $categoryContent,
-                'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
             ]);
         }
 
@@ -154,7 +153,6 @@ class CategoryController extends Controller
             'subcategory_style' => $pageData['subcategory_style'],
             'popularLocations' => $popularLocations,
             'categoryContent' => $categoryContent,
-            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
         ]);
     }
 

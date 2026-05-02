@@ -1,18 +1,31 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from '@/composables/useRoute';
+import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
 import PageLoader from '@/components/web/general/PageLoader.vue';
 
 const page = usePage();
-const section = page.props.locationsSection ?? {
-    topLocations: [],
-    otherPopularLocations: [],
-    topCityAreas: [],
-    allCityAreas: [],
-    alphabetLocations: {},
-};
+
+function emptySection() {
+    return {
+        topLocations: [] as LocationItem[],
+        otherPopularLocations: [] as LocationItem[],
+        topCityAreas: [] as LocationItem[],
+        allCityAreas: [] as LocationItem[],
+        alphabetLocations: {} as Record<string, LocationItem[]>,
+    };
+}
+
+function sectionHasData(s: {
+    topLocations?: LocationItem[];
+    otherPopularLocations?: LocationItem[];
+}): boolean {
+    return (s.topLocations?.length ?? 0) > 0 || (s.otherPopularLocations?.length ?? 0) > 0;
+}
+
+const initialSection = (page.props.locationsSection as ReturnType<typeof emptySection> | undefined) ?? emptySection();
 
 const { route } = useRoute();
 
@@ -25,17 +38,42 @@ const props = withDefaults(defineProps<Props>(), {
     padding: true,
 });
 
-/* -------------------- STATE (from shared Inertia payload, cached server-side) -------------------- */
-const topLocations = ref<LocationItem[]>(section.topLocations ?? []);
-const otherPopularLocations = ref<LocationItem[]>(section.otherPopularLocations ?? []);
-const alphabetLocations = ref<Record<string, LocationItem[]>>(section.alphabetLocations ?? {});
-const loading = ref(false);
+/* -------------------- STATE (SSR payload when present; else fetched from /locations-section) -------------------- */
+const topLocations = ref<LocationItem[]>(initialSection.topLocations ?? []);
+const otherPopularLocations = ref<LocationItem[]>(initialSection.otherPopularLocations ?? []);
+const alphabetLocations = ref<Record<string, LocationItem[]>>(initialSection.alphabetLocations ?? {});
+const loading = ref(!sectionHasData(initialSection));
 
 const showAlphabetSection = ref(false);
 const selectedLetters = ref<string[]>([]);
 const openAccordions = ref<Record<string, boolean>>({});
-Object.keys(section.alphabetLocations ?? {}).forEach((letter) => {
+Object.keys(initialSection.alphabetLocations ?? {}).forEach((letter) => {
     openAccordions.value[letter] = true;
+});
+
+onMounted(async () => {
+    if (sectionHasData({ topLocations: topLocations.value, otherPopularLocations: otherPopularLocations.value })) {
+        loading.value = false;
+        return;
+    }
+    try {
+        loading.value = true;
+        const data = await fetchLocationsSection();
+        topLocations.value = data.topLocations ?? [];
+        otherPopularLocations.value = data.otherPopularLocations ?? [];
+        alphabetLocations.value = data.alphabetLocations ?? {};
+        Object.keys(alphabetLocations.value).forEach((letter) => {
+            if (openAccordions.value[letter] === undefined) {
+                openAccordions.value[letter] = true;
+            }
+        });
+    } catch {
+        topLocations.value = [];
+        otherPopularLocations.value = [];
+        alphabetLocations.value = {};
+    } finally {
+        loading.value = false;
+    }
 });
 
 /* -------------------- DATA -------------------- */
