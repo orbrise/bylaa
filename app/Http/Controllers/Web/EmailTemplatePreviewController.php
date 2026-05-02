@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Helpers\SettingsHelper;
+use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Mail\Markdown;
@@ -45,6 +47,7 @@ class EmailTemplatePreviewController
         }
 
         $defaultBody = $selectedTemplate === 'account-update' ? '' : 'Preview email content goes here.';
+        $contactDefaults = SettingsHelper::mailContactDefaults();
 
         $data = [
             'title' => (string) $request->query('title', 'Preview title'),
@@ -64,7 +67,7 @@ class EmailTemplatePreviewController
             'postAdUrl' => (string) $request->query('post_ad_url', $request->query('action_url', url('/post'))),
             'exploreBenefitsUrl' => (string) $request->query('explore_benefits_url', $request->query('action_url', url('/my-account'))),
             'listingsUrl' => (string) $request->query('listings_url', url('/ads')),
-            'supportEmail' => (string) $request->query('support_email', 'support@bylaa.com'),
+            'supportEmail' => (string) $request->query('support_email', $contactDefaults['supportEmail']),
             'unsubscribeUrl' => (string) $request->query('unsubscribe_url', url('/my-account/notifications')),
             'listing1Url' => (string) $request->query('listing1_url', url('/ads')),
             'listing2Url' => (string) $request->query('listing2_url', url('/ads')),
@@ -84,9 +87,12 @@ class EmailTemplatePreviewController
         $data['supportAddr'] = (string) $request->query('support_addr', (string) $data['supportEmail']);
         $data['supportMailto'] = (string) $request->query('support_mailto', 'mailto:'.$data['supportAddr']);
         $data['supportHref'] = (string) $request->query('support_href', 'mailto:'.$data['supportAddr']);
-        $data['supportPhoneDisplay'] = (string) $request->query('support_phone_display', '+971 50 000 0000');
-        $data['supportPhoneTelHref'] = (string) $request->query('support_phone_tel_href', 'tel:+971500000000');
-        $data['whatsappHref'] = (string) $request->query('whatsapp_href', 'https://wa.me/971500000000');
+        $data['supportPhone'] = (string) $request->query('support_phone_display', $contactDefaults['supportPhone']);
+        $data['supportPhoneTel'] = (string) $request->query('support_phone_tel_href', $contactDefaults['supportPhoneTel']);
+        $data['supportPhoneDisplay'] = (string) $request->query('support_phone_display', $contactDefaults['supportPhone']);
+        $data['supportPhoneTelHref'] = (string) $request->query('support_phone_tel_href', $contactDefaults['supportPhoneTel']);
+        $data['whatsappSupportUrl'] = (string) $request->query('whatsapp_href', $contactDefaults['whatsappSupportUrl']);
+        $data['whatsappHref'] = (string) $request->query('whatsapp_href', $contactDefaults['whatsappSupportUrl']);
         $data['fbUrl'] = (string) $request->query('fb_url', '#');
         $data['igUrl'] = (string) $request->query('ig_url', '#');
         $data['twUrl'] = (string) $request->query('tw_url', '#');
@@ -106,12 +112,27 @@ class EmailTemplatePreviewController
         $data['planStatusDisplay'] = (string) $request->query('plan_status_display', (string) $data['planStatusLabel']);
         $data['benefitsButtonUrl'] = (string) $request->query('benefits_button_url', (string) $data['exploreBenefitsUrl']);
         $data['salutationName'] = (string) $request->query('salutation_name', ((string) $data['userName']) !== '' ? (string) $data['userName'] : 'there');
+        $data['adActiveSimplePackages'] = [
+            ['slug' => 'top-ad', 'title' => 'Top Ad'],
+            ['slug' => 'gallery-ad', 'title' => 'Gallery Ad'],
+        ];
 
         if ($selectedTemplate === 'account-reset-password') {
             $data['expiresInMinutes'] = (int) $request->query(
                 'expires_minutes',
                 (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60)
             );
+        }
+
+        if ($selectedTemplate === 'magic-login') {
+            $data = app(UserNotificationService::class)->magicLoginMailViewData(
+                (string) $request->query('action_url', url('/')),
+                (($un = (string) $request->query('user_name', 'Jane')) !== '') ? $un : null,
+                $request->query('app_name') !== null ? (string) $request->query('app_name') : null,
+            );
+            if ($request->has('expires_minutes')) {
+                $data['expiresInMinutes'] = (int) $request->query('expires_minutes');
+            }
         }
 
         $htmlOnlyTemplates = [

@@ -12,12 +12,12 @@ class SettingsHelper
      * Cache key for all settings
      */
     const CACHE_KEY = 'app_settings_all';
-    
+
     /**
      * Cache key prefix for individual settings
      */
     const CACHE_KEY_PREFIX = 'app_setting_';
-    
+
     /**
      * Cache duration in minutes (24 hours)
      */
@@ -25,26 +25,24 @@ class SettingsHelper
 
     /**
      * Load all settings and cache them.
-     * 
-     * @return array
      */
     public static function loadAll(): array
     {
         return Cache::remember(self::CACHE_KEY, self::CACHE_DURATION, function () {
             $settings = Setting::all();
             $result = [];
-            
+
             foreach ($settings as $setting) {
                 $value = $setting->value;
-                
+
                 // Decode JSON if it's an array
                 if ($setting->is_array && $value) {
                     $value = json_decode($value, true);
                 }
-                
+
                 $result[$setting->key] = $value;
             }
-            
+
             return $result;
         });
     }
@@ -52,24 +50,23 @@ class SettingsHelper
     /**
      * Get a setting value by key.
      * Uses cache for better performance.
-     * 
-     * @param string $key
-     * @param mixed $default
+     *
+     * @param  mixed  $default
      * @return mixed
      */
     public static function get(string $key, $default = null)
     {
         // Try to get from cache first
-        $cacheKey = self::CACHE_KEY_PREFIX . $key;
+        $cacheKey = self::CACHE_KEY_PREFIX.$key;
         $value = Cache::get($cacheKey);
-        
+
         if ($value !== null) {
             return $value;
         }
-        
+
         // If not in cache, load all settings and cache them
         $allSettings = self::loadAll();
-        
+
         // Return the value or default
         return $allSettings[$key] ?? $default;
     }
@@ -77,11 +74,8 @@ class SettingsHelper
     /**
      * Set a setting value by key.
      * Clears cache after setting.
-     * 
-     * @param string $key
-     * @param mixed $value
-     * @param bool $isArray
-     * @return void
+     *
+     * @param  mixed  $value
      */
     public static function set(string $key, $value, bool $isArray = false): void
     {
@@ -98,7 +92,7 @@ class SettingsHelper
                 'is_array' => $isArray,
             ]
         );
-        
+
         // Clear cache
         self::clearCache();
     }
@@ -106,9 +100,6 @@ class SettingsHelper
     /**
      * Delete a setting by key.
      * Clears cache after deletion.
-     * 
-     * @param string $key
-     * @return void
      */
     public static function delete(string $key): void
     {
@@ -118,25 +109,21 @@ class SettingsHelper
 
     /**
      * Clear all settings cache.
-     * 
-     * @return void
      */
     public static function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);
-        
+
         // Also clear individual setting caches
         $settings = Setting::pluck('key');
         foreach ($settings as $key) {
-            Cache::forget(self::CACHE_KEY_PREFIX . $key);
+            Cache::forget(self::CACHE_KEY_PREFIX.$key);
         }
     }
 
     /**
      * Get default currency.
      * Falls back to 'PKR' if not set.
-     * 
-     * @return string
      */
     public static function getDefaultCurrency(): string
     {
@@ -146,54 +133,136 @@ class SettingsHelper
     /**
      * Get default currency.
      * Falls back to 'PKR' if not set.
-     * 
+     *
      * @return string
      */
     public static function getDefaultCountry(): int
     {
         return self::get('country_id', '5');
     }
- /**
+
+    /**
      * Get default currency.
      * Falls back to 'PKR' if not set.
-     * 
+     *
      * @return string
      */
     public static function getDefaultCountryObject(): Country
     {
         $countryId = self::getDefaultCountry();
+
         return Country::find($countryId);
     }
 
     /**
      * Check if a setting exists.
-     * 
-     * @param string $key
-     * @return bool
      */
     public static function has(string $key): bool
     {
         $allSettings = self::loadAll();
+
         return isset($allSettings[$key]);
     }
 
     /**
      * Get multiple settings at once.
-     * 
-     * @param array $keys
-     * @param array $defaults
-     * @return array
      */
     public static function getMultiple(array $keys, array $defaults = []): array
     {
         $allSettings = self::loadAll();
         $result = [];
-        
+
         foreach ($keys as $key) {
             $result[$key] = $allSettings[$key] ?? ($defaults[$key] ?? null);
         }
-        
+
         return $result;
     }
-}
 
+    /**
+     * Contact email shown in footers (admin Website settings).
+     */
+    public static function getContactEmail(): string
+    {
+        $v = trim((string) self::get('email', ''));
+
+        if ($v !== '') {
+            return $v;
+        }
+
+        $fallback = trim((string) config('mail.support_email', 'support@bylaa.com'));
+
+        return $fallback !== '' ? $fallback : 'support@bylaa.com';
+    }
+
+    /**
+     * Contact phone as entered in admin (display string).
+     */
+    public static function getContactPhoneDisplay(): string
+    {
+        $v = trim((string) self::get('phone', ''));
+
+        if ($v !== '') {
+            return $v;
+        }
+
+        return (string) config('app.support_phone', '+971 50 000 0000');
+    }
+
+    /**
+     * Digits-only international number for wa.me and tel links.
+     */
+    public static function getContactPhoneDigits(): string
+    {
+        $raw = trim((string) self::get('phone', ''));
+        if ($raw !== '') {
+            return (string) preg_replace('/\D+/', '', $raw);
+        }
+
+        $fallbackDisplay = trim((string) config('app.support_phone', ''));
+        if ($fallbackDisplay !== '') {
+            $digits = (string) preg_replace('/\D+/', '', $fallbackDisplay);
+
+            return $digits;
+        }
+
+        $tel = (string) config('app.support_phone_tel', 'tel:+971500000000');
+
+        return (string) preg_replace('/\D+/', '', $tel);
+    }
+
+    public static function getContactPhoneTelHref(): string
+    {
+        $digits = self::getContactPhoneDigits();
+        if ($digits !== '') {
+            return 'tel:+'.$digits;
+        }
+
+        return (string) config('app.support_phone_tel', 'tel:+971500000000');
+    }
+
+    public static function getWhatsappSupportUrl(): string
+    {
+        $digits = self::getContactPhoneDigits();
+        if ($digits !== '') {
+            return 'https://wa.me/'.$digits;
+        }
+
+        return (string) config('app.whatsapp_support_url', 'https://wa.me/971500000000');
+    }
+
+    /**
+     * Default contact block for transactional HTML emails.
+     *
+     * @return array{supportEmail: string, supportPhone: string, supportPhoneTel: string, whatsappSupportUrl: string}
+     */
+    public static function mailContactDefaults(): array
+    {
+        return [
+            'supportEmail' => self::getContactEmail(),
+            'supportPhone' => self::getContactPhoneDisplay(),
+            'supportPhoneTel' => self::getContactPhoneTelHref(),
+            'whatsappSupportUrl' => self::getWhatsappSupportUrl(),
+        ];
+    }
+}

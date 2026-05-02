@@ -47,7 +47,7 @@
                     {{-- Header: logo + tagline --}}
                     <tr>
                         <td align="center" style="padding:32px 24px 0px 24px; margin:0; vertical-align:top;">
-                            <img src="{{ asset('assets/web/images/LOGO.png') }}"  alt="bylaa logo" style="display:block; border:0; outline:none; text-decoration:none; width:145px; height:40px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; color:#1F2937;" />
+                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="170" height="45" alt="bylaa logo" style="display:block; border:0; outline:none; text-decoration:none; width:170px; height:45px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; color:#1F2937;" />
                             <p style="margin:12px 0 0 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:500; letter-spacing:0.12em; line-height:1.4; color:#8596A6; text-align:center; text-transform:uppercase;">Buy • Sell • Rent with Confidence</p>
                         </td>
                     </tr>
@@ -94,13 +94,11 @@
                                                     <p style="margin:3px 0 5px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; color:#FF7262;">{{ @$adPriceDisplay }}</p>
                                                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                                         <tr>
-                                                            <td style="width:30%; padding:0 8px 0 0; vertical-align:top;">
+                                                            <td style="width:60%; padding:0 8px 0 0; vertical-align:top;">
                                                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                                                     <tr>
-                                                                        <td style="width:20px; padding:0 6px 0 0; vertical-align:middle;">
-                                                                            <img src="https://placehold.co/16x16/FFFFFF/9CA3AF?text=car" width="16" height="16" alt="" style="display:block; border:0; width:16px; height:16px;" />
-                                                                        </td>
-                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; color:#6E7D8A; line-height:1.4;">Category: {{ @$adCategoryDisplay }}</td>
+                                                                       
+                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; color:#6E7D8A; line-height:1.4;">{{ @$adCategoryDisplay }}</td>
                                                                     </tr>
                                                                 </table>
                                                             </td>
@@ -110,7 +108,7 @@
                                                                         <td style="width:20px; padding:0 0 0 0; vertical-align:middle;">
                                                                             <img src="{{ asset('assets/web/images/locationn.png') }}" width="16" height="16" alt="" style="display:block; border:0; width:18px; height:18px;" />
                                                                         </td>
-                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; color:#666666; line-height:1.4;">Location: {{ @$adLocationDisplay }}</td>
+                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; color:#666666; line-height:1.4;">{{ @$adLocationDisplay }}</td>
                                                                     </tr>
                                                                 </table>
                                                             </td>
@@ -167,23 +165,41 @@
                                 <tr>
                                     <td style="padding:25px; margin:0; vertical-align:top;">
                                         <p style="margin:0 0 4px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:22px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F;">WANT MORE VIEWS?</p>
-                                        <p style="margin:0 0 14px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Upgrade your ad to reach up to 10x more potential buyers:</p>
-                                        <p style="margin:0 0 20px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:17px; line-height:1.6; text-align:center; color:#6E7D8A;">
-                                            <span style="white-space:nowrap;">
-                                                <img src="{{ asset('assets/web/images/topadd.png') }}" width="28" height="28" alt="" style="display:inline-block; border:0; outline:none; vertical-align:middle; margin:0; width:23px; height:23px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#6E7D8A;" />
-                                                Top Ad
-                                            </span>
-                                            <span style="color:#6E7D8A; margin:0 6px;">&bull;</span>
-                                            <span style="white-space:nowrap;">
-                                                <img src="{{ asset('assets/web/images/galleryadd.png') }}" width="28" height="28" alt="" style="display:inline-block; border:0; outline:none; vertical-align:middle; margin:0; width:23px; height:23px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#6E7D8A;" />
-                                                Gallery Ad
-                                            </span>
-                                            <span style="color:#6E7D8A; margin:0 6px;">&bull;</span>
-                                            <span style="white-space:nowrap;">
-                                                <img src="{{ asset('assets/web/images/premiumadd.png') }}" width="28" height="28" alt="" style="display:inline-block; border:0; outline:none; vertical-align:middle; margin:0; width:23px; height:23px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:8px; color:#6E7D8A;" />
-                                                Premium Ad
-                                            </span>
-                                        </p>
+                                        @php
+                                            $adActiveSimplePackages = $adActiveSimplePackages ?? [];
+                                        @endphp
+                                        @if(count($adActiveSimplePackages) > 0)
+                                            <p style="margin:0 0 14px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Want more views? Explore packages below. These simple packages are active on your listing:</p>
+                                        @else
+                                            <p style="margin:0 0 14px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Want more views? Upgrade with Top, Gallery, Premium, or other boost packages:</p>
+                                        @endif
+                                        @if(count($adActiveSimplePackages) > 0)
+                                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; max-width:360px; margin:0 auto 20px auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                                @foreach($adActiveSimplePackages as $pkg)
+                                                    @php $slug = $pkg['slug'] ?? ''; @endphp
+                                                    <tr>
+                                                        <td style="width:36px; padding:0 0 10px 0; vertical-align:middle;" width="36">
+                                                            @switch($slug)
+                                                                @case('top-ad')
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" d="M12 4l7 8H5l7-8zm0 3.2L9.1 10h5.8L12 7.2zM5 14h14v2H5v-2zm2 4h10v2H7v-2z"/></svg>
+                                                                    @break
+                                                                @case('gallery-ad')
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" d="M5 5h6v6H5V5zm8 0h6v6h-6V5zM5 13h6v6H5v-6zm8 0h6v6h-6v-6z"/></svg>
+                                                                    @break
+                                                                @case('premium-ad')
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" d="M12 3l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6L5.7 22l2.3-7-6-4.6h7.6L12 3z"/></svg>
+                                                                    @break
+                                                                @default
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                                            @endswitch
+                                                        </td>
+                                                        <td style="padding:0 0 10px 0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:600; line-height:1.4; color:#4E4F50; text-align:left;">{{ $pkg['title'] ?? 'Package' }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </table>
+                                        @else
+                                            <p style="margin:0 0 20px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; line-height:1.55; text-align:center; color:#6E7D8A;">No boost packages are active on this ad yet.</p>
+                                        @endif
                                         <div align="center" style="text-align:center;">
                                             <a href="{{ @$explorePackagesUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-block; min-width:240px; padding:14px 24px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#19222D; border-radius:5px; letter-spacing:0.05em; text-transform:uppercase;">EXPLORE PACKAGES</a>
                                         </div>
@@ -215,6 +231,11 @@
                                     <td style="padding:12px 0 16px 0; margin:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#6E7D8A; text-align:left;">🔗 Share your listing on social media</td>
                                 </tr>
                             </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:20px 0px 0px 0px; margin:0; ">
+                            <p style="margin:0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? </p>
                         </td>
                     </tr>
                     {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
@@ -265,8 +286,7 @@
 
                     {{-- Footer --}}
                     <tr>
-                        <td align="center" style="padding:0 32px 60px 32px; margin:0; vertical-align:top; ">
-                            <p style="margin:16px 0 12px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportMailto ?? ('mailto:'.($supportAddr ?? 'support@bylaa.com')) }}" style="color:#FF7262; font-size:15px; font-weight:500; text-decoration:none; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">{{ $supportAddr ?? 'support@bylaa.com' }}</a></p>
+                        <td align="center" style="padding:20px 32px 60px 32px; margin:0; vertical-align:top; ">
                             <p style="margin:0 0 16px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:1.6; color:#9CA3AF; text-align:center;">
                                 <a href="{{ @$fbUrl }}" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Facebook</a>
                                 <a href="{{ @$igUrl }}" style="color:#8596A6; font-size:16px; text-decoration:none; margin:0 6px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">Instagram</a>

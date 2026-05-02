@@ -4,20 +4,23 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMagicLinkRequest;
-use App\Mail\MagicLoginLinkMail;
 use App\Models\MagicLinkToken;
 use App\Models\User;
+use App\Services\UserNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class MagicLinkController extends Controller
 {
+    public function __construct(
+        private readonly UserNotificationService $userNotifications,
+    ) {}
+
     public function store(StoreMagicLinkRequest $request): JsonResponse
     {
         $identifier = (string) $request->validated()['email'];
@@ -25,11 +28,19 @@ class MagicLinkController extends Controller
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'email' => [__('The email or username you entered is not recognized.')],
+                'email' => [__('Email or username not found.')],
             ]);
         }
 
-        $this->createTokenAndSendEmail($user);
+        try {
+            $this->createTokenAndSendEmail($user);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => __('We could not send the login link right now. Please try again shortly.'),
+            ], 503);
+        }
 
         return response()->json([
             'message' => __('We sent a login link to your email. Please check your inbox.'),
@@ -84,10 +95,7 @@ class MagicLinkController extends Controller
         });
 
         $actionUrl = route('auth.magic-link.show', ['token' => $plainToken], true);
-        Mail::to($user->email)->send(new MagicLoginLinkMail(
-            $actionUrl,
-            $user->name,
-        ));
+        $this->userNotifications->sendMagicLoginLink($user, $actionUrl);
     }
 
     private function invalidTokenRedirect(): RedirectResponse

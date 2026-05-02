@@ -47,7 +47,7 @@
                     {{-- Brand header --}}
                     <tr>
                         <td align="center" style="padding:40px 32px 20px 32px; margin:0; vertical-align:top;">
-                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="120" height="40" alt="bylaa" style="display:block; border:0; outline:none; text-decoration:none; width:140px; max-width:100%; height:auto; margin:0 auto; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; color:#1F2937;" />
+                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="170" height="45" alt="bylaa" style="display:block; border:0; outline:none; text-decoration:none; width:170px; height:45px; margin:0 auto; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; color:#1F2937;" />
                         </td>
                     </tr>
 
@@ -104,7 +104,13 @@
                             </table>
                         </td>
                     </tr>
-
+ {{-- Support --}}
+ <tr>
+    <td align="center" style="padding:20px 0px 0px 0px; margin:0; vertical-align:top;">
+        <p style="margin:12px 0 0 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif;  font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? 
+    </p>
+    </td>
+</tr>
                     {{-- Contact row (email / phone / WhatsApp) — responsive stack on small screens --}}
                     <tr>
                         <td class="account-reset-contact-outer" style="padding:4px 24px 8px 24px; margin:0; vertical-align:top;">
@@ -151,12 +157,7 @@
                         </td>
                     </tr>
 
-                    {{-- Support --}}
-                    <tr>
-                        <td align="center" style="padding:0 32px 16px 32px; margin:0; vertical-align:top;">
-                            <p style="margin:12px 0 0 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif;  font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportMailto }}" style="color:#FF7262; font-weight:500; font-size:15px; text-decoration:none; font-family:'Inter', Helvetica, Arial, sans-serif;">Contact Support</a></p>
-                        </td>
-                    </tr>
+                   
                     <tr>
                         <td align="center" style="padding:0 32px 50px 32px; margin:0; vertical-align:top;">
                             <p style="margin:0 0 12px 0; padding:0; font-family:'Inter', Helvetica, Arial, sans-serif; font-size:14px; line-height:1.6; color:#8596A6; text-align:center;">

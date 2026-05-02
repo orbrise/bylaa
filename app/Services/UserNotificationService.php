@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Helpers\SettingsHelper;
 use App\Models\Ad;
 use App\Models\User;
 use App\Notifications\AccountUpdateNotification;
 use App\Notifications\NewsletterNotification;
 use App\Notifications\UserReviewNotification;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /**
@@ -17,6 +19,10 @@ use Illuminate\Support\Str;
  */
 class UserNotificationService
 {
+    public function __construct(
+        protected AdService $adService,
+    ) {}
+
     private const ROUTE_ACCOUNT_UPDATES = 'my-account.notifications';
 
     private const ROUTE_MY_PURCHASE = 'my-account.my-purchase';
@@ -87,11 +93,13 @@ class UserNotificationService
      */
     private function withDefaultMailContext(?array $mailContext): array
     {
+        $contact = SettingsHelper::mailContactDefaults();
+
         return array_merge([
-            'supportEmail' => config('mail.support_email', 'support@bylaa.com'),
-            'supportPhone' => config('app.support_phone', '+971 50 000 0000'),
-            'supportPhoneTel' => config('app.support_phone_tel', 'tel:+971500000000'),
-            'whatsappSupportUrl' => config('app.whatsapp_support_url', 'https://wa.me/971500000000'),
+            'supportEmail' => $contact['supportEmail'],
+            'supportPhone' => $contact['supportPhone'],
+            'supportPhoneTel' => $contact['supportPhoneTel'],
+            'whatsappSupportUrl' => $contact['whatsappSupportUrl'],
             'socialFacebookUrl' => config('app.social_facebook_url', '#'),
             'socialInstagramUrl' => config('app.social_instagram_url', '#'),
             'socialTwitterUrl' => config('app.social_twitter_url', '#'),
@@ -106,7 +114,8 @@ class UserNotificationService
     {
         $appName = trim((string) ($mailContext['appName'] ?? config('app.name')));
         $brandWord = $this->firstBrandWord($appName);
-        $supportEmail = trim((string) ($mailContext['supportEmail'] ?? 'support@bylaa.com'));
+        $contact = SettingsHelper::mailContactDefaults();
+        $supportEmail = trim((string) ($mailContext['supportEmail'] ?? $contact['supportEmail']));
         $name = trim((string) ($mailContext['userName'] ?? $user->name ?? ''));
         $activated = trim((string) ($mailContext['activatedOn'] ?? ''));
         $validUntil = trim((string) ($mailContext['validUntilDate'] ?? ($mailContext['expiresOn'] ?? '')));
@@ -122,9 +131,9 @@ class UserNotificationService
             'brandShortUpper' => strtoupper($brandWord),
             'supportAddr' => $supportEmail,
             'supportMailto' => 'mailto:'.$supportEmail,
-            'supportPhoneDisplay' => $mailContext['supportPhone'] ?? '+971 50 000 0000',
-            'supportPhoneTelHref' => $mailContext['supportPhoneTel'] ?? 'tel:+971500000000',
-            'whatsappHref' => $mailContext['whatsappSupportUrl'] ?? 'https://wa.me/971500000000',
+            'supportPhoneDisplay' => $mailContext['supportPhone'] ?? $contact['supportPhone'],
+            'supportPhoneTelHref' => $mailContext['supportPhoneTel'] ?? $contact['supportPhoneTel'],
+            'whatsappHref' => $mailContext['whatsappSupportUrl'] ?? $contact['whatsappSupportUrl'],
             'fbUrl' => $mailContext['socialFacebookUrl'] ?? '#',
             'igUrl' => $mailContext['socialInstagramUrl'] ?? '#',
             'twUrl' => $mailContext['socialTwitterUrl'] ?? '#',
@@ -148,6 +157,54 @@ class UserNotificationService
         $first = trim($first);
 
         return $first !== '' ? $first : 'bylaa';
+    }
+
+    /**
+     * View data for emails.magic-login (shared with local template preview).
+     *
+     * @return array<string, mixed>
+     */
+    public function magicLoginMailViewData(string $actionUrl, ?string $userName = null, ?string $appName = null): array
+    {
+        $ctx = $this->withDefaultMailContext([]);
+        $appName = trim((string) ($appName ?? config('app.name')));
+        $brandWord = $this->firstBrandWord($appName);
+        $nameTrim = $userName !== null ? trim((string) $userName) : '';
+        $salutationName = $nameTrim !== '' ? $nameTrim : 'there';
+
+        return [
+            'actionUrl' => $actionUrl,
+            'userName' => $nameTrim !== '' ? $nameTrim : null,
+            'appName' => $appName,
+            'salutationName' => $salutationName,
+            'brandDisplay' => strtolower($brandWord),
+            'brandShortUpper' => strtoupper($brandWord),
+            'supportAddr' => $ctx['supportEmail'],
+            'supportMailto' => 'mailto:'.$ctx['supportEmail'],
+            'supportPhoneDisplay' => $ctx['supportPhone'],
+            'supportPhoneTelHref' => $ctx['supportPhoneTel'],
+            'whatsappHref' => $ctx['whatsappSupportUrl'],
+            'fbUrl' => $ctx['socialFacebookUrl'],
+            'igUrl' => $ctx['socialInstagramUrl'],
+            'twUrl' => $ctx['socialTwitterUrl'],
+            'copyrightYear' => (int) date('Y'),
+            'expiresInMinutes' => (int) config('app.magic_link.expires', 1),
+        ];
+    }
+
+    /**
+     * Send magic sign-in link email (always sent; not gated by notification preferences).
+     *
+     * @throws \Throwable When the view cannot be rendered or mail cannot be sent.
+     */
+    public function sendMagicLoginLink(User $user, string $actionUrl): void
+    {
+        $data = $this->magicLoginMailViewData($actionUrl, $user->name);
+        $subject = sprintf('Your %s sign-in link', (string) config('app.name'));
+
+        Mail::html(view('emails.magic-login', $data)->render(), function ($message) use ($user, $subject): void {
+            $message->to($user->email)->subject($subject);
+        });
     }
 
     /**
@@ -216,7 +273,7 @@ class UserNotificationService
     public function sendAdActivated(User $user, string $adTitle, ?Ad $ad = null): void
     {
         try {
-            $adRecord = $ad?->loadMissing(['category', 'state', 'country', 'images']);
+            $adRecord = $ad?->loadMissing(['category', 'state', 'country', 'images', 'packages']);
             $adSlug = trim((string) ($adRecord?->slug ?? ''));
             $adUrl = $adSlug !== '' ? route('ad.details', ['slug' => $adSlug]) : route(self::ROUTE_MY_ADS);
             $adPrice = $adRecord?->price !== null ? number_format((float) $adRecord->price, 2) : null;
@@ -247,6 +304,9 @@ class UserNotificationService
                     'viewAdUrl' => $adUrl,
                     'boostAdUrl' => route(self::ROUTE_MY_ADS),
                     'explorePackagesUrl' => route(self::ROUTE_MY_PURCHASE),
+                    'adActiveSimplePackages' => $adRecord !== null
+                        ? $this->adService->activeSimplePackagesForMail($adRecord)
+                        : [],
                 ]
             );
         } catch (\Throwable $e) {

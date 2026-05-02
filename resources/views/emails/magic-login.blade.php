@@ -1,19 +1,4 @@
-{{-- Magic link login — two-card HTML email; inline styles. Data from MagicLoginLinkMail / preview. --}}
-@php
-    $salutationName = isset($userName) && $userName !== null && trim((string) $userName) !== '' ? trim((string) $userName) : 'there';
-    $appName = $appName ?? config('app.name');
-    $brandDisplay = strtolower(explode(' ', trim((string) $appName))[0] ?: 'bylaa');
-    $brandShortUpper = strtoupper(explode(' ', trim((string) $appName))[0] ?: 'BYLAA');
-    $supportAddr = $supportEmail ?? env('MAIL_SUPPORT_EMAIL', 'support@bylaa.com');
-    $supportMailto = 'mailto:'.$supportAddr;
-    $supportPhoneDisplay = $supportPhone ?? env('SUPPORT_PHONE', '+971 50 000 0000');
-    $supportPhoneTelHref = $supportPhoneTel ?? env('SUPPORT_PHONE_TEL', 'tel:+971500000000');
-    $whatsappHref = $whatsappSupportUrl ?? env('WHATSAPP_SUPPORT_URL', 'https://wa.me/971500000000');
-    $fbUrl = $socialFacebookUrl ?? (env('SOCIAL_FACEBOOK_URL') ?: '#');
-    $igUrl = $socialInstagramUrl ?? (env('SOCIAL_INSTAGRAM_URL') ?: '#');
-    $twUrl = $socialTwitterUrl ?? (env('SOCIAL_TWITTER_URL') ?: '#');
-    $copyrightYear = (int) date('Y');
-@endphp
+{{-- Magic link login — two-card HTML email; inline styles. View data from UserNotificationService::magicLoginMailViewData / preview. --}}
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -62,7 +47,7 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px; width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; background-color:#FFFFFF; border-radius:12px; border:1px solid #E2E8F0; overflow:hidden;">
                     <tr>
                         <td align="center" style="padding:36px 32px 8px 32px; margin:0; vertical-align:top;">
-                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="200" height="48" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:145px; height:40px; margin:0 auto; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
+                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="170" height="45" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:170px; height:45px; margin:0 auto; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
                             <p style="margin:10px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; font-weight:500; letter-spacing:0.12em; line-height:1.5; color:#9CA3AF; text-align:center; text-transform:uppercase;">FAST &bull; SECURE &bull; PASSWORDLESS LOGIN</p>
                         </td>
                     </tr>
@@ -195,7 +180,7 @@
                     </tr>
                     <tr>
                         <td style="padding:30px 32px 10px 32px; margin:0; vertical-align:top; text-align:center;">
-                            <p style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help with your promotion? </p>
+                            <p style="margin:0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? </p>
                         </td>
                     </tr>
 

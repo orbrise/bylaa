@@ -23,6 +23,29 @@ const csrfHeader = () => ({
         document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '',
 });
 
+function firstFieldError(
+    data: unknown,
+    fields: string[],
+): string | null {
+    if (!data || typeof data !== 'object') {
+        return null;
+    }
+    const errors = (data as { errors?: Record<string, string[] | string> }).errors;
+    if (!errors || typeof errors !== 'object') {
+        return null;
+    }
+    for (const key of fields) {
+        const val = errors[key];
+        if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'string') {
+            return val[0];
+        }
+        if (typeof val === 'string' && val.trim() !== '') {
+            return val;
+        }
+    }
+    return null;
+}
+
 const sendMagicLink = async () => {
     emailError.value = '';
     successMessage.value = '';
@@ -43,17 +66,28 @@ const sendMagicLink = async () => {
                 ? data.message
                 : 'We sent a login link to your email. Please check your inbox.';
     } catch (e: unknown) {
-        const err = e as { response?: { status?: number; data?: { errors?: { email?: string[] } } } };
+        const err = e as {
+            response?: {
+                status?: number;
+                data?: { errors?: Record<string, string[] | string>; message?: string };
+            };
+        };
         const status = err.response?.status;
-        if (status === 422 && err.response?.data?.errors?.email?.[0]) {
-            emailError.value = err.response.data.errors.email[0];
+        const payload = err.response?.data;
+        const fieldMsg = firstFieldError(payload, ['email']);
+        const serverMessage =
+            payload && typeof payload.message === 'string' && payload.message.trim() !== ''
+                ? payload.message.trim()
+                : null;
+        if (status === 422 && fieldMsg) {
+            emailError.value = fieldMsg;
         } else if (status === 419) {
             emailError.value = 'Your session has expired. Refresh the page and try again.';
-        } else if (status && status >= 500) {
+        } else if (typeof status === 'number' && status >= 500) {
             emailError.value =
-                'The server could not complete the request. If the problem continues, check that the database in .env exists and MySQL is running.';
+                serverMessage ?? "We couldn't send the login link. Please try again in a moment.";
         } else {
-            emailError.value = 'Something went wrong. Please try again.';
+            emailError.value = serverMessage ?? 'Something went wrong. Please try again.';
         }
     } finally {
         sending.value = false;

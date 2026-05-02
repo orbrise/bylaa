@@ -58,7 +58,7 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                     <!-- Icon -->
                     <div class="flex items-center justify-center gap-1.5 ">
                         <div v-if="subcategory.icon" v-html="subcategory.icon"
-                            class="flex items-start justify-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-white [&>svg]:text-white  ">
+                            class="flex items-start justify-center [&>svg]:h-6 [&>svg]:w-6 [&>svg]:fill-white [&>svg]:text-white  ">
                         </div>
                         <svg class="mb-0.5" v-else width="15" height="15" viewBox="0 0 19 19" fill="none"
                             xmlns="http://www.w3.org/2000/svg">
@@ -68,7 +68,7 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                         </svg>
 
                     <!-- Title -->
-                    <h3 class="flex text-normal xxl:text-large  ">
+                    <h3 class="flex text-normal xxl:text-xlarge  ">
                         {{ subcategory.name }}
                     </h3>
                     </div>
@@ -77,10 +77,10 @@ const getCardColor = (index: number, subcategory: Subcategory): string => {
                 <!-- White Body -->
                 <div class="flex justify-center  bg-white px-4 py-4">
                     <!-- Show child subcategories if available -->
-                    <div v-if="subcategory.children && subcategory.children.length > 0" class="space-y-4">
+                    <div v-if="subcategory.children && subcategory.children.length > 0" class="space-y-4 text-center">
                         <Link v-for="child in subcategory.children.slice(0, 4)" :key="child.id"
                             :href="route('listing', { slug: child.slug_for_url ?? child.slug })"
-                            class="block  text-small text-black-light transition-colors hover:text-orange">
+                            class="block  text-normal xxl:text-large text-black-light transition-colors hover:text-orange">
                             {{ child.name }}
                         </Link>
                     </div>

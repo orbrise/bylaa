@@ -1286,6 +1286,38 @@ class AdService
     }
 
     /**
+     * Active simple (type 0) packages on an ad for transactional email (slug + title).
+     *
+     * @return array<int, array{slug: string, title: string}>
+     */
+    public function activeSimplePackagesForMail(Ad $ad): array
+    {
+        if (! $ad->relationLoaded('packages')) {
+            $ad->load('packages');
+        }
+
+        return $ad->packages
+            ->filter(function ($package) {
+                if ((int) ($package->status ?? 0) !== 1) {
+                    return false;
+                }
+                if ((int) $package->type !== 0) {
+                    return false;
+                }
+
+                return $this->isAdPackagePivotNotExpired($package->pivot);
+            })
+            ->unique('id')
+            ->sortBy(fn ($p) => (int) ($p->sort_order ?? 0))
+            ->values()
+            ->map(fn ($p) => [
+                'slug' => (string) ($p->slug ?? ''),
+                'title' => (string) ($p->title ?? 'Package'),
+            ])
+            ->all();
+    }
+
+    /**
      * @param  \Illuminate\Database\Eloquent\Relations\Pivot|object  $pivot
      */
     private function isAdPackagePivotNotExpired(object $pivot): bool

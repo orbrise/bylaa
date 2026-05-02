@@ -143,9 +143,10 @@ const getSocialIconBg = (iconName: string): string => {
 </script>
 
 <template>
-    <footer
-        class="mt-auto w-full shrink-0 border-t border-gray-500/20 bg-white pt-6"
-    >
+    <footer class="mt-auto w-full shrink-0">
+        <div
+            class="w-screen max-w-[100vw] shrink-0 border-t border-gray-500/20 bg-white pt-6 relative left-1/2 -translate-x-1/2"
+        >
         <div class="container mx-auto myboxpd py-8 sm:py-10 lg:py-14 mb-4 ps-5 md:ps-0 lg:ps-0">
             <!-- Main Footer Content -->
 
@@ -261,11 +262,12 @@ const getSocialIconBg = (iconName: string): string => {
 
         <!-- Copyright Section (only when loaded) -->
         <div v-if="footer.copyright" class="border-t border-gray-200">
-            <div class="container mx-auto px-8 sm:px-6 lg:px-11 py-3 sm:py-5">
+            <div class="container mx-auto px-8 sm:px-6 lg:px-11 py-2 sm:py-2">
                 <p class="text-center  text-bgc-nav  text-xsmall xxl:text-small  tracking-wider">
                     {{ footer.copyright }}
                 </p>
             </div>
+        </div>
         </div>
     </footer>
 </template>

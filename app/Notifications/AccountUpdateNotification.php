@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Helpers\SettingsHelper;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -155,7 +156,8 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
     {
         $appName = trim((string) ($ctx['appName'] ?? config('app.name')));
         $brandWord = $this->firstBrandWord($appName);
-        $supportAddr = trim((string) ($ctx['supportAddr'] ?? $ctx['supportEmail'] ?? config('mail.support_email', 'support@bylaa.com')));
+        $contact = SettingsHelper::mailContactDefaults();
+        $supportAddr = trim((string) ($ctx['supportAddr'] ?? $ctx['supportEmail'] ?? $contact['supportEmail']));
 
         return array_merge([
             'appName' => $appName,
@@ -165,9 +167,9 @@ class AccountUpdateNotification extends Notification implements ShouldBroadcast,
             'supportAddr' => $supportAddr,
             'supportHref' => 'mailto:'.$supportAddr,
             'supportMailto' => 'mailto:'.$supportAddr,
-            'supportPhoneDisplay' => $ctx['supportPhoneDisplay'] ?? $ctx['supportPhone'] ?? config('app.support_phone', '+971 50 000 0000'),
-            'supportPhoneTelHref' => $ctx['supportPhoneTelHref'] ?? $ctx['supportPhoneTel'] ?? config('app.support_phone_tel', 'tel:+971500000000'),
-            'whatsappHref' => $ctx['whatsappHref'] ?? $ctx['whatsappSupportUrl'] ?? config('app.whatsapp_support_url', 'https://wa.me/971500000000'),
+            'supportPhoneDisplay' => $ctx['supportPhoneDisplay'] ?? $ctx['supportPhone'] ?? $contact['supportPhone'],
+            'supportPhoneTelHref' => $ctx['supportPhoneTelHref'] ?? $ctx['supportPhoneTel'] ?? $contact['supportPhoneTel'],
+            'whatsappHref' => $ctx['whatsappHref'] ?? $ctx['whatsappSupportUrl'] ?? $contact['whatsappSupportUrl'],
             'fbUrl' => $ctx['fbUrl'] ?? $ctx['socialFacebookUrl'] ?? config('app.social_facebook_url', '#'),
             'igUrl' => $ctx['igUrl'] ?? $ctx['socialInstagramUrl'] ?? config('app.social_instagram_url', '#'),
             'twUrl' => $ctx['twUrl'] ?? $ctx['socialTwitterUrl'] ?? config('app.social_twitter_url', '#'),

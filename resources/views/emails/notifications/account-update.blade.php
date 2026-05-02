@@ -48,7 +48,7 @@
                     {{-- Brand header --}}
                     <tr>
                         <td align="center" style="padding:36px 32px 8px 32px; margin:0; vertical-align:top;">
-                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="200" height="48" alt="bylaa" style="display:block; border:0; outline:none; text-decoration:none; width:145px; height:40px; margin:0 auto; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
+                            <img src="{{ asset('assets/web/images/LOGO.png') }}" width="170" height="45" alt="bylaa" style="display:block; border:0; outline:none; text-decoration:none; width:170px; height:45px; margin:0 auto; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
                             <p style="margin:10px 0 20px 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:14px; font-weight:500; letter-spacing:0.12em; line-height:1.5; color:#9CA3AF; text-align:center; text-transform:uppercase;">Pakistan’s Premier Marketplace</p>
                         </td>
                     </tr>
@@ -219,7 +219,12 @@
                             </table>
                         </td>
                     </tr>
-
+                    <p style="margin:0 0 12px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:500; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportHref }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:500; color:#FF7262; text-decoration:none;">{{ $supportEmail ?? 'support@bylaa.com' }}</a></p>
+                    <tr>
+                        <td style="padding:20px 0px 0px 0px; margin:0; ">
+                            <p style="margin:0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; line-height:1.5; color:#8596A6; text-align:center;">Need help? </p>
+                        </td>
+                    </tr>
                     {{-- Contact row (email / phone / WhatsApp) — placeholders; responsive stack on small screens --}}
                     <tr>
                         <td class="account-update-contact-outer" style="padding:8px 28px 0 28px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
@@ -269,7 +274,6 @@
                     {{-- Email footer --}}
                     <tr>
                         <td style="padding:40px 28px 50px 28px; margin:0; vertical-align:top; font-family:'Inter', Arial, Helvetica, sans-serif;">
-                            <p style="margin:0 0 12px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:500; line-height:1.5; color:#8596A6; text-align:center;">Need help? <a href="{{ $supportHref }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:500; color:#FF7262; text-decoration:none;">{{ $supportEmail ?? 'support@bylaa.com' }}</a></p>
                             <p style="width:80%;  margin:0 auto 20px auto; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; font-weight:500; line-height:1.6; color:#8596A6; text-align:center;">You are receiving this because you signed up for BYLAA updates.  <a href="{{ $unsubscribeUrl }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:14px; color:#8596A6; text-decoration:underline;">Unsubscribe from this list</a></p>
                             <p style="margin:0 0 16px 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:13px; font-weight:400; line-height:1.6; color:#8596A6; text-align:center;">
                                 <a href="{{ $facebookUrl }}" style="font-family:'Inter', Arial, Helvetica, sans-serif; font-size:15px; font-weight:500; color:#8596A6; text-decoration:none; padding:0 6px;">Facebook</a>

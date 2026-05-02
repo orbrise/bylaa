@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Helpers\SettingsHelper;
 use Illuminate\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Lang;
@@ -23,7 +24,8 @@ class UserResetPassword extends ResetPasswordNotification
         $name = trim((string) ($notifiable->name ?? ''));
         $appName = (string) config('app.name');
         $brandWord = explode(' ', trim($appName))[0] ?: 'bylaa';
-        $supportAddr = (string) config('mail.support_email', 'support@bylaa.com');
+        $contact = SettingsHelper::mailContactDefaults();
+        $supportAddr = $contact['supportEmail'];
 
         return (new MailMessage)
             ->subject(Lang::get('Reset Password Notification'))
@@ -36,9 +38,9 @@ class UserResetPassword extends ResetPasswordNotification
                 'expiresInMinutes' => $expire,
                 'supportAddr' => $supportAddr,
                 'supportMailto' => 'mailto:'.$supportAddr,
-                'supportPhoneDisplay' => config('app.support_phone', '+971 50 000 0000'),
-                'supportPhoneTelHref' => config('app.support_phone_tel', 'tel:+971500000000'),
-                'whatsappHref' => config('app.whatsapp_support_url', 'https://wa.me/971500000000'),
+                'supportPhoneDisplay' => $contact['supportPhone'],
+                'supportPhoneTelHref' => $contact['supportPhoneTel'],
+                'whatsappHref' => $contact['whatsappSupportUrl'],
                 'fbUrl' => config('app.social_facebook_url', '#'),
                 'igUrl' => config('app.social_instagram_url', '#'),
                 'twUrl' => config('app.social_twitter_url', '#'),
