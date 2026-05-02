@@ -48,7 +48,7 @@
                     <tr>
                         <td align="center" style="padding:36px 32px 8px 32px; margin:0; vertical-align:top;">
                             <img src="{{ asset('assets/web/images/LOGO.png') }}" width="170" height="45" alt="{{ ucfirst($brandDisplay) }}" style="display:block; border:0; outline:none; text-decoration:none; width:170px; height:45px; margin:0 auto; font-family:'Inter', Arial, sans-serif; font-size:14px; color:#1F2937;" />
-                            <p style="margin:10px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:13px; font-weight:500; letter-spacing:0.12em; line-height:1.5; color:#9CA3AF; text-align:center; text-transform:uppercase;">FAST &bull; SECURE &bull; PASSWORDLESS LOGIN</p>
+                            <p style="margin:10px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:16px; font-weight:600; letter-spacing:0.12em; line-height:1.5; color:#445F77; text-align:center; text-transform:uppercase;">FAST &bull; SECURE &bull; PASSWORDLESS LOGIN</p>
                         </td>
                     </tr>
                     <tr>

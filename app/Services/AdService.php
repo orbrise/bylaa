@@ -6,6 +6,7 @@ use App\Models\Ad;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\CityArea;
+use App\Models\Package;
 use App\Models\State;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -1286,35 +1287,78 @@ class AdService
     }
 
     /**
-     * Active simple (type 0) packages on an ad for transactional email (slug + title).
+     * Simple packages for ad-activated email upsell: active type-0 only, excludes Spotlight rows
+     * (same rule as non-spotlight prerequisites), ordered by sort_order then title.
      *
-     * @return array<int, array{slug: string, title: string}>
+     * @return array<int, array{slug: string, title: string, short_description: string, icon_svg: string}>
      */
-    public function activeSimplePackagesForMail(Ad $ad): array
+    public function simplePackagesCatalogForAdActivatedMail(): array
     {
-        if (! $ad->relationLoaded('packages')) {
-            $ad->load('packages');
+        return Package::query()
+            ->simple()
+            ->active()
+            ->where(function ($q) {
+                $q->whereNull('is_spotlight')
+                    ->orWhere('is_spotlight', false);
+            })
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get(['id', 'slug', 'title', 'short_description', 'icon'])
+            ->map(function (Package $package) {
+                $blurb = (string) ($package->short_description ?? '');
+                $blurb = trim(html_entity_decode(strip_tags($blurb), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+                return [
+                    'slug' => (string) ($package->slug ?? ''),
+                    'title' => (string) ($package->title ?? 'Package'),
+                    'short_description' => $blurb,
+                    'icon_svg' => $this->packageIconSvgForEmail($package->icon ?? null, (int) $package->id),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Package icon column from DB (SVG markup). Email root &lt;svg&gt;: xmlns, optional viewBox, width/height 100% (size via wrapper in template).
+     * Prefixes fragment ids so multiple icons in one message do not collide.
+     */
+    public function packageIconSvgForEmail(?string $icon, int $idSuffix = 0): string
+    {
+        $raw = trim((string) $icon);
+        if ($raw === '' || ! preg_match('/<\s*svg/i', $raw)) {
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="#94A3B8"/></svg>';
         }
 
-        return $ad->packages
-            ->filter(function ($package) {
-                if ((int) ($package->status ?? 0) !== 1) {
-                    return false;
-                }
-                if ((int) $package->type !== 0) {
-                    return false;
-                }
+        $raw = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $raw) ?? $raw;
+        $raw = preg_replace('/\bon\w+\s*=\s*("|\')[^"\']*\1/i', '', $raw) ?? $raw;
 
-                return $this->isAdPackagePivotNotExpired($package->pivot);
-            })
-            ->unique('id')
-            ->sortBy(fn ($p) => (int) ($p->sort_order ?? 0))
-            ->values()
-            ->map(fn ($p) => [
-                'slug' => (string) ($p->slug ?? ''),
-                'title' => (string) ($p->title ?? 'Package'),
-            ])
-            ->all();
+        $firstGt = strpos($raw, '>');
+        $lastClose = strripos($raw, '</svg>');
+        if ($firstGt === false || $lastClose === false || $lastClose <= $firstGt) {
+            return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="#94A3B8"/></svg>';
+        }
+
+        $openTag = substr($raw, 0, $firstGt + 1);
+        $inner = substr($raw, $firstGt + 1, $lastClose - $firstGt - 1);
+
+        $viewBox = '0 0 24 24';
+        if (preg_match('/\bviewBox\s*=\s*(["\'])(.*?)\1/is', $openTag, $vb)) {
+            $candidate = trim(html_entity_decode($vb[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($candidate !== '') {
+                $viewBox = $candidate;
+            }
+        }
+
+        $prefix = 'p'.$idSuffix.'-';
+        $inner = preg_replace_callback('/\bid\s*=\s*(["\'])([^"\']+)\1/', function (array $m) use ($prefix) {
+            return 'id='.$m[1].$prefix.$m[2].$m[1];
+        }, $inner) ?? $inner;
+        $inner = preg_replace('/url\(\s*#([a-zA-Z0-9_-]+)\s*\)/', 'url(#'.$prefix.'$1)', $inner) ?? $inner;
+
+        $vbEsc = htmlspecialchars($viewBox, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="'.$vbEsc.'">'.$inner.'</svg>';
     }
 
     /**
