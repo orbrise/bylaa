@@ -133,7 +133,7 @@
                 // Also check periodically as a backup - very frequent
                 setInterval(function() {
                     preventDarkMode();
-                }, 50);
+                }, 0);
             })();
         </script>
 
