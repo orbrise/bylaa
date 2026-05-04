@@ -1,11 +1,9 @@
 <script setup lang="ts">
+import WebLayout from '@/layouts/WebLayout.vue';
 import UserProfileSection from '@/components/web/pages/account/UserProfileSection.vue';
 import AccountNavigation from '@/components/web/pages/account/AccountNavigation.vue';
 import { usePage, router } from '@inertiajs/vue3';
-import { computed, defineAsyncComponent, onMounted } from 'vue';
-
-/** Async avoids a circular import: WebLayout lazy-loads this page for the mobile panel. */
-const WebLayout = defineAsyncComponent(() => import('@/layouts/WebLayout.vue'));
+import { computed, onMounted } from 'vue';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
 import { useRoute } from '@/composables/useRoute';
 

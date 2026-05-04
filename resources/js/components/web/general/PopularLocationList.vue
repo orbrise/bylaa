@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import { useRoute } from '@/composables/useRoute'
-import { fetchLocationsSection } from '@/api/locationsSection'
 import type { LocationItem } from '@/api/locationsSection'
 import {useDeviceDetection} from '@/composables/useDeviceDetection'
 import PageLoader from '@/components/web/general/PageLoader.vue';
-
 const page = usePage()
 const section = page.props.locationsSection ?? {
     topLocations: [],
@@ -16,38 +14,13 @@ const section = page.props.locationsSection ?? {
     alphabetLocations: {},
 }
 
-function sectionHasListData(s: typeof section): boolean {
-    if ((s.topLocations?.length ?? 0) > 0) {
-        return true
-    }
-    return Object.keys(s.alphabetLocations ?? {}).length > 0
-}
-
 const { route } = useRoute()
 const { isMobile } = useDeviceDetection()
 
-/* -------------------- STATE (Inertia payload or /locations-section) -------------------- */
+/* -------------------- STATE (from shared Inertia payload) -------------------- */
 const topLocations = ref<LocationItem[]>(section.topLocations ?? [])
 const alphabetLocations = ref<Record<string, LocationItem[]>>(section.alphabetLocations ?? {})
-const loading = ref(!sectionHasListData(section))
-
-onMounted(async () => {
-    if (topLocations.value.length > 0 || Object.keys(alphabetLocations.value).length > 0) {
-        loading.value = false
-        return
-    }
-    try {
-        loading.value = true
-        const data = await fetchLocationsSection()
-        topLocations.value = data.topLocations ?? []
-        alphabetLocations.value = data.alphabetLocations ?? {}
-    } catch {
-        topLocations.value = []
-        alphabetLocations.value = {}
-    } finally {
-        loading.value = false
-    }
-})
+const loading = ref(false)
 
 const locationHref = (item: LocationItem) =>
     route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') })

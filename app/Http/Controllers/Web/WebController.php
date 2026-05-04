@@ -38,7 +38,7 @@ class WebController extends Controller
             'has_packages' => true,
             'skip_city_boost_filter' => true,
             'order_by_latest_package' => true,
-        ], 24, true); // Enough for home UI (shows 5 + load-more); avoids huge first HTML
+        ], 100, true); // Load up to 100 featured ads
 
         // Format ads for frontend
         $featuredAds = collect($featuredAdsQuery->items())->map(function ($ad) {
@@ -46,10 +46,9 @@ class WebController extends Controller
                 return $this->formatAdForFeatured($ad);
             } catch (\Exception $e) {
                 // Log error but continue
-                Log::warning('Error formatting featured ad: '.$e->getMessage(), [
+                Log::warning('Error formatting featured ad: ' . $e->getMessage(), [
                     'ad_id' => $ad->id ?? null,
                 ]);
-
                 return null;
             }
         })->filter()->values()->toArray(); // Remove null values and reindex
@@ -79,10 +78,9 @@ class WebController extends Controller
             try {
                 return $this->formatAdForRecent($ad);
             } catch (\Exception $e) {
-                Log::warning('Error formatting recent ad: '.$e->getMessage(), [
+                Log::warning('Error formatting recent ad: ' . $e->getMessage(), [
                     'ad_id' => $ad->id ?? null,
                 ]);
-
                 return null;
             }
         })->filter()->values()->toArray();
@@ -94,6 +92,7 @@ class WebController extends Controller
             'packages' => $packages,
             'recentAds' => $recentAds,
             'categoryContent' => $categoryContent,
+            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
             'googlePlaceApiKey' => config('services.google.place_api_key'),
         ]);
     }
@@ -153,7 +152,7 @@ class WebController extends Controller
     {
         $ad = $this->adService->loadAdBySlug($slug);
 
-        if (! $ad) {
+        if (!$ad) {
             abort(404);
         }
 
@@ -216,7 +215,7 @@ class WebController extends Controller
             while ($currentCategory) {
                 array_unshift($categoryPath, $currentCategory);
                 // Load parent if not already loaded
-                if (! $currentCategory->relationLoaded('parent')) {
+                if (!$currentCategory->relationLoaded('parent')) {
                     $currentCategory->load('parent');
                 }
                 $currentCategory = $currentCategory->parent;
@@ -262,10 +261,10 @@ class WebController extends Controller
 
         // Get primary image or first image from formatted images
         $primaryImage = null;
-        if (! empty($formatted['images']) && is_array($formatted['images'])) {
+        if (!empty($formatted['images']) && is_array($formatted['images'])) {
             // Find primary image or use first image
             $primaryImageObj = collect($formatted['images'])->firstWhere('is_primary', true);
-            if (! $primaryImageObj && ! empty($formatted['images'])) {
+            if (!$primaryImageObj && !empty($formatted['images'])) {
                 $primaryImageObj = $formatted['images'][0];
             }
             if ($primaryImageObj && (isset($primaryImageObj['mobile_thumb_image_url']) || isset($primaryImageObj['thumb_image_url']) || isset($primaryImageObj['image_url']))) {
@@ -274,10 +273,10 @@ class WebController extends Controller
         }
 
         // Format location
-        $location = trim(($ad->address ?? '').', '.($ad->city ?? ''));
+        $location = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
 
         // Format price
-        $price = $ad->price ? 'PKR '.number_format((float) $ad->price, 0) : null;
+        $price = $ad->price ? 'PKR ' . number_format((float) $ad->price, 0) : null;
 
         // Format category name
         $categoryName = $ad->category ? $ad->category->name : null;
@@ -308,30 +307,30 @@ class WebController extends Controller
             // Get primary image or first image from formatted images
             $primaryImage = null;
             $imageCount = 0;
-            if (! empty($formatted['images']) && is_array($formatted['images'])) {
+            if (!empty($formatted['images']) && is_array($formatted['images'])) {
                 $imageCount = count($formatted['images']);
                 // Find primary image or use first image
                 $primaryImageObj = collect($formatted['images'])->firstWhere('is_primary', true);
-                if (! $primaryImageObj && ! empty($formatted['images'])) {
+                if (!$primaryImageObj && !empty($formatted['images'])) {
                     $primaryImageObj = $formatted['images'][0];
                 }
                 if ($primaryImageObj && (isset($primaryImageObj['mobile_thumb_image_url']) || isset($primaryImageObj['thumb_image_url']) || isset($primaryImageObj['image_url']))) {
                     $primaryImage = $primaryImageObj['mobile_thumb_image_url'] ?? $primaryImageObj['thumb_image_url'] ?? $primaryImageObj['image_url'];
                     // Ensure URL is absolute or starts with /
-                    if ($primaryImage && ! str_starts_with($primaryImage, 'http') && ! str_starts_with($primaryImage, '/')) {
-                        $primaryImage = '/'.$primaryImage;
+                    if ($primaryImage && !str_starts_with($primaryImage, 'http') && !str_starts_with($primaryImage, '/')) {
+                        $primaryImage = '/' . $primaryImage;
                     }
                 }
             }
 
             // Format location
-            $location = trim(($ad->address ?? '').', '.($ad->city ?? ''));
+            $location = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
             if (empty($location) || $location === ',') {
                 $location = 'Location not specified';
             }
 
             // Format price
-            $price = $ad->price ? 'AED '.number_format((float) $ad->price, 0) : null;
+            $price = $ad->price ? 'AED ' . number_format((float) $ad->price, 0) : null;
 
             // Format category name
             $categoryName = 'Uncategorized';
@@ -362,7 +361,7 @@ class WebController extends Controller
                 'is_wishlisted' => $formatted['is_wishlisted'] ?? false,
             ];
         } catch (\Exception $e) {
-            Log::error('Error formatting featured ad: '.$e->getMessage(), [
+            Log::error('Error formatting featured ad: ' . $e->getMessage(), [
                 'ad_id' => $ad->id ?? null,
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -380,28 +379,28 @@ class WebController extends Controller
 
             // Get primary image or first image
             $primaryImage = null;
-            if (! empty($formatted['images']) && is_array($formatted['images'])) {
+            if (!empty($formatted['images']) && is_array($formatted['images'])) {
                 $primaryImageObj = collect($formatted['images'])->firstWhere('is_primary', true);
-                if (! $primaryImageObj && ! empty($formatted['images'])) {
+                if (!$primaryImageObj && !empty($formatted['images'])) {
                     $primaryImageObj = $formatted['images'][0];
                 }
                 if ($primaryImageObj && (isset($primaryImageObj['mobile_thumb_image_url']) || isset($primaryImageObj['thumb_image_url']) || isset($primaryImageObj['image_url']))) {
                     $primaryImage = $primaryImageObj['mobile_thumb_image_url'] ?? $primaryImageObj['thumb_image_url'] ?? $primaryImageObj['image_url'];
                     // Ensure URL is absolute or starts with /
-                    if ($primaryImage && ! str_starts_with($primaryImage, 'http') && ! str_starts_with($primaryImage, '/')) {
-                        $primaryImage = '/'.$primaryImage;
+                    if ($primaryImage && !str_starts_with($primaryImage, 'http') && !str_starts_with($primaryImage, '/')) {
+                        $primaryImage = '/' . $primaryImage;
                     }
                 }
             }
 
             // Format location
-            $location = trim(($ad->address ?? '').', '.($ad->city ?? ''));
+            $location = trim(($ad->address ?? '') . ', ' . ($ad->city ?? ''));
             if (empty($location) || $location === ',') {
                 $location = 'Location not specified';
             }
 
             // Format price
-            $price = $ad->price ? 'AED '.number_format((float) $ad->price, 0) : null;
+            $price = $ad->price ? 'AED ' . number_format((float) $ad->price, 0) : null;
 
             // Format category for frontend (name + icon/color for RecentAdsSection)
             $categoryName = 'Uncategorized';
@@ -459,7 +458,7 @@ class WebController extends Controller
                 'is_wishlisted' => $formatted['is_wishlisted'] ?? false,
             ];
         } catch (\Exception $e) {
-            Log::error('Error formatting recent ad: '.$e->getMessage(), [
+            Log::error('Error formatting recent ad: ' . $e->getMessage(), [
                 'ad_id' => $ad->id ?? null,
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -490,16 +489,15 @@ class WebController extends Controller
                 $name = $u->name ?? 'User';
                 $parts = preg_split('/\s+/', trim($name), 3);
                 $initial = count($parts) >= 2
-                    ? mb_strtoupper(mb_substr($parts[0], 0, 1).mb_substr($parts[1], 0, 1))
+                    ? mb_strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[1], 0, 1))
                     : mb_strtoupper(mb_substr($name, 0, 2));
                 if ($initial === '') {
                     $initial = 'U';
                 }
-
                 return [
                     'id' => $u->id,
                     'name' => $name,
-                    'profile_image_url' => $u->profile_image ? asset('storage/'.$u->profile_image) : null,
+                    'profile_image_url' => $u->profile_image ? asset('storage/' . $u->profile_image) : null,
                     'initial' => $initial,
                 ];
             })->toArray();
@@ -547,7 +545,6 @@ class WebController extends Controller
             $favouriteAds = $this->adService->formatAds($wishlisted);
             $favouriteAds = array_map(function ($ad) {
                 $ad['is_wishlisted'] = true;
-
                 return $ad;
             }, $favouriteAds);
             $favouriteAdsPagination = $this->adService->formatPagination($wishlisted);
@@ -656,7 +653,7 @@ class WebController extends Controller
                 $addressParts[] = $addr->street;
             }
             if (! empty($addr->postcode) || ! empty($addr->city)) {
-                $addressParts[] = trim(($addr->postcode ?? '').' '.($addr->city ?? ''));
+                $addressParts[] = trim(($addr->postcode ?? '') . ' ' . ($addr->city ?? ''));
             }
             if ($addr->state) {
                 $addressParts[] = $addr->state->name ?? '';
@@ -688,7 +685,7 @@ class WebController extends Controller
             'location' => $location,
             'city' => $cityDisplay,
             'country' => $addr?->country?->name ?? null,
-            'profilePicture' => $seller->profile_image_url ?? ('https://picsum.photos/seed/'.$seller->id.'/200/200.jpg'),
+            'profilePicture' => $seller->profile_image_url ?? ('https://picsum.photos/seed/' . $seller->id . '/200/200.jpg'),
             'profile_image' => $seller->profile_image,
             'profile_image_url' => $seller->profile_image_url,
             'followers' => (int) $seller->followers_count,
@@ -770,6 +767,9 @@ class WebController extends Controller
         return Inertia::render('web/Sitemap', [
             'categories' => $categories,
             'pages' => $pages,
+            'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
+            'categoriesTree' => $this->cacheService->getTree(),
         ]);
     }
 }
+
