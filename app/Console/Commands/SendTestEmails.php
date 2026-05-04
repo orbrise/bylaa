@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Ad;
 use App\Models\User;
 use App\Services\UserNotificationService;
 use Illuminate\Console\Command;
@@ -12,19 +11,15 @@ class SendTestEmails extends Command
 {
     protected $signature = 'notifications:test-emails
         {--user-id= : User ID to receive test emails}
-        {--email= : User email to receive test emails}
-        {--only= : Send a single test: ad-activated (use with --ad-id for a real ad)}
-        {--ad-id= : Ad ID for ad-activated test (must belong to the resolved user unless --force-ad)}
-        {--force-ad : Allow --ad-id to reference an ad owned by any user (local testing only)}';
+        {--email= : User email to receive test emails}';
 
-    protected $description = 'Send key user notification emails for manual local testing (or --only=ad-activated --ad-id=...)';
+    protected $description = 'Send all key user notification emails for manual local testing';
 
     public function handle(UserNotificationService $service): int
     {
         $user = $this->resolveUser();
         if (! $user) {
             $this->error('User not found. Use --user-id or --email for an existing user.');
-
             return self::FAILURE;
         }
 
@@ -39,11 +34,6 @@ class SendTestEmails extends Command
         $user->notification_settings = $forcedSettings;
 
         $this->info("Sending test emails to: {$user->email} (User #{$user->id})");
-
-        $only = $this->option('only');
-        if (is_string($only) && trim($only) !== '') {
-            return $this->handleOnlyMode($service, $user, trim($only));
-        }
 
         $service->sendRegistrationWelcome($user);
         $this->line('- Sent registration welcome email');
@@ -158,48 +148,5 @@ class SendTestEmails extends Command
 
         return User::query()->orderByDesc('id')->first();
     }
-
-    private function handleOnlyMode(UserNotificationService $service, User $user, string $only): int
-    {
-        return match ($only) {
-            'ad-activated' => $this->sendOnlyAdActivated($service, $user),
-            default => $this->fail("Unknown --only value \"{$only}\". Supported: ad-activated"),
-        };
-    }
-
-    private function sendOnlyAdActivated(UserNotificationService $service, User $user): int
-    {
-        $adId = (int) ($this->option('ad-id') ?? 0);
-        if ($adId < 1) {
-            $this->error('For --only=ad-activated you must pass --ad-id=<id> (a real ad from your database).');
-
-            return self::FAILURE;
-        }
-
-        $ad = Ad::query()->find($adId);
-        if (! $ad) {
-            $this->error("Ad #{$adId} not found.");
-
-            return self::FAILURE;
-        }
-
-        $forceAd = (bool) $this->option('force-ad');
-        if (! $forceAd && (int) $ad->user_id !== (int) $user->id) {
-            $this->error("Ad #{$adId} belongs to user_id {$ad->user_id}, not the resolved user #{$user->id}. Use --force-ad to override (local testing).");
-
-            return self::FAILURE;
-        }
-
-        $title = trim((string) ($ad->title ?? ''));
-        if ($title === '') {
-            $title = 'Your ad';
-        }
-
-        $service->sendAdActivated($user, $title, $ad);
-        $this->line("- Sent ad activated email using ad #{$adId} ({$title})");
-
-        $this->info('Done. Check your mail inbox (e.g. MailHog).');
-
-        return self::SUCCESS;
-    }
 }
+

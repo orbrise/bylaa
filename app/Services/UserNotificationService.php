@@ -273,7 +273,7 @@ class UserNotificationService
     public function sendAdActivated(User $user, string $adTitle, ?Ad $ad = null): void
     {
         try {
-            $adRecord = $ad?->loadMissing(['category', 'state', 'country', 'images']);
+            $adRecord = $ad?->loadMissing(['category', 'state', 'country', 'images', 'packages']);
             $adSlug = trim((string) ($adRecord?->slug ?? ''));
             $adUrl = $adSlug !== '' ? route('ad.details', ['slug' => $adSlug]) : route(self::ROUTE_MY_ADS);
             $adPrice = $adRecord?->price !== null ? number_format((float) $adRecord->price, 2) : null;
@@ -304,7 +304,9 @@ class UserNotificationService
                     'viewAdUrl' => $adUrl,
                     'boostAdUrl' => route(self::ROUTE_MY_ADS),
                     'explorePackagesUrl' => route(self::ROUTE_MY_PURCHASE),
-                    'upsellSimplePackages' => $this->adService->simplePackagesCatalogForAdActivatedMail(),
+                    'adActiveSimplePackages' => $adRecord !== null
+                        ? $this->adService->activeSimplePackagesForMail($adRecord)
+                        : [],
                 ]
             );
         } catch (\Throwable $e) {

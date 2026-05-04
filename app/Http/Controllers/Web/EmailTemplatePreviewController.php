@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Helpers\SettingsHelper;
-use App\Services\AdService;
 use App\Services\UserNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -113,12 +112,9 @@ class EmailTemplatePreviewController
         $data['planStatusDisplay'] = (string) $request->query('plan_status_display', (string) $data['planStatusLabel']);
         $data['benefitsButtonUrl'] = (string) $request->query('benefits_button_url', (string) $data['exploreBenefitsUrl']);
         $data['salutationName'] = (string) $request->query('salutation_name', ((string) $data['userName']) !== '' ? (string) $data['userName'] : 'there');
-        $adService = app(AdService::class);
-        $catalog = $adService->simplePackagesCatalogForAdActivatedMail();
-        $data['upsellSimplePackages'] = $catalog !== [] ? $catalog : [
-            ['slug' => 'top-ad', 'title' => 'Top Ad', 'short_description' => 'Higher placement in search results.', 'icon_svg' => $adService->packageIconSvgForEmail(null, 1)],
-            ['slug' => 'gallery-ad', 'title' => 'Gallery Ad', 'short_description' => 'Featured gallery placement.', 'icon_svg' => $adService->packageIconSvgForEmail(null, 2)],
-            ['slug' => 'premium-ad', 'title' => 'Premium Ad', 'short_description' => 'Premium styling and visibility.', 'icon_svg' => $adService->packageIconSvgForEmail(null, 3)],
+        $data['adActiveSimplePackages'] = [
+            ['slug' => 'top-ad', 'title' => 'Top Ad'],
+            ['slug' => 'gallery-ad', 'title' => 'Gallery Ad'],
         ];
 
         if ($selectedTemplate === 'account-reset-password') {
