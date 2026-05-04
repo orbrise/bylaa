@@ -42,7 +42,7 @@
 
     <div
         v-else
-        class="mt-8 p-6 rounded-lg overflow-hidden bg-linear-to-r from-[#1ABCFE1A] to-[#F24E1E1A] border border-gray-200"
+        class=" p-6 rounded-lg overflow-hidden bg-linear-to-r from-[#1ABCFE1A] to-[#F24E1E1A] border border-gray-200 mb-10"
     >
         <div class="flex flex-col gap-4 w-full">
             <!-- Prompt with icon (AdCardDetails-style layout) -->

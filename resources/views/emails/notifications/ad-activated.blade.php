@@ -96,28 +96,28 @@
                                                 <td style="width:120px; max-width:120px; padding:0 16px 0 0; vertical-align:top;" width="120">
                                                     <img src="{{ @$adImageUrl ?: 'https://placehold.co/120x90/E5E7EB/6B7280?text=Listing' }}"  alt="Listing" style="display:block; border:0; outline:none; text-decoration:none; width:120px; height:90px; border-radius:8px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; color:#666666;" />
                                                 </td>
-                                                <td style="padding:0; margin:0; vertical-align:middle;">
-                                                    <p style="margin:0 0 0 0; padding:0; line-height:1.35;">
-                                                        <span style="font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:500; color:#4E4F50; vertical-align:middle;">{{ @$adTitleDisplay }}</span><span style="display:inline-block; margin-left:20px; padding:4px 8px; font-size:15px; background-color:#D1FAE5; color:#11A96F; border:1px solid #0BC47D; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; font-weight:600; line-height:1.2; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em; vertical-align:middle; white-space:nowrap;">LIVE NOW</span>
+                                                <td style="padding:0; margin:0; vertical-align:top;">
+                                                    <p style="margin:5px 0 0 0; padding:0; line-height:1.35;">
+                                                        <span style="font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; max-width: 100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; color:#4E4F50; vertical-align:middle;">{{ @$adTitleDisplay ?? 'Ad Title Not Available' }}</span><span style="display:inline-block; margin-left:20px; padding:4px 8px; font-size:15px; background-color:#D1FAE5; color:#11A96F; border:1px solid #0BC47D; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:10px; font-weight:600; line-height:1.2; border-radius:999px; text-transform:uppercase; letter-spacing:0.04em; vertical-align:middle; white-space:nowrap;">LIVE NOW</span>
                                                     </p>
-                                                    <p style="margin:3px 0 5px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; color:#FF7262;">{{ @$adPriceDisplay }}</p>
+                                                    <p style="margin:3px 0 5px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:18px; font-weight:600; line-height:1.2; color:#FF7262;">{{ @$adPriceDisplay ?? 'PKR:1230.00' }}</p>
                                                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                                         <tr>
                                                             <td style="width:60%; padding:0 8px 0 0; vertical-align:top;">
                                                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                                                     <tr>
-                                                                       
-                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; color:#6E7D8A; line-height:1.4;">{{ @$adCategoryDisplay }}</td>
+
+                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; color:#6E7D8A; line-height:1.4;">{{ @$adCategoryDisplay ?? 'Category : Cars' }}</td>
                                                                     </tr>
                                                                 </table>
                                                             </td>
-                                                            <td style="width:50%; padding:0; vertical-align:top;">
+                                                            <td style="width:50%; padding:0; vertical-align:middle;">
                                                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
                                                                     <tr>
                                                                         <td style="width:20px; padding:0 0 0 0; vertical-align:middle;">
                                                                             <img src="{{ asset('assets/web/images/locationn.png') }}" width="16" height="16" alt="" style="display:block; border:0; width:18px; height:18px;" />
                                                                         </td>
-                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; color:#666666; line-height:1.4;">{{ @$adLocationDisplay }}</td>
+                                                                        <td style="padding:0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; color:#6E7D8A; line-height:1.4;">{{ @$adLocationDisplay ?? 'Location : Dubai: UAE' }}</td>
                                                                     </tr>
                                                                 </table>
                                                             </td>
