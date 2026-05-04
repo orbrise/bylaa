@@ -36,6 +36,15 @@
                 margin-right: auto !important;
             }
         }
+
+        /* Package upsell icons: wrapper sets 20×20px; SVG fills box */
+        span.ad-activated-pkg-icon-wrap svg {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100%;
+            max-height: 100%;
+        }
     </style>
 </head>
 <body style="margin:0; padding:0; width:100%; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; background-color:#F3F4F6; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;">
@@ -48,7 +57,7 @@
                     <tr>
                         <td align="center" style="padding:32px 24px 0px 24px; margin:0; vertical-align:top;">
                             <img src="{{ asset('assets/web/images/LOGO.png') }}" width="170" height="45" alt="bylaa logo" style="display:block; border:0; outline:none; text-decoration:none; width:170px; height:45px; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:16px; color:#1F2937;" />
-                            <p style="margin:12px 0 0 0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:12px; font-weight:500; letter-spacing:0.12em; line-height:1.4; color:#8596A6; text-align:center; text-transform:uppercase;">Buy • Sell • Rent with Confidence</p>
+                            <p style="margin:10px 0 0 0; padding:0; font-family:'Inter', Arial, sans-serif; font-size:16px; font-weight:600; letter-spacing:0.12em; line-height:1.5; color:#445F77; text-align:center; text-transform:uppercase;">Buy • Sell • Rent with Confidence</p>
                         </td>
                     </tr>
 
@@ -166,39 +175,25 @@
                                     <td style="padding:25px; margin:0; vertical-align:top;">
                                         <p style="margin:0 0 4px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:22px; font-weight:700; line-height:1.3; text-align:center; color:#3F3F3F;">WANT MORE VIEWS?</p>
                                         @php
-                                            $adActiveSimplePackages = $adActiveSimplePackages ?? [];
+                                            $upsellSimplePackages = $upsellSimplePackages ?? [];
                                         @endphp
-                                        @if(count($adActiveSimplePackages) > 0)
-                                            <p style="margin:0 0 14px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Want more views? Explore packages below. These simple packages are active on your listing:</p>
-                                        @else
-                                            <p style="margin:0 0 14px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Want more views? Upgrade with Top, Gallery, Premium, or other boost packages:</p>
-                                        @endif
-                                        @if(count($adActiveSimplePackages) > 0)
-                                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; max-width:360px; margin:0 auto 20px auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
-                                                @foreach($adActiveSimplePackages as $pkg)
-                                                    @php $slug = $pkg['slug'] ?? ''; @endphp
-                                                    <tr>
-                                                        <td style="width:36px; padding:0 0 10px 0; vertical-align:middle;" width="36">
-                                                            @switch($slug)
-                                                                @case('top-ad')
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" d="M12 4l7 8H5l7-8zm0 3.2L9.1 10h5.8L12 7.2zM5 14h14v2H5v-2zm2 4h10v2H7v-2z"/></svg>
-                                                                    @break
-                                                                @case('gallery-ad')
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" d="M5 5h6v6H5V5zm8 0h6v6h-6V5zM5 13h6v6H5v-6zm8 0h6v6h-6v-6z"/></svg>
-                                                                    @break
-                                                                @case('premium-ad')
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" d="M12 3l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6L5.7 22l2.3-7-6-4.6h7.6L12 3z"/></svg>
-                                                                    @break
-                                                                @default
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" role="img" aria-hidden="true" style="display:block; border:0;"><path fill="#6E7D8A" fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                                                            @endswitch
+                                        <p style="margin:0 0 14px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:500; line-height:1.5; text-align:center; color:#6E7D8A;">Boost your listing with any of these simple packages — apply them from your account to reach more buyers:</p>
+                                        @if(count($upsellSimplePackages) > 0)
+                                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 20px auto; border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;">
+                                                <tr>
+                                                    @foreach($upsellSimplePackages as $pkg)
+                                                        @if(! $loop->first)
+                                                            <td style="padding:0 10px 0 10px; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:20px; line-height:1; color:#6E7D8A;">&bull;</td>
+                                                        @endif
+                                                        <td style="padding:0 6px 0 0; vertical-align:middle; line-height:0;">
+                                                            <span class="ad-activated-pkg-icon-wrap" style="display:inline-block; width:30px; height:30px; line-height:0; vertical-align:middle; overflow:hidden;">{!! $pkg['icon_svg'] !!}</span>
                                                         </td>
-                                                        <td style="padding:0 0 10px 0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:600; line-height:1.4; color:#4E4F50; text-align:left;">{{ $pkg['title'] ?? 'Package' }}</td>
-                                                    </tr>
-                                                @endforeach
+                                                        <td style="padding:0 4px 0 0; vertical-align:middle; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; font-weight:600; line-height:1.35; color:#4E4F50; white-space:nowrap;">{{ $pkg['title'] ?? 'Package' }}</td>
+                                                    @endforeach
+                                                </tr>
                                             </table>
                                         @else
-                                            <p style="margin:0 0 20px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; line-height:1.55; text-align:center; color:#6E7D8A;">No boost packages are active on this ad yet.</p>
+                                            <p style="margin:0 0 20px 0; padding:0; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; line-height:1.55; text-align:center; color:#6E7D8A;">Visit packages in your account to see current boost options for your ads.</p>
                                         @endif
                                         <div align="center" style="text-align:center;">
                                             <a href="{{ @$explorePackagesUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-block; min-width:240px; padding:14px 24px; font-family:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; font-weight:600; line-height:1.2; text-align:center; text-decoration:none; color:#FFFFFF; background-color:#19222D; border-radius:5px; letter-spacing:0.05em; text-transform:uppercase;">EXPLORE PACKAGES</a>
