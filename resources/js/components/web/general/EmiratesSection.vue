@@ -59,7 +59,7 @@ const loadMore = () => {
             <PageLoader />
         </div>
         <template v-else>
-            <div class="px-8 grid grid-cols-2  gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div class="px-8 grid grid-cols-2  gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
                 <Link
                     v-for="emirate in visibleEmirates"
                     :key="emirate.slug || emirate.name"

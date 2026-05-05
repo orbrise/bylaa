@@ -41,6 +41,20 @@ const userNameHeaderDisplay = computed(() => {
     if (name.length <= 10) return name;
     return `${name.slice(0, 10)}…`;
 });
+const userAvatarPlaceholder = asset('web/images/no_avatar_mobile.png');
+/** Profile photo when set; otherwise use placeholder in the header chip. */
+const userAvatarDisplayUrl = computed(() => {
+    const url = (user.value as { profile_image_url?: string | null } | undefined)?.profile_image_url?.trim();
+    return url || userAvatarPlaceholder;
+});
+const userAvatarImageForMenu = computed(() => {
+    const url = (user.value as { profile_image_url?: string | null } | undefined)?.profile_image_url?.trim();
+    return url || undefined;
+});
+function onHeaderAvatarError(e: Event) {
+    const t = e.target as HTMLImageElement;
+    if (t && t.src !== userAvatarPlaceholder) t.src = userAvatarPlaceholder;
+}
 const userAvatarInitial = computed(() => {
     const name = userName.value;
     return name ? name.charAt(0).toUpperCase() : '';
@@ -258,7 +272,15 @@ const selectCountry = (country: string) => {
                         <!-- User Profile (when logged in) -->
                         <div v-if="isLoggedIn && !props.showBlogMenu " class="relative" ref="userMenuRef">
                             <button @click.stop="isUserMenuOpen = !isUserMenuOpen"
-                                class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium  px-2 py-1.5">
+                                class="flex items-center cursor-pointer space-x-2 rounded-md border border-gray-light text-medium px-2 py-1.5">
+                                <img
+                                    :src="userAvatarDisplayUrl"
+                                    :alt="userName || 'User'"
+                                    class="h-7 w-7 shrink-0 rounded-full border border-gray-200 bg-gray-100 object-cover"
+                                    width="28"
+                                    height="28"
+                                    @error="onHeaderAvatarError"
+                                />
                                 <span
                                     class="text-small hidden text-black-dark md:block"
                                     :title="userName"
@@ -271,7 +293,8 @@ const selectCountry = (country: string) => {
                                 </svg>
                             </button>
                             <UserDropdownMenu :is-open="isUserMenuOpen" :user-name="userName"
-                                :user-avatar-initial="userAvatarInitial" :user-email="userEmail"
+                                :user-avatar-initial="userAvatarInitial" :user-avatar-image="userAvatarImageForMenu"
+                                :user-email="userEmail"
                                 @close="isUserMenuOpen = false" />
                         </div>
 

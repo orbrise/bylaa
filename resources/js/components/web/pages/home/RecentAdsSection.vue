@@ -125,15 +125,16 @@ const cycleLength = computed(() => Math.max(0, ads.value.length))
 
 /** Current translate step index: 0 .. n (n = seamless reset position). */
 const slideIndex = ref(0)
-/** Disable transition for instant jump after a full cycle. */
+/** Disable transition for instant, invisible jump after a full cycle (same pixels as index 0). */
 const noTransition = ref(false)
+const stripRef = ref<HTMLElement | null>(null)
 
-watch(
-  ads,
-  () => {
-    slideIndex.value = 0
-  },
-  { deep: true },
+/** Integer px offset avoids subpixel drift between “duplicate” and real start. */
+const translateYPx = computed(() => Math.round(slideIndex.value * ROW_STEP_PX))
+
+/** Stable identity: only reset the slider when the ad list (order/count/ids) actually changes — not on Inertia reassign (e.g. router.reload) with the same ads. */
+const adsCycleSignature = computed(
+  () => `${props.ads.length}:${props.ads.map((a: FormattedAd) => a.id).join(',')}`,
 )
 
 let intervalId: ReturnType<typeof setInterval> | null = null
@@ -146,22 +147,41 @@ function clearJumpTimeout() {
   }
 }
 
+/**
+ * After animating to the cloned strip (index n), snap back to 0 with no transition.
+ * Order matters: turn transitions off before changing transform, force layout, then re-enable.
+ */
+function resetLoopInvisibly() {
+  noTransition.value = true
+  slideIndex.value = 0
+  nextTick(() => {
+    void stripRef.value?.offsetHeight
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        noTransition.value = false
+      })
+    })
+  })
+}
+
 function advanceOneRow() {
   const n = cycleLength.value
   if (n <= 3) return
+  // Stuck on duplicate block with no pending snap-back (e.g. timeout cleared) — recover.
+  if (slideIndex.value >= n && jumpTimeoutId == null) {
+    resetLoopInvisibly()
+    return
+  }
+  // At n we’re on the duplicate block, waiting for the snap-back timeout — don’t advance.
+  if (slideIndex.value >= n) return
 
   clearJumpTimeout()
 
   if (slideIndex.value === n - 1) {
     slideIndex.value = n
     jumpTimeoutId = setTimeout(() => {
-      noTransition.value = true
-      slideIndex.value = 0
-      nextTick(() => {
-        requestAnimationFrame(() => {
-          noTransition.value = false
-        })
-      })
+      jumpTimeoutId = null
+      resetLoopInvisibly()
     }, SLIDE_DURATION_MS)
   } else {
     slideIndex.value += 1
@@ -182,6 +202,16 @@ function stopSlider() {
   clearJumpTimeout()
 }
 
+watch(
+  adsCycleSignature,
+  (sig: string, prev: string | undefined) => {
+    if (prev === undefined) return
+    if (sig === prev) return
+    slideIndex.value = 0
+    startSlider()
+  },
+)
+
 onMounted(() => {
   startSlider()
 })
@@ -189,14 +219,6 @@ onMounted(() => {
 onUnmounted(() => {
   stopSlider()
 })
-
-watch(
-  () => cycleLength.value,
-  () => {
-    slideIndex.value = 0
-    startSlider()
-  },
-)
 </script>
 
 <template>
@@ -211,12 +233,14 @@ watch(
     >
       <!-- One row per ad; translate by one row so top exits up, new ad enters from bottom -->
       <div
+        ref="stripRef"
         class="flex flex-col gap-3 will-change-transform"
         :class="noTransition ? 'duration-0' : 'duration-500 ease-in-out'"
-        :style="{
-          transform: `translateY(-${slideIndex * ROW_STEP_PX}px)`,
-          transitionProperty: noTransition ? 'none' : 'transform',
-        }"
+        :style="(
+          noTransition
+            ? { transform: `translateY(-${translateYPx}px)`, transition: 'none' }
+            : { transform: `translateY(-${translateYPx}px)`, transitionProperty: 'transform' }
+        )"
       >
         <div
           v-for="(ad, i) in extendedAds"

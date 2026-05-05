@@ -5,16 +5,18 @@
         <!-- User Info -->
         <div class="px-2 py-3">
             <div class="flex items-center gap-1.5">
-                <!-- Avatar -->
+                <!-- Avatar: profile photo or same placeholder as header -->
                 <div
-                    class="w-[37px] h-[37px] rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-lg">
+                    class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-gray-100"
+                >
                     <img
-                        v-if="userAvatarImage"
-                        :src="userAvatarImage"
-                        :alt="userName"
-                        class="h-full w-full rounded-full object-cover"
+                        :src="userAvatarDisplayUrl"
+                        :alt="userName || 'User'"
+                        class="h-full w-full object-cover"
+                        width="37"
+                        height="37"
+                        @error="onAvatarError"
                     />
-                    <span v-else>{{ userAvatarInitial }}</span>
                 </div>
 
                 <!-- Name + Email -->
@@ -190,14 +192,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useRoute } from '@/composables/useRoute';
+import { asset } from '@/lib/utils';
 
 const { route } = useRoute();
 
 const props = defineProps<{
     isOpen: boolean;
     userName: string;
+    /** Kept for parent compatibility; avatar uses photo + placeholder like WebHeader. */
     userAvatarInitial: string;
     userAvatarImage?: string;
     userEmail: string;
@@ -206,6 +211,18 @@ const props = defineProps<{
 const emit = defineEmits<{
     close: [];
 }>();
+
+const userAvatarPlaceholder = asset('web/images/no_avatar_mobile.png');
+
+const userAvatarDisplayUrl = computed(() => {
+    const url = props.userAvatarImage?.trim();
+    return url || userAvatarPlaceholder;
+});
+
+function onAvatarError(e: Event) {
+    const t = e.target as HTMLImageElement;
+    if (t && t.src !== userAvatarPlaceholder) t.src = userAvatarPlaceholder;
+}
 
 const closeMenu = () => {
     emit('close');

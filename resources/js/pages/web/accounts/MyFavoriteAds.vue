@@ -81,7 +81,7 @@ const props = withDefaults(defineProps<Props>(), {
                     <!-- Mobile View -->
                     <FavoriteAdsListingMobile v-if="isMobile" :ads="ads" :pagination="pagination" />
                     <!-- Desktop/Tablet View -->
-                    <AdListing v-else :ads="ads" :pagination="pagination" />
+                    <AdListing v-else :ads="ads" :pagination="pagination" compact-cards />
                 </div>
             </div>
         </div>

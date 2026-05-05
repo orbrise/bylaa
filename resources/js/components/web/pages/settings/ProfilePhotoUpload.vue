@@ -250,7 +250,7 @@ const uploadProfileImage = async () => {
         <h3 v-if="!isMobile" class="text-normal font-medium text-black-light mb-4">Your profile photo</h3>
         <div class="flex flex-col md:flex-row lg:flex-row items-center lg:ps-5 justify-between md:pb-4">
             <div class="relative">
-                <div class=" h-30 w-30 md:h-50 md:w-50 rounded-full overflow-hidden bg-white border border-gray-normal">
+                <div class=" h-26 w-26 rounded-full overflow-hidden bg-white border border-gray-normal">
                     <img v-if="profilePhotoPreview" :src="profilePhotoPreview" alt="Profile"
                         class="h-full w-full object-cover" />
                     <div v-else class="h-full w-full flex items-center justify-center bg-gray-100">

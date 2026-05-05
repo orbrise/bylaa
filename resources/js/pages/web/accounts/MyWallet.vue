@@ -698,7 +698,7 @@ const formatDate = (date: string): string => {
                             </div>
                             <input v-model="uploadAmount" type="number" step="0.01" min="0.01" required
                                 placeholder="0.00"
-                                class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all" />
+                                class="w-full h-10 pl-16 pr-3 rounded-lg border-2 border-gray-200 bg-gray-50 text-base font-semibold text-black-light placeholder:text-gray-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand-500/10 transition-all" />
                         </div>
                         <p class="mt-1 text-xs text-gray-500">Minimum amount: {{ formatCurrency(0.01, currency) }}</p>
                     </div>
@@ -777,7 +777,7 @@ const formatDate = (date: string): string => {
                             Cancel
                         </button>
                         <button type="submit" :disabled="isSubmitting || !uploadAmount || parseFloat(uploadAmount) <= 0"
-                            class="flex-1 px-4 py-2 text-sm font-semibold text-green-400 border-2 border-green-400 bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all disabled:shadow-none flex items-center justify-center gap-2">
+                            class="flex-1 px-4 py-2 text-sm font-semibold text-light-green border-2 border-green bg-gradient-to-r from-brand-500 to-brand-600 rounded-lg hover:from-brand-600 hover:to-brand-700 disabled:opacity-100 disabled:cursor-not-allowed transition-all disabled:shadow-none flex items-center justify-center gap-2">
                             <svg v-if="isSubmitting" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="#FF7262" stroke-width="4">
                                 </circle>

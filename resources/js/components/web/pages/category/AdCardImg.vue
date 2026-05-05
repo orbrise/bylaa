@@ -11,10 +11,13 @@ interface AdCardImgProps {
     ad: FormattedAd;
     /** First visible listing card: eager + high fetch priority for LCP. */
     priorityLcp?: boolean;
+    /** Shorter card (e.g. favourites page): smaller thumbnail and tighter spacing. */
+    compact?: boolean;
 }
 
 const props = withDefaults(defineProps<AdCardImgProps>(), {
     priorityLcp: false,
+    compact: false,
 });
 const { route } = useRoute();
 const noImageUrl = asset('assets/images/no-image-available.jpg');
@@ -61,7 +64,10 @@ const locationCityDisplay = computed(() => {
     >
         <!-- Image: fixed height on all breakpoints so every card thumbnail matches (object-cover fills the box) -->
         <div
-            class="relative w-full sm:w-3/10 shrink-0 h-[17rem] bg-gray-200 overflow-hidden"
+            :class="[
+                'relative  sm:w-3/10 shrink-0 bg-gray-200 overflow-hidden',
+                compact ? 'h-[13rem] sm:h-[12rem] ' : 'h-[17rem]',
+            ]"
         >
             <img
                 :src="thumbImage"
@@ -77,11 +83,14 @@ const locationCityDisplay = computed(() => {
 
         <!-- Text: stretches to image height on sm+ so absolute star sits at true bottom-right -->
         <div
-            class="relative flex w-full min-w-0  flex-col bgc-grey-light px-4 py-4  sm:w-7/10   "
+            :class="[
+                'relative flex w-full min-w-0 flex-col bgc-grey-light sm:w-7/10',
+                compact ? 'px-3 py-3' : 'px-4 py-4',
+            ]"
         >
             <!-- Title and Location -->
             <div>
-                <div class="flex items-center justify-between gap-2 my-4  ">
+                <div :class="['flex items-center justify-between gap-2', compact ? 'my-2' : 'my-4']">
                     <h3 class="text-small md:text-normal xxl:text-2xlarge uppercase  font-medium text-black-light line-clamp-1  md:w-xs xl:w-lg">
                         {{ ad.title }}
                     </h3>
@@ -127,16 +136,20 @@ const locationCityDisplay = computed(() => {
 
                 <!-- Price - Large Blue Bold -->
                 <div v-if="ad.price" class="">
-                    <div class="text-large md:text-large xxl:text-xxlarge font-semibold text-blue my-3">
+                    <div :class="['font-semibold text-blue', compact ? 'text-large my-1.5' : 'text-large md:text-large xxl:text-xxlarge my-3']">
                         {{ ad.price }}
                     </div>
                 </div>
             </div>
 
             <!-- Description -->
-            <div class="mb-4">
+            <div :class="compact ? 'mb-2' : 'mb-4'">
                 <p
-                    class="text-xsmall md:text-small lg:text-nsmall xxl:text-normal text-black-light leading-relaxed break-words overflow-hidden line-clamp-2">
+                    :class="[
+                        'text-xsmall md:text-small lg:text-nsmall xxl:text-normal text-black-light leading-relaxed break-words overflow-hidden',
+                        compact ? 'line-clamp-2 md:w-md lg:w-xs xl:w-xl ' : 'line-clamp-2',
+                    ]"
+                >
                     {{ ad.description }}
                 </p>
             </div>
@@ -154,7 +167,12 @@ const locationCityDisplay = computed(() => {
                 </span>
             </div> -->
 
-            <div class="pointer-events-none absolute bottom-3 right-3 z-10 sm:bottom-4 sm:right-4">
+            <div
+                :class="[
+                    'pointer-events-none absolute z-10',
+                    compact ? 'bottom-2 right-2 sm:bottom-3 sm:right-3' : 'bottom-3 right-3 sm:bottom-4 sm:right-4',
+                ]"
+            >
                 <div class="pointer-events-auto" @click.stop>
                     <WishlistStarButton :ad-id="ad.id" :is-wishlisted="ad.is_wishlisted || false" size="md" />
                 </div>

@@ -794,8 +794,8 @@ loadConversations();
                 <div class="pb-3 mb-3 md:mb-4 flex-shrink-0">
                     <div class="relative">
                         <input v-model="searchQuery" type="text" placeholder="Search messages"
-                            class="w-full pl-10 pr-4 py-2 bg-gray-50 border md:border-none border-gray-normal rounded-sm text-xsmall xxl:text-nsmall placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-200 box-border" />
-                        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            class="w-full pl-9 pr-4 py-2 bg-gray-50 border md:border-none border-gray-normal rounded-sm text-xsmall xxl:text-nsmall placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-200 box-border" />
+                        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M21.6628 19.7917L16.6755 14.8044C17.8763 13.206 18.5245 11.2603 18.5222 9.26112C18.5222 4.15457 14.3677 0 9.26112 0C4.15457 0 0 4.15457 0 9.26112C0 14.3677 4.15457 18.5222 9.26112 18.5222C11.2603 18.5245 13.206 17.8763 14.8044 16.6755L19.7917 21.6628C20.0442 21.8885 20.3734 22.009 20.7119 21.9995C21.0504 21.99 21.3724 21.8513 21.6119 21.6119C21.8513 21.3724 21.99 21.0504 21.9995 20.7119C22.009 20.3734 21.8885 20.0442 21.6628 19.7917ZM2.64603 9.26112C2.64603 7.95278 3.034 6.67382 3.76088 5.58598C4.48775 4.49813 5.52089 3.65026 6.72964 3.14958C7.93838 2.6489 9.26846 2.5179 10.5517 2.77314C11.8349 3.02839 13.0136 3.65841 13.9387 4.58355C14.8638 5.50868 15.4939 6.68738 15.7491 7.97058C16.0043 9.25378 15.8733 10.5839 15.3727 11.7926C14.872 13.0014 14.0241 14.0345 12.9363 14.7614C11.8484 15.4882 10.5695 15.8762 9.26112 15.8762C7.50734 15.8741 5.82599 15.1765 4.58587 13.9364C3.34576 12.6963 2.64814 11.0149 2.64603 9.26112Z" fill="#BFC8D0" />
                         </svg>
                     </div>

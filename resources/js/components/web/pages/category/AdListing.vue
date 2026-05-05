@@ -30,6 +30,8 @@ interface Props {
     isMobile?: boolean;
     /** When true, append pages via /listing/page JSON + intersection observer (AdsList / LocationAdsList). */
     infiniteScroll?: boolean;
+    /** When true, desktop "with-image" cards use a shorter layout (e.g. favourites). */
+    compactCards?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -39,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
     showPostAdCta: true,
     isMobile: undefined,
     infiniteScroll: false,
+    compactCards: false,
 });
 
 // Use parent's isMobile when provided; otherwise detect from viewport (768px breakpoint)
@@ -466,6 +469,7 @@ watch(
                         :key="ad.id"
                         :ad="ad"
                         :priority-lcp="idx === 0"
+                        :compact="compactCards"
                     />
                 </template>
 

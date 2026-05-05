@@ -229,7 +229,7 @@ watch(
                             <!-- Feature Name + Icon -->
                             <td class="py-3 px-2 lg:px-3  w-5/12 align-middle">
                                 <div class="flex items-center gap-2">
-                                    <div v-if="feature.fav_ico" class="w-4 h-6 shrink-0 text-black-light"
+                                    <div v-if="feature.fav_ico" class="w-4 h-6 shrink-0 !text-black-light"
                                         v-html="feature.fav_ico"></div>
                                     <span class="text-black-light text-xsmall md:text-normal ">{{
                                         feature.name }}</span>
