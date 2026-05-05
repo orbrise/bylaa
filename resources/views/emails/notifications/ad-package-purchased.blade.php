@@ -72,7 +72,7 @@
                     <tr>
                         <td align="center" style="padding:0 32px 8px 32px; margin:0; vertical-align:top;">
                             <h1 style="margin:0; padding:0; font-family:'Inter', Arial, Helvetica, sans-serif; font-size:24px; font-weight:700; line-height:1.25; text-align:center;  letter-spacing:-0.02em;">
-                                <span style="color:#3F3F3F;">PACKAGE PURCHASED </span><span style="color:#FF7262;">SUCCESSFULLY!</span>
+                                <span style="color:#3F3F3F;">PACKAGE PURCHASED </span><span style="color:#0BC47D;">SUCCESSFULLY!</span>
                             </h1>
                         </td>
                     </tr>
