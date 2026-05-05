@@ -193,6 +193,14 @@ class HandleInertiaRequests extends Middleware
             'unreadNotificationCount' => $unreadNotificationCount,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'routes' => $this->getRoutes($request),
+            'webCountrySlug' => fn () => str_starts_with($request->path(), 'admin')
+                ? null
+                : $request->attributes->get('web_country_slug'),
+            'webMarket' => fn () => str_starts_with($request->path(), 'admin')
+                ? null
+                : ($request->attributes->get('web_market') ?? 'root'),
+            'defaultSiteEnabled' => fn () => (bool) config('web.default_site_enabled', true),
+            'defaultCountrySlug' => fn () => (string) config('web.default_country_slug', 'pk'),
             'defaultCurrency' => SettingsHelper::getDefaultCurrency(),
             'profileCompletion' => $profileCompletion,
             'headerCategories' => $headerCategories,
@@ -231,18 +239,13 @@ class HandleInertiaRequests extends Middleware
             foreach ($routeCollection as $route) {
                 $name = $route->getName();
 
-                // Only include routes that have names
                 if ($name) {
-                    // Get the URI template (with placeholders like {slug}, {id}, etc.)
                     $uri = $route->uri();
 
-                    // Ensure URI starts with / if it doesn't already
                     if (! str_starts_with($uri, '/')) {
                         $uri = '/'.$uri;
                     }
 
-                    // Store route name => URI mapping
-                    // If duplicate names exist, the last one will override (shouldn't happen with proper naming)
                     $routes[$name] = $uri;
                 }
             }
@@ -269,10 +272,61 @@ class HandleInertiaRequests extends Middleware
             return $routes;
         }
 
-        return array_filter(
+        $routes = array_filter(
             $routes,
             static fn (string $uri, string $name): bool => ! str_starts_with($name, 'admin.'),
             ARRAY_FILTER_USE_BOTH
         );
+
+        $defaultSiteOn = config('web.default_site_enabled', true);
+        $isCountry = $request->attributes->get('web_market') === 'country';
+        $slug = $request->attributes->get('web_country_slug');
+
+        if ($isCountry && is_string($slug) && $slug !== '') {
+            return $this->stripCountryRouteNamesForFrontend($routes, $slug);
+        }
+
+        if (! $defaultSiteOn) {
+            return $this->stripCountryRouteNamesForFrontend(
+                $routes,
+                (string) config('web.default_country_slug', 'pk')
+            );
+        }
+
+        return array_filter(
+            $routes,
+            static fn (string $uri, string $name): bool => ! str_starts_with($name, 'country.'),
+            ARRAY_FILTER_USE_BOTH
+        );
+    }
+
+    /**
+     * Expose country-prefixed routes under short names for useRoute() (e.g. country.home → home).
+     *
+     * @param  array<string, string>  $routes
+     * @return array<string, string>
+     */
+    protected function stripCountryRouteNamesForFrontend(array $routes, string $slug): array
+    {
+        $out = [];
+
+        foreach ($routes as $name => $uri) {
+            if (! str_starts_with($name, 'country.')) {
+                continue;
+            }
+
+            $short = substr($name, strlen('country.'));
+            $path = str_replace('{country_slug}', $slug, $uri);
+
+            if (! str_starts_with($path, '/')) {
+                $path = '/'.$path;
+            }
+
+            $out[$short] = $path;
+        }
+
+        ksort($out);
+
+        return $out;
     }
 }

@@ -24,8 +24,9 @@ class BlogController extends Controller
         ]);
     }
 
-    public function show(string $slug): Response
+    public function show(Request $request): Response
     {
+        $slug = (string) $request->route('slug');
         $post = $this->blogService->findPublishedBySlug($slug);
 
         return Inertia::render('web/blog/BlogDetails', [

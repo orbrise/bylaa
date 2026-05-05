@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
 import RegisterForm from '@/components/web/general/RegisterForm.vue';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 const handleClose = () => {
-    router.visit('/', { preserveState: false });
+    router.visit(route('home'), { preserveState: false });
 };
 
 const handleSwitchToLogin = () => {
-    router.visit('/login');
+    router.visit(route('login'));
 };
 </script>
 

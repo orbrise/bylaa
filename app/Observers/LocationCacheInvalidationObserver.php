@@ -2,7 +2,9 @@
 
 namespace App\Observers;
 
+use App\Models\Country;
 use App\Services\CacheService;
+use App\Support\WebCountry;
 
 /**
  * Bumps public location cache version when hierarchy rows change.
@@ -11,6 +13,10 @@ class LocationCacheInvalidationObserver
 {
     public function saved(object $model): void
     {
+        if ($model instanceof Country) {
+            WebCountry::flushRoutePatternCache();
+        }
+
         if (! method_exists($model, 'wasRecentlyCreated')) {
             return;
         }
@@ -32,6 +38,10 @@ class LocationCacheInvalidationObserver
 
     public function deleted(object $model): void
     {
+        if ($model instanceof Country) {
+            WebCountry::flushRoutePatternCache();
+        }
+
         app(CacheService::class)->forgetLocationCaches();
     }
 }

@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 </script>
 
 <template>
     <div class=" border border-gray-200 rounded-lg p-4 space-y-3">
         <!-- Post a free ad Button -->
-        <Link href="/post"
+        <Link :href="route('post')"
             class=" border  border-gray-lighter  flex items-center justify-between px-4 py-2 rounded-md transition-all hover:shadow-md group">
             <div class="flex items-center  mx-auto ">
                 <div class="w-8 h-8  flex items-center justify-center">

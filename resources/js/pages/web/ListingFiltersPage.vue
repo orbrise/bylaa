@@ -45,14 +45,20 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { route } = useRoute();
 
+function listingBasePath(catSlug: string, locSlug: string): string {
+    if (catSlug && locSlug) {
+        return route('listing.category-location', { categorySlug: catSlug, locationSlug: locSlug });
+    }
+    if (catSlug || locSlug) {
+        return route('listing', { slug: catSlug || locSlug });
+    }
+    return route('categoryListing');
+}
+
 function buildListingUrl(filters: Record<string, unknown>): string {
     const catSlug = props.categorySlugForUrl ?? '';
     const locSlug = props.locationSlugForUrl ?? '';
-    const path = catSlug && locSlug
-        ? `/${catSlug}/${locSlug}`
-        : (catSlug || locSlug)
-            ? `/${catSlug || locSlug}`
-            : '/ads';
+    const path = listingBasePath(catSlug, locSlug);
     const params = new URLSearchParams();
     if (filters.price_min !== undefined && filters.price_min !== '' && filters.price_min !== null) {
         params.set('price_min', String(filters.price_min));

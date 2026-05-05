@@ -366,7 +366,7 @@ const getThumbImage = (ad: FormattedAd): string => {
             <div class="flex-1 flex flex-col  min-h-0 rounded-sm ps-2 md:ps-3 pe-2 md:py-2 min-w-0">
                 <div class="flex justify-between  items-center xl:items-start mt-2 xl:mt-0 md:mb-3">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <Link :href="`/ad/${ad.slug || ad.id}`"
+                        <Link :href="getRoute('ad.details', { slug: ad.slug || String(ad.id) })"
                             class="text-nlarge xxl:text-large font-medium text-black-light  xl:mt-6   uppercase line-clamp-1">
                             {{ ad.title }}
                         </Link>

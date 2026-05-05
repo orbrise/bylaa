@@ -21,6 +21,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        Fortify::ignoreRoutes();
+
         // Bind custom login response to handle AJAX requests
         $this->app->singleton(
             \Laravel\Fortify\Contracts\LoginResponse::class,

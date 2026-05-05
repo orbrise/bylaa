@@ -39,7 +39,8 @@ return [
         'place_api_key' => env('GOOGLE_PLACE_API_KEY'),
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL') . '/auth/google/callback'),
+        // When using country URLs, set GOOGLE_REDIRECT_URI to match the callback path (e.g. /pk/auth/google/callback) and register the same URI in Google Cloud.
+        'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL').'/auth/google/callback'),
     ],
 
     /*

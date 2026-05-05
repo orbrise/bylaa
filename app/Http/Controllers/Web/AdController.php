@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Http\Controllers\Controller;
 use App\Helpers\MediaSettingsHelper;
+use App\Http\Controllers\Controller;
 use App\Models\Ad;
 use App\Models\AdContactMessage;
 use App\Models\CarCompany;
 use App\Models\CarModel;
 use App\Models\Category;
-use App\Models\CustomField;
 use App\Services\AdService;
 use App\Services\ImageUploadService;
 use App\Services\SubscriptionLimitService;
@@ -21,7 +20,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
-use Inertia\Response;
 
 class AdController extends Controller
 {
@@ -31,6 +29,7 @@ class AdController extends Controller
         protected ImageUploadService $imageUploadService,
         protected UserNotificationService $userNotificationService
     ) {}
+
     /**
      * Initialize ad creation session.
      */
@@ -74,7 +73,7 @@ class AdController extends Controller
         ]);
 
         // Ensure user_id matches
-        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+        if (! isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
             $draft = [
                 'user_id' => Auth::id(),
                 'step' => 1,
@@ -126,6 +125,7 @@ class AdController extends Controller
     public function discard(Request $request)
     {
         $request->session()->forget('ad_draft');
+
         return response()->json(['success' => true, 'message' => 'Ad draft discarded successfully']);
     }
 
@@ -144,10 +144,10 @@ class AdController extends Controller
             },
             'parent.parent.customFields' => function ($query) {
                 $query->where('is_active', true)->orderBy('sort_order');
-            }
+            },
         ])->find($categoryId);
 
-        if (!$category) {
+        if (! $category) {
             return ['customFields' => [], 'carCompanies' => []];
         }
 
@@ -169,7 +169,7 @@ class AdController extends Controller
                 ];
             });
             $allCustomFields = $allCustomFields->merge($mainCategoryCustomFields);
-        } elseif (!$category->parent) {
+        } elseif (! $category->parent) {
             if ($category->customFields) {
                 $mainCategoryCustomFields = $category->customFields->map(function ($customField) {
                     return [
@@ -244,20 +244,22 @@ class AdController extends Controller
                 if ($slug === 'model' || $slug === 'car_model') {
                     return array_merge($field, ['slug' => 'model', 'type' => 'car_model', 'options' => []]);
                 }
+
                 return $field;
             });
-            if (!$hasMake) {
+            if (! $hasMake) {
                 $uniqueCustomFields = $uniqueCustomFields->prepend([
                     'id' => 'car_make', 'name' => 'Make', 'slug' => 'make', 'type' => 'car_make',
                     'options' => $carCompaniesArray, 'is_required' => true, 'help_text' => 'Vehicle manufacturer (e.g., Toyota, Honda)', 'category_level' => 'main',
                 ]);
             }
-            if (!$hasModel) {
+            if (! $hasModel) {
                 $uniqueCustomFields = $uniqueCustomFields->push([
                     'id' => 'car_model', 'name' => 'Model', 'slug' => 'model', 'type' => 'car_model',
                     'options' => [], 'is_required' => false, 'help_text' => 'Like: Civic, Corolla, Swift etc.', 'category_level' => 'main',
                 ]);
             }
+
             return [
                 'customFields' => $uniqueCustomFields->values()->all(),
                 'carCompanies' => $carCompaniesArray,
@@ -275,11 +277,12 @@ class AdController extends Controller
     {
         $categoryId = $request->input('category_id');
 
-        if (!$categoryId) {
+        if (! $categoryId) {
             return response()->json(['customFields' => []]);
         }
 
         $data = $this->getCategoryCustomFieldsForListing((int) $categoryId);
+
         return response()->json($data);
     }
 
@@ -292,6 +295,7 @@ class AdController extends Controller
         while ($current->parent_id) {
             $current = $current->parent;
         }
+
         return $current;
     }
 
@@ -305,6 +309,7 @@ class AdController extends Controller
             ->where('status', true)
             ->orderBy('name')
             ->get(['id', 'name']);
+
         return response()->json(['carModels' => $models->map(fn ($m) => ['id' => $m->id, 'name' => $m->name])->values()->all()]);
     }
 
@@ -317,7 +322,7 @@ class AdController extends Controller
             'images.*' => [
                 'file',
                 'mimes:'.MediaSettingsHelper::getAllowedMimesRule('ads'),
-                'max:' . MediaSettingsHelper::getMaxSizeKb('ads'),
+                'max:'.MediaSettingsHelper::getMaxSizeKb('ads'),
             ],
         ]);
 
@@ -329,7 +334,7 @@ class AdController extends Controller
         ]);
 
         // Ensure user_id matches
-        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+        if (! isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
             $draft = [
                 'user_id' => Auth::id(),
                 'step' => 1,
@@ -344,11 +349,12 @@ class AdController extends Controller
         if ($addingCount > 0 && ! $this->subscriptionLimitService->canAddImages($user, $currentCount, $addingCount)) {
             $limits = $this->subscriptionLimitService->getAdLimits($user);
             $maxImages = $limits['images_per_ad'] ?? 5;
+
             return response()->json([
                 'success' => false,
                 'message' => "Your plan allows up to {$maxImages} image(s) per ad. Upgrade to Premium for more images per ad.",
                 'limit_exceeded' => true,
-                'upgrade_url' => route('my-account.upgrade'),
+                'upgrade_url' => web_route('my-account.upgrade'),
             ], 403);
         }
 
@@ -401,7 +407,7 @@ class AdController extends Controller
         ]);
 
         // Ensure user_id matches
-        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+        if (! isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
             $draft = [
                 'user_id' => Auth::id(),
                 'step' => 1,
@@ -449,7 +455,7 @@ class AdController extends Controller
         ]);
 
         // Ensure user_id matches
-        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+        if (! isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -473,11 +479,12 @@ class AdController extends Controller
         if (! $this->subscriptionLimitService->canCreateAd($user)) {
             $limits = $this->subscriptionLimitService->getAdLimits($user);
             $maxPosts = $limits['posts_per_account'] ?? 1;
+
             return response()->json([
                 'success' => false,
                 'message' => "Your plan allows up to {$maxPosts} ad(s). Upgrade to Premium for unlimited ads.",
                 'limit_exceeded' => true,
-                'upgrade_url' => route('my-account.upgrade'),
+                'upgrade_url' => web_route('my-account.upgrade'),
             ], 403);
         }
 
@@ -488,7 +495,7 @@ class AdController extends Controller
         ]);
 
         // Ensure user_id matches
-        if (!isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
+        if (! isset($draft['user_id']) || $draft['user_id'] !== Auth::id()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Session expired. Please start over.',
@@ -555,7 +562,7 @@ class AdController extends Controller
 
             // Save category-specific custom fields
             $customFields = $request->input('customFields', $request->input('attributes', $data['customFields'] ?? $data['attributes'] ?? []));
-            if (!empty($customFields)) {
+            if (! empty($customFields)) {
                 // Load category relationship to access parent category
                 $ad->load('category');
 
@@ -565,7 +572,8 @@ class AdController extends Controller
                             $ad->setAttributeValue($slug, $value);
                         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
                             // Log the error but continue with other custom fields
-                            logger()->warning("Custom field '{$slug}' not found for ad {$ad->id}: " . $e->getMessage());
+                            logger()->warning("Custom field '{$slug}' not found for ad {$ad->id}: ".$e->getMessage());
+
                             // Skip this custom field instead of failing the entire ad creation
                             continue;
                         }
@@ -575,12 +583,12 @@ class AdController extends Controller
 
             // Move and save images
             $images = $data['images'] ?? [];
-            if (!empty($images)) {
+            if (! empty($images)) {
                 foreach ($images as $index => $imageData) {
                     if (isset($imageData['path'])) {
                         // Move from draft to permanent location
                         $oldPath = $imageData['path'];
-                        $newPath = 'ads/' . $ad->id . '/' . basename($oldPath);
+                        $newPath = 'ads/'.$ad->id.'/'.basename($oldPath);
 
                         if (Storage::disk('public')->exists($oldPath)) {
                             Storage::disk('public')->move($oldPath, $newPath);
@@ -621,10 +629,11 @@ class AdController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            logger( 'error', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+            logger('error', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create ad: ' . $e->getMessage(),
+                'message' => 'Failed to create ad: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -687,6 +696,7 @@ class AdController extends Controller
                 $resolvedRelativePath = $this->publicDiskAbsoluteToRelativePath($processedAbsolutePath);
                 if ($resolvedRelativePath !== null && $disk->exists($resolvedRelativePath)) {
                     $variants[$role.'_image_path'] = $resolvedRelativePath;
+
                     continue;
                 }
 
@@ -730,6 +740,7 @@ class AdController extends Controller
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Unauthorized']);
             }
+
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
         if ($ad->status === 'inactive') {
@@ -743,8 +754,10 @@ class AdController extends Controller
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Update failed']);
             }
+
             return response()->json(['success' => false, 'message' => 'Update failed'], 500);
         }
+
         return redirect()->back()->with('success', 'Ad deactivated');
     }
 
@@ -770,10 +783,12 @@ class AdController extends Controller
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Unauthorized']);
             }
+
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
         if ($ad->status === 'active') {
             Log::info('AdController@activate skipped, already active', ['ad_id' => $ad->id]);
+
             return redirect()->back()->with('success', 'Ad is already active');
         }
         $user = Auth::user();
@@ -789,6 +804,7 @@ class AdController extends Controller
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => $message]);
             }
+
             return response()->json(['success' => false, 'message' => $message], 403);
         }
         $updated = DB::table('ads')
@@ -805,6 +821,7 @@ class AdController extends Controller
             if ($request->header('X-Inertia')) {
                 return redirect()->back()->withErrors(['message' => 'Update failed']);
             }
+
             return response()->json(['success' => false, 'message' => 'Update failed'], 500);
         }
         if ($user instanceof \App\Models\User) {
@@ -821,6 +838,7 @@ class AdController extends Controller
                 'user_id' => $user->id,
             ]);
         }
+
         return redirect()->back()->with('success', 'Ad activated');
     }
 
@@ -837,7 +855,7 @@ class AdController extends Controller
         $user = Auth::user();
         $seller = $ad->user;
 
-        if (!$seller || (int) $seller->id === (int) ($user?->id)) {
+        if (! $seller || (int) $seller->id === (int) ($user?->id)) {
             return response()->json(['success' => false, 'message' => 'Invalid request'], 400);
         }
 
@@ -863,20 +881,21 @@ class AdController extends Controller
             try {
                 Mail::send([], [], function ($m) use ($seller, $senderName, $senderEmail, $ad, $request) {
                     $m->to($seller->email)
-                        ->subject('New message about your ad: ' . ($ad->title ?? 'Ad'))
+                        ->subject('New message about your ad: '.($ad->title ?? 'Ad'))
                         ->html(
-                            '<p><strong>' . e($senderName) . '</strong> (' . e($senderEmail) . ') sent you a message:</p>'
-                            . '<p>' . nl2br(e($request->message)) . '</p>'
-                            . '<p><small>Reply to: ' . e($senderEmail) . '</small></p>'
+                            '<p><strong>'.e($senderName).'</strong> ('.e($senderEmail).') sent you a message:</p>'
+                            .'<p>'.nl2br(e($request->message)).'</p>'
+                            .'<p><small>Reply to: '.e($senderEmail).'</small></p>'
                         );
                 });
             } catch (\Throwable $e) {
-                Log::warning('Ad contact email failed: ' . $e->getMessage());
+                Log::warning('Ad contact email failed: '.$e->getMessage());
             }
 
             return response()->json(['success' => true, 'message' => 'Message sent to seller']);
         } catch (\Throwable $e) {
-            Log::warning('Ad contact message failed: ' . $e->getMessage());
+            Log::warning('Ad contact message failed: '.$e->getMessage());
+
             return response()->json(['success' => false, 'message' => 'Failed to send message'], 500);
         }
     }

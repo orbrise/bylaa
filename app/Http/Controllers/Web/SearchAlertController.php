@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\SearchAlert;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Response;
 
 class SearchAlertController extends Controller
@@ -20,7 +19,7 @@ class SearchAlertController extends Controller
     {
         $user = $request->user();
         if (! $user) {
-            return redirect()->route('login')
+            return redirect()->to(web_route('login'))
                 ->with('error', 'Please log in to save search alerts.');
         }
         $user->load('activeSubscription');

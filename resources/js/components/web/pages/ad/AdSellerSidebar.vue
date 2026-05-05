@@ -280,7 +280,7 @@ const bottomSectionClass = computed(() => {
 
                 <!-- Username + Follow -->
                 <div class="flex items-center justify-between  pt-2 pb-4 ">
-                    <Link :href="seller?.id ? `/seller/${seller.id}` : '#'"
+                    <Link :href="seller?.id ? route('seller.profile', { id: seller.id }) : '#'"
                         class=" text-normal xxl:text-large text-blue ml-2 hover:underline">
                         {{ seller?.name || 'Unknown User' }}
                     </Link>
@@ -438,7 +438,7 @@ const bottomSectionClass = computed(() => {
 
                 <!-- Username + Follow -->
                 <div class="flex items-center justify-between  pt-2 pb-4">
-                    <Link v-if="seller?.id" :href="`/seller/${seller.id}`"
+                    <Link v-if="seller?.id" :href="route('seller.profile', { id: seller.id })"
                         class="text-normal xxl:text-large ml-3 text-blue hover:underline">
                         {{ seller?.name || 'Unknown User' }}
                     </Link>

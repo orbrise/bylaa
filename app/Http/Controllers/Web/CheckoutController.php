@@ -14,7 +14,7 @@ use Inertia\Response;
 class CheckoutController extends Controller
 {
     /**
-     * @return array<string, mixed>|null  Only associative arrays (JSON objects); reject list shapes that break Vue spread merge.
+     * @return array<string, mixed>|null Only associative arrays (JSON objects); reject list shapes that break Vue spread merge.
      */
     private static function draftAssocArrayOrNull(mixed $value): ?array
     {
@@ -167,8 +167,9 @@ class CheckoutController extends Controller
                 'pageContent' => $pageContent,
             ]);
         } catch (\Throwable $e) {
-            Log::error('Checkout cart failed: ' . $e->getMessage());
-            return redirect()->route('home')->withErrors(['cart' => 'Failed to load cart.']);
+            Log::error('Checkout cart failed: '.$e->getMessage());
+
+            return redirect()->to(web_route('home'))->withErrors(['cart' => 'Failed to load cart.']);
         }
     }
 
@@ -182,11 +183,12 @@ class CheckoutController extends Controller
             $user = Auth::user();
             $removed = $this->checkoutService->removeCartItem($user->id, (int) $request->cart_id);
             if ($removed) {
-                return redirect()->route('cart')->with('success', 'Item removed from cart.');
+                return redirect()->to(web_route('cart'))->with('success', 'Item removed from cart.');
             }
         } catch (\Throwable $e) {
-            Log::warning('Remove cart item failed: ' . $e->getMessage());
+            Log::warning('Remove cart item failed: '.$e->getMessage());
         }
+
         return back()->withErrors(['cart' => 'Could not remove item.']);
     }
 
@@ -209,11 +211,12 @@ class CheckoutController extends Controller
                 $request->filled('option_id') ? (int) $request->option_id : null
             );
             if ($removed) {
-                return redirect()->route('cart')->with('success', 'Package removed from cart.');
+                return redirect()->to(web_route('cart'))->with('success', 'Package removed from cart.');
             }
         } catch (\Throwable $e) {
-            Log::warning('Remove package from cart failed: ' . $e->getMessage());
+            Log::warning('Remove package from cart failed: '.$e->getMessage());
         }
+
         return back()->withErrors(['cart' => 'Could not remove package.']);
     }
 
@@ -226,9 +229,11 @@ class CheckoutController extends Controller
             $user = Auth::user();
             $this->checkoutService->emptyCart($user->id);
             session()->forget('checkout_draft');
-            return redirect()->route('cart')->with('success', 'Cart emptied.');
+
+            return redirect()->to(web_route('cart'))->with('success', 'Cart emptied.');
         } catch (\Throwable $e) {
-            Log::warning('Empty cart failed: ' . $e->getMessage());
+            Log::warning('Empty cart failed: '.$e->getMessage());
+
             return back()->withErrors(['cart' => 'Could not empty cart.']);
         }
     }
@@ -251,11 +256,13 @@ class CheckoutController extends Controller
                 (float) $validated['price'],
                 $validated['currency'] ?? null
             );
-            return redirect()->route('cart')->with('success', 'Subscription added to cart.');
+
+            return redirect()->to(web_route('cart'))->with('success', 'Subscription added to cart.');
         } catch (\InvalidArgumentException $e) {
             return back()->withErrors(['cart' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            Log::warning('Add subscription to cart failed: ' . $e->getMessage());
+            Log::warning('Add subscription to cart failed: '.$e->getMessage());
+
             return back()->withErrors(['cart' => 'Could not add subscription.']);
         }
     }
@@ -285,11 +292,13 @@ class CheckoutController extends Controller
                 $result['totalPrice'],
                 $result['currency']
             );
-            return redirect()->route('cart')->with('success', 'Packages added to cart.');
+
+            return redirect()->to(web_route('cart'))->with('success', 'Packages added to cart.');
         } catch (\InvalidArgumentException $e) {
             return back()->withErrors(['packages' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            Log::warning('Add ad package selection failed: ' . $e->getMessage());
+            Log::warning('Add ad package selection failed: '.$e->getMessage());
+
             return back()->withErrors(['packages' => 'Could not add packages.']);
         }
     }
@@ -347,8 +356,9 @@ class CheckoutController extends Controller
 
             return Inertia::render('web/Checkout', $data);
         } catch (\Throwable $e) {
-            Log::error('Checkout page failed: ' . $e->getMessage());
-            return redirect()->route('cart')->withErrors(['checkout' => 'Failed to load checkout.']);
+            Log::error('Checkout page failed: '.$e->getMessage());
+
+            return redirect()->to(web_route('cart'))->withErrors(['checkout' => 'Failed to load checkout.']);
         }
     }
 
@@ -442,11 +452,13 @@ class CheckoutController extends Controller
         $user = Auth::user();
         try {
             $address = $this->checkoutService->createAddress($user->id, $validated);
+
             return response()->json(['address' => $address]);
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
-            Log::error('Save address failed: ' . $e->getMessage());
+            Log::error('Save address failed: '.$e->getMessage());
+
             return response()->json(['message' => 'Failed to save address.'], 500);
         }
     }
@@ -470,14 +482,15 @@ class CheckoutController extends Controller
         try {
             $summary = $this->checkoutService->placeOrderWithWallet($user->id, $contactInfo, $userAddressId);
         } catch (\InvalidArgumentException $e) {
-            return redirect()->route('checkout', ['step' => 3])->withErrors(['payment' => $e->getMessage()]);
+            return redirect()->to(web_route('checkout', ['step' => 3]))->withErrors(['payment' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            Log::error('Place order failed: ' . $e->getMessage());
-            return redirect()->route('checkout', ['step' => 3])->withErrors(['payment' => 'Failed to place order.']);
+            Log::error('Place order failed: '.$e->getMessage());
+
+            return redirect()->to(web_route('checkout', ['step' => 3]))->withErrors(['payment' => 'Failed to place order.']);
         }
         $request->session()->forget('checkout_draft');
 
-        return redirect()->route('checkout', ['step' => 4])->with('completedOrder', $summary);
+        return redirect()->to(web_route('checkout', ['step' => 4]))->with('completedOrder', $summary);
     }
 
     /**
@@ -491,11 +504,12 @@ class CheckoutController extends Controller
             $summary = $this->checkoutService->confirmOrderPaymentForUser($user->id, (int) $validated['order_id']);
             $request->session()->forget('checkout_draft');
 
-            return redirect()->route('checkout', ['step' => 4])->with('completedOrder', $summary);
+            return redirect()->to(web_route('checkout', ['step' => 4]))->with('completedOrder', $summary);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return back()->withErrors(['order' => 'Order not found.']);
         } catch (\Throwable $e) {
-            Log::warning('Confirm order payment failed: ' . $e->getMessage());
+            Log::warning('Confirm order payment failed: '.$e->getMessage());
+
             return back()->withErrors(['order' => 'Could not confirm payment.']);
         }
     }

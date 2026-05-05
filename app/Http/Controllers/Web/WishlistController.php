@@ -38,13 +38,13 @@ class WishlistController extends Controller
     public function getStatus(Request $request)
     {
         $adIds = $request->input('ad_ids', []);
-        
-        if (empty($adIds) || !Auth::check()) {
+
+        if (empty($adIds) || ! Auth::check()) {
             return response()->json(['wishlisted' => []]);
         }
 
         $wishlistedIds = $this->wishlistService->getWishlistedAdIds();
-        
+
         $result = [];
         foreach ($adIds as $adId) {
             $result[$adId] = in_array($adId, $wishlistedIds);
@@ -58,7 +58,7 @@ class WishlistController extends Controller
      */
     public function index()
     {
-        return redirect()->route('my-account.favorites');
+        return redirect()->to(web_route('my-account.favorites'));
     }
 
     /**
@@ -67,13 +67,14 @@ class WishlistController extends Controller
     public function favorites(): Response
     {
         $user = Auth::user();
-        
+
         $ads = $this->wishlistService->getWishlistedAds($user->id);
 
         // Add wishlist status to each ad
         $formattedAds = $this->adService->formatAds($ads);
         $formattedAds = array_map(function ($ad) {
             $ad['is_wishlisted'] = true; // All ads on this page are wishlisted
+
             return $ad;
         }, $formattedAds);
 

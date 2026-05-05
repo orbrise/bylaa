@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import ResponsiveAdCard from '@/components/web/pages/account/ResponsiveAdCard.vue';
 import type { FormattedAd } from '@/types';
+import { useRoute } from '@/composables/useRoute';
 
 interface SimplePackage {
     id: number;
@@ -27,8 +28,12 @@ const props = withDefaults(defineProps<Props>(), {
     title: 'Featured Ads',
     subtitle: 'Handpicked Listings For You',
     showSeeAll: true,
-    seeAllLink: '/ads',
+    seeAllLink: '',
 });
+
+const { route } = useRoute();
+
+const resolvedSeeAllLink = computed(() => props.seeAllLink || route('my-account.my-ads'));
 
 const ADS_PER_PAGE = 5;
 const visibleCount = ref(ADS_PER_PAGE);
@@ -76,7 +81,7 @@ function loadMore() {
                     <p class="text-xsmall text-gray-500">{{ subtitle }}</p>
                 </div>
             </div>
-            <Link v-if="showSeeAll" href="/my-ads" class="text-small text-blue transition-colors">
+            <Link v-if="showSeeAll" :href="resolvedSeeAllLink" class="text-small text-blue transition-colors">
                 See all
             </Link>
         </div>

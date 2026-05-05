@@ -77,7 +77,7 @@ class MagicLinkController extends Controller
         Auth::login($user, false);
         $request->session()->regenerate();
 
-        return redirect()->intended((string) config('fortify.home', '/'));
+        return redirect()->intended(web_route('home'));
     }
 
     private function createTokenAndSendEmail(User $user): void

@@ -231,7 +231,7 @@ const handleGoogleLogin = () => {
         <!-- Links -->
         <div class=" pt-4  text-center">
             <Link
-                href="/forgot-password"
+                :href="route('password.request')"
                 class="block text-nsmall font-medium text-blue  "
                 @click="emit('forgot-password')"
             >

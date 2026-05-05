@@ -148,7 +148,7 @@ function avatarUrl(user: FollowUser): string {
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                                     <div class="min-w-0">
-                                        <Link :href="`/seller/${user.id}`" class="font-medium  text-normal text-blue  truncate block">{{ user.name }}</Link>
+                                        <Link :href="route('seller.profile', { id: user.id })" class="font-medium  text-normal text-blue  truncate block">{{ user.name }}</Link>
                                         <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
                                     </div>
                                 </div>
@@ -165,7 +165,7 @@ function avatarUrl(user: FollowUser): string {
                                 <div class="flex items-center gap-3 min-w-0">
                                     <img :src="avatarUrl(user)" :alt="user.name" class="h-12 w-12 rounded-full object-cover shrink-0 border border-gray-200" @error="(e: Event) => { (e.target as HTMLImageElement).src = placeholderAvatar; }" />
                                     <div class="min-w-0">
-                                        <Link :href="`/seller/${user.id}`" class="font-medium text-blue hover:underline truncate block">{{ user.name }}</Link>
+                                        <Link :href="route('seller.profile', { id: user.id })" class="font-medium text-blue hover:underline truncate block">{{ user.name }}</Link>
                                         <span class="text-small text-gray-500">{{ user.followers_count }} followers<span v-if="user.registered_at"> · Registered {{ user.registered_at }}</span></span>
                                     </div>
                                 </div>

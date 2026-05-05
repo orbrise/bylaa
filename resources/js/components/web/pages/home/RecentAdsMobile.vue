@@ -116,7 +116,7 @@ const getMobileThumbImage = (ad: FormattedAd): string => {
                 <h2 class="text-normal text-black-dark">{{ title }}</h2>
             </div>
             <div class="flex items-center gap-3">
-                <Link href="/ads" class="text-blue text-xsmall font-medium tracking-wide">
+                <Link :href="route('categoryListing')" class="text-blue text-xsmall font-medium tracking-wide">
                     View all
                 </Link>
             </div>

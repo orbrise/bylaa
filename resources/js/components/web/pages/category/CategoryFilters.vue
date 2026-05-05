@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { useRoute } from '@/composables/useRoute';
 import SearchFilters from './SearchFilters.vue';
 import NotificationAlertModal from './NotificationAlertModal.vue';
+
+const { route } = useRoute();
 
 interface CustomFieldOption {
     id?: number;
@@ -97,15 +100,21 @@ const openFilters = () => {
     showFiltersModal.value = true;
 };
 
+function listingBasePath(catSlug: string, locSlug: string): string {
+    if (catSlug && locSlug) {
+        return route('listing.category-location', { categorySlug: catSlug, locationSlug: locSlug });
+    }
+    if (catSlug || locSlug) {
+        return route('listing', { slug: catSlug || locSlug });
+    }
+    return route('categoryListing');
+}
+
 /** Build listing URL with optional query params. Uses category slug and/or location slug from page. */
 function buildListingUrl(filters: Record<string, unknown>): string {
     const catSlug = props.categorySlug ?? '';
     const locSlug = props.locationSlug ?? '';
-    const path = catSlug && locSlug
-        ? `/${catSlug}/${locSlug}`
-        : (catSlug || locSlug)
-            ? `/${catSlug || locSlug}`
-            : '/ads';
+    const path = listingBasePath(catSlug, locSlug);
     const params = new URLSearchParams();
     if (filters.price_min !== undefined && filters.price_min !== '' && filters.price_min !== null) {
         params.set('price_min', String(filters.price_min));

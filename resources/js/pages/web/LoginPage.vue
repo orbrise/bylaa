@@ -32,11 +32,11 @@ const pageDescription = computed(() => props.pageContent?.description?.trim() ||
 const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undefined);
 
 const handleClose = () => {
-    router.visit('/', { preserveState: false });
+    router.visit(route('home'), { preserveState: false });
 };
 
 const handleSwitchToRegister = () => {
-    router.visit('/register');
+    router.visit(route('register'));
 };
 
 const handleLoginWithoutPassword = () => {
@@ -49,7 +49,7 @@ const handlePasswordlessBack = () => {
 
 const handlePasswordlessSwitchToRegister = () => {
     showPasswordless.value = false;
-    router.visit('/register');
+    router.visit(route('register'));
 };
 
 const handleTwoFactorRequired = () => {
@@ -58,7 +58,7 @@ const handleTwoFactorRequired = () => {
 
 const handleTwoFactorSuccess = () => {
     showTwoFactorModal.value = false;
-    router.visit('/', { preserveState: false });
+    router.visit(route('home'), { preserveState: false });
     setTimeout(() => window.location.reload(), 300);
 };
 

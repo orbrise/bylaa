@@ -80,7 +80,7 @@ class LocationListingController extends Controller
             });
 
         $breadcrumbs = [
-            ['title' => 'Home', 'href' => route('home')],
+            ['title' => 'Home', 'href' => web_route('home')],
             ['title' => $locationTitle, 'href' => request()->url()],
         ];
 

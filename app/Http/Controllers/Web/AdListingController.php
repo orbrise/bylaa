@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Web\AdController;
 use App\Models\Category;
 use App\Models\Package;
 use App\Services\AdService;
-use App\Services\ContentService;
 use App\Services\CacheService;
+use App\Services\ContentService;
 use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,8 +36,12 @@ class AdListingController extends Controller
      * Display the ads listing: all ads (/ads), category by slug (app_url/categoryslug), or location by slug (app_url/locationslug).
      * Slug resolves as: category (main or sub) first, then location (state/city/area).
      */
-    public function index(?string $slug = null): Response
+    public function index(Request $request, ?string $slug = null): Response
     {
+        $slug = $request->route()->hasParameter('slug')
+            ? $request->route('slug')
+            : $slug;
+
         $category = null;
         $locationTitle = null;
         $locationSlug = null;
@@ -62,7 +65,7 @@ class AdListingController extends Controller
 
             if (! $category) {
                 $category = Category::where('is_active', true)
-                    ->where('slug', 'like', '%-' . $slug)
+                    ->where('slug', 'like', '%-'.$slug)
                     ->first();
             }
 
@@ -70,7 +73,7 @@ class AdListingController extends Controller
                 $slug = $category->slug;
                 // Parent category (no parent_id): show subcategory page (Category.vue) instead of ads list
                 if ($category->parent_id === null) {
-                    return app(CategoryController::class)->index($slug);
+                    return app(CategoryController::class)->index($request, $slug);
                 }
                 // Subcategory: show ads listing (AdsList.vue)
                 // 1. Spotlight ads (simple packages with is_spotlight=true)
@@ -85,11 +88,12 @@ class AdListingController extends Controller
                 $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
                     $img = $ad['images'][0] ?? null;
                     $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+
                     return [
                         'id' => $ad['id'],
                         'title' => $ad['title'],
                         'image' => $imageUrl,
-                        'link' => route('ad.details', ['slug' => $ad['slug']]),
+                        'link' => web_route('ad.details', ['slug' => $ad['slug']]),
                     ];
                 })->values()->toArray();
 
@@ -159,7 +163,7 @@ class AdListingController extends Controller
         $breadcrumbs = [
             [
                 'title' => 'Home',
-                'href' => route('home'),
+                'href' => web_route('home'),
             ],
         ];
 
@@ -177,7 +181,7 @@ class AdListingController extends Controller
             foreach ($categoryPath as $cat) {
                 $breadcrumbs[] = [
                     'title' => $cat->name,
-                    'href' => route('listing', ['slug' => $cat->slug]),
+                    'href' => web_route('listing', ['slug' => $cat->slug]),
                 ];
             }
         } elseif ($locationTitle !== null) {
@@ -204,12 +208,11 @@ class AdListingController extends Controller
             $categoryContent = $this->contentService->getResolvedContent($locationContext);
         }
 
-
         // Wallet balance and spotlight price (for SpotlightSpace: show top-up modal when balance < price)
         $walletBalance = 0.0;
         $walletCurrency = default_currency();
         $spotlightPackagePrice = 0.0;
-        $spotlightPriceFormatted = default_currency() . ' 0.00';
+        $spotlightPriceFormatted = default_currency().' 0.00';
         if (request()->user()) {
             $wallet = request()->user()->wallet;
             if ($wallet) {
@@ -222,7 +225,7 @@ class AdListingController extends Controller
             $opt = $spotlightPackage->options()->orderBy('sort_order')->first();
             $spotlightPackagePrice = (float) ($spotlightPackage->price ?? $opt?->price ?? 0);
             // Show spotlight simple package amount in popup with default currency
-            $spotlightPriceFormatted = default_currency() . ' ' . number_format($spotlightPackagePrice, 2);
+            $spotlightPriceFormatted = default_currency().' '.number_format($spotlightPackagePrice, 2);
         }
 
         // Category custom fields and car companies for listing filters (when viewing a category)
@@ -331,6 +334,7 @@ class AdListingController extends Controller
         foreach ($request->except($exclude) as $key => $value) {
             $out[$key] = is_string($value) ? $value : '';
         }
+
         return $out;
     }
 
@@ -352,7 +356,7 @@ class AdListingController extends Controller
         if ($categorySlug && is_string($categorySlug) && trim($categorySlug) !== '') {
             $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
             if (! $category) {
-                $category = Category::where('is_active', true)->where('slug', 'like', '%-' . $categorySlug)->first();
+                $category = Category::where('is_active', true)->where('slug', 'like', '%-'.$categorySlug)->first();
             }
             if ($category) {
                 $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
@@ -379,10 +383,10 @@ class AdListingController extends Controller
      * Display ads for category + location: app_url/{categorySlug}/{locationSlug}.
      * Category and location can be any level (main/sub category, state/city/area).
      */
-    public function categoryWithLocation(string $categorySlug, string $locationSlug): Response
+    public function categoryWithLocation(Request $request): Response
     {
-        $categorySlug = trim($categorySlug);
-        $locationSlug = trim($locationSlug);
+        $categorySlug = trim((string) $request->route('categorySlug'));
+        $locationSlug = trim((string) $request->route('locationSlug'));
         if ($categorySlug === '' || $locationSlug === ''
             || in_array(strtolower($categorySlug), self::RESERVED_SLUGS, true)
             || in_array(strtolower($locationSlug), self::RESERVED_SLUGS, true)) {
@@ -391,7 +395,7 @@ class AdListingController extends Controller
 
         $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
         if (! $category) {
-            $category = Category::where('is_active', true)->where('slug', 'like', '%-' . $categorySlug)->first();
+            $category = Category::where('is_active', true)->where('slug', 'like', '%-'.$categorySlug)->first();
         }
         if (! $category) {
             abort(404, 'Not found');
@@ -428,11 +432,12 @@ class AdListingController extends Controller
         $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
             $img = $ad['images'][0] ?? null;
             $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+
             return [
                 'id' => $ad['id'],
                 'title' => $ad['title'],
                 'image' => $imageUrl,
-                'link' => route('ad.details', ['slug' => $ad['slug']]),
+                'link' => web_route('ad.details', ['slug' => $ad['slug']]),
             ];
         })->values()->toArray();
         $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
@@ -452,8 +457,8 @@ class AdListingController extends Controller
         $categories = $this->cacheService->getListingSidebarCategories();
 
         $breadcrumbs = [
-            ['title' => 'Home', 'href' => route('home')],
-            ['title' => $category->name, 'href' => route('listing', ['slug' => $resolvedCategorySlug])],
+            ['title' => 'Home', 'href' => web_route('home')],
+            ['title' => $category->name, 'href' => web_route('listing', ['slug' => $resolvedCategorySlug])],
             ['title' => $locationTitle, 'href' => request()->url()],
         ];
 
@@ -472,7 +477,7 @@ class AdListingController extends Controller
         $walletBalance = 0.0;
         $walletCurrency = default_currency();
         $spotlightPackagePrice = 0.0;
-        $spotlightPriceFormatted = default_currency() . ' 0.00';
+        $spotlightPriceFormatted = default_currency().' 0.00';
         if (request()->user()) {
             $w = request()->user()->wallet;
             if ($w) {
@@ -484,7 +489,7 @@ class AdListingController extends Controller
         if ($spotlightPackage) {
             $opt = $spotlightPackage->options()->orderBy('sort_order')->first();
             $spotlightPackagePrice = (float) ($spotlightPackage->price ?? $opt?->price ?? 0);
-            $spotlightPriceFormatted = default_currency() . ' ' . number_format($spotlightPackagePrice, 2);
+            $spotlightPriceFormatted = default_currency().' '.number_format($spotlightPackagePrice, 2);
         }
 
         $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
@@ -536,8 +541,8 @@ class AdListingController extends Controller
             'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
         ]);
 
-        
     }
+
     /**
      * JSON chunk for infinite scroll. Query: page, filter params (same as listing),
      * plus either category_slug_for_url + location_slug_for_url, or slug (subcategory or location), or neither (/ads).
@@ -559,7 +564,7 @@ class AdListingController extends Controller
             $category = Category::where('slug', trim($categorySlugForUrl))->where('is_active', true)->first();
             if (! $category) {
                 $category = Category::where('is_active', true)
-                    ->where('slug', 'like', '%-' . trim($categorySlugForUrl))
+                    ->where('slug', 'like', '%-'.trim($categorySlugForUrl))
                     ->first();
             }
             if (! $category) {
@@ -583,7 +588,7 @@ class AdListingController extends Controller
                 $category = Category::where('slug', $slug)->where('is_active', true)->first();
                 if (! $category) {
                     $category = Category::where('is_active', true)
-                        ->where('slug', 'like', '%-' . $slug)
+                        ->where('slug', 'like', '%-'.$slug)
                         ->first();
                 }
 
@@ -704,4 +709,3 @@ class AdListingController extends Controller
         $this->adService->writePackagesListingLog($payload);
     }
 }
-

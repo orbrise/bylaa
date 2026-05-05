@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Services\ContentService;
 use App\Services\CacheService;
+use App\Services\ContentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,8 +23,12 @@ class CategoryController extends Controller
     /**
      * Display the subcategory page for a parent category.
      */
-    public function index(string $slug): Response
+    public function index(Request $request, ?string $resolvedSlug = null): Response
     {
+        $slug = ($resolvedSlug !== null && $resolvedSlug !== '')
+            ? $resolvedSlug
+            : (string) $request->route('slug');
+
         // Light query for routing only; heavy withCount load runs on parent page cache miss only.
         $category = Category::query()
             ->where('slug', $slug)
@@ -34,7 +39,7 @@ class CategoryController extends Controller
         $breadcrumbs = [
             [
                 'title' => 'Home',
-                'href' => route('home'),
+                'href' => web_route('home'),
             ],
         ];
 
@@ -59,7 +64,7 @@ class CategoryController extends Controller
 
         // Subcategory (has parent): show ads listing (AdsList.vue) instead of subcategory page
         if ($category->parent_id !== null) {
-            return app(AdListingController::class)->index($slug);
+            return app(AdListingController::class)->index($request, $slug);
         }
 
         $pageData = $this->cacheService->rememberParentCategoryPage($slug, function () use ($category) {

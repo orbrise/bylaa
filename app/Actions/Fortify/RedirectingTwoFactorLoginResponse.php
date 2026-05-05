@@ -4,7 +4,6 @@ namespace App\Actions\Fortify;
 
 use Illuminate\Http\Request;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
-use Laravel\Fortify\Fortify;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -15,7 +14,7 @@ class RedirectingTwoFactorLoginResponse implements TwoFactorLoginResponseContrac
 {
     public function toResponse($request): Response
     {
-        $default = Fortify::redirects('login');
+        $default = web_route('home');
 
         if ($request->wantsJson() && ! $request->header('X-Inertia')) {
             return response()->json([

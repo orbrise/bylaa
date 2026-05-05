@@ -7,6 +7,7 @@ import WishlistStarButton from '@/components/web/WishlistStarButton.vue';
 import WishlistSimpleStarButton from '@/components/web/WishlistSimpleStarButton.vue';
 import { computed } from 'vue';
 import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
 
 interface SimplePackage {
     id: number;
@@ -31,6 +32,8 @@ const props = withDefaults(defineProps<Props>(), {
     packages: () => [],
     wishlistIcon: 'heart',
 });
+
+const { route } = useRoute();
 
 const activePackage = computed(() => {
     return props.ad.simple_packages && props.ad.simple_packages.length > 0 ? props.ad.simple_packages[0] : null;
@@ -76,7 +79,7 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
 <template>
     <!-- Mobile Ad Card - Horizontal Layout -->
     <div class="bg-white rounded-xl border border-gray-darker mb-4 overflow-hidden">
-        <Link :href="`/ad/${ad.slug || ad.id}`"
+        <Link :href="route('ad.details', { slug: ad.slug || String(ad.id) })"
             class="flex h-[125px] cursor-pointer  transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
             <div class="relative w-[140px] h-full flex-shrink-0 p-1.5 ">

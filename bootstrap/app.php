@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\IdentifyWebMarketFromRequest;
+use App\Http\Middleware\RedirectToCountryWhenDefaultSiteDisabled;
 use App\Http\Middleware\SetVisitorLocation;
 use App\Http\Middleware\UpdateUserLastActivity;
 use Illuminate\Foundation\Application;
@@ -30,9 +32,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         // Redirect to admin login when admin guard fails, user login otherwise
-        $middleware->redirectGuestsTo(fn (Request $request) => (
-            str_starts_with($request->path(), 'admin') ? route('admin.login') : route('login')
-        ));
+        $middleware->redirectGuestsTo(function (Request $request) {
+            if (str_starts_with($request->path(), 'admin')) {
+                return route('admin.login');
+            }
+            if ($request->attributes->get('web_market') === 'country' && ($slug = $request->attributes->get('web_country_slug'))) {
+                return route('country.login', ['country_slug' => $slug]);
+            }
+
+            return route('login');
+        });
+
+        $middleware->web(prepend: [
+            RedirectToCountryWhenDefaultSiteDisabled::class,
+            IdentifyWebMarketFromRequest::class,
+        ]);
 
         $middleware->web(append: [
             HandleAppearance::class,
@@ -54,8 +68,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect()->route('admin.login')
                     ->with('error', 'Too many login attempts. Please wait a minute and try again.');
             }
-            if (str_contains($request->path(), 'login') || $request->routeIs('login')) {
-                return redirect()->route('login')
+            if (str_contains($request->path(), 'login') || $request->routeIs('login') || $request->routeIs('country.login')) {
+                return redirect()->to(
+                    $request->attributes->get('web_market') === 'country' && ($slug = $request->attributes->get('web_country_slug'))
+                        ? route('country.login', ['country_slug' => $slug])
+                        : route('login')
+                )
                     ->with('error', 'Too many login attempts. Please wait a minute and try again.');
             }
         });
@@ -68,10 +86,12 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->header('X-Inertia') || $request->acceptsHtml()) {
                 $page = \App\Models\Page::where('slug', 'not-found')->first();
                 $pageContent = $page ? $page->toPageContentArray() : null;
+
                 return Inertia::render('web/NotFound', ['pageContent' => $pageContent])
                     ->toResponse($request)
                     ->setStatusCode(404);
             }
+
             return null;
         });
     })->create();

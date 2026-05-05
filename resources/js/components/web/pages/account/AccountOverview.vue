@@ -256,7 +256,7 @@ const setCurrentIndex = (index: number) => {
                 :button-href="route('my-account.my-ads')" :count="adsCount" />
 
             <AccountCard title="Messages" icon="messages" content="" button-text="Go to messages"
-                button-href="/my-account/messages" :count="messagesCount" />
+                :button-href="route('my-account.messages')" :count="messagesCount" />
 
             <AccountCard title="Followers" icon="followers" content=""
                 button-text="View my followers" :button-href="route('my-account.following')" :count="followersCount" />
@@ -265,7 +265,7 @@ const setCurrentIndex = (index: number) => {
         <!-- Purchases Card (Full Width) -->
         <div class="mt-3">
             <AccountCard title="Purchases" icon="purchases" content=""
-                button-text="Go to my purchases" button-href="/my-account/my-purchase" :count="purchasesCount" />
+                button-text="Go to my purchases" :button-href="route('my-account.my-purchase')" :count="purchasesCount" />
         </div>
     </div>
 </template>

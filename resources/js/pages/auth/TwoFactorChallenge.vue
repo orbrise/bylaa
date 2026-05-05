@@ -11,6 +11,9 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import { store } from '@/routes/two-factor/login';
 import { Form, Head, router } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 interface AuthConfigContent {
     title: string;
@@ -63,7 +66,7 @@ onMounted(() => {
         // Check if we're coming from login
         if (document.referrer.includes('/login') || sessionStorage.getItem('login_attempted')) {
             // Go back to previous page and show modal
-            router.visit('/', {
+            router.visit(route('home'), {
                 preserveState: true,
                 preserveScroll: true,
                 onFinish: () => {

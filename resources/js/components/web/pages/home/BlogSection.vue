@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 </script>
 
 <template>
@@ -19,7 +22,7 @@ import { asset } from '@/lib/utils';
         </p>
 
         <Link
-            href="/blog"
+            :href="route('blog.index')"
             class=" flex mx-auto justify-center rounded-lg bgc-blue px-6 py-2 text-small xxl:text-normal font-medium text-white transition hover:opacity-90"
         >
             Visit Blog

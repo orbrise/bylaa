@@ -18,7 +18,7 @@ class AuthController extends Controller
     public function redirectToGoogle()
     {
         if (! config('services.google.client_id')) {
-            return redirect()->route('home')->with('error', 'Google login is not configured.');
+            return redirect()->to(web_route('home'))->with('error', 'Google login is not configured.');
         }
 
         return Socialite::driver('google')->redirect();
@@ -30,13 +30,13 @@ class AuthController extends Controller
     public function handleGoogleCallback()
     {
         if (! config('services.google.client_id')) {
-            return redirect()->route('home')->with('error', 'Google login is not configured.');
+            return redirect()->to(web_route('home'))->with('error', 'Google login is not configured.');
         }
 
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Exception $e) {
-            return redirect()->route('home')->with('error', 'Failed to sign in with Google.');
+            return redirect()->to(web_route('home'))->with('error', 'Failed to sign in with Google.');
         }
 
         $email = $googleUser->getEmail();
@@ -47,7 +47,8 @@ class AuthController extends Controller
 
         if ($user) {
             Auth::login($user, true);
-            return redirect()->intended(route('home'));
+
+            return redirect()->intended(web_route('home'));
         }
 
         $user = User::where('email', $email)->first();
@@ -55,18 +56,19 @@ class AuthController extends Controller
         if ($user) {
             $user->update(['google_id' => $googleId]);
             Auth::login($user, true);
-            return redirect()->intended(route('home'));
+
+            return redirect()->intended(web_route('home'));
         }
 
         $baseUsername = Str::slug(Str::lower(Str::before($email, '@')));
         $username = $baseUsername;
         $attempts = 0;
         while (User::where('username', $username)->exists() && $attempts < 10) {
-            $username = $baseUsername . '-' . Str::random(4);
+            $username = $baseUsername.'-'.Str::random(4);
             $attempts++;
         }
         if (User::where('username', $username)->exists()) {
-            $username = $baseUsername . '-' . Str::random(8);
+            $username = $baseUsername.'-'.Str::random(8);
         }
 
         $user = User::create([
@@ -83,6 +85,6 @@ class AuthController extends Controller
 
         Auth::login($user, true);
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended(web_route('home'));
     }
 }

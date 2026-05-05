@@ -190,7 +190,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
 
             <div class="flex flex-wrap gap-2">
                 <!-- Top Button -->
-                <Link href="/premium/top"
+                <Link :href="route('listing.category-location', { categorySlug: 'premium', locationSlug: 'top' })"
                     class="flex items-center justify-center  space-x-2 w-45 py-1.5  bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xs transition-colors">
                     <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="14" cy="14" r="14" fill="url(#paint0_linear_1466_1779)" />
@@ -210,7 +210,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
                 </Link>
 
                 <!-- Gallery Button -->
-                <Link href="/premium/gallery"
+                <Link :href="route('listing.category-location', { categorySlug: 'premium', locationSlug: 'gallery' })"
                     class="flex items-center justify-center space-x-2 w-45 py-1.5 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xs transition-colors ">
                     <svg width="23" height="23" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="14" cy="14" r="14" fill="url(#paint0_linear_1466_1783)" />
@@ -230,7 +230,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
                 </Link>
 
                 <!-- Premium Button -->
-                <Link href="/premium"
+                <Link :href="route('listing', { slug: 'premium' })"
                     class="flex items-center justify-center space-x-2 w-45 py-1.5 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xs transition-colors ">
                     <svg width="23" height="23" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="14" cy="14" r="14" fill="url(#paint0_linear_1466_1787)" />
@@ -248,7 +248,7 @@ const handlePackageClick = (pkg: SimplePackage) => {
 
                     <span class="text-small text-black-light font-medium">Premium</span>
                 </Link>
-                <Link href="/premium/spotlight"
+                <Link :href="route('listing.category-location', { categorySlug: 'premium', locationSlug: 'spotlight' })"
                     class="flex items-center justify-center space-x-2 w-45 py-1.5 bg-white bg-opacity-20 hover:bg-opacity-30 rounded-xs transition-colors ">
                     <img :src="asset('web/images/spotlight.png')" alt="Bylaa" class="w-6 h-6">
                     <span class="text-small text-black-light font-medium">Spotlight</span>

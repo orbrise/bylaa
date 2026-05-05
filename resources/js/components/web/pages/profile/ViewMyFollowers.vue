@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 defineProps<{
     followersList: Array<{ id: number; name: string; profile_image_url?: string | null; initial: string }>;
@@ -15,7 +18,7 @@ defineProps<{
                 View my followers
             </h3>
             <Link
-                href="/my-profile/followers"
+                :href="route('my-account.following')"
                 class="text-small text-blue "
             >
                 See all

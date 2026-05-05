@@ -2,6 +2,9 @@
 import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
+import { useRoute } from '@/composables/useRoute';
+
+const { route } = useRoute();
 
 interface PageContent {
     title?: string | null;
@@ -34,7 +37,7 @@ const pageDescription = computed(() => props.pageContent?.description?.trim() ||
                 </p>
                 <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
                     <Link
-                        href="/"
+                        :href="route('home')"
                         class="inline-flex items-center justify-center rounded-sm bgc-light-purple px-6 py-2.5 text-sm font-medium text-white hover:bg-[#707DF0] focus:outline-none focus:ring-1 focus:ring-brand-500/20 focus:ring-offset-1 transition-colors"
                     >
                         Go to homepage

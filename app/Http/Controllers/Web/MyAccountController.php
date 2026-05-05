@@ -259,7 +259,7 @@ class MyAccountController extends Controller
     {
         $user = Auth::user();
         if (! $user instanceof User) {
-            return redirect()->route('my-account.notifications');
+            return redirect()->to(web_route('my-account.notifications'));
         }
         $query = $user->notifications()->whereNull('read_at');
         if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
@@ -277,7 +277,7 @@ class MyAccountController extends Controller
     {
         $user = Auth::user();
         if (! $user instanceof User) {
-            return redirect()->route('my-account.notifications');
+            return redirect()->to(web_route('my-account.notifications'));
         }
         $query = $user->notifications()->where('id', $id);
         if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
@@ -295,7 +295,7 @@ class MyAccountController extends Controller
     {
         $user = Auth::user();
         if (! $user instanceof User) {
-            return redirect()->route('my-account.notifications');
+            return redirect()->to(web_route('my-account.notifications'));
         }
         $query = DB::table('notifications')
             ->where('id', $id)
