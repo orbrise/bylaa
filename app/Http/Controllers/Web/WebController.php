@@ -27,6 +27,7 @@ class WebController extends Controller
         protected SubscriptionLimitService $subscriptionLimitService,
         protected CacheService $cacheService,
         protected VersionedCache $versionedCache,
+        protected QueryCacheService $queryCache,
     ) {}
 
     /**

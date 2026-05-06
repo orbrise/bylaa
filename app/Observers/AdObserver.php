@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Ad;
 use App\Services\CacheService;
+use App\Services\QueryCacheService;
 use App\Services\VersionedCache;
 
 class AdObserver
@@ -26,7 +27,6 @@ class AdObserver
     {
         if ($ad->wasRecentlyCreated) {
             $this->invalidate();
-            $this->invalidate();
 
             return;
         }
@@ -39,7 +39,6 @@ class AdObserver
         }
 
         $this->invalidate();
-        $this->invalidate();
     }
 
     public function deleted(Ad $ad): void
@@ -49,14 +48,12 @@ class AdObserver
 
     private function invalidate(): void
     {
-        $this->invalidate();
-    }
-
-    private function invalidate(): void
-    {
         app(CacheService::class)->bumpParentCategoryPagesVersion();
+
         $cache = app(VersionedCache::class);
         $cache->bump(VersionedCache::DOMAIN_ADS);
         $cache->bump(VersionedCache::DOMAIN_HOME);
+
+        app(QueryCacheService::class)->bumpVersions(self::QUERY_CACHE_BUCKETS);
     }
 }
