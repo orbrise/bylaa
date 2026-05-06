@@ -7,6 +7,7 @@ use App\Helpers\ProfileCompletionHelper;
 use App\Helpers\SettingsHelper;
 use App\Services\BlogService;
 use App\Services\CacheService;
+use App\Services\VersionedCache;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -88,15 +89,23 @@ class HandleInertiaRequests extends Middleware
         $locationTree = [];
         if (! str_starts_with($request->path(), 'admin')) {
             $cache = app(CacheService::class);
+            $versioned = app(VersionedCache::class);
             $headerCategories = $cache->getHeaderCategories();
 
-            $footerSettings = [
-                'email' => SettingsHelper::get('email'),
-                'phone' => SettingsHelper::get('phone'),
-                'address' => SettingsHelper::get('address'),
-                'footer_message' => SettingsHelper::get('footer_message'),
-                'footer_copyright' => SettingsHelper::get('footer_copyright'),
-            ];
+            // Footer settings rarely change; cache them via the 'settings' domain so
+            // we avoid five SettingsHelper calls per request.
+            $footerSettings = $versioned->remember(
+                VersionedCache::DOMAIN_SETTINGS,
+                'inertia.footer',
+                86400,
+                static fn (): array => [
+                    'email' => SettingsHelper::get('email'),
+                    'phone' => SettingsHelper::get('phone'),
+                    'address' => SettingsHelper::get('address'),
+                    'footer_message' => SettingsHelper::get('footer_message'),
+                    'footer_copyright' => SettingsHelper::get('footer_copyright'),
+                ],
+            );
 
             // Visitor IP/location (resolved once per session via SetVisitorLocation middleware)
             // Use for location-based ads and personalization
@@ -218,7 +227,12 @@ class HandleInertiaRequests extends Middleware
                     return [];
                 }
 
-                return app(BlogService::class)->menuItemsForWeb();
+                return app(VersionedCache::class)->remember(
+                    VersionedCache::DOMAIN_BLOG,
+                    'menu.web',
+                    86400,
+                    static fn () => app(BlogService::class)->menuItemsForWeb(),
+                );
             },
         ];
     }
@@ -227,39 +241,55 @@ class HandleInertiaRequests extends Middleware
      * Get named routes for use in Vue components (via useRoute).
      * Public web responses omit admin-prefixed route names to shrink the Inertia payload.
      *
+     * The full collection rarely changes (only on deploy), so we cache the
+     * filtered output keyed by the request signature: admin vs country-slug
+     * vs default site. Saves the per-request loop + ksort over hundreds of names.
+     *
      * @return array<string, string>
      */
     protected function getRoutes(Request $request): array
     {
-        $routes = [];
+        $isAdmin = str_starts_with($request->path(), 'admin');
+        $market = $request->attributes->get('web_market') ?? 'root';
+        $countrySlug = (string) ($request->attributes->get('web_country_slug') ?? '');
+        $defaultSiteOn = (bool) config('web.default_site_enabled', true);
 
-        try {
-            $routeCollection = Route::getRoutes();
+        $signature = $isAdmin
+            ? 'admin'
+            : sprintf('public.%s.%s.%s', $market, $countrySlug, $defaultSiteOn ? '1' : '0');
 
-            foreach ($routeCollection as $route) {
-                $name = $route->getName();
+        return app(VersionedCache::class)->remember(
+            'routes',
+            'inertia.'.$signature,
+            3600,
+            function () use ($request) {
+                $routes = [];
 
-                if ($name) {
-                    $uri = $route->uri();
+                try {
+                    $routeCollection = Route::getRoutes();
 
-                    if (! str_starts_with($uri, '/')) {
-                        $uri = '/'.$uri;
+                    foreach ($routeCollection as $route) {
+                        $name = $route->getName();
+
+                        if ($name) {
+                            $uri = $route->uri();
+
+                            if (! str_starts_with($uri, '/')) {
+                                $uri = '/'.$uri;
+                            }
+
+                            $routes[$name] = $uri;
+                        }
                     }
 
-                    $routes[$name] = $uri;
+                    ksort($routes);
+                } catch (\Exception $e) {
+                    Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
                 }
+
+                return $this->filterRoutesForRequest($routes, $request);
             }
-
-            // Sort routes alphabetically by name for consistency
-            ksort($routes);
-
-        } catch (\Exception $e) {
-            // Log error but continue with empty array
-            // Routes will be empty if collection fails, which is better than crashing
-            Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
-        }
-
-        return $this->filterRoutesForRequest($routes, $request);
+        );
     }
 
     /**

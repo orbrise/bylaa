@@ -4,17 +4,25 @@ namespace App\Providers;
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Models\Ad;
+use App\Models\BlogCategory;
+use App\Models\BlogMenuItem;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\CityArea;
 use App\Models\Country;
+use App\Models\Package;
+use App\Models\PackageOption;
 use App\Models\Setting;
 use App\Models\State;
 use App\Observers\AdObserver;
+use App\Observers\BlogCacheObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\LocationCacheInvalidationObserver;
+use App\Observers\PackageCacheObserver;
 use App\Observers\SettingLocationCacheObserver;
 use App\Services\GeoLocationService;
+use App\Services\VersionedCache;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +43,10 @@ class AppServiceProvider extends ServiceProvider
                 (int) ($config['cache_ttl_minutes'] ?? 1440)
             );
         });
+
+        // Singleton so the per-request memo of domain versions is shared
+        // across every caller (CacheService, SettingsHelper, controllers, ...).
+        $this->app->singleton(VersionedCache::class);
     }
 
     /**
@@ -66,5 +78,14 @@ class AppServiceProvider extends ServiceProvider
         CityArea::observe($locationObserver);
         Country::observe($locationObserver);
         Setting::observe(SettingLocationCacheObserver::class);
+
+        $blogObserver = BlogCacheObserver::class;
+        BlogPost::observe($blogObserver);
+        BlogCategory::observe($blogObserver);
+        BlogMenuItem::observe($blogObserver);
+
+        $packageObserver = PackageCacheObserver::class;
+        Package::observe($packageObserver);
+        PackageOption::observe($packageObserver);
     }
 }

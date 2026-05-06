@@ -8,6 +8,7 @@ use App\Services\AdService;
 use App\Services\CacheService;
 use App\Services\ContentService;
 use App\Services\SubscriptionLimitService;
+use App\Services\VersionedCache;
 use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ class WebController extends Controller
         protected WishlistService $wishlistService,
         protected SubscriptionLimitService $subscriptionLimitService,
         protected CacheService $cacheService,
+        protected VersionedCache $versionedCache,
     ) {}
 
     /**
@@ -31,69 +33,73 @@ class WebController extends Controller
      */
     public function home(): Response
     {
-        // Load featured ads: all ads that have purchased packages (not expired)
-        // skip_city_boost_filter: show all ads with packages regardless of visitor city (featured section should always have content)
-        $featuredAdsQuery = $this->adService->loadAdsWithRelations([
-            'status' => 'active',
-            'has_packages' => true,
-            'skip_city_boost_filter' => true,
-            'order_by_latest_package' => true,
-        ], 100, true); // Load up to 100 featured ads
+        $homeTtl = (int) config('cache.public_web_ttl_seconds', 86400);
 
-        // Format ads for frontend
-        $featuredAds = collect($featuredAdsQuery->items())->map(function ($ad) {
-            try {
-                return $this->formatAdForFeatured($ad);
-            } catch (\Exception $e) {
-                // Log error but continue
-                Log::warning('Error formatting featured ad: '.$e->getMessage(), [
-                    'ad_id' => $ad->id ?? null,
-                ]);
+        $payload = $this->versionedCache->remember(
+            VersionedCache::DOMAIN_HOME,
+            'web.home.payload',
+            $homeTtl,
+            function () {
+                // Load featured ads: all ads that have purchased packages (not expired).
+                // skip_city_boost_filter: show ads with packages regardless of visitor city.
+                $featuredAdsQuery = $this->adService->loadAdsWithRelations([
+                    'status' => 'active',
+                    'has_packages' => true,
+                    'skip_city_boost_filter' => true,
+                    'order_by_latest_package' => true,
+                ], 100, true);
 
-                return null;
-            }
-        })->filter()->values()->toArray(); // Remove null values and reindex
+                $featuredAds = collect($featuredAdsQuery->items())->map(function ($ad) {
+                    try {
+                        return $this->formatAdForFeatured($ad);
+                    } catch (\Exception $e) {
+                        Log::warning('Error formatting featured ad: '.$e->getMessage(), [
+                            'ad_id' => $ad->id ?? null,
+                        ]);
 
-        // Load available packages (simple packages with status = 1)
-        $packages = \App\Models\Package::where('type', 0)
-            ->where('status', 1)
-            ->get()
-            ->map(function ($package) {
+                        return null;
+                    }
+                })->filter()->values()->toArray();
+
+                $packages = \App\Models\Package::where('type', 0)
+                    ->where('status', 1)
+                    ->get(['id', 'title', 'icon', 'slug', 'ribbon_color'])
+                    ->map(fn ($package) => [
+                        'id' => $package->id,
+                        'title' => $package->title,
+                        'icon' => $package->icon,
+                        'slug' => $package->slug,
+                        'ribbon_color' => $package->ribbon_color,
+                    ])
+                    ->toArray();
+
+                $recentAdsQuery = $this->adService->loadAdsWithRelations([
+                    'status' => 'active',
+                ], 10, false);
+
+                $recentAds = collect($recentAdsQuery->items())->map(function ($ad) {
+                    try {
+                        return $this->formatAdForRecent($ad);
+                    } catch (\Exception $e) {
+                        Log::warning('Error formatting recent ad: '.$e->getMessage(), [
+                            'ad_id' => $ad->id ?? null,
+                        ]);
+
+                        return null;
+                    }
+                })->filter()->values()->toArray();
+
                 return [
-                    'id' => $package->id,
-                    'title' => $package->title,
-                    'icon' => $package->icon,
-                    'slug' => $package->slug,
-                    'ribbon_color' => $package->ribbon_color,
+                    'featuredAds' => $featuredAds,
+                    'packages' => $packages,
+                    'recentAds' => $recentAds,
+                    'categoryContent' => $this->contentService->getResolvedContent([]),
                 ];
-            })
-            ->toArray();
-
-        // Load recent ads (active ads, limit to 10 for horizontal scroll)
-        $recentAdsQuery = $this->adService->loadAdsWithRelations([
-            'status' => 'active',
-        ], 10, false); // Load 10 ads without packages
-
-        // Format recent ads for frontend
-        $recentAds = collect($recentAdsQuery->items())->map(function ($ad) {
-            try {
-                return $this->formatAdForRecent($ad);
-            } catch (\Exception $e) {
-                Log::warning('Error formatting recent ad: '.$e->getMessage(), [
-                    'ad_id' => $ad->id ?? null,
-                ]);
-
-                return null;
             }
-        })->filter()->values()->toArray();
-
-        $categoryContent = $this->contentService->getResolvedContent([]);
+        );
 
         return Inertia::render('web/Home', [
-            'featuredAds' => $featuredAds,
-            'packages' => $packages,
-            'recentAds' => $recentAds,
-            'categoryContent' => $categoryContent,
+            ...$payload,
             'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
             'googlePlaceApiKey' => config('services.google.place_api_key'),
         ]);

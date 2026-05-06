@@ -18,8 +18,7 @@ export default defineConfig({
         tailwindcss(),
         wayfinder({
             formVariants: true,
-            // Use full path to php so wayfinder works when PATH is not set (e.g. when started from some IDEs)
-            command: '/usr/bin/php artisan wayfinder:generate',
+            command: 'php artisan wayfinder:generate',
         }),
         vue({
             template: {
@@ -30,4 +29,29 @@ export default defineConfig({
             },
         }),
     ],
+    build: {
+        cssCodeSplit: true,
+        chunkSizeWarningLimit: 800,
+        rollupOptions: {
+            output: {
+                // Split heavy admin-only / editor libs into separate chunks so the
+                // public site doesn't ship them in the entry bundle. Vue dynamic
+                // imports (`() => import('...')`) are required in pages that use
+                // them — see migration note in CLAUDE.md.
+                manualChunks: {
+                    'vendor-vue': ['vue', '@inertiajs/vue3'],
+                    'vendor-charts': ['apexcharts', 'vue3-apexcharts'],
+                    'vendor-calendar': [
+                        '@fullcalendar/vue3',
+                        '@fullcalendar/daygrid',
+                        '@fullcalendar/timegrid',
+                        '@fullcalendar/interaction',
+                    ],
+                    'vendor-editor': ['@vueup/vue-quill', 'quill'],
+                    'vendor-upload': ['dropzone', 'heic2any'],
+                    'vendor-ui': ['reka-ui', 'lucide-vue-next', 'sweetalert2'],
+                },
+            },
+        },
+    },
 });

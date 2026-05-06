@@ -4,82 +4,75 @@ namespace App\Helpers;
 
 use App\Models\Country;
 use App\Models\Setting;
-use Illuminate\Support\Facades\Cache;
+use App\Services\VersionedCache;
 
 class SettingsHelper
 {
-    /**
-     * Cache key for all settings
-     */
-    const CACHE_KEY = 'app_settings_all';
+    /** Cache duration in seconds (24 hours). */
+    const CACHE_DURATION = 86400;
 
     /**
-     * Cache key prefix for individual settings
+     * Per-request memo so repeated SettingsHelper::get(...) calls in the same
+     * request don't even hit the cache store. Cleared automatically at end of request.
+     *
+     * @var array<string, mixed>|null
      */
-    const CACHE_KEY_PREFIX = 'app_setting_';
+    private static ?array $memo = null;
 
     /**
-     * Cache duration in minutes (24 hours)
-     */
-    const CACHE_DURATION = 1440;
-
-    /**
-     * Load all settings and cache them.
+     * Load all settings (cached). One Redis read per request — repeated lookups
+     * within the same request are served from the static $memo.
      */
     public static function loadAll(): array
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_DURATION, function () {
-            $settings = Setting::all();
-            $result = [];
+        if (self::$memo !== null) {
+            return self::$memo;
+        }
 
-            foreach ($settings as $setting) {
-                $value = $setting->value;
+        $cache = app(VersionedCache::class);
 
-                // Decode JSON if it's an array
-                if ($setting->is_array && $value) {
-                    $value = json_decode($value, true);
+        return self::$memo = $cache->remember(
+            VersionedCache::DOMAIN_SETTINGS,
+            'all',
+            self::CACHE_DURATION,
+            static function (): array {
+                $settings = Setting::all(['key', 'value', 'is_array']);
+                $result = [];
+
+                foreach ($settings as $setting) {
+                    $value = $setting->value;
+                    if ($setting->is_array && $value) {
+                        $value = json_decode($value, true);
+                    }
+                    $result[$setting->key] = $value;
                 }
 
-                $result[$setting->key] = $value;
+                return $result;
             }
-
-            return $result;
-        });
+        );
     }
 
     /**
-     * Get a setting value by key.
-     * Uses cache for better performance.
+     * Get a setting value by key. Hits the in-request memo first, then VersionedCache.
      *
      * @param  mixed  $default
      * @return mixed
      */
     public static function get(string $key, $default = null)
     {
-        // Try to get from cache first
-        $cacheKey = self::CACHE_KEY_PREFIX.$key;
-        $value = Cache::get($cacheKey);
+        $all = self::loadAll();
 
-        if ($value !== null) {
-            return $value;
-        }
-
-        // If not in cache, load all settings and cache them
-        $allSettings = self::loadAll();
-
-        // Return the value or default
-        return $allSettings[$key] ?? $default;
+        return array_key_exists($key, $all) ? $all[$key] : $default;
     }
 
     /**
-     * Set a setting value by key.
-     * Clears cache after setting.
+     * Set a setting value by key. The Setting model observer bumps the
+     * 'settings' version so the next read rebuilds.
      *
      * @param  mixed  $value
      */
     public static function set(string $key, $value, bool $isArray = false): void
     {
-        // Auto-detect if value is an array
         if (is_array($value)) {
             $isArray = true;
             $value = json_encode($value);
@@ -93,13 +86,11 @@ class SettingsHelper
             ]
         );
 
-        // Clear cache
         self::clearCache();
     }
 
     /**
      * Delete a setting by key.
-     * Clears cache after deletion.
      */
     public static function delete(string $key): void
     {
@@ -108,17 +99,12 @@ class SettingsHelper
     }
 
     /**
-     * Clear all settings cache.
+     * Drop the cached settings payload (constant-time version bump).
      */
     public static function clearCache(): void
     {
-        Cache::forget(self::CACHE_KEY);
-
-        // Also clear individual setting caches
-        $settings = Setting::pluck('key');
-        foreach ($settings as $key) {
-            Cache::forget(self::CACHE_KEY_PREFIX.$key);
-        }
+        self::$memo = null;
+        app(VersionedCache::class)->bump(VersionedCache::DOMAIN_SETTINGS);
     }
 
     /**

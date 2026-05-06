@@ -3,6 +3,7 @@
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IdentifyWebMarketFromRequest;
+use App\Http\Middleware\PublicHttpCache;
 use App\Http\Middleware\RedirectToCountryWhenDefaultSiteDisabled;
 use App\Http\Middleware\SetVisitorLocation;
 use App\Http\Middleware\UpdateUserLastActivity;
@@ -54,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetVisitorLocation::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            PublicHttpCache::class,
         ]);
 
         $middleware->alias([

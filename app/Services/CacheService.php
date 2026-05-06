@@ -12,38 +12,39 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Central cache for public web payloads (categories + locations).
+ * Central cache for public web payloads. Delegates storage to VersionedCache;
+ * the constants below are key suffixes (the version + domain prefix is added
+ * by VersionedCache::buildKey).
  */
 class CacheService
 {
-    public const KEY_CATEGORY_TREE = 'public.categories.tree';
+    public const KEY_CATEGORY_TREE = 'tree';
 
-    public const KEY_CATEGORY_HEADER = 'public.categories.header';
+    public const KEY_CATEGORY_HEADER = 'header';
 
-    public const KEY_CATEGORY_LISTING_SIDEBAR = 'public.categories.listing_sidebar';
+    public const KEY_CATEGORY_LISTING_SIDEBAR = 'listing_sidebar';
 
-    public const KEY_CATEGORY_PAGE_VERSION = 'public.categories.pages.version';
+    public const KEY_CATEGORY_PAGE_PREFIX = 'page.';
 
-    public const KEY_CATEGORY_PAGE_PREFIX = 'public.category.page.';
+    private const PREFIX_LOCATION_WEB = 'web';
 
-    public const KEY_LOCATION_VERSION = 'public.locations.version';
+    private const PREFIX_LOCATION_SECTION = 'section.';
 
-    private const PREFIX_LOCATION_WEB = 'public.locations.web.';
+    private const PREFIX_LOCATION_TREE = 'tree.';
 
-    private const PREFIX_LOCATION_SECTION = 'public.locations.section.';
+    private const PREFIX_LOCATION_CATEGORY_POPULAR = 'category_popular';
 
-    private const PREFIX_LOCATION_TREE = 'public.locations.tree.';
-
-    private const PREFIX_LOCATION_CATEGORY_POPULAR = 'public.locations.category_popular.';
+    public function __construct(private readonly VersionedCache $versioned) {}
 
     /**
      * @return list<array<string, mixed>>
      */
     public function getTree(): array
     {
-        return Cache::remember(
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_CATEGORIES,
             self::KEY_CATEGORY_TREE,
-            now()->addSeconds($this->publicWebTtlSeconds()),
+            $this->publicWebTtlSeconds(),
             fn (): array => $this->buildTreePayload(),
         );
     }
@@ -53,9 +54,10 @@ class CacheService
      */
     public function getHeaderCategories(): array
     {
-        return Cache::remember(
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_CATEGORIES,
             self::KEY_CATEGORY_HEADER,
-            now()->addSeconds($this->publicWebTtlSeconds()),
+            $this->publicWebTtlSeconds(),
             fn (): array => $this->buildHeaderPayload(),
         );
     }
@@ -65,9 +67,10 @@ class CacheService
      */
     public function getListingSidebarCategories(): array
     {
-        return Cache::remember(
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_CATEGORIES,
             self::KEY_CATEGORY_LISTING_SIDEBAR,
-            now()->addSeconds($this->publicWebTtlSeconds()),
+            $this->publicWebTtlSeconds(),
             fn (): array => $this->buildListingSidebarPayload(),
         );
     }
@@ -78,28 +81,22 @@ class CacheService
      */
     public function rememberParentCategoryPage(string $slug, \Closure $builder): array
     {
-        $version = (int) Cache::get(self::KEY_CATEGORY_PAGE_VERSION, 1);
-        $key = self::KEY_CATEGORY_PAGE_PREFIX.$version.'.'.$slug;
-
-        return Cache::remember(
-            $key,
-            now()->addSeconds($this->publicWebTtlSeconds()),
-            $builder
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_CATEGORIES,
+            self::KEY_CATEGORY_PAGE_PREFIX.$slug,
+            $this->publicWebTtlSeconds(),
+            $builder,
         );
     }
 
     public function forgetCategoryCaches(): void
     {
-        Cache::forget(self::KEY_CATEGORY_TREE);
-        Cache::forget(self::KEY_CATEGORY_HEADER);
-        Cache::forget(self::KEY_CATEGORY_LISTING_SIDEBAR);
-        $this->bumpParentCategoryPagesVersion();
+        $this->versioned->bump(VersionedCache::DOMAIN_CATEGORIES);
     }
 
     public function bumpParentCategoryPagesVersion(): void
     {
-        $next = (int) Cache::get(self::KEY_CATEGORY_PAGE_VERSION, 1) + 1;
-        Cache::forever(self::KEY_CATEGORY_PAGE_VERSION, $next);
+        $this->versioned->bump(VersionedCache::DOMAIN_CATEGORIES);
     }
 
     /**
@@ -107,11 +104,10 @@ class CacheService
      */
     public function getWebLocations(): array
     {
-        $v = $this->locationVersion();
-
-        return Cache::remember(
-            self::PREFIX_LOCATION_WEB.$v,
-            now()->addSeconds($this->publicWebTtlSeconds()),
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_LOCATIONS,
+            self::PREFIX_LOCATION_WEB,
+            $this->publicWebTtlSeconds(),
             fn (): array => $this->buildWebLocationsPayload(),
         );
     }
@@ -135,11 +131,10 @@ class CacheService
             ];
         }
 
-        $v = $this->locationVersion();
-
-        return Cache::remember(
-            self::PREFIX_LOCATION_SECTION.$v.'.'.$country,
-            now()->addSeconds($this->publicWebTtlSeconds()),
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_LOCATIONS,
+            self::PREFIX_LOCATION_SECTION.$country,
+            $this->publicWebTtlSeconds(),
             fn (): array => $this->buildLocationsSectionPayload($country),
         );
     }
@@ -156,14 +151,11 @@ class CacheService
             return ['locationTree' => []];
         }
 
-        $v = $this->locationVersion();
-
-        $countryId = $country;
-
-        return Cache::remember(
-            self::PREFIX_LOCATION_TREE.$v.'.'.$countryId,
-            now()->addSeconds($this->publicWebTtlSeconds()),
-            fn (): array => ['locationTree' => $this->buildLocationTree($countryId)],
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_LOCATIONS,
+            self::PREFIX_LOCATION_TREE.$country,
+            $this->publicWebTtlSeconds(),
+            fn (): array => ['locationTree' => $this->buildLocationTree($country)],
         );
     }
 
@@ -172,11 +164,10 @@ class CacheService
      */
     public function getCategoryPopularLocations(): array
     {
-        $v = $this->locationVersion();
-
-        return Cache::remember(
-            self::PREFIX_LOCATION_CATEGORY_POPULAR.$v,
-            now()->addSeconds($this->publicWebTtlSeconds()),
+        return $this->versioned->remember(
+            VersionedCache::DOMAIN_LOCATIONS,
+            self::PREFIX_LOCATION_CATEGORY_POPULAR,
+            $this->publicWebTtlSeconds(),
             fn (): array => City::query()
                 ->orderBy('sort_order')
                 ->orderBy('name')
@@ -193,18 +184,12 @@ class CacheService
 
     public function forgetLocationCaches(): void
     {
-        $next = (int) Cache::get(self::KEY_LOCATION_VERSION, 1) + 1;
-        Cache::forever(self::KEY_LOCATION_VERSION, $next);
+        $this->versioned->bump(VersionedCache::DOMAIN_LOCATIONS);
     }
 
     private function publicWebTtlSeconds(): int
     {
         return max(1, (int) config('cache.public_web_ttl_seconds', 86400));
-    }
-
-    private function locationVersion(): int
-    {
-        return (int) Cache::get(self::KEY_LOCATION_VERSION, 1);
     }
 
     /**
