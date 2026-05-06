@@ -28,4 +28,16 @@ return [
     */
     'default_country_slug' => env('WEB_DEFAULT_COUNTRY_SLUG', 'pk'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Home page initial featured ads
+    |--------------------------------------------------------------------------
+    |
+    | Number of featured ads loaded server-side for the home page on first
+    | render. The mobile FeaturedAdsSection paginates the rest client-side.
+    | Lowering this reduces TTFB and Inertia payload without affecting UX.
+    |
+    */
+    'featured_ads_initial' => (int) env('FEATURED_ADS_INITIAL', 24),
+
 ];

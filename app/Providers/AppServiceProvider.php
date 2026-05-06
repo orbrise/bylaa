@@ -4,15 +4,23 @@ namespace App\Providers;
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Models\Ad;
+use App\Models\BlogCategory;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\CityArea;
 use App\Models\Country;
+use App\Models\Package;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Models\State;
 use App\Observers\AdObserver;
+use App\Observers\BlogCategoryObserver;
+use App\Observers\BlogPostObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\LocationCacheInvalidationObserver;
+use App\Observers\PackageObserver;
+use App\Observers\PageObserver;
 use App\Observers\SettingLocationCacheObserver;
 use App\Services\GeoLocationService;
 use Illuminate\Support\Facades\Broadcast;
@@ -66,5 +74,11 @@ class AppServiceProvider extends ServiceProvider
         CityArea::observe($locationObserver);
         Country::observe($locationObserver);
         Setting::observe(SettingLocationCacheObserver::class);
+
+        // Query-cache invalidation for the rest of the public surface.
+        BlogPost::observe(BlogPostObserver::class);
+        BlogCategory::observe(BlogCategoryObserver::class);
+        Page::observe(PageObserver::class);
+        Package::observe(PackageObserver::class);
     }
 }

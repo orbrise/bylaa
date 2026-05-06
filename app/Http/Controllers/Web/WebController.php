@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Services\AdService;
 use App\Services\CacheService;
 use App\Services\ContentService;
+use App\Services\QueryCacheService;
 use App\Services\SubscriptionLimitService;
 use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +25,7 @@ class WebController extends Controller
         protected WishlistService $wishlistService,
         protected SubscriptionLimitService $subscriptionLimitService,
         protected CacheService $cacheService,
+        protected QueryCacheService $queryCache,
     ) {}
 
     /**
@@ -31,63 +33,89 @@ class WebController extends Controller
      */
     public function home(): Response
     {
-        // Load featured ads: all ads that have purchased packages (not expired)
-        // skip_city_boost_filter: show all ads with packages regardless of visitor city (featured section should always have content)
-        $featuredAdsQuery = $this->adService->loadAdsWithRelations([
-            'status' => 'active',
-            'has_packages' => true,
-            'skip_city_boost_filter' => true,
-            'order_by_latest_package' => true,
-        ], 100, true); // Load up to 100 featured ads
+        // Each home block is cached on its own key so a write to one model only
+        // invalidates the relevant block (ads vs packages vs content).
+        $featuredAdsLimit = max(1, (int) config('web.featured_ads_initial', env('FEATURED_ADS_INITIAL', 24)));
 
-        // Format ads for frontend
-        $featuredAds = collect($featuredAdsQuery->items())->map(function ($ad) {
-            try {
-                return $this->formatAdForFeatured($ad);
-            } catch (\Exception $e) {
-                // Log error but continue
-                Log::warning('Error formatting featured ad: '.$e->getMessage(), [
-                    'ad_id' => $ad->id ?? null,
-                ]);
+        $featuredAds = $this->queryCache->remember(
+            'ads.home_featured',
+            ['limit' => $featuredAdsLimit],
+            null,
+            function () use ($featuredAdsLimit): array {
+                $featuredAdsQuery = $this->adService->loadAdsWithRelations([
+                    'status' => 'active',
+                    'has_packages' => true,
+                    'skip_city_boost_filter' => true,
+                    'order_by_latest_package' => true,
+                ], $featuredAdsLimit, true);
 
-                return null;
+                return collect($featuredAdsQuery->items())->map(function ($ad) {
+                    try {
+                        return $this->formatAdForFeatured($ad);
+                    } catch (\Exception $e) {
+                        Log::warning('Error formatting featured ad: '.$e->getMessage(), [
+                            'ad_id' => $ad->id ?? null,
+                        ]);
+
+                        return null;
+                    }
+                })->filter()->values()->toArray();
             }
-        })->filter()->values()->toArray(); // Remove null values and reindex
+        );
 
-        // Load available packages (simple packages with status = 1)
-        $packages = \App\Models\Package::where('type', 0)
-            ->where('status', 1)
-            ->get()
-            ->map(function ($package) {
-                return [
-                    'id' => $package->id,
-                    'title' => $package->title,
-                    'icon' => $package->icon,
-                    'slug' => $package->slug,
-                    'ribbon_color' => $package->ribbon_color,
-                ];
-            })
-            ->toArray();
-
-        // Load recent ads (active ads, limit to 10 for horizontal scroll)
-        $recentAdsQuery = $this->adService->loadAdsWithRelations([
-            'status' => 'active',
-        ], 10, false); // Load 10 ads without packages
-
-        // Format recent ads for frontend
-        $recentAds = collect($recentAdsQuery->items())->map(function ($ad) {
-            try {
-                return $this->formatAdForRecent($ad);
-            } catch (\Exception $e) {
-                Log::warning('Error formatting recent ad: '.$e->getMessage(), [
-                    'ad_id' => $ad->id ?? null,
-                ]);
-
-                return null;
+        $packages = $this->queryCache->remember(
+            'pkg.list',
+            ['type' => 0],
+            null,
+            function (): array {
+                return \App\Models\Package::where('type', 0)
+                    ->where('status', 1)
+                    ->get()
+                    ->map(fn ($package) => [
+                        'id' => $package->id,
+                        'title' => $package->title,
+                        'icon' => $package->icon,
+                        'slug' => $package->slug,
+                        'ribbon_color' => $package->ribbon_color,
+                    ])
+                    ->toArray();
             }
-        })->filter()->values()->toArray();
+        );
 
-        $categoryContent = $this->contentService->getResolvedContent([]);
+        $recentAds = $this->queryCache->remember(
+            'ads.home_recent',
+            ['limit' => 10],
+            null,
+            function (): array {
+                $recentAdsQuery = $this->adService->loadAdsWithRelations([
+                    'status' => 'active',
+                ], 10, false);
+
+                return collect($recentAdsQuery->items())->map(function ($ad) {
+                    try {
+                        return $this->formatAdForRecent($ad);
+                    } catch (\Exception $e) {
+                        Log::warning('Error formatting recent ad: '.$e->getMessage(), [
+                            'ad_id' => $ad->id ?? null,
+                        ]);
+
+                        return null;
+                    }
+                })->filter()->values()->toArray();
+            }
+        );
+
+        $categoryContent = $this->queryCache->remember(
+            'content.home',
+            [],
+            null,
+            fn () => $this->contentService->getResolvedContent([])
+        );
+
+        // Auth-only fields (is_wishlisted) are stripped from the shared cache and
+        // overlaid here per request so personalised flags stay correct.
+        $featuredAds = $this->overlayWishlistFlags($featuredAds);
+        $recentAds = $this->overlayWishlistFlags($recentAds);
 
         return Inertia::render('web/Home', [
             'featuredAds' => $featuredAds,
@@ -97,6 +125,45 @@ class WebController extends Controller
             'locationsSection' => $this->cacheService->getLocationsSectionPayload(),
             'googlePlaceApiKey' => config('services.google.place_api_key'),
         ]);
+    }
+
+    /**
+     * Overlay per-user wishlist flags onto a list of formatted ads.
+     * The shared cache strips this flag; we recompute it cheaply per request.
+     *
+     * @param  array<int, array<string, mixed>>  $ads
+     * @return array<int, array<string, mixed>>
+     */
+    private function overlayWishlistFlags(array $ads): array
+    {
+        if ($ads === []) {
+            return $ads;
+        }
+
+        $userId = Auth::id();
+        if (! $userId) {
+            foreach ($ads as &$ad) {
+                $ad['is_wishlisted'] = false;
+            }
+            unset($ad);
+
+            return $ads;
+        }
+
+        $ids = array_values(array_filter(array_map(static fn ($ad) => $ad['id'] ?? null, $ads)));
+        if ($ids === []) {
+            return $ads;
+        }
+
+        $wishlistedIds = $this->wishlistService->getWishlistedAdIds($userId, $ids);
+        $set = array_flip($wishlistedIds);
+
+        foreach ($ads as &$ad) {
+            $ad['is_wishlisted'] = isset($set[(int) ($ad['id'] ?? 0)]);
+        }
+        unset($ad);
+
+        return $ads;
     }
 
     /**
@@ -112,7 +179,18 @@ class WebController extends Controller
         $visitorGeo = $request->session()->get('visitor_geo');
         $visitorCity = is_array($visitorGeo) ? ($visitorGeo['city'] ?? null) : null;
 
-        $ads = $this->adService->searchAds($q, $lat, $lng, $limit, $city, $visitorCity);
+        $ads = $this->queryCache->remember(
+            'ads.search',
+            [
+                'q' => (string) $q,
+                'lat' => $lat,
+                'lng' => $lng,
+                'city' => $city,
+                'limit' => $limit,
+            ],
+            $this->queryCache->visitorCityScope($visitorCity),
+            fn () => $this->adService->searchAds($q, $lat, $lng, $limit, $city, $visitorCity)
+        );
 
         return response()->json(['ads' => $ads]);
     }
@@ -153,105 +231,111 @@ class WebController extends Controller
     public function adDetails(Request $request): Response
     {
         $slug = (string) $request->route('slug');
+
+        // Load + increment-views always run (view counters cannot be cached).
         $ad = $this->adService->loadAdBySlug($slug);
 
         if (! $ad) {
             abort(404);
         }
 
-        // Increment view count
         $ad->incrementViews();
 
-        // Format ad data for frontend with full details (include packages for badges)
-        $adData = $this->adService->formatAd($ad, true, true);
+        // Heavy formatting (relations -> arrays) is cached per slug; auth-only
+        // wishlist flag is overlaid below.
+        $payload = $this->queryCache->remember(
+            'ads.details',
+            ['slug' => $slug],
+            null,
+            function () use ($ad): array {
+                $adData = $this->adService->formatAd($ad, true, true);
 
-        // Keep gallery image objects so desktop can render thumb previews and open main image.
-        $adData['images'] = array_values(array_map(function ($img) {
-            return [
-                'main_image_url' => $img['main_image_url'] ?? $img['image_url'] ?? null,
-                'mobile_thumb_image_url' => $img['mobile_thumb_image_url'] ?? $img['thumb_image_url'] ?? $img['image_url'] ?? null,
-                'thumb_image_url' => $img['thumb_image_url'] ?? $img['image_url'] ?? null,
-                'image_url' => $img['image_url'] ?? null,
-            ];
-        }, $adData['images']));
+                $adData['images'] = array_values(array_map(function ($img) {
+                    return [
+                        'main_image_url' => $img['main_image_url'] ?? $img['image_url'] ?? null,
+                        'mobile_thumb_image_url' => $img['mobile_thumb_image_url'] ?? $img['thumb_image_url'] ?? $img['image_url'] ?? null,
+                        'thumb_image_url' => $img['thumb_image_url'] ?? $img['image_url'] ?? null,
+                        'image_url' => $img['image_url'] ?? null,
+                    ];
+                }, $adData['images']));
 
-        // Add wishlist status
-        $adData['is_wishlisted'] = Auth::check()
-            ? $this->wishlistService->isWishlisted($ad->id)
-            : false;
+                // Strip user-scoped flag from cached payload; we re-apply per request.
+                unset($adData['is_wishlisted']);
 
-        // Fetch similar ads from the same category (excluding current ad)
-        $similarAds = [];
-        if ($ad->category_id) {
-            $similarAdsQuery = $this->adService->loadAdsWithRelations([
-                'category_id' => $ad->category_id,
-                'status' => 'active',
-            ], 10); // Get up to 10 similar ads
+                $breadcrumbs = [[
+                    'title' => 'Home',
+                    'href' => web_route('home'),
+                ]];
 
-            // Filter out the current ad and format them
-            $similarAds = collect($similarAdsQuery->items())
-                ->filter(function ($similarAd) use ($ad) {
-                    return $similarAd->id !== $ad->id;
-                })
-                ->take(10) // Limit to 10 ads
-                ->map(function ($similarAd) {
-                    return $this->formatAdForList($similarAd);
-                })
-                ->values()
-                ->toArray();
-        }
-
-        // Build breadcrumb from category hierarchy
-        $breadcrumbs = [
-            [
-                'title' => 'Home',
-                'href' => web_route('home'),
-            ],
-        ];
-
-        if ($ad->category) {
-            // Build category path by traversing up the parent chain
-            $categoryPath = [];
-            $currentCategory = $ad->category;
-
-            // Traverse up the parent chain
-            while ($currentCategory) {
-                array_unshift($categoryPath, $currentCategory);
-                // Load parent if not already loaded
-                if (! $currentCategory->relationLoaded('parent')) {
-                    $currentCategory->load('parent');
+                if ($ad->category) {
+                    $categoryPath = [];
+                    $currentCategory = $ad->category;
+                    while ($currentCategory) {
+                        array_unshift($categoryPath, $currentCategory);
+                        if (! $currentCategory->relationLoaded('parent')) {
+                            $currentCategory->load('parent');
+                        }
+                        $currentCategory = $currentCategory->parent;
+                    }
+                    foreach ($categoryPath as $cat) {
+                        $breadcrumbs[] = [
+                            'title' => $cat->name,
+                            'href' => web_route('listing', ['slug' => $cat->slug]),
+                        ];
+                    }
                 }
-                $currentCategory = $currentCategory->parent;
-            }
 
-            // Add each category level to breadcrumb
-            foreach ($categoryPath as $cat) {
-                $breadcrumbs[] = [
-                    'title' => $cat->name,
-                    'href' => web_route('listing', ['slug' => $cat->slug]),
+                $breadcrumbs[] = ['title' => $ad->title];
+
+                $previousAd = $this->adService->getPreviousAd($ad);
+                $nextAd = $this->adService->getNextAd($ad);
+
+                return [
+                    'ad' => $adData,
+                    'breadcrumbs' => $breadcrumbs,
+                    'navigationAds' => [
+                        'previous' => $previousAd,
+                        'next' => $nextAd,
+                    ],
                 ];
             }
+        );
+
+        $similarAds = [];
+        if ($ad->category_id) {
+            $similarAds = $this->queryCache->remember(
+                'ads.similar',
+                ['ad_id' => (int) $ad->id, 'category_id' => (int) $ad->category_id],
+                null,
+                function () use ($ad): array {
+                    $similarAdsQuery = $this->adService->loadAdsWithRelations([
+                        'category_id' => $ad->category_id,
+                        'status' => 'active',
+                    ], 10);
+
+                    return collect($similarAdsQuery->items())
+                        ->filter(fn ($similarAd) => $similarAd->id !== $ad->id)
+                        ->take(10)
+                        ->map(fn ($similarAd) => $this->formatAdForList($similarAd))
+                        ->values()
+                        ->toArray();
+                }
+            );
         }
 
-        // Add current ad title (no link)
-        $breadcrumbs[] = [
-            'title' => $ad->title,
-        ];
+        $adData = $payload['ad'];
+        $adData['is_wishlisted'] = Auth::check()
+            ? $this->wishlistService->isWishlisted((int) $ad->id)
+            : false;
 
-        // Get next and previous ads from the same category (only id and slug for performance)
-        $previousAd = $this->adService->getPreviousAd($ad);
-        $nextAd = $this->adService->getNextAd($ad);
-        $navigationAds = [
-            'previous' => $previousAd,
-            'next' => $nextAd,
-        ];
+        $similarAds = $this->overlayWishlistFlags($similarAds);
 
         return Inertia::render('web/AdDetails', [
             'ad' => $adData,
             'similarAds' => $similarAds,
-            'lastViewedAds' => $similarAds, // Use same data for now as requested
-            'breadcrumbs' => $breadcrumbs,
-            'navigationAds' => $navigationAds,
+            'lastViewedAds' => $similarAds,
+            'breadcrumbs' => $payload['breadcrumbs'],
+            'navigationAds' => $payload['navigationAds'],
         ]);
     }
 
@@ -644,14 +728,45 @@ class WebController extends Controller
     public function sellerProfile(Request $request): Response
     {
         $id = (string) $request->route('id');
-        $seller = \App\Models\User::with(['address.country', 'address.state'])
-            ->withCount(['followers', 'following'])
-            ->find($id);
 
-        if (! $seller) {
+        $sellerData = $this->queryCache->remember(
+            'seller.public',
+            ['id' => $id],
+            null,
+            function () use ($id): ?array {
+                $seller = \App\Models\User::with(['address.country', 'address.state'])
+                    ->withCount(['followers', 'following'])
+                    ->find($id);
+
+                if (! $seller) {
+                    return null;
+                }
+
+                return $this->buildPublicSellerPayload($seller);
+            }
+        );
+
+        if ($sellerData === null) {
             abort(404);
         }
 
+        // Auth-only flag overlaid per request.
+        $sellerData['is_following'] = Auth::check()
+            ? \App\Models\User::find($sellerData['id'])?->isFollowedBy(Auth::id()) ?? false
+            : false;
+
+        return Inertia::render('web/SellerProfile', [
+            'seller' => $sellerData,
+        ]);
+    }
+
+    /**
+     * Build the publicly-cacheable seller payload (no per-user flags).
+     *
+     * @return array<string, mixed>
+     */
+    private function buildPublicSellerPayload(\App\Models\User $seller): array
+    {
         $addr = $seller->address;
         $addressParts = [];
         if ($addr) {
@@ -685,7 +800,7 @@ class WebController extends Controller
             $cityDisplay = $cityDisplay !== '' ? $cityDisplay : null;
         }
 
-        $sellerData = [
+        return [
             'id' => $seller->id,
             'name' => $seller->name,
             'location' => $location,
@@ -696,7 +811,7 @@ class WebController extends Controller
             'profile_image_url' => $seller->profile_image_url,
             'followers' => (int) $seller->followers_count,
             'following' => (int) $seller->following_count,
-            'is_following' => $seller->isFollowedBy(\Illuminate\Support\Facades\Auth::id()),
+            // is_following is set per-request after cache hit (auth-only flag).
             'registered' => $seller->created_at ? $seller->created_at->diffForHumans() : 'Unknown',
             'description' => $seller->about ?? '',
             'company' => $seller->company_name ?? '',
@@ -705,10 +820,6 @@ class WebController extends Controller
             'fullDescription' => $seller->about ?? '',
             'imprint' => $seller->imprint ?? '',
         ];
-
-        return Inertia::render('web/SellerProfile', [
-            'seller' => $sellerData,
-        ]);
     }
 
     /**

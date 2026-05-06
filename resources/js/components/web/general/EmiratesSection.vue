@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { computed, ref, onMounted } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
-import { fetchLocationsSection } from '@/api/locationsSection';
 import type { LocationItem } from '@/api/locationsSection';
 import PageLoader from '@/components/web/general/PageLoader.vue';
 const { route } = useRoute();
+const page = usePage();
 
 /* -------------------- PROPS -------------------- */
 interface Props {
@@ -20,23 +20,25 @@ const props = withDefaults(defineProps<Props>(), {
 
 const INCREMENT = 12;
 
-/* -------------------- STATE (loaded from API) -------------------- */
-const emirates = ref<LocationItem[]>([]);
-const loading = ref(true);
-const visibleCount = ref(props.initialShowCount);
-
-/* -------------------- LOAD DATA -------------------- */
-onMounted(async () => {
-    try {
-        const data = await fetchLocationsSection();
-        // Prefer all city areas for the grid; fallback to top city areas, then top (state) locations
-        emirates.value = data.otherPopularLocations ?? [];
-    } catch {
-        emirates.value = [];
-    } finally {
-        loading.value = false;
+/* -------------------- STATE -------------------- */
+// Use Inertia-shared data only to avoid a follow-up XHR on home.
+const sharedFromPage = (): LocationItem[] => {
+    const pageProps = page.props as Record<string, unknown>;
+    const ls = pageProps.locationsSection as { otherPopularLocations?: LocationItem[] } | undefined;
+    if (ls?.otherPopularLocations && Array.isArray(ls.otherPopularLocations) && ls.otherPopularLocations.length > 0) {
+        return ls.otherPopularLocations;
     }
-});
+    const wl = pageProps.webLocations as { topCities?: LocationItem[] } | undefined;
+    if (wl?.topCities && Array.isArray(wl.topCities) && wl.topCities.length > 0) {
+        return wl.topCities;
+    }
+    return [];
+};
+
+const initialShared = sharedFromPage();
+const emirates = ref<LocationItem[]>(initialShared);
+const loading = ref(false);
+const visibleCount = ref(props.initialShowCount);
 
 const emirateHref = (item: LocationItem) =>
     route('listing', { slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-') });

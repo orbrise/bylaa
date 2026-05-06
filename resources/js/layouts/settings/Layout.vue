@@ -3,10 +3,10 @@ import Heading from '@/components/default/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { toUrl, urlIsActive } from '@/lib/utils';
-import { edit as editAppearance } from '@/routes/appearance';
-import { edit as editProfile } from '@/routes/profile';
-import { show } from '@/routes/two-factor';
-import { edit as editPassword } from '@/routes/user-password';
+import { edit as editAppearance } from '@/routes/country/appearance';
+import { edit as editProfile } from '@/routes/country/profile';
+import { show } from '@/routes/country/two-factor';
+import { edit as editPassword } from '@/routes/country/user-password';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 

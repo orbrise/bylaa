@@ -25,12 +25,15 @@ interface Props {
     packages?: SimplePackage[];
     /** Wishlist icon: 'star' (with bg), 'simpleStar' (no bg), or 'heart'. Default: 'heart' */
     wishlistIcon?: 'star' | 'simpleStar' | 'heart';
+    /** When true, the card is the LCP / above-the-fold candidate; image is loaded eagerly with high fetch priority. */
+    eagerImage?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     showPackages: true,
     packages: () => [],
     wishlistIcon: 'heart',
+    eagerImage: false,
 });
 
 const { route } = useRoute();
@@ -83,8 +86,18 @@ const getMobileLocation = (ad: { location?: string; city?: string }): string => 
             class="flex h-[125px] cursor-pointer  transition-colors">
             <!-- Image Section (Left - Fixed Width) -->
             <div class="relative w-[140px] h-full flex-shrink-0 p-1.5 ">
-                <img :src="thumbImage" :alt="ad.title" class="w-full h-full  rounded-xl"
-                    @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }" />
+                <img
+                    :src="thumbImage"
+                    :alt="ad.title"
+                    width="140"
+                    height="125"
+                    sizes="140px"
+                    :loading="props.eagerImage ? 'eager' : 'lazy'"
+                    :fetchpriority="props.eagerImage ? 'high' : 'auto'"
+                    decoding="async"
+                    class="w-full h-full rounded-xl object-cover"
+                    @error="(e) => { const t = e.target as HTMLImageElement; if (t) t.src = asset('assets/images/no-image-available.jpg'); }"
+                />
             </div>
             <!-- Content Section (Right - Flex Grow) -->
             <div class="flex-1 min-w-0 pt-4 pl-1.5 relative">

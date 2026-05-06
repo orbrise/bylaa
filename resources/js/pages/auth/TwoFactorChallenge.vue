@@ -8,7 +8,7 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { store } from '@/routes/two-factor/login';
+import { store } from '@/routes/country/two-factor/login';
 import { Form, Head, router } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';

@@ -69,19 +69,34 @@ class WishlistService
     }
 
     /**
-     * Get wishlisted ad IDs for a user.
+     * Get wishlisted ad IDs for a user. When `$onlyAdIds` is provided, the
+     * query is narrowed via `whereIn` so we don't pull the user's whole
+     * wishlist when we only care about a small visible page of ads.
+     *
+     * @param  array<int, int>|null  $onlyAdIds
+     * @return array<int, int>
      */
-    public function getWishlistedAdIds(?int $userId = null): array
+    public function getWishlistedAdIds(?int $userId = null, ?array $onlyAdIds = null): array
     {
         $userId = $userId ?? Auth::id();
-        
-        if (!$userId) {
+
+        if (! $userId) {
             return [];
         }
 
-        return Wishlist::where('user_id', $userId)
-            ->pluck('ad_id')
-            ->toArray();
+        $query = Wishlist::where('user_id', $userId);
+
+        if ($onlyAdIds !== null) {
+            $onlyAdIds = array_values(array_unique(array_map('intval', $onlyAdIds)));
+            if ($onlyAdIds === []) {
+                return [];
+            }
+            $query->whereIn('ad_id', $onlyAdIds);
+        }
+
+        return $query->pluck('ad_id')
+            ->map(static fn ($id) => (int) $id)
+            ->all();
     }
 
     /**

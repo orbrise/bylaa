@@ -9,6 +9,7 @@ use App\Services\BlogService;
 use App\Services\CacheService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -227,39 +228,60 @@ class HandleInertiaRequests extends Middleware
      * Get named routes for use in Vue components (via useRoute).
      * Public web responses omit admin-prefixed route names to shrink the Inertia payload.
      *
+     * The full route map is identical for every request that shares the same
+     * "shape" (admin vs. public, market, country slug, default-site flag),
+     * so we cache the *post-filter* output keyed by that shape. Cache is
+     * busted automatically on deploy via the standard `php artisan optimize`
+     * which clears the cache store, and on `route:cache` since we read from
+     * the cached collection.
+     *
      * @return array<string, string>
      */
     protected function getRoutes(Request $request): array
     {
-        $routes = [];
+        $isAdmin = str_starts_with($request->path(), 'admin');
+        $market = (string) ($request->attributes->get('web_market') ?? 'root');
+        $countrySlug = (string) ($request->attributes->get('web_country_slug') ?? '');
+        $defaultSiteOn = (bool) config('web.default_site_enabled', true);
+        $defaultSlug = (string) config('web.default_country_slug', 'pk');
 
-        try {
-            $routeCollection = Route::getRoutes();
+        $cacheKey = sprintf(
+            'inertia.routes.%s.%s.%s.%s.%s',
+            $isAdmin ? 'admin' : 'web',
+            $market,
+            $countrySlug !== '' ? $countrySlug : '_',
+            $defaultSiteOn ? '1' : '0',
+            $defaultSlug,
+        );
 
-            foreach ($routeCollection as $route) {
-                $name = $route->getName();
+        return Cache::remember($cacheKey, now()->addMinutes(30), function () use ($request): array {
+            $routes = [];
 
-                if ($name) {
-                    $uri = $route->uri();
+            try {
+                $routeCollection = Route::getRoutes();
 
-                    if (! str_starts_with($uri, '/')) {
-                        $uri = '/'.$uri;
+                foreach ($routeCollection as $route) {
+                    $name = $route->getName();
+
+                    if ($name) {
+                        $uri = $route->uri();
+
+                        if (! str_starts_with($uri, '/')) {
+                            $uri = '/'.$uri;
+                        }
+
+                        $routes[$name] = $uri;
                     }
-
-                    $routes[$name] = $uri;
                 }
+
+                ksort($routes);
+
+            } catch (\Exception $e) {
+                Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
             }
 
-            // Sort routes alphabetically by name for consistency
-            ksort($routes);
-
-        } catch (\Exception $e) {
-            // Log error but continue with empty array
-            // Routes will be empty if collection fails, which is better than crashing
-            Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
-        }
-
-        return $this->filterRoutesForRequest($routes, $request);
+            return $this->filterRoutesForRequest($routes, $request);
+        });
     }
 
     /**

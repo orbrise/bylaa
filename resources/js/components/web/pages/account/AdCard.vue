@@ -44,6 +44,8 @@ interface Props {
     prerequisiteNonSpotlightPackageIds?: number[];
     /** When true (e.g. on My Ads page), show status badge and Deactivate/Activate actions */
     showActions?: boolean;
+    /** Above-the-fold LCP candidate; loads thumb image eagerly with high fetch priority */
+    eagerImage?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -51,6 +53,7 @@ const props = withDefaults(defineProps<Props>(), {
     packages: () => [],
     prerequisiteNonSpotlightPackageIds: () => [],
     showActions: false,
+    eagerImage: false,
 });
 
 const { route: getRoute } = useRoute();
@@ -357,8 +360,18 @@ const getThumbImage = (ad: FormattedAd): string => {
             <!-- Image Section -->
             <div class="relative  h-30 w-32  md:h-44 md:w-48  lg:h-44  lg:w-40 xl:w-56 xl:h-52   ">
                 <div class="w-full h-full  rounded-xl  md:rounded-sm bg-gray-100 overflow-hidden">
-                    <img :src="getThumbImage(ad)" :alt="ad.title"
-                        class="w-full h-full " @error="handleImageError" />
+                    <img
+                        :src="getThumbImage(ad)"
+                        :alt="ad.title"
+                        width="224"
+                        height="208"
+                        sizes="(min-width: 1280px) 224px, (min-width: 1024px) 160px, (min-width: 768px) 192px, 128px"
+                        :loading="props.eagerImage ? 'eager' : 'lazy'"
+                        :fetchpriority="props.eagerImage ? 'high' : 'auto'"
+                        decoding="async"
+                        class="w-full h-full object-cover"
+                        @error="handleImageError"
+                    />
                 </div>
             </div>
 

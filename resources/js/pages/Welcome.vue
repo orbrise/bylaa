@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { login, register } from '@/routes';
+import { login, register } from '@/routes/country';
 import { Head, Link } from '@inertiajs/vue3';
 
 withDefaults(

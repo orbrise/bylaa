@@ -3,8 +3,8 @@ import TextLink from '@/components/default/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { logout } from '@/routes';
-import { send } from '@/routes/verification';
+import { logout } from '@/routes/country';
+import { send } from '@/routes/country/verification';
 import { Form, Head } from '@inertiajs/vue3';
 
 defineProps<{

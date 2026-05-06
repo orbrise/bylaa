@@ -3,13 +3,19 @@
 namespace App\Observers;
 
 use App\Models\Category;
+use App\Services\QueryCacheService;
 
 class CategoryObserver
 {
+    private const QUERY_CACHE_BUCKETS = [
+        'ads.listing',
+        'ads.filters',
+    ];
+
     public function saved(Category $category): void
     {
         if ($category->wasRecentlyCreated) {
-            Category::forgetPublicListCaches();
+            $this->invalidate();
 
             return;
         }
@@ -19,12 +25,18 @@ class CategoryObserver
             ->isNotEmpty();
 
         if ($meaningfulChange) {
-            Category::forgetPublicListCaches();
+            $this->invalidate();
         }
     }
 
     public function deleted(Category $category): void
     {
+        $this->invalidate();
+    }
+
+    private function invalidate(): void
+    {
         Category::forgetPublicListCaches();
+        app(QueryCacheService::class)->bumpVersions(self::QUERY_CACHE_BUCKETS);
     }
 }
