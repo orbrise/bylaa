@@ -127,4 +127,41 @@ return [
 
     'public_web_ttl_seconds' => max(1, (int) env('PUBLIC_WEB_CACHE_TTL', 86400)),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Query cache (App\Services\QueryCacheService)
+    |--------------------------------------------------------------------------
+    |
+    | Per-bucket TTL (seconds) for the query-result cache. Each bucket maps to
+    | a versioned key, so changing TTL only affects new entries while
+    | invalidation keeps using version bumps from model observers.
+    |
+    | Set the matching env var to override per environment, or set
+    | QUERY_CACHE_ENABLED=false to bypass the layer entirely.
+    |
+    */
+
+    'query_cache' => [
+        'enabled' => filter_var(env('QUERY_CACHE_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+
+        'ttl' => [
+            'ads.home_featured' => (int) env('QCACHE_TTL_HOME_FEATURED', 600),
+            'ads.home_recent' => (int) env('QCACHE_TTL_HOME_RECENT', 300),
+            'ads.listing' => (int) env('QCACHE_TTL_ADS_LISTING', 300),
+            'ads.filters' => (int) env('QCACHE_TTL_ADS_FILTERS', 3600),
+            'ads.details' => (int) env('QCACHE_TTL_ADS_DETAILS', 600),
+            'ads.similar' => (int) env('QCACHE_TTL_ADS_SIMILAR', 600),
+            'ads.search' => (int) env('QCACHE_TTL_ADS_SEARCH', 60),
+            'pkg.list' => (int) env('QCACHE_TTL_PKG_LIST', 3600),
+            'content.home' => (int) env('QCACHE_TTL_CONTENT_HOME', 1800),
+            'blog.list' => (int) env('QCACHE_TTL_BLOG_LIST', 900),
+            'blog.show' => (int) env('QCACHE_TTL_BLOG_SHOW', 1800),
+            'page.show' => (int) env('QCACHE_TTL_PAGE_SHOW', 3600),
+            'seller.public' => (int) env('QCACHE_TTL_SELLER_PUBLIC', 600),
+        ],
+
+        // Default TTL when a bucket is not explicitly configured above.
+        'default_ttl' => (int) env('QCACHE_TTL_DEFAULT', 300),
+    ],
+
 ];

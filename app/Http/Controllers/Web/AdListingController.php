@@ -8,10 +8,12 @@ use App\Models\Package;
 use App\Services\AdService;
 use App\Services\CacheService;
 use App\Services\ContentService;
+use App\Services\QueryCacheService;
 use App\Services\WishlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,7 +32,40 @@ class AdListingController extends Controller
         protected WishlistService $wishlistService,
         protected ContentService $contentService,
         protected CacheService $cacheService,
+        protected QueryCacheService $queryCache,
     ) {}
+
+    /**
+     * Overlay per-user wishlist flags on a list of formatted ads (cached payload
+     * is shared across users so we always recompute this per request).
+     *
+     * @param  array<int, array<string, mixed>>  $ads
+     * @return array<int, array<string, mixed>>
+     */
+    private function applyWishlistOverlay(array $ads): array
+    {
+        if ($ads === []) {
+            return $ads;
+        }
+        $userId = Auth::id();
+        if (! $userId) {
+            foreach ($ads as &$ad) {
+                $ad['is_wishlisted'] = false;
+            }
+            unset($ad);
+
+            return $ads;
+        }
+        $ids = array_values(array_filter(array_map(static fn ($ad) => $ad['id'] ?? null, $ads)));
+        $wishlisted = $this->wishlistService->getWishlistedAdIds($userId, $ids);
+        $set = array_flip($wishlisted);
+        foreach ($ads as &$ad) {
+            $ad['is_wishlisted'] = isset($set[(int) ($ad['id'] ?? 0)]);
+        }
+        unset($ad);
+
+        return $ads;
+    }
 
     /**
      * Display the ads listing: all ads (/ads), category by slug (app_url/categoryslug), or location by slug (app_url/locationslug).
@@ -45,13 +80,14 @@ class AdListingController extends Controller
         $category = null;
         $locationTitle = null;
         $locationSlug = null;
-        $ads = collect([]);
         $resultsCount = 0;
         $spotlightAds = [];
         $packageAds = ['groups' => []];
-        $normalAdsPaginated = null;
+        $formattedAds = [];
+        $paginationForFrontend = null;
 
         $visitorCity = visitor_location('city');
+        $scope = $this->queryCache->visitorCityScope($visitorCity);
 
         if ($slug !== null && $slug !== '') {
             if (in_array(strtolower($slug), self::RESERVED_SLUGS, true)) {
@@ -76,86 +112,151 @@ class AdListingController extends Controller
                     return app(CategoryController::class)->index($request, $slug);
                 }
                 // Subcategory: show ads listing (AdsList.vue)
-                // 1. Spotlight ads (simple packages with is_spotlight=true)
                 $rotationContext = [
                     'scope' => 'listing.category',
                     'category_slug' => $slug,
                     'location_slug' => null,
                 ];
 
-                $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($slug, $visitorCity, $rotationContext);
-                $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
-                $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
-                    $img = $ad['images'][0] ?? null;
-                    $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
-
-                    return [
-                        'id' => $ad['id'],
-                        'title' => $ad['title'],
-                        'image' => $imageUrl,
-                        'link' => web_route('ad.details', ['slug' => $ad['slug']]),
-                    ];
-                })->values()->toArray();
-
-                // 2. Package ads (dynamic from simple packages, sorted by sort_order)
-                $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($slug, $visitorCity, $rotationContext);
-                $packageAds = [
-                    'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
-                        $meta = is_array($group) ? $group : [];
-
-                        return array_merge(
-                            Arr::except($meta, ['ads']),
-                            [
-                                'ads' => $this->adService->formatAds($meta['ads'] ?? collect([]), false, true),
-                            ]
-                        );
-                    })->values()->toArray(),
-                ];
-
-                // Collect ad IDs already shown (spotlight + package)
-                $excludeIds = $spotlightCollection->pluck('id')->toArray();
-                foreach ($packageAdsRaw['groups'] ?? [] as $group) {
-                    foreach ($group['ads'] ?? [] as $ad) {
-                        $excludeIds[] = $ad->id;
-                    }
-                }
-                $excludeIds = array_unique($excludeIds);
-
-                // 3. Normal ads (paginated 30), excluding featured ones (with optional listing filters)
                 $page = (int) request()->input('page', 1);
                 $listingFilters = $this->buildListingFiltersFromRequest();
-                $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 10, $excludeIds, $visitorCity, $listingFilters);
-                $ads = $normalAdsPaginated->getCollection();
-                $resultsCount = $normalAdsPaginated->total();
+
+                // Cache the heavy DB+format work for spotlight, package and normal ads
+                // as one combined payload keyed by (slug, page, filters, visitorCity).
+                $sigParams = [
+                    'category_slug' => $slug,
+                    'page' => $page,
+                    'filters' => $listingFilters,
+                ];
+                $heavy = $this->queryCache->remember(
+                    'ads.listing',
+                    $sigParams,
+                    $scope,
+                    function () use ($slug, $visitorCity, $rotationContext, $page, $listingFilters): array {
+                        $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($slug, $visitorCity, $rotationContext);
+                        $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
+                        $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
+                            $img = $ad['images'][0] ?? null;
+                            $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+
+                            return [
+                                'id' => $ad['id'],
+                                'title' => $ad['title'],
+                                'image' => $imageUrl,
+                                'link' => web_route('ad.details', ['slug' => $ad['slug']]),
+                            ];
+                        })->values()->toArray();
+
+                        $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($slug, $visitorCity, $rotationContext);
+                        $packageAds = [
+                            'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
+                                $meta = is_array($group) ? $group : [];
+
+                                return array_merge(
+                                    Arr::except($meta, ['ads']),
+                                    [
+                                        'ads' => $this->adService->formatAds($meta['ads'] ?? collect([]), false, true),
+                                    ]
+                                );
+                            })->values()->toArray(),
+                        ];
+
+                        $excludeIds = $spotlightCollection->pluck('id')->toArray();
+                        foreach ($packageAdsRaw['groups'] ?? [] as $group) {
+                            foreach ($group['ads'] ?? [] as $ad) {
+                                $excludeIds[] = $ad->id;
+                            }
+                        }
+                        $excludeIds = array_unique($excludeIds);
+
+                        $normalAdsPaginated = $this->adService->loadNormalAdsForCategory($slug, $page, 10, $excludeIds, $visitorCity, $listingFilters);
+                        $formattedNormal = $this->adService->formatAds($normalAdsPaginated->getCollection(), false, true);
+
+                        return [
+                            'spotlightAds' => $spotlightAds,
+                            'packageAds' => $packageAds,
+                            'normalAds' => $formattedNormal,
+                            'pagination' => $this->adService->formatPagination($normalAdsPaginated),
+                            'resultsCount' => $normalAdsPaginated->total(),
+                        ];
+                    }
+                );
+
+                $spotlightAds = $heavy['spotlightAds'];
+                $packageAds = $heavy['packageAds'];
+                $formattedAds = $heavy['normalAds'];
+                $paginationForFrontend = $heavy['pagination'];
+                $resultsCount = $heavy['resultsCount'];
             } else {
                 // 2) Try location (state, city, or city area) by slug
                 $page = (int) request()->input('page', 1);
-                [$locationPaginator, $locationTitleResolved] = $this->adService->loadAdsForLocation($slug, $page, 10);
-                if ($locationPaginator !== null && $locationTitleResolved !== null) {
-                    $locationSlug = $slug;
-                    $locationTitle = $locationTitleResolved;
-                    $normalAdsPaginated = $locationPaginator;
-                    $ads = $locationPaginator->getCollection();
-                    $resultsCount = $locationPaginator->total();
-                } else {
+                $sigParams = [
+                    'location_slug' => $slug,
+                    'page' => $page,
+                ];
+                $heavy = $this->queryCache->remember(
+                    'ads.listing',
+                    $sigParams,
+                    $scope,
+                    function () use ($slug, $page): ?array {
+                        [$locationPaginator, $locationTitleResolved] = $this->adService->loadAdsForLocation($slug, $page, 10);
+                        if ($locationPaginator === null || $locationTitleResolved === null) {
+                            return null;
+                        }
+
+                        return [
+                            'normalAds' => $this->adService->formatAds($locationPaginator->getCollection(), false, true),
+                            'pagination' => $this->adService->formatPagination($locationPaginator),
+                            'resultsCount' => $locationPaginator->total(),
+                            'locationTitle' => $locationTitleResolved,
+                        ];
+                    }
+                );
+                if ($heavy === null) {
                     abort(404, 'Not found');
                 }
+                $locationSlug = $slug;
+                $locationTitle = $heavy['locationTitle'];
+                $formattedAds = $heavy['normalAds'];
+                $paginationForFrontend = $heavy['pagination'];
+                $resultsCount = $heavy['resultsCount'];
             }
         } else {
             // No slug: all ads (route /ads)
-            $filters = ['status' => 'active'];
-            if ($visitorCity !== null && trim($visitorCity) !== '') {
-                $filters['visitor_city'] = $visitorCity;
-            }
             $page = (int) request()->input('page', 1);
-            $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, 10, true, $page); // loadPackages = true
-            $ads = $normalAdsPaginated->getCollection();
-            $resultsCount = $normalAdsPaginated->total();
+            $sigParams = ['mode' => 'all', 'page' => $page];
+            $heavy = $this->queryCache->remember(
+                'ads.listing',
+                $sigParams,
+                $scope,
+                function () use ($visitorCity, $page): array {
+                    $filters = ['status' => 'active'];
+                    if ($visitorCity !== null && trim($visitorCity) !== '') {
+                        $filters['visitor_city'] = $visitorCity;
+                    }
+                    $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, 10, true, $page);
+
+                    return [
+                        'normalAds' => $this->adService->formatAds($normalAdsPaginated->getCollection(), false, true),
+                        'pagination' => $this->adService->formatPagination($normalAdsPaginated),
+                        'resultsCount' => $normalAdsPaginated->total(),
+                    ];
+                }
+            );
+            $formattedAds = $heavy['normalAds'];
+            $paginationForFrontend = $heavy['pagination'];
+            $resultsCount = $heavy['resultsCount'];
         }
 
-        $formattedAds = $this->adService->formatAds($ads, false, true); // loadPackages = true
+        // Auth-only flag: overlay wishlist state on every list of ads we just got from cache.
+        $formattedAds = $this->applyWishlistOverlay($formattedAds);
+        $packageAds['groups'] = array_map(function ($group) {
+            if (isset($group['ads']) && is_array($group['ads'])) {
+                $group['ads'] = $this->applyWishlistOverlay($group['ads']);
+            }
 
-        $paginationForFrontend = $normalAdsPaginated ? $this->adService->formatPagination($normalAdsPaginated) : null;
+            return $group;
+        }, $packageAds['groups'] ?? []);
 
         $categories = $this->cacheService->getListingSidebarCategories();
 
@@ -348,33 +449,50 @@ class AdListingController extends Controller
         $categorySlug = $request->query('category');
         $locationSlug = $request->query('location');
 
-        $category = null;
-        $categoryCustomFields = [];
-        $carCompanies = [];
         $initialFilters = $this->getInitialFiltersForView();
 
-        if ($categorySlug && is_string($categorySlug) && trim($categorySlug) !== '') {
-            $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
-            if (! $category) {
-                $category = Category::where('is_active', true)->where('slug', 'like', '%-'.$categorySlug)->first();
+        $cachedCategoryData = $this->queryCache->remember(
+            'ads.filters',
+            [
+                'category' => is_string($categorySlug) ? trim($categorySlug) : null,
+                'location' => is_string($locationSlug) ? trim($locationSlug) : null,
+            ],
+            null,
+            function () use ($categorySlug): array {
+                $category = null;
+                $categoryCustomFields = [];
+                $carCompanies = [];
+
+                if ($categorySlug && is_string($categorySlug) && trim($categorySlug) !== '') {
+                    $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
+                    if (! $category) {
+                        $category = Category::where('is_active', true)->where('slug', 'like', '%-'.$categorySlug)->first();
+                    }
+                    if ($category) {
+                        $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
+                        $categoryCustomFields = $filterData['customFields'] ?? [];
+                        $carCompanies = $filterData['carCompanies'] ?? [];
+                    }
+                }
+
+                return [
+                    'category' => $category ? [
+                        'id' => $category->id,
+                        'name' => $category->name,
+                        'slug' => $category->slug,
+                    ] : null,
+                    'categoryCustomFields' => $categoryCustomFields,
+                    'carCompanies' => $carCompanies,
+                ];
             }
-            if ($category) {
-                $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
-                $categoryCustomFields = $filterData['customFields'] ?? [];
-                $carCompanies = $filterData['carCompanies'] ?? [];
-            }
-        }
+        );
 
         return Inertia::render('web/ListingFiltersPage', [
-            'category' => $category ? [
-                'id' => $category->id,
-                'name' => $category->name,
-                'slug' => $category->slug,
-            ] : null,
-            'categorySlugForUrl' => $category?->slug,
+            'category' => $cachedCategoryData['category'],
+            'categorySlugForUrl' => $cachedCategoryData['category']['slug'] ?? null,
             'locationSlugForUrl' => is_string($locationSlug) && trim($locationSlug) !== '' ? trim($locationSlug) : null,
-            'categoryCustomFields' => $categoryCustomFields,
-            'carCompanies' => $carCompanies,
+            'categoryCustomFields' => $cachedCategoryData['categoryCustomFields'],
+            'carCompanies' => $cachedCategoryData['carCompanies'],
             'initialFilters' => $initialFilters,
         ]);
     }
@@ -403,56 +521,89 @@ class AdListingController extends Controller
         $resolvedCategorySlug = $category->slug;
 
         $page = (int) request()->input('page', 1);
-        [$paginator, $locationTitle] = $this->adService->loadAdsForCategoryAndLocation(
-            $resolvedCategorySlug,
-            $locationSlug,
-            $page,
-            10
-        );
-        if ($paginator === null || $locationTitle === null) {
-            abort(404, 'Not found');
-        }
-
-        $ads = $paginator->getCollection();
-        $formattedAds = $this->adService->formatAds($ads);
-        $paginationForFrontend = $this->adService->formatPagination($paginator);
-        $resultsCount = $paginator->total();
         $visitorCity = visitor_location('city');
-
-        $spotlightAds = [];
-        $packageAds = ['groups' => []];
+        $scope = $this->queryCache->visitorCityScope($visitorCity);
         $rotationContext = [
             'scope' => 'listing.category_location',
             'category_slug' => $resolvedCategorySlug,
             'location_slug' => $locationSlug,
         ];
 
-        $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
-        $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
-        $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
-            $img = $ad['images'][0] ?? null;
-            $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
-
-            return [
-                'id' => $ad['id'],
-                'title' => $ad['title'],
-                'image' => $imageUrl,
-                'link' => web_route('ad.details', ['slug' => $ad['slug']]),
-            ];
-        })->values()->toArray();
-        $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
-        $packageAds = [
-            'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
-                $meta = is_array($group) ? $group : [];
-
-                return array_merge(
-                    Arr::except($meta, ['ads']),
-                    [
-                        'ads' => $this->adService->formatAds($meta['ads'] ?? collect([]), false, true),
-                    ]
+        $heavy = $this->queryCache->remember(
+            'ads.listing',
+            [
+                'category_slug' => $resolvedCategorySlug,
+                'location_slug' => $locationSlug,
+                'page' => $page,
+            ],
+            $scope,
+            function () use ($resolvedCategorySlug, $locationSlug, $page, $visitorCity, $rotationContext): ?array {
+                [$paginator, $locTitle] = $this->adService->loadAdsForCategoryAndLocation(
+                    $resolvedCategorySlug,
+                    $locationSlug,
+                    $page,
+                    10
                 );
-            })->values()->toArray(),
-        ];
+                if ($paginator === null || $locTitle === null) {
+                    return null;
+                }
+
+                $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
+                $spotlightFormatted = $this->adService->formatAds($spotlightCollection, false, true);
+                $spotlightAds = collect($spotlightFormatted)->map(function ($ad) {
+                    $img = $ad['images'][0] ?? null;
+                    $imageUrl = $img['thumb_image_url'] ?? $img['image_url'] ?? asset('assets/images/no-image-available.jpg');
+
+                    return [
+                        'id' => $ad['id'],
+                        'title' => $ad['title'],
+                        'image' => $imageUrl,
+                        'link' => web_route('ad.details', ['slug' => $ad['slug']]),
+                    ];
+                })->values()->toArray();
+
+                $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedCategorySlug, $visitorCity, $rotationContext);
+                $packageAds = [
+                    'groups' => collect($packageAdsRaw['groups'] ?? [])->map(function ($group) {
+                        $meta = is_array($group) ? $group : [];
+
+                        return array_merge(
+                            Arr::except($meta, ['ads']),
+                            [
+                                'ads' => $this->adService->formatAds($meta['ads'] ?? collect([]), false, true),
+                            ]
+                        );
+                    })->values()->toArray(),
+                ];
+
+                return [
+                    'normalAds' => $this->adService->formatAds($paginator->getCollection()),
+                    'pagination' => $this->adService->formatPagination($paginator),
+                    'resultsCount' => $paginator->total(),
+                    'locationTitle' => $locTitle,
+                    'spotlightAds' => $spotlightAds,
+                    'packageAds' => $packageAds,
+                ];
+            }
+        );
+
+        if ($heavy === null) {
+            abort(404, 'Not found');
+        }
+
+        $locationTitle = $heavy['locationTitle'];
+        $spotlightAds = $heavy['spotlightAds'];
+        $packageAds = $heavy['packageAds'];
+        $formattedAds = $this->applyWishlistOverlay($heavy['normalAds']);
+        $packageAds['groups'] = array_map(function ($group) {
+            if (isset($group['ads']) && is_array($group['ads'])) {
+                $group['ads'] = $this->applyWishlistOverlay($group['ads']);
+            }
+
+            return $group;
+        }, $packageAds['groups'] ?? []);
+        $paginationForFrontend = $heavy['pagination'];
+        $resultsCount = $heavy['resultsCount'];
 
         $categories = $this->cacheService->getListingSidebarCategories();
 
@@ -553,95 +704,118 @@ class AdListingController extends Controller
         $perPage = 10;
         $listingFilters = $this->buildListingFiltersFromRequest();
         $visitorCity = visitor_location('city');
+        $scope = $this->queryCache->visitorCityScope($visitorCity);
 
         $categorySlugForUrl = $request->input('category_slug_for_url');
         $locationSlugForUrl = $request->input('location_slug_for_url');
+        $rawSlug = $request->input('slug');
 
-        $normalAdsPaginated = null;
+        $sigParams = [
+            'category_slug' => is_string($categorySlugForUrl) ? trim($categorySlugForUrl) : null,
+            'location_slug' => is_string($locationSlugForUrl) ? trim($locationSlugForUrl) : null,
+            'raw_slug' => is_string($rawSlug) ? trim($rawSlug) : null,
+            'page' => $page,
+            'filters' => $listingFilters,
+        ];
 
-        if (is_string($categorySlugForUrl) && trim($categorySlugForUrl) !== ''
-            && is_string($locationSlugForUrl) && trim($locationSlugForUrl) !== '') {
-            $category = Category::where('slug', trim($categorySlugForUrl))->where('is_active', true)->first();
-            if (! $category) {
-                $category = Category::where('is_active', true)
-                    ->where('slug', 'like', '%-'.trim($categorySlugForUrl))
-                    ->first();
-            }
-            if (! $category) {
-                return response()->json(['message' => 'Not found'], 404);
-            }
-            $resolvedCategorySlug = $category->slug;
-            [$normalAdsPaginated] = $this->adService->loadAdsForCategoryAndLocation(
-                $resolvedCategorySlug,
-                trim($locationSlugForUrl),
-                $page,
-                $perPage
-            );
-        } else {
-            $slug = $request->input('slug');
-            if (is_string($slug) && trim($slug) !== '') {
-                $slug = trim($slug);
-                if (in_array(strtolower($slug), self::RESERVED_SLUGS, true)) {
-                    return response()->json(['message' => 'Not found'], 404);
-                }
+        $payload = $this->queryCache->remember(
+            'ads.listing',
+            $sigParams + ['mode' => 'json'],
+            $scope,
+            function () use ($categorySlugForUrl, $locationSlugForUrl, $rawSlug, $page, $perPage, $visitorCity, $listingFilters): ?array {
+                $normalAdsPaginated = null;
 
-                $category = Category::where('slug', $slug)->where('is_active', true)->first();
-                if (! $category) {
-                    $category = Category::where('is_active', true)
-                        ->where('slug', 'like', '%-'.$slug)
-                        ->first();
-                }
-
-                if ($category) {
-                    if ($category->parent_id === null) {
-                        return response()->json(['message' => 'Not found'], 404);
+                if (is_string($categorySlugForUrl) && trim($categorySlugForUrl) !== ''
+                    && is_string($locationSlugForUrl) && trim($locationSlugForUrl) !== '') {
+                    $category = Category::where('slug', trim($categorySlugForUrl))->where('is_active', true)->first();
+                    if (! $category) {
+                        $category = Category::where('is_active', true)
+                            ->where('slug', 'like', '%-'.trim($categorySlugForUrl))
+                            ->first();
                     }
-                    $resolvedSlug = $category->slug;
-                    $rotationContext = [
-                        'scope' => 'listing.category',
-                        'category_slug' => $resolvedSlug,
-                        'location_slug' => null,
-                    ];
-                    $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($resolvedSlug, $visitorCity, $rotationContext);
-                    $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedSlug, $visitorCity, $rotationContext);
-                    $excludeIds = $spotlightCollection->pluck('id')->toArray();
-                    foreach ($packageAdsRaw['groups'] ?? [] as $group) {
-                        foreach ($group['ads'] ?? [] as $ad) {
-                            $excludeIds[] = $ad->id;
-                        }
+                    if (! $category) {
+                        return null;
                     }
-                    $excludeIds = array_unique($excludeIds);
-                    $normalAdsPaginated = $this->adService->loadNormalAdsForCategory(
-                        $resolvedSlug,
+                    $resolvedCategorySlug = $category->slug;
+                    [$normalAdsPaginated] = $this->adService->loadAdsForCategoryAndLocation(
+                        $resolvedCategorySlug,
+                        trim($locationSlugForUrl),
                         $page,
-                        $perPage,
-                        $excludeIds,
-                        $visitorCity,
-                        $listingFilters
+                        $perPage
                     );
                 } else {
-                    [$locationPaginator] = $this->adService->loadAdsForLocation($slug, $page, $perPage);
-                    $normalAdsPaginated = $locationPaginator;
-                }
-            } else {
-                $filters = ['status' => 'active'];
-                if ($visitorCity !== null && trim($visitorCity) !== '') {
-                    $filters['visitor_city'] = $visitorCity;
-                }
-                $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, $perPage, true, $page);
-            }
-        }
+                    $slug = $rawSlug;
+                    if (is_string($slug) && trim($slug) !== '') {
+                        $slug = trim($slug);
+                        if (in_array(strtolower($slug), self::RESERVED_SLUGS, true)) {
+                            return null;
+                        }
 
-        if ($normalAdsPaginated === null) {
+                        $category = Category::where('slug', $slug)->where('is_active', true)->first();
+                        if (! $category) {
+                            $category = Category::where('is_active', true)
+                                ->where('slug', 'like', '%-'.$slug)
+                                ->first();
+                        }
+
+                        if ($category) {
+                            if ($category->parent_id === null) {
+                                return null;
+                            }
+                            $resolvedSlug = $category->slug;
+                            $rotationContext = [
+                                'scope' => 'listing.category',
+                                'category_slug' => $resolvedSlug,
+                                'location_slug' => null,
+                            ];
+                            $spotlightCollection = $this->adService->loadSpotlightAdsForCategoryWithContext($resolvedSlug, $visitorCity, $rotationContext);
+                            $packageAdsRaw = $this->adService->loadPackageAdsForCategoryWithContext($resolvedSlug, $visitorCity, $rotationContext);
+                            $excludeIds = $spotlightCollection->pluck('id')->toArray();
+                            foreach ($packageAdsRaw['groups'] ?? [] as $group) {
+                                foreach ($group['ads'] ?? [] as $ad) {
+                                    $excludeIds[] = $ad->id;
+                                }
+                            }
+                            $excludeIds = array_unique($excludeIds);
+                            $normalAdsPaginated = $this->adService->loadNormalAdsForCategory(
+                                $resolvedSlug,
+                                $page,
+                                $perPage,
+                                $excludeIds,
+                                $visitorCity,
+                                $listingFilters
+                            );
+                        } else {
+                            [$locationPaginator] = $this->adService->loadAdsForLocation($slug, $page, $perPage);
+                            $normalAdsPaginated = $locationPaginator;
+                        }
+                    } else {
+                        $filters = ['status' => 'active'];
+                        if ($visitorCity !== null && trim($visitorCity) !== '') {
+                            $filters['visitor_city'] = $visitorCity;
+                        }
+                        $normalAdsPaginated = $this->adService->loadAdsWithRelations($filters, $perPage, true, $page);
+                    }
+                }
+
+                if ($normalAdsPaginated === null) {
+                    return null;
+                }
+
+                return [
+                    'ads' => $this->adService->formatAds($normalAdsPaginated->getCollection(), false, true),
+                    'pagination' => $this->adService->formatPagination($normalAdsPaginated),
+                ];
+            }
+        );
+
+        if ($payload === null) {
             return response()->json(['message' => 'Not found'], 404);
         }
 
-        $formattedAds = $this->adService->formatAds($normalAdsPaginated->getCollection(), false, true);
+        $payload['ads'] = $this->applyWishlistOverlay($payload['ads']);
 
-        return response()->json([
-            'ads' => $formattedAds,
-            'pagination' => $this->adService->formatPagination($normalAdsPaginated),
-        ])->header('Cache-Control', 'no-store');
+        return response()->json($payload)->header('Cache-Control', 'no-store');
     }
 
     /**

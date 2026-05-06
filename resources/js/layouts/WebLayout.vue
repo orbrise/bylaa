@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, provide, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, provide, ref } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
 import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
 import MobileNavigation from '@/components/web/general/MobileNavigation.vue';
 // import PageLoader from '@/components/web/general/PageLoader.vue';
-import Profile from '@/pages/web/accounts/Profile.vue';
+const Profile = defineAsyncComponent(() => import('@/pages/web/accounts/Profile.vue'));
 import { useRoute } from '@/composables/useRoute';
 import { useNotificationBroadcast } from '@/composables/useNotificationBroadcast';
 import { useInertiaNavigationLoading } from '@/composables/useInertiaNavigationLoading';
@@ -71,41 +71,9 @@ const mainElementClasses = computed(() => {
     return classes.join(' ');
 });
 
-// Force light mode for website
-let darkModeObserver: MutationObserver | null = null;
-let darkModeInterval: number | null = null;
 onMounted(() => {
-    // Remove dark class immediately
-    const preventDarkMode = () => {
-        if (document.documentElement.classList.contains('dark')) {
-            document.documentElement.classList.remove('dark');
-        }
-    };
-
-    // Run immediately
-    preventDarkMode();
-
-    // Prevent dark mode from being applied - aggressive observer
-    darkModeObserver = new MutationObserver(() => {
-        preventDarkMode();
-    });
-    darkModeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class']
-    });
-
-    // Periodic check as backup
-    darkModeInterval = window.setInterval(preventDarkMode, 100);
-});
-
-onUnmounted(() => {
-    if (darkModeObserver) {
-        darkModeObserver.disconnect();
-        darkModeObserver = null;
-    }
-    if (darkModeInterval !== null) {
-        clearInterval(darkModeInterval);
-        darkModeInterval = null;
+    if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
     }
 });
 

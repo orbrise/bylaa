@@ -90,7 +90,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const activeTab = ref('all');
 const searchQuery = ref('');
-const sortBy = ref('oldest-first');
+const sortBy = ref('newest-first');
 const showSortDropdown = ref(false);
 
 // Sort options
@@ -102,7 +102,7 @@ const sortOptions = [
 // Get current sort label
 const currentSortLabel = computed(() => {
     const option = sortOptions.find(opt => opt.value === sortBy.value);
-    return option ? option.label : 'Oldest First';
+    return option ? option.label : 'Newest First';
 });
 
 // Toggle sort dropdown

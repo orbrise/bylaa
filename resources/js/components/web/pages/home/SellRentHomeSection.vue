@@ -26,6 +26,12 @@ const props = withDefaults(
                         <img
                             :src="asset(props.houseImagePath)"
                             alt="Modern house"
+                            width="512"
+                            height="320"
+                            sizes="(min-width: 1024px) 32rem, (min-width: 768px) 28rem, (min-width: 640px) 24rem, 20rem"
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
                             class="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg h-auto object-cover rounded-lg"
                         />
                     </div>

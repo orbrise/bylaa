@@ -21,9 +21,13 @@ interface Props {
     packages?: SimplePackage[];
     /** Wishlist icon: 'star' (with bg), 'simpleStar' (no bg), or 'heart'. Passed to AdCard/AdCardMobile */
     wishlistIcon?: 'star' | 'simpleStar' | 'heart';
+    /** Above-the-fold LCP candidate; loads thumb image eagerly with high fetch priority */
+    eagerImage?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    eagerImage: false,
+});
 
 // Use device detection composable
 const { isMobile } = useDeviceDetection(768); // 768px breakpoint (md in Tailwind)

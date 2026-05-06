@@ -2,7 +2,7 @@
 import ForgotPasswordModal from '@/components/web/general/ForgotPasswordModal.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { login } from '@/routes';
+import { login } from '@/routes/country';
 
 defineProps<{
     status?: string;

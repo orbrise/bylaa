@@ -2,8 +2,8 @@
 import InputError from '@/components/default/InputError.vue';
 import TextLink from '@/components/default/TextLink.vue';
 import ButtonLoader from '@/components/web/general/ButtonLoader.vue';
-import { login } from '@/routes';
-import { email } from '@/routes/password';
+import { login } from '@/routes/country';
+import { email } from '@/routes/country/password';
 import { Form } from '@inertiajs/vue3';
 import { asset } from '@/lib/utils';
 

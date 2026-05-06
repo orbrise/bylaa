@@ -88,8 +88,15 @@ function loadMore() {
 
         <!-- Featured Ads List -->
         <div v-if="featuredAds.length > 0" class="space-y-4">
-            <ResponsiveAdCard v-for="ad in visibleAds" :key="ad.id" :ad="ad" :show-packages="true"
-                :packages="packages" wishlist-icon="simpleStar" />
+            <ResponsiveAdCard
+                v-for="(ad, index) in visibleAds"
+                :key="ad.id"
+                :ad="ad"
+                :show-packages="true"
+                :packages="packages"
+                wishlist-icon="simpleStar"
+                :eager-image="index === 0"
+            />
             <button
                 v-if="hasMore"
                 type="button"

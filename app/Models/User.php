@@ -63,9 +63,13 @@ class User extends Authenticatable
         if (empty($this->profile_image)) {
             return null;
         }
+        if (preg_match('/^https?:\/\//i', $this->profile_image) === 1) {
+            return $this->profile_image;
+        }
         $version = $this->updated_at?->timestamp ?? time();
+        $url = '/storage/'.ltrim($this->profile_image, '/');
 
-        return asset('storage/'.$this->profile_image).'?v='.$version;
+        return $url.'?v='.$version;
     }
 
     /**

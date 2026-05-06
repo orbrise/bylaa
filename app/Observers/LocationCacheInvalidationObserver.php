@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Country;
 use App\Services\CacheService;
+use App\Services\QueryCacheService;
 use App\Support\WebCountry;
 
 /**
@@ -11,6 +12,13 @@ use App\Support\WebCountry;
  */
 class LocationCacheInvalidationObserver
 {
+    private const QUERY_CACHE_BUCKETS = [
+        'ads.listing',
+        'ads.search',
+        'ads.home_featured',
+        'ads.home_recent',
+    ];
+
     public function saved(object $model): void
     {
         if ($model instanceof Country) {
@@ -22,7 +30,7 @@ class LocationCacheInvalidationObserver
         }
 
         if ($model->wasRecentlyCreated) {
-            app(CacheService::class)->forgetLocationCaches();
+            $this->invalidate();
 
             return;
         }
@@ -32,7 +40,7 @@ class LocationCacheInvalidationObserver
             ->isNotEmpty();
 
         if ($meaningful) {
-            app(CacheService::class)->forgetLocationCaches();
+            $this->invalidate();
         }
     }
 
@@ -42,6 +50,12 @@ class LocationCacheInvalidationObserver
             WebCountry::flushRoutePatternCache();
         }
 
+        $this->invalidate();
+    }
+
+    private function invalidate(): void
+    {
         app(CacheService::class)->forgetLocationCaches();
+        app(QueryCacheService::class)->bumpVersions(self::QUERY_CACHE_BUCKETS);
     }
 }

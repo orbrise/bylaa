@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { defineAsyncComponent, onMounted } from 'vue';
 import { fetchVisitorLocation } from '@/composables/useVisitorLocation';
-import BlogSection from '@/components/web/pages/home/BlogSection.vue';
-import EmiratesSection from '@/components/web/general/EmiratesSection.vue';
-import InfoSection from '@/components/web/pages/home/InfoSection.vue';
-import LocationsSection from '@/components/web/general/LocationsSection.vue';
-import RecentAdsSection from '@/components/web/pages/home/RecentAdsSection.vue';
-import MobileCategory from '@/components/web/general/MobileCategory.vue';
-import SellRentHomeSection from '@/components/web/pages/home/SellRentHomeSection.vue';
 import FeaturedAdsSection from '@/components/web/pages/home/FeaturedAdsSection.vue';
-import RecentAdsMobile from '@/components/web/pages/home/RecentAdsMobile.vue';
+import MobileCategory from '@/components/web/general/MobileCategory.vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import type { FormattedAd, VisitorLocation } from '@/types';
+
+const BlogSection = defineAsyncComponent(() => import('@/components/web/pages/home/BlogSection.vue'));
+const EmiratesSection = defineAsyncComponent(() => import('@/components/web/general/EmiratesSection.vue'));
+const InfoSection = defineAsyncComponent(() => import('@/components/web/pages/home/InfoSection.vue'));
+const LocationsSection = defineAsyncComponent(() => import('@/components/web/general/LocationsSection.vue'));
+const RecentAdsSection = defineAsyncComponent(() => import('@/components/web/pages/home/RecentAdsSection.vue'));
+const SellRentHomeSection = defineAsyncComponent(() => import('@/components/web/pages/home/SellRentHomeSection.vue'));
+const RecentAdsMobile = defineAsyncComponent(() => import('@/components/web/pages/home/RecentAdsMobile.vue'));
 
 interface SimplePackage {
     id: number;
