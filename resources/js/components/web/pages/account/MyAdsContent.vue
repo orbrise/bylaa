@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useMobileSearch } from '@/composables/useMobileSearch';
 import { Link, usePage, router } from '@inertiajs/vue3';
-import Swal from 'sweetalert2';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 import AdCard from './AdCard.vue';
 import { useRoute } from '@/composables/useRoute';
 import { asset } from '@/lib/utils';
@@ -11,6 +11,7 @@ import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { route } = useRoute();
 const page = usePage();
+const { fireCustom } = useSweetAlert();
 const { isMobile } = useDeviceDetection(768);
 const flashSuccess = computed(() => (page.props.flash as { success?: string } | undefined)?.success ?? '');
 const flashError = computed(() => {
@@ -35,7 +36,7 @@ const displayError = computed(() => {
 /** Same SweetAlert as Post Ad page when user tries to create another ad but is at limit */
 function showUpgradePopup(upgradeUrl: string, postsLimit: number = 1) {
     const message = `You can post up to ${postsLimit} ad(s) on your current plan. Upgrade to Premium for unlimited ads.`;
-    Swal.fire({
+    void fireCustom({
         title: 'Limit reached',
         text: message,
         icon: 'warning',

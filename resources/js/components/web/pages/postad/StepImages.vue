@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import Swal from 'sweetalert2';
+import { useSweetAlert } from '@/composables/useSweetAlert';
 import draggable from 'vuedraggable';
 import heic2any from 'heic2any';
 import AdVisibilityGuide from './AdVisibilityGuide.vue';
@@ -10,6 +10,7 @@ import { useDeviceDetection } from '@/composables/useDeviceDetection';
 
 const { isMobile } = useDeviceDetection();
 const page = usePage();
+const { fireCustom } = useSweetAlert();
 
 interface UploadedImage {
     path: string;
@@ -121,7 +122,7 @@ const handleFileChange = async (event: Event) => {
     if (totalImages > limit) {
         target.value = '';
         if (props.upgradeUrl) {
-            const result = await Swal.fire({
+            const result = await fireCustom({
                 title: 'Image limit reached',
                 text: `Your plan allows up to ${limit} image(s) per ad. Upgrade to Premium for more images per ad.`,
                 icon: 'warning',
@@ -135,7 +136,7 @@ const handleFileChange = async (event: Event) => {
                 router.visit(props.upgradeUrl);
             }
         } else {
-            Swal.fire({
+            void fireCustom({
                 title: 'Limit reached',
                 text: `You can upload a maximum of ${limit} images per ad. You are trying to upload ${totalImages}.`,
                 icon: 'warning',
@@ -147,7 +148,7 @@ const handleFileChange = async (event: Event) => {
     const allowedExtensions = adAllowedExtensions.value;
     if (allowedExtensions.length === 0) {
         target.value = '';
-        Swal.fire({
+        void fireCustom({
             title: 'Upload settings missing',
             text: 'Allowed file types are not configured in admin image settings.',
             icon: 'warning',
@@ -193,7 +194,7 @@ const handleFileChange = async (event: Event) => {
             }
         });
         const allowedListText = allowedExtensions.map((ext) => ext.toUpperCase()).join(', ');
-        Swal.fire({
+        void fireCustom({
             title: 'Some files removed',
             text: `${reasons.join('\n')}\n\nAllowed formats: ${allowedListText}. Max size: ${maxFileSizeMb}MB.`,
             icon: 'warning',

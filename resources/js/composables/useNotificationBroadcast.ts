@@ -1,6 +1,5 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
-import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import { incrementUnreadNotificationCount } from '@/composables/useUnreadNotificationCount';
 import { useBrowserNotifications } from '@/composables/useBrowserNotifications';
@@ -43,7 +42,6 @@ function normalizeBroadcastPayload(payload: unknown): BroadcastNotificationItem 
 export function useNotificationBroadcast() {
     const page = usePage();
     const { route } = useRoute();
-    const { toast } = useSweetAlert();
     const { show: showBrowserNotification, syncPermission } = useBrowserNotifications();
 
     let channelName: string | null = null;
@@ -61,18 +59,22 @@ export function useNotificationBroadcast() {
             const body = d?.body?.trim();
             const preview = body ? (body.length > 60 ? body.slice(0, 60) + '…' : body) : '📷 Sent a photo';
             const messagesUrl = route('my-account.messages');
-            toast(`${senderName}: ${preview}`, 'message');
+            // Lazy-load sweetalert2 only when a chat toast is shown (no static link from layout)
+            void import('@/composables/useSweetAlert').then(async ({ useSweetAlert }) => {
+                const { toast } = useSweetAlert();
+                await toast(`${senderName}: ${preview}`, 'message');
+                const toastEl = document.querySelector('.swal2-container .swal2-popup') as HTMLElement | null;
+                if (toastEl) {
+                    toastEl.style.cursor = 'pointer';
+                    toastEl.addEventListener('click', () => router.visit(messagesUrl));
+                }
+            });
             // Native browser/desktop notification (when user has allowed)
             syncPermission();
             showBrowserNotification(`${senderName} sent you a message`, {
                 body: preview,
                 url: messagesUrl,
             });
-            const toastEl = document.querySelector('.swal2-container .swal2-popup') as HTMLElement | null;
-            if (toastEl) {
-                toastEl.style.cursor = 'pointer';
-                toastEl.addEventListener('click', () => router.visit(messagesUrl));
-            }
         } else {
             // Other notification types - show browser notification with link to notification centre
             const p = payload as { data?: Record<string, unknown> };

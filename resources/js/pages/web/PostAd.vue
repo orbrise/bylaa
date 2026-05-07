@@ -3,7 +3,6 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { ref, computed, watch, onMounted } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import Swal from 'sweetalert2';
 import { useRoute } from '@/composables/useRoute';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import PreviousStepsSummary from '@/components/web/pages/postad/PreviousStepsSummary.vue';
@@ -23,7 +22,7 @@ import { useDeviceDetection } from '@/composables/useDeviceDetection';
 const { route } = useRoute();
 const { isMobile } = useDeviceDetection();
 const page = usePage();
-const { toast } = useSweetAlert();
+const { toast, fireCustom } = useSweetAlert();
 
 // Get user phone number if available
 const userPhoneNumber = computed(() => {
@@ -100,7 +99,7 @@ const pageDescription = computed(() => props.pageContent?.description?.trim() ||
 const pageKeywords = computed(() => props.pageContent?.keywords?.trim() || undefined);
 
 function showUpgradePopup(message: string, upgradeUrl: string) {
-    return Swal.fire({
+    return fireCustom({
         title: 'Limit reached',
         text: message,
         icon: 'warning',

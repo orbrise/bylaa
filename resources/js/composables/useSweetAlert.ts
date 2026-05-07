@@ -1,13 +1,21 @@
-import Swal from 'sweetalert2'
+import type { SweetAlertResult } from 'sweetalert2'
+
+type SwalModule = typeof import('sweetalert2').default
+
+let swalPromise: Promise<SwalModule> | null = null
+
+/** Lazy-load sweetalert2 JS + CSS once (code-split from main entry). */
+export function loadSweetAlert(): Promise<SwalModule> {
+    return (swalPromise ??= Promise.all([
+        import('sweetalert2/dist/sweetalert2.min.css'),
+        import('sweetalert2'),
+    ]).then(([, m]) => m.default))
+}
 
 /** Matches `app.css` — raises `.swal2-container` above admin sidebar/header (`z-99999`). */
 const ADMIN_MODAL_BODY_CLASS = 'admin-sw-fullscreen-modal'
 
-/**
- * Modal dialogs only (not toasts). Toggles body class for z-index + disables scrollbar padding
- * to avoid layout shift alongside `scrollbar-gutter: stable` on `html`.
- */
-function fireModal(options: Record<string, unknown>) {
+function fireModal(Swal: SwalModule, options: Record<string, unknown>) {
     const userDidOpen = options.didOpen as ((popup: HTMLElement) => void) | undefined
     const userWillClose = options.willClose as ((popup: HTMLElement) => void) | undefined
 
@@ -58,60 +66,71 @@ const defaultOptions: Partial<SweetAlertOptions> = {
 
 export function useSweetAlert() {
     /**
+     * Low-level: arbitrary Swal.fire options (password input, custom dialogs).
+     * Same body class + scrollbar handling as other modals.
+     */
+    const fireCustom = (options: Record<string, unknown>): Promise<SweetAlertResult> =>
+        loadSweetAlert().then((Swal) => fireModal(Swal, options))
+
+    /**
      * Show success alert
      */
-    const success = (message: string, title: string = 'Success!', options?: Partial<SweetAlertOptions>) => {
-        return fireModal({
-            ...defaultOptions,
-            ...options,
-            title,
-            ...(options?.html ? { html: options.html } : { text: message }),
-            icon: 'success',
-            confirmButtonColor: '#10b981', // success-500
-        })
-    }
+    const success = (message: string, title: string = 'Success!', options?: Partial<SweetAlertOptions>) =>
+        loadSweetAlert().then((Swal) =>
+            fireModal(Swal, {
+                ...defaultOptions,
+                ...options,
+                title,
+                ...(options?.html ? { html: options.html } : { text: message }),
+                icon: 'success',
+                confirmButtonColor: '#10b981', // success-500
+            }),
+        )
 
     /**
      * Show error alert
      */
-    const error = (message: string, title: string = 'Error!', options?: Partial<SweetAlertOptions>) => {
-        return fireModal({
-            ...defaultOptions,
-            ...options,
-            title,
-            ...(options?.html ? { html: options.html } : { text: message }),
-            icon: 'error',
-            confirmButtonColor: '#ef4444', // red-500
-        })
-    }
+    const error = (message: string, title: string = 'Error!', options?: Partial<SweetAlertOptions>) =>
+        loadSweetAlert().then((Swal) =>
+            fireModal(Swal, {
+                ...defaultOptions,
+                ...options,
+                title,
+                ...(options?.html ? { html: options.html } : { text: message }),
+                icon: 'error',
+                confirmButtonColor: '#ef4444', // red-500
+            }),
+        )
 
     /**
      * Show warning alert
      */
-    const warning = (message: string, title: string = 'Warning!', options?: Partial<SweetAlertOptions>) => {
-        return fireModal({
-            ...defaultOptions,
-            ...options,
-            title,
-            ...(options?.html ? { html: options.html } : { text: message }),
-            icon: 'warning',
-            confirmButtonColor: '#f59e0b', // amber-500
-        })
-    }
+    const warning = (message: string, title: string = 'Warning!', options?: Partial<SweetAlertOptions>) =>
+        loadSweetAlert().then((Swal) =>
+            fireModal(Swal, {
+                ...defaultOptions,
+                ...options,
+                title,
+                ...(options?.html ? { html: options.html } : { text: message }),
+                icon: 'warning',
+                confirmButtonColor: '#f59e0b', // amber-500
+            }),
+        )
 
     /**
      * Show info alert
      */
-    const info = (message: string, title: string = 'Info', options?: Partial<SweetAlertOptions>) => {
-        return fireModal({
-            ...defaultOptions,
-            ...options,
-            title,
-            ...(options?.html ? { html: options.html } : { text: message }),
-            icon: 'info',
-            confirmButtonColor: '#3b82f6', // brand-500
-        })
-    }
+    const info = (message: string, title: string = 'Info', options?: Partial<SweetAlertOptions>) =>
+        loadSweetAlert().then((Swal) =>
+            fireModal(Swal, {
+                ...defaultOptions,
+                ...options,
+                title,
+                ...(options?.html ? { html: options.html } : { text: message }),
+                icon: 'info',
+                confirmButtonColor: '#3b82f6', // brand-500
+            }),
+        )
 
     /**
      * Show confirmation dialog
@@ -119,19 +138,20 @@ export function useSweetAlert() {
     const confirm = (
         message: string,
         title: string = 'Are you sure?',
-        options?: Partial<SweetAlertOptions>
-    ): Promise<{ isConfirmed: boolean; isDismissed: boolean }> => {
-        return fireModal({
-            ...defaultOptions,
-            ...options,
-            title,
-            text: message,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#3b82f6',
-            cancelButtonColor: '#6b7280',
-        })
-    }
+        options?: Partial<SweetAlertOptions>,
+    ): Promise<{ isConfirmed: boolean; isDismissed: boolean }> =>
+        loadSweetAlert().then((Swal) =>
+            fireModal(Swal, {
+                ...defaultOptions,
+                ...options,
+                title,
+                text: message,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#6b7280',
+            }),
+        )
 
     /** Message/chat bubble icon for toast - gradient circle + white icon */
     const messageIconHtml =
@@ -146,64 +166,64 @@ export function useSweetAlert() {
     const toast = (
         message: string,
         icon: 'success' | 'error' | 'warning' | 'info' | 'message' = 'success',
-        options?: Partial<SweetAlertOptions>
-    ) => {
-        const Toast = Swal.mixin({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-            didOpen: (toast) => {
-                toast.addEventListener('mouseenter', Swal.stopTimer)
-                toast.addEventListener('mouseleave', Swal.resumeTimer)
-                // Ensure toast appears above header (z-index: 100001)
-                const toastElement = toast as HTMLElement
-                if (toastElement) {
-                    toastElement.style.zIndex = '100001'
-                }
-                // Also set z-index on the container
-                const container = document.querySelector('.swal2-container')
-                if (container) {
-                    (container as HTMLElement).style.zIndex = '100001'
-                }
-            },
+        options?: Partial<SweetAlertOptions>,
+    ) =>
+        loadSweetAlert().then((Swal) => {
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: (toastEl) => {
+                    toastEl.addEventListener('mouseenter', Swal.stopTimer)
+                    toastEl.addEventListener('mouseleave', Swal.resumeTimer)
+                    const toastElement = toastEl as HTMLElement
+                    if (toastElement) {
+                        toastElement.style.zIndex = '100001'
+                    }
+                    const container = document.querySelector('.swal2-container')
+                    if (container) {
+                        ;(container as HTMLElement).style.zIndex = '100001'
+                    }
+                },
+            })
+
+            const fireOptions =
+                icon === 'message'
+                    ? {
+                          iconHtml: messageIconHtml,
+                          title: message,
+                          customClass: { popup: 'swal2-toast-message' },
+                          ...options,
+                      }
+                    : { icon, title: message, ...options }
+
+            return Toast.fire(fireOptions)
         })
-
-        const fireOptions =
-            icon === 'message'
-                ? {
-                      iconHtml: messageIconHtml,
-                      title: message,
-                      customClass: { popup: 'swal2-toast-message' },
-                      ...options,
-                  }
-                : { icon, title: message, ...options }
-
-        return Toast.fire(fireOptions)
-    }
 
     /**
      * Show loading alert
      */
-    const loading = (message: string = 'Loading...', title?: string) => {
-        return fireModal({
-            title: title || 'Please wait...',
-            text: message,
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            showConfirmButton: false,
-            didOpen: () => {
-                Swal.showLoading()
-            },
-        })
-    }
+    const loading = (message: string = 'Loading...', title?: string) =>
+        loadSweetAlert().then((Swal) =>
+            fireModal(Swal, {
+                title: title || 'Please wait...',
+                text: message,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading()
+                },
+            }),
+        )
 
     /**
      * Close current alert
      */
     const close = () => {
-        Swal.close()
+        void swalPromise?.then((Swal) => Swal.close())
     }
 
     /**
@@ -215,21 +235,24 @@ export function useSweetAlert() {
         warning?: string
         info?: string
     }) => {
-        if (flash.success) {
-            success(flash.success)
-        }
-        if (flash.error) {
-            error(flash.error)
-        }
-        if (flash.warning) {
-            warning(flash.warning)
-        }
-        if (flash.info) {
-            info(flash.info)
-        }
+        void (async () => {
+            if (flash.success) {
+                await success(flash.success)
+            }
+            if (flash.error) {
+                await error(flash.error)
+            }
+            if (flash.warning) {
+                await warning(flash.warning)
+            }
+            if (flash.info) {
+                await info(flash.info)
+            }
+        })()
     }
 
     return {
+        fireCustom,
         success,
         error,
         warning,
@@ -241,4 +264,3 @@ export function useSweetAlert() {
         handleFlashMessages,
     }
 }
-
