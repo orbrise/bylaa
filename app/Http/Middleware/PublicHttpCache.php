@@ -101,6 +101,13 @@ class PublicHttpCache
         );
         $response->headers->set('Vary', 'Accept-Encoding, Cookie, X-Inertia');
 
+        // Cloudflare (and any RFC-compliant cache) bypasses cache when the response
+        // carries Set-Cookie. Laravel issues laravel_session and XSRF-TOKEN on every
+        // guest request — strip them on cacheable responses so the edge will store
+        // them. Login/post/cart paths aren't cacheable (see PRIVATE_PREFIXES) so the
+        // session/CSRF cookies are still issued there.
+        $response->headers->remove('Set-Cookie');
+
         return $response;
     }
 
