@@ -99,7 +99,13 @@ class PublicHttpCache
                 self::S_MAXAGE
             )
         );
-        $response->headers->set('Vary', 'Accept-Encoding, Cookie, X-Inertia');
+
+        // Vary: Cookie causes Cloudflare to bypass cache (cookie space is unbounded
+        // so it would never get a hit). We've already short-circuited Inertia partial
+        // and authenticated requests above, and the Cloudflare Cache Rule handles
+        // cookie-key normalization on its side, so a plain Accept-Encoding Vary is
+        // safe and sufficient here.
+        $response->headers->set('Vary', 'Accept-Encoding');
 
         // Cloudflare (and any RFC-compliant cache) bypasses cache when the response
         // carries Set-Cookie. Laravel issues laravel_session and XSRF-TOKEN on every
