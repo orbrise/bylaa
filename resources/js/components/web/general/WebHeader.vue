@@ -2,18 +2,19 @@
 import { asset } from '@/lib/utils';
 import type { BlogMenuItemLink } from '@/types';
 import { Link, usePage, router } from '@inertiajs/vue3';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from '@/composables/useRoute';
 import { useLoginModal } from '@/composables/useLoginModal';
 import CartIconLink from './CartIconLink.vue';
 import NotificationBellLink from './NotificationBellLink.vue';
-import LoginModal from './LoginModal.vue';
-import RegisterModal from './RegisterModal.vue';
 import WebNavigationBar from './WebNavigationBar.vue';
 import WebSearch from './WebSearch.vue';
-import UserDropdownMenu from './UserDropdownMenu.vue';
-import MobileHeader from './MobileHeader.vue';
-import BlogMenu from './BlogMenu.vue';
+
+const LoginModal = defineAsyncComponent(() => import('./LoginModal.vue'));
+const RegisterModal = defineAsyncComponent(() => import('./RegisterModal.vue'));
+const UserDropdownMenu = defineAsyncComponent(() => import('./UserDropdownMenu.vue'));
+const MobileHeader = defineAsyncComponent(() => import('./MobileHeader.vue'));
+const BlogMenu = defineAsyncComponent(() => import('./BlogMenu.vue'));
 
 const { route } = useRoute();
 
@@ -292,10 +293,15 @@ const selectCountry = (country: string) => {
                                         d="M19 9l-7 7-7-7" />
                                 </svg>
                             </button>
-                            <UserDropdownMenu :is-open="isUserMenuOpen" :user-name="userName"
-                                :user-avatar-initial="userAvatarInitial" :user-avatar-image="userAvatarImageForMenu"
+                            <UserDropdownMenu
+                                v-if="isUserMenuOpen"
+                                :is-open="isUserMenuOpen"
+                                :user-name="userName"
+                                :user-avatar-initial="userAvatarInitial"
+                                :user-avatar-image="userAvatarImageForMenu"
                                 :user-email="userEmail"
-                                @close="isUserMenuOpen = false" />
+                                @close="isUserMenuOpen = false"
+                            />
                         </div>
 
                         <!-- Login Button (when not logged in) -->
@@ -378,9 +384,19 @@ const selectCountry = (country: string) => {
         </Transition>
     </header>
 
-    <!-- Login Modal -->
-    <LoginModal :show="isLoginModalOpen" @close="closeLoginModal" @switch-to-register="switchToRegister" />
-    <RegisterModal :show="isRegisterModalOpen" @close="closeRegisterModal" @switch-to-login="switchToLogin" />
+    <!-- Login / Register modals: lazy chunks until opened -->
+    <LoginModal
+        v-if="isLoginModalOpen"
+        :show="isLoginModalOpen"
+        @close="closeLoginModal"
+        @switch-to-register="switchToRegister"
+    />
+    <RegisterModal
+        v-if="isRegisterModalOpen"
+        :show="isRegisterModalOpen"
+        @close="closeRegisterModal"
+        @switch-to-login="switchToLogin"
+    />
 </template>
 
 <style scoped>

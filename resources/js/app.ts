@@ -1,5 +1,4 @@
 import '../css/app.css';
-import 'sweetalert2/dist/sweetalert2.min.css';
 
 if (window.location.pathname.startsWith('/admin')) {
     import('../css/admin_main.css');

@@ -5,11 +5,10 @@ import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
 import { useDeviceDetection } from '@/composables/useDeviceDetection';
-import Swal from 'sweetalert2';
 import heic2any from 'heic2any';
 
 const { route } = useRoute();
-const { toast } = useSweetAlert();
+const { toast, fireCustom } = useSweetAlert();
 const { isMobile } = useDeviceDetection();
 const page = usePage();
 interface Props {
@@ -151,7 +150,7 @@ const handlePhotoChange = async (event: Event) => {
     const currentLimits = profileLimits();
     const targetKb = Number(currentLimits.target_max_kb || 0);
     if (targetKb > 0 && selectedFile.size > targetKb * 1024) {
-        const result = await Swal.fire({
+        const result = await fireCustom({
             title: 'Large image',
             text: `This image is larger than the target (${targetKb}KB). We will try to compress it, but it may not reach the target. Continue?`,
             icon: 'warning',

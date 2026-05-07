@@ -3,15 +3,20 @@ import { computed, defineAsyncComponent, onMounted, provide, ref } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import WebHeader from '@/components/web/general/WebHeader.vue';
 import WebFooter from '@/components/web/general/WebFooter.vue';
-import ProfileCompletionBanner from '@/components/web/pages/settings/ProfileCompletionBanner.vue';
 import MobileNavigation from '@/components/web/general/MobileNavigation.vue';
 // import PageLoader from '@/components/web/general/PageLoader.vue';
 const Profile = defineAsyncComponent(() => import('@/pages/web/accounts/Profile.vue'));
+const ProfileCompletionBanner = defineAsyncComponent(
+    () => import('@/components/web/pages/settings/ProfileCompletionBanner.vue'),
+);
+const NotificationBroadcastHost = defineAsyncComponent(
+    () => import('@/components/web/general/NotificationBroadcastHost.vue'),
+);
 import { useRoute } from '@/composables/useRoute';
-import { useNotificationBroadcast } from '@/composables/useNotificationBroadcast';
 import { useInertiaNavigationLoading } from '@/composables/useInertiaNavigationLoading';
 
 const page = usePage();
+const isLoggedIn = computed(() => !!(page.props as { auth?: { user?: unknown } }).auth?.user);
 
 // Profile panel state (slide-in from right on mobile)
 const profilePanelOpen = ref(false);
@@ -21,8 +26,7 @@ provide('openProfilePanel', openProfilePanel);
 provide('closeProfilePanel', closeProfilePanel);
 provide('profilePanelOpen', profilePanelOpen);
 
-// Subscribe to user channel for real-time notifications (header count + MyNotificationCentre list).
-useNotificationBroadcast();
+// Real-time notifications: only mount for authenticated users (code-split; skips guest bundles).
 const { route } = useRoute();
 const showBanner = ref(true);
 const { isLoading } = useInertiaNavigationLoading();
@@ -95,6 +99,7 @@ const handleNavigate = (tab: string) => {
 
 <template>
     <div class="flex flex-col bg-white" :class="[shellClass, constrainViewport ? 'h-screen min-h-0 overflow-hidden' : 'min-h-screen']">
+        <NotificationBroadcastHost v-if="isLoggedIn" />
         <WebHeader
             :show-navbar="showNavbar"
             :show-search="showSearch"

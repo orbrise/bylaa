@@ -3,18 +3,15 @@ import { ref } from 'vue';
 import { useSweetAlert } from '@/composables/useSweetAlert';
 import { useRoute } from '@/composables/useRoute';
 import axios from 'axios';
-import Swal from 'sweetalert2';
 
 const { route } = useRoute();
-const { toast } = useSweetAlert();
+const { toast, confirm: sweetConfirm, fireCustom } = useSweetAlert();
 
 const isDeletingAccount = ref(false);
 
 const deleteAccount = async () => {
     if (isDeletingAccount.value) return;
 
-    // Use SweetAlert for confirmation first
-    const { confirm: sweetConfirm } = useSweetAlert();
     const result = await sweetConfirm(
         'Are you sure you want to delete your account? This action cannot be undone. All your data will be permanently deleted.',
         'Delete Account?',
@@ -32,7 +29,7 @@ const deleteAccount = async () => {
     }
 
     // Show password input using SweetAlert
-    const passwordResult = await Swal.fire({
+    const passwordResult = await fireCustom({
         title: 'Confirm Password',
         text: 'Please enter your password to confirm account deletion',
         input: 'password',
@@ -46,7 +43,7 @@ const deleteAccount = async () => {
         cancelButtonText: 'Cancel',
         confirmButtonColor: '#ef4444',
         cancelButtonColor: '#6b7280',
-        inputValidator: (value) => {
+        inputValidator: (value: string) => {
             if (!value) {
                 return 'Password is required';
             }
