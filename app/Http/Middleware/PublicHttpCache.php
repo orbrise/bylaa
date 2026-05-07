@@ -14,19 +14,38 @@ use Symfony\Component\HttpFoundation\Response;
  * Inertia partial responses (X-Inertia: true) carry per-user props and are
  * also marked private — the full HTML on the first visit gets the public
  * caching headers instead, which is where the TTFB win is.
+ *
+ * Adds a Server-Timing: app;dur=... header so we can see the PHP-side
+ * processing time in the browser DevTools without external profilers.
  */
 class PublicHttpCache
 {
-    /** Path prefixes considered "public" for caching purposes. */
-    private const PUBLIC_PATHS = [
-        '/',
-        'blog',
-        'page',
-        'contact-us',
-        'privacy-policy',
-        'terms',
-        'anti-scam',
-        'sitemap',
+    /**
+     * Path prefixes that must never be edge-cached. Anything else under the
+     * public web (listing slugs, category pages, ad details, seller profiles,
+     * etc.) is cacheable when the visitor is a guest with no Inertia partial.
+     */
+    private const PRIVATE_PREFIXES = [
+        'admin',
+        'my-account',
+        'post-ad',
+        'post',
+        'cart',
+        'checkout',
+        'auth',
+        'login',
+        'register',
+        'logout',
+        'forgot-password',
+        'reset-password',
+        'verify-email',
+        'two-factor',
+        'wishlist',
+        'chat',
+        'follow',
+        'search-alert',
+        'visitor-location',
+        'api',
     ];
 
     /** Edge TTL in seconds (Cloudflare). */
@@ -37,8 +56,13 @@ class PublicHttpCache
 
     public function handle(Request $request, Closure $next): Response
     {
+        $start = microtime(true);
+
         /** @var Response $response */
         $response = $next($request);
+
+        $durationMs = (int) round((microtime(true) - $start) * 1000);
+        $response->headers->set('Server-Timing', sprintf('app;dur=%d', $durationMs));
 
         if ($request->getMethod() !== 'GET' && $request->getMethod() !== 'HEAD') {
             return $response;
@@ -88,19 +112,12 @@ class PublicHttpCache
             return true;
         }
 
-        if (str_starts_with($path, 'admin')) {
-            return false;
-        }
-
-        foreach (self::PUBLIC_PATHS as $prefix) {
-            if ($prefix === '/') {
-                continue;
-            }
+        foreach (self::PRIVATE_PREFIXES as $prefix) {
             if ($path === $prefix || str_starts_with($path, $prefix.'/')) {
-                return true;
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 }
