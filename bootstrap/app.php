@@ -55,8 +55,13 @@ return Application::configure(basePath: dirname(__DIR__))
             SetVisitorLocation::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
-            PublicHttpCache::class,
         ]);
+
+        // PublicHttpCache must run OUTSIDE the web group so it observes the response
+        // *after* StartSession / AddQueuedCookiesToResponse / EncryptCookies have run.
+        // Inside the web group it would remove Set-Cookie before those middlewares
+        // re-add it, defeating Cloudflare-edge caching for guests.
+        $middleware->append(PublicHttpCache::class);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
