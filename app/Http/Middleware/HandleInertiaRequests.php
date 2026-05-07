@@ -49,130 +49,23 @@ class HandleInertiaRequests extends Middleware
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
         $user = $request->user();
-
-        // Number of items in the user's cart (one row = one item: subscription, ad batch, or ad selection)
-        $cartCount = 0;
-        if ($user && $user instanceof \App\Models\User) {
-            $cartCount = (int) \App\Models\Cart::where('user_id', $user->id)->count();
-        }
-
-        // Unread notification count for header bell (excludes soft-deleted when column exists)
-        $unreadNotificationCount = 0;
-        if ($user && $user instanceof \App\Models\User) {
-            try {
-                $query = $user->notifications()->whereNull('read_at');
-                if (\Illuminate\Support\Facades\Schema::hasColumn('notifications', 'deleted_at')) {
-                    $query = $query->whereNull('deleted_at');
-                }
-                $unreadNotificationCount = (int) $query->count();
-            } catch (\Throwable $e) {
-                Log::warning('Failed to get unread notification count: '.$e->getMessage());
-            }
-        }
-
-        // Only load subscription for regular users (not admins)
-        $profileCompletion = null;
-        if ($user && $user instanceof \App\Models\User) {
-            try {
-                $user->load('activeSubscription.subscription', 'address');
-                // Calculate profile completion for authenticated users
-                $profileCompletion = ProfileCompletionHelper::calculate($user);
-            } catch (\Exception $e) {
-                // If loading fails, continue without subscription
-                Log::warning('Failed to load user subscription: '.$e->getMessage());
-            }
-        }
-
-        $headerCategories = [];
-        $footerSettings = [];
-        $visitorLocation = null;
-        $googlePlaceApiKey = null;
-        if (! str_starts_with($request->path(), 'admin')) {
-            $cache = app(CacheService::class);
-            $versioned = app(VersionedCache::class);
-            $headerCategories = $cache->getHeaderCategories();
-
-            // Footer settings rarely change; cache them via the 'settings' domain so
-            // we avoid five SettingsHelper calls per request.
-            $footerSettings = $versioned->remember(
-                VersionedCache::DOMAIN_SETTINGS,
-                'inertia.footer',
-                86400,
-                static fn (): array => [
-                    'email' => SettingsHelper::get('email'),
-                    'phone' => SettingsHelper::get('phone'),
-                    'address' => SettingsHelper::get('address'),
-                    'footer_message' => SettingsHelper::get('footer_message'),
-                    'footer_copyright' => SettingsHelper::get('footer_copyright'),
-                ],
-            );
-
-            // Visitor IP/location (resolved once per session via SetVisitorLocation middleware)
-            // Use for location-based ads and personalization
-            $visitorLocation = $request->session()->get('visitor_geo');
-
-            $webLocationsPayload = $cache->getWebLocations();
-            $topStates = $webLocationsPayload['topStates'];
-            $topCities = $webLocationsPayload['topCities'];
-            $popularCities = $webLocationsPayload['popularCities'];
-            $footerTopCities = $webLocationsPayload['footerTopCities'];
-
-            $googlePlaceApiKey = config('services.google.place_api_key');
-        } else {
-            $topStates = [];
-            $topCities = [];
-            $popularCities = [];
-            $footerTopCities = [];
-        }
-
-        // locationTree is fetched on-demand via /locations-tree (LocationList.vue does
-        // this via fetchLocationsTree on mount). Removing it from the eager Inertia
-        // payload trims ~50–100 kB from every page response.
-        $webLocations = [
-            'topStates' => $topStates ?? [],
-            'topCities' => $topCities ?? [],
-            'popularCities' => $popularCities ?? [],
-            'footerTopCities' => $footerTopCities ?? [],
-        ];
-
-        // My Account sidebar counts (wallet, ads, messages, followers, favorites) — shared for all authenticated users
-        // so the profile panel (opened from any page via mobile nav) can display correct counts
-        $ads_count = null;
-        $wallet_balance = null;
-        $wallet_currency = null;
-        $messages_count = null;
-        $followers_count = null;
-        $favorites_count = null;
-        if ($user && $user instanceof \App\Models\User) {
-            $accountSidebar = app(\App\Services\AccountService::class)->getSidebarCounts($user);
-            $ads_count = $accountSidebar['ads_count'];
-            $wallet_balance = $accountSidebar['wallet_balance'];
-            $wallet_currency = $accountSidebar['wallet_currency'];
-            $messages_count = $accountSidebar['messages_count'];
-            $followers_count = $accountSidebar['followers_count'];
-            $favorites_count = $accountSidebar['favorites_count'];
-        }
+        $isAdminPath = str_starts_with($request->path(), 'admin');
 
         $admin = $request->user('admin');
-
-        $adminShowAllModules = false;
-        if ($admin) {
-            $adminShowAllModules =
-                $admin->hasRole('Super Admin')
-                || $admin->hasRole('Admin')
-                || $admin->hasRole('admin');
-        }
+        $adminShowAllModules = $admin
+            ? $admin->hasRole('Super Admin') || $admin->hasRole('Admin') || $admin->hasRole('admin')
+            : false;
 
         return [
             ...parent::share($request),
             // Fresh on every Inertia request (avoids stale <meta csrf-token> → 419 on XHR/fetch)
             'csrfToken' => fn () => csrf_token(),
-            'ads_count' => $ads_count,
-            'wallet_balance' => $wallet_balance,
-            'wallet_currency' => $wallet_currency,
-            'messages_count' => $messages_count,
-            'followers_count' => $followers_count,
-            'favorites_count' => $favorites_count,
+            'ads_count' => fn () => $this->getAccountSidebarValue($user, 'ads_count'),
+            'wallet_balance' => fn () => $this->getAccountSidebarValue($user, 'wallet_balance'),
+            'wallet_currency' => fn () => $this->getAccountSidebarValue($user, 'wallet_currency'),
+            'messages_count' => fn () => $this->getAccountSidebarValue($user, 'messages_count'),
+            'followers_count' => fn () => $this->getAccountSidebarValue($user, 'followers_count'),
+            'favorites_count' => fn () => $this->getAccountSidebarValue($user, 'favorites_count'),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
@@ -194,30 +87,40 @@ class HandleInertiaRequests extends Middleware
                     ]
                 ) : null,
                 'isPremium' => $user && $user instanceof \App\Models\User
-                    && $user->activeSubscription
-                    && $user->activeSubscription->isActive(),
+                    && $user->activeSubscription?->isActive(),
             ],
             'adminPermissions' => fn () => $request->user('admin')?->getPermissionNames() ?? [],
             'adminIsSuperAdmin' => fn () => (bool) $request->user('admin')?->hasRole('Super Admin'),
-            'cartCount' => $cartCount,
-            'unreadNotificationCount' => $unreadNotificationCount,
+            'cartCount' => fn () => $this->getCartCount($user),
+            'unreadNotificationCount' => fn () => $this->getUnreadNotificationCount($user),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'routes' => $this->getRoutes($request),
-            'webCountrySlug' => fn () => str_starts_with($request->path(), 'admin')
+            'routes' => fn () => $this->getRoutes($request),
+            'webCountrySlug' => fn () => $isAdminPath
                 ? null
                 : $request->attributes->get('web_country_slug'),
-            'webMarket' => fn () => str_starts_with($request->path(), 'admin')
+            'webMarket' => fn () => $isAdminPath
                 ? null
                 : ($request->attributes->get('web_market') ?? 'root'),
             'defaultSiteEnabled' => fn () => (bool) config('web.default_site_enabled', true),
             'defaultCountrySlug' => fn () => (string) config('web.default_country_slug', 'pk'),
-            'defaultCurrency' => SettingsHelper::getDefaultCurrency(),
-            'profileCompletion' => $profileCompletion,
-            'headerCategories' => $headerCategories,
-            'footerSettings' => $footerSettings,
-            'visitorLocation' => $visitorLocation,
-            'webLocations' => $webLocations,
-            'googlePlaceApiKey' => $googlePlaceApiKey,
+            'defaultCurrency' => fn () => SettingsHelper::getDefaultCurrency(),
+            'profileCompletion' => fn () => $this->getProfileCompletion($user),
+            'headerCategories' => fn () => $isAdminPath ? [] : app(CacheService::class)->getHeaderCategories(),
+            'footerSettings' => fn () => $isAdminPath ? [] : app(VersionedCache::class)->remember(
+                VersionedCache::DOMAIN_SETTINGS,
+                'inertia.footer',
+                86400,
+                static fn (): array => [
+                    'email' => SettingsHelper::get('email'),
+                    'phone' => SettingsHelper::get('phone'),
+                    'address' => SettingsHelper::get('address'),
+                    'footer_message' => SettingsHelper::get('footer_message'),
+                    'footer_copyright' => SettingsHelper::get('footer_copyright'),
+                ],
+            ),
+            'visitorLocation' => fn () => $isAdminPath ? null : $request->session()->get('visitor_geo'),
+            'webLocations' => fn () => $this->getWebLocations($isAdminPath),
+            'googlePlaceApiKey' => fn () => $isAdminPath ? null : config('services.google.place_api_key'),
             'mediaLimits' => fn () => MediaSettingsHelper::getFrontendLimits(),
             'blogMenuItems' => function () use ($request) {
                 if (str_starts_with($request->path(), 'admin')) {
@@ -236,6 +139,91 @@ class HandleInertiaRequests extends Middleware
                 );
             },
         ];
+    }
+
+    protected function getCartCount(mixed $user): int
+    {
+        if (! $user instanceof \App\Models\User) {
+            return 0;
+        }
+
+        return (int) \App\Models\Cart::where('user_id', $user->id)->count();
+    }
+
+    protected function getUnreadNotificationCount(mixed $user): int
+    {
+        if (! $user instanceof \App\Models\User) {
+            return 0;
+        }
+
+        try {
+            $query = $user->notifications()->whereNull('read_at');
+            if (Schema::hasColumn('notifications', 'deleted_at')) {
+                $query = $query->whereNull('deleted_at');
+            }
+
+            return (int) $query->count();
+        } catch (\Throwable $e) {
+            Log::warning('Failed to get unread notification count: '.$e->getMessage());
+
+            return 0;
+        }
+    }
+
+    protected function getProfileCompletion(mixed $user): mixed
+    {
+        if (! $user instanceof \App\Models\User) {
+            return null;
+        }
+
+        try {
+            $user->loadMissing('activeSubscription.subscription', 'address');
+
+            return ProfileCompletionHelper::calculate($user);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to calculate profile completion: '.$e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * @return array{topStates: array<mixed>, topCities: array<mixed>, popularCities: array<mixed>, footerTopCities: array<mixed>}
+     */
+    protected function getWebLocations(bool $isAdminPath): array
+    {
+        if ($isAdminPath) {
+            return [
+                'topStates' => [],
+                'topCities' => [],
+                'popularCities' => [],
+                'footerTopCities' => [],
+            ];
+        }
+
+        $payload = app(CacheService::class)->getWebLocations();
+
+        return [
+            'topStates' => $payload['topStates'] ?? [],
+            'topCities' => $payload['topCities'] ?? [],
+            'popularCities' => $payload['popularCities'] ?? [],
+            'footerTopCities' => $payload['footerTopCities'] ?? [],
+        ];
+    }
+
+    protected function getAccountSidebarValue(mixed $user, string $key): mixed
+    {
+        if (! $user instanceof \App\Models\User) {
+            return null;
+        }
+
+        static $cacheByUserId = [];
+        if (! array_key_exists($user->id, $cacheByUserId)) {
+            $cacheByUserId[$user->id] = app(\App\Services\AccountService::class)->getSidebarCounts($user);
+        }
+        $sidebar = $cacheByUserId[$user->id];
+
+        return $sidebar[$key] ?? null;
     }
 
     /**
