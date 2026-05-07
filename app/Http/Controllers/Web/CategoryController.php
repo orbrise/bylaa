@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Services\CacheService;
 use App\Services\ContentService;
+use App\Services\QueryCacheService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,33 @@ class CategoryController extends Controller
     public function __construct(
         protected ContentService $contentService,
         protected CacheService $cacheService,
+        protected QueryCacheService $queryCache,
     ) {}
+
+    /**
+     * Cached slug→category-id resolution. Mirrors AdListingController's resolver
+     * (same bucket + key) so both controllers share a cache entry.
+     */
+    private function resolveCategoryIdBySlug(string $slug): ?int
+    {
+        return $this->queryCache->remember(
+            'category.resolve',
+            ['slug' => $slug],
+            null,
+            static function () use ($slug): ?int {
+                $row = Category::where('slug', $slug)
+                    ->where('is_active', true)
+                    ->first(['id']);
+                if (! $row) {
+                    $row = Category::where('is_active', true)
+                        ->where('slug', 'like', '%-'.$slug)
+                        ->first(['id']);
+                }
+
+                return $row?->id;
+            }
+        );
+    }
 
     /**
      * Display the subcategory page for a parent category.
@@ -30,10 +57,13 @@ class CategoryController extends Controller
             : (string) $request->route('slug');
 
         // Light query for routing only; heavy withCount load runs on parent page cache miss only.
-        $category = Category::query()
-            ->where('slug', $slug)
-            ->where('is_active', true)
-            ->first(['id', 'slug', 'parent_id']);
+        $categoryId = $this->resolveCategoryIdBySlug($slug);
+        $category = $categoryId !== null
+            ? Category::query()
+                ->whereKey($categoryId)
+                ->where('is_active', true)
+                ->first(['id', 'slug', 'parent_id'])
+            : null;
 
         // Build breadcrumbscontent
         $breadcrumbs = [

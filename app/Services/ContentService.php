@@ -147,14 +147,39 @@ class ContentService
      */
     public function getResolvedContent(array $context = []): array
     {
-        // Resolve by category_id and subcategory_id (IDs only; slug like art-music-dance-classes is resolved by the controller to these ids)
         $categoryId = $this->contextInt($context, 'category_id');
         $subcategoryId = $this->contextInt($context, 'subcategory_id');
         $cityId = $this->contextInt($context, 'city_id');
         $stateId = $this->contextInt($context, 'state_id');
         $countryId = $this->contextInt($context, 'country_id');
 
-        // If subcategory is provided but invalid (missing or not under this category), use category-only so content module still loads
+        return app(QueryCacheService::class)->remember(
+            'content.resolved',
+            [
+                'category_id' => $categoryId,
+                'subcategory_id' => $subcategoryId,
+                'city_id' => $cityId,
+                'state_id' => $stateId,
+                'country_id' => $countryId,
+            ],
+            null,
+            fn (): array => $this->buildResolvedContent($categoryId, $subcategoryId, $cityId, $stateId, $countryId)
+        );
+    }
+
+    /**
+     * Build the resolved+wildcard-replaced payload. Cached by getResolvedContent().
+     *
+     * @return array{title: ?string, description: ?string, keywords: ?string, content: ?string, tags: ?string}
+     */
+    private function buildResolvedContent(
+        ?int $categoryId,
+        ?int $subcategoryId,
+        ?int $cityId,
+        ?int $stateId,
+        ?int $countryId
+    ): array {
+        // If subcategory is provided but invalid (missing or not under this category), drop it.
         if ($subcategoryId !== null) {
             $sub = Category::find($subcategoryId);
             if (! $sub || (int) $sub->parent_id !== (int) $categoryId) {
@@ -162,26 +187,12 @@ class ContentService
             }
         }
 
-        $content = $this->getContentForContext(
-            $categoryId,
-            $subcategoryId,
-            $cityId,
-            $stateId,
-            $countryId
-        );
-
-        // If no content resolved (e.g. default missing), ensure default exists and use it
+        $content = $this->getContentForContext($categoryId, $subcategoryId, $cityId, $stateId, $countryId);
         if (! $content) {
             $content = $this->ensureDefaultContentExists();
         }
 
-        $replacements = $this->buildReplacements(
-            $categoryId,
-            $subcategoryId,
-            $cityId,
-            $stateId,
-            $countryId
-        );
+        $replacements = $this->buildReplacements($categoryId, $subcategoryId, $cityId, $stateId, $countryId);
 
         return [
             'title' => $this->normalizeReplacedText($this->replaceWildcards($content->title, $replacements)),

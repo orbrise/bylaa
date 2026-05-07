@@ -10,6 +10,7 @@ use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\CityArea;
+use App\Models\Content;
 use App\Models\Country;
 use App\Models\Package;
 use App\Models\PackageOption;
@@ -21,6 +22,7 @@ use App\Observers\BlogCacheObserver;
 use App\Observers\BlogCategoryObserver;
 use App\Observers\BlogPostObserver;
 use App\Observers\CategoryObserver;
+use App\Observers\ContentObserver;
 use App\Observers\LocationCacheInvalidationObserver;
 use App\Observers\PackageCacheObserver;
 use App\Observers\PackageObserver;
@@ -100,5 +102,6 @@ class AppServiceProvider extends ServiceProvider
         BlogCategory::observe(BlogCategoryObserver::class);
         Page::observe(PageObserver::class);
         Package::observe(PackageObserver::class);
+        Content::observe(ContentObserver::class);
     }
 }

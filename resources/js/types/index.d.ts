@@ -55,14 +55,18 @@ export interface WebLocationState extends WebLocationItem {
     cities: WebLocationCity[];
 }
 
-/** Top states, top cities, popular cities, and hierarchical tree for sidebar. */
+/** Top states, top cities, popular cities. */
 export interface WebLocations {
     topStates: WebLocationItem[];
     topCities: WebLocationItem[];
     popularCities: WebLocationItem[];
     footerTopCities: WebLocationItem[];
-    /** Default country: states → cities → city areas (for LocationList sidebar). */
-    locationTree: WebLocationState[];
+    /**
+     * Default country tree (states → cities → city areas), only populated when a
+     * page explicitly fetches it via /locations-tree. Not in the eager Inertia
+     * payload — LocationList.vue lazy-fetches this.
+     */
+    locationTree?: WebLocationState[];
 }
 
 /** Blog header menu row (shared Inertia prop `blogMenuItems`). */

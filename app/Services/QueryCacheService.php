@@ -55,6 +55,7 @@ class QueryCacheService
         'page.show' => ['slug'],
         'pkg.list' => ['type'],
         'content.home' => '*',
+        'content.resolved' => ['category_id', 'subcategory_id', 'city_id', 'state_id', 'country_id'],
         'seller.public' => ['id'],
     ];
 

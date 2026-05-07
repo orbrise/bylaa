@@ -87,7 +87,6 @@ class HandleInertiaRequests extends Middleware
         $footerSettings = [];
         $visitorLocation = null;
         $googlePlaceApiKey = null;
-        $locationTree = [];
         if (! str_starts_with($request->path(), 'admin')) {
             $cache = app(CacheService::class);
             $versioned = app(VersionedCache::class);
@@ -118,7 +117,6 @@ class HandleInertiaRequests extends Middleware
             $popularCities = $webLocationsPayload['popularCities'];
             $footerTopCities = $webLocationsPayload['footerTopCities'];
 
-            $locationTree = $cache->getLocationsTreePayload()['locationTree'];
             $googlePlaceApiKey = config('services.google.place_api_key');
         } else {
             $topStates = [];
@@ -127,12 +125,14 @@ class HandleInertiaRequests extends Middleware
             $footerTopCities = [];
         }
 
+        // locationTree is fetched on-demand via /locations-tree (LocationList.vue does
+        // this via fetchLocationsTree on mount). Removing it from the eager Inertia
+        // payload trims ~50–100 kB from every page response.
         $webLocations = [
             'topStates' => $topStates ?? [],
             'topCities' => $topCities ?? [],
             'popularCities' => $popularCities ?? [],
             'footerTopCities' => $footerTopCities ?? [],
-            'locationTree' => $locationTree,
         ];
 
         // My Account sidebar counts (wallet, ads, messages, followers, favorites) — shared for all authenticated users

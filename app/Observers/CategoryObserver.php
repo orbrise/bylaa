@@ -11,6 +11,7 @@ class CategoryObserver
         'ads.listing',
         'ads.filters',
         'category.resolve',
+        'content.resolved',
     ];
 
     public function saved(Category $category): void

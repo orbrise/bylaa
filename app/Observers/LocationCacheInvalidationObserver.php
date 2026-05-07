@@ -17,6 +17,7 @@ class LocationCacheInvalidationObserver
         'ads.search',
         'ads.home_featured',
         'ads.home_recent',
+        'content.resolved',
     ];
 
     public function saved(object $model): void
