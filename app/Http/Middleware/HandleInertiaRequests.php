@@ -242,37 +242,40 @@ class HandleInertiaRequests extends Middleware
      * Get named routes for use in Vue components (via useRoute).
      * Public web responses omit admin-prefixed route names to shrink the Inertia payload.
      *
+     * The full name→uri map only changes on deploy, so it's cached under the 'settings'
+     * domain (busted by `cache:bust-version`). The request-specific filtering is cheap
+     * and stays per-request.
+     *
      * @return array<string, string>
      */
     protected function getRoutes(Request $request): array
     {
-        $routes = [];
-
-        try {
-            $routeCollection = Route::getRoutes();
-
-            foreach ($routeCollection as $route) {
-                $name = $route->getName();
-
-                if ($name) {
-                    $uri = $route->uri();
-
-                    if (! str_starts_with($uri, '/')) {
-                        $uri = '/'.$uri;
+        $routes = app(VersionedCache::class)->remember(
+            VersionedCache::DOMAIN_SETTINGS,
+            'inertia.routes.all',
+            86400,
+            static function (): array {
+                $out = [];
+                try {
+                    foreach (Route::getRoutes() as $route) {
+                        $name = $route->getName();
+                        if (! $name) {
+                            continue;
+                        }
+                        $uri = $route->uri();
+                        if (! str_starts_with($uri, '/')) {
+                            $uri = '/'.$uri;
+                        }
+                        $out[$name] = $uri;
                     }
-
-                    $routes[$name] = $uri;
+                    ksort($out);
+                } catch (\Exception $e) {
+                    Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
                 }
+
+                return $out;
             }
-
-            // Sort routes alphabetically by name for consistency
-            ksort($routes);
-
-        } catch (\Exception $e) {
-            // Log error but continue with empty array
-            // Routes will be empty if collection fails, which is better than crashing
-            Log::warning('Failed to get route collection in HandleInertiaRequests: '.$e->getMessage());
-        }
+        );
 
         return $this->filterRoutesForRequest($routes, $request);
     }

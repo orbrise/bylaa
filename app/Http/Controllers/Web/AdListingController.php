@@ -36,6 +36,70 @@ class AdListingController extends Controller
     ) {}
 
     /**
+     * Resolve a slug to a Category model, with caching. The two-step lookup
+     * (exact slug, then trailing-segment LIKE) is the slow bit on listing
+     * pages; cached id keeps cold paths to a single indexed find().
+     */
+    private function resolveCategoryBySlug(string $slug): ?Category
+    {
+        $id = $this->queryCache->remember(
+            'category.resolve',
+            ['slug' => $slug],
+            null,
+            static function () use ($slug): ?int {
+                $category = Category::where('slug', $slug)
+                    ->where('is_active', true)
+                    ->first(['id']);
+                if (! $category) {
+                    $category = Category::where('is_active', true)
+                        ->where('slug', 'like', '%-'.$slug)
+                        ->first(['id']);
+                }
+
+                return $category?->id;
+            }
+        );
+
+        if ($id === null) {
+            return null;
+        }
+
+        return Category::find($id);
+    }
+
+    /**
+     * Spotlight simple package + first option (price). Stable across requests
+     * and only changes when the spotlight package row is edited.
+     *
+     * @return array{price: float, formatted: string}
+     */
+    private function getSpotlightPackagePricing(): array
+    {
+        return $this->queryCache->remember(
+            'ads.spotlight_package',
+            [],
+            null,
+            static function (): array {
+                $price = 0.0;
+                $package = Package::where('type', 0)
+                    ->where('is_spotlight', true)
+                    ->where('status', 1)
+                    ->orderBy('sort_order')
+                    ->first();
+                if ($package) {
+                    $opt = $package->options()->orderBy('sort_order')->first();
+                    $price = (float) ($package->price ?? $opt?->price ?? 0);
+                }
+
+                return [
+                    'price' => $price,
+                    'formatted' => default_currency().' '.number_format($price, 2),
+                ];
+            }
+        );
+    }
+
+    /**
      * Overlay per-user wishlist flags on a list of formatted ads (cached payload
      * is shared across users so we always recompute this per request).
      *
@@ -95,15 +159,7 @@ class AdListingController extends Controller
             }
 
             // 1) Try category (main or sub) by slug – exact match, or direct slug (subcategory without parent prefix)
-            $category = Category::where('slug', $slug)
-                ->where('is_active', true)
-                ->first();
-
-            if (! $category) {
-                $category = Category::where('is_active', true)
-                    ->where('slug', 'like', '%-'.$slug)
-                    ->first();
-            }
+            $category = $this->resolveCategoryBySlug($slug);
 
             if ($category) {
                 $slug = $category->slug;
@@ -312,8 +368,6 @@ class AdListingController extends Controller
         // Wallet balance and spotlight price (for SpotlightSpace: show top-up modal when balance < price)
         $walletBalance = 0.0;
         $walletCurrency = default_currency();
-        $spotlightPackagePrice = 0.0;
-        $spotlightPriceFormatted = default_currency().' 0.00';
         if (request()->user()) {
             $wallet = request()->user()->wallet;
             if ($wallet) {
@@ -321,13 +375,9 @@ class AdListingController extends Controller
                 $walletCurrency = $wallet->currency ?? $walletCurrency;
             }
         }
-        $spotlightPackage = Package::where('type', 0)->where('is_spotlight', true)->where('status', 1)->orderBy('sort_order')->first();
-        if ($spotlightPackage) {
-            $opt = $spotlightPackage->options()->orderBy('sort_order')->first();
-            $spotlightPackagePrice = (float) ($spotlightPackage->price ?? $opt?->price ?? 0);
-            // Show spotlight simple package amount in popup with default currency
-            $spotlightPriceFormatted = default_currency().' '.number_format($spotlightPackagePrice, 2);
-        }
+        $spotlightPricing = $this->getSpotlightPackagePricing();
+        $spotlightPackagePrice = $spotlightPricing['price'];
+        $spotlightPriceFormatted = $spotlightPricing['formatted'];
 
         // Category custom fields and car companies for listing filters (when viewing a category)
         $categoryCustomFields = [];
@@ -464,10 +514,7 @@ class AdListingController extends Controller
                 $carCompanies = [];
 
                 if ($categorySlug && is_string($categorySlug) && trim($categorySlug) !== '') {
-                    $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
-                    if (! $category) {
-                        $category = Category::where('is_active', true)->where('slug', 'like', '%-'.$categorySlug)->first();
-                    }
+                    $category = $this->resolveCategoryBySlug($categorySlug);
                     if ($category) {
                         $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
                         $categoryCustomFields = $filterData['customFields'] ?? [];
@@ -511,10 +558,7 @@ class AdListingController extends Controller
             abort(404, 'Not found');
         }
 
-        $category = Category::where('slug', $categorySlug)->where('is_active', true)->first();
-        if (! $category) {
-            $category = Category::where('is_active', true)->where('slug', 'like', '%-'.$categorySlug)->first();
-        }
+        $category = $this->resolveCategoryBySlug($categorySlug);
         if (! $category) {
             abort(404, 'Not found');
         }
@@ -627,8 +671,6 @@ class AdListingController extends Controller
         ));
         $walletBalance = 0.0;
         $walletCurrency = default_currency();
-        $spotlightPackagePrice = 0.0;
-        $spotlightPriceFormatted = default_currency().' 0.00';
         if (request()->user()) {
             $w = request()->user()->wallet;
             if ($w) {
@@ -636,12 +678,9 @@ class AdListingController extends Controller
                 $walletCurrency = $w->currency ?? $walletCurrency;
             }
         }
-        $spotlightPackage = Package::where('type', 0)->where('is_spotlight', true)->where('status', 1)->orderBy('sort_order')->first();
-        if ($spotlightPackage) {
-            $opt = $spotlightPackage->options()->orderBy('sort_order')->first();
-            $spotlightPackagePrice = (float) ($spotlightPackage->price ?? $opt?->price ?? 0);
-            $spotlightPriceFormatted = default_currency().' '.number_format($spotlightPackagePrice, 2);
-        }
+        $spotlightPricing = $this->getSpotlightPackagePricing();
+        $spotlightPackagePrice = $spotlightPricing['price'];
+        $spotlightPriceFormatted = $spotlightPricing['formatted'];
 
         $filterData = app(AdController::class)->getCategoryCustomFieldsForListing($category->id);
         $categoryCustomFields = $filterData['customFields'] ?? [];
@@ -727,12 +766,7 @@ class AdListingController extends Controller
 
                 if (is_string($categorySlugForUrl) && trim($categorySlugForUrl) !== ''
                     && is_string($locationSlugForUrl) && trim($locationSlugForUrl) !== '') {
-                    $category = Category::where('slug', trim($categorySlugForUrl))->where('is_active', true)->first();
-                    if (! $category) {
-                        $category = Category::where('is_active', true)
-                            ->where('slug', 'like', '%-'.trim($categorySlugForUrl))
-                            ->first();
-                    }
+                    $category = $this->resolveCategoryBySlug(trim($categorySlugForUrl));
                     if (! $category) {
                         return null;
                     }
@@ -751,12 +785,7 @@ class AdListingController extends Controller
                             return null;
                         }
 
-                        $category = Category::where('slug', $slug)->where('is_active', true)->first();
-                        if (! $category) {
-                            $category = Category::where('is_active', true)
-                                ->where('slug', 'like', '%-'.$slug)
-                                ->first();
-                        }
+                        $category = $this->resolveCategoryBySlug($slug);
 
                         if ($category) {
                             if ($category->parent_id === null) {

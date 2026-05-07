@@ -13,13 +13,18 @@ use App\Models\CityArea;
 use App\Models\Country;
 use App\Models\Package;
 use App\Models\PackageOption;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Models\State;
 use App\Observers\AdObserver;
 use App\Observers\BlogCacheObserver;
+use App\Observers\BlogCategoryObserver;
+use App\Observers\BlogPostObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\LocationCacheInvalidationObserver;
 use App\Observers\PackageCacheObserver;
+use App\Observers\PackageObserver;
+use App\Observers\PageObserver;
 use App\Observers\SettingLocationCacheObserver;
 use App\Services\GeoLocationService;
 use App\Services\VersionedCache;
@@ -87,5 +92,13 @@ class AppServiceProvider extends ServiceProvider
         $packageObserver = PackageCacheObserver::class;
         Package::observe($packageObserver);
         PackageOption::observe($packageObserver);
+
+        // Query-cache invalidation: bump per-bucket QueryCacheService versions when
+        // the underlying records change. Runs alongside the VersionedCache observers
+        // above so both cache layers stay fresh.
+        BlogPost::observe(BlogPostObserver::class);
+        BlogCategory::observe(BlogCategoryObserver::class);
+        Page::observe(PageObserver::class);
+        Package::observe(PackageObserver::class);
     }
 }

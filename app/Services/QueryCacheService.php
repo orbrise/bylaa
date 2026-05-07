@@ -46,6 +46,8 @@ class QueryCacheService
         ],
         'ads.filters' => ['category', 'location'],
         'ads.details' => ['slug'],
+        'ads.spotlight_package' => [],
+        'category.resolve' => ['slug'],
         'ads.similar' => ['ad_id', 'category_id'],
         'ads.search' => ['q', 'lat', 'lng', 'city', 'limit'],
         'blog.list' => ['category', 'search', 'page'],

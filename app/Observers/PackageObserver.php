@@ -13,6 +13,7 @@ class PackageObserver
         // active package, so package metadata updates should expire that cache.
         'ads.home_featured',
         'ads.listing',
+        'ads.spotlight_package',
     ];
 
     public function saved(Package $package): void

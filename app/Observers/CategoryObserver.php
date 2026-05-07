@@ -10,6 +10,7 @@ class CategoryObserver
     private const QUERY_CACHE_BUCKETS = [
         'ads.listing',
         'ads.filters',
+        'category.resolve',
     ];
 
     public function saved(Category $category): void
