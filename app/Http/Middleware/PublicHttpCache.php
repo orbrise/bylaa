@@ -61,6 +61,12 @@ class PublicHttpCache
         /** @var Response $response */
         $response = $next($request);
 
+        // Prevent third-party sites from loading pages in iframes.
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+
+        // Modern equivalent for iframe embedding policy.
+        $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'");
+
         $durationMs = (int) round((microtime(true) - $start) * 1000);
         $response->headers->set('Server-Timing', sprintf('app;dur=%d', $durationMs));
 
