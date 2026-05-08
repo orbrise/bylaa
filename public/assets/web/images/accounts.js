@@ -684,15 +684,11 @@ yalwa.accounts = (function(pub) {
 				yalwa.basics.toast({message: message, type: 'error'});
 			});
 		} else {
-			// hack for reloading image (cache)
-			window.setTimeout(function() {
-				var $iframe = jQuery('.js-hide_reload_frame');
-				for (var i = 0; i < 20; i++) {
-					$iframe.attr('src', data.result.image_url);
-				}
-			}, 100);
+			// Bust cache when refreshing the avatar preview.
+			var imageUrl = data.result.image_url;
+			var bustUrl = imageUrl + (imageUrl.indexOf('?') === -1 ? '?' : '&') + '_cb=' + Date.now();
 			yalwa.basics.hide(jQuery('.js-avatar_placeholder'));
-			jQuery('.js-avatar_img').attr('src', data.result.image_url);
+			jQuery('.js-avatar_img').attr('src', bustUrl);
 			yalwa.basics.show(jQuery('.js-avatar_img'));
 			yalwa.basics.hide(jQuery('.js-new_photo_upload_btn'));
 			yalwa.basics.show(jQuery('.js-edit_photo_upload_btn'));

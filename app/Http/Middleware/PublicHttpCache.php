@@ -56,10 +56,23 @@ class PublicHttpCache
 
     public function handle(Request $request, Closure $next): Response
     {
+        if ($this->isCrossSiteFrameRequest($request)) {
+            return response('Framing not allowed.', 403)
+                ->header('Content-Type', 'text/plain; charset=UTF-8')
+                ->header('X-Frame-Options', 'SAMEORIGIN')
+                ->header('Content-Security-Policy', "frame-ancestors 'self'");
+        }
+
         $start = microtime(true);
 
         /** @var Response $response */
         $response = $next($request);
+
+        // Prevent third-party sites from loading pages in iframes.
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+
+        // Modern equivalent for iframe embedding policy.
+        $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'");
 
         $durationMs = (int) round((microtime(true) - $start) * 1000);
         $response->headers->set('Server-Timing', sprintf('app;dur=%d', $durationMs));
@@ -115,6 +128,34 @@ class PublicHttpCache
         $response->headers->remove('Set-Cookie');
 
         return $response;
+    }
+
+    private function isCrossSiteFrameRequest(Request $request): bool
+    {
+        $destination = strtolower((string) $request->headers->get('Sec-Fetch-Dest', ''));
+        if (! in_array($destination, ['iframe', 'frame'], true)) {
+            return false;
+        }
+
+        $site = strtolower((string) $request->headers->get('Sec-Fetch-Site', ''));
+        if (in_array($site, ['cross-site'], true)) {
+            return true;
+        }
+
+        // Some clients/proxies may omit Sec-Fetch-Site. Fallback to Referer host check.
+        $referer = (string) $request->headers->get('Referer', '');
+        if ($referer === '') {
+            return false;
+        }
+
+        $refererHost = parse_url($referer, PHP_URL_HOST);
+        $requestHost = $request->getHost();
+
+        if (! is_string($refererHost) || $refererHost === '' || $requestHost === '') {
+            return false;
+        }
+
+        return strcasecmp($refererHost, $requestHost) !== 0;
     }
 
     private function isCacheablePath(Request $request): bool
