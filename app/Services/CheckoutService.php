@@ -1188,11 +1188,67 @@ class CheckoutService
             }
         }
 
-        return [
+        $summary = [
             'cartItems' => $items,
             'total' => round((float) $order->total, 2),
             'currency' => $currency,
         ];
+
+        return array_merge($summary, $this->getCompletedOrderPackageSummaryExtras($order));
+    }
+
+    /**
+     * Extra fields for the Complete Order step pricing row (package subtotal, duration label, expiry from ad_package).
+     *
+     * @return array{packagePrice: float|null, packageDurationLabel: string|null, packageExpiryFormatted: string|null}
+     */
+    protected function getCompletedOrderPackageSummaryExtras(Order $order): array
+    {
+        $extras = [
+            'packagePrice' => null,
+            'packageDurationLabel' => null,
+            'packageExpiryFormatted' => null,
+        ];
+
+        foreach ($order->orderItems as $item) {
+            if ($item->type !== OrderItem::TYPE_AD_PACKAGE_BATCH || empty($item->ad_package_batch_id)) {
+                continue;
+            }
+
+            $batchId = (string) $item->ad_package_batch_id;
+            $detail = $this->getAdPackageBatchDetail($batchId);
+
+            $sum = 0.0;
+            $durations = [];
+            foreach ($detail['packages'] ?? [] as $p) {
+                $sum += (float) ($p['price'] ?? 0);
+                if (! empty($p['duration'])) {
+                    $durations[] = (string) $p['duration'];
+                }
+            }
+
+            if ($sum > 0) {
+                $extras['packagePrice'] = round($sum, 2);
+            }
+
+            if ($durations !== []) {
+                $extras['packageDurationLabel'] = implode(' · ', array_values(array_unique($durations)));
+            }
+
+            $maxExpiry = DB::table('ad_package')
+                ->where('batch_id', $batchId)
+                ->whereNotNull('expires_at')
+                ->max('expires_at');
+
+            if ($maxExpiry) {
+                $tz = (string) config('app.timezone', 'UTC');
+                $extras['packageExpiryFormatted'] = \Carbon\Carbon::parse($maxExpiry)->timezone($tz)->format('j F Y');
+            }
+
+            break;
+        }
+
+        return $extras;
     }
 
     /**

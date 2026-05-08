@@ -30,6 +30,10 @@ interface CompletedOrder {
     cartItems?: CompletedOrderItem[];
     total?: number;
     currency?: string;
+    /** First ad-package batch: sum of line package prices (checkout thanks row) */
+    packagePrice?: number | null;
+    packageDurationLabel?: string | null;
+    packageExpiryFormatted?: string | null;
 }
 
 interface Props {
@@ -200,6 +204,9 @@ const completeOrderCurrency = computed(() => {
     }
     return props.currency || props.defaultCurrency || 'AED';
 });
+const completeOrderPackagePrice = computed(() => props.completedOrder?.packagePrice ?? null);
+const completeOrderPackageDurationLabel = computed(() => props.completedOrder?.packageDurationLabel ?? null);
+const completeOrderPackageExpiryFormatted = computed(() => props.completedOrder?.packageExpiryFormatted ?? null);
 const walletBalance = computed(() => props.walletBalance ?? 0);
 const walletCurrency = computed(() => props.walletCurrency ?? props.currency ?? props.defaultCurrency ?? 'AED');
 
@@ -685,7 +692,9 @@ provide('checkoutStepTitle', currentStepTitle);
 
             <!-- Step 4: Complete Order (uses completedOrder flash when cart empty after payment) -->
             <CompleteOrderStep v-if="currentStep === 4" :items="completeOrderItems" :total="completeOrderTotal"
-                :currency="completeOrderCurrency" :expiry-date="'13/04/26'" />
+                :currency="completeOrderCurrency" :expiry-date="'13/04/26'"
+                :package-price="completeOrderPackagePrice" :package-duration-label="completeOrderPackageDurationLabel"
+                :package-expiry-formatted="completeOrderPackageExpiryFormatted" />
         </div>
     </WebLayout>
 </template>

@@ -48,6 +48,10 @@ interface Props {
     total?: number;
     currency?: string;
     expiryDate?: string;
+    /** From completed order flash (CheckoutService); client falls back to cart package lines */
+    packagePrice?: number | null;
+    packageDurationLabel?: string | null;
+    packageExpiryFormatted?: string | null;
     /** @deprecated Use items instead */
     adProduct?: AdProduct;
     /** @deprecated Use items (ad_package items with packages) instead */
@@ -59,6 +63,9 @@ const props = withDefaults(defineProps<Props>(), {
     total: 0,
     currency: 'AED',
     expiryDate: '13/04/26',
+    packagePrice: null,
+    packageDurationLabel: null,
+    packageExpiryFormatted: null,
     selectedPackages: () => [],
 });
 
@@ -138,6 +145,44 @@ const packageIconUrl = (icon: string | null | undefined): string => {
 };
 const packageFirstLetter = (title: string) => (title ? title.charAt(0).toUpperCase() : '');
 
+const primaryAdPackages = computed(() => {
+    const first = adPackageItems.value[0];
+    return first?.packages ?? [];
+});
+
+const fallbackPackagePriceSum = computed(() =>
+    primaryAdPackages.value.reduce(
+        (sum: number, p: AdPackageItem) => sum + (typeof p.price === 'number' ? p.price : 0),
+        0
+    )
+);
+
+const displayPackagePrice = computed((): number | null => {
+    const fromBackend = props.packagePrice;
+    if (typeof fromBackend === 'number' && !Number.isNaN(fromBackend)) {
+        return fromBackend;
+    }
+    const sum = fallbackPackagePriceSum.value;
+    return sum > 0 ? sum : null;
+});
+
+const displayPackageDuration = computed((): string | null => {
+    const fromBackend = props.packageDurationLabel?.trim();
+    if (fromBackend) {
+        return fromBackend;
+    }
+    const durations = primaryAdPackages.value.map((p: AdPackageItem) => p.duration).filter(Boolean) as string[];
+    if (!durations.length) {
+        return null;
+    }
+    return [...new Set(durations)].join(' · ');
+});
+
+const displayPackageExpiry = computed((): string | null => {
+    const fromBackend = props.packageExpiryFormatted?.trim();
+    return fromBackend || null;
+});
+
 const noImageUrl = asset('assets/images/no-image-available.jpg');
 const getProductImageUrl = (product: { title: string; image: string } | undefined) => {
     if (!product?.image || typeof product.image !== 'string' || product.image.trim() === '') return noImageUrl;
@@ -188,7 +233,7 @@ const onProductImageError = (e: Event) => {
 
             <!-- Order details -->
             <div class="mb-5 md:mb-2 overflow-hidden rounded-lg border border-gray-normal ">
-                <div
+                <div v-if="isMobile"
                     class="flex items-center justify-between gap-4 md:bg-[#F9FBFC] px-2 md:px-4 py-2"
                 >
                     <h3 class="min-w-0 text-normal xxl:text-nlarge font-semibold text-black-light">Order details</h3>
@@ -196,6 +241,12 @@ const onProductImageError = (e: Event) => {
                         class="shrink-0 text-normal font-semibold tabular-nums text-light-blue  "
                         >{{ formatPrice(props.total) }}</span
                     >
+                    </div>
+                    <div v-if="!isMobile"
+                    class=" flex items-center justify-center gap-2 md:bg-[#F9FBFC] px-2 md:px-4 py-2"
+                >
+                <img :src="asset('web/images/rocket.png')" alt="check" class=" shrink-0 h-5 w-5" />
+                    <h3 class="min-w-0 text-normal xxl:text-large font-semibold text-center text-black-light">Your Ad is Fully <span class="text-green">Boosted</span></h3>
                 </div>
                 <!-- md:py-6 -->
                 <div class="space-y-5 px-2 md:px-4 py-2 ">
@@ -267,7 +318,7 @@ const onProductImageError = (e: Event) => {
                                     <div
                                         v-for="pkg in item.packages"
                                         :key="pkg.id"
-                                        class="flex w-full flex-nowrap items-center gap-4 md:flex-wrap"
+                                        class="flex w-full flex-nowrap items-center gap-3 md:flex-wrap"
                                     >
                                         <span
                                             class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-black-light"
@@ -287,14 +338,23 @@ const onProductImageError = (e: Event) => {
                                                 packageFirstLetter(pkg.title)
                                             }}</span>
                                         </span>
-                                        <span class="min-w-26 flex-1 text-nsmall xxl:text-nlarge text-black-light md:flex-none">{{
+                                        <span class="min-w-24 flex-1 text-nsmall xxl:text-nlarge text-black-light md:flex-none">{{
                                             pkg.title
                                         }}</span>
-                                        <span
+                                        <!-- <span
                                             v-if="pkg.duration"
                                             class="ml-auto shrink-0 rounded-full  bgc-green px-2.5 py-0.5 text-xxsmall font-semibold uppercase tracking-wide text-white md:ml-0"
                                             >{{ pkg.duration }}</span
+                                        > -->
+                                        <span
+                                            class="ml-auto inline-flex shrink-0 items-center gap-2 rounded-full bg-[#DCFCE7] px-3 py-1.5 text-xsmall font-medium uppercase tracking-wide text-[#34803D] md:ml-0"
                                         >
+                                            <span
+                                                class="size-2 shrink-0 rounded-full bg-[#00C853]"
+                                                aria-hidden="true"
+                                            />
+                                            Active now
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -370,6 +430,46 @@ const onProductImageError = (e: Event) => {
                     <template v-if="adCategoryName"> Category: <span class="font-medium text-black-dark">{{ adCategoryName }}</span>.</template>
                     Please reload the category page to see your ad.
                 </p>
+                <div
+                    v-if="adPackageItems.length > 0"
+                    class="mx-4 mt-4 mb-4 border-t border-graylightest px-1 pt-4 md:px-2"
+                >
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4 sm:gap-6">
+                        <div class="flex min-w-0 flex-col gap-1">
+                            <span class="text-xxsmall uppercase tracking-wide text-icity"
+                                >Package price</span
+                            >
+                            <span class="text-nsmall font-medium tabular-nums text-black-darker">{{
+                                displayPackagePrice != null ? formatPrice(displayPackagePrice) : '—'
+                            }}</span>
+                        </div>
+                        <div class="flex w-22 ms-auto md:mx-auto flex-col gap-1">
+                            <span class="text-xxsmall uppercase tracking-wide text-icity"
+                                >Duration</span
+                            >
+                            <span class="text-nsmall font-medium text-black-darker">{{
+                                displayPackageDuration ?? '—'
+                            }}</span>
+                        </div>
+                        <div class="flex w-25 md:ms-auto   flex-col gap-1">
+                            <span class="text-xxsmall  uppercase tracking-wide text-icity"
+                                >Expiry date</span
+                            >
+                            <span class="text-nsmall font-medium text-black-darker">{{
+                                displayPackageExpiry ?? '—'
+                            }}</span>
+                        </div>
+                        <div class="flex w-22 ms-auto  min-w-0 flex-col gap-1">
+                            <span class="text-xxsmall  uppercase tracking-wide text-icity"
+                                >Order details</span
+                            >
+                            <span class="text-nsmall font-medium tabular-nums text-light-blue">{{
+                                formatPrice(props.total)
+                            }}</span>
+                        </div>
+                    </div>
+                </div>
+
             </div>
             <div v-if="isMobile" class="flex items-start gap-1.5 bg-[#0ACF83]/10 px-2 py-1 rounded-md" >
                 <svg width="22" height="22" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -382,6 +482,7 @@ const onProductImageError = (e: Event) => {
                 Please reload the category page to see your ad.
             </p>
             </div>
+
         </div>
 
 
