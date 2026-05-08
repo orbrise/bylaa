@@ -22,6 +22,18 @@
             })();
         </script>
 
+        <script>
+            (function () {
+                try {
+                    if (window.top !== window.self) {
+                        window.top.location = window.self.location.href;
+                    }
+                } catch (e) {
+                    window.self.location = window.location.href;
+                }
+            })();
+        </script>
+
         <title inertia>{{ config('app.name', 'bylaa') }}</title>
 
         <link rel="icon" href="/assets/web/images/logo/fav_icon.png" type="image/png">
