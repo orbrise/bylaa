@@ -576,7 +576,7 @@ const getMobileThumbImage = (ad: SearchAd): string => {
                 <Transition name="dropdown">
                     <div
                         ref="resultsDropdownRef"
-                        v-show="showResults"
+                        v-if="showResults"
                         class="fixed bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] max-h-[70vh]  overflow-y-auto mt-1.5 "
                         :style="{
                             top: dropdownPosition.top + 'px',
@@ -640,7 +640,7 @@ const getMobileThumbImage = (ad: SearchAd): string => {
                 <!-- Location panel: teleport to body so it appears over all content -->
                 <Teleport to="body">
                     <Transition name="dropdown">
-                        <div v-show="isLocationPanelOpen"
+                        <div v-if="isLocationPanelOpen"
                             class="fixed bg-white border border-gray-200 rounded-lg shadow-sm z-[1000] mt-1.5 p-3 max-w-[calc(100vw-16px)] md:max-w-none"
                             :style="{
                                 top: locationPanelPosition.top + 'px',
